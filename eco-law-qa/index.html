@@ -1,0 +1,4652 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>ECO-LAW Q&A · 환경·안전 6대 분야 통합 질의응답</title>
+<style>
+:root{
+  --ink:#0f172a; --ink2:#334155; --muted:#64748b;
+  --paper:#f3f6fa; --card:#ffffff; --line:#d9e2ec; --line2:#edf1f6;
+  --slate:#0f172a; --slate2:#1e293b;
+  --emerald:#059669; --emerald-d:#047857; --emerald-bg:#e6f5ef;
+  --blue:#2563eb; --blue-bg:#e8f0fe;
+  --amber:#b45309; --amber-bg:#fef3c7;
+  --red:#dc2626; --red-bg:#fee2e2;
+  --violet:#6d28d9; --violet-bg:#ede9fe;
+  --shadow:0 1px 2px rgba(15,23,42,.05), 0 12px 28px -22px rgba(15,23,42,.35);
+  --radius:16px;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --read:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --ink:#e6edf5; --ink2:#b7c4d6; --muted:#8fa0b5;
+    --paper:#0b1220; --card:#121c2e; --line:#26364d; --line2:#1b2a40;
+    --slate:#e6edf5; --slate2:#c5d2e2;
+    --emerald:#34d399; --emerald-d:#10b981; --emerald-bg:#0d2b23;
+    --blue:#60a5fa; --blue-bg:#12233f;
+    --amber:#fbbf24; --amber-bg:#33270f;
+    --red:#f87171; --red-bg:#3a1717;
+    --violet:#a78bfa; --violet-bg:#241a3d;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 14px 30px -24px rgba(0,0,0,.9);
+  }
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--paper); color:var(--ink); font-family:var(--read); font-size:15px; line-height:1.6; letter-spacing:-.01em; overflow-x:hidden; padding-bottom:calc(40px + env(safe-area-inset-bottom));}
+h1,h2,h3,h4{margin:0; line-height:1.3; letter-spacing:-.02em}
+p{margin:0}
+button{font-family:inherit; color:inherit; cursor:pointer}
+a{color:var(--blue)}
+:focus-visible{outline:2px solid var(--blue); outline-offset:2px; border-radius:6px}
+
+/* ---------- hero ---------- */
+.hero{position:relative; overflow:hidden; background:linear-gradient(150deg,#0f172a 0%,#172554 58%,#064e3b 100%); color:#f1f5f9; padding:calc(20px + env(safe-area-inset-top)) 18px 18px;}
+.hero::before{content:""; position:absolute; inset:0; background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px); background-size:28px 28px; mask-image:linear-gradient(180deg,rgba(0,0,0,.9),rgba(0,0,0,.15));}
+.hero-in{position:relative; max-width:1120px; margin:0 auto}
+.hero-top{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px}
+.eyebrow{font-family:var(--mono); font-size:11px; letter-spacing:.16em; color:#7dd3fc; text-transform:uppercase}
+.hero-date{font-family:var(--mono); font-size:11px; color:#a7b6c9; white-space:nowrap}
+.hero h1{font-size:clamp(22px,4.6vw,34px); font-weight:800; letter-spacing:-.04em}
+.hero h1 span{color:#34d399}
+.hero .lead{margin-top:8px; font-size:13.5px; color:#c7d4e3; max-width:780px}
+.stats{display:flex; flex-wrap:wrap; gap:8px; margin-top:14px}
+.stat{display:flex; align-items:baseline; gap:6px; padding:7px 11px; border-radius:999px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.14); font-size:12px; color:#dbe6f2}
+.stat b{font-family:var(--mono); font-size:14px; color:#fff}
+
+/* ---------- sticky search ---------- */
+.searchwrap{position:sticky; top:0; z-index:40; background:color-mix(in srgb, var(--paper) 90%, transparent); backdrop-filter:saturate(140%) blur(12px); -webkit-backdrop-filter:saturate(140%) blur(12px); border-bottom:1px solid var(--line); padding:10px 14px 8px;}
+.searchwrap-in{max-width:1120px; margin:0 auto}
+.searchrow{display:flex; gap:8px; align-items:center}
+.searchbox{position:relative; flex:1; min-width:0}
+.searchbox svg{position:absolute; left:13px; top:50%; transform:translateY(-50%); width:18px; height:18px; color:var(--muted); pointer-events:none}
+#q{width:100%; height:48px; padding:0 44px 0 40px; font-size:16px; font-family:var(--read); color:var(--ink); background:var(--card); border:1.5px solid var(--line); border-radius:14px; box-shadow:var(--shadow);}
+#q::placeholder{color:var(--muted)}
+#q::-webkit-search-cancel-button,#q::-webkit-search-decoration{-webkit-appearance:none; appearance:none; display:none}
+#q:focus{border-color:var(--emerald); outline:none; box-shadow:0 0 0 3px color-mix(in srgb, var(--emerald) 22%, transparent)}
+#qClear{position:absolute; right:8px; top:50%; transform:translateY(-50%); width:32px; height:32px; border:0; border-radius:50%; background:var(--line2); color:var(--ink2); font-size:17px; line-height:1; display:none; align-items:center; justify-content:center}
+#qClear.show{display:flex}
+.chips{display:flex; gap:7px; overflow-x:auto; padding:9px 1px 3px; scrollbar-width:none; -webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto; display:inline-flex; align-items:center; gap:5px; height:34px; padding:0 12px; border-radius:999px; border:1px solid var(--line); background:var(--card); color:var(--ink2); font-size:13px; font-weight:600; white-space:nowrap}
+.chip small{font-family:var(--mono); font-size:10.5px; color:var(--muted); font-weight:500}
+.chip[aria-pressed="true"]{background:var(--slate); color:#fff; border-color:var(--slate)}
+.chip[aria-pressed="true"] small{color:#9fb3c8}
+.chip.fav[aria-pressed="true"]{background:#b45309; border-color:#b45309}
+.quick{display:flex; gap:6px; overflow-x:auto; padding:2px 1px 4px; scrollbar-width:none; -webkit-overflow-scrolling:touch}
+.quick::-webkit-scrollbar{display:none}
+.quick .qlabel{flex:0 0 auto; font-size:11.5px; color:var(--muted); display:flex; align-items:center; padding-right:2px}
+.qchip{flex:0 0 auto; height:30px; padding:0 10px; border-radius:9px; border:1px dashed var(--line); background:transparent; color:var(--ink2); font-size:12.5px; white-space:nowrap}
+.qchip:active{background:var(--line2)}
+
+/* ---------- main ---------- */
+main{max-width:1120px; margin:0 auto; padding:14px 14px 0}
+.complex-banner{display:flex; gap:10px; align-items:flex-start; padding:12px 14px; margin-bottom:12px; border-radius:var(--radius); background:linear-gradient(120deg,var(--emerald-bg),var(--blue-bg)); border:1px solid color-mix(in srgb, var(--emerald) 35%, var(--line)); font-size:13px; color:var(--ink2)}
+.complex-banner b{color:var(--ink)}
+.complex-banner .ic{font-size:18px; line-height:1.2}
+.complex-banner .path{display:inline-flex; flex-wrap:wrap; gap:5px; margin-top:5px}
+.result-head{display:flex; flex-wrap:wrap; align-items:baseline; gap:8px; margin:2px 2px 10px; font-size:13px; color:var(--muted)}
+.result-head b{color:var(--ink); font-size:14px}
+.result-head .hl{color:var(--emerald-d); font-weight:700}
+.summary-strip{display:flex; flex-wrap:wrap; gap:6px; margin:0 2px 12px}
+.summary-strip button{font-size:11.5px; padding:4px 9px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--ink2)}
+#results{display:flex; flex-direction:column; gap:10px}
+
+/* ---------- card ---------- */
+.card{position:relative; background:var(--card); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden; scroll-margin-top:190px}
+.card.is-rel{border-style:dashed}
+.card-top{display:flex; align-items:center; flex-wrap:wrap; gap:6px; padding:12px 14px 0; padding-right:52px}
+.badge{display:inline-flex; align-items:center; height:22px; padding:0 8px; border-radius:6px; font-size:11.5px; font-weight:700; letter-spacing:0}
+.cat{background:var(--line2); color:var(--ink2)}
+.cat-대기{background:#e0f2fe; color:#0369a1}
+.cat-폐수{background:#e0e9ff; color:#1d4ed8}
+.cat-UT{background:#fef3c7; color:#92400e}
+.cat-화학물질{background:#ede9fe; color:#5b21b6}
+.cat-가스{background:#d1fae5; color:#065f46}
+.cat-폐기물{background:#e2e8f0; color:#334155}
+.cat-공통{background:#ccfbf1; color:#115e59}
+@media (prefers-color-scheme: dark){
+  .cat-대기{background:#0c2a40; color:#7dd3fc}
+  .cat-폐수{background:#14244a; color:#93c5fd}
+  .cat-UT{background:#3a2c0e; color:#fcd34d}
+  .cat-화학물질{background:#2a1d4d; color:#c4b5fd}
+  .cat-가스{background:#0c2f24; color:#6ee7b7}
+  .cat-폐기물{background:#1f2c3f; color:#cbd5e1}
+  .cat-공통{background:#0d2f2c; color:#5eead4}
+}
+.vt{font-weight:700}
+.vt-yes{background:var(--emerald-bg); color:var(--emerald-d)}
+.vt-no{background:var(--line2); color:var(--ink2)}
+.vt-cond{background:var(--amber-bg); color:var(--amber)}
+.vt-warn{background:var(--red-bg); color:var(--red)}
+.vt-info{background:var(--blue-bg); color:var(--blue)}
+.reltag{background:var(--blue-bg); color:var(--blue)}
+.memo-tag{background:var(--violet-bg); color:var(--violet)}
+.fav-btn{position:absolute; top:9px; right:9px; width:38px; height:38px; border:0; border-radius:10px; background:transparent; font-size:19px; line-height:1; color:#cbd5e1}
+.fav-btn.on{color:#f59e0b}
+.fav-btn:active{background:var(--line2)}
+.card-toggle{display:block; width:100%; text-align:left; border:0; background:transparent; padding:8px 14px 12px}
+.card .q{font-size:16px; font-weight:800; letter-spacing:-.02em; color:var(--ink)}
+.card .ans{margin-top:6px; font-size:13.5px; color:var(--ink2); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+.card .ans .k{display:inline-block; font-size:10.5px; font-weight:800; color:var(--emerald-d); background:var(--emerald-bg); padding:1px 6px; border-radius:5px; margin-right:5px; vertical-align:1px}
+.card .chev{display:inline-flex; align-items:center; gap:4px; margin-top:6px; font-size:11.5px; color:var(--muted); font-family:var(--mono)}
+.card.open .chev{color:var(--emerald-d)}
+.card.open .chev::after{content:"접기 ▴"}
+.card:not(.open) .chev::after{content:"자세히 보기 ▾"}
+.card-body{padding:0 14px 16px; border-top:1px solid var(--line2); margin-top:2px; animation:fade .16s ease}
+@keyframes fade{from{opacity:.4; transform:translateY(-2px)}to{opacity:1; transform:none}}
+@media (prefers-reduced-motion: reduce){.card-body{animation:none}}
+.sec{padding-top:13px}
+.sec-h{display:flex; align-items:center; gap:7px; font-size:12px; font-weight:800; letter-spacing:.02em; color:var(--muted); margin-bottom:6px; text-transform:uppercase}
+.sec-h .num{display:inline-flex; align-items:center; justify-content:center; width:19px; height:19px; border-radius:6px; background:var(--slate); color:#fff; font-family:var(--mono); font-size:11px}
+.verdict-box{display:flex; gap:10px; align-items:flex-start; padding:11px 12px; border-radius:12px; background:var(--emerald-bg); border:1px solid color-mix(in srgb,var(--emerald) 28%, var(--line)); font-size:14.5px; font-weight:700; color:var(--ink); line-height:1.5}
+.verdict-box.vt-box-no,.verdict-box.vt-box-cond{background:var(--amber-bg); border-color:color-mix(in srgb,var(--amber) 30%, var(--line))}
+.verdict-box.vt-box-warn{background:var(--red-bg); border-color:color-mix(in srgb,var(--red) 28%, var(--line))}
+.verdict-box.vt-box-info{background:var(--blue-bg); border-color:color-mix(in srgb,var(--blue) 26%, var(--line))}
+.verdict-box .vbadge{flex:0 0 auto; font-size:11px; font-weight:800; padding:2px 7px; border-radius:6px; background:rgba(0,0,0,.08); margin-top:2px}
+ul.detail{margin:0; padding-left:18px; display:flex; flex-direction:column; gap:6px; font-size:13.5px; color:var(--ink2)}
+ul.detail li::marker{color:var(--emerald)}
+.lawbox{border:1px solid var(--line); border-radius:12px; overflow:hidden; background:var(--paper)}
+.law-top{display:flex; flex-wrap:wrap; gap:6px 8px; align-items:center; padding:9px 11px; border-bottom:1px solid var(--line2); background:var(--card)}
+.law-name{font-weight:800; font-size:13.5px; color:var(--ink)}
+.law-art{font-family:var(--mono); font-size:12px; color:var(--emerald-d); background:var(--emerald-bg); padding:2px 7px; border-radius:6px}
+.law-eff{font-size:11.5px; color:var(--muted)}
+.srcchip{font-size:10.5px; font-weight:700; padding:2px 6px; border-radius:5px; background:var(--line2); color:var(--ink2)}
+.srcchip.src-원문{background:var(--emerald-bg); color:var(--emerald-d)}
+.law-quote{margin:0; padding:9px 11px; font-size:13px; color:var(--ink2); line-height:1.62; border-left:3px solid var(--emerald); background:var(--card)}
+.law-meta{display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center; padding:8px 11px; font-size:12.5px; color:var(--ink2); border-top:1px solid var(--line2)}
+.law-meta b{color:var(--red); font-weight:700}
+.law-link{margin-left:auto; font-family:var(--mono); font-size:11.5px; text-decoration:none; font-weight:700; padding:4px 8px; border-radius:7px; background:var(--blue-bg); color:var(--blue); white-space:nowrap}
+.casebox{border:1px solid var(--line); border-radius:12px; padding:11px 12px; background:var(--paper)}
+.case-title{font-size:13.5px; font-weight:800; color:var(--ink); margin-bottom:4px}
+.case-body{font-size:13px; color:var(--ink2)}
+.case-point{margin-top:8px; padding:8px 10px; border-radius:9px; background:var(--amber-bg); color:var(--ink); font-size:12.5px; line-height:1.55}
+.case-point b{color:var(--amber)}
+.rel-row{display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-top:10px; font-size:11.5px; color:var(--muted)}
+.rel-chip{font-size:12px; padding:5px 9px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--ink2); text-align:left}
+.rel-chip:active{background:var(--line2)}
+.out-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+.obtn{display:flex; align-items:center; gap:7px; padding:11px 10px; border-radius:11px; border:1px solid var(--line); background:var(--card); font-size:12.5px; font-weight:700; color:var(--ink); text-align:left; line-height:1.3; min-height:46px}
+.obtn:hover{border-color:var(--emerald)}
+.obtn:active{transform:translateY(1px)}
+.obtn .oi{font-size:15px}
+.obtn.kakao{border-color:#fde68a; background:#fffbeb; color:#78350f}
+.obtn.formal{border-color:#bfdbfe; background:#eff6ff; color:#1e3a8a}
+.obtn.print{border-color:#d1d5db; background:var(--card)}
+.obtn.file{border-color:#a7f3d0; background:#ecfdf5; color:#065f46}
+@media (prefers-color-scheme: dark){
+  .obtn.kakao{background:#2d2410; border-color:#5b4410; color:#fcd34d}
+  .obtn.formal{background:#0f1f3d; border-color:#1e3a8a; color:#93c5fd}
+  .obtn.file{background:#0b2c22; border-color:#065f46; color:#6ee7b7}
+}
+.mini-note{font-size:11px; color:var(--muted); margin-top:8px; line-height:1.5}
+
+/* ---------- empty / memo ---------- */
+.empty{text-align:center; padding:38px 16px; color:var(--muted); font-size:13.5px; background:var(--card); border:1px dashed var(--line); border-radius:var(--radius)}
+.empty b{display:block; color:var(--ink); font-size:15px; margin-bottom:4px}
+.memo-wrap{margin-top:18px; background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:14px}
+.memo-head{display:flex; flex-wrap:wrap; align-items:center; gap:8px}
+.memo-head h2{font-size:15px; font-weight:800}
+.memo-head p{font-size:12px; color:var(--muted); flex:1; min-width:180px}
+.btn{display:inline-flex; align-items:center; justify-content:center; gap:6px; height:40px; padding:0 14px; border-radius:10px; border:1px solid var(--line); background:var(--card); font-size:13px; font-weight:700; color:var(--ink)}
+.btn.primary{background:var(--emerald); border-color:var(--emerald); color:#fff}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--red); border-color:color-mix(in srgb,var(--red) 35%, var(--line))}
+.memo-form{display:grid; grid-template-columns:1fr; gap:8px; margin-top:12px}
+.memo-form label{display:flex; flex-direction:column; gap:4px; font-size:12px; font-weight:700; color:var(--ink2)}
+.memo-form input,.memo-form textarea,.memo-form select{width:100%; font-family:var(--read); font-size:14px; color:var(--ink); background:var(--paper); border:1px solid var(--line); border-radius:9px; padding:9px 10px}
+.memo-form textarea{min-height:70px; resize:vertical}
+.memo-form .row2{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+.memo-actions{display:flex; gap:8px; justify-content:flex-end; margin-top:4px}
+
+/* ---------- copy sheet ---------- */
+.overlay{position:fixed; inset:0; z-index:80; background:rgba(15,23,42,.55); display:flex; align-items:flex-end; justify-content:center; padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
+.sheet{width:100%; max-width:640px; max-height:82vh; background:var(--card); color:var(--ink); border-radius:18px; border:1px solid var(--line); box-shadow:0 20px 50px rgba(0,0,0,.35); padding:14px; display:flex; flex-direction:column; gap:8px}
+.sheet-top{display:flex; align-items:center; justify-content:space-between; gap:8px}
+.sheet-top strong{font-size:15px}
+.sheet-top button{border:1px solid var(--line); background:var(--card); border-radius:9px; height:34px; padding:0 11px; font-size:12.5px; font-weight:700}
+.sheet-tip{font-size:12px; color:var(--muted); line-height:1.5}
+#copyArea{width:100%; flex:1; min-height:220px; resize:vertical; font-family:var(--read); font-size:13px; line-height:1.6; color:var(--ink); background:var(--paper); border:1px solid var(--line); border-radius:11px; padding:10px; white-space:pre-wrap; -webkit-user-select:text; user-select:text}
+.sheet-actions{display:flex; gap:8px; justify-content:flex-end}
+@media (min-width:720px){.overlay{align-items:center}}
+
+/* ---------- toast ---------- */
+#toast{position:fixed; left:50%; bottom:calc(24px + env(safe-area-inset-bottom)); transform:translate(-50%,20px); background:var(--slate); color:#fff; font-size:13px; font-weight:600; padding:10px 16px; border-radius:999px; box-shadow:0 10px 30px rgba(0,0,0,.3); opacity:0; pointer-events:none; transition:all .2s ease; z-index:90; max-width:calc(100vw - 32px); text-align:center}
+#toast.show{opacity:1; transform:translate(-50%,0)}
+
+/* ---------- footer ---------- */
+.foot{max-width:1120px; margin:22px auto 0; padding:14px; font-size:11.5px; color:var(--muted); line-height:1.7; border-top:1px solid var(--line)}
+.foot b{color:var(--ink2)}
+
+/* ---------- print sheet ---------- */
+#printSheet{display:none}
+@media print{
+  @page{size:A4; margin:14mm 13mm}
+  body{background:#fff !important; color:#111 !important; font-size:10.5pt; padding:0 !important}
+  body > *:not(#printSheet){display:none !important}
+  #printSheet{display:block !important; color:#111; font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif; line-height:1.55}
+  #printSheet .ps-head{display:flex; justify-content:space-between; align-items:flex-end; border-bottom:2.5px solid #0f172a; padding-bottom:6px; margin-bottom:10px}
+  #printSheet .ps-brand{font-family:var(--mono); font-size:8.5pt; letter-spacing:.12em; color:#475569}
+  #printSheet .ps-brand b{font-size:12pt; letter-spacing:-.02em; color:#0f172a; display:block}
+  #printSheet .ps-id{font-family:var(--mono); font-size:8pt; color:#475569; text-align:right}
+  #printSheet h2{font-size:14pt; line-height:1.35; margin:0 0 6px; color:#0f172a}
+  #printSheet .ps-badges{margin:0 0 8px; font-size:8.5pt; color:#334155}
+  #printSheet .ps-badges span{display:inline-block; border:1px solid #94a3b8; border-radius:3px; padding:1px 5px; margin-right:4px}
+  #printSheet h3{font-size:10.5pt; margin:11px 0 4px; padding-left:6px; border-left:4px solid #059669; color:#0f172a}
+  #printSheet p,#printSheet li{font-size:9.8pt; color:#1e293b}
+  #printSheet ul{margin:0; padding-left:16px}
+  #printSheet .ps-quote{margin:4px 0; padding:5px 8px; border:1px solid #cbd5e1; background:#f8fafc; font-size:9.2pt}
+  #printSheet .ps-meta{font-size:8.8pt; color:#334155; margin-top:3px}
+  #printSheet .ps-foot{margin-top:12px; padding-top:6px; border-top:1px solid #94a3b8; font-size:7.8pt; color:#64748b}
+  #printSheet .ps-page{break-inside:avoid}
+}
+
+/* ---------- responsive ---------- */
+@media (min-width:720px){
+  .out-grid{grid-template-columns:repeat(4,1fr)}
+  .memo-form{grid-template-columns:1fr 1fr}
+  .memo-form .full{grid-column:1 / -1}
+  .card .q{font-size:17px}
+  main{padding:18px 20px 0}
+  .searchwrap{padding:12px 20px 8px}
+  .hero{padding:calc(26px + env(safe-area-inset-top)) 20px 22px}
+}
+@media (max-width:400px){
+  .out-grid{grid-template-columns:1fr}
+  .memo-form .row2{grid-template-columns:1fr}
+}
+
+/* ---------- 실시간 법령·AI (v2) ---------- */
+.hero-actions{display:flex; flex-wrap:wrap; gap:8px; margin-top:15px}
+.lbtn{display:inline-flex; align-items:center; gap:7px; height:42px; padding:0 14px; border-radius:12px; font-size:12.8px; font-weight:800; letter-spacing:-.01em; border:1px solid transparent; min-width:0}
+.lbtn.primary{background:#34d399; color:#04231a; box-shadow:0 10px 22px -16px rgba(52,211,153,.95)}
+.lbtn.ghost{background:rgba(255,255,255,.08); color:#e6edf5; border-color:rgba(255,255,255,.22)}
+.lbtn.light{background:var(--card); color:var(--ink); border-color:var(--line)}
+.lbtn:active{transform:translateY(1px)}
+.lbtn[disabled]{opacity:.5}
+.mode{display:inline-flex; align-items:center; gap:7px; margin-top:11px; padding:7px 11px; border-radius:10px; font-size:11.5px; line-height:1.45; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.16); color:#cbd5e1}
+.mode b{color:#7dd3fc; font-family:var(--mono); font-size:11px}
+.mode i{width:7px; height:7px; border-radius:50%; background:#34d399; flex:0 0 auto; box-shadow:0 0 0 3px rgba(52,211,153,.18)}
+.mode.static{background:rgba(251,191,36,.13); border-color:rgba(251,191,36,.34); color:#fde68a}
+.mode.static i{background:#fbbf24; box-shadow:0 0 0 3px rgba(251,191,36,.16)}
+.mode.offline{background:rgba(148,163,184,.12); border-color:rgba(148,163,184,.3); color:#cbd5e1}
+.mode.offline i{background:#94a3b8; box-shadow:none}
+
+.live-panel{margin:0 0 12px; border-radius:var(--radius); border:1px solid color-mix(in srgb, var(--blue) 38%, var(--line)); background:linear-gradient(180deg, var(--blue-bg), var(--card) 46%); overflow:hidden; box-shadow:var(--shadow)}
+.live-head{display:flex; flex-wrap:wrap; align-items:center; gap:7px; padding:11px 13px; border-bottom:1px solid var(--line2)}
+.live-head .tag{font-family:var(--mono); font-size:10px; letter-spacing:.15em; text-transform:uppercase; color:var(--blue)}
+.live-head h2{font-size:14.5px; font-weight:800; min-width:0; overflow-wrap:anywhere}
+.live-head .st{margin-left:auto; font-family:var(--mono); font-size:11px; color:var(--muted); white-space:nowrap}
+.live-head .x{border:0; background:transparent; color:var(--muted); font-size:18px; line-height:1; padding:2px 4px; border-radius:7px}
+.live-body{padding:11px 13px 13px; display:flex; flex-direction:column; gap:9px}
+.live-note{font-size:12px; color:var(--ink); background:var(--amber-bg); border-radius:9px; padding:8px 10px; line-height:1.55}
+.live-note.err{background:var(--red-bg); color:var(--ink)}
+.live-note.info{background:var(--line2); color:var(--ink2)}
+.lawlist{display:flex; flex-direction:column; gap:7px}
+.lawcard{border:1px solid var(--line); border-left:3px solid var(--blue); border-radius:11px; background:var(--card); padding:9px 11px}
+.lawcard .lc-top{display:flex; flex-wrap:wrap; align-items:center; gap:5px}
+.lawcard .lc-name{font-weight:800; font-size:13px; color:var(--ink)}
+.lawcard .lc-art{font-family:var(--mono); font-size:11px; color:var(--blue); background:var(--blue-bg); padding:1px 6px; border-radius:5px}
+.lawcard .lc-meta{font-size:10.8px; color:var(--muted); margin-left:auto}
+.lawcard .lc-title{font-size:12.8px; font-weight:700; color:var(--ink); margin-top:3px}
+.lawcard .lc-ex{font-size:12.3px; color:var(--ink2); margin-top:4px; line-height:1.6}
+.lawcard .lc-links{display:flex; flex-wrap:wrap; gap:10px; margin-top:6px; font-size:11.3px}
+.lawcard .lc-links a{color:var(--blue); font-weight:700; text-decoration:none}
+.lawcard .lc-soon{font-size:10.5px; font-weight:700; color:var(--amber); background:var(--amber-bg); padding:1px 6px; border-radius:5px}
+.live-actions{display:flex; flex-wrap:wrap; gap:7px}
+.live-actions .btn,.live-actions .lbtn{height:36px; font-size:12.3px; padding:0 12px}
+.live-draft{border:1px solid var(--line); border-radius:12px; background:var(--card); padding:11px 12px}
+.live-draft .ld-top{display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:6px}
+.live-draft .ld-vt{font-size:11px; font-weight:800; padding:2px 7px; border-radius:6px; background:var(--emerald-bg); color:var(--emerald-d)}
+.live-draft h3{font-size:13.5px; font-weight:800; margin:2px 0 4px}
+.live-draft .ld-ans{font-size:13px; color:var(--ink); line-height:1.6}
+.live-draft ul{margin:6px 0 0; padding-left:17px}
+.live-draft li{font-size:12.5px; color:var(--ink2); margin-bottom:3px; line-height:1.55}
+.live-draft .ld-law{margin-top:8px; padding:7px 9px; border-radius:8px; background:var(--paper); font-size:12px; color:var(--ink2)}
+.live-draft .ld-law b{color:var(--ink)}
+.live-skel{display:flex; flex-direction:column; gap:7px}
+.live-skel div{height:13px; border-radius:6px; background:linear-gradient(90deg, var(--line2), var(--line), var(--line2)); background-size:200% 100%; animation:lsh 1.1s linear infinite}
+.live-skel div:nth-child(2){width:82%} .live-skel div:nth-child(3){width:64%}
+@keyframes lsh{0%{background-position:200% 0} 100%{background-position:-200% 0}}
+.spin{display:inline-block; width:12px; height:12px; border:2px solid currentColor; border-right-color:transparent; border-radius:50%; animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.badge.live-tag{background:var(--blue-bg); color:var(--blue)}
+.live-cta{margin:12px 0 0; padding:12px; border-radius:var(--radius); border:1px dashed color-mix(in srgb, var(--blue) 42%, var(--line)); background:var(--card); display:flex; flex-wrap:wrap; align-items:center; gap:9px}
+.live-cta p{flex:1 1 200px; min-width:0; font-size:12.3px; color:var(--ink2); line-height:1.5}
+.live-cta b{color:var(--ink)}
+/* 설정 모달 */
+.setrow{display:flex; flex-direction:column; gap:4px; margin-top:8px}
+.setrow label{font-size:12px; font-weight:800; color:var(--ink2)}
+.setrow input,.setrow select{width:100%; font-family:var(--read); font-size:14px; color:var(--ink); background:var(--paper); border:1px solid var(--line); border-radius:9px; padding:10px 11px}
+.setstate{display:flex; flex-wrap:wrap; gap:6px; font-size:12px; color:var(--ink2); margin-top:4px}
+.setstate span{padding:4px 8px; border-radius:7px; background:var(--line2); font-family:var(--mono); font-size:11px}
+.setstate span.on{background:var(--emerald-bg); color:var(--emerald-d); font-weight:700}
+.setstate span.off{background:var(--amber-bg); color:var(--amber)}
+.sethelp{font-size:11.5px; color:var(--muted); line-height:1.6; margin-top:6px}
+.setsheet-actions{display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-end; margin-top:10px}
+@media (min-width:720px){.live-cta p{font-size:12.8px}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-in">
+    <div class="hero-top">
+      <span class="eyebrow">ECO-LAW Q&A · DRAFT v0.1</span>
+      <span class="hero-date">법령 기준 2026-12-17</span>
+    </div>
+    <h1>환경·안전 6대 분야 <span>통합 Q&A</span></h1>
+    <p class="lead">대기 · 폐수 · UT · 화학물질 · 가스 · 폐기물 — 단어 하나만 치면 <b>즉답 결론 → 실무 해설 → 근거 법령 → 현장·단속 사례 → 보고·공유용 아웃팅</b>까지 한 번에 나옵니다. 여러 분야에 걸친 복합 질문은 연관 카드를 함께 묶어 보여줍니다.</p>
+    <div class="stats">
+      <span class="stat">Q&amp;A <b id="statTotal">0</b>건</span>
+      <span class="stat">6대 분야 + 공통·산안</span>
+      <span class="stat">근거법령 <b>law.go.kr</b> 링크</span>
+      <span class="stat">카톡·공식문구·A4 인쇄·HTML 내보내기</span>
+    </div>
+    <div class="hero-actions">
+      <button class="lbtn primary" type="button" data-act="live-open">🌐 실시간 법령·AI 확장 조회</button>
+      <button class="lbtn ghost" type="button" data-act="set-open">⚙️ AI·실시간 설정</button>
+    </div>
+    <div class="mode" id="modeBadge"><i></i><span>백엔드 확인 중…</span></div>
+  </div>
+</header>
+
+<div class="searchwrap">
+  <div class="searchwrap-in">
+    <div class="searchrow">
+      <div class="searchbox">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+        <input id="q" type="search" inputmode="search" autocomplete="off" enterkeyhint="search" aria-label="통합 검색" placeholder="단어 하나면 됩니다 — 예: 아르곤, 방류벽, 보일러, TMS, 차압계">
+        <button id="qClear" type="button" aria-label="검색어 지우기">×</button>
+      </div>
+    </div>
+    <div class="chips" id="catChips" role="group" aria-label="분야 필터"></div>
+    <div class="quick" id="quickChips"></div>
+  </div>
+</div>
+
+<main>
+  <div id="matchBanner" class="complex-banner" hidden></div>
+  <section id="livePanel" class="live-panel" hidden aria-label="실시간 법령 조회"></section>
+  <div id="resultHead" class="result-head"></div>
+  <div id="results"></div>
+  <div id="empty" class="empty" hidden></div>
+
+  <section class="live-cta" aria-label="실시간 확장">
+    <p><b>여기 없는 질문인가요?</b> 국가법령정보센터(law.go.kr)를 지금 조회해 조문 근거까지 가져오고, AI가 5단 구조로 정리해 이 앱에 계속 쌓아 둡니다.</p>
+    <button class="lbtn light" type="button" data-act="live-open">🌐 실시간 법령·AI 확장 조회</button>
+  </section>
+
+  <section class="memo-wrap" aria-label="내 Q&A 메모">
+    <div class="memo-head">
+      <h2>내 Q&amp;A 메모·사례 추가</h2>
+      <p>현장에서 새로 알게 된 질문·사례를 등록하면 검색·아웃팅에 바로 포함됩니다. 이 기기의 저장소(localStorage)에 남습니다.</p>
+      <button id="btnAddMemo" class="btn primary" type="button">＋ 새 메모 추가</button>
+    </div>
+    <form id="memoForm" class="memo-form" hidden>
+      <label>분야
+        <select id="mCat">
+          <option value="대기">대기</option><option value="폐수">폐수</option><option value="UT">UT</option>
+          <option value="화학물질">화학물질</option><option value="가스">가스</option><option value="폐기물">폐기물</option>
+          <option value="공통">공통·산안</option>
+        </select>
+      </label>
+      <label>결론 유형
+        <select id="mVT">
+          <option value="cond">조건부 해당</option><option value="yes">대상·해당</option>
+          <option value="no">비대상</option><option value="warn">의무·주의</option><option value="info">안내</option>
+        </select>
+      </label>
+      <label class="full">질문 (한 줄) <input id="mQ" type="text" required placeholder="예: 폐수 pH계 고장 시 24시간 내 조치 의무가 있나?"></label>
+      <label class="full">즉답 결론 (1~2줄) <input id="mA" type="text" required placeholder="현장에서 바로 판단할 수 있는 결론"></label>
+      <label class="full">상세 해설 (줄바꿈으로 구분) <textarea id="mD" placeholder="판단 기준·예외·주의사항을 줄단위로"></textarea></label>
+      <label>근거 법령명 <input id="mLN" type="text" placeholder="예: 물환경보전법"></label>
+      <label>조항 <input id="mLA" type="text" placeholder="예: 제38조의2"></label>
+      <label class="full">조문 인용·요지 <textarea id="mLQ" placeholder="조문 발췌 또는 요지"></textarea></label>
+      <label class="full">현장·단속 사례 및 대응 포인트 <textarea id="mC" placeholder="사례 본문 — 대응 포인트는 '→' 뒤에 적으면 강조됩니다"></textarea></label>
+      <div class="memo-actions full">
+        <button type="button" id="mCancel" class="btn ghost">취소</button>
+        <button type="submit" class="btn primary">저장</button>
+      </div>
+    </form>
+  </section>
+
+  <footer class="foot">
+    <b>ECO-LAW Q&A 초안 (v0.1)</b> · 법령 기준일 2026-12-17 · 수록 조문은 국가법령정보센터(law.go.kr) 현행본을 대조해 정리했습니다. 조문 인용 옆의 <b>‘원문’</b>은 발췌, <b>‘요지’</b>는 실무용 정리입니다. 행정처분·사례는 공표된 처분기준(별표)과 단속·지도점검 패턴을 유형화한 참고 자료이며, 개별 사안의 최종 판단은 관할 행정기관·최신 법령 원문 확인 후 확정하십시오. 화학물질·가스·폐기물 세부 기준은 사업장 규모·물질·지역에 따라 달라질 수 있습니다.
+  </footer>
+</main>
+
+<div id="copyOverlay" class="overlay" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="copyTitle">
+    <div class="sheet-top"><strong id="copyTitle">복사할 내용</strong><button id="copyClose" type="button">닫기</button></div>
+    <p class="sheet-tip" id="copyTip"></p>
+    <textarea id="copyArea" readonly spellcheck="false"></textarea>
+    <div class="sheet-actions">
+      <button id="copySelect" class="btn" type="button">전체 선택</button>
+      <button id="copyRetry" class="btn primary" type="button">다시 복사 시도</button>
+    </div>
+  </div>
+</div>
+<div id="setOverlay" class="overlay" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+    <div class="sheet-top"><strong id="setTitle">⚙️ AI·실시간 설정</strong><button id="setClose" type="button">닫기</button></div>
+    <p class="sheet-tip">OpenAI API 키를 넣으면 law.go.kr에서 가져온 조문을 근거로 <b>즉답·해설·근거·사례</b> 5단 구조를 자동으로 만들어 이 앱에 계속 쌓아 둡니다. 키는 이 앱의 서버(내 PC 안 <code>data/settings.json</code>, 권한 0600)에만 저장되고 GitHub·외부로 나가지 않습니다.</p>
+    <div class="setstate" id="setState"></div>
+    <div class="setrow">
+      <label for="setKey">OpenAI API 키 (sk-…)</label>
+      <input id="setKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-로 시작하는 키를 붙여넣으세요">
+    </div>
+    <div class="setrow">
+      <label for="setModel">모델</label>
+      <select id="setModel">
+        <option value="gpt-4o-mini">gpt-4o-mini · 빠름·저렴 (권장)</option>
+        <option value="gpt-4.1-mini">gpt-4.1-mini</option>
+        <option value="gpt-4o">gpt-4o · 정확도 우선</option>
+        <option value="gpt-4.1">gpt-4.1 · 정확도 우선</option>
+      </select>
+    </div>
+    <p class="sethelp" id="setHelp">키가 없어도 <b>law.go.kr 실시간 조회</b>는 그대로 동작합니다(관련 법령·조문·원문 링크). AI 요약만 키가 필요합니다. 등록한 키는 ‘키 삭제’로 언제든 지울 수 있습니다.</p>
+    <div class="setsheet-actions">
+      <button id="setClear" class="btn danger" type="button">키 삭제</button>
+      <button id="setSave" class="btn primary" type="button">저장</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="printSheet" aria-hidden="true"></div>
+
+<script>
+/* ============ DATA ============ */
+const BASE = [
+ {
+  "id": "A01",
+  "cat": "대기",
+  "q": "방지시설 차압계·전류계가 고장 났는데 방치하면 처벌되나?",
+  "vt": "warn",
+  "verdict": "의무·주의",
+  "tags": [
+   "차압계",
+   "전류계",
+   "방지시설",
+   "측정기기",
+   "사물인터넷",
+   "IoT",
+   "TMS",
+   "운영일지"
+  ],
+  "answer": "방치하면 위반입니다. 계측기는 법정 부착·운영 대상이고, 고장 상태를 알면서도 ‘정상 가동 중’으로 기록할 수 없습니다.",
+  "detail": [
+   "1~3종 사업장은 굴뚝자동측정기기(TMS)와 적산전력계, 4·5종 사업장은 사물인터넷(IoT) 측정기기가 법정 부착 대상입니다. IoT는 여과집진·흡착시설에 전류계+차압계+온도계, 흡수시설에 전류계+pH계, 그 밖에는 전류계가 기본입니다(시행규칙 별표 9의2).",
+   "TMS 배출구와 연결된 방지시설은 TMS 자동전송으로 갈음되어 IoT 부착이 면제됩니다. 즉 ‘TMS가 있으니 차압계가 없어도 된다’는 사업장과 ‘4·5종이라 차압계가 법정’인 사업장을 먼저 구분해야 합니다.",
+   "고장 시: ① 즉시 수리 요청(수리일시·내역 기록) ② 수리 전까지 운영일지에 고장 사실과 대체 확인 방법 기재 ③ 배출허용기준 초과가 우려되면 자가측정·가동 제한으로 확대 방지. ‘고장 방치 + 기준 초과’가 겹치면 처분 수위가 올라갑니다."
+  ],
+  "law": {
+   "name": "대기환경보전법",
+   "art": "제32조 · 시행령 제17조 · 시행규칙 별표 9의2",
+   "eff": "시행 2026.12.10",
+   "src": "요지",
+   "quote": "사업자는 오염물질 배출량과 배출허용기준 준수 여부, 방지시설의 적정 가동 여부를 확인할 수 있는 측정기기(적산전력계·굴뚝자동측정기기·사물인터넷 측정기기)를 부착·운영해야 한다. 4종·5종 사업장은 시행규칙 별표 9의2에 따라 방지시설 종류별로 전류계·차압계·온도계·pH계를 부착한다.",
+   "penalty": "측정기기 부착·운영 의무 위반은 조치명령·과태료 부과 대상(대기환경보전법 제89조~제93조 벌칙·과태료)"
+  },
+  "case": {
+   "t": "유형 사례 — 여과집진시설 차압계 고장 방치 후 먼지 기준 초과",
+   "b": "지자체 지도점검에서 차압계가 수주간 고장 난 채 운전 중이었고, 같은 기간 TMS 먼지 농도가 기준을 순간 초과한 기록이 확인된 유형입니다. 사업장은 ‘계측기 고장’을 주장했지만 방지시설 정상 가동을 입증할 자료가 없어 개선명령과 과태료가 함께 부과되는 패턴이 나옵니다.",
+   "p": "고장 발견 즉시 ‘고장 일시–수리 요청–완료’ 3종 기록을 운영일지에 남기고, 수리 전까지 대체 확인(수동 차압 측정·가동 전류 확인)을 남겨 두십시오."
+  },
+  "rel": [
+   "A02",
+   "A07",
+   "A05"
+  ]
+ },
+ {
+  "id": "A02",
+  "cat": "대기",
+  "q": "방지시설 운영일지는 누가, 언제까지 보관해야 하나?",
+  "vt": "info",
+  "verdict": "안내",
+  "tags": [
+   "운영일지",
+   "운영기록부",
+   "기록보존",
+   "1년",
+   "3종",
+   "4종",
+   "5종",
+   "전산기록"
+  ],
+  "answer": "4·5종은 운영기록부에 매일 기록하고 최종 기재일부터 1년간 보존(전산 기록 가능, IoT 자동전송으로 갈음 가능). 1~3종은 운영기간 중 항목을 전산에 의한 방법으로 기록·보존합니다.",
+  "detail": [
+   "기록 항목은 ① 시설 가동시간 ② 대기오염물질 배출량 ③ 자가측정에 관한 사항 ④ 시설관리 및 운영자 ⑤ 그 밖의 중요사항입니다(시행규칙 제36조).",
+   "4·5종은 별지 제7호서식 운영기록부에 매일 기록 후 최종 기재일부터 1년간 보존이 원칙이고, 테이프·디스켓 등 전산 기록도 인정됩니다. 시행규칙 2026.7.15 개정으로 IoT 측정기기 관제센터 자동전송 시 기록을 갈음할 수 있게 됐습니다.",
+   "1~3종은 시행규칙 제36조제1항에 따라 기후에너지환경부장관이 정하는 전산 방법으로 기록·보존합니다. 다만 TMS 모든 배출구 자동전송 사업장은 자동전송으로 갈음 가능합니다."
+  ],
+  "law": {
+   "name": "대기환경보전법 시행규칙",
+   "art": "제36조(배출시설 및 방지시설의 운영기록 보존)",
+   "eff": "시행 2026.12.10",
+   "src": "원문",
+   "quote": "4종·5종사업장을 설치·운영하는 사업자는 배출시설 및 방지시설의 운영기간 중 다음 각 호의 사항을 … 별지 제7호서식의 배출시설 및 방지시설의 운영기록부에 매일 기록하고 최종 기재한 날부터 1년간 보존하는 방법 또는 기후에너지환경부장관이 정하여 고시하는 전산에 의한 방법으로 기록·보존해야 한다.",
+   "penalty": "기록·보존 의무 위반은 조치명령·과태료 부과 대상"
+  },
+  "case": {
+   "t": "유형 사례 — 운영일지 소급 작성 적발",
+   "b": "점검 공무원이 같은 필체·같은 펜으로 몇 달 치 일지가 한 번에 작성된 정황을 지적하고, TMS·전력 사용량 자료와 대조해 허위 기재로 지적한 유형입니다. 현장 점검은 기록과 계측 데이터를 교차 확인합니다.",
+   "p": "일지는 그날 기록, 고장·교체·원료 변경은 그날 메모. 월별로 TMS·전력량과 어긋나지 않는지 10분 점검하십시오."
+  },
+  "rel": [
+   "A01",
+   "A03"
+  ]
+ },
+ {
+  "id": "A03",
+  "cat": "대기",
+  "q": "대기 자가측정은 배출구별로 몇 회, 어떤 항목을 재나?",
+  "vt": "info",
+  "verdict": "안내",
+  "tags": [
+   "자가측정",
+   "주기",
+   "배출구",
+   "1종",
+   "2종",
+   "3종",
+   "4종",
+   "5종",
+   "특정대기유해물질",
+   "SEMS"
+  ],
+  "answer": "사업장 종별이 아니라 ‘배출구별’ 연간 발생량으로 주기가 정해집니다. 1종 매주 1회 / 2종 매월 2회 / 3종 2개월 1회 / 4·5종 반기 1회 이상입니다.",
+  "detail": [
+   "배출구 구분(먼지·황산화물·질소산화물 연간 발생량 합계): 제1종 80톤 이상 → 매주 1회, 제2종 20~80톤 → 매월 2회, 제3종 10~20톤 → 2개월 1회, 제4종 2~10톤·제5종 2톤 미만 → 반기 1회 이상.",
+   "예외: 제3~5종 배출구에서 별표 8의2 기준 이상의 특정대기유해물질이 배출되면 해당 물질은 매월 2회 이상. 다환방향족탄화수소는 반기 1회 이상. TMS가 설치된 배출구는 자동측정되는 항목에 한해 자가측정을 갈음합니다.",
+   "완화 기준(별표 11 비고 8): 최근 1년간 오염도 검사 결과가 계속 배출허용기준의 30% 이내이면 1종 매월 2회·2종 매월 1회·3종 분기 1회·4·5종 연 1회로 줄일 수 있습니다. 방지시설 설치면제 사업장은 연 1회 이상.",
+   "측정대행업자에게 맡기는 경우에도‘측정 성실성’ 관련 준수사항 위반 업체와 계약하면 주기 완화(비고 8·9)를 적용받지 못합니다."
+  ],
+  "law": {
+   "name": "대기환경보전법 시행규칙",
+   "art": "제52조 · 별표 11(자가측정의 대상·항목 및 방법)",
+   "eff": "시행 2026.12.10 · 별표 11 개정 2026.7.15",
+   "src": "원문",
+   "quote": "제1종 배출구(먼지·황산화물 및 질소산화물의 연간 발생량 합계가 80톤 이상인 배출구) 매주 1회 이상 … 제5종 배출구(2톤 미만) 반기마다 1회 이상. 비고 1. 제3종부터 제5종까지의 배출구에서 별표 8의2에 따른 기준 이상의 특정대기 유해물질이 배출되는 경우에는 위 표에도 불구하고 매월 2회 이상 해당 오염물질에 대하여 자가측정을 하여야 한다.",
+   "penalty": "자가측정 미실시·허위 기록: 조치명령·과태료 및 행정처분 기준 적용"
+  },
+  "case": {
+   "t": "유형 사례 — 배출구별 주기 혼동으로 3종 배출구 측정 누락",
+   "b": "사업장 전체 종별(4종)만 보고 반기 1회로 관리하다가, 특정 배출구의 연간 발생량이 3종(10~20톤)에 해당해 2개월 주기가 누락된 유형입니다. ‘사업장 종별≠배출구 종별’이라는 점이 반복 지적됩니다.",
+   "p": "매년 초 배출구별 발생량 합계를 다시 계산해 배출구별 자가측정 달력을 만드십시오. 특정대기유해물질 배출 배출구는 별도로 표시하십시오."
+  },
+  "rel": [
+   "A02",
+   "A04",
+   "A06"
+  ]
+ },
+ {
+  "id": "A04",
+  "cat": "대기",
+  "q": "대기 자가측정 결과보고 기한은? 반기별 제출 예외도 있나?",
+  "vt": "info",
+  "verdict": "안내",
+  "tags": [
+   "자가측정",
+   "결과보고",
+   "기한",
+   "상반기",
+   "하반기",
+   "7월 31일",
+   "SEMS",
+   "전산 입력"
+  ],
+  "answer": "상반기분은 7월 31일, 하반기분은 다음 해 1월 31일까지가 원칙입니다. 전산(SEMS)으로 입력·제출하면 결과 발생 기준 다음 달까지 입력하는 방식으로 갈음될 수 있습니다.",
+  "detail": [
+   "측정 결과는 시행규칙 제52조에 따라 관할 시·도지사(또는 유역·지방환경청)에 보고합니다. 전산 기록·보존 방법을 이용하는 경우 별도 제출을 생략할 수 있습니다.",
+   "전산 입력은 ‘측정 결과가 발생한 달의 다음 달까지’가 실무 기한이므로, 반기 보고일(7.31/1.31)을 기다리지 말고 측정 건별로 바로 입력하는 편이 안전합니다.",
+   "측정을 대행한 업체의 성적서만 챙기고 입력을 놓치면 미보고로 잡힐 수 있습니다. 대행사와 ‘성적서 전달 + 입력 책임’을 계약서에 명시하십시오."
+  ],
+  "law": {
+   "name": "대기환경보전법",
+   "art": "제39조 · 시행규칙 제52조",
+   "eff": "시행 2026.10.1",
+   "src": "요지",
+   "quote": "사업자는 배출시설 운영 시 나오는 오염물질을 자가측정하거나 측정대행업자에게 측정하게 하고, 그 결과를 기록·보존해야 하며, 반기별로 측정 결과를 보고(전산 입력으로 갈음 가능)해야 한다.",
+   "penalty": "측정 결과 미보고·허위 보고: 조치명령·과태료"
+  },
+  "case": {
+   "t": "유형 사례 — 성적서는 있는데 SEMS 입력 누락",
+   "b": "측정은 제때 했지만 전산 입력이 누락돼 미보고로 지적된 유형입니다. 점검 시 ‘측정 건수–입력 건수–보고 건수’를 대조합니다.",
+   "p": "측정일로부터 7일 내 입력을 끝내는 내부 규칙을 두고, 반기 말에 건수를 대조하십시오."
+  },
+  "rel": [
+   "A03"
+  ]
+ },
+ {
+  "id": "A05",
+  "cat": "대기",
+  "q": "굴뚝 TMS 측정값이 배출허용기준을 초과하면 개선계획서를 언제까지 내나?",
+  "vt": "warn",
+  "verdict": "의무·주의",
+  "tags": [
+   "TMS",
+   "굴뚝자동측정기기",
+   "개선계획서",
+   "초과",
+   "조치명령",
+   "개선명령",
+   "48시간",
+   "24시간"
+  ],
+  "answer": "조치명령·개선명령을 받으면 받은 날부터 15일 이내 개선계획서를 제출합니다. 명령 없이 자발적으로 개선할 때는 작업 시작 24시간 전, 돌발 고장·사고는 48시간 이내(먼저 8시간 내 통지)입니다.",
+  "detail": [
+   "TMS 운영·관리 부적정으로 조치명령을 받은 경우: 굴뚝자동측정기기 개선·변경·점검·보수를 시작하기 24시간 전까지 개선계획서를 제출합니다.",
+   "TMS 주요 장치의 돌발 사고, 천재지변 등으로 적정 운영이 어려운 경우: 적정 운영이 불가능한 때부터 48시간 이내 제출(토·공휴일 제외), 그 전에 사유 발생 때부터 8시간 이내 전자문서·팩스·전화로 통지해야 합니다.",
+   "개선계획서를 내지 않거나 항목을 빠뜨리면 개선기간 중 ‘정상가동 최근 3개월 최고 농도(30분 평균)’로 계속 배출한 것으로 추정됩니다(시행령 제21조제2항). 개선 완료 후에는 개선완료 보고서를 제출합니다."
+  ],
+  "law": {
+   "name": "대기환경보전법 시행령",
+   "art": "제21조 · 시행규칙 제39조",
+   "eff": "시행 2026.12.10",
+   "src": "원문",
+   "quote": "제39조① … 1. 영 제21조제3항제1호 또는 같은 조 제4항제1호에 해당하는 경우: 굴뚝 자동측정기기·배출시설 또는 방지시설을 개선·변경·점검 또는 보수작업을 시작하기 24시간 전 2. 영 제21조제3항제2호·제3호 또는 같은 조 제4항제2호부터 제4호까지에 해당하는 경우: … 적절하게 운영할 수 없는 때부터 48시간 이내(토요일 또는 공휴일에 해당하는 날의 0시부터 24시까지의 시간은 제외한다).",
+   "penalty": "명령 위반·개선 미이행: 조업정지·허가취소 등 행정처분 및 벌칙"
+  },
+  "case": {
+   "t": "유형 사례 — TMS 분석기 고장을 방치해 48시간 기한 초과",
+   "b": "분석기 측정값이 비정상으로 튀는데도 ‘보정 중’이라며 며칠 방치하다, 8시간 통지·48시간 계획서 제출 기한을 넘겨 조치명령이 뒤따른 유형입니다. TMS 자료는 과거로도 소급 대조됩니다.",
+   "p": "고장 발생 시각을 기록하고 8시간 내 관할 기관에 통지(문서·팩스·전화), 48시간 내 개선계획서. ‘보정’이라는 말은 통지·계획서를 대신하지 못합니다."
+  },
+  "rel": [
+   "A06",
+   "A07",
+   "A01"
+  ]
+ },
+ {
+  "id": "A06",
+  "cat": "대기",
+  "q": "TMS(굴뚝자동측정기기)는 어떤 사업장이 달아야 하나?",
+  "vt": "cond",
+  "verdict": "조건부 해당",
+  "tags": [
+   "TMS",
+   "굴뚝자동측정기기",
+   "부착대상",
+   "1종",
+   "2종",
+   "3종",
+   "10톤",
+   "면제"
+  ],
+  "answer": "대기오염물질 연간 발생량이 10톤 이상인 사업장으로서 시행령 별표 3에 따른 1~3종 사업장의 배출시설이 대상입니다. 4·5종은 IoT 측정기기 대상입니다.",
+  "detail": [
+   "부착 대상 배출시설과 측정항목은 대기환경보전법 시행령 별표 3에 따릅니다. TMS에는 유량·유속계, 온도측정기, 자료수집기가 포함됩니다.",
+   "면제 사유(시행령 별표 3): 방지시설 설치면제, 연소가스가 제품과 직접 접촉하지 않는 시설, 청정연료 사용 등 법령이 정한 사유, 연간 가동일수 30일 미만 시설·방지시설 등. 면제 사유가 사라지면 소멸일부터 6개월 이내 부착·전송해야 합니다.",
+   "부착 시기는 가동 전(가동개시 신고 전)이며, 측정 결과는 굴뚝 원격감시체계 관제센터로 자동 전송됩니다. TMS 자료는 배출허용기준 초과 확인과 배출부과금 산정에 그대로 활용됩니다."
+  ],
+  "law": {
+   "name": "대기환경보전법 시행령",
+   "art": "제17조 · 별표 3",
+   "eff": "시행 2026.12.10",
+   "src": "요지",
+   "quote": "굴뚝자동측정기기를 부착해야 하는 사업장은 별표 1의3에 따른 1종부터 3종까지의 사업장으로 하며, 부착대상 배출시설·측정항목·부착 면제·시기는 별표 3에 따른다.",
+   "penalty": "부착·전송 의무 위반: 조치명령·과태료"
+  },
+  "case": {
+   "t": "유형 사례 — 면제 사유 소멸 후 6개월 내 미부착",
+   "b": "연간 가동일수 30일 미만으로 면제받았던 시설이 수주 증가로 연중 가동으로 바뀌었는데도 TMS를 달지 않은 유형입니다. 가동일수는 실제 운전 기록으로 판단합니다.",
+   "p": "연간 가동계획이 바뀌면 TMS 부착·면제 재검토를 먼저 하십시오. 면제는 ‘영구’가 아닙니다."
+  },
+  "rel": [
+   "A03",
+   "A05",
+   "A07"
+  ]
+ },
+ {
+  "id": "A07",
+  "cat": "대기",
+  "q": "TMS가 고장 나 자가측정 횟수를 못 채우면 어떻게 해야 하나?",
+  "vt": "cond",
+  "verdict": "조건부 해당",
+  "tags": [
+   "TMS",
+   "고장",
+   "자가측정",
+   "2개월",
+   "대체",
+   "측정 횟수"
+  ],
+  "answer": "TMS 고장 등으로 배출구별 규모에 따른 자가측정 횟수를 충족하지 못하면 2개월마다 1회 이상 자가측정을 해야 합니다.",
+  "detail": [
+   "시행규칙 별표 11 비고 6: 굴뚝자동측정기기를 설치한 배출구에서 고장 등으로 측정횟수를 충족하지 못하는 경우에는 2개월마다 1회 이상 자가측정을 해야 합니다.",
+   "TMS가 정상 전송되는 항목은 자동측정자료를 자가측정자료에 우선해 활용해야 합니다(비고 5). 즉 TMS가 살아 있는데도 별도 자가측정으로 대체 기록하면 안 됩니다.",
+   "고장 기간을 ‘데이터 없음’으로 두지 말고, 수리일시·원인·자가측정 결과(2개월 주기)를 운영일지와 함께 남겨 두십시오."
+  ],
+  "law": {
+   "name": "대기환경보전법 시행규칙",
+   "art": "별표 11 비고 5·6",
+   "eff": "시행 2026.12.10 · 별표 11 개정 2026.7.15",
+   "src": "원문",
+   "quote": "6. 굴뚝 자동측정기기를 설치한 배출구에서 굴뚝 자동측정기기의 고장 등으로 배출구별 규모에 따른 측정횟수를 충족하지 못하는 경우에는 2개월마다 1회 이상 자가측정을 하여야 한다.",
+   "penalty": "자가측정 누락 시 조치명령·과태료"
+  },
+  "case": {
+   "t": "유형 사례 — TMS 고장 기간 ‘공백’ 처리",
+   "b": "TMS가 석 달간 통신 두절이었는데 자가측정도 없었던 경우, 그 기간 전체가 미측정으로 산정되는 유형입니다. 반대로 TMS 자료를 두고 자가측정으로 임의 대체하면 허위 기록이 됩니다.",
+   "p": "고장 기간은 2개월 자가측정으로 메우고, TMS 복구 후에는 자동측정자료를 우선 사용하십시오."
+  },
+  "rel": [
+   "A05",
+   "A06"
+  ]
+ },
+ {
+  "id": "A08",
+  "cat": "대기",
+  "q": "비산배출시설(HAPs)은 신고만 하면 되나? 운영기록·조치 기한은?",
+  "vt": "warn",
+  "verdict": "의무·주의",
+  "tags": [
+   "비산배출시설",
+   "HAPs",
+   "유해대기오염물질",
+   "시설관리기준",
+   "운영기록부",
+   "신고",
+   "45일"
+  ],
+  "answer": "신고 대상이면 설치·운영 신고를 먼저 하고, 시설관리기준을 지키며 운영기록부를 연도 종료일부터 3년간 보존해야 합니다. 기준 미충족 시 45일 이내 조치·30일 내 재확인입니다.",
+  "detail": [
+   "대기환경보전법 제38조의2에 따라 비산배출하는 배출시설(업종별 관리대상물질 농도 합 5wt% 이상 유체 취급 등, 별표 10의2)을 설치·운영하려면 신고하고, 시설규모 10% 이상 변경·관리계획 변경 등은 변경신고(사전 또는 30일 이내)해야 합니다.",
+   "시설관리기준 미충족 상황이 생기면 45일 이내 기준을 충족하도록 조치하고, 조치 완료 후 30일 이내 결함 여부를 재확인해야 합니다(별표 10의2 1.가.4)).",
+   "운영기록부는 별지 제20호의5서식으로 기록하고 해당 연도 종료일부터 3년간 보존합니다. 환경청장이 요청하면 요청일부터 10일 이내 사본을 제출해야 합니다.",
+   "연간 점검보고서는 다음 해 4월 30일까지 제출(신규 사업장은 설치 완료 후 규정된 시기)합니다. 정기점검 대상·주기는 별표 10의3에 따릅니다."
+  ],
+  "law": {
+   "name": "대기환경보전법 시행규칙",
+   "art": "제51조의2·제51조의3 · 별표 10의2",
+   "eff": "시행 2026.12.10",
+   "src": "원문",
+   "quote": "운영기록부는 해당 연도 종료일부터 3년간 보존해야 한다. … 시설관리기준을 충족하지 못하는 상황이 발생되는 경우 사업자는 45일 이내에 시설관리기준을 충족할 수 있도록 조치하고, 조치가 완료된 후 30일 이내에 결함 여부 등을 재확인하여야 한다.",
+   "penalty": "미신고·기준 위반: 조치명령·과태료 및 벌칙"
+  },
+  "case": {
+   "t": "유형 사례 — 저장탱크 밸브·플랜지 비산누출 점검 누락",
+   "b": "비산누출시설 목록·바코드 명판 없이 밸브·펌프 점검 기록이 비어 있어 시설관리기준 위반으로 지적된 유형입니다. 비산배출은 굴뚝이 아니라 ‘새는 곳’에서 적발됩니다.",
+   "p": "비산누출시설 목록(일련번호·위치)·명판부터 만들고, 누출점검 주기와 기록을 운영기록부에 남기십시오."
+  },
+  "rel": [
+   "A09",
+   "C08"
+  ]
+ },
+ {
+  "id": "A09",
+  "cat": "대기",
+  "q": "대기 배출시설은 언제 허가, 언제 신고인가?",
+  "vt": "cond",
+  "verdict": "조건부 해당",
+  "tags": [
+   "설치허가",
+   "설치신고",
+   "특정대기유해물질",
+   "특별대책지역",
+   "대기배출시설"
+  ],
+  "answer": "특정대기유해물질이 법령 기준 이상 발생하는 배출시설, 특별대책지역 내 배출시설은 ‘허가’, 그 밖은 ‘신고’입니다.",
+  "detail": [
+   "대기환경보전법 시행령 제11조: ① 특정대기유해물질이 기후에너지환경부령으로 정하는 기준 이상으로 발생되는 배출시설, ② 특별대책지역에 설치하는 배출시설(특정대기유해물질 미배출 5종 사업장은 제외)은 설치허가 대상입니다.",
+   "그 밖의 배출시설은 설치신고 대상입니다. 허가·신고 모두 시설 설치 전에 신청하고, 설치 완료 후 가동 전 가동개시 신고를 해야 가동할 수 있습니다.",
+   "허가·신고 신청 시 원료 사용량·배출량 예측 명세서, 배출시설·방지시설 설치명세서, 방지시설 일반도, 연간 유지관리계획서를 첨부합니다."
+  ],
+  "law": {
+   "name": "대기환경보전법 시행령",
+   "art": "제11조(배출시설의 설치허가 및 신고 등)",
+   "eff": "시행 2026.12.10",
+   "src": "원문",
+   "quote": "제11조① 법 제23조제1항에 따라 설치허가를 받아야 하는 대기오염물질배출시설은 다음 각 호와 같다. 1. 특정대기유해물질이 기후에너지환경부령으로 정하는 기준 이상으로 발생되는 배출시설 2. 「환경정책기본법」 제38조에 따라 지정·고시된 특별대책지역에 설치하는 배출시설(… 5종사업장에 설치하는 배출시설은 제외한다) ② 기후에너지환경부령으로 정하는 제1항 각 호 외의 배출시설을 설치하려는 자는 배출시설 설치신고를 하여야 한다.",
+   "penalty": "무허가·미신고 설치·사용: 사용중지·폐쇄명령 등"
+  },
+  "case": {
+   "t": "유형 사례 — 특정대기유해물질 신규 발생으로 ‘신고’ 유지",
+   "b": "원료 변경 후 특정대기유해물질이 기준 이상 발생하게 됐는데 신고 사항만 두고 가동한 유형입니다. 원료·연료 변경 자체가 변경신고 사유이기도 합니다.",
+   "p": "원료·공정 변경 검토 단계에서 MSDS와 배출물질 목록을 대조해 허가/신고 여부부터 확인하십시오."
+  },
+  "rel": [
+   "A10",
+   "A11"
+  ]
+ },
+ {
+  "id": "A10",
+  "cat": "대기",
+  "q": "배출시설을 늘리거나 바꿀 때 변경허가와 변경신고는 어떻게 갈리나?",
+  "vt": "cond",
+  "verdict": "조건부 해당",
+  "tags": [
+   "변경허가",
+   "변경신고",
+   "증설",
+   "50%",
+   "30%",
+   "용도 추가",
+   "원료 변경"
+  ],
+  "answer": "설치허가·변경허가·변경신고로 받은 배출시설 규모 합계의 50% 이상 증설(특정대기유해물질 배출시설은 30% 이상)이나 용도 추가는 ‘변경허가’, 그 밖의 증설·교체·폐쇄·방지시설 변경·원료연료 변경 등은 ‘변경신고’입니다.",
+  "detail": [
+   "시행령 제11조제4항: 배출시설 규모 합계·누계(배출구별 산정)의 100분의 50 이상 증설(특정대기유해물질 배출시설은 100분의 30 이상), 허가·변경허가 받은 배출시설의 용도 추가가 ‘중요한 사항’ → 변경허가.",
+   "시행규칙 제27조 변경신고 사유: 같은 배출구 연결 배출시설의 증설·교체·폐쇄(규모 10% 미만이면서 방지시설 처리용량 범위 내이고 설치제한 비해당이면 제외), 허가받은 외의 새로운 오염물질 배출, 방지시설 증설·교체·폐쇄, 명칭·대표자 변경, 원료·연료 변경, 임대, 허가증 기재사항·일일조업시간 변경.",
+   "시기: 대부분 ‘변경 전’ 신고이나, 명칭·대표자 변경은 사유 발생일부터 2개월 이내, 새로운 오염물질 배출·임대는 30일 이내입니다."
+  ],
+  "law": {
+   "name": "대기환경보전법 시행령",
+   "art": "제11조제4항 · 시행규칙 제27조",
+   "eff": "시행 2026.12.10",
+   "src": "원문",
+   "quote": "제11조④ 법 제23조제2항에서 “대통령령으로 정하는 중요한 사항”이란 다음 각 호와 같다. 1. … 배출시설 규모의 합계나 누계의 100분의 50 이상(제1항제1호에 따른 특정대기유해물질 배출시설의 경우에는 100분의 30 이상으로 한다) 증설 … 2. … 배출시설의 용도 추가",
+   "penalty": "변경허가·변경신고 미이행: 사용중지·개선명령·과태료 등"
+  },
+  "case": {
+   "t": "유형 사례 — 배출구별 합계가 아닌 ‘전체 라인’ 기준으로 판단",
+   "b": "동일 배출구에 연결된 같은 종류 배출시설 규모는 합산해 판단합니다. 라인별로 30%씩 늘려 ‘각각은 50% 미만’이라 주장했지만 배출구 합계가 50%를 넘어 변경허가 대상이 된 유형이 있습니다.",
+   "p": "변경 검토 시 ‘배출구별·같은 종류 시설 합계’로 증설률을 계산하고, 원료·연료 변경은 별도로 변경신고 사유에 해당하는지 봅니다."
+  },
+  "rel": [
+   "A09",
+   "A11"
+  ]
+ },
+ {
+  "id": "A11",
+  "cat": "대기",
+  "q": "대기 사업장 1~5종 구분 기준이 무엇인가?",
+  "vt": "info",
+  "verdict": "안내",
+  "tags": [
+   "사업장 종별",
+   "1종",
+   "2종",
+   "3종",
+   "4종",
+   "5종",
+   "발생량",
+   "80톤",
+   "20톤",
+   "10톤",
+   "2톤"
+  ],
+  "answer": "방지시설을 통과하기 전 먼지·황산화물·질소산화물의 연간 발생량 합계로 정합니다. 80톤 이상 1종, 20~80톤 2종, 10~20톤 3종, 2~10톤 4종, 2톤 미만 5종입니다.",
+  "detail": [
+   "사업장 분류(시행령 별표 1의3)는 방지시설 설치 전 ‘발생량’ 기준이며, 자가측정 주기를 정하는 ‘배출구 종별’(배출구별 발생량)과는 별개 개념입니다.",
+   "종별에 따라 요구되는 기록·측정 방식이 달라집니다: 1~3종은 TMS·적산전력계, 4~5종은 IoT 측정기기, 운영기록부 보존 방식도 구분됩니다.",
+   "사업장 종별은 허가·신고 및 배출부과금, 환경기술인 선임 등 여러 의무의 기준이 됩니다."
+  ],
+  "law": {
+   "name": "대기환경보전법 시행령",
+   "art": "별표 1의3(사업장 분류기준)",
+   "eff": "시행 2025.10.1",
+   "src": "원문",
+   "quote": "1종사업장: 대기오염물질발생량의 합계가 연간 80톤 이상인 사업장 / 2종사업장: 20톤 이상 80톤 미만 / 3종사업장: 10톤 이상 20톤 미만 / 4종사업장: 2톤 이상 10톤 미만 / 5종사업장: 2톤 미만인 사업장",
+   "penalty": "종별 오기·허위 산정 시 인허가·측정 의무 전반에 영향"
+  },
+  "case": {
+   "t": "유형 사례 — 발생량 산정 착오로 4종↔3종 오분류",
+   "b": "방지시설 후단 ‘배출량’으로 종별을 산정해 4종으로 신고했다가, 실제로는 전단 ‘발생량’ 기준 3종에 해당해 TMS·환경기술인 의무가 추가된 유형입니다.",
+   "p": "매년 사업장 종별(발생량)과 배출구 종별(발생량)을 함께 재산정해 인허가증과 대조하십시오."
+  },
+  "rel": [
+   "A03",
+   "A06",
+   "A09"
+  ]
+ },
+ {
+  "id": "A12",
+  "cat": "대기",
+  "q": "방지시설을 설치하지 않아도 되는 경우와 가동 전 절차는?",
+  "vt": "cond",
+  "verdict": "조건부 해당",
+  "tags": [
+   "방지시설",
+   "설치면제",
+   "가동개시신고",
+   "시운전",
+   "30일",
+   "자가측정"
+  ],
+  "answer": "방지시설 없이도 배출허용기준 준수가 가능하다고 관할 행정기관이 인정하는 경우에만 설치를 면제받을 수 있고, 면제 사업장도 연 1회 이상 자가측정은 해야 합니다. 가동 전에는 반드시 가동개시 신고를 해야 합니다.",
+  "detail": [
+   "방지시설 설치 면제 사업장은 해당 시설에 대해 연 1회 이상 자가측정을 해야 합니다(시행규칙 별표 11 비고 2). ‘면제=측정 면제’가 아닙니다.",
+   "시설 설치를 마치면 대기환경보전법 제30조에 따라 가동개시 신고를 하고 가동해야 합니다. 가동개시 신고 전에는 원칙적으로 가동할 수 없습니다.",
+   "황산화물·질소산화물 제거시설 설치 등 시운전이 필요한 시설은 가동개시일부터 30일 범위에서 시운전을 할 수 있습니다."
+  ],
+  "law": {
+   "name": "대기환경보전법",
+   "art": "제26조(방지시설의 설치) · 제30조(가동개시 신고)",
+   "eff": "시행 2026.12.10",
+   "src": "요지",
+   "quote": "배출시설에서 배출되는 대기오염물질이 배출허용기준 이하로 배출되게 하기 위하여 방지시설을 설치해야 한다. 다만, 배출시설의 기능·특성상 방지시설 없이도 기준 준수가 가능하다고 인정되는 경우 등은 설치하지 않을 수 있다. … 배출시설 설치를 마친 자는 가동을 시작하기 전에 가동개시 신고를 해야 한다.",
+   "penalty": "방지시설 미설치 가동·무신고 가동: 조업정지·사용중지·벌칙"
+  },
+  "case": {
+   "t": "유형 사례 — ‘면제’를 근거로 자가측정까지 생략",
+   "b": "방지시설 설치면제를 받고 자가측정을 하지 않아 미측정으로 지적된 유형입니다. 면제 사업장도 연 1회 이상 측정 의무가 있습니다.",
+   "p": "면제 결정문에 ‘자가측정 연 1회’ 조건이 붙어 있는지 확인하고, 면제 사유가 바뀌면 설치·허가 변경을 검토하십시오."
+  },
+  "rel": [
+   "A09",
+   "A11",
+   "A03"
+  ]
+ },
+ {
+  "id": "W01",
+  "cat": "폐수",
+  "q": "폐수 배출허용기준을 초과하면 행정처분 1~4차는 어떻게 되나?",
+  "vt": "warn",
+  "verdict": "의무·주의",
+  "tags": [
+   "배출허용기준",
+   "행정처분",
+   "개선명령",
+   "조업정지",
+   "1차",
+   "2차",
+   "3차",
+   "4차",
+   "별표 22"
+  ],
+  "answer": "특별대책지역 밖 사업장은 1·2차 개선명령, 3차 조업정지 5일, 4차 조업정지 15일입니다. 특별대책지역 안은 3차 10일, 4차 20일로 더 무겁습니다.",
+  "detail": [
+   "물환경보전법 시행규칙 별표 22(행정처분기준): 폐수배출시설·방지시설의 결함·고장·운전미숙 등으로 배출허용기준을 초과한 경우(별표 22 2.가.1))가 기본 구조입니다.",
+   "초과율 가감: 초과율 50% 미만(특정수질유해물질 30% 미만)이면 1단계 낮은 차수(최초·5회차 이상 제외), 200~600% 미만(특정 100~300% 미만)이면 1단계 높게, 600% 이상(특정 300% 이상)이면 2단계 높게 적용합니다(비고 6).",
+   "횟수 산정: 같은 위반으로 최근 2년간 행정처분을 받은 경우에 차수를 적용합니다(별표 22 일반기준 나). 개선계획서를 제출하고 개선하면 1)을 적용하지 않습니다(비고 8).",
+   "개선명령을 기한 내 이행하지 않으면 조업정지 → 허가취소·폐쇄명령으로 이어지고, 중대한 수질오염으로 취수중단·피해가 발생하면 조업정지 3개월 또는 허가취소(별표 22 2.가.6)사)입니다."
+  ],
+  "law": {
+   "name": "물환경보전법 시행규칙",
+   "art": "별표 22(행정처분기준) 2.가. 1)",
+   "eff": "개정 2024.11.7 · 현행 확인 2026-12-17",
+   "src": "원문",
+   "quote": "1) … 폐수배출시설에서 배출되는 수질오염물질의 정도가 폐수배출시설 또는 방지시설의 결함·고장 또는 운전미숙 등으로 법 제32조에 따른 배출허용기준을 초과한 경우 … 가) 특별대책지역 밖에 있는 사업장의 경우: 개선명령 / 개선명령 / 조업정지 5일 / 조업정지 15일. 나) 특별대책지역 안에 있는 사업장의 경우: 개선명령 / 개선명령 / 조업정지 10일 / 조업정지 20일.",
+   "penalty": "별표 22 행정처분 + 초과부과금 별도 부과(물환경보전법 제41조)"
+  },
+  "case": {
+   "t": "유형 사례 — 초과율 50% 미만이라도 ‘최초’가 아니면 감경 없음",
+   "b": "초과율이 낮다고 감경을 기대했다가, 최근 2년 내 같은 위반 이력이 있어 다음 차수(2차) 조업정지로 이어진 유형입니다. 개선명령 자체가 ‘1차 처분 이력’으로 남습니다.",
+   "p": "개선명령을 받으면 이행기간·이행보고서 제출기한을 지키고, 개선 완료를 자가측정·운영일지로 증명해 두십시오."
+  },
+  "rel": [
+   "W02",
+   "W03",
+   "W11"
+  ]
+ },
+ {
+  "id": "W02",
+  "cat": "폐수",
+  "q": "배출허용기준 초과 시 초과부과금은 얼마나 나오나?",
+  "vt": "info",
+  "verdict": "안내",
+  "tags": [
+   "초과부과금",
+   "배출부과금",
+   "부과금",
+   "초과배출량",
+   "1kg당",
+   "가산금",
+   "사업장 종별"
+  ],
+  "answer": "‘기준초과배출량 × 1kg당 부과금액 × 연도별 산정지수 × 지역계수 × 초과율별 계수 × 위반횟수별 계수’에 사업장 종별 가산금(1종 400만~5종 50만 원)을 더합니다. 행정처분과 별도로 부과됩니다.",
+  "detail": [
+   "물환경보전법 제41조에 따른 배출부과금 중 초과배출부과금은 물환경보전법 시행령 제45조가 산정식을 정합니다. 가산금은 1종 400만 원, 2종 300만 원, 3종 200만 원, 4종 100만 원, 5종 50만 원입니다(제45조제3항제1호).",
+   "1kg당 부과금액(별표 14): 유기물질 BOD·COD 250원, TOC 450원, 부유물질 250원, 총질소 500원, 총인 500원. 특정수질유해물질은 물질별로 크게 다릅니다(예: 카드뮴 50만 원, 수은 125만 원, 6가크롬 30만 원, 납 15만 원).",
+   "유기물질은 BOD 기준과 TOC 기준으로 각각 산정해 높은 금액을 적용합니다(별표 14 비고). 초과율별 부과계수는 3.0~7.0배, 지역계수는 청정 2·가 1.5·나/특례 1입니다.",
+   "경미한 초과로 개선명령을 받지 않은 측정기기부착 사업장, 개선계획서를 제출하고 개선하는 사업자는 초과율·위반횟수 계수와 가산금을 적용하지 않습니다(제45조제1항 단서)."
+  ],
+  "law": {
+   "name": "물환경보전법 시행령",
+   "art": "제45조 · 별표 14(초과부과금의 산정기준)",
+   "eff": "시행 2026.3.24",
+   "src": "원문",
+   "quote": "제45조③ 초과배출부과금을 산출하기 위하여 제1항의 산식에 따라 산출한 금액에 더하는 금액은 다음 각 호와 같다. 1. … 제1종사업장은 400만원, 제2종사업장은 300만원, 제3종사업장은 200만원, 제4종사업장은 100만원, 제5종사업장은 50만원으로 한다.",
+   "penalty": "행정처분과 별도로 부과(부과금)"
+  },
+  "case": {
+   "t": "유형 사례 — 특정수질유해물질 소량 초과가 큰 부과금으로",
+   "b": "일반 항목은 기준 근처였지만 특정수질유해물질(예: 6가크롬·납)이 소량 초과해 1kg당 단가(30만~15만 원)와 초과계수가 곱해져 예상보다 큰 부과금이 나온 유형입니다.",
+   "p": "특정수질유해물질 취급 사업장은 방류 전 희석·차단이 아니라 발생원 저감과 원수·중간수질 모니터링을 우선하십시오."
+  },
+  "rel": [
+   "W01",
+   "W09"
+  ]
+ },
+ {
+  "id": "W03",
+  "cat": "폐수",
+  "q": "폐수 배출허용기준 숫자 — BOD·TOC·SS·T-N·T-P 기준은?",
+  "vt": "info",
+  "verdict": "안내",
+  "tags": [
+   "배출허용기준",
+   "BOD",
+   "TOC",
+   "COD",
+   "SS",
+   "총질소",
+   "총인",
+   "청정지역",
+   "가지역",
+   "나지역",
+   "특례지역"
+  ],
+  "answer": "지역·규모별로 다릅니다. 1일 2,000㎥ 미만 기준으로 청정 BOD 40·TOC 30·SS 40, 가 BOD 80·TOC 50·SS 80, 나 BOD 120·TOC 75·SS 120(mg/L)이고, T-N은 청정 30·그 외 60, T-P는 청정 4·그 외 8입니다.",
+  "detail": [
+   "1일 폐수배출량 2,000㎥ 이상은 더 엄격합니다: 청정 BOD 30·TOC 25·SS 30, 가 BOD 60·TOC 40·SS 60, 나 BOD 80·TOC 50·SS 80(mg/L).",
+   "특례지역(공공폐수처리구역·농공단지)은 BOD 30·TOC 25·SS 30(mg/L)입니다. 자연공원·상수원보호구역은 청정지역으로 봅니다.",
+   "총대장균군·색도·온도 등 항목별 기준과 특정수질유해물질 기준은 별표 13의 해당 항목을 확인해야 하며, 도금시설 등은 총질소 기준이 따로 정해져 있습니다(비고 3).",
+   "위 기준은 ‘배출허용기준’이며, 공공폐수·하수처리시설의 ‘방류수 수질기준’과는 구분됩니다."
+  ],
+  "law": {
+   "name": "물환경보전법 시행규칙",
+   "art": "제34조 · 별표 13(수질오염물질의 배출허용기준)",
+   "eff": "개정 2025.10.1",
+   "src": "원문",
+   "quote": "2) 2020년 1월 1일부터 적용되는 기준 — 1일 폐수배출량 2천 세제곱미터 미만: 청정지역 생물화학적산소요구량 40 이하·총유기탄소량 30 이하·부유물질량 40 이하 / 가지역 80·50·80 / 나지역 120·75·120",
+   "penalty": "기준 초과 시 별표 22 행정처분 + 초과부과금"
+  },
+  "case": {
+   "t": "유형 사례 — 지역 구분(청정·가·나) 착오로 기준 오판",
+   "b": "같은 사업장이라도 하천 수계·지역 고시에 따라 지역 구분이 달라집니다. ‘나지역’으로 알고 설계했는데 실제로는 ‘가지역’ 적용으로 월 1~2회 초과가 반복된 유형이 있습니다.",
+   "p": "관할 유역환경청·시도에 해당 배출구의 지역 구분을 문서로 확인하고, 허가증의 기준을 그대로 관리표에 옮겨 두십시오."
+  },
+  "rel": [
+   "W01",
+   "W04",
+   "W02"
+  ]
+ },
+ {
+  "id": "W04",
+  "cat": "폐수",
+  "q": "‘방류수 수질기준’과 ‘배출허용기준’은 어떻게 다른가?",
+  "vt": "info",
+  "verdict": "안내",
+  "tags": [
+   "방류수 수질기준",
+   "배출허용기준",
+   "공공폐수처리시설",
+   "공공하수처리시설",
+   "하수처리구역"
+  ],
+  "answer": "사업장(폐수배출시설)에 적용되는 것은 ‘배출허용기준’(별표 13)이고, 공공폐수처리시설·공공하수처리시설이 지키는 기준이 ‘방류수 수질기준’입니다. 다만 하수처리구역에서 공공수역으로 직접 방류하면 공공하수처리시설 방류수 수질기준이 적용됩니다.",
+  "detail": [
+   "물환경보전법 시행규칙 제34조·별표 13은 ‘수질오염물질의 배출허용기준’입니다. 공공폐수처리시설의 방류수 수질기준은 시행규칙 별표 10, 공공하수처리시설은 하수도법 시행규칙이 정합니다.",
+   "별표 13 비고 1: 하수처리구역에서 공공하수도관리청의 허가를 받아 공공하수도에 유입시키지 않고 공공수역으로 배출하는 폐수배출시설, 배수설비 미설치 사업장은 공공하수처리시설의 방류수 수질기준을 적용합니다.",
+   "특례지역(공공폐수처리구역) 내 사업장이 공공폐수처리시설에 유입하지 않고 공공수역으로 배출하면 공공폐수처리시설 방류수 수질기준을 적용합니다(비고 6)."
+  ],
+  "law": {
+   "name": "물환경보전법 시행규칙",
+   "art": "제34조(배출허용기준) · 별표 13 비고 / 제26조·별표 10",
+   "eff": "개정 2025.10.1",
+   "src": "요지",
+   "quote": "법 제32조제1항에 따른 수질오염물질의 배출허용기준은 별표 13과 같다. 공공폐수처리시설의 방류수 수질기준은 별표 10과 같다.",
+   "penalty": "적용 기준 착오 시 ‘기준 초과’로 처분"
+  },
+  "case": {
+   "t": "유형 사례 — 하수처리구역 내 직접 방류인데 배출허용기준으로 관리",
+   "b": "하수처리구역 안에서 공공하수도에 연결하지 않고 공공수역으로 방류한 사업장이 ‘배출허용기준’만 보고 관리하다, 실제 적용 기준(공공하수처리시설 방류수 수질기준)에서 초과한 유형입니다.",
+   "p": "허가·신고증과 방류 경로(하수도 유입/공공수역 직접 방류)를 대조해 적용 기준서를 별도로 만드십시오."
+  },
+  "rel": [
+   "W03",
+   "W13",
+   "W01"
+  ]
+ },
+ {
+  "id": "W05",
+  "cat": "폐수",
+  "q": "폐수 위탁 인계서(물바로) 입력 기한은? 위반하면 어떻게 되나?",
+  "vt": "warn",
+  "verdict": "의무·주의",
+  "tags": [
+   "물바로",
+   "전자인계",
+   "인계서",
+   "인수서",
+   "위탁",
+   "3일",
+   "4일",
+   "폐수처리업"
+  ],
+  "answer": "인계내역은 폐수 위탁 전(인계 당일까지) 입력이 원칙이고, 수탁량을 정확히 모르면 인계일부터 4일 이내 확정 입력합니다. 인수내역은 폐수 인수일부터 3일 이내입니다.",
+  "detail": [
+   "물환경보전법 시행규칙 별표 21의2(전자인계·인수관리시스템의 입력방법): 인계내역 입력은 폐수를 위탁하기 전까지. 다만 수탁처리폐수의 양을 정확히 알지 못할 경우 해당 항목은 인계일부터 4일 이내에 확정하여 입력.",
+   "인수내역 입력은 폐수 인수일부터 3일 이내입니다. 처리업체가 배출인계서를 대행 입력해도 배출사업자에게 확인 책임이 있으므로 당일 확인이 필요합니다.",
+   "기한 내 입력하지 않으면 오류 인계서로 분류되어 지자체에 통보될 수 있습니다. 폐수를 지정폐기물로 위탁하는 경우는 물바로가 아니라 올바로(폐기물 인계) 대상입니다."
+  ],
+  "law": {
+   "name": "물환경보전법 시행규칙",
+   "art": "제92조의2 · 별표 21의2",
+   "eff": "개정 2025.10.1",
+   "src": "원문",
+   "quote": "3. 전자인계·인수관리시스템의 입력기한은 다음 각 목의 구분에 따른다. 가. 인계내역 입력: 폐수를 위탁하기 전까지. 다만, 인계내역을 입력하려는 자가 수탁처리폐수의 양을 정확히 알지 못할 경우 해당 항목에 대해서는 인계일부터 4일 이내에 인계내역을 확정하여 입력해야 한다. 나. 인수내역 입력: 폐수 인수일부터 3일 이내",
+   "penalty": "기한 초과·허위 입력: 오류 인계서 지자체 통보, 과태료·행정처분 대상"
+  },
+  "case": {
+   "t": "유형 사례 — 위탁은 했는데 인계서는 처리업체가 나중에 입력",
+   "b": "배출사업자가 인계서를 늦게 확인해 인계일이 지난 뒤 배출업체 정보가 바뀌어 기한초과 오류가 난 유형입니다. 대행 입력이어도 배출자 명의 입력 책임은 남습니다.",
+   "p": "폐수 위탁 차량 출발 전날 ‘물바로 인계서 입력 완료 화면’을 사진으로 남기고, 처리업체와 대행 입력 여부를 계약서에 명시하십시오."
+  },
+  "rel": [
+   "S03",
+   "W06"
+  ]
+ },
+ {
+  "id": "W06",
+  "cat": "폐수",
+  "q": "폐수를 처리업체에 맡길 때 허가업체·적정처리 여부는 어떻게 확인하나?",
+  "vt": "info",
+  "verdict": "안내",
+  "tags": [
+   "폐수처리업",
+   "위탁",
+   "수탁",
+   "등록",
+   "물바로",
+   "처리확인",
+   "재위탁"
+  ],
+  "answer": "물환경보전법에 따라 등록된 폐수처리업체인지 먼저 확인하고, 인계서(물바로)로 인계·인수·처리내역을 남겨 ‘내 폐수가 어디로 갔는지’ 추적 가능하게 하십시오.",
+  "detail": [
+   "폐수는 폐수처리업 등록업체에 위탁해야 합니다. 계약 전 사업자등록증·폐수처리업 등록증, 처리시설 용량(수탁 여력), 처리 공정이 내 폐수 성상과 맞는지 확인합니다.",
+   "물환경보전법 제66조의2에 따라 수탁처리 폐수는 물바로 시스템에 인계·인수 내역을 입력해야 합니다. 폐수배출시설 허가·신고 대상이 아닌 사업장도 소량 폐수를 위탁하면 입력 대상입니다.",
+   "재위탁(다른 업체로 넘기는 행위), 미처리·불법 방류 여부는 사업장이 위탁한 처리업체의 현장 점검 결과와 처리내역으로 확인해야 합니다. 처리업체가 영업정지·취소되면 배출사업장도 대체 처리 경로가 필요합니다."
+  ],
+  "law": {
+   "name": "물환경보전법",
+   "art": "제66조의2(수탁처리 폐수 전자인계·인수) · 시행규칙 별표 21의2",
+   "eff": "시행 2026.2.19",
+   "src": "요지",
+   "quote": "폐수를 위탁하여 처리하려는 자는 폐수의 인계·인수에 관한 내용을 전자인계·인수관리시스템(물바로)에 입력해야 한다. 폐수배출시설 허가 대상이 아닌 사업장도 소량 폐수를 위탁처리하는 경우 입력 대상이다.",
+   "penalty": "무등록 업체 위탁·인계서 미입력: 과태료·행정처분"
+  },
+  "case": {
+   "t": "유형 사례 — 등록업체가 재위탁한 폐수 불법 방류",
+   "b": "정상 처리했는데 물바로 내역이 없고, 나중에 처리업체의 불법 방류가 적발되어 배출사업장도 ‘처리물 추적 불가’ 문제로 조사를 받은 유형입니다.",
+   "p": "계약서에 ‘동의 없는 재위탁 금지·처리완료 통보’ 조항을 넣고, 분기별 1회 처리내역(물바로)을 대조하십시오."
+  },
+  "rel": [
+   "W05",
+   "S06"
+  ]
+ },
+ {
+  "id": "W07",
+  "cat": "폐수",
+  "q": "폐수 방지시설의 pH계·유량계 등 측정기기는 꼭 달아야 하나?",
+  "vt": "cond",
+  "verdict": "조건부 해당",
+  "tags": [
+   "pH계",
+   "유량계",
+   "적산전력계",
+   "적산유량계",
+   "수질자동측정기기",
+   "측정기기",
+   "부착"
+  ],
+  "answer": "대상 사업장은 적산전력계·적산유량계 등 측정기기를 부착해야 하고, 수질자동측정기기 부착 사업장은 pH·TOC 등을 24시간 측정해 관제센터로 보내야 합니다. 부착 대상은 사업장 규모와 용수 사용 형태에 따라 갈립니다.",
+  "detail": [
+   "물환경보전법 제38조의2에 따라 측정기기부착사업장은 방지시설 운영 전력을 적산하는 적산전력계, 용수·하수·폐수 적산유량계, 수질자동측정기기를 부착하고 측정 결과를 수질원격감시체계 관제센터로 전송합니다.",
+   "적산유량계는 상수도·공업용수·지하수·하천수 등 사용 용수별로, 폐수는 1차 처리 후 유입하는 경우에도 방류구마다 부착합니다.",
+   "부착 대상·방법·시기는 물환경보전법 시행령 별표 7에 따르며, 가동개시 신고 전까지 부착하는 것이 원칙입니다(수질자동측정기기는 가동개시 신고 후 2개월 이내 등 별도 시기)."
+  ],
+  "law": {
+   "name": "물환경보전법",
+   "art": "제38조의2 · 시행령 별표 7",
+   "eff": "시행 2026.6.22",
+   "src": "요지",
+   "quote": "측정기기부착사업장등의 사업자는 배출허용기준 준수 여부 및 방지시설의 적정 가동 여부를 확인할 수 있는 측정기기(적산전력계, 적산유량계, 수질자동측정기기 등)를 부착하고 관제센터로 자동측정자료를 전송해야 한다.",
+   "penalty": "미부착·미전송: 조치명령·과태료 및 개선명령"
+  },
+  "case": {
+   "t": "유형 사례 — 적산전력계에 사무실 전력까지 합산",
+   "b": "방지시설 전력만 적산해야 하는데 사무동·다른 동 전력이 함께 적산되어 가동 여부 확인이 불가능해진 유형입니다. 부착 방법 위반으로 지적됩니다.",
+   "p": "방지시설 전용 계측(별도 CT·미터)으로 분리하고, 분리 배선 도면을 남겨 두십시오."
+  },
+  "rel": [
+   "W08",
+   "W11",
+   "A01"
+  ]
+ },
+ {
+  "id": "W08",
+  "cat": "폐수",
+  "q": "수질자동측정기기(수질TMS)는 언제 부착하나?",
+  "vt": "cond",
+  "verdict": "조건부 해당",
+  "tags": [
+   "수질TMS",
+   "수질자동측정기기",
+   "부착시기",
+   "2개월",
+   "9개월",
+   "관제센터",
+   "24시간"
+  ],
+  "answer": "가동개시 신고를 한 후 2개월 이내 부착해야 합니다. 폐수배출량이 늘어 부착대상이 된 경우에는 변경허가·변경신고일부터 9개월 이내입니다.",
+  "detail": [
+   "수질자동측정기기는 측정 대상·항목이 물환경보전법 시행령 별표 7에 따르며, 형식승인을 받은 측정기기여야 합니다.",
+   "24시간 자동측정자료가 관제센터로 전송되고, 정상 측정한 24시간 평균치가 1회 이상 배출허용기준을 초과하면 개선명령 적용 대상이 됩니다(별표 22 비고 11).",
+   "측정기기 부착 사업장은 자동측정자료가 정상 전송되는 경우 배출부과금 산정에도 24시간 평균치를 사용합니다(시행령 제41조제5항)."
+  ],
+  "law": {
+   "name": "물환경보전법",
+   "art": "제38조의2 · 시행령 별표 7",
+   "eff": "시행 2026.6.22",
+   "src": "요지",
+   "quote": "수질자동측정기기의 부착 시기는 가동개시 신고를 한 후 2개월 이내이며, 폐수배출량이 증가하여 측정기기 부착대상 사업장이 된 경우에는 변경허가 또는 변경신고일부터 9개월 이내에 부착해야 한다.",
+   "penalty": "미부착·전송 중단: 조치명령, 자동측정자료 미전송 기간의 과태료·부과금 불이익"
+  },
+  "case": {
+   "t": "유형 사례 — 관제센터 통신 두절 방치",
+   "b": "측정기는 달았지만 통신 장애로 수주간 자료가 끊겨 초과 여부 확인이 불가능했고, 결측 기간을 기준 초과로 추정한 부과가 이어진 유형입니다.",
+   "p": "전송 상태를 매일 확인하고, 장애 시 통신사·제조사에 즉시 접수해 복구일시를 기록하십시오."
+  },
+  "rel": [
+   "W07",
+   "W01"
+  ]
+ },
+ {
+  "id": "W09",
+  "cat": "폐수",
+  "q": "특정수질유해물질은 처분이 더 무겁다고 하는데 기준·초과율은?",
+  "vt": "warn",
+  "verdict": "의무·주의",
+  "tags": [
+   "특정수질유해물질",
+   "특정유해",
+   "초과율",
+   "30%",
+   "행정처분",
+   "가중",
+   "별표 1"
+  ],
+  "answer": "특정수질유해물질은 초과율 30% 미만일 때만 1단계 감경되고, 100% 이상이면 1단계·300% 이상이면 2단계 가중됩니다. 같은 유형의 일반 항목(50%·200%·600%)보다 훨씬 엄격합니다.",
+  "detail": [
+   "특정수질유해물질의 종류는 물환경보전법 시행규칙 별표 1에 따르며(예: 카드뮴·수은·납·6가크롬·비소·시안화합물·페놀류 등), 배출시설 설치허가·신고 시 별도 관리합니다.",
+   "별표 22 비고 6: 초과율 50%(특정수질유해물질은 30%) 미만 → 1단계 낮은 차수(최초·5회차 이상 제외), 200~600%(특정은 100~300%) → 1단계 높은 차수, 600%(특정은 300%) 이상 → 2단계 높은 차수.",
+   "특정수질유해물질은 초과부과금 1kg당 단가도 일반 항목(250~500원)과 비교되지 않을 정도로 높습니다(예: 6가크롬 30만 원, 카드뮴 50만 원, 수은 125만 원).",
+   "특정수질유해물질은 ‘희석배출’ 금지 대상이며, 배출시설 설치제한지역에서는 처분 수위가 더 높습니다(별표 22 2.가.6) 등)."
+  ],
+  "law": {
+   "name": "물환경보전법 시행규칙",
+   "art": "별표 1 · 별표 22 비고 6",
+   "eff": "현행 확인 2026-12-17",
+   "src": "원문",
+   "quote": "배출허용기준을 초과하여 1) 또는 9)의 처분기준에 따른 처분을 하여야 하는 경우로서 배출허용기준 초과율이 50퍼센트(특정수질유해물질인 경우에는 30퍼센트) 미만인 경우에는 해당처분기준보다 1단계 낮은 차수의 기준(해당 위반이 최초 또는 5회차 이상인 경우는 제외한다)을 적용하고, … 200퍼센트 이상 600퍼센트 미만(특정수질유해물질인 경우에는 100퍼센트 이상 300퍼센트 미만)인 경우에는 해당처분기준보다 1단계 높은 차수의 기준을 적용하며, … 600퍼센트 이상(특정수질유해물질인 경우에는 300퍼센트 이상)인 경우에는 해당처분기준보다 2단계 높은 기준을 적용한다.",
+   "penalty": "별표 22 행정처분 + 별표 14 특정유해물질 고단가 초과부과금"
+  },
+  "case": {
+   "t": "유형 사례 — 도금공정 6가크롬 미검출 확인 누락",
+   "b": "도금조 세척수에서 6가크롬이 기준을 100% 초과해 1단계 상향 처분과 함께 고단가 초과부과금이 부과된 유형입니다. 6가크롬은 현장 간이 분석이 제대로 안 되면 놓치기 쉽습니다.",
+   "p": "특정수질유해물질 취급 공정은 원수·방류수 전 항목을 정기 분석하고, 처리설비 바이패스·밸브 오조작을 기계적으로 차단하십시오(잠금·경보)."
+  },
+  "rel": [
+   "W02",
+   "W01",
+   "W03"
+  ]
+ },
+ {
+  "id": "W10",
+  "cat": "폐수",
+  "q": "폐수처리장 슬러지(오니)는 지정폐기물인가? 얼마나 보관할 수 있나?",
+  "vt": "cond",
+  "verdict": "조건부 해당",
+  "tags": [
+   "슬러지",
+   "오니",
+   "폐수처리",
+   "지정폐기물",
+   "유기성 오니",
+   "45일",
+   "60일",
+   "탈수",
+   "위탁"
+  ],
+  "answer": "폐수처리 오니는 성상에 따라 지정폐기물이 됩니다. 지정폐기물 중 폐수처리 오니의 유기성 오니 등은 보관 시작일부터 45일, 그 밖의 지정폐기물은 60일을 넘기지 못합니다.",
+  "detail": [
+   "폐기물관리법 시행규칙 별표 5 4.나.6): 폐산·폐알칼리·폐유·폐유기용제·폐촉매·폐흡착제·폐흡수제·폐농약, PCB 함유폐기물, 폐수처리 오니 중 유기성 오니는 45일, 그 밖의 지정폐기물은 60일을 초과해 보관할 수 없습니다.",
+   "단, 1년간 배출하는 지정폐기물 총량이 3톤 미만인 사업장은 1년 내에서 보관할 수 있습니다(별표 5 4.나.6) 단서). 보관창고·표지판·구분 보관 기준은 그대로 적용됩니다.",
+   "폐수처리 오니의 지정폐기물 해당 여부·분류번호는 폐기물 분석(용출시험 등)과 폐기물관리법 시행령 별표 1의 지정폐기물 기준으로 판단합니다. 분석 결과에 따라 일반폐기물로 처리할 수 있습니다.",
+   "탈수 케이크 보관 시 바닥 포장·지붕·벽·유출방지시설과 보관표지판이 필요하고, 위탁 시 올바로 인계서 입력(2일 이내) 대상입니다."
+  ],
+  "law": {
+   "name": "폐기물관리법 시행규칙",
+   "art": "별표 5 4.나.6)",
+   "eff": "개정 2026.3.26",
+   "src": "원문",
+   "quote": "지정폐기물배출자는 그의 사업장에서 발생하는 지정폐기물 중 폐산·폐알칼리·폐유·폐유기용제·폐촉매·폐흡착제·폐흡수제·폐농약, 폴리클로리네이티드비페닐 함유폐기물, 폐수처리 오니 중 유기성 오니는 보관이 시작된 날부터 45일을 초과하여 보관하여서는 아니되며, 그 밖의 지정폐기물은 60일을 초과하여 보관하여서는 아니된다.",
+   "penalty": "보관기간 초과: 과태료 및 조업정지 등 행정처분·벌칙"
+  },
+  "case": {
+   "t": "유형 사례 — 위탁사 폐업으로 오니 보관 45일 초과",
+   "b": "처리업체가 갑자기 영업을 중단해 탈수 오니가 야적장에 45일을 넘겨 쌓인 유형입니다. 천재지변·위탁 중단 외 사유는 기간 연장 인정이 쉽지 않습니다.",
+   "p": "수탁 처리업체의 가동·허가 상태를 분기별로 확인하고, 예비 처리업체 1곳을 미리 확보해 두십시오."
+  },
+  "rel": [
+   "S01",
+   "S02",
+   "S03"
+  ]
+ },
+ {
+  "id": "W11",
+  "cat": "폐수",
+  "q": "폐수 방지시설 운영기록부를 안 쓰거나 거짓으로 쓰면 처분은?",
+  "vt": "warn",
+  "verdict": "의무·주의",
+  "tags": [
+   "운영기록부",
+   "운영일지",
+   "기록",
+   "거짓 기록",
+   "조업정지",
+   "행정처분"
+  ],
+  "answer": "운영기록을 거짓으로 기록하거나 보존·비치하지 않으면 1·2차 경고, 3차 조업정지 10일, 4차 조업정지 20일입니다.",
+  "detail": [
+   "물환경보전법 제38조제3항은 폐수배출시설·방지시설의 운영에 관한 관리기록을 기록·보존하도록 정합니다.",
+   "행정처분 기준은 별표 22 2.가.7): ‘경고 / 경고 / 조업정지 10일 / 조업정지 20일’ 입니다. 최근 1년간 방류수 수질기준(배출허용기준)을 초과하지 않은 사업자는 1단계 낮은 차수를 적용받을 수 있습니다(비고 9).",
+   "기록 항목은 시설 가동·약품 투입·슬러지 배출·pH·유량·고장·수리 내역 등이며, 전산으로 기록·보존할 수 있습니다."
+  ],
+  "law": {
+   "name": "물환경보전법 시행규칙",
+   "art": "별표 22 2.가.7)",
+   "eff": "개정 2024.11.7",
+   "src": "원문",
+   "quote": "7) 법 제38조제3항에 따른 폐수배출시설 및 방지시설의 운영에 관한 관리기록을 거짓으로 기록하거나 보존·비치하지 아니한 경우 … 경고 / 경고 / 조업정지 10일 / 조업정지 20일",
+   "penalty": "경고~조업정지 20일, 허위 기록 시 벌칙 병과 가능"
+  },
+  "case": {
+   "t": "유형 사례 — 약품 투입량 정산 불일치",
+   "b": "운영일지의 약품 투입량과 실제 구매·재고 장부가 맞지 않아 기록이 형식적임이 드러난 유형입니다. pH 상승에 필요한 약품량과 유입 부하를 대조하면 허위 기록이 드러납니다.",
+   "p": "약품 구매대장·재고·일지 투입량이 월 단위로 맞도록 정리하고, 자동계량값을 그대로 옮겨 적으십시오."
+  },
+  "rel": [
+   "W01",
+   "A02"
+  ]
+ },
+ {
+  "id": "W12",
+  "cat": "폐수",
+  "q": "폐수 배출시설 변경신고를 빠뜨리면 어떤 처분을 받나?",
+  "vt": "warn",
+  "verdict": "의무·주의",
+  "tags": [
+   "변경신고",
+   "폐수배출시설",
+   "경고",
+   "조업정지",
+   "5일",
+   "10일",
+   "행정처분"
+  ],
+  "answer": "변경신고를 하지 않으면 1·2차 경고, 3차 조업정지 5일, 4차 조업정지 10일입니다.",
+  "detail": [
+   "물환경보전법 제33조제2항·제3항에 따른 폐수배출시설 변경신고를 하지 않은 경우 별표 22 2.가.3)의 처분기준이 적용됩니다.",
+   "시설 증설·교체, 방지시설 변경, 폐수 성상·발생량이 크게 바뀌는 공정 변경 등은 변경허가 또는 변경신고 대상입니다. ‘설비 교체’도 규모·용량이 바뀌면 신고 대상입니다.",
+   "최근 1년간 기준을 초과하지 않은 사업자는 1단계 낮은 차수를 적용받을 수 있습니다(별표 22 비고 9). 다만 ‘최초 또는 5회차 이상’은 제외합니다."
+  ],
+  "law": {
+   "name": "물환경보전법 시행규칙",
+   "art": "별표 22 2.가.3)",
+   "eff": "개정 2024.11.7",
+   "src": "원문",
+   "quote": "3) 법 제33조제2항 또는 제3항에 따른 폐수배출시설 변경신고를 하지 아니한 경우 … 경고 / 경고 / 조업정지 5일 / 조업정지 10일",
+   "penalty": "경고~조업정지 10일"
+  },
+  "case": {
+   "t": "유형 사례 — 처리용량 초과 증설인데 ‘교체’로 처리",
+   "b": "기존 설비를 교체하면서 처리용량이 늘었는데 변경신고 없이 가동한 유형입니다. 전기·용수 사용량과 생산량 변화로 쉽게 드러납니다.",
+   "p": "설비 교체·증설 구매발주 전에 변경허가/신고 여부를 먼저 확인하고, 신고 수리증을 비치하십시오."
+  },
+  "rel": [
+   "A10",
+   "W01"
+  ]
+ },
+ {
+  "id": "W13",
+  "cat": "폐수",
+  "q": "하수처리구역에서 공공수역으로 직접 방류하면 어떤 기준을 적용하나?",
+  "vt": "cond",
+  "verdict": "조건부 해당",
+  "tags": [
+   "하수처리구역",
+   "공공수역",
+   "공공하수처리시설",
+   "방류수 수질기준",
+   "배수설비",
+   "직접 방류"
+  ],
+  "answer": "공공하수처리시설의 방류수 수질기준을 적용합니다(별표 13 비고 1·9). 일반 폐수배출시설의 배출허용기준이 아니라 더 엄격한 기준으로 관리됩니다.",
+  "detail": [
+   "하수처리구역에서 하수도법 제28조에 따라 공공하수도관리청의 허가를 받아 폐수를 공공하수도에 유입시키지 않고 공공수역으로 배출하는 폐수배출시설은 공공하수처리시설의 방류수 수질기준을 적용합니다.",
+   "배수설비를 설치하지 않고 공공수역으로 배출하는 사업장에도 같은 기준이 적용됩니다(별표 13 비고 1).",
+   "하수처리구역 밖이라면 일반 배출허용기준(지역·규모별)을 따르므로, 먼저 해당 사업장의 하수처리구역 포함 여부를 확인해야 합니다."
+  ],
+  "law": {
+   "name": "물환경보전법 시행규칙",
+   "art": "별표 13 비고 1·9",
+   "eff": "개정 2025.10.1",
+   "src": "원문",
+   "quote": "비고 1. 하수처리구역에서 「하수도법」 제28조에 따라 공공하수도관리청의 허가를 받아 폐수를 공공하수도에 유입시키지 않고 공공수역으로 배출하는 폐수배출시설 및 「하수도법」 제27조제1항을 위반하여 배수설비를 설치하지 않고 폐수를 공공수역으로 배출하는 사업장에 대한 배출허용기준은 공공하수처리시설의 방류수 수질기준을 적용한다.",
+   "penalty": "적용 기준 초과 시 별표 22 행정처분"
+  },
+  "case": {
+   "t": "유형 사례 — 하수 연계 관로 없이 지하 배관으로 우회 방류",
+   "b": "하수처리구역 안이지만 관로 연결 없이 우수관으로 방류한 사업장이 공공하수처리시설 기준을 초과·오염으로 적발된 유형입니다. 별표 22 6)의 ‘최종방류구를 거치지 않은 배출’로 조업정지까지 이어집니다.",
+   "p": "방류구·우수관·지하 배관 도면을 현장과 대조해 미등록 배관이 없는지 확인하고, 하수처리구역 여부를 관할 하수도 부서에 문의하십시오."
+  },
+  "rel": [
+   "W04",
+   "W03"
+  ]
+ },
+ {
+  "id": "U01",
+  "cat": "UT",
+  "q": "보일러 계속사용 안전검사 주기는 몇 년인가?",
+  "vt": "info",
+  "verdict": "안내",
+  "tags": [
+   "보일러",
+   "계속사용검사",
+   "안전검사",
+   "검사주기",
+   "에너지이용합리화법",
+   "압력용기",
+   "PSM",
+   "1년"
+  ],
+  "answer": "검사유효기간은 보일러 1년, 캐스케이드 보일러·압력용기는 2년입니다. 공정안전보고서(PSM)와 안전성향상계획(SMS)을 모두 작성하는 사업장은 4년(8년까지 연장 가능)입니다.",
+  "detail": [
+   "에너지이용 합리화법 시행규칙 별표 3의5(검사대상기기의 검사유효기간, 개정 2026.5.28): 계속사용검사 중 안전검사는 보일러 1년, 캐스케이드 보일러 및 압력용기 2년입니다.",
+   "유효기간 기산: 검사에 합격한 날의 다음 날부터. 다만 유효기간 만료일 이전 30일 이내에 검사를 받은 경우와 검사를 연기한 경우는 만료일 다음 날부터 기산합니다.",
+   "검사 종류: 설치검사·개조검사·설치장소변경검사·재사용검사·계속사용검사(안전검사, 운전성능검사). 운전성능검사 대상은 용량 1t/h(난방용 5t/h) 이상 강철제·주철제 보일러 및 철금속가열로입니다.",
+   "운전성능검사는 기후에너지환경부장관이 정하는 기준에 적합하면 2년으로 할 수 있고, 검사는 한국에너지공단·시도지사가 수행합니다."
+  ],
+  "law": {
+   "name": "에너지이용 합리화법 시행규칙",
+   "art": "별표 3의5(검사대상기기의 검사유효기간)",
+   "eff": "개정 2026.5.28",
+   "src": "원문",
+   "quote": "계속사용검사 중 안전검사 — 1. 보일러: 1년 2. 캐스케이드 보일러 및 압력용기: 2년 … 비고 4. 「고압가스 안전관리법」 제13조의2제1항에 따른 안전성향상계획과 「산업안전보건법」 제44조제1항에 따른 공정안전보고서 모두를 작성하여야 하는 자의 검사대상기기: 4년. 다만, 산업통상자원부장관이 정하여 고시하는 바에 따라 8년의 범위에서 연장할 수 있다.",
+   "penalty": "무검사 사용: 검사명령·과태료, 사고 시 가중"
+  },
+  "case": {
+   "t": "유형 사례 — 검사 유효기간 1년을 ‘2년’으로 오인",
+   "b": "압력용기(2년) 기준을 보일러에 그대로 적용해 보일러 계속사용검사를 1년 놓친 유형입니다. 보일러는 유효기간 1년이 기본입니다.",
+   "p": "기기별 유효기간표(보일러 1년 / 캐스케이드·압력용기 2년)를 설비 대장에 붙이고, 만료 60일 전 알림을 걸어 두십시오."
+  },
+  "rel": [
+   "U02",
+   "U03",
+   "U04"
+  ]
+ },
+ {
+  "id": "U02",
+  "cat": "UT",
+  "q": "산업안전보건법상 압력용기 안전검사 주기는?",
+  "vt": "info",
+  "verdict": "안내",
+  "tags": [
+   "압력용기",
+   "안전검사",
+   "산업안전보건법",
+   "최초 3년",
+   "2년",
+   "4년",
+   "PSM",
+   "유해위험기계"
+  ],
+  "answer": "최초 안전검사는 설치일부터 3년 이내, 그 후 2년마다입니다. 공정안전보고서(PSM)를 제출해 확인받은 압력용기는 4년마다입니다.",
+  "detail": [
+   "산업안전보건법 제93조에 따라 유해·위험기계·기구(압력용기 등)를 사용하는 사업주는 안전검사를 받아야 합니다. 검사 주기는 시행규칙 제73조의3이 정합니다.",
+   "산안법 적용 압력용기는 에너지이용합리화법(열·스팀)이나 고압가스법 적용 용기를 제외한 유형으로, 같은 탱크라도 어떤 법의 적용을 받는지에 따라 주기·검사기관이 달라집니다.",
+   "다른 법령에 따라 안전성에 관한 검사·인증을 받은 경우 안전검사가 면제·갈음될 수 있으므로, 중복 검사 여부를 먼저 확인하십시오."
+  ],
+  "law": {
+   "name": "산업안전보건법 시행규칙",
+   "art": "제73조의3(안전검사의 주기 등)",
+   "eff": "시행 2026.12.8",
+   "src": "요지",
+   "quote": "최초 안전검사는 설치일부터 3년 이내에, 그 이후에는 2년마다 안전검사를 받아야 한다. 다만, 공정안전보고서를 제출하여 확인을 받은 압력용기는 4년마다 검사한다.",
+   "penalty": "안전검사 미수검·부적합 사용: 사용중지 명령·과태료"
+  },
+  "case": {
+   "t": "유형 사례 — 같은 탱크를 ‘고압가스법 검사’만 받고 산안법 안전검사 누락",
+   "b": "질소·압축공기 저장탱크가 법 적용이 겹치는데 한쪽 검사만 받아 다른 법 기준의 안전검사 미수검으로 지적된 유형입니다. 적용 법은 내용물(가스·증기·일반 유체)과 압력에 따라 갈립니다.",
+   "p": "설비별 적용 법령(산안법/에너지법/고압가스법)을 표로 정리하고, 검사 성적서를 한 파일에 모아 관리하십시오."
+  },
+  "rel": [
+   "U01",
+   "U03",
+   "U07"
+  ]
+ },
+ {
+  "id": "U03",
+  "cat": "UT",
+  "q": "고압가스 특정설비(압력용기) 재검사 주기는?",
+  "vt": "info",
+  "verdict": "안내",
+  "tags": [
+   "고압가스",
+   "특정설비",
+   "압력용기",
+   "재검사",
+   "4년",
+   "고압가스안전관리법"
+  ],
+  "answer": "고압가스 특정설비 중 압력용기의 재검사 주기는 4년마다입니다. 산업통상부장관이 고시하는 기법으로 산정해 적합성을 인정받으면 그 주기로 할 수 있습니다.",
+  "detail": [
+   "고압가스 안전관리법 시행규칙 별표에 따른 특정설비 재검사 주기에서 압력용기는 4년마다입니다.",
+   "재검사를 받아야 하는 연도에 사업장 자체 정기보수를 하고자 하면 자체정기보수 시까지 재검사 기간을 연장할 수 있습니다.",
+   "용기(실린더)는 종류·경과연수에 따라 1~5년 주기로 재검사합니다. 용기도 정기 재검사 대상이므로 실린더 검사일을 함께 관리해야 합니다."
+  ],
+  "law": {
+   "name": "고압가스 안전관리법 시행규칙",
+   "art": "별표(특정설비·용기 재검사 주기)",
+   "eff": "시행 2026.6.11",
+   "src": "요지",
+   "quote": "특정설비 중 압력용기의 재검사 주기는 4년마다로 한다. 다만, 산업통상부장관이 정하여 고시하는 기법에 따라 산정하여 그 적합성을 인정받는 경우 그 주기로 할 수 있다.",
+   "penalty": "재검사 미수검: 검사명령·과태료, 사용 제한"
+  },
+  "case": {
+   "t": "유형 사례 — 저장탱크 ‘내용적’만 보고 특정설비 해당 여부 오판",
+   "b": "저장능력 산정·특정설비 해당 여부를 내용적만으로 판단해 재검사 주기 계산이 틀린 유형입니다. 고압가스법은 별표 1의 저장능력 산정식으로 판단합니다.",
+   "p": "탱크별 저장능력(아래 G06 참고)을 계산해 설비 대장에 적고, 특정설비·용기 재검사일을 함께 관리하십시오."
+  },
+  "rel": [
+   "U01",
+   "U02",
+   "G06"
+  ]
+ },
+ {
+  "id": "U04",
+  "cat": "UT",
+  "q": "안전밸브는 얼마마다 작동검사·정비를 해야 하나?",
+  "vt": "cond",
+  "verdict": "조건부 해당",
+  "tags": [
+   "안전밸브",
+   "작동검사",
+   "정비",
+   "보일러",
+   "압력용기",
+   "고압가스",
+   "검사항목"
+  ],
+  "answer": "법정 검사(계속사용검사·고압가스 정기·수시검사) 때 안전밸브 분해 정비·작동 상태 확인이 검사 항목에 포함됩니다. 법정 검사 외에는 제조사 권장주기와 사업장 기준에 따라 작동시험을 기록으로 남기십시오.",
+  "detail": [
+   "보일러 계속사용(개방)검사 준비사항에 안전밸브·안전방출밸브·저수위감지장치 분해 정비가 포함됩니다.",
+   "고압가스 시설 정기검사·수시검사 항목에는 ① 안전밸브, ② 긴급차단장치, ③ 독성가스 제해설비, ④ 가스누출 검지경보장치 등 안정장치 유지·관리 상태 확인이 포함됩니다.",
+   "안전밸브가 막히거나 설정압력이 바뀌면 용기·탱크 파열로 이어지므로, 작동시험(설정압력·누설 확인) 결과와 교체 이력을 설비별로 보관하는 것이 실무입니다."
+  ],
+  "law": {
+   "name": "고압가스 안전관리법 시행규칙",
+   "art": "별표 4(정기검사·수시검사 항목) · 에너지이용 합리화법 시행규칙 별표",
+   "eff": "시행 2026.6.11",
+   "src": "요지",
+   "quote": "수시검사는 시설별 정기검사 항목 중에서 다음에 열거한 안전장치의 유지·관리 상태 중 필요한 사항과 안전관리규정 이행실태를 검사한다: ① 안전밸브 ② 긴급차단장치 ③ 독성가스 제해설비 ④ 가스누출 검지경보장치 …",
+   "penalty": "안전장치 부적정: 개선명령·사용정지, 사고 시 중대재해 연계"
+  },
+  "case": {
+   "t": "유형 사례 — 안전밸브 배관(토출측) 막힘 방치",
+   "b": "안전밸브 자체는 정상이었지만 토출 배관이 이물·동결로 막혀 작동하지 못한 상태가 점검에서 적발된 유형입니다. 검사는 밸브 본체뿐 아니라 토출 경로까지 봅니다.",
+   "p": "안전밸브 작동시험 때 토출 배관·벤트스택 막힘 여부를 함께 확인하고, 시험일·설정압력·결과를 기록하십시오."
+  },
+  "rel": [
+   "U01",
+   "U02",
+   "U03"
+  ]
+ },
+ {
+  "id": "U05",
+  "cat": "UT",
+  "q": "냉각탑 레지오넬라 관리는 어떤 기준으로 해야 하나?",
+  "vt": "cond",
+  "verdict": "조건부 해당",
+  "tags": [
+   "냉각탑",
+   "레지오넬라",
+   "수질",
+   "소독",
+   "청소",
+   "CFU",
+   "수온",
+   "감염병예방법"
+  ],
+  "answer": "냉각탑수 레지오넬라 균수는 1×10³ CFU/100mL 미만이면 적절, 10³~10⁴이면 재검사, 10⁴ 초과면 청소·소독 후 재검사가 필요합니다. 수온은 25~45℃를 피하고 냉수 20℃ 이하·온수 50℃ 이상으로 관리합니다.",
+  "detail": [
+   "냉각탑 등 대형 건축물·숙박·의료시설의 물은 감염병의 예방 및 관리에 관한 법률 시행령 제24조(소독을 해야 하는 시설)에 따른 소독·관리 대상입니다. 질병관리청 ‘레지오넬라증 관리지침’이 검체 채취·판정 기준을 제시합니다.",
+   "냉각탑수 균수 대응(지침): 1×10³ CFU/100mL 미만 → 적절한 관리 확인 / 1×10³~1×10⁴ → 재검사 후 같은 범위이거나 상승 시 청소·소독 후 재검사 / 1×10⁴ 초과 → 청소·소독 조치 후 재검사·관리방법 개선.",
+   "냉각탑 청소·소독 후에도 방치하면 약 10일 전후로 이전 상태로 돌아갈 수 있어 주기적 관리가 필요합니다. 비말이 나오는 위치와 흡기구 거리도 함께 점검합니다.",
+   "급수시설 냉·온수는 1×10²~10³ CFU/100mL 검출 시 검출 비율(20% 기준)에 따라 재검사·청소·소독 수준을 정합니다."
+  ],
+  "law": {
+   "name": "감염병의 예방 및 관리에 관한 법률 시행령",
+   "art": "제24조(소독을 하여야 하는 시설) · 질병관리청 레지오넬라증 관리지침",
+   "eff": "현행 확인 2026-12-17",
+   "src": "요지",
+   "quote": "대형건물·숙박·의료시설 등의 냉각탑수, 저수조, 중앙온수 등은 소독 대상 시설이며, 냉각탑수 레지오넬라 균수 기준과 초과 시 조치는 질병관리청 레지오넬라증 관리지침에 따른다.",
+   "penalty": "소독 미실시 등: 감염병예방법에 따른 과태료·시정명령"
+  },
+  "case": {
+   "t": "유형 사례 — 여름철 냉각탑 청소 후 미관리로 균수 재상승",
+   "b": "청소 직후 불검출이었다가 2주 뒤 측정에서 10⁴ CFU/100mL를 넘긴 유형입니다. 청소만 하고 살균제 투입 주기·순환수 교체를 멈추면 곧 되돌아갑니다.",
+   "p": "냉각탑별 청소·소독 일지(일자, 방법, 약품, 수질), 월 1회 균수 검사 성적서를 비치하고 수온 추이를 기록하십시오."
+  },
+  "rel": [
+   "U09",
+   "C09"
+  ]
+ },
+ {
+  "id": "U06",
+  "cat": "UT",
+  "q": "비상발전기는 대기배출시설 신고 대상인가?",
+  "vt": "cond",
+  "verdict": "조건부 해당",
+  "tags": [
+   "비상발전기",
+   "발전기",
+   "대기배출시설",
+   "120kW",
+   "비상용",
+   "예비전원",
+   "설치허가",
+   "피크저감"
+  ],
+  "answer": "120kW 이상 발전용 내연기관은 대기배출시설이지만, 정전 등 외부전원이 공급되지 않는 경우 일시적으로 쓰는 ‘비상용’은 제외됩니다. 다만 전기요금 절감·피크 저감 등 비상 목적 외로 가동하면 설치허가·신고 대상입니다.",
+  "detail": [
+   "대기환경보전법 시행규칙 별표 3 제2호나목29)다): 설비용량 120kW 이상인 발전용 내연기관은 대기배출시설에 해당합니다. 비상용 발전기는 대기배출시설에서 제외됩니다.",
+   "제외 범위에는 대규모 정전, 전력공급 부족 심화 등으로 계통 운영기관의 긴급 요청에 따라 일시 가동하는 경우가 포함됩니다(기후에너지환경부 대기관리과 안내, 2026.10.19).",
+   "비상 목적 외 사용 시: 배출허용기준 준수(법 제16조), 자가측정(법 제39조), 환경기술인 임명(법 제40조) 등 의무가 발생하고 설치허가·신고 대상이 됩니다.",
+   "‘비상용 제외’는 가동시간 기준이 아니라 사용 목적 기준입니다. 수요관리·피크 저감용 상시 가동은 비상용으로 보지 않습니다."
+  ],
+  "law": {
+   "name": "대기환경보전법 시행규칙",
+   "art": "별표 3 제2호나목 29)다)",
+   "eff": "개정 2026.12.10 · 기후에너지환경부 안내 2026.10.19",
+   "src": "원문",
+   "quote": "설비용량이 120킬로와트 이상인 발전용 내연기관은 대기배출시설에 해당한다. 다만, 정전 등 외부전원이 공급되지 않는 경우 일시적으로 사용하는 비상용 발전기는 대기배출시설에서 제외된다. … 비상용 발전기를 전기요금 절감을 위한 전력피크 저감 등 비상 목적 외로 사용하는 경우에는 대기배출시설 설치허가·신고 대상에 해당한다.",
+   "penalty": "미신고 가동 시 사용중지 명령·과태료 등"
+  },
+  "case": {
+   "t": "유형 사례 — 하계 피크 저감용으로 비상발전기 상시 가동",
+   "b": "요금 절감을 위해 7~8월 낮 시간에 비상발전기를 돌렸다가, 배출시설 미신고·자가측정 누락으로 지적된 유형입니다. ‘비상용’이라도 쓰임새가 비상이 아니면 규제 대상이 됩니다.",
+   "p": "비상발전기 운전일지를 만들어 ‘정전·계통요청 시’ 가동인지 구분하고, 피크 저감 목적 가동은 인허가부터 검토하십시오."
+  },
+  "rel": [
+   "A09",
+   "A12"
+  ]
+ },
+ {
+  "id": "U07",
+  "cat": "UT",
+  "q": "압축공기 저장탱크도 안전검사 대상인가?",
+  "vt": "cond",
+  "verdict": "조건부 해당",
+  "tags": [
+   "압축공기",
+   "저장탱크",
+   "에어탱크",
+   "압력용기",
+   "안전검사",
+   "산업안전보건법",
+   "고압가스"
+  ],
+  "answer": "압축공기 저장탱크는 압력용기로서 산업안전보건법 안전검사 대상에 해당할 수 있습니다(최초 설치일부터 3년 이내, 이후 2년마다). 다만 다른 법령에 따라 검사·인증을 받은 경우에는 갈음·면제될 수 있어 적용 법을 확인해야 합니다.",
+  "detail": [
+   "산안법은 ‘압력용기’를 유해·위험기계·기구로 정하고 안전검사를 받도록 합니다. 압축공기 탱크가 이에 해당하는지는 내용적·사용압력 등 법령상 정의와 형식에 따라 판단합니다.",
+   "에너지이용합리화법(열·스팀 사용 압력용기)이나 고압가스법(고압가스 사용 압력용기) 적용을 받는 경우에는 그 법의 검사 주기(2년·4년)가 적용될 수 있습니다.",
+   "설치·사용 전에는 구조·강도 기준과 방호장치(안전밸브·압력계)가 적절한지 확인하고, 검사·인증서를 설비 파일에 보관하십시오."
+  ],
+  "law": {
+   "name": "산업안전보건법",
+   "art": "제93조(안전검사) · 시행규칙 제73조의3",
+   "eff": "시행 2026.12.8",
+   "src": "요지",
+   "quote": "유해·위험기계 등 안전검사대상기계를 사용하는 사업주는 고용노동부장관이 정하여 고시하는 검사기준에 맞는지 안전검사를 받아야 한다. 다른 법령에 따라 안전성에 관한 검사·인증을 받은 경우에는 면제될 수 있다.",
+   "penalty": "미검사 사용: 사용중지·과태료"
+  },
+  "case": {
+   "t": "유형 사례 — 에어탱크 안전밸브 없이 사용",
+   "b": "압축공기 탱크에 압력계만 있고 안전밸브가 없거나 설정압력이 확인되지 않아 안전검사에서 부적합을 받은 유형입니다.",
+   "p": "에어탱크 구매 시 검사증·안전밸브 설정압력·압력계 검정 유효기간을 세트로 확인하고, 배수(드레인) 상태도 정기 점검하십시오."
+  },
+  "rel": [
+   "U02",
+   "U03",
+   "G06"
+  ]
+ },
+ {
+  "id": "U08",
+  "cat": "UT",
+  "q": "냉동기는 고압가스법 냉동제조시설 신고 대상인가?",
+  "vt": "cond",
+  "verdict": "조건부 해당",
+  "tags": [
+   "냉동기",
+   "냉동제조시설",
+   "고압가스",
+   "냉동능력",
+   "3톤",
+   "신고",
+   "허가",
+   "냉매"
+  ],
+  "answer": "고압가스 안전관리법 시행규칙상 ‘냉동능력 3톤’ 이상이면 냉동제조시설로서 신고·허가 및 검사 대상이 됩니다. 냉동능력은 냉매·압축기 용량으로 산정합니다.",
+  "detail": [
+   "고압가스 안전관리법 시행규칙 제2조제3항: 법 제3조제4호에서 ‘산업통상부령으로 정하는 냉동능력’은 별표 3의 냉동능력 산정기준에 따라 계산된 냉동능력 3톤을 말합니다.",
+   "냉동제조시설은 시설 기준·기술 기준과 함께 완성검사·정기검사(연 1~2년) 및 안전관리자 선임(냉동능력 규모별) 대상이 됩니다.",
+   "냉매 종류(암모니아, 프레온, CO2 등)에 따라 독성·가연성 구분과 추가 안전조치가 달라집니다. 기존 냉동기를 냉매 변경·증설하면 검사·신고를 다시 검토해야 합니다."
+  ],
+  "law": {
+   "name": "고압가스 안전관리법 시행규칙",
+   "art": "제2조제3항 · 별표 3(냉동능력 산정기준)",
+   "eff": "시행 2026.6.11",
+   "src": "원문",
+   "quote": "③ 법 제3조제4호에서 “산업통상부령으로 정하는 냉동능력”이란 별표 3에 따른 냉동능력 산정기준에 따라 계산된 냉동능력 3톤을 말한다.",
+   "penalty": "무신고·무검사 가동: 사용정지·과태료, 사고 시 벌칙"
+  },
+  "case": {
+   "t": "유형 사례 — 냉동기 증설 후 냉동능력 3톤 초과",
+   "b": "기존 소형 냉동기에 냉동기를 추가 증설해 냉동능력이 3톤을 넘었는데 신고 없이 가동한 유형입니다. 설비별이 아니라 사업장 냉동능력 합산 여부로 판단합니다.",
+   "p": "냉동기 대장에 냉매·냉동능력을 적어 두고, 증설·냉매 변경 전에 고압가스법 적용 여부를 확인하십시오."
+  },
+  "rel": [
+   "G06",
+   "G08"
+  ]
+ },
+ {
+  "id": "U09",
+  "cat": "UT",
+  "q": "보일러 저수위안전장치·화염감시장치는 어떻게 관리하나?",
+  "vt": "info",
+  "verdict": "안내",
+  "tags": [
+   "보일러",
+   "저수위안전장치",
+   "화염감시장치",
+   "사용중검사",
+   "계속사용검사",
+   "안전장치"
+  ],
+  "answer": "사용중검사 때 정상 작동이 확인되도록 항상 관리해야 합니다. 검사 전 화염감시장치·저수위안전장치·온도상한스위치·압력조절장치의 이상 유무를 점검·정비해야 합니다.",
+  "detail": [
+   "한국에너지공단 계속사용검사 안내상 사용중검사 준비사항: 보일러 운전상태 점검이 가능하도록 가동 유지, 화염감시장치·저수위안전장치·온도상한스위치·압력조절장치 등 부속장치 이상 유무 확인·정비.",
+   "개방검사(2년 주기 격년제 등)는 기기를 냉각·배출 후 개방해 내부 청소·안전밸브 분해 정비·저수위 감지장치 분해 정비를 합니다. 설치 후 15년이 지난 보일러는 사용중검사를 할 수 없습니다.",
+   "안전장치를 임의 해제(바이패스·타이머 조작)하거나 경보를 차단한 채 운전하면 검사 부적합·사고 원인이 됩니다."
+  ],
+  "law": {
+   "name": "에너지이용 합리화법 시행규칙",
+   "art": "별표 3의4 · 별표 3의5 (검사대상기기)",
+   "eff": "개정 2026.5.28",
+   "src": "요지",
+   "quote": "계속사용검사 중 사용중검사는 화염감시장치, 저수위안전장치, 온도상한스위치, 압력조절장치 등 안전장치가 정상 작동하도록 운전상태에서 실시한다. 설치 후 15년이 경과한 보일러는 사용중검사를 실시할 수 없다.",
+   "penalty": "안전장치 부적정·무검사: 검사 부적합·과태료, 사고 시 책임"
+  },
+  "case": {
+   "t": "유형 사례 — 저수위 경보음을 차단한 채 운전",
+   "b": "저수위 경보가 잦다는 이유로 경보음을 차단하고 운전하다 검사에서 부적합 판정과 함께 과열 손상이 발견된 유형입니다. 안전장치 경보는 고장의 신호입니다.",
+   "p": "경보 발생 시 원인(급수 밸브·수위계·스케일)을 제거하고, 안전장치 우회 조치는 금지·관리자 승인 대상으로 두십시오."
+  },
+  "rel": [
+   "U01",
+   "U04"
+  ]
+ },
+ {
+  "id": "C01",
+  "cat": "화학물질",
+  "q": "화관법 방류벽은 용량을 얼마로 해야 하나? (110% 기준)",
+  "vt": "warn",
+  "verdict": "의무·주의",
+  "tags": [
+   "방류벽",
+   "방유제",
+   "저류조",
+   "용량",
+   "110%",
+   "0.5m",
+   "유해화학물질",
+   "취급시설",
+   "실외저장"
+  ],
+  "answer": "하나의 설비 주위 방류벽은 설비 용량의 110% 이상, 둘 이상이면 가장 큰 설비 용량의 110% 이상입니다. 높이는 0.5m 이상이고, 방류벽 내 저장설비는 원칙적으로 10개 이하입니다.",
+  "detail": [
+   "화학물질관리법 시행규칙 별표 5(유해화학물질 취급시설 설치·관리 기준): 액체 상태 유해화학물질 저장설비는 누출·확산 방지를 위해 방류벽을 설치해야 합니다(실외 저장·보관설비 주위).",
+   "용량 계산: 방류벽 내용적에서 최대 용량 설비 외 설비의 방류벽 높이 이하 부분 용적, 설비 기초·칸막이 둑·배관 등 체적을 뺀 값이 기준 용량의 110% 이상이어야 합니다.",
+   "그 밖의 기준: 방류벽 높이 0.5m 이상, 방류벽 내 면적 8만㎡ 이하, 설비 수 10 이하(인화점 200℃ 이상 등 예외), 외면 1/4 이상이 3m 이상 구내도로에 접할 것, 방류벽 관통 배관 금지, 배수구 밸브는 방류벽 외부 설치.",
+   "방류벽 설치가 어렵다고 인정되면 폐수처리장·집수조로 모든 물질이 유입되고 그 용량이 방류벽 용량 이상이며 외부 유출 차단이 가능한 경우에 한해 대체할 수 있습니다."
+  ],
+  "law": {
+   "name": "화학물질관리법 시행규칙",
+   "art": "별표 5(유해화학물질 취급시설 설치 및 관리 기준)",
+   "eff": "현행 확인 2026-12-17",
+   "src": "원문",
+   "quote": "가) 하나의 취급설비 주위에 설치하는 방류벽의 용량은 당해 설비용량의 110% 이상으로 하고, 둘 이상의 취급설비 주위에 하나의 방류벽을 설치하는 경우에는 그 방류벽의 용량은 당해 설비 중 용량이 최대인 것의 110% 이상이어야 한다. … 나) 방류벽의 높이는 0.5m 이상으로 할 것",
+   "penalty": "취급시설 기준 위반: 개선명령·가동중지(화관법 제25조), 과태료"
+  },
+  "case": {
+   "t": "유형 사례 — 방류벽 안에 있어도 ‘기초·배관 체적’을 빼지 않아 용량 미달",
+   "b": "외형상 110%로 보였지만 기초·배관·칸막이 둑 체적을 빼면 110%에 못 미쳐 개선명령을 받은 유형입니다. 계산서 없이 눈대중으로 판단하면 틀리기 쉽습니다.",
+   "p": "탱크별 방류벽 용량 계산서(내용적–제외 체적)를 만들어 두고, 탱크 증설·교체 시 계산서를 다시 쓰십시오."
+  },
+  "rel": [
+   "C02",
+   "C13",
+   "C14"
+  ]
+ },
+ {
+  "id": "C02",
+  "cat": "화학물질",
+  "q": "화관법 자체점검은 얼마나 자주, 얼마나 보관하나?",
+  "vt": "warn",
+  "verdict": "의무·주의",
+  "tags": [
+   "자체점검",
+   "주 1회",
+   "5년",
+   "기록",
+   "화관법",
+   "방류벽",
+   "누출",
+   "점검표"
+  ],
+  "answer": "유해화학물질 취급시설을 설치·운영하는 자는 주 1회 이상 자체점검하고 그 결과를 5년간 기록·비치해야 합니다. 가동중단·휴업 중인 사업장도 대상입니다.",
+  "detail": [
+   "화학물질관리법 제26조: 점검 내용은 ① 이송배관·접합부·밸브 등 설비의 부식 등으로 인한 유출·누출 여부 ② 고체·액체·기체 상태 유해화학물질의 밀폐 보관 여부 ③ 보관용기 파손·부식·균열 ④ 탱크로리 등 운반장비의 부식·손상·노후화 등입니다.",
+   "시행규칙 제26조 점검 항목에는 누출검지설비, 방류벽·트렌치 등 집수시설의 성능 유지 여부(2025년 개정 신설)도 포함됩니다.",
+   "점검 결과는 정해진 서식에 매주 기록하고 5년간 비치합니다. 연구실 등 법령이 정한 취급시설은 적용 제외됩니다(제26조제3항).",
+   "자체점검은 정기검사(전문 검사기관)와 별개입니다. 정기검사를 받았다고 자체점검을 생략할 수 없습니다."
+  ],
+  "law": {
+   "name": "화학물질관리법",
+   "art": "제26조(취급시설 등의 자체 점검) · 시행규칙 제26조",
+   "eff": "시행 2026.10.8",
+   "src": "원문",
+   "quote": "① 유해화학물질 취급시설을 설치·운영하는 자(가동중단 또는 휴업 중인 자를 포함한다)는 주 1회 이상 해당 유해화학물질의 취급시설 및 장비 등에 대하여 기후에너지환경부령으로 정하는 바에 따라 정기적으로 점검을 실시하고 그 결과를 5년간 기록·비치하여야 한다.",
+   "penalty": "자체점검 미실시·기록 미비치: 과태료 및 벌칙(화관법 제79조 등)"
+  },
+  "case": {
+   "t": "유형 사례 — 연말에 자체점검표를 한꺼번에 작성",
+   "b": "50주 분량 점검표가 같은 날짜·같은 필체로 작성돼 점검 무실시로 판단된 유형입니다. 점검표의 날짜·서명·특이사항이 다른 기록(정비일지·CCTV·근태)과 대조됩니다.",
+   "p": "매주 월요일 아침 15분 현장 점검을 고정 일정으로 잡고, 사진 1장(방류벽·밸브)과 함께 점검표에 남기십시오."
+  },
+  "rel": [
+   "C01",
+   "C03",
+   "C04"
+  ]
+ },
+ {
+  "id": "C03",
+  "cat": "화학물질",
+  "q": "화관법 유해화학물질 취급시설 정기검사 주기는?",
+  "vt": "info",
+  "verdict": "안내",
+  "tags": [
+   "정기검사",
+   "주기",
+   "1년",
+   "2년",
+   "3년",
+   "4년",
+   "화관법",
+   "위험도",
+   "1군",
+   "2군",
+   "한국환경공단"
+  ],
+  "answer": "1군 사업장 가위험도 취급시설 1년, 나·다위험도 2년, 2군 사업장 3년, 그 밖의 최하위 규정수량 이상 사업장 4년입니다. 운반 취급시설은 3년 이내 고시 기간입니다.",
+  "detail": [
+   "화학물질관리법 시행규칙 제23조제2항(2025.8.7 개정): ① 1군 사업장 내 취급시설 중 가위험도 → 1년 ② 1군 사업장 중 나위험도·다위험도 → 2년 ③ 2군 사업장 내 취급시설 → 3년 ④ 유해화학물질별 수량기준의 최하위 규정수량 이상을 취급하는 사업장 중 위 ①~③에 해당하지 않는 시설 → 4년 ⑤ 운반 취급시설 → 고시 3년 이내.",
+   "정기검사는 검사기관(한국환경공단 등)이 수행하고, 설치검사는 시설 가동 전에, 수시검사는 화학사고 발생·우려 시 통지받은 날부터 7일 이내에 받습니다.",
+   "서로 다른 2개 이상 검사기관에서 2회 연속 적합 통보를 받은 시설 등은 행정처분·벌금 이력이 없으면 다음 정기검사 기한을 1년 범위에서 연장할 수 있습니다.",
+   "검사 결과 부적합 시 해당 취급시설은 사용할 수 없고(화관법 제24조제5항), 개선명령·가동중지로 이어집니다."
+  ],
+  "law": {
+   "name": "화학물질관리법 시행규칙",
+   "art": "제23조제2항(정기검사 기간)",
+   "eff": "개정 2025.8.7",
+   "src": "원문",
+   "quote": "제23조제2항 본문에서 “환경부령으로 정하는 기간”이란 다음 각 호의 구분에 따른 기간을 말한다. 1. 별표 4 비고 제2호에 따른 1군 사업장 내 취급시설 중 가위험도에 해당하는 취급시설: 1년 2. … 나위험도 및 다위험도에 해당하는 취급시설: 2년 3. … 2군 사업장 내 취급시설: 3년 4. 유해화학물질별수량기준의 최하위 규정수량 이상을 취급하는 사업장 중 제1호부터 제3호까지의 취급시설에 해당하지 않는 시설: 4년",
+   "penalty": "정기검사 미수검·부적합 사용: 사용금지, 개선명령·가동중지, 과태료"
+  },
+  "case": {
+   "t": "유형 사례 — 위험도 변경 후 검사 주기가 2년→1년으로 단축된 것을 놓침",
+   "b": "취급 물질·수량이 늘어 위험도가 가위험도로 바뀌었는데 종전 2년 주기로 관리하다 정기검사 기한을 넘긴 유형입니다.",
+   "p": "물질·수량·사업장 군 변경 시 정기검사 기한을 재산정하고, 검사 결과통지서의 다음 기한을 캘린더에 등록하십시오."
+  },
+  "rel": [
+   "C02",
+   "C04"
+  ]
+ },
+ {
+  "id": "C04",
+  "cat": "화학물질",
+  "q": "화관법 검사 결과 부적합이면 시설을 계속 가동할 수 있나?",
+  "vt": "warn",
+  "verdict": "의무·주의",
+  "tags": [
+   "부적합",
+   "사용금지",
+   "개선명령",
+   "가동중지",
+   "정기검사",
+   "화관법"
+  ],
+  "answer": "안 됩니다. 검사·안전진단 결과 적합 판정을 받지 못한 취급시설은 사용할 수 없고(검사 목적 사용은 예외), 개선명령을 이행하지 않으면 가동중지 명령까지 갑니다.",
+  "detail": [
+   "화학물질관리법 제24조제5항: 검사·안전진단 결과 적합 판정을 받지 아니한 유해화학물질 취급시설은 사용할 수 없습니다. 다만 검사·안전진단을 위한 사용은 예외입니다.",
+   "제25조: 설치·관리 기준에 맞지 않거나 검사·안전진단 결과 부적합 판정을 받으면 기간을 정해 개선명령을 하고, 기간 내 이행하지 않거나 이행이 불가능하다고 판단되면 가동중지를 명할 수 있습니다.",
+   "부적합 항목을 보완한 뒤 재검사를 받아 적합 판정을 받아야 가동을 재개할 수 있습니다."
+  ],
+  "law": {
+   "name": "화학물질관리법",
+   "art": "제24조제5항 · 제25조",
+   "eff": "시행 2026.10.8",
+   "src": "원문",
+   "quote": "제24조⑤ 제2항 및 제3항에 따른 검사 또는 제4항에 따른 안전진단 결과 적합 판정을 받지 아니한 유해화학물질 취급시설은 사용할 수 없다. 다만, 검사 또는 안전진단을 위하여 그 시설을 사용하는 경우에는 그러하지 아니하다.",
+   "penalty": "부적합 시설 사용: 과태료·벌칙, 개선명령 불이행 시 가동중지"
+  },
+  "case": {
+   "t": "유형 사례 — 부적합 통보 후 ‘보수 중’이라며 부분 가동",
+   "b": "방류벽 균열로 부적합 통보를 받고 보수를 이유로 다른 설비까지 계속 가동한 유형입니다. 부적합 취급시설은 검사 목적 외 사용이 금지됩니다.",
+   "p": "부적합 통보 즉시 해당 취급시설의 밸브를 잠그고 ‘사용금지’ 표지판을 부착한 뒤, 재검사 합격 전까지 가동하지 마십시오."
+  },
+  "rel": [
+   "C03",
+   "C02",
+   "C13"
+  ]
+ },
+ {
+  "id": "C05",
+  "cat": "화학물질",
+  "q": "유해화학물질 영업허가·영업신고는 언제 필요한가?",
+  "vt": "cond",
+  "verdict": "조건부 해당",
+  "tags": [
+   "영업허가",
+   "영업신고",
+   "변경허가",
+   "유해화학물질",
+   "제조업",
+   "보관저장업",
+   "판매업",
+   "사용업",
+   "운반업"
+  ],
+  "answer": "유해화학물질 제조·보관·저장·운반·사용·판매 영업을 하려면 원칙적으로 사업장마다 허가를 받아야 하고, 법령이 정한 일부는 신고로 갈음합니다. 중요 사항 변경은 변경허가, 그 밖은 변경신고입니다.",
+  "detail": [
+   "화학물질관리법 제28조: 화학사고예방관리계획서 제출 대상 등 기후에너지환경부령으로 정하는 자는 사업장마다 허가신청서를 제출하고 취급시설·장비·기술인력 기준을 갖춰 허가를 받습니다.",
+   "제28조제6항: 허가 대상이 아닌 영업자로서 기후에너지환경부령으로 정하는 자는 영업신고를 합니다. 허가받은 사항 중 중요 사항 변경은 변경허가, 그 밖은 변경신고입니다.",
+   "허가 신청 시 ① 화학사고예방관리계획서 적합통보서 ② 취급시설 검사결과서(적합 판정) 등이 첨부됩니다. 허가 후 2년 내 영업을 시작하지 않거나 정당한 사유 없이 2년 이상 휴업하면 허가가 취소될 수 있습니다."
+  ],
+  "law": {
+   "name": "화학물질관리법",
+   "art": "제28조(유해화학물질 영업허가 등)",
+   "eff": "시행 2026.10.8",
+   "src": "원문",
+   "quote": "제28조① 유해화학물질 영업을 하려는 자 중 제23조제1항에 따라 화학사고예방관리계획서를 제출하여야 하는 자 등 기후에너지환경부령으로 정하는 자는 … 사업장마다 사전에 다음 각 호의 서류를 포함한 허가신청서를 기후에너지환경부장관에게 제출하여야 한다. … ⑤ 허가받은 사항 중 기후에너지환경부령으로 정하는 중요 사항을 변경하려면 변경허가를 받아야 하고, 그 밖의 사항을 변경하려면 변경신고를 하여야 한다.",
+   "penalty": "무허가·미신고 영업: 영업정지·허가취소, 과태료·벌칙"
+  },
+  "case": {
+   "t": "유형 사례 — 저장탱크 증설을 ‘변경신고’로 처리",
+   "b": "허가 사항 중 취급시설 용량 증설이 중요 사항 변경(변경허가)에 해당하는데 변경신고만 하고 증설한 유형입니다.",
+   "p": "설비 증설·물질 추가 전에 허가증과 시행규칙상 중요 변경 사항을 대조하십시오."
+  },
+  "rel": [
+   "C06",
+   "C07",
+   "C03"
+  ]
+ },
+ {
+  "id": "C06",
+  "cat": "화학물질",
+  "q": "유해화학물질관리자는 누가, 몇 명을 선임하나?",
+  "vt": "cond",
+  "verdict": "조건부 해당",
+  "tags": [
+   "유해화학물질관리자",
+   "관리자",
+   "선임",
+   "책임자",
+   "점검원",
+   "취급량",
+   "신고",
+   "30일"
+  ],
+  "answer": "유해화학물질 영업자는 사업 개시 전에 취급량·종사자 수 기준에 따라 유해화학물질관리자(책임자·점검원)를 선임하고, 선임 사실을 지체 없이 신고해야 합니다.",
+  "detail": [
+   "화학물질관리법 제32조: 유해화학물질 영업자는 취급시설 안전 확보·위해 방지를 위해 사업 개시 전에 유해화학물질관리자를 선임합니다. 위탁 관리 시에는 수탁관리자가 선임합니다.",
+   "선임 기준(시행규칙 별표 6의2, 2025.8.7 신설): 영업허가자 — 유해화학물질관리 책임자 1명 + 점검원(연간 취급량 1천톤 미만 1명, 1천~1만톤 2명, 1만~10만톤 3명, 10만~100만톤 4명, 100만톤 이상 5명 / 영업 종류·종사자 수별 기준 추가).",
+   "신고 영업자는 책임자 1명, 운반업 허가자는 책임자 1명 + 운반차량 20대당 1명(20대 이하면 생략 가능)입니다. 종업원 10명 미만이면 책임자가 점검원을 겸할 수 있습니다.",
+   "해임·퇴직 시 30일 이내 다른 관리자를 선임해야 하고(승인으로 30일 범위 연장 가능), 선임·해임·퇴직 사실은 지체 없이 신고합니다. 유해화학물질 안전교육도 이수 대상입니다(제33조)."
+  ],
+  "law": {
+   "name": "화학물질관리법",
+   "art": "제32조 · 시행규칙 별표 6의2",
+   "eff": "시행 2026.10.8",
+   "src": "원문",
+   "quote": "제32조① 유해화학물질 영업자는 유해화학물질 취급시설의 안전 확보와 유해화학물질의 위해 방지에 관한 직무를 수행하게 하기 위하여 사업 개시 전에 해당 영업자의 유해화학물질 취급량 및 종사자수 등 기후에너지환경부령으로 정하는 기준에 따라 유해화학물질관리자를 선임하여야 한다.",
+   "penalty": "미선임·미신고: 과태료, 영업허가취소 사유(제35조)에도 해당"
+  },
+  "case": {
+   "t": "유형 사례 — 관리자 퇴사 후 30일 경과",
+   "b": "관리자가 퇴사한 뒤 수개월간 후임 선임·신고가 이뤄지지 않아 영업허가취소 사유에 해당하는 지적을 받은 유형입니다.",
+   "p": "관리자 재직 확인을 연 1회 점검하고, 퇴사 통보 즉시 30일 카운트다운을 걸어 후임 선임·신고를 하십시오."
+  },
+  "rel": [
+   "C05",
+   "C02"
+  ]
+ },
+ {
+  "id": "C07",
+  "cat": "화학물질",
+  "q": "화학사고예방관리계획서(장외영향평가)는 언제 제출하나?",
+  "vt": "cond",
+  "verdict": "조건부 해당",
+  "tags": [
+   "화학사고예방관리계획서",
+   "장외영향평가",
+   "제출",
+   "취급시설",
+   "설치 전",
+   "규정수량",
+   "안전진단"
+  ],
+  "answer": "유해화학물질 취급시설을 설치하려는 자(사고대비물질 등 규정수량 이상 취급 등)는 설치 전에 화학사고예방관리계획서를 제출해 적합 통보를 받아야 하고, 영업허가 신청에 그 적합통보서가 첨부됩니다.",
+  "detail": [
+   "화학물질관리법 제23조에 따라 화학사고예방관리계획서를 제출해야 하는 사업자는 취급시설 설치 승인 전(또는 일정 기한 내)에 제출합니다. 계획서에는 취급시설·유해화학물질 정보, 사고 시나리오, 피해영향 범위, 비상대응계획 등이 포함됩니다.",
+   "화학물질관리법 시행규칙 제19조의3: 화학사고예방관리계획서의 이행 여부 점검은 서면점검 1년 주기, 현장점검(가위험도) 5년 주기로 합니다.",
+   "장외영향평가 결과 위험도에 따라 정기 안전진단 주기가 달라집니다(고위험 4년, 중위험 8년, 저위험 12년 — 한국환경공단 검사관리 시스템 안내).",
+   "규정수량 미만 소량 취급 사업장은 제출 대상이 아닐 수 있으므로 유해화학물질별 수량 기준(화학물질안전원 고시)으로 먼저 대상 여부를 확인해야 합니다."
+  ],
+  "law": {
+   "name": "화학물질관리법",
+   "art": "제23조(화학사고예방관리계획서의 제출) · 시행규칙 제19조의3",
+   "eff": "시행 2026.10.8",
+   "src": "요지",
+   "quote": "화학사고예방관리계획서를 제출해야 하는 자는 해당 취급시설의 설치 전(또는 법령이 정한 시기)에 화학사고예방관리계획서를 기후에너지환경부장관에게 제출하고 적합 통보를 받아야 한다.",
+   "penalty": "미제출·거짓 제출: 과태료·영업허가 취소·벌칙"
+  },
+  "case": {
+   "t": "유형 사례 — 규정수량 미만이라 생략하다 영업허가 지연",
+   "b": "사고대비물질 함량 기준을 착오해 계획서 대상이 아니라고 판단했다가, 영업허가 신청 단계에서 계획서 적합통보서가 없어 일정이 지연된 유형입니다.",
+   "p": "물질별 함량 기준(예: TDI 25% 이상)과 규정수량을 MSDS·화학물질안전원 고시로 확인하고, 설계 단계에서 계획서 일정을 잡으십시오."
+  },
+  "rel": [
+   "C05",
+   "C03",
+   "C13"
+  ]
+ },
+ {
+  "id": "C08",
+  "cat": "화학물질",
+  "q": "MSDS 게시·경고표시·교육은 어디까지 해야 하나? (과태료 수준)",
+  "vt": "warn",
+  "verdict": "의무·주의",
+  "tags": [
+   "MSDS",
+   "물질안전보건자료",
+   "경고표지",
+   "경고표시",
+   "게시",
+   "교육",
+   "과태료",
+   "소분",
+   "산업안전보건법"
+  ],
+  "answer": "취급 작업장에 MSDS를 게시·비치하고 작업공정별 관리요령을 게시·교육해야 하며, 용기·포장에는 경고표시를 해야 합니다. 미게시·미표시·미교육은 과태료 대상입니다.",
+  "detail": [
+   "산업안전보건법 제114조: 사업주는 MSDS를 취급 근로자가 쉽게 볼 수 있는 장소에 게시하거나 갖춰 두고, 작업공정별 관리요령을 게시하며, 근로자를 교육하는 등 조치를 해야 합니다.",
+   "제115조: MSDS 대상물질을 담은 용기·포장에 경고표시를 해야 합니다. 소분한 용기에도 경고표지가 필요합니다(제조사가 부착한 원용기 표지는 추가 부착 불필요).",
+   "과태료(고용노동부 안내): MSDS 미게시·미비치(제공받은 물질) 1차 100만·2차 200만·3차 500만 원 이하(작업장마다 대상물질 1종당), 경고표시 미실시 1차 50만·2차 100만·3차 300만 원 이하, MSDS 교육 미실시 1차 50만·2차 100만·3차 300만 원 이하(근로자 1명당).",
+   "교육 일지는 5년간 보관하는 것이 실무 기준이며, 신규 배치·새 물질 도입·유해성 정보 변경 시 교육합니다."
+  ],
+  "law": {
+   "name": "산업안전보건법",
+   "art": "제114조 · 제115조",
+   "eff": "시행 2026.12.8",
+   "src": "원문",
+   "quote": "제114조① 물질안전보건자료대상물질을 취급하려는 사업주는 … 물질안전보건자료를 … 물질안전보건자료대상물질을 취급하는 작업장 내에 이를 취급하는 근로자가 쉽게 볼 수 있는 장소에 게시하거나 갖추어 두어야 한다. 제115조① 물질안전보건자료대상물질을 양도하거나 제공하는 자는 … 이를 담은 용기 및 포장에 경고표시를 하여야 한다.",
+   "penalty": "미게시·미표시·미교육: 500만 원 이하 과태료 등(차수별 가중)"
+  },
+  "case": {
+   "t": "유형 사례 — 소분 용기에 라벨 없이 보관",
+   "b": "대용량 원액을 소분한 스프레이·비커에 경고표시가 없어 점검에서 지적된 유형입니다. 소분 용기는 ‘무표시 화학물질’로 취급됩니다.",
+   "p": "소분 전용 경고라벨(명칭·그림문자·신호어·유해문구)을 출력해 두고, 소분 즉시 부착하십시오."
+  },
+  "rel": [
+   "C09",
+   "C13",
+   "A08"
+  ]
+ },
+ {
+  "id": "C09",
+  "cat": "화학물질",
+  "q": "작업환경측정은 몇 개월마다 하나?",
+  "vt": "info",
+  "verdict": "안내",
+  "tags": [
+   "작업환경측정",
+   "주기",
+   "6개월",
+   "반기",
+   "3개월",
+   "연 1회",
+   "노출기준",
+   "유해인자",
+   "별표 21"
+  ],
+  "answer": "반기(6개월)에 1회 이상이 기본입니다. 측정치가 노출기준을 초과(고시 물질은 1배, 그 밖은 2배 이상)하면 3개월에 1회 이상으로 강화되고, 최근 1년 변화가 없고 2회 연속 노출기준 미만이면 연 1회로 완화됩니다.",
+  "detail": [
+   "산업안전보건법 제125조·시행규칙 제190조: 측정 대상 작업장이 되면 그 날부터 30일 이내 최초 측정, 그 후 반기 1회 이상 정기 측정이 원칙입니다.",
+   "3개월 1회 강화: 별표 21 제1호 화학적 인자 중 고용노동부장관 고시 물질은 측정치가 노출기준을 초과하면, 그 밖의 물질은 노출기준을 2배 이상 초과하면 적용합니다.",
+   "연 1회 완화: 최근 1년간 공정·설비·화학물질 변경 등 측정 결과에 영향을 주는 변화가 없고, 소음이 최근 2회 연속 85dB 미만이거나 그 밖의 모든 인자가 2회 연속 노출기준 미만인 경우(고시 물질 취급 공정 제외).",
+   "측정 대상 유해인자는 별표 21(화학적 인자, 소음·고열, 분진 등)이며, 측정은 자격을 갖춘 측정기관이 수행합니다."
+  ],
+  "law": {
+   "name": "산업안전보건법 시행규칙",
+   "art": "제186조 · 제190조(작업환경측정 주기 및 횟수) · 별표 21",
+   "eff": "시행 2026.12.8",
+   "src": "원문",
+   "quote": "제190조① 사업주는 작업장 또는 작업공정이 신규로 가동되거나 변경되는 등으로 제186조에 따른 작업환경측정 대상 작업장이 된 경우에는 그 날부터 30일 이내에 작업환경측정을 하고, 그 후 반기(半期)에 1회 이상 정기적으로 작업환경을 측정해야 한다. 다만, 작업환경측정 결과가 다음 각 호의 어느 하나에 해당하는 작업장 또는 작업공정은 해당 유해인자에 대하여 그 측정일부터 3개월에 1회 이상 작업환경측정을 해야 한다.",
+   "penalty": "측정 미실시·미보고: 과태료, 고용노동부 지도점검 대상"
+  },
+  "case": {
+   "t": "유형 사례 — TDI 취급 공정 ‘노출기준 초과’인데 반기 1회 유지",
+   "b": "TDI 등 노출기준 초과 시 3개월 주기 대상 물질인데 반기 1회로 버티다가 측정 누락으로 지적된 유형입니다. 측정 결과가 곧 다음 주기를 결정합니다.",
+   "p": "성적서의 ‘노출기준 대비 측정치’를 보고, 초과·2배 초과 여부에 따라 다음 측정 달력을 바로 바꾸십시오."
+  },
+  "rel": [
+   "C08",
+   "U05"
+  ]
+ },
+ {
+  "id": "C10",
+  "cat": "화학물질",
+  "q": "위험물 지정수량은 어떻게 보나? TDI·톨루엔은 몇 L인가?",
+  "vt": "cond",
+  "verdict": "조건부 해당",
+  "tags": [
+   "위험물",
+   "지정수량",
+   "TDI",
+   "톨루엔",
+   "디이소시아네이트",
+   "제3석유류",
+   "제1석유류",
+   "제2석유류",
+   "위험물안전관리법",
+   "별표 1"
+  ],
+  "answer": "시행령 별표 1의 품명별 지정수량으로 판단합니다. TDI(톨루엔 디이소시아네이트)는 제3석유류 비수용성 액체로 2,000L, 톨루엔은 제1석유류 비수용성 액체로 200L입니다.",
+  "detail": [
+   "제4류 인화성 액체 지정수량(별표 1): 특수인화물 50L, 제1석유류 비수용성 200L·수용성 400L, 알코올류 400L, 제2석유류 비수용성 1,000L·수용성 2,000L, 제3석유류 비수용성 2,000L·수용성 4,000L, 제4석유류 6,000L, 동식물유류 10,000L.",
+   "TDI(톨루엔-2,4-디이소시아네이트 등)는 위험물안전관리법상 제3석유류 비수용성 액체 — 지정수량 2,000L입니다(화학물질관리법 시행규칙상 유해화학물질과 별개로, 위험물 중복 시 설치기준 적용 순서는 별표 5 비고 참고).",
+   "지정수량은 ‘저장소별’로 합산 판단합니다. 지정수량 이상이면 위험물제조소등 설치허가·저장소 종류별 기준(옥내·옥외 등)·위험물안전관리자 선임 의무가 발생합니다."
+  ],
+  "law": {
+   "name": "위험물안전관리법 시행령",
+   "art": "별표 1(위험물 및 지정수량)",
+   "eff": "시행 2026.7.1",
+   "src": "원문",
+   "quote": "제4류 인화성 액체 — 2. 제1석유류: 비수용성액체 200리터, 수용성액체 400리터 … 5. 제3석유류: 비수용성액체 2,000리터, 수용성액체 4,000리터 … (TDI는 제3석유류 비수용성액체로 지정수량 2,000L)",
+   "penalty": "무허가 저장·기준 위반: 허가취소·과태료 등"
+  },
+  "case": {
+   "t": "유형 사례 — TDI 지정수량을 4,000L로 잘못 알고 저장소 미허가",
+   "b": "제3석유류 수용성 기준(4,000L)을 적용해 2,000L가 넘는 TDI 드럼을 지정수량 미만으로 오인한 유형입니다. TDI는 비수용성 액체로 2,000L입니다.",
+   "p": "품명·비수용성/수용성 구분을 MSDS와 별표 1로 확인하고, 저장소별 합계를 매월 정리하십시오."
+  },
+  "rel": [
+   "C11",
+   "C12",
+   "G06"
+  ]
+ },
+ {
+  "id": "C11",
+  "cat": "화학물질",
+  "q": "위험물 저장소는 옥내·옥외 등 종류별로 무엇을 지켜야 하나?",
+  "vt": "cond",
+  "verdict": "조건부 해당",
+  "tags": [
+   "위험물",
+   "저장소",
+   "옥내저장소",
+   "옥외저장소",
+   "방유제",
+   "설치허가",
+   "위험물안전관리법",
+   "저장소 구분"
+  ],
+  "answer": "지정수량 이상 위험물을 저장하려면 위험물제조소등 설치허가를 받고, 저장소 구분(옥내·옥외·지하·이동탱크 등)별 설치기준을 지켜야 합니다. 위험물 종류·수량에 따라 위치·구조·거리 기준이 달라집니다.",
+  "detail": [
+   "위험물안전관리법 시행령 별표 2가 저장소의 구분(옥내저장소, 옥외저장소, 지하저장소, 이동탱크저장소, 옥외탱크저장소 등)을 정하고, 설치기준은 법 제5조·시행규칙 별표 4~6 등에 있습니다.",
+   "옥외탱크저장소는 방유제(유출 방지)를 두어야 하고, 옥내저장소는 저장량·품명별 구분 저장·환기·소방설비 기준이 있습니다.",
+   "위험물과 유해화학물질이 중복되는 경우 취급시설 설치기준은 위험물안전관리법 기준을 우선 적용하고, 위험물 기준에 없는 사항은 화관법 시행규칙 별표 5를 적용합니다(화관법 시행규칙 별표 5 비고).",
+   "저장소 신설·증설·용도 변경 전에 소방서 위험물 담당과 설치허가·완공검사를 확인하십시오."
+  ],
+  "law": {
+   "name": "위험물안전관리법",
+   "art": "제5조(위험물제조소등의 설치허가) · 시행령 별표 2 · 시행규칙 별표 4~6",
+   "eff": "시행 2026.7.1",
+   "src": "요지",
+   "quote": "지정수량 이상의 위험물을 저장하기 위한 장소와 저장소의 구분은 별표 2와 같으며, 위험물제조소등을 설치하려는 자는 설치허가를 받아야 한다. 위험물과 중복되는 유해화학물질 취급시설 설치기준은 위험물안전관리법 제5조제3항·제4항 기준을 우선 적용한다.",
+   "penalty": "무허가 설치·설치기준 위반: 허가취소·사용정지·과태료"
+  },
+  "case": {
+   "t": "유형 사례 — 옥외에 드럼 임시 적치",
+   "b": "옥내저장소가 좁아 옥외에 드럼을 쌓아 두고 ‘임시’라고 주장했지만, 저장소 종류별 기준(방유제·차양·거리)을 지키지 않아 지적된 유형입니다. 임시 적치도 저장입니다.",
+   "p": "드럼 보관 수량 상한을 정하고, 넘치면 저장소 증설·반입 주기 조정으로 해결하십시오."
+  },
+  "rel": [
+   "C10",
+   "C12",
+   "C14"
+  ]
+ },
+ {
+  "id": "C12",
+  "cat": "화학물질",
+  "q": "위험물 안전관리자는 어떤 사업장이 선임해야 하나?",
+  "vt": "cond",
+  "verdict": "조건부 해당",
+  "tags": [
+   "위험물안전관리자",
+   "안전관리자",
+   "선임",
+   "위험물안전관리법",
+   "지정수량",
+   "제조소",
+   "저장소",
+   "소방"
+  ],
+  "answer": "지정수량 이상의 위험물을 저장·취급하는 위험물제조소등의 관계인은 위험물 안전관리자를 선임해야 합니다. 저장소 종류·위험물 수량에 따라 자격·인원 기준이 달라집니다.",
+  "detail": [
+   "위험물안전관리법 제15조: 위험물제조소등의 관계인은 해당 제조소등의 위험물 안전관리를 담당하게 하기 위하여 위험물 안전관리자를 선임해야 합니다(소방청 위임 사무).",
+   "안전관리자는 위험물제조소의 구조·설비, 위험물의 취급·보관 기준 준수, 정기점검·교육 등을 담당하며, 선임·해임 시 관할 소방서에 신고합니다.",
+   "지정수량 미만으로 보관하면 위험물제조소등 설치허가·안전관리자 선임 대상이 아니지만, 다른 법령(화관법·산안법·소방시설법)상 의무는 별도로 검토해야 합니다."
+  ],
+  "law": {
+   "name": "위험물안전관리법",
+   "art": "제15조(위험물 안전관리자의 선임 등)",
+   "eff": "현행 확인 2026-12-17",
+   "src": "요지",
+   "quote": "위험물제조소등의 관계인은 해당 제조소등의 위험물 안전관리를 담당하게 하기 위하여 위험물 안전관리자를 선임하고, 선임 또는 해임한 때에는 소방서장에게 신고하도록 정하고 있다.",
+   "penalty": "미선임: 과태료 등"
+  },
+  "case": {
+   "t": "유형 사례 — 안전관리자 자격(시험 합격) 미確認",
+   "b": "선임은 했지만 저장소 종류·수량 기준에 맞는 자격(위험물안전관리자 자격시험 합격자 등)인지 확인하지 않아 시정된 유형입니다.",
+   "p": "선임 시 자격증·교육 이수증을 복사해 두고, 퇴사 시 후임 선임·신고를 빠뜨리지 마십시오."
+  },
+  "rel": [
+   "C10",
+   "C11"
+  ]
+ },
+ {
+  "id": "C13",
+  "cat": "화학물질",
+  "q": "화관법상 누출 감지·경보·긴급세척시설은 어디까지 설치해야 하나?",
+  "vt": "cond",
+  "verdict": "조건부 해당",
+  "tags": [
+   "감지경보",
+   "누출감지",
+   "긴급차단",
+   "긴급세척",
+   "세척설비",
+   "유출방지",
+   "화관법",
+   "취급시설"
+  ],
+  "answer": "액체 유해화학물질 저장설비 주위에는 누출을 감지·경보하고 유출을 차단할 수 있는 설비(감지센서·경보·긴급차단), 누출 시 인체·설비를 보호할 수 있는 세척·제해설비를 취급시설의 종류·물질에 맞게 갖춰야 합니다.",
+  "detail": [
+   "화학물질관리법 시행규칙 별표 5는 유해화학물질 취급시설의 유출·누출 감지 및 경보, 긴급차단장치, 제해·세척설비, 방류벽, 환기설비 등의 설치·관리 기준을 정합니다.",
+   "실외 저장·보관설비 주위에는 유출 방지 조치와 방류벽(또는 대체 집수시설)이 필요하고, 배관·밸브·펌프 등 취급설비에는 누출 감지·경보체계를 갖춥니다.",
+   "정기검사·자체점검에서 감지기 작동 여부, 경보 전달, 긴급차단장치 작동, 세척설비 수원·노즐 상태가 확인 대상이 됩니다.",
+   "물질 특성(독성·부식성·인화성)에 따라 요구 설비가 달라지므로 화학물질안전원 고시·취급시설 기술지원 자료로 설계 검토를 받는 것이 안전합니다."
+  ],
+  "law": {
+   "name": "화학물질관리법 시행규칙",
+   "art": "별표 5(유해화학물질 취급시설 설치 및 관리 기준)",
+   "eff": "현행 확인 2026-12-17",
+   "src": "요지",
+   "quote": "유해화학물질 취급시설은 물질의 누출·유출을 감지·경보하고 차단할 수 있는 설비와 피해 저감 설비(방류벽, 긴급차단장치, 제해·세척설비 등)를 설치하여야 한다.",
+   "penalty": "기준 미설치·작동 불량: 개선명령·가동중지, 과태료"
+  },
+  "case": {
+   "t": "유형 사례 — 감지기 고장 표시를 ‘점검 중’으로 방치",
+   "b": "누출감지기 오류 표시가 수개월간 유지됐는데 자체점검표에 ‘양호’로 기재된 유형입니다. 감지기 수신반 이력과 점검표가 대조됩니다.",
+   "p": "감지기·경보시험을 월 1회 수신반 이력과 함께 기록하고, 고장 시 즉시 수리 접수·교체하십시오."
+  },
+  "rel": [
+   "C01",
+   "C02",
+   "C08"
+  ]
+ },
+ {
+  "id": "C14",
+  "cat": "화학물질",
+  "q": "위험물과 유해화학물질이 겹치면 어느 법의 설치기준을 적용하나?",
+  "vt": "info",
+  "verdict": "안내",
+  "tags": [
+   "위험물",
+   "유해화학물질",
+   "중복",
+   "우선",
+   "위험물안전관리법",
+   "화관법",
+   "설치기준",
+   "별표 5"
+  ],
+  "answer": "두 법에 모두 해당하는 물질의 취급시설 설치기준은 위험물안전관리법 기준을 먼저 적용하고, 위험물 기준에 없는 사항이나 화학물질안전원장이 필요하다고 인정한 사항은 화관법 시행규칙 별표 5를 적용합니다.",
+  "detail": [
+   "화학물질관리법 시행규칙 별표 5 비고: 「위험물안전관리법」 제2조제1항제1호에 따른 위험물과 중복되는 유해화학물질의 취급시설 설치기준은 위험물안전관리법 제5조제3항·제4항 기준을 제1호부터 제6호까지의 설치기준에 우선하여 적용합니다.",
+   "다만 위험물안전관리법에 특별한 기준이 없거나 화학물질안전원장이 화학물질 안전관리·화학사고 예방을 위해 필요하다고 인정하는 경우에는 화관법 시행규칙을 우선 적용합니다.",
+   "즉 검사·허가도 소방(위험물)과 환경(화관법) 두 축에서 각각 받아야 할 수 있으므로, 설계 단계에서 두 법의 기준을 모두 대조표로 검토해야 합니다.",
+   "TDI·톨루엔 등 위험물·유해화학물질 중복 물질은 지정수량(위험물)과 규정수량(화관법)을 각각 계산해 관리합니다."
+  ],
+  "law": {
+   "name": "화학물질관리법 시행규칙",
+   "art": "별표 5 비고",
+   "eff": "현행 확인 2026-12-17",
+   "src": "원문",
+   "quote": "「위험물안전관리법」 제2조제1항제1호에 따른 위험물과 중복되는 유해화학물질의 취급시설 설치기준은 「위험물안전관리법」 제5조제3항 및 제4항에서 정한 기준을 제1호부터 제6호까지에서 정한 설치기준에 우선하여 적용하고, … 특별한 기준이 없거나 화학물질안전원장이 … 필요하다고 인정하여 고시하거나 정한 경우에는 이 규칙을 우선하여 적용한다.",
+   "penalty": "한쪽 기준이라도 위반 시 해당 법령에 따라 처분"
+  },
+  "case": {
+   "t": "유형 사례 — 화관법 방류벽만 두고 위험물 방유제 기준 미충족",
+   "b": "화관법 110% 방류벽은 설치했지만, 위험물 옥외탱크저장소의 방유제·거리 기준을 별도로 검토하지 않아 소방 점검에서 지적된 유형입니다.",
+   "p": "물질별로 위험물 해당 여부·지정수량과 화관법 유해화학물질 해당 여부를 동시에 표시한 ‘이중 규제 대장’을 만드십시오."
+  },
+  "rel": [
+   "C01",
+   "C10",
+   "C11"
+  ]
+ },
+ {
+  "id": "G01",
+  "cat": "가스",
+  "cats": [
+   "가스",
+   "공통"
+  ],
+  "q": "질소·아르곤 가스누출감지기는 비대상인가? 산소농도감지기·측정 의무는?",
+  "vt": "cond",
+  "verdict": "조건부 해당",
+  "tags": [
+   "아르곤",
+   "질소",
+   "가스누출감지기",
+   "산소농도감지기",
+   "산소농도 측정",
+   "불활성",
+   "밀폐공간",
+   "산안보기준 제232조",
+   "별표 18 제13호",
+   "제619조의2",
+   "피트"
+  ],
+  "answer": "질소·아르곤은 인화성 가스가 아니어서 산안규칙 제232조의 ‘가스 검지·경보장치’ 대상은 아닙니다. 그러나 이들 불활성기체가 들어 있었던 탱크·피트·배관 내부는 밀폐공간(별표 18 제13호)이므로 작업 전 산소·유해가스 농도 측정·평가와 기록(3년) 의무가 있습니다.",
+  "detail": [
+   "산업안전보건기준에 관한 규칙 제232조제2항(시행 2026.3.2)의 가스 검지·경보장치는 ‘인화성 액체의 증기, 인화성 가스’의 폭발·화재 예방을 위한 장치입니다. 질소(N₂)·아르곤(Ar)은 불활성·비인화성이므로 이 조항의 대상이 아닙니다.",
+   "대신 별표 18 제13호가 ‘헬륨·아르곤·질소·프레온·탄산가스 또는 그 밖의 불활성기체가 들어 있거나 있었던 보일러·탱크·반응탑 등 시설의 내부’를 밀폐공간으로 정합니다. 사람이 들어가는 피트·맨홀·탱크는 밀폐공간 해당 여부를 먼저 판정해야 합니다.",
+   "밀폐공간 작업 시 제619조의2(2025.12.1 개정 시행): 측정·평가 지식과 실무경험이 있는 사람을 지정하고 측정장비를 지급하여 작업 시작 전(일시 중단 후 재시작 포함) 산소 및 유해가스 농도를 측정·평가하며, 적정공기 유지 여부를 확인하고, 측정자 성명·일시·장소·결과를 기록해 3년간 보존해야 합니다.",
+   "적정공기 기준: 산소 18% 이상 23.5% 미만, 이산화탄소 1.5% 미만, 일산화탄소 30ppm 미만, 황화수소 10ppm 미만. 하나라도 벗어나면 ‘부적정’이며 환기·공기호흡기/송기마스크 착용 조치 후 재측정합니다.",
+   "고압가스안전관리법 시행규칙(2026.6.11 시행)도 독성가스·가연성가스 제조시설 등에 누출 검지 조치를 요구하고, 가스누출검지경보장치는 고압가스 정기·수시검사 항목입니다. 질소·아르곤 저장탱크라도 고압가스법상 저장능력·시설기준과 검사 의무는 별도로 적용됩니다."
+  ],
+  "law": {
+   "name": "산업안전보건기준에 관한 규칙",
+   "art": "제232조 · 제619조의2 · 별표 18 제13호",
+   "eff": "시행 2026.3.2 (제619조의2 개정 2025.12.1)",
+   "src": "원문",
+   "quote": "별표 18 13. 헬륨·아르곤·질소·프레온·탄산가스 또는 그 밖의 불활성기체가 들어 있거나 있었던 보일러·탱크 또는 반응탑 등 시설의 내부 / 제619조의2① 사업주는 밀폐공간에서 근로자에게 작업을 하도록 하는 경우 작업을 시작하기 전에 … 지식과 실무경험이 있는 사람을 지정하여 측정장비를 지급하고, 그로 하여금 해당 밀폐공간의 산소 및 유해가스 농도를 측정 … 하도록 해야 한다. ④ … 측정 및 평가 결과에 대하여 측정 및 평가한 사람의 성명, 측정 및 평가한 일시·장소 및 그 결과 등을 기록 … 하여 3년간 보존해야 한다.",
+   "penalty": "측정·기록 의무 위반: 산업안전보건법 벌칙·과태료, 질식 사망 시 중대재해처벌법 연계"
+  },
+  "case": {
+   "t": "사고 사례 유형 — 질소·아르곤 잔류 탱크·피트에서 산소결핍 질식",
+   "b": "밀폐공간 작업 전 산소농도 측정을 하지 않거나, 배관 밸브 차단·잠금 조치 없이 아르곤·질소가 유입돼 산소농도가 18% 미만으로 떨어진 곳에 작업자가 들어간 유형입니다. 행정해석도 ‘불활성기체가 들어 있었던 시설 내부는 별표 18 제13호 밀폐공간’으로 봅니다(고용노동부 질의회시).",
+   "p": "질소·아르곤 배관이 연결된 피트는 ① 밸브 차단·잠금·경고표지 ② 작업 전·재개 전 산소농도 측정 ③ 측정기록 3년 보존 ④ 감시인·구조장비 배치를 세트로 하십시오."
+  },
+  "rel": [
+   "G02",
+   "G03",
+   "G04",
+   "G07"
+  ]
+ },
+ {
+  "id": "G02",
+  "cat": "가스",
+  "cats": [
+   "가스",
+   "공통"
+  ],
+  "q": "밀폐공간 작업 전 산소·유해가스 측정은 누가, 어떻게, 얼마나 기록하나?",
+  "vt": "warn",
+  "verdict": "의무·주의",
+  "tags": [
+   "밀폐공간",
+   "산소농도",
+   "유해가스",
+   "측정",
+   "기록",
+   "3년",
+   "2025.12.1",
+   "119",
+   "감시인",
+   "측정장비 지급"
+  ],
+  "answer": "사업주가 측정·평가 지식과 실무경험이 있는 사람을 지정해 측정장비를 지급하고, 작업 시작 전 산소·유해가스 농도를 측정·평가하게 해야 합니다. 결과(측정자 성명·일시·장소·결과)를 기록해 3년간 보존해야 합니다(2025.12.1 개정).",
+  "detail": [
+   "2025.12.1 개정 핵심: ① 측정장비 지급 의무 명시 ② 측정·평가 결과 기록·보존(영상물 포함) 3년 ③ 근로자 이상 시 감시인이 119에 신고 ④ 작업 전 위험성·측정장비 조작법·측정방법·적정공기 기준 교육·숙지 확인.",
+   "측정 시기는 작업 개시 전, 교대 후 첫 작업 전, 전원이 작업장을 떠났다 돌아온 경우 등이며, 유해가스 발생 우려 시 수시로 추가 측정합니다.",
+   "측정 지점은 작업장 수직·수평 각 3개소 이상, 사각지대 없이 깊이별로 측정합니다. 산소농도·CO2·CO·H2S 외에 가연성가스는 폭발하한의 10% 미만을 적정 기준으로 봅니다(KOSHA 기술지원규정).",
+   "부적정 판정 시 환기, 공기호흡기·송기마스크 지급·착용, 재측정 후 입장. 감시인을 밀폐공간 외부에 배치하고 구조용 삼각대·구명줄을 준비합니다."
+  ],
+  "law": {
+   "name": "산업안전보건기준에 관한 규칙",
+   "art": "제618조 · 제619조의2 (2025.12.1 개정)",
+   "eff": "시행 2026.3.2",
+   "src": "원문",
+   "quote": "제619조의2④ 사업주는 제1항에 따른 밀폐공간의 산소 및 유해가스 농도의 측정 및 평가 결과에 대하여 측정 및 평가한 사람의 성명, 측정 및 평가한 일시·장소 및 그 결과 등을 기록(「개인정보 보호법」 제2조제7호에 따른 고정형 영상정보처리기기 또는 같은 조 제7호의2에 따른 이동형 영상정보처리기기를 활용하여 기록하는 것을 포함한다)하여 3년간 보존해야 한다.",
+   "penalty": "미측정·미기록: 과태료·벌칙, 중대재해 시 가중"
+  },
+  "case": {
+   "t": "유형 사례 — 작업 시작 후 ‘한 번 측정’, 기록은 엑셀에만",
+   "b": "입장 전 측정은 했지만 측정자·측정 지점·시각이 남지 않아 기록 의무 위반으로 지적된 유형입니다. 개정 후에는 측정자 성명·일시·장소·결과가 남는 자료(수기·엑셀·영상+음성)면 폭넓게 인정됩니다.",
+   "p": "표준 양식(날짜·장소·시간·O2·CO2·CO·H2S·판정·작성자)을 만들어 작업허가서와 함께 3년 보관하십시오."
+  },
+  "rel": [
+   "G01",
+   "G03"
+  ]
+ },
+ {
+  "id": "G03",
+  "cat": "가스",
+  "cats": [
+   "가스",
+   "공통"
+  ],
+  "q": "밀폐공간 ‘적정공기’ 기준 수치는?",
+  "vt": "info",
+  "verdict": "안내",
+  "tags": [
+   "적정공기",
+   "산소농도",
+   "18%",
+   "23.5%",
+   "이산화탄소",
+   "일산화탄소",
+   "황화수소",
+   "가연성가스",
+   "폭발하한"
+  ],
+  "answer": "산소 18% 이상 23.5% 미만, 이산화탄소 1.5% 미만, 일산화탄소 30ppm 미만, 황화수소 10ppm 미만입니다. 하나라도 벗어나면 부적정입니다.",
+  "detail": [
+   "산소결핍은 공기 중 산소농도 18% 미만 상태(정상 21%)입니다. 23.5% 이상도 적정공기 범위 밖이며 산소농도가 높으면 화재·폭발 위험이 커집니다.",
+   "가연성가스·증기·미스트는 폭발하한의 10% 미만, 가연성 분진은 폭발하한 농도의 25% 미만을 기준으로 봅니다(한국산업안전보건공단 기술지원규정 E-G-18).",
+   "판정은 한 밀폐공간의 여러 위치에서 측정된 농도 중 최고치를 적용합니다. 질소·아르곤이 정체되는 낮은 위치·구석은 산소가 더 낮게 나올 수 있습니다."
+  ],
+  "law": {
+   "name": "산업안전보건기준에 관한 규칙",
+   "art": "제619조의2 · 별표 18 제14호",
+   "eff": "시행 2026.3.2",
+   "src": "원문",
+   "quote": "별표 18 14. 산소농도가 18퍼센트 미만 또는 23.5퍼센트 이상, 탄산가스농도가 1.5퍼센트 이상, 일산화탄소농도가 30피피엠 이상 또는 황화수소농도가 10피피엠 이상인 장소의 내부",
+   "penalty": "부적정 장소 작업: 위반 시 벌칙·사고 시 책임"
+  },
+  "case": {
+   "t": "유형 사례 — 산소 19%를 ‘괜찮다’고 판단",
+   "b": "산소 19%는 적정 범위(18% 이상)이지만, 질소 계통 밸브 누설로 작업 중 18% 아래로 떨어질 수 있는 상황이었던 유형입니다. ‘빠듯하게 적정’은 재측정·환기 대상입니다.",
+   "p": "경계치(18% 근처)면 연속 측정기 휴대·환기 유지를 하고, 밸브 차단 상태를 확인하십시오."
+  },
+  "rel": [
+   "G01",
+   "G02"
+  ]
+ },
+ {
+  "id": "G04",
+  "cat": "가스",
+  "q": "인화성가스 검지·경보장치는 어디에, 어떤 경우 설치하나?",
+  "vt": "cond",
+  "verdict": "조건부 해당",
+  "tags": [
+   "가스 검지기",
+   "경보장치",
+   "인화성 가스",
+   "제232조",
+   "폭발위험장소",
+   "방폭",
+   "설치 위치",
+   "가스누출"
+  ],
+  "answer": "인화성 액체의 증기·인화성 가스가 존재해 폭발·화재 우려가 있는 장소에는 가스 검지·경보 성능을 갖춘 장치를 설치해야 합니다. 다만 한국산업표준 0종·1종 폭발위험장소로서 제311조에 따라 방폭구조 전기기계·기구를 설치한 경우는 예외입니다.",
+  "detail": [
+   "산업안전보건기준에 관한 규칙 제232조(시행 2026.3.2): ① 환풍기·배풍기 등 환기장치 설치 ② 제1항의 증기·가스에 의한 폭발·화재를 미리 감지하기 위한 가스 검지·경보장치 설치.",
+   "설치 위치(실무): 누출 우려 지점(플랜지·밸브·펌프·주입구), 폭발위험장소 구분에 따른 범위, 공기보다 무거운 가스는 바닥·피트 쪽, 가벼운 가스는 천장·상부. 가스 비중과 누출 방향을 기준으로 선정합니다.",
+   "검지기·경보기는 검지 대상 가스에 맞는 교정(스팬가스)이 돼 있어야 하며, 경보 설정농도와 연동 차단(환기·긴급차단) 동작을 정기 시험합니다.",
+   "질소·아르곤처럼 인화성 아닌 불활성기체는 이 조항 대상이 아니지만, 밀폐공간 산소결핍 대책은 별도로 적용됩니다(→ G01)."
+  ],
+  "law": {
+   "name": "산업안전보건기준에 관한 규칙",
+   "art": "제232조(폭발 또는 화재 등의 예방)",
+   "eff": "시행 2026.3.2",
+   "src": "원문",
+   "quote": "제232조② 사업주는 제1항에 따른 증기나 가스에 의한 폭발이나 화재를 미리 감지하기 위하여 가스 검지 및 경보 성능을 갖춘 가스 검지 및 경보 장치를 설치해야 한다. 다만, 한국산업표준에 따른 0종 또는 1종 폭발위험장소에 해당하는 경우로서 제311조에 따라 방폭구조 전기기계·기구를 설치한 경우에는 그렇지 않다.",
+   "penalty": "미설치·미작동: 시정명령·과태료, 사고 시 중대재해"
+  },
+  "case": {
+   "t": "유형 사례 — 검지기를 출입구에만 설치",
+   "b": "용제 저장탱크 출입구에 검지기를 1대만 두고 실제 누출 위험이 큰 펌프·플랜지 주변은 비어 있어 ‘설치 위치 부적정’ 지적을 받은 유형입니다.",
+   "p": "누출 시나리오(밀도·누출원)별로 검지기 위치를 도면에 표시하고, 경보 시험 분기 1회를 기록으로 남기십시오."
+  },
+  "rel": [
+   "G01",
+   "G05",
+   "C13"
+  ]
+ },
+ {
+  "id": "G05",
+  "cat": "가스",
+  "q": "가스누출검지경보장치 교정·검사는 얼마마다 해야 하나?",
+  "vt": "cond",
+  "verdict": "조건부 해당",
+  "tags": [
+   "가스누출검지기",
+   "교정",
+   "검사",
+   "고압가스",
+   "수시검사",
+   "정기검사",
+   "교정성적서",
+   "검지경보장치"
+  ],
+  "answer": "고압가스법 정기·수시검사 항목에 가스누출 검지경보장치의 유지·관리 상태가 포함됩니다. 제조사 권장 주기(통상 6개월~1년)에 따라 교정하고, 교정성적서를 비치·기록하십시오.",
+  "detail": [
+   "고압가스 안전관리법 시행규칙 별표 4: 정기·수시검사 항목에 ① 안전밸브 ② 긴급차단장치 ③ 독성가스 제해설비 ④ 가스누출 검지경보장치 ⑤ 물분무장치 ⑥ 긴급이송설비 ⑦ 강제환기시설 등이 포함됩니다.",
+   "고압가스 제조시설의 사고예방설비 기준은 독성가스·공기보다 무거운 가연성가스의 제조시설에 누출을 신속히 검지해 대응할 수 있는 조치를 요구합니다.",
+   "교정 주기는 법령에 단일 숫자로 정해진 것이 아니라 제조사 권장주기와 KGS 기준·검사 시 확인 사항에 따릅니다. 현장에서는 6개월~1년 주기 교정과 월 1회 경보시험을 표준으로 잡는 경우가 많습니다.",
+   "교정성적서·경보시험 기록에는 대상 가스, 설정농도(예: LEL 25%), 측정값, 조치를 남깁니다."
+  ],
+  "law": {
+   "name": "고압가스 안전관리법 시행규칙",
+   "art": "별표 4(정기검사·수시검사 항목)",
+   "eff": "시행 2026.6.11",
+   "src": "원문",
+   "quote": "수시검사 — 시설별 정기검사 항목 중에서 다음에 열거한 안전장치의 유지·관리 상태 중 필요한 사항과 법 제11조에 따른 안전관리규정 이행실태 … ④ 가스누출 검지경보장치 …",
+   "penalty": "검지기 미작동·미교정: 검사 부적합·개선명령"
+  },
+  "case": {
+   "t": "유형 사례 — 교정 만료 검지기가 ‘정상’ 표시만 유지",
+   "b": "검지기 수신반에 ‘이상 없음’ 표시가 계속 떠 있었지만 교정 성적서는 2년 전에 멈춘 유형입니다. 센서는 지시값이 고정된 채 고장나기 쉽습니다.",
+   "p": "교정 만료일을 자산 대장에 기록하고, 매월 경보시험(스팬가스 또는 현장 시험)으로 센서 반응을 확인하십시오."
+  },
+  "rel": [
+   "G01",
+   "G04"
+  ]
+ },
+ {
+  "id": "G06",
+  "cat": "가스",
+  "q": "고압가스 저장능력은 어떻게 계산하나? (압축·액화 합산)",
+  "vt": "info",
+  "verdict": "안내",
+  "tags": [
+   "저장능력",
+   "산정",
+   "계산",
+   "압축가스",
+   "액화가스",
+   "0.9",
+   "합산",
+   "30m",
+   "고압가스안전관리법",
+   "별표 1"
+  ],
+  "answer": "압축가스는 Q=(10P+1)×V₁(㎥), 액화가스 저장탱크는 W=0.9×d×V₂(kg)입니다. 배관 연결, 중심거리 30m 이내, 같은 건축물이면 저장능력을 합산하고 액화 10kg=압축 1㎥로 환산합니다.",
+  "detail": [
+   "고압가스 안전관리법 시행규칙 별표 1: Q(㎥)=(10P+1)V₁ — P는 35℃(아세틸렌은 15℃)에서 최고충전압력(MPa), V₁은 내용적(㎥). W(kg)=0.9dV₂ — d는 상용온도에서 액화가스 비중(kg/L), V₂는 내용적(L).",
+   "액화가스 용기·차량 고정탱크는 W=V₂/C, C는 가스 종류별 정수(예: 액화질소 1.47, 액화아르곤 0.87, 액화산소 1.04, 액화프로판 2.35).",
+   "합산 기준: 저장탱크·용기가 배관으로 연결된 경우, 배관 연결이 없어도 중심거리 30m 이내 또는 같은 건축물에 설치된 경우 합산합니다(소화설비용 저장탱크·용기는 제외).",
+   "합산 저장능력이 법 적용 기준(예: 액화가스 5톤, 독성 액화 1톤 등)을 넘으면 고압가스법 적용 대상이 되고, 허가·신고·안전관리자 선임·검사 의무가 발생합니다."
+  ],
+  "law": {
+   "name": "고압가스 안전관리법 시행규칙",
+   "art": "별표 1(저장능력 산정기준) · 제2조",
+   "eff": "시행 2026.6.11",
+   "src": "원문",
+   "quote": "1. 압축가스의 저장탱크 및 용기는 다음 가목의 계산식에 따라, 액화가스의 저장탱크는 다음 나목의 계산식에 따라 … 가. Q=(10P+1)V₁ 나. W=0.9dV2 … 2. 저장탱크 및 용기가 다음 각 목에 해당하는 경우에는 제1호에 따라 산정한 각각의 저장능력을 합산한다. … 가. 저장탱크 및 용기가 배관으로 연결된 경우 나. … 저장탱크 및 용기 사이의 중심거리가 30m 이하인 경우 또는 같은 구축물에 설치되어 있는 경우",
+   "penalty": "저장능력 축소 신고·무허가: 사용정지·과태료"
+  },
+  "case": {
+   "t": "유형 사례 — 같은 건물 내 질소 용기를 각각 ‘미만’으로 계산",
+   "b": "질소 압축가스 용기를 실내 곳곳에 나눠 두고 용기별로만 저장능력을 계산해 법 적용 기준 미만으로 판단한 유형입니다. 같은 건축물이면 합산 대상입니다.",
+   "p": "배관 연결·30m 거리·같은 건축물 여부로 합산하고, 액화·압축 혼재 시 환산(액화 10kg=압축 1㎥)까지 반영하십시오."
+  },
+  "rel": [
+   "G07",
+   "G08",
+   "G11"
+  ]
+ },
+ {
+  "id": "G07",
+  "cat": "가스",
+  "q": "고압가스 안전관리자는 저장능력별로 몇 명 선임하나?",
+  "vt": "cond",
+  "verdict": "조건부 해당",
+  "tags": [
+   "안전관리자",
+   "선임",
+   "저장능력",
+   "30톤",
+   "100톤",
+   "500톤",
+   "가스기능사",
+   "가스산업기사",
+   "고압가스"
+  ],
+  "answer": "저장시설 기준으로 저장능력 30톤 이하이면 안전관리 책임자 1명 이상, 30~100톤이면 책임자 1명+안전관리원 1명 이상, 100톤 초과이면 총괄자·부총괄자·책임자 1명씩+관리원 2명 이상입니다(압축가스는 3천·1만㎥ 기준).",
+  "detail": [
+   "고압가스 안전관리법 시행규칙 별표 3(안전관리자의 자격과 선임 인원)의 저장시설 기준: 30톤 이하 → 안전관리 총괄자(책임자) 1명 / 30톤 초과 100톤 이하 → 총괄자 1명·책임자 1명·관리원 1명 이상 / 100톤 초과 → 총괄자·부총괄자·책임자 각 1명·관리원 2명 이상(압축가스는 3천㎥·1만㎥ 기준).",
+   "자격: 총괄·부총괄·책임자 등은 가스산업기사·가스기능사 또는 일반시설안전관리자 양성교육 이수자 등 규모별 기준에 따릅니다.",
+   "선임·해임·퇴직 신고는 별지 서식으로 합니다. 특정고압가스 사용신고 시 선임 사항이 포함되면 별도 선임신고를 생략할 수 있습니다.",
+   "제조·충전시설, 냉동제조시설, 판매시설은 별도 기준(처리능력·냉동능력 등)이 적용됩니다."
+  ],
+  "law": {
+   "name": "고압가스 안전관리법 시행규칙",
+   "art": "별표 3(안전관리자의 자격과 선임 인원)",
+   "eff": "현행 확인 2026-12-17",
+   "src": "원문",
+   "quote": "저장시설 — 저장능력 100톤 초과(압축가스의 경우 저장능력 1만 세제곱미터 초과): 안전관리 총괄자 1명, 안전관리 부총괄자 1명, 안전관리 책임자 1명, 안전관리원 2명 이상 / 저장능력 30톤 초과 100톤 이하(압축가스 3천 초과 1만 세제곱미터 이하): 안전관리 총괄자 1명, 안전관리 책임자 1명, 안전관리원 1명 이상 / 저장능력 30톤 이하: 안전관리 총괄자 1명, 안전관리 책임자 1명 이상",
+   "penalty": "미선임: 과태료·사용정지, 사고 시 가중"
+  },
+  "case": {
+   "t": "유형 사례 — 액화질소 100톤 초과인데 책임자 1명만 선임",
+   "b": "저장탱크 용량(L)만 보고 저장능력(톤)을 잘못 계산해 30톤 이하로 판단한 유형입니다. 저장능력 산정식(0.9×d×V₂)으로 다시 계산하면 100톤을 넘습니다.",
+   "p": "탱크별 저장능력을 계산해 합산하고, 그 결과로 안전관리자 인원·자격을 정하십시오(→ G06)."
+  },
+  "rel": [
+   "G06",
+   "G01"
+  ]
+ },
+ {
+  "id": "G08",
+  "cat": "가스",
+  "q": "고압가스 특정제조·일반제조·충전은 어떻게 구분하나?",
+  "vt": "info",
+  "verdict": "안내",
+  "tags": [
+   "특정제조",
+   "일반제조",
+   "충전",
+   "허가",
+   "고압가스",
+   "저장능력",
+   "100톤",
+   "석유화학"
+  ],
+  "answer": "석유정제·석유화학 등 대규모 제조로서 저장능력 100톤 이상(처리능력 등 기준 포함)은 ‘특정제조허가’, 그 밖의 고압가스 제조는 ‘일반제조허가’, 용기·차량탱크에 충전하는 사업은 충전허가 대상입니다.",
+  "detail": [
+   "고압가스 안전관리법 시행규칙 제3조(특정제조허가 대상): ① 석유정제업자 시설 중 저장능력 100톤 이상 ② 석유화학공업자 시설 중 저장능력 100톤 이상 또는 처리능력 1만㎥ 이상 ③ 철강공업자 시설 중 처리능력 10만㎥ 이상 ④ 비료생산업자 시설 중 저장능력 100톤 이상 또는 처리능력 10만㎥ 이상 ⑤ 그 밖에 산업통상부장관이 정하는 시설.",
+   "특정제조는 안전관리 총괄자·부총괄자·책임자·관리원 2명 이상 등 더 높은 안전관리 인원 기준과 정밀안전검진 대상이 적용됩니다.",
+   "그 밖의 제조는 일반제조허가(또는 신고) 대상이며, 충전사업은 용기·차량탱크 충전 시설기준과 검사를 별도로 받습니다."
+  ],
+  "law": {
+   "name": "고압가스 안전관리법 시행규칙",
+   "art": "제3조(고압가스 특정제조허가의 대상)",
+   "eff": "시행 2026.6.11",
+   "src": "원문",
+   "quote": "제3조(고압가스 특정제조허가의 대상) 1. 석유정제업자의 석유정제시설 또는 그 부대시설에서 고압가스를 제조하는 것으로서 그 저장능력이 100톤 이상인 것 2. 석유화학공업자의 석유화학공업시설 … 에서 고압가스를 제조하는 것으로서 그 저장능력이 100톤 이상이거나 처리능력이 1만 세제곱미터 이상인 것",
+   "penalty": "무허가 제조: 사용정지·벌칙"
+  },
+  "case": {
+   "t": "유형 사례 — 처리능력 기준을 빼고 저장능력만 검토",
+   "b": "석유화학공정에서 저장능력은 100톤 미만이지만 처리능력이 1만㎥ 이상이어서 특정제조 대상인데 일반제조로 판단한 유형입니다.",
+   "p": "저장능력과 처리능력(시간당·일간)을 모두 계산해 두 기준 중 하나라도 넘는지 확인하십시오."
+  },
+  "rel": [
+   "G06",
+   "G07",
+   "G11"
+  ]
+ },
+ {
+  "id": "G09",
+  "cat": "가스",
+  "q": "고압가스안전관리법 시행규칙 2026.6.11 개정 — 무엇이 바뀌었나?",
+  "vt": "info",
+  "verdict": "안내",
+  "tags": [
+   "고압가스",
+   "개정",
+   "2026.6.11",
+   "시행규칙",
+   "산업통상부령 제15호",
+   "부칙",
+   "별표 31",
+   "EUV"
+  ],
+  "answer": "2026.6.11 공포·시행된 산업통상부령 제15호 개정으로, 공포일부터 시행하되 별표 31 개정은 2027.7.1 시행입니다. 반도체 EUV 노광장비에 대한 경과조치가 담겼습니다.",
+  "detail": [
+   "부칙: 이 규칙은 공포한 날(2026.6.11)부터 시행한다. 다만 별표 31의 개정규정은 2027.7.1부터 시행한다.",
+   "경과조치: 시행 당시 종전 규정에 따라 허가·신고한 반도체 제조용 극자외선(EUV) 노광장비는 제2조제5항제11호 및 별표 12 개정규정에도 불구하고 종전 규정에 따른다.",
+   "그 밖에 규제 재검토 조항(5년 주기) 개정·조문 정비가 포함됐습니다. 개정 전문은 국가법령정보센터 ‘고압가스 안전관리법 시행규칙’ 개정문에서 확인하십시오.",
+   "실무: 별표 12(특정설비 제조 시설·기술기준)와 별표 31(2027.7.1 시행)은 적용 시점이 다르므로, 설비 제조·검사 일정이 2027.7.1을 넘는 경우 별표 31 개정 내용을 미리 확인해야 합니다."
+  ],
+  "law": {
+   "name": "고압가스 안전관리법 시행규칙",
+   "art": "부칙(제15호, 2026.6.11) · 별표 12 · 별표 31",
+   "eff": "시행 2026.6.11 (별표 31은 2027.7.1)",
+   "src": "원문",
+   "quote": "부칙 <제15호, 2026.6.11> 제1조(시행일) 이 규칙은 공포한 날부터 시행한다. 다만, 별표 31의 개정규정은 2027년 7월 1일부터 시행한다. 제2조(시설기준 등에 관한 경과조치) 이 규칙 시행 당시 종전의 규정에 따라 법 제4조에 따른 허가를 받거나 신고를 한 반도체 제조용 극자외선 노광장비에 대해서는 제2조제5항제11호 및 별표 12의 개정규정에도 불구하고 종전의 규정에 따른다.",
+   "penalty": "—"
+  },
+  "case": {
+   "t": "실무 포인트 — 개정일만 보고 별표 31을 적용",
+   "b": "시행일(6.11)을 기준으로 별표 31 개정까지 적용된 것으로 착각해 설계·검사 일정을 잡으면 2027.7.1 전에는 종전 기준이 적용된다는 점을 놓치게 됩니다.",
+   "p": "‘규칙 시행일’과 ‘별표별 시행일’을 구분해 법령 개정 알림을 관리하십시오."
+  },
+  "rel": [
+   "G06",
+   "G08"
+  ]
+ },
+ {
+  "id": "G10",
+  "cat": "가스",
+  "q": "고압가스 누출·사고가 나면 누구에게 언제 통보하나?",
+  "vt": "warn",
+  "verdict": "의무·주의",
+  "tags": [
+   "사고 통보",
+   "누출",
+   "고압가스",
+   "사고",
+   "통보",
+   "지체 없이",
+   "별표 34",
+   "긴급"
+  ],
+  "answer": "사업자는 고압가스 사고가 발생하면 지체 없이 시장·군수·구청장(또는 시·도지사) 등 관계 행정기관에 통보해야 합니다. 통보 방법·내용은 고압가스안전관리법 시행규칙 별표 34에 따릅니다.",
+  "detail": [
+   "고압가스 안전관리법 제26조: 사업자는 고압가스의 누출·폭발·화재 등 사고가 발생한 때에는 지체 없이 시장·군수·구청장 등에게 통보하고, 원인 조사·재발 방지 조치를 해야 합니다.",
+   "시행규칙 제54조: 사고의 통보는 별표 34에 따르며, ‘그 밖에 가스시설이 손괴되거나 가스가 누출된 사고로서 산업통상부령으로 정하는 사고’는 사업자등의 저장탱크에서 가스가 누출된 사고를 말합니다.",
+   "동시에 119·한국가스안전공사 등 비상 연락망에 신고하고, 인명피해 우려 시 대피·차단·통풍 등 응급조치를 먼저 합니다."
+  ],
+  "law": {
+   "name": "고압가스 안전관리법",
+   "art": "제26조(사고의 통보 등) · 시행규칙 제54조 · 별표 34",
+   "eff": "시행 2026.6.11",
+   "src": "원문",
+   "quote": "제54조② 법 제26조제1항제5호에서 “그 밖에 가스시설이 손괴되거나 가스가 누출된 사고로서 산업통상부령으로 정하는 사고”란 사업자등의 저장탱크에서 가스가 누출된 사고를 말한다.",
+   "penalty": "통보 지연·은폐: 벌칙·과태료, 사고 조사 불이익"
+  },
+  "case": {
+   "t": "유형 사례 — 누출을 ‘자체 처리’ 후 미통보",
+   "b": "소량 누출을 자체 차단하고 통보하지 않았다가, 인근 주민 신고로 확인돼 미통보가 추가 지적된 유형입니다. 저장탱크 누출은 정도와 무관하게 통보 대상입니다.",
+   "p": "비상연락 카드(시·군·구, 소방, 가스안전공사, 공급사)를 제어실과 현장에 붙이고, 통보 시각을 기록하십시오."
+  },
+  "rel": [
+   "G01",
+   "G05"
+  ]
+ },
+ {
+  "id": "G11",
+  "cat": "가스",
+  "q": "고압가스법 적용을 받지 않는 저장 한도(일정량)는?",
+  "vt": "info",
+  "verdict": "안내",
+  "tags": [
+   "일정량",
+   "적용 제외",
+   "저장능력",
+   "5톤",
+   "500세제곱미터",
+   "독성가스",
+   "1톤",
+   "100킬로그램",
+   "고압가스"
+  ],
+  "answer": "액화가스 5톤, 압축가스 500㎥ 미만이면 원칙적으로 고압가스법 적용 대상에서 빠집니다. 다만 독성가스는 액화 1톤(허용농도 200ppm 이하 100kg), 압축 100㎥(10㎥)로 한도가 훨씬 낮습니다.",
+  "detail": [
+   "고압가스 안전관리법 시행규칙 제2조제2항: 법 제3조제1호의 ‘일정량’은 ① 액화가스 5톤. 다만 독성가스인 액화가스는 1톤(허용농도 100만분의 200 이하 독성가스는 100kg) ② 압축가스 500㎥. 다만 독성가스인 압축가스는 100㎥(허용농도 100만분의 200 이하 10㎥).",
+   "냉동능력은 3톤 이상이면 냉동제조시설로서 적용 대상입니다(시행규칙 제2조제3항).",
+   "한도는 합산 저장능력으로 판단합니다(→ G06). 질소·아르곤은 독성가스가 아니므로 액화 5톤·압축 500㎥ 기준을 적용합니다.",
+   "한도 미만이어도 산안법(고압가스 취급 안전조치)과 화관법·위험물안전관리법 해당 여부는 별도로 확인해야 합니다."
+  ],
+  "law": {
+   "name": "고압가스 안전관리법 시행규칙",
+   "art": "제2조제2항",
+   "eff": "시행 2026.6.11",
+   "src": "원문",
+   "quote": "② 「고압가스 안전관리법」(이하 “법”이라 한다) 제3조제1호에서 “산업통상부령으로 정하는 일정량”이란 다음 각 호에 따른 저장능력을 말한다. 1. 액화가스: 5톤. 다만, 독성가스인 액화가스의 경우에는 1톤(허용농도가 100만분의 200 이하인 독성가스인 경우에는 100킬로그램)을 말한다. 2. 압축가스: 500세제곱미터. 다만, 독성가스인 압축가스의 경우에는 100세제곱미터(허용농도가 100만분의 200 이하인 독성가스인 경우에는 10세제곱미터)를 말한다.",
+   "penalty": "한도 이상인데 허가·신고 없이 저장: 사용정지·벌칙"
+  },
+  "case": {
+   "t": "유형 사례 — 독성가스(암모니아)도 ‘5톤 미만’이라 안이",
+   "b": "암모니아를 액화 1톤 미만 보관해 한도 이하로 안이했지만, 독성가스 액화 기준은 1톤이라는 점을 잘못 알고 2톤을 보관해 적용 대상이 된 유형입니다.",
+   "p": "가스별 독성 여부(시행규칙 제2조제1호 가연성·제2호 독성 목록)를 확인하고 한도를 가스별로 계산하십시오."
+  },
+  "rel": [
+   "G06",
+   "G07",
+   "G08"
+  ]
+ },
+ {
+  "id": "G12",
+  "cat": "가스",
+  "cats": [
+   "가스",
+   "공통"
+  ],
+  "q": "PSM(공정안전보고서) 대상 유해위험물질 규정량은 얼마인가? (TDI·인화성가스·암모니아)",
+  "vt": "cond",
+  "verdict": "조건부 해당",
+  "tags": [
+   "PSM",
+   "공정안전보고서",
+   "유해위험물질",
+   "규정량",
+   "규정수량",
+   "별표 13",
+   "TDI",
+   "톨루엔 디이소시아네이트",
+   "인화성 가스",
+   "암모니아",
+   "합산"
+  ],
+  "answer": "하루 동안 최대로 제조·취급·저장할 수 있는 양이 시행령 별표 13의 규정량 이상이면 PSM 대상입니다. TDI는 2,000kg, 인화성 가스·인화성 액체는 5,000kg(저장만 하는 경우 200,000kg)입니다.",
+  "detail": [
+   "산업안전보건법 제44조: 규정량 이상의 유해·위험물질을 제조·취급·저장하는 유해·위험설비(또는 법 시행령 제43조의 업종)를 보유한 사업주는 공정안전보고서(PSM)를 작성해 제출·심사를 받고, 확인을 받은 후에는 이행상태를 유지해야 합니다.",
+   "별표 13 주요 규정량(kg): 인화성 가스 5,000(저장 200,000), 인화성 액체 5,000(저장 200,000), 메틸이소시아네이트 1,000, 포스겐 500, 아크릴로니트릴 10,000, 암모니아 10,000, 염소 1,500, 이산화황 10,000, 이황화탄소 10,000, 시안화수소 500, 불화수소 1,000, 염화수소 10,000, 황화수소 1,000, 질산암모늄 500,000, 수소 5,000, 산화에틸렌 1,000, 포스핀 500, 실란 1,000, 과산화수소(52% 이상) 10,000, 톨루엔 디이소시아네이트 2,000, 황산(20% 이상) 20,000, 염산(20% 이상) 20,000, 암모니아수(20% 이상) 50,000.",
+   "산정 방법: 규정량은 순도 100% 기준으로, 공정 중 저장되는 양을 포함해 하루 동안 최대로 제조·취급 또는 저장할 수 있는 양 중 가장 큰 값으로 봅니다. 두 종류 이상이면 물질별 (C/T)를 각각 구해 합산한 값 R이 1 이상인 경우 유해·위험설비로 봅니다(별표 13 비고 5~7).",
+   "PSM을 제출해 확인받은 압력용기는 산안법 안전검사 주기가 4년으로 완화되고(시행규칙 제73조의3), 보일러·압력용기 검사 유효기간 연장(에너지이용합리화법 별표 3의5)과도 연계됩니다."
+  ],
+  "law": {
+   "name": "산업안전보건법 시행령",
+   "art": "별표 13(유해·위험물질 규정량) · 법 제44조",
+   "eff": "현행 확인 2026-12-17",
+   "src": "원문",
+   "quote": "1. 인화성 가스 — 제조·취급: 5,000(저장: 200,000) 2. 인화성 액체 — 제조·취급: 5,000(저장: 200,000) … 6. 암모니아 10,000 … 7. 염소 1,500 … 25. 톨루엔 디이소시아네이트 91-08-7, 584-84-9, 26471-62-5 — 제조·취급·저장: 2,000 … 비고 5. 유해·위험물질의 규정량이란 제조·취급·저장 설비에서 공정과정 중에 저장되는 양을 포함하여 하루 동안 최대로 제조·취급 또는 저장할 수 있는 양을 말한다.",
+   "penalty": "공정안전보고서 미제출·미이행: 과태료·벌칙, 중대산업사고 시 가중"
+  },
+  "case": {
+   "t": "유형 사례 — 옛 기준(100,000kg)으로 TDI를 PSM 비대상으로 판단",
+   "b": "2021년 개정 전 TDI 규정량(100,000kg)을 기억해 ‘2톤은 대상 아님’으로 판단했다가, 현행 별표 13(2,000kg) 기준 PSM 제출 대상이 된 유형입니다. 다른 물질과 합산하면 더 작은 양으로도 R이 1을 넘습니다.",
+   "p": "물질별 ‘하루 최대 보유량’을 산정표로 관리하고, 두 종류 이상은 합산값 R을 계산해 PSM 대상 여부를 매년 재확인하십시오."
+  },
+  "rel": [
+   "C10",
+   "U02",
+   "G06",
+   "X02"
+  ]
+ },
+ {
+  "id": "S01",
+  "cat": "폐기물",
+  "q": "폐기물 보관기간은 얼마인가? (지정폐기물 45·60일, 일반 90일)",
+  "vt": "warn",
+  "verdict": "의무·주의",
+  "tags": [
+   "보관기간",
+   "45일",
+   "60일",
+   "90일",
+   "120일",
+   "지정폐기물",
+   "사업장일반폐기물",
+   "3톤",
+   "보관"
+  ],
+  "answer": "지정폐기물 중 폐산·폐알칼리·폐유·폐유기용제·폐촉매·폐흡착제·폐흡수제·폐농약, PCB 함유, 폐수처리 오니 중 유기성 오니는 45일, 그 밖의 지정폐기물은 60일, 사업장일반폐기물은 90일(중간가공 120일)입니다.",
+  "detail": [
+   "폐기물관리법 시행규칙 별표 5 4.나.6): 45일/60일 기준. 1년간 배출하는 지정폐기물 총량이 3톤 미만인 사업장은 1년 내에서 보관할 수 있고, 천재지변·위탁 중단 등 시·도지사·지방환경관서장이 인정하는 경우에도 기간을 정해 예외가 있습니다.",
+   "사업장일반폐기물(별표 5 3.다.3)): 보관이 시작되는 날부터 90일(중간가공 폐기물 120일) 초과 금지. 다만 보관량이 5톤 미만인 경우, 침출수 발생 등 예외 사유가 있으면 적용하지 않습니다.",
+   "기산점은 ‘보관이 시작된 날’입니다. 처리업체 계약 지연으로 창고에 쌓아 둔 기간도 그대로 포함됩니다.",
+   "3톤 미만 예외도 보관창고·표지판·구분 보관 기준은 그대로 적용됩니다."
+  ],
+  "law": {
+   "name": "폐기물관리법 시행규칙",
+   "art": "별표 5 3.다.3) · 4.나.6)",
+   "eff": "개정 2026.3.26",
+   "src": "원문",
+   "quote": "4.나.6) 지정폐기물배출자는 그의 사업장에서 발생하는 지정폐기물 중 폐산·폐알칼리·폐유·폐유기용제·폐촉매·폐흡착제·폐흡수제·폐농약, 폴리클로리네이티드비페닐 함유폐기물, 폐수처리 오니 중 유기성 오니는 보관이 시작된 날부터 45일을 초과하여 보관하여서는 아니되며, 그 밖의 지정폐기물은 60일을 초과하여 보관하여서는 아니 된다.",
+   "penalty": "보관기간 초과: 과태료·조업정지 등 행정처분, 벌칙"
+  },
+  "case": {
+   "t": "유형 사례 — ‘폐유’를 60일로 알고 보관",
+   "b": "폐유·폐유기용제를 ‘그 밖의 지정폐기물 60일’로 오인해 50일째까지 보관해 적발된 유형입니다. 폐유·폐유기용제는 45일 대상입니다.",
+   "p": "폐기물 종류별 보관만료일을 스티커로 붙이고(보관 시작일 기재), 반입일 기준 30일 전에 위탁 일정을 잡으십시오."
+  },
+  "rel": [
+   "S02",
+   "S03",
+   "S07",
+   "W10"
+  ]
+ },
+ {
+  "id": "S02",
+  "cat": "폐기물",
+  "q": "지정폐기물 보관창고 기준과 보관표지판 규격은?",
+  "vt": "cond",
+  "verdict": "조건부 해당",
+  "tags": [
+   "보관표지판",
+   "보관창고",
+   "지정폐기물",
+   "표지판",
+   "60cm",
+   "40cm",
+   "유출방지",
+   "바닥포장",
+   "지붕",
+   "벽"
+  ],
+  "answer": "지정폐기물 보관창고는 바닥 포장·지붕·벽·충분한 규모의 유출방지시설을 갖추고, 사람이 쉽게 보는 위치에 보관 종류·보관가능용량·취급 주의사항·관리책임자를 적은 표지판(가로 60cm×세로 40cm 이상)을 설치해야 합니다.",
+  "detail": [
+   "별표 5 4.나.5): 자체 무게·최대 적재무게에 견딜 수 있고 물이 스며들지 않도록 바닥을 포장, 지붕과 벽면, 보관 중인 폐기물이 외부로 흘러나올 우려가 없는 충분한 규모의 유출방지시설을 갖춘 보관창고에 보관해야 합니다.",
+   "예외: 침출수가 발생하지 않는다고 시·도지사·지방환경관서장이 인정하는 경우, 드럼 등 용기·보관탱크에 보관하는 경우(내용물 흘러나올 우려가 없고 용기 외부에 지정폐기물이 묻어 있지 않을 것, 바닥 포장 및 방류턱·방류벽 시설).",
+   "표지판(별표 5 4.나.9)): 보관창고는 사람이 쉽게 볼 수 있는 위치, 규격 가로 60cm 이상×세로 40cm 이상(드럼 등 보관용기는 별도 규격). 기재사항은 보관 중인 지정폐기물의 종류, 보관가능용량, 취급 시 주의사항, 관리책임자 등.",
+   "폐유기용제는 휘발되지 않도록 밀폐된 용기에 보관하고, 지정폐기물은 지정폐기물 외의 폐기물과 구분해 보관합니다."
+  ],
+  "law": {
+   "name": "폐기물관리법 시행규칙",
+   "art": "별표 5 4.나.5) · 4.나.9)",
+   "eff": "개정 2026.3.26",
+   "src": "원문",
+   "quote": "4.나.9) 지정폐기물의 보관창고에는 보관 중인 지정폐기물의 종류, 보관가능용량, 취급 시 주의사항 및 관리책임자 등을 적어 넣은 표지판을 … 설치하여야 한다. … 가) 보관창고에는 표지판을 사람이 쉽게 볼 수 있는 위치에 설치하여야 한다. 나) 표지의 규격: 가로 60센티미터 이상×세로 40센티미터 이상",
+   "penalty": "보관시설·표지판 미비: 조치명령·과태료"
+  },
+  "case": {
+   "t": "유형 사례 — 표지판에 관리책임자·용량 누락",
+   "b": "‘지정폐기물 보관소’라고만 적힌 표지판을 붙이고 종류·용량·관리책임자·취급 주의사항을 빠뜨려 지적된 유형입니다.",
+   "p": "표지판 서식에 4개 항목을 모두 넣고, 관리책임자 변경 시 즉시 교체하십시오."
+  },
+  "rel": [
+   "S01",
+   "S05",
+   "S08"
+  ]
+ },
+ {
+  "id": "S03",
+  "cat": "폐기물",
+  "q": "올바로 전자인계서 입력기한은? (2일·3일 수정과 다름)",
+  "vt": "warn",
+  "verdict": "의무·주의",
+  "tags": [
+   "올바로",
+   "전자인계서",
+   "인계서",
+   "입력기한",
+   "2일",
+   "3일",
+   "수정기한",
+   "배출자",
+   "운반자",
+   "처리자"
+  ],
+  "answer": "배출자는 인계 전 확정(또는 예약) 입력, 예약 입력 시 처리자가 인수한 후 2일 이내 확정 입력합니다. 운반자·처리자는 인수·인계한 날부터 2일 이내 입력하고, 처리 후 2일 이내 처리내역을 입력합니다. 오류는 발생일부터 3일 이내 수정해야 합니다.",
+  "detail": [
+   "폐기물관리법 시행규칙 별표 6(제20조제3항): 배출자는 운반자에게 인계하기 전 확정 또는 예약 입력, 예약 시 처분·재활용자가 인수한 후 2일 이내 확정 입력. 운반자는 배출자로부터 인수받은 날부터 2일 이내 입력. 처분·재활용자는 인수한 날부터 2일 이내 입력, 처리 후 2일 이내 처리량·처리일자 입력.",
+   "‘3일’은 입력기한이 아니라 오류(불일치·기한초과) 인계정보의 수정기한입니다. 발생일부터 3일 이내 수정하지 않으면 관할관청에 통보되며 과태료 대상이 됩니다.",
+   "입력기한 마지막 날이 토요일·법정공휴일이면 다음날까지 입력할 수 있습니다. 운반자가 임시보관장소를 경유하는 경우에는 처리자에게 인계한 후 2일 이내 입력합니다.",
+   "폐수 위탁(물바로)은 인계 전·인수 3일 이내로 기한이 다릅니다(→ W05)."
+  ],
+  "law": {
+   "name": "폐기물관리법 시행규칙",
+   "art": "제20조 · 별표 6",
+   "eff": "시행 2026.12.10",
+   "src": "원문",
+   "quote": "3.가. 배출자는 운반자에게 폐기물을 인계하기 전에 폐기물의 종류 및 양 등을 전자정보처리프로그램에 확정 또는 예약입력하여야 하며, 예약입력한 경우에는 처분 또는 재활용하는 자가 폐기물을 인수한 후 2일 이내에 확정입력하여야 한다. 나. 운반자는 배출자로부터 폐기물을 인수받은 날부터 2일 이내에 … 입력하여야 한다. 다. 처분 또는 재활용하는 자는 … 인수한 날부터 2일 이내에 … 입력하여야 한다.",
+   "penalty": "기한 초과·미입력: 과태료, 오류 인계서 지자체 통보"
+  },
+  "case": {
+   "t": "유형 사례 — 예약 입력 후 확정 입력 누락",
+   "b": "배출자가 예약 입력만 해 두고 처리자 인수 후 2일 이내 확정 입력을 하지 않아 ‘확정입력기한초과’ 오류가 발생한 유형입니다. 예약 입력은 입력 완료가 아닙니다.",
+   "p": "매주 월요일 올바로 오류(불일치·기한초과) 목록을 조회해 3일 내 수정하고, 예약 입력 건은 인수 확인 후 확정 입력을 점검하십시오."
+  },
+  "rel": [
+   "S01",
+   "W05",
+   "S06"
+  ]
+ },
+ {
+  "id": "S04",
+  "cat": "폐기물",
+  "q": "어떤 폐기물이 지정폐기물인가? (폐산·폐알칼리·폐유·폐유기용제 등)",
+  "vt": "info",
+  "verdict": "안내",
+  "tags": [
+   "지정폐기물",
+   "폐산",
+   "폐알칼리",
+   "폐유",
+   "폐유기용제",
+   "폐촉매",
+   "폐흡착제",
+   "PCB",
+   "오니",
+   "분류"
+  ],
+  "answer": "폐산·폐알칼리·폐유·폐유기용제·폐촉매·폐흡착제·폐흡수제·폐농약, PCB 함유 폐기물, 폐수처리 오니 중 유기성 오니, 그 밖에 폐기물관리법 시행령 별표 1이 정한 물질을 함유한 폐기물이 지정폐기물입니다.",
+  "detail": [
+   "지정폐기물 종류는 폐기물관리법 시행령 별표 1(지정폐기물의 종류)이 정하며, 폐기물 분석(용출시험 등) 결과와 발생공정을 기준으로 판정합니다.",
+   "대표 예: 부식성(폐산·폐알칼리), 인화성(폐유·폐유기용제), 반응성·독성 물질 함유 폐기물, PCB 함유 폐기물, 의료폐기물(별도 관리), 폐수처리 오니 중 유기성 오니.",
+   "지정폐기물 해당 여부가 애매하면 폐기물 분석기관에 성상·용출시험을 의뢰하고, 결과를 폐기물 대장에 붙여 둡니다.",
+   "지정폐기물은 지정폐기물 외 폐기물과 구분해 보관하고, 처리업체는 지정폐기물 처리업 허가·신고 업체여야 합니다."
+  ],
+  "law": {
+   "name": "폐기물관리법 시행령",
+   "art": "별표 1(지정폐기물의 종류)",
+   "eff": "현행 확인 2026-12-17",
+   "src": "요지",
+   "quote": "지정폐기물은 폐산·폐알칼리·폐유·폐유기용제·폐촉매·폐흡착제·폐흡수제·폐농약, PCB 함유 폐기물, 폐수처리 오니 중 유기성 오니 등 폐기물관리법 시행령 별표 1이 정하는 폐기물을 말한다.",
+   "penalty": "지정폐기물을 일반폐기물로 오분류·처리: 과태료·벌칙"
+  },
+  "case": {
+   "t": "유형 사례 — 세척 잔류물을 ‘일반 폐합성수지’로 반출",
+   "b": "용제가 잔류한 용기를 지정폐기물이 아닌 일반 폐합성수지로 반출해 적발된 유형입니다. 용기 내부 잔류물·오염 여부가 기준입니다.",
+   "p": "용기 재사용·폐기 전 세척·잔류 확인 결과를 기록하고, 성상시험 성적서를 비치하십시오."
+  },
+  "rel": [
+   "S01",
+   "S05",
+   "S06"
+  ]
+ },
+ {
+  "id": "S05",
+  "cat": "폐기물",
+  "q": "폐기물을 섞어 보관하면 안 되나? 성상별 분리 기준은?",
+  "vt": "warn",
+  "verdict": "의무·주의",
+  "tags": [
+   "혼합보관",
+   "분리보관",
+   "지정폐기물",
+   "구분 보관",
+   "폐유기용제",
+   "밀폐",
+   "성상"
+  ],
+  "answer": "지정폐기물은 지정폐기물 외의 폐기물과 구분해 보관해야 하고, 폐유기용제는 휘발되지 않도록 밀폐된 용기에 보관해야 합니다. 반응·폭발 우려가 있는 물질을 섞어 보관하면 안 됩니다.",
+  "detail": [
+   "폐기물관리법 시행규칙 별표 5 4.나.1·2): 지정폐기물은 지정폐기물 외의 폐기물과 구분하여 보관, 폐유기용제는 밀폐된 용기에 보관.",
+   "폐기물관리법 제13조(폐기물의 처리기준)는 폐기물을 서로 혼합·처리할 수 있는 경우를 제한하고, 시행령·시행규칙의 처리기준을 지키도록 합니다. 서로 다른 성상의 지정폐기물을 한 용기에 섞거나 일반폐기물과 섞어 위탁하면 처리업체가 받지 않습니다.",
+   "보관창고 안에서도 종류별 구획·용기 표시(폐기물 종류·양·배출업소)를 해 용기가 비슷해 섞이지 않게 합니다.",
+   "폐산과 폐알칼리, 산화성 물질과 가연성 용제처럼 반응 위험이 있는 조합은 별도 구획·거리·집수시설로 분리합니다."
+  ],
+  "law": {
+   "name": "폐기물관리법 시행규칙",
+   "art": "별표 5 4.나.1)·2) · 폐기물관리법 제13조",
+   "eff": "개정 2026.3.26",
+   "src": "원문",
+   "quote": "4.나.보관의 경우 1) 지정폐기물은 지정폐기물 외의 폐기물과 구분하여 보관하여야 한다. 2) 폐유기용제는 휘발되지 아니하도록 밀폐된 용기에 보관하여야 한다.",
+   "penalty": "혼합·구분 보관 위반: 조치명령·과태료, 처리업체 수탁 거부"
+  },
+  "case": {
+   "t": "유형 사례 — 폐유와 폐유기용제를 같은 드럼에",
+   "b": "드럼 하나에 폐유와 폐유기용제를 섞어 부피를 줄이려다 지정폐기물 분석·인계서 분류가 맞지 않아 반려·지적된 유형입니다.",
+   "p": "폐기물 종류별 전용 용기·라벨을 고정하고, 보관장소 바닥에 구획선을 그어 전용 구획을 두십시오."
+  },
+  "rel": [
+   "S01",
+   "S02",
+   "S04"
+  ]
+ },
+ {
+  "id": "S06",
+  "cat": "폐기물",
+  "q": "폐기물을 처리업체에 맡길 때 무엇을 확인하고 보관해야 하나?",
+  "vt": "info",
+  "verdict": "안내",
+  "tags": [
+   "위탁",
+   "처리업체",
+   "허가",
+   "올바로",
+   "인계서",
+   "적정처리",
+   "처리완료",
+   "계약"
+  ],
+  "answer": "① 폐기물 처리업 허가·신고 상태와 처리능력 확인 ② 올바로 인계서 입력 ③ 처리완료 내역(처리일·량·방법) 확인 ④ 계약서·인계서·처리내역 사본 보관 — 이 네 가지를 세트로 하십시오.",
+  "detail": [
+   "폐기물관리법 제18조는 사업장폐기물을 배출·처리하는 자가 인계·인수 사항을 올바로(전자정보처리프로그램)에 입력하도록 정하고, 처리업자는 허가·신고된 종류·용량 범위에서만 처리할 수 있습니다.",
+   "배출자는 위탁 전 처리업체의 허가·신고증과 허가된 처리 종류·용량(처리능력)을 확인해야 합니다. 허가 범위를 넘는 폐기물은 수탁·처리가 불법이 됩니다.",
+   "처리완료 여부는 올바로 처리내역(처리량·처리일자·방법)과 처리업체의 처리 확인서로 확인합니다. 처리기한(지정·일반 30일 등)을 넘긴 인계 건은 오류로 표시됩니다.",
+   "계약서에는 재위탁 금지, 처리완료 통보, 사고 시 책임, 허가 변경 통지 등을 넣습니다."
+  ],
+  "law": {
+   "name": "폐기물관리법",
+   "art": "제18조(사업장폐기물의 처리) · 시행규칙 제20조·별표 6",
+   "eff": "시행 2026.12.10",
+   "src": "요지",
+   "quote": "사업장폐기물을 배출·수집·운반·처리하는 자는 폐기물의 인계·인수가 제대로 되었는지 확인하기 위하여 인계서·인수서를 작성하고 전자정보처리프로그램에 입력해야 하며, 처리업자는 허가·신고된 범위에서 폐기물을 처리해야 한다.",
+   "penalty": "무허가 업체 위탁·허가 외 폐기물 처리: 과태료·벌칙"
+  },
+  "case": {
+   "t": "유형 사례 — 처리업 허가 종류에 없는 폐기물을 위탁",
+   "b": "‘일반 사업장폐기물’ 허가 업체에 지정폐기물을 넘겨 처리업체·배출사업장 모두 지적된 유형입니다. 허가증의 처리 종류(지정/일반/건설)를 확인해야 합니다.",
+   "p": "위탁 전 허가증 사본을 매년 갱신 확인하고, 올바로에서 처리완료 여부를 분기별 대조하십시오."
+  },
+  "rel": [
+   "S03",
+   "W06",
+   "S04"
+  ]
+ },
+ {
+  "id": "S07",
+  "cat": "폐기물",
+  "q": "지정폐기물 연 3톤 미만(1년 보관), 일반 5톤 미만 예외는 어떻게 적용되나?",
+  "vt": "cond",
+  "verdict": "조건부 해당",
+  "tags": [
+   "3톤",
+   "5톤",
+   "1년",
+   "보관기간 예외",
+   "소량",
+   "중간가공",
+   "120일"
+  ],
+  "answer": "1년간 배출하는 지정폐기물 총량이 3톤 미만인 사업장은 1년 내에서 보관할 수 있고, 사업장일반폐기물은 보관량이 5톤 미만인 경우 90일 보관기간을 적용하지 않습니다. 다만 보관창고·표지·구분 보관 기준은 그대로 적용됩니다.",
+  "detail": [
+   "지정폐기물 3톤 미만 예외(별표 5 4.나.6) 단서): ‘1년간 배출하는 지정폐기물의 총량이 3톤 미만인 사업장의 경우에는 1년의 기간 내에서 보관할 수 있다.’",
+   "배출량은 사업장 전체 지정폐기물 기준입니다. 원료·공정 변경으로 3톤을 넘으면 그 시점부터 45일·60일 기준이 적용되므로 분기별로 누적 배출량을 확인해야 합니다.",
+   "사업장일반폐기물 5톤 미만 예외(별표 5 3.다.3) 단서 가)): 보관하는 양이 5톤 미만이면 90일(중간가공 120일) 제한을 적용하지 않습니다.",
+   "예외이더라도 지정폐기물은 지정 외 폐기물과 구분, 보관표지판, 유출방지시설 등 보관 기준이 모두 적용됩니다."
+  ],
+  "law": {
+   "name": "폐기물관리법 시행규칙",
+   "art": "별표 5 4.나.6) 단서 · 3.다.3) 단서",
+   "eff": "개정 2026.3.26",
+   "src": "원문",
+   "quote": "… 1년간 배출하는 지정폐기물의 총량이 3톤(2013년 12월 31일까지는 4톤) 미만인 사업장의 경우에는 1년의 기간 내에서 보관할 수 있다. … 3) 사업장일반폐기물배출자는 … 90일(중간가공 폐기물의 경우는 120일을 말한다)을 초과하여 보관하여서는 아니 된다. 다만, … 가) 보관하는 사업장일반폐기물의 양이 5톤 미만인 경우",
+   "penalty": "3톤/5톤 초과 후 기간 미준수 시 과태료·행정처분"
+  },
+  "case": {
+   "t": "유형 사례 — 전년 2.5톤이었는데 올해 3.2톤으로 증가",
+   "b": "작년 배출량(2.5톤) 기준으로 1년 보관 예외를 적용했는데, 올해 누적이 3톤을 넘었고 45일·60일 기준 위반이 된 유형입니다.",
+   "p": "분기별 지정폐기물 배출량 누계를 관리하고, 3톤 돌파가 예상되면 위탁 주기를 즉시 앞당기십시오."
+  },
+  "rel": [
+   "S01",
+   "S02"
+  ]
+ },
+ {
+  "id": "S08",
+  "cat": "폐기물",
+  "q": "사업장일반폐기물 보관창고 예외 — 폐합성수지·폐목재 등은 창고 없이 야적해도 되나?",
+  "vt": "cond",
+  "verdict": "조건부 해당",
+  "tags": [
+   "보관창고",
+   "예외",
+   "폐합성수지",
+   "폐목재",
+   "폐지",
+   "고철",
+   "야적",
+   "침출수"
+  ],
+  "answer": "광재·폐내화물·폐지·철강슬래그·고철·폐유리조각·폐목재·폐타이어 및 밀폐된 보관용기의 폐기물, 침출수가 발생하지 않는 폐합성수지·폐용기류·폐주물사·폐판넬 등은 지붕·벽이 있는 보관창고 기준에서 예외입니다.",
+  "detail": [
+   "별표 5 3.다.2) 가): 광재·폐내화물·폐지·철강슬래그·고철·폐유리조각·폐목재·폐타이어 및 밀폐된 보관용기에 보관한 폐기물은 창고 보관 기준을 적용하지 않습니다.",
+   "같은 항 나): 폐합성수지·폐용기류·폐주물사·폐판넬·석재 가공공장의 폐석재(폐수처리오니 제외)·폐석분토사 등으로서 침출수가 발생하지 않는 경우에도 창고 기준을 적용하지 않습니다.",
+   "예외라도 보관 용기·바닥 포장(최대 적재하중·물 침투 방지), 보관기간(90일·5톤 미만 예외), 날림·악취·화재 방지 조치는 필요합니다.",
+   "지정폐기물은 이 예외가 적용되지 않으므로 드럼·탱크 보관 시에도 바닥 포장·방류턱(방류벽) 등 기준을 지켜야 합니다(별표 5 4.나.5) 단서 다))."
+  ],
+  "law": {
+   "name": "폐기물관리법 시행규칙",
+   "art": "별표 5 3.다.2)",
+   "eff": "개정 2026.3.26",
+   "src": "원문",
+   "quote": "2) 자체하중 및 보관하려는 폐기물의 최대량 보관 시의 적재하중에 견딜 수 있고 물이 스며들지 아니하도록 시멘트·아스팔트 등의 재료로 바닥이 포장되고, 지붕과 벽면을 갖춘 보관창고 … 에 보관하여야 한다. 다만, 다음의 경우는 그러하지 아니하다. 가) 광재·폐내화물·폐지·철강슬래그·고철·폐유리조각·폐목재·폐타이어 및 밀폐된 보관용기에 보관한 폐기물을 보관하는 경우 나) 폐합성수지·폐용기류·폐주물사·폐판넬 … 등으로서 침출수가 발생하지 아니하는 경우",
+   "penalty": "기준 위반: 조치명령·과태료"
+  },
+  "case": {
+   "t": "유형 사례 — 오염된 폐합성수지 야적",
+   "b": "용제가 묻은 폐합성수지를 ‘침출수 없는 폐합성수지’로 보고 야적해 빗물에 씻긴 오염수가 우수로로 흘러든 유형입니다.",
+   "p": "야적 예외는 ‘침출수·오염이 없는’” 경우만 해당하므로, 오염 가능 폐기물은 포장·지붕·집수시설이 있는 곳에 두십시오."
+  },
+  "rel": [
+   "S01",
+   "S02"
+  ]
+ },
+ {
+  "id": "S09",
+  "cat": "폐기물",
+  "q": "폐기물 보관기간 초과·무허가 처리는 어떤 처벌을 받나?",
+  "vt": "warn",
+  "verdict": "의무·주의",
+  "tags": [
+   "처벌",
+   "과태료",
+   "보관기간 초과",
+   "무허가",
+   "행정처분",
+   "조업정지",
+   "폐기물관리법"
+  ],
+  "answer": "보관기간 초과·기준 위반은 과태료와 조치명령 대상이고, 무허가 처리·불법 소각·매립은 조업정지·폐쇄 및 형사처벌(벌칙)로 이어집니다. 폐기물은 ‘누가 어디로 처리했나’가 추적되므로 은폐가 어렵습니다.",
+  "detail": [
+   "폐기물관리법은 폐기물 처리기준 위반·보관기간 초과·기록 미비 등에 과태료를 부과하고, 무허가 폐기물처리업·불법 소각·매립 등은 벌칙(징역·벌금) 및 조업정지·폐쇄 명령 대상입니다.",
+   "행정처분은 위반 횟수·기간·오염 발생 여부에 따라 가중됩니다. 최근 위반 이력은 가중처분의 기준이 됩니다.",
+   "올바로 인계서·CCTV·계량값이 남아 있어 실제 처리 경로와 배출량의 불일치가 드러납니다.",
+   "자진 신고·조치 여부에 따라 처분이 달라질 수 있으므로, 초과가 확인되면 즉시 위탁·반출하고 그 기록을 남기십시오."
+  ],
+  "law": {
+   "name": "폐기물관리법",
+   "art": "제13조 · 제17조 · 벌칙·과태료 규정",
+   "eff": "현행 확인 2026-12-17",
+   "src": "요지",
+   "quote": "폐기물은 폐기물관리법 제13조의 처리기준에 따라 처리해야 하고, 사업장폐기물 배출자는 허가·신고된 처리업자에게 위탁하거나 스스로 처리해야 한다. 위반 시 과태료·조업정지·폐쇄 및 벌칙이 적용된다.",
+   "penalty": "과태료·행정처분(조업정지·폐쇄), 벌칙(징역·벌금)"
+  },
+  "case": {
+   "t": "유형 사례 — ‘재활용된다’며 야적한 폐기물 불법 소각",
+   "b": "재활용 업체에 넘겼지만 실제로는 야적·불법 소각된 사례가 CCTV·계량 기록으로 적발되면 배출사업장도 처리 책임을 묻는 유형입니다.",
+   "p": "처리업체 현장을 연 1회 방문 확인하고, 처리완료 내역·재활용 실적을 받아 두십시오."
+  },
+  "rel": [
+   "S01",
+   "S06",
+   "S10"
+  ]
+ },
+ {
+  "id": "S10",
+  "cat": "폐기물",
+  "q": "폐기물을 스스로(자가) 소각·매립·재활용 처리할 때 기준은?",
+  "vt": "cond",
+  "verdict": "조건부 해당",
+  "tags": [
+   "자가처리",
+   "소각",
+   "매립",
+   "재활용",
+   "소각시설",
+   "처리시설",
+   "폐기물관리법",
+   "신고"
+  ],
+  "answer": "사업장에서 스스로 처리(소각·매립·재활용)하려면 법령상 처리기준과 시설기준을 갖추고, 재활용 신고 등 필요한 신고·허가를 받아야 합니다. 허가 없는 자체 소각은 불법입니다.",
+  "detail": [
+   "폐기물관리법 제13조·시행규칙 별표 5·별표 5의3 등은 소각·매립·재활용 등 처리 방법별 구체적 기준을 정합니다. 소각은 소각시설 기준(온도·체류시간·방지시설)을 충족해야 합니다.",
+   "폐기물처리 신고(재활용·수집운반 등) 대상 여부와, 배출자 자가처리 허용 범위를 먼저 확인해야 합니다. 사업장 내 재활용이라도 규모·물질에 따라 신고 대상이 됩니다.",
+   "자가처리 시에도 배출량·처리량 기록과 처리 후 잔재물의 적법 처리(지정폐기물 해당 여부)가 필요합니다.",
+   "소각시설은 대기환경보전법상 대기배출시설·방지시설, 폐기물관리법상 처리시설 기준이 함께 적용됩니다."
+  ],
+  "law": {
+   "name": "폐기물관리법",
+   "art": "제13조 · 시행규칙 별표 5",
+   "eff": "현행 확인 2026-12-17",
+   "src": "요지",
+   "quote": "폐기물을 처분·재활용하려는 자는 시행규칙 별표 5 등이 정하는 처리기준과 시설기준에 따라 처리해야 하며, 재활용 신고 등 법령이 정한 절차를 거쳐야 한다.",
+   "penalty": "무허가·기준 위반 소각·매립: 벌칙·조업정지·폐쇄"
+  },
+  "case": {
+   "t": "유형 사례 — 소각로 온도 기록 없이 폐용제 소각",
+   "b": "자체 소각로에서 폐용제를 소각하면서 연소실 온도 기록이 없어 처리기준 위반·대기배출시설 기준 위반이 동시에 지적된 유형입니다.",
+   "p": "소각 시 연소온도·체류시간·처리량을 연속 기록하고, 대기 방지시설·자가측정 의무도 함께 점검하십시오."
+  },
+  "rel": [
+   "S09",
+   "A09"
+  ]
+ },
+ {
+  "id": "X01",
+  "cat": "공통",
+  "q": "대기·수질 환경기술인(환경기술인)은 언제 선임해야 하나?",
+  "vt": "cond",
+  "verdict": "조건부 해당",
+  "tags": [
+   "환경기술인",
+   "환경기술인 선임",
+   "대기환경기술인",
+   "수질환경기술인",
+   "자격",
+   "선임",
+   "공통"
+  ],
+  "answer": "대기환경보전법·물환경보전법은 사업장 규모·종별에 따라 환경기술인을 선임하도록 정합니다. 대기법 제40조, 물환경보전법의 환경기술인 제도에 따라 자격을 갖춘 사람을 임명하고 관할 기관에 신고해야 합니다.",
+  "detail": [
+   "대기환경보전법 제40조는 배출시설을 운영하는 사업자에게 환경기술인 임명 의무를 정하고, 시행령 별표가 사업장 종별·규모별 인원·자격을 정합니다. 비상근 환경기술인은 별도 기준·제한이 있습니다.",
+   "수질 분야는 물환경보전법상 환경기술인 선임 기준이 있습니다. 폐수배출시설 규모·종별에 따라 인원·자격이 달라지며, 미선임·비상근 위반은 별표 22 행정처분 대상입니다.",
+   "환경기술인은 방지시설의 정상 가동·오염물질 측정·기록 등 업무를 수행하고, 교육·자격 유효성을 유지해야 합니다.",
+   "대기·수질을 함께 운영하는 사업장은 겸임 가능 여부를 법령 기준으로 확인해야 합니다."
+  ],
+  "law": {
+   "name": "대기환경보전법",
+   "art": "제40조(환경기술인) · 물환경보전법 환경기술인 제도",
+   "eff": "현행 확인 2026-12-17",
+   "src": "요지",
+   "quote": "배출시설을 운영하는 사업자는 대통령령으로 정하는 바에 따라 환경기술인을 임명하고, 환경기술인이 그 직무를 수행하도록 해야 한다. 환경기술인을 임명·해임한 때에는 관할 기관에 신고해야 한다.",
+   "penalty": "미선임·비상근: 경고~조업정지(별표 22 등), 과태료"
+  },
+  "case": {
+   "t": "유형 사례 — 퇴사 후 공백, 명의만 남은 기술인",
+   "b": "환경기술인이 퇴사한 뒤 다른 직원 명의로만 등록해 두고 실제 운영일지 서명이 다른 사람 필체로 드러난 유형입니다.",
+   "p": "기술인 재직·교육 이수 현황을 반기별로 확인하고, 퇴사 시 즉시 후임 임명·신고하십시오."
+  },
+  "rel": [
+   "A02",
+   "W11",
+   "X05"
+  ]
+ },
+ {
+  "id": "X02",
+  "cat": "공통",
+  "q": "위험성평가는 얼마나 자주, 어떻게 하나?",
+  "vt": "warn",
+  "verdict": "의무·주의",
+  "tags": [
+   "위험성평가",
+   "산업안전보건법",
+   "근로자 참여",
+   "기록",
+   "보존",
+   "정기",
+   "수시"
+  ],
+  "answer": "산업안전보건법 제36조에 따라 사업주는 위험성평가를 실시하고 그 결과를 기록·보존해야 합니다. 정기 평가와 함께 설비·공정·화학물질 변경 등이 있을 때 수시로 실시합니다.",
+  "detail": [
+   "위험성평가 절차: 위험요인 파악 → 위험성 추정 → 위험성 결정(허용 가능 여부) → 위험성 감소대책 수립·실행 → 기록. 근로자 참여와 의견 청취가 핵심입니다.",
+   "대책은 ‘제거 → 대체 → 공학적 대책 → 관리적 대책 → 개인보호구’ 순서로 검토합니다.",
+   "기록에는 평가 일시·대상·위험요인·추정 결과·감소대책·이행 확인자가 포함되어야 하며, 법령·고시에서 정한 기간 동안 보존합니다.",
+   "신규 설비 도입, 공정·화학물질 변경, 사고·아차사고 발생 시 기존 평가를 그대로 쓰지 말고 다시 평가해야 합니다."
+  ],
+  "law": {
+   "name": "산업안전보건법",
+   "art": "제36조(위험성평가의 실시)",
+   "eff": "시행 2026.12.8",
+   "src": "요지",
+   "quote": "사업주는 근로자의 위험 또는 건강장해를 방지하기 위하여 유해·위험요인을 파악하고 해당 유해·위험요인의 위험성 수준을 결정하여 이를 낮추기 위한 조치를 마련하여야 하며, 위험성평가의 결과와 조치 내용을 기록·보존해야 한다.",
+   "penalty": "미실시: 과태료, 중대재해 시 의무 위반 판단 근거"
+  },
+  "case": {
+   "t": "유형 사례 — 위험성평가표를 매년 같은 내용으로 복사",
+   "b": "설비·공정 변경이 있었는데도 전년도 평가표를 그대로 복사해 제출해 ‘형식적 평가’로 지적된 유형입니다.",
+   "p": "평가표에 변경 이력과 근로자 의견을 함께 적고, 감소대책 이행 여부를 별도 체크하십시오."
+  },
+  "rel": [
+   "X03",
+   "G02",
+   "C09"
+  ]
+ },
+ {
+  "id": "X03",
+  "cat": "공통",
+  "q": "도급·하청 작업에서 원청 사업장의 안전보건 조치 책임은?",
+  "vt": "warn",
+  "verdict": "의무·주의",
+  "tags": [
+   "도급",
+   "원청",
+   "산업안전보건법 제29조",
+   "제24조",
+   "수급인",
+   "밀폐공간",
+   "안전보건조치"
+  ],
+  "answer": "원청 사업주는 자기 근로자에 대한 조치(제24조)와 함께, 수급인이 사용하는 근로자에게 발생할 수 있는 산업재해 예방을 위한 안전보건 조치를 해야 합니다(제29조). 밀폐공간처럼 위험이 겹치면 두 조항이 동시에 적용됩니다.",
+  "detail": [
+   "산업안전보건법 제29조: 도급인은 관계수급인 근로자가 도급인의 사업장에서 작업을 하는 경우 ① 안전·보건에 관한 정보 제공 ② 작업장 순회 점검 ③ 안전보건 교육 ④ 위험한 작업 시 안전조치 확인 등 필요한 조치를 해야 합니다.",
+   "고용노동부 질의회시: 전로(불활성기체 취급 시설) 보수작업에서 하도급 근로자가 사망한 사안에서 원청이 그 시설 내부에 수시로 출입·관리감독을 했다면 제24조와 제29조가 동시에 적용될 수 있다고 판단했습니다.",
+   "밀폐공간·화기작업·유해화학물질 취급 등은 도급 작업 허가·안전교육·감시인 배치를 계약서와 작업허가서에 명시해야 합니다.",
+   "도급·수급 양쪽 모두 위험성평가와 작업 전 안전점검(TBM)을 하고 기록을 남기십시오."
+  ],
+  "law": {
+   "name": "산업안전보건법",
+   "art": "제24조 · 제29조(도급사업의 안전보건조치)",
+   "eff": "시행 2026.12.8",
+   "src": "요지",
+   "quote": "제29조 사업주는 관계수급인 근로자가 도급인의 사업장에서 작업을 하는 경우 안전·보건에 관한 정보 제공, 작업장 순회 점검, 안전보건 교육, 위험한 작업의 안전조치 확인 등 산업재해 예방을 위하여 필요한 조치를 해야 한다.",
+   "penalty": "미이행: 벌칙·과태료, 중대재해 시 책임"
+  },
+  "case": {
+   "t": "유형 사례 — 하도급 밀폐공간 작업에 산소측정 없이 입장",
+   "b": "원청이 작업허가서만 발급하고 산소농도 측정·감시인 배치를 확인하지 않아 하도급 근로자가 질식 위험에 노출된 유형입니다.",
+   "p": "밀폐공간 작업허가서에 측정결과 첨부·감시인 서명·119 신고체계를 포함하고, 원청이 입장 전 확인하십시오."
+  },
+  "rel": [
+   "G02",
+   "X04",
+   "X02"
+  ]
+ },
+ {
+  "id": "X04",
+  "cat": "공통",
+  "q": "중대재해처벌법상 사업주·경영책임자의 안전보건관리체계 의무는?",
+  "vt": "info",
+  "verdict": "안내",
+  "tags": [
+   "중대재해처벌법",
+   "안전보건관리체계",
+   "경영책임자",
+   "의무",
+   "종사자",
+   "예방"
+  ],
+  "answer": "중대재해처벌법 제4조에 따라 사업주와 경영책임자는 재해 예방에 필요한 안전·보건 확보 의무를 이행해야 합니다. 조직·예산·인력, 위험성평가, 종사자 의견 청취, 도급 관리, 비상대응 매뉴얼 등이 핵심입니다.",
+  "detail": [
+   "중대재해처벌법 제4조의 주요 내용: ① 안전보건관리체계 구축·이행 ② 종사자에게 유해·위험 정보 제공 및 참여 절차 ③ 재발 방지 대책 수립 ④ 중대산업재해 처벌 강화.",
+   "실무 이행: 안전보건 목표·조직·예산 편성, 위험성평가 실시, 도급·용역 종사자 안전보건 조치, 비상대응 매뉴얼·훈련, 종사자 의견 청취 절차 운영.",
+   "체계가 문서로만 있고 현장(밀폐공간 측정기·가스 검지기·방류벽·보관기간)에서 작동하지 않으면 의무 이행으로 보기 어렵습니다.",
+   "산안법·화관법·환경법 위반 이력이 중대재해·화학사고 시 ‘의무 위반’ 판단의 자료가 됩니다."
+  ],
+  "law": {
+   "name": "중대재해 처벌 등에 관한 법률",
+   "art": "제4조(사업주와 경영책임자등의 안전 및 보건 확보의무)",
+   "eff": "현행 확인 2026-12-17",
+   "src": "요지",
+   "quote": "사업주와 경영책임자등은 중대산업재해를 예방하기 위하여 안전보건관리체계의 구축 및 그 이행, 종사자 유해·위험 정보 제공과 참여 절차 마련, 재발방지 대책 수립 및 이행 등의 조치를 해야 한다.",
+   "penalty": "중대재해 발생 시 사업주·경영책임자 처벌(징역·벌금), 법인 벌금"
+  },
+  "case": {
+   "t": "유형 사례 — 안전보건 예산은 있으나 현장 미집행",
+   "b": "안전보건 계획서에는 측정기·검지기 교체 예산이 잡혀 있었지만 실제 구매·교체 기록이 없어 ‘체계 미이행’으로 평가된 유형입니다.",
+   "p": "계획-예산-집행-현장 확인 증빙(발주서·검사성적서·사진)을 한 흐름으로 묶어 분기별 점검하십시오."
+  },
+  "rel": [
+   "X02",
+   "X03",
+   "G02"
+  ]
+ },
+ {
+  "id": "X05",
+  "cat": "공통",
+  "q": "환경오염시설 통합관리(통합허가) 대상이면 무엇이 달라지나?",
+  "vt": "cond",
+  "verdict": "조건부 해당",
+  "tags": [
+   "통합허가",
+   "통합관리",
+   "통합환경관리계획서",
+   "환경오염시설법",
+   "통합관리사업장",
+   "배출기준"
+  ],
+  "answer": "통합허가 대상 사업장은 대기·수질·화학물질 등 개별 인허가 대신 통합허가를 받고, 통합환경관리계획서에 따라 사업장 전체 최적관리 기준(허가배출기준·감시기준 등)을 적용받습니다.",
+  "detail": [
+   "환경오염시설의 통합관리에 관한 법률은 사업장별 통합허가·통합관리 기준을 정하고, 통합환경관리계획서에 오염물질 배출·감시·저감 계획을 담도록 합니다.",
+   "통합허가 사업장은 개별 법령의 배출허용기준 대신 허가증에 기재된 허가배출기준·허가배출량을 적용받고, 통합측정기기·운영기록 관리 기준이 별도로 정해집니다.",
+   "개별 법령(대기·수질·화학·폐기물)의 의무가 모두 사라지는 것은 아니며, 통합허가에서 정하지 않은 사항은 개별 법령이 계속 적용됩니다.",
+   "대상 여부는 사업장 업종·규모별 기준(법 시행령)으로 판단하므로, 신규·증설 전에 통합허가 대상인지 먼저 확인하십시오."
+  ],
+  "law": {
+   "name": "환경오염시설의 통합관리에 관한 법률",
+   "art": "제6조~제14조(통합허가 등) · 시행규칙 별표 14",
+   "eff": "현행 확인 2026-12-17",
+   "src": "요지",
+   "quote": "통합허가를 받으려는 사업자는 통합환경관리계획서를 제출하고, 허가증에 기재된 허가배출기준·허가배출량 등을 준수해야 한다. 통합관리사업자에 대한 행정처분 기준은 시행규칙 별표 14와 같다.",
+   "penalty": "통합허가 기준 위반: 시행규칙 별표 14 행정처분, 과태료"
+  },
+  "case": {
+   "t": "유형 사례 — 통합허가 후 개별 ‘변경신고’만 처리",
+   "b": "통합허가 사업장인데 설비 증설을 개별 대기법 변경신고로만 처리해 변경허가(통합) 사항 누락이 지적된 유형입니다.",
+   "p": "통합허가증의 변경 사항과 개별 법령 변경 사항을 함께 대조하는 변경관리표를 두십시오."
+  },
+  "rel": [
+   "A10",
+   "X01"
+  ]
+ },
+ {
+  "id": "X06",
+  "cat": "공통",
+  "q": "대기환경보전법 위반 시 벌칙·과태료는 어느 조문을 보나?",
+  "vt": "info",
+  "verdict": "안내",
+  "tags": [
+   "벌칙",
+   "과태료",
+   "대기환경보전법",
+   "제89조",
+   "제93조",
+   "처벌",
+   "행정처분"
+  ],
+  "answer": "대기환경보전법 제89조부터 제93조까지가 벌칙·과태료를 정합니다. 위반 유형(무허가 설치, 기준 초과, 측정기기 미부착, 기록 미비 등)에 따라 조문이 달라지고, 행정처분은 별도 별표 기준을 따릅니다.",
+  "detail": [
+   "대기환경보전법 제89조~제93조는 벌칙(징역·벌금)과 과태료를 구분해 규정합니다. 예: 비상용 발전기를 비상 목적 외로 사용해 설치허가·신고 없이 가동하면 같은 법 제89조부터 제93조까지의 벌칙 등이 적용될 수 있습니다(기후에너지환경부 안내).",
+   "행정처분(조업정지·사용중지·개선명령 등)은 법 본문과 시행규칙 별표의 처분기준을 따르며, 위반 횟수에 따라 가중됩니다.",
+   "과태료는 위반 정도·횟수에 따라 차수별로 올라가므로 1차 경고를 ‘괜찮다’고 넘기지 않는 것이 중요합니다.",
+   "정확한 조문·금액은 위반 사실에 맞는 조문을 국가법령정보센터에서 확인해야 합니다."
+  ],
+  "law": {
+   "name": "대기환경보전법",
+   "art": "제89조~제93조(벌칙·과태료)",
+   "eff": "시행 2026.12.10",
+   "src": "요지",
+   "quote": "대기환경보전법 제89조부터 제93조까지는 배출시설 설치허가·신고 위반, 배출허용기준 초과, 측정기기 부착·운영 의무 위반, 기록·보존 위반 등에 대한 벌칙과 과태료를 정한다.",
+   "penalty": "벌칙(징역·벌금) 및 과태료, 별도 행정처분"
+  },
+  "case": {
+   "t": "유형 사례 — 같은 위반인데 과태료 차수 2배",
+   "b": "작년에 과태료를 받은 기록이 남아 있어 올해 같은 위반이 2차로 가중된 유형입니다. 과태료 부과 이력은 자동으로 누적됩니다.",
+   "p": "행정처분·과태료 이력 대장을 만들어 시정 완료 여부와 재발 방지 조치를 기록하십시오."
+  },
+  "rel": [
+   "A01",
+   "A05",
+   "W01"
+  ]
+ },
+ {
+  "id": "X07",
+  "cat": "공통",
+  "q": "신규 설비를 설치할 때 대기·수질·화학·가스·위험물·안전검사 순서는?",
+  "vt": "info",
+  "verdict": "안내",
+  "tags": [
+   "신규 설비",
+   "인허가",
+   "순서",
+   "대기",
+   "수질",
+   "화학물질",
+   "가스",
+   "위험물",
+   "안전검사",
+   "설치 전"
+  ],
+  "answer": "설계 단계에서 ① 물질·용량 확인 → ② 적용 법령 판정(대기·수질·화관법·고압가스·위험물·산안) → ③ 인허가·검사 신청 → ④ 설치 → ⑤ 검사·가동개시 신고 순으로 진행합니다. ‘설치 후 신고’는 대부분 불법이 됩니다.",
+  "detail": [
+   "1) 물질·설비 목록: MSDS·CAS·용량·압력·온도·연료를 정리해 적용 법령을 판정합니다. 예: TDI는 위험물(제3석유류 2,000L)·유해화학물질·PSM 규정량(2,000kg)·작업환경측정 대상이 겹칩니다.",
+   "2) 인허가: 대기 배출시설 설치허가·신고(설치 전), 물환경보전법 폐수배출시설 허가·신고, 화관법 화학사고예방관리계획서·영업허가·취급시설 설치검사, 고압가스법 허가·완성검사, 위험물 설치허가·완공검사.",
+   "3) 설치·검사: 화관법 취급시설 설치검사(가동 전), 고압가스 완성검사, 위험물 완공검사, 압력용기·보일러 안전검사.",
+   "4) 가동 전: 대기 가동개시 신고, 수질 가동개시 신고, 안전보건 조치(위험성평가·작업환경측정·MSDS·비상대응), TMS/IoT·측정기기 부착.",
+   "5) 가동 후: 자가측정·정기검사·운영일지·정기 위험성평가 등 반복 의무를 캘린더에 등록합니다."
+  ],
+  "law": {
+   "name": "대기환경보전법 · 물환경보전법 · 화학물질관리법 · 고압가스 안전관리법 · 위험물안전관리법 · 산업안전보건법",
+   "art": "각 법의 설치허가·검사·가동개시 신고 조항",
+   "eff": "현행 확인 2026-12-17",
+   "src": "요지",
+   "quote": "배출시설·취급시설·위험물 저장소 등은 설치 전에 허가·신고·계획서 제출을 하고, 설치 완료 후 가동 전에 검사·가동개시 신고를 해야 한다.",
+   "penalty": "무허가 설치·무신고 가동: 사용중지·폐쇄·벌칙"
+  },
+  "case": {
+   "t": "유형 사례 — 화관법 설치검사 전 가동",
+   "b": "탱크와 배관 설치를 마치고 시운전 명목으로 가동했다가 설치검사 미수검으로 가동중지 명령을 받은 유형입니다. 시운전도 검사 전에는 사용할 수 없습니다(검사 목적 사용 제외).",
+   "p": "설비 발주 전에 ‘인허가 체크리스트(법령·담당부서·신청서·검사기관)’를 만들어 일정을 역산하십시오."
+  },
+  "rel": [
+   "C07",
+   "C05",
+   "A09",
+   "U02"
+  ]
+ }
+];
+
+/* ============ CONSTANTS ============ */
+const CATS = ['대기','폐수','UT','화학물질','가스','폐기물','공통'];
+const CATLABEL = { '대기':'대기', '폐수':'폐수', 'UT':'UT', '화학물질':'화학물질', '가스':'가스', '폐기물':'폐기물', '공통':'공통·산안' };
+const VT = { yes:'대상·해당', no:'비대상', cond:'조건부 해당', warn:'의무·주의', info:'안내' };
+const NS = 'ecoqa:';
+const LS_USER = NS + 'user:';
+const LS_FAV = NS + 'fav:';
+
+/* ============ STATE ============ */
+const state = { q:'', cat:'all', favOnly:false };
+let userEntries = [];
+let liveEntries = [];
+let favSet = new Set();
+let openIds = new Set();
+let lastList = [];
+const bodyBuilt = new Set();
+
+/* ============ UTIL ============ */
+function $(s, r){ return (r||document).querySelector(s); }
+function $$(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+function norm(s){ return String(s==null?'':s).toLowerCase().replace(/[\s\-_·./\\()\[\]{},:;'"“”‘’|~!?]+/g,''); }
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+function lsDel(k){ try{ localStorage.removeItem(k); }catch(e){} }
+function allEntries(){ return BASE.concat(userEntries).concat(liveEntries); }
+function byId(id){ const a = allEntries(); for(let i=0;i<a.length;i++) if(a[i].id===id) return a[i]; return null; }
+let toastTimer = null;
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 1900);
+}
+function catLabels(e){
+  const cs = (e.cats && e.cats.length) ? e.cats : [e.cat];
+  return cs.map(function(c){ return '<span class="badge cat cat-'+esc(c)+'">'+esc(CATLABEL[c]||c)+'</span>'; }).join('');
+}
+function lawUrl(e){ return 'https://www.law.go.kr/법령/' + encodeURIComponent(e.law.name); }
+
+/* ============ SYNONYMS ============ */
+const SYN = [
+  ['아르곤', ['아르곤','질소','불활성','산소결핍','밀폐공간','산소농도','피트']],
+  ['질소', ['질소','아르곤','불활성','산소결핍','밀폐공간','산소농도','피트']],
+  ['불활성', ['불활성','아르곤','질소','산소결핍','밀폐공간']],
+  ['감지기', ['감지기','검지기','검지경보','가스누출','누출감지']],
+  ['검지기', ['검지기','감지기','검지경보','가스누출']],
+  ['방류벽', ['방류벽','방유제','저류','유출방지','트렌치','집수']],
+  ['보일러', ['보일러','압력용기','계속사용','안전검사','열사용']],
+  ['보관기간', ['보관기간','45일','60일','90일','보관','지정폐기물']],
+  ['tms', ['tms','굴뚝','굴뚝자동측정','원격감시','자동측정']],
+  ['차압계', ['차압계','전류계','측정기기','방지시설','사물인터넷','iot']],
+  ['전류계', ['전류계','차압계','측정기기','사물인터넷','iot']],
+  ['인계서', ['인계서','올바로','물바로','전자인계','인계','인수']],
+  ['올바로', ['올바로','인계서','폐기물','전자인계']],
+  ['물바로', ['물바로','전자인계','폐수','위탁','인계']],
+  ['tdi', ['tdi','톨루엔','디이소시아네이트','위험물','지정수량']],
+  ['레지오넬라', ['레지오넬라','냉각탑','소독','수온']],
+  ['비상발전기', ['비상발전기','발전기','대기배출시설','120kw','예비전원']],
+  ['압력용기', ['압력용기','보일러','안전검사','탱크','압축공기']],
+  ['방류수', ['방류수','배출허용기준','수질','toc','bod','공공하수']],
+  ['슬러지', ['슬러지','오니','폐수처리','지정폐기물','보관기간']],
+  ['소각', ['소각','폐기물','자가처리','처리시설']],
+  ['psm', ['psm','공정안전보고서','규정량','규정수량','유해위험물질']],
+  ['msds', ['msds','물질안전보건자료','경고표지','경고표시','게시']],
+  ['특정수질유해물질', ['특정수질유해물질','수질','유해물질','특정유해']],
+  ['밀폐공간', ['밀폐공간','산소결핍','산소농도','적정공기','질식','피트']],
+  ['초과부과금', ['초과부과금','배출부과금','부과금','과징금']],
+  ['위험물', ['위험물','지정수량','지정유류','옥내저장소','방유제']],
+  ['대기', ['대기','굴뚝','먼지','황산화물','질소산화물','자가측정']],
+  ['화관법', ['화관법','화학물질관리법','유해화학물질','화학물질']],
+  ['산안법', ['산안법','산업안전보건법','안전보건','근로자']],
+  ['정기검사', ['정기검사','검사','주기','화관법']],
+  ['방지시설', ['방지시설','운영일지','운영기록부','차압계','전류계']],
+  ['고압가스', ['고압가스','저장능력','안전관리자','용기','가스']],
+  ['화학물질', ['화학물질','유해화학물질','msds','방류벽','취급시설']],
+  ['폐기물', ['폐기물','지정폐기물','보관기간','인계서','올바로']],
+  ['폐수', ['폐수','수질','방류','배출허용기준','물바로']],
+  ['냉각탑', ['냉각탑','레지오넬라','수질']],
+  ['안전검사', ['안전검사','검사','주기','압력용기','보일러']],
+  ['작업환경측정', ['작업환경측정','노출기준','유해인자','작업환경']],
+  ['중대재해', ['중대재해','안전보건관리체계','경영책임자']],
+];
+
+/* ============ INDEX ============ */
+function buildHay(e){
+  const parts = [e.id, e.q, e.verdict||'', (e.tags||[]).join(' '), e.answer||'', (e.detail||[]).join(' '),
+    e.law ? [e.law.name, e.law.art, e.law.quote, e.law.penalty].join(' ') : '',
+    e.case ? [e.case.t, e.case.b, e.case.p].join(' ') : ''];
+  e._hay = norm(parts.join(' '));
+  e._q = norm(e.q);
+  e._tags = norm((e.tags||[]).join(' ') + ' ' + (e.verdict||''));
+  e._ans = norm(e.answer||'');
+  return e;
+}
+function expandToken(tok){
+  const set = new Set([tok]);
+  for(let i=0;i<SYN.length;i++){
+    const k = norm(SYN[i][0]);
+    if(tok.length >= 2 && (k.indexOf(tok) >= 0 || tok.indexOf(k) >= 0 || k === tok)){
+      SYN[i][1].forEach(function(v){ set.add(norm(v)); });
+    }
+  }
+  return Array.from(set);
+}
+function scoreEntry(e, tokens){
+  let total = 0;
+  for(let i=0;i<tokens.length;i++){
+    const raw = tokens[i];
+    const terms = expandToken(raw);
+    let best = 0;
+    for(let j=0;j<terms.length;j++){
+      const t = terms[j];
+      if(!t) continue;
+      const isRaw = (t === raw);
+      const wQ = isRaw ? 14 : 8, wT = isRaw ? 10 : 5, wA = isRaw ? 7 : 4, wH = isRaw ? 3 : 2;
+      if(e._q.indexOf(t) >= 0) best = Math.max(best, wQ);
+      if(e._tags.indexOf(t) >= 0) best = Math.max(best, wT);
+      if(e._ans.indexOf(t) >= 0) best = Math.max(best, wA);
+      if(e._hay.indexOf(t) >= 0) best = Math.max(best, wH);
+    }
+    if(best === 0) return 0;
+    total += best;
+  }
+  // exact id match bonus
+  if(tokens.length === 1 && norm(e.id) === tokens[0]) total += 50;
+  return total;
+}
+
+/* ============ SEARCH + FILTER ============ */
+function computeList(){
+  const q = state.q.trim();
+  const tokens = q ? q.split(/\s+/).map(norm).filter(Boolean) : [];
+  const all = allEntries();
+  let list = [];
+  if(tokens.length === 0){
+    list = all.filter(function(e){
+      if(state.cat !== 'all' && !((e.cats||[e.cat]).indexOf(state.cat) >= 0)) return false;
+      if(state.favOnly && !favSet.has(e.id)) return false;
+      return true;
+    }).map(function(e){ return { e:e, score:0, rel:false }; });
+    list.sort(function(a,b){
+      const oa = CATS.indexOf(a.e.cat), ob = CATS.indexOf(b.e.cat);
+      if(oa !== ob) return oa - ob;
+      return String(a.e.id).localeCompare(String(b.e.id));
+    });
+  } else {
+    let scored = [];
+    all.forEach(function(e){
+      if(state.cat !== 'all' && !((e.cats||[e.cat]).indexOf(state.cat) >= 0)) return;
+      if(state.favOnly && !favSet.has(e.id)) return;
+      const s = scoreEntry(e, tokens);
+      if(s > 0) scored.push({ e:e, score:s, rel:false });
+    });
+    scored.sort(function(a,b){ if(b.score !== a.score) return b.score - a.score; return CATS.indexOf(a.e.cat) - CATS.indexOf(b.e.cat) || String(a.e.id).localeCompare(String(b.e.id)); });
+    // pull related entries (cross-category by design)
+    const seen = new Set(scored.map(function(x){ return x.e.id; }));
+    const extras = [];
+    scored.slice(0, 4).forEach(function(x){
+      (x.e.rel || []).forEach(function(rid){
+        if(seen.has(rid)) return;
+        if(state.favOnly && !favSet.has(rid)) return;
+        const re = byId(rid); if(!re) return;
+        if(state.cat !== 'all' && !((re.cats||[re.cat]).indexOf(state.cat) >= 0)) return;
+        seen.add(rid); extras.push({ e:re, score:1, rel:true });
+      });
+    });
+    list = scored.concat(extras);
+  }
+  lastList = list;
+  return list;
+}
+
+/* ============ RENDER: CHIPS ============ */
+function renderChips(){
+  const all = allEntries();
+  const counts = { all: all.length };
+  CATS.forEach(function(c){ counts[c] = all.filter(function(e){ return (e.cats||[e.cat]).indexOf(c) >= 0; }).length; });
+  let html = '';
+  html += '<button class="chip" data-cat="all" aria-pressed="'+(state.cat==='all')+'">전체 <small>'+counts.all+'</small></button>';
+  CATS.forEach(function(c){
+    html += '<button class="chip" data-cat="'+c+'" aria-pressed="'+(state.cat===c)+'">'+esc(CATLABEL[c])+' <small>'+counts[c]+'</small></button>';
+  });
+  html += '<button class="chip fav" id="favToggle" aria-pressed="'+state.favOnly+'">⭐ 즐겨찾기 <small id="favCount">'+favSet.size+'</small></button>';
+  $('#catChips').innerHTML = html;
+  $('#statTotal').textContent = all.length;
+}
+function renderQuick(){
+  const qs = ['질소 배관 피트 감지기','아르곤','방류벽','보일러','보관기간','TMS','차압계','전자인계서','TDI','레지오넬라','비상발전기','초과부과금','MSDS','작업환경측정'];
+  $('#quickChips').innerHTML = '<span class="qlabel">자주 나오는 현장 질문</span>' + qs.map(function(t){
+    return '<button class="qchip" type="button" data-q="'+esc(t)+'">'+esc(t)+'</button>';
+  }).join('');
+}
+
+/* ============ RENDER: CARD BODY ============ */
+function lawBlock(e){
+  const L = e.law || {};
+  const eff = L.eff ? '<span class="law-eff">'+esc(L.eff)+'</span>' : '';
+  const src = L.quote ? '<span class="srcchip src-'+esc(L.src||'요지')+'">'+(L.src==='원문'?'원문 발췌':'조문 요지')+'</span>' : '';
+  const quote = L.quote ? '<blockquote class="law-quote">'+esc(L.quote)+'</blockquote>' : '';
+  const pen = L.penalty ? '<span><b>제재·처분</b> '+esc(L.penalty)+'</span>' : '';
+  const art = L.art ? '<span class="law-art">'+esc(L.art)+'</span>' : '';
+  const link = (L.name && L.name !== '직접 기록') ? '<a class="law-link" href="'+esc(lawUrl(e))+'" target="_blank" rel="noopener">법령 원문 ↗</a>' : '';
+  return '<div class="lawbox">'
+    + '<div class="law-top"><span class="law-name">'+esc(L.name||'—')+'</span>'+art+eff+src+'</div>'
+    + quote
+    + '<div class="law-meta">'+pen+link+'</div>'
+    + '</div>';
+}
+function relChips(e){
+  if(!e.rel || !e.rel.length) return '';
+  const items = e.rel.map(function(id){
+    const re = byId(id); if(!re) return '';
+    return '<button class="rel-chip" type="button" data-rel="'+esc(id)+'">'+esc((re.cats||[re.cat]).map(function(c){return CATLABEL[c]||c;}).join('+'))+' · '+esc(re.q)+'</button>';
+  }).join('');
+  if(!items) return '';
+  return '<div class="rel-row"><span>함께 보기</span>'+items+'</div>';
+}
+function liveSourceBlock(e){
+  const lv = e.live || {};
+  const arts = lv.articles || [];
+  if(!arts.length && !lv.via) return '';
+  const rows = arts.map(function(a){
+    return '<div class="lawcard">'
+      + '<div class="lc-top"><span class="lc-name">'+esc(a.law||'')+'</span>'
+      + (a.art?'<span class="lc-art">'+esc(a.art)+'</span>':'')+'</div>'
+      + (a.title?'<div class="lc-title">'+esc(a.title)+'</div>':'')
+      + (a.excerpt?'<div class="lc-ex">'+esc(a.excerpt)+'</div>':'')
+      + '<div class="lc-links"><a href="'+esc(a.url||a.law_url||'https://www.law.go.kr/')+'" target="_blank" rel="noopener">law.go.kr 원문 ↗</a></div>'
+      + '</div>';
+  }).join('');
+  return '<section class="sec"><div class="sec-h"><span class="num">✦</span>law.go.kr 실시간 조회 근거</div>'
+    + (rows ? '<div class="lawlist">'+rows+'</div>' : '')
+    + '<p class="mini-note">조회 '+esc(lv.retrieved_at||'')+' · '+esc(lv.via||'law.go.kr')+' — 조문은 live 조회 시점의 현행본입니다. 최종 확인은 원문 링크에서 하세요.</p>'
+    + '</section>';
+}
+function buildBody(e){
+  const vtCls = 'vt-box-' + (e.vt||'info');
+  const detail = (e.detail||[]).map(function(d){ return '<li>'+esc(d)+'</li>'; }).join('');
+  const c = e.case || {};
+  return ''
+  + '<section class="sec"><div class="sec-h"><span class="num">1</span>즉답 결론</div>'
+    + '<div class="verdict-box '+vtCls+'"><span class="vbadge">'+esc(VT[e.vt]||e.verdict||'')+'</span><span>'+esc(e.answer||'')+'</span></div></section>'
+  + (detail ? '<section class="sec"><div class="sec-h"><span class="num">2</span>상세 실무 해설</div><ul class="detail">'+detail+'</ul></section>' : '')
+  + '<section class="sec"><div class="sec-h"><span class="num">3</span>근거 법령</div>'+lawBlock(e)+'</section>'
+  + (c.t || c.b || c.p ? '<section class="sec"><div class="sec-h"><span class="num">4</span>현장·단속·처분 사례</div>'
+      + '<div class="casebox">'
+      + (c.t ? '<div class="case-title">'+esc(c.t)+'</div>' : '')
+      + (c.b ? '<div class="case-body">'+esc(c.b)+'</div>' : '')
+      + (c.p ? '<div class="case-point"><b>▶ 대응 포인트</b> '+esc(c.p)+'</div>' : '')
+      + '</div></section>' : '')
+  + liveSourceBlock(e)
+  + '<section class="sec"><div class="sec-h"><span class="num">5</span>복합 아웃팅 (공유·보고)</div>'
+    + '<div class="out-grid">'
+    + '<button class="obtn kakao" type="button" data-act="kakao" data-id="'+esc(e.id)+'"><span class="oi">📋</span><span>카톡/메신저용<br>요약 복사</span></button>'
+    + '<button class="obtn formal" type="button" data-act="formal" data-id="'+esc(e.id)+'"><span class="oi">📄</span><span>고객사·보고서용<br>공식 문구 복사</span></button>'
+    + '<button class="obtn print" type="button" data-act="print" data-id="'+esc(e.id)+'"><span class="oi">🖨️</span><span>A4 1페이지<br>브리핑 인쇄/PDF</span></button>'
+    + '<button class="obtn file" type="button" data-act="export" data-id="'+esc(e.id)+'"><span class="oi">📦</span><span>단독 HTML<br>내보내기</span></button>'
+    + '</div>'
+    + (e.isUser ? '<div style="margin-top:10px"><button class="btn danger" type="button" data-act="'+(e.source==='live'?'dellive':'deluser')+'" data-id="'+esc(e.id)+'">'+(e.source==='live'?'실시간 Q&A 삭제 (서버에서도 삭제)':'이 메모 삭제')+'</button></div>' : '')
+    + relChips(e)
+    + '<p class="mini-note">※ 아웃팅 문구는 실무 참고용입니다. 최종 제출 전 최신 법령 원문과 관할 기관 안내를 확인하십시오.</p>'
+    + '</section>';
+}
+function cardHTML(e, rel){
+  const isFav = favSet.has(e.id);
+  const isOpen = openIds.has(e.id);
+  return '<article class="card'+(isOpen?' open':'')+(rel?' is-rel':'')+'" data-id="'+esc(e.id)+'" id="card-'+esc(e.id)+'">'
+    + '<div class="card-top">'
+      + catLabels(e)
+      + '<span class="badge vt vt-'+(e.vt||'info')+'">'+esc(VT[e.vt]||e.verdict||'')+'</span>'
+      + (rel ? '<span class="badge reltag">연관 카드</span>' : '')
+      + (e.isUser ? '<span class="badge memo-tag">내 메모</span>' : '')
+      + (e.source==='live' ? '<span class="badge live-tag">실시간</span>' : '')
+    + '</div>'
+    + '<button class="fav-btn'+(isFav?' on':'')+'" type="button" data-act="fav" data-id="'+esc(e.id)+'" aria-label="즐겨찾기" aria-pressed="'+isFav+'">'+(isFav?'★':'☆')+'</button>'
+    + '<button class="card-toggle" type="button" data-act="toggle" data-id="'+esc(e.id)+'" aria-expanded="'+isOpen+'" aria-controls="body-'+esc(e.id)+'">'
+      + '<h3 class="q">'+esc(e.q)+'</h3>'
+      + '<p class="ans"><span class="k">즉답</span>'+esc(e.answer||'')+'</p>'
+      + '<span class="chev"></span>'
+    + '</button>'
+    + '<div class="card-body" id="body-'+esc(e.id)+'"'+(isOpen?'':' hidden')+'>'+(isOpen?buildBody(e):'')+'</div>'
+    + '</article>';
+}
+
+/* ============ RENDER: MAIN ============ */
+function render(){
+  const list = computeList();
+  const head = $('#resultHead');
+  const banner = $('#matchBanner');
+  const q = state.q.trim();
+
+  // categories present in the strong (top-scoring) matched results
+  const catSet = [];
+  const nonRel = list.filter(function(x){ return !x.rel; });
+  const maxScore = nonRel.reduce(function(m,x){ return Math.max(m, x.score||0); }, 0);
+  const strong = nonRel.filter(function(x){ return (x.score||0) >= Math.max(1, maxScore * 0.6); }).slice(0, 8);
+  strong.forEach(function(x){ (x.e.cats||[x.e.cat]).forEach(function(c){ if(catSet.indexOf(c)<0) catSet.push(c); }); });
+
+  if(q === ''){
+    head.innerHTML = '<b>전체 '+list.length+'건</b><span>·</span><span>분야 칩으로 좁히거나 검색창에 단어 하나를 입력하세요</span>';
+  } else {
+    head.innerHTML = '<span>‘<span class="hl">'+esc(q)+'</span>’ 검색 결과 <b>'+list.length+'건</b></span>'
+      + (catSet.length ? '<span>·</span><span>연관 분야: '+esc(catSet.map(function(c){return CATLABEL[c]||c;}).join(' · '))+'</span>' : '');
+  }
+
+  if(q !== '' && catSet.length >= 2){
+    const relCount = list.filter(function(x){ return x.rel; }).length;
+    banner.hidden = false;
+    banner.innerHTML = '<span class="ic">🔀</span><div><b>복합 매칭</b> — 분야를 넘나드는 질문입니다. '
+      + '연관 분야 <b>'+esc(catSet.map(function(c){return CATLABEL[c]||c;}).join(' + '))+'</b> 카드를 함께 묶었습니다'
+      + (relCount ? ' (연관 카드 '+relCount+'건 추가)' : '') + '.'
+      + '<div class="path">'+catSet.map(function(c){ return '<span class="badge cat cat-'+esc(c)+'">'+esc(CATLABEL[c]||c)+'</span>'; }).join('')+'</div></div>';
+  } else {
+    banner.hidden = true; banner.innerHTML = '';
+  }
+
+  const res = $('#results');
+  if(list.length === 0){
+    res.innerHTML = '';
+    const em = $('#empty'); em.hidden = false;
+    em.innerHTML = '<b>일치하는 Q&A가 없습니다</b>다른 단어로 검색하거나, 아래 <b>＋ 새 메모 추가</b>로 이 질문을 직접 등록해 보세요.'
+      + '<div style="margin-top:10px"><button class="btn" type="button" id="emptyReset">검색·필터 초기화</button></div>';
+  } else {
+    $('#empty').hidden = true;
+    res.innerHTML = list.map(function(x){ return cardHTML(x.e, x.rel); }).join('');
+  }
+  renderChips();
+  $('#qClear').classList.toggle('show', state.q.length > 0);
+}
+
+/* ============ TOGGLE ============ */
+function toggleCard(id){
+  const card = document.getElementById('card-'+id);
+  if(!card) return;
+  const e = byId(id); if(!e) return;
+  const body = document.getElementById('body-'+id);
+  const btn = $('.card-toggle', card);
+  const isOpen = openIds.has(id);
+  if(isOpen){
+    openIds.delete(id); card.classList.remove('open'); btn.setAttribute('aria-expanded','false'); body.hidden = true;
+  } else {
+    openIds.add(id); card.classList.add('open'); btn.setAttribute('aria-expanded','true');
+    if(!bodyBuilt.has(id)){ body.innerHTML = buildBody(e); bodyBuilt.add(id); }
+    body.hidden = false;
+  }
+}
+
+/* ============ OUTING TEXTS ============ */
+function kakaoText(e){
+  const L = e.law || {};
+  return '[환경·안전 Q&A] ' + e.q + '\n'
+    + '✔ 즉답: ' + (e.answer||'') + '\n'
+    + '📌 근거: ' + (L.name||'') + ' ' + (L.art||'') + (L.eff ? ' (' + L.eff + ')' : '') + '\n'
+    + '⚠ 현장 포인트: ' + ((e.case && e.case.p) || '') + '\n'
+    + '— ECO-LAW Q&A';
+}
+function formalText(e){
+  const L = e.law || {};
+  const c = e.case || {};
+  let s = '■ 질의사항\n' + e.q + '\n\n';
+  s += '■ 1. 검토 결론\n' + (e.answer||'') + '\n\n';
+  if(e.detail && e.detail.length){
+    s += '■ 2. 상세 실무 해설\n' + e.detail.map(function(d,i){ return ' ' + (i+1) + ') ' + d; }).join('\n') + '\n\n';
+  }
+  s += '■ 3. 근거 법령\n- ' + (L.name||'') + ' ' + (L.art||'') + (L.eff ? ' (' + L.eff + ')' : '') + '\n';
+  if(L.quote) s += '  ' + (L.src === '원문' ? '「조문 발췌」 ' : '「조문 요지」 ') + L.quote + '\n';
+  if(L.penalty) s += '- 제재·처분: ' + L.penalty + '\n';
+  if(L.name && L.name !== '직접 기록') s += '- 원문: ' + lawUrl(e) + '\n';
+  s += '\n■ 4. 현장·단속·처분 사례 (유형)\n';
+  if(c.t) s += '- 사례: ' + c.t + '\n';
+  if(c.b) s += '  ' + c.b + '\n';
+  if(c.p) s += '- 대응 포인트: ' + c.p + '\n';
+  s += '\n※ 본 문구는 실무 참고용입니다. 최종 판단은 관할 기관 및 최신 법령 원문 확인 후 확정하십시오.\n— ECO-LAW Q&A';
+  return s;
+}
+let copyLast = '';
+function openCopySheet(text, label){
+  copyLast = text;
+  $('#copyTitle').textContent = (label || '복사할 내용');
+  const ta = $('#copyArea'); ta.value = text;
+  $('#copyTip').textContent = '아래 텍스트를 길게 눌러 전체 선택 후 복사하거나 [전체 선택] 버튼을 누르세요. (기기에 따라 자동 복사가 제한될 수 있습니다.)';
+  $('#copyOverlay').hidden = false;
+  setTimeout(function(){ try{ ta.focus(); ta.select(); ta.setSelectionRange(0, ta.value.length); }catch(e){} }, 60);
+}
+function closeCopySheet(){ $('#copyOverlay').hidden = true; }
+function fallbackCopy(text){
+  let ok = false;
+  try{
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly',''); ta.style.position='fixed'; ta.style.top='-1000px'; ta.style.left='0';
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, ta.value.length);
+    ok = document.execCommand('copy'); document.body.removeChild(ta);
+  }catch(err){ ok = false; }
+  return ok;
+}
+function copyText(text, label){
+  const done = function(){ toast('클립보드에 복사되었습니다'); };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    try{
+      navigator.clipboard.writeText(text).then(done, function(){ if(fallbackCopy(text)) done(); else openCopySheet(text, label); });
+    }catch(err){ if(fallbackCopy(text)) done(); else openCopySheet(text, label); }
+  } else {
+    fallbackCopy(text);
+    openCopySheet(text, label);
+  }
+}
+
+/* ============ PRINT A4 ============ */
+function printSheetHTML(e){
+  const L = e.law || {}, c = e.case || {};
+  const cats = (e.cats||[e.cat]).map(function(x){ return CATLABEL[x]||x; }).join(' · ');
+  const detail = (e.detail||[]).map(function(d){ return '<li>'+esc(d)+'</li>'; }).join('');
+  return '<div class="ps-head"><div class="ps-brand"><b>ECO-LAW Q&A 브리핑</b>환경·안전 6대 분야 통합 질의응답</div>'
+    + '<div class="ps-id">CASE '+esc(e.id)+'<br>'+esc(cats)+' · 법령 기준 2026-12-17</div></div>'
+    + '<h2>'+esc(e.q)+'</h2>'
+    + '<div class="ps-badges"><span>'+esc(VT[e.vt]||e.verdict||'')+'</span></div>'
+    + '<h3>1. 즉답 결론</h3><p><b>'+esc(e.answer||'')+'</b></p>'
+    + (detail ? '<h3>2. 상세 실무 해설</h3><ul>'+detail+'</ul>' : '')
+    + '<h3>3. 근거 법령</h3><p><b>'+esc(L.name||'')+' '+esc(L.art||'')+'</b> '+esc(L.eff||'')+'</p>'
+    + (L.quote ? '<div class="ps-quote">'+(L.src==='원문'?'[원문 발췌] ':'[조문 요지] ')+esc(L.quote)+'</div>' : '')
+    + '<p class="ps-meta">제재·처분: '+esc(L.penalty||'—')+'</p>'
+    + (L.name && L.name !== '직접 기록' ? '<p class="ps-meta">원문: '+esc(lawUrl(e))+'</p>' : '')
+    + '<h3>4. 현장·단속·처분 사례 (유형)</h3>'
+    + '<p><b>'+esc(c.t||'')+'</b></p><p>'+esc(c.b||'')+'</p>'
+    + (c.p ? '<p class="ps-quote"><b>▶ 대응 포인트</b> '+esc(c.p)+'</p>' : '')
+    + '<div class="ps-foot">※ 본 브리핑은 실무 참고용입니다. 최종 판단은 관할 행정기관 안내와 국가법령정보센터(law.go.kr) 최신 조문 확인 후 확정하십시오. · ECO-LAW Q&A v0.1 · '+esc(new Date().toLocaleDateString('ko-KR'))+'</div>';
+}
+function printEntry(id){
+  const e = byId(id); if(!e) return;
+  openIds.add(id);
+  const sheet = $('#printSheet');
+  sheet.innerHTML = '<div class="ps-page">' + printSheetHTML(e) + '</div>';
+  setTimeout(function(){ window.print(); }, 60);
+}
+
+/* ============ STANDALONE HTML EXPORT ============ */
+function exportHTML(e){
+  const L = e.law || {}, c = e.case || {};
+  const cats = (e.cats||[e.cat]).map(function(x){ return CATLABEL[x]||x; }).join(' · ');
+  const detail = (e.detail||[]).map(function(d){ return '<li>'+esc(d)+'</li>'; }).join('');
+  const doc = '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+    + '<title>'+esc(e.q)+' · ECO-LAW Q&A</title><style>'
+    + 'body{margin:0;background:#f3f6fa;color:#0f172a;font-family:"Pretendard",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;line-height:1.65;font-size:15px}'
+    + '.wrap{max-width:820px;margin:0 auto;padding:26px 18px 40px}'
+    + '.top{background:linear-gradient(150deg,#0f172a,#172554 58%,#064e3b);color:#f1f5f9;border-radius:16px;padding:20px 20px 18px;margin-bottom:14px}'
+    + '.eyebrow{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.16em;color:#7dd3fc}'
+    + '.top h1{font-size:22px;line-height:1.35;margin:6px 0 8px;letter-spacing:-.03em}'
+    + '.badges span{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:6px;margin-right:5px;background:rgba(255,255,255,.14);color:#e2e8f0}'
+    + 'section{background:#fff;border:1px solid #d9e2ec;border-radius:14px;padding:14px 16px;margin-bottom:10px}'
+    + 'h2{font-size:13px;letter-spacing:.02em;color:#64748b;margin:0 0 6px;text-transform:uppercase}'
+    + '.verdict{font-size:16px;font-weight:800;line-height:1.5}'
+    + 'ul{margin:0;padding-left:18px}li{margin-bottom:5px;color:#334155}'
+    + '.lawname{font-weight:800}.art{font-family:"JetBrains Mono",monospace;font-size:12px;color:#047857;background:#e6f5ef;padding:2px 7px;border-radius:6px;margin-left:6px}'
+    + 'blockquote{margin:8px 0;padding:8px 11px;border-left:3px solid #059669;background:#f8fafc;font-size:13.5px;color:#334155}'
+    + '.meta{font-size:12.5px;color:#334155;margin-top:6px}.meta b{color:#dc2626}'
+    + '.point{margin-top:8px;padding:8px 10px;background:#fef3c7;border-radius:9px;font-size:13px}'
+    + '.foot{font-size:11px;color:#64748b;margin-top:14px;line-height:1.6}'
+    + 'a{color:#2563eb;word-break:break-all}'
+    + '</style></head><body><div class="wrap">'
+    + '<div class="top"><div class="eyebrow">ECO-LAW Q&A · 환경·안전 6대 분야 통합 질의응답</div><h1>'+esc(e.q)+'</h1>'
+    + '<div class="badges"><span>'+esc(cats)+'</span><span>'+esc(VT[e.vt]||e.verdict||'')+'</span><span>CASE '+esc(e.id)+'</span><span>법령 기준 2026-12-17</span></div></div>'
+    + '<section><h2>1. 즉답 결론</h2><div class="verdict">'+esc(e.answer||'')+'</div></section>'
+    + (detail ? '<section><h2>2. 상세 실무 해설</h2><ul>'+detail+'</ul></section>' : '')
+    + '<section><h2>3. 근거 법령</h2><div><span class="lawname">'+esc(L.name||'')+'</span><span class="art">'+esc(L.art||'')+'</span> <span style="font-size:12px;color:#64748b">'+esc(L.eff||'')+'</span></div>'
+    + (L.quote ? '<blockquote>'+(L.src==='원문'?'[원문 발췌] ':'[조문 요지] ')+esc(L.quote)+'</blockquote>' : '')
+    + '<div class="meta"><b>제재·처분</b> '+esc(L.penalty||'—')+'</div>'
+    + (L.name && L.name !== '직접 기록' ? '<div class="meta">원문: <a href="'+esc(lawUrl(e))+'">'+esc(lawUrl(e))+'</a></div>' : '')
+    + '</section>'
+    + '<section><h2>4. 현장·단속·처분 사례 (유형)</h2><div style="font-weight:800;margin-bottom:4px">'+esc(c.t||'')+'</div><div>'+esc(c.b||'')+'</div>'
+    + (c.p ? '<div class="point"><b>▶ 대응 포인트</b> '+esc(c.p)+'</div>' : '') + '</section>'
+    + '<div class="foot">※ 본 문서는 실무 참고용 초안입니다. 최종 판단은 관할 행정기관 안내와 국가법령정보센터(law.go.kr) 최신 조문 확인 후 확정하십시오. · ECO-LAW Q&A v0.1 · 생성 '+esc(new Date().toLocaleString('ko-KR'))+'</div>'
+    + '</div></body></html>';
+  const blob = new Blob([doc], {type:'text/html;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'ECO-LAW_QA_' + e.id + '.html';
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); }, 800);
+  toast('단독 HTML 파일로 내보냈습니다');
+}
+
+/* ============ FAVORITES / USER MEMOS ============ */
+function loadUser(){
+  userEntries = [];
+  try{
+    for(let i=0;i<localStorage.length;i++){
+      const k = localStorage.key(i);
+      if(k && k.indexOf(LS_USER) === 0){
+        try{
+          const o = JSON.parse(localStorage.getItem(k));
+          if(o && o.id){ o.isUser = true; buildHay(o); userEntries.push(o); }
+        }catch(err){}
+      }
+      if(k && k.indexOf(LS_FAV) === 0 && localStorage.getItem(k) === '1'){ favSet.add(k.slice(LS_FAV.length)); }
+    }
+  }catch(err){}
+}
+function toggleFav(id){
+  if(favSet.has(id)){ favSet.delete(id); lsDel(LS_FAV + id); toast('즐겨찾기 해제'); }
+  else { favSet.add(id); lsSet(LS_FAV + id, '1'); toast('⭐ 즐겨찾기에 추가'); }
+  const card = document.getElementById('card-'+id);
+  if(card){
+    const b = $('.fav-btn', card); if(b){ b.classList.toggle('on', favSet.has(id)); b.textContent = favSet.has(id) ? '★' : '☆'; b.setAttribute('aria-pressed', favSet.has(id)); }
+  }
+  const fc = $('#favCount'); if(fc) fc.textContent = favSet.size;
+  if(state.favOnly) render();
+}
+function saveMemo(ev){
+  ev.preventDefault();
+  const id = 'U' + Date.now().toString(36).toUpperCase();
+  const q = $('#mQ').value.trim();
+  if(!q){ toast('질문을 입력하세요'); return; }
+  const ctext = $('#mC').value.trim();
+  let cb = ctext, cp = '';
+  if(ctext.indexOf('→') >= 0){ const p = ctext.split('→'); cb = p[0].trim(); cp = p.slice(1).join('→').trim(); }
+  const o = {
+    id: id, cat: $('#mCat').value, q: q, vt: $('#mVT').value, verdict: VT[$('#mVT').value],
+    tags: ['내메모'].concat(q.split(/\s+/).slice(0, 8)),
+    answer: $('#mA').value.trim(),
+    detail: $('#mD').value.split('\n').map(function(s){ return s.trim(); }).filter(Boolean),
+    law: { name: $('#mLN').value.trim() || '직접 기록', art: $('#mLA').value.trim(), eff: '', src: '요지', quote: $('#mLQ').value.trim(), penalty: '' },
+    case: { t: '사용자 입력 메모', b: cb, p: cp },
+    rel: [], isUser: true
+  };
+  lsSet(LS_USER + id, JSON.stringify(o));
+  loadUser();
+  $('#memoForm').reset(); $('#memoForm').hidden = true; $('#btnAddMemo').hidden = false;
+  toast('내 Q&A 메모를 저장했습니다');
+  render();
+}
+function delUser(id){
+  lsDel(LS_USER + id); openIds.delete(id); bodyBuilt.delete(id);
+  loadUser(); toast('메모를 삭제했습니다'); render();
+}
+
+/* ============ LIVE: 실시간 법령·AI 확장 ============ */
+const LIVE = {
+  mode: 'checking',      // checking | backend | static | offline
+  status: null,
+  settings: { openai:false, masked:'', model:'gpt-4o-mini' },
+  open: false,
+  busy: false,
+  aiBusy: false,
+  q: '',
+  res: null,
+  draft: null,
+  err: '',
+  aiErr: '',
+  savedHint: ''
+};
+const STATIC_HOSTS = /(^|\.)github\.io$|(^|\.)pages\.dev$|(^|\.)netlify\.app$|(^|\.)vercel\.app$|(^|\.)web\.app$/;
+const LS_PROMPT = NS + 'prompt:last';
+const PROMPT_TEXT = 'ECO-LAW Q&A 미니앱에서 방금 찾은 법령 질문(저장된 ecoqa:prompt:last)을 law.go.kr 실시간 조회 + 실제 조문·사례까지 정리해줘';
+
+function isStaticHost(){
+  try{ return location.protocol === 'file:' || STATIC_HOSTS.test(location.hostname || ''); }catch(e){ return false; }
+}
+function settingFromPub(p){
+  p = p || {};
+  return { openai: !!p.openai, masked: p.openai_masked || '', model: p.model || 'gpt-4o-mini' };
+}
+async function apiCall(method, path, body){
+  const opt = { method: method, cache: 'no-store', headers: {} };
+  if(body !== undefined){ opt.headers['Content-Type'] = 'application/json'; opt.body = JSON.stringify(body); }
+  const r = await fetch(path, opt);
+  let data = null;
+  try{ data = await r.json(); }catch(e){ data = null; }
+  if(!data) throw new Error('서버 응답을 읽지 못했습니다 (HTTP ' + r.status + ')');
+  return data;
+}
+function normalizeLive(e){
+  if(!e || !e.id) return null;
+  e.cats = (e.cats && e.cats.length) ? e.cats : [e.cat || '공통'];
+  e.detail = Array.isArray(e.detail) ? e.detail : (e.detail ? [String(e.detail)] : []);
+  e.tags = Array.isArray(e.tags) ? e.tags : [];
+  e.law = e.law || {};
+  e.case = e.case || {};
+  e.rel = e.rel || [];
+  e.vt = e.vt || 'info';
+  e.isUser = true;
+  e.source = 'live';
+  return e;
+}
+function applyLoad(init){
+  if(!init) return;
+  if(Array.isArray(init.custom)){
+    liveEntries = init.custom.map(normalizeLive).filter(Boolean);
+    liveEntries.forEach(buildHay);
+  }
+  LIVE.settings = settingFromPub({ openai: init.openai, openai_masked: init.openai_masked, model: init.model });
+}
+function detectMode(){
+  if(isStaticHost()){ LIVE.mode = 'static'; renderMode(); return; }
+  if(window.initialData && window.initialData.backend){
+    applyLoad(window.initialData); LIVE.mode = 'backend'; renderMode(); refreshStatus(); return;
+  }
+  apiCall('GET', 'api/status').then(function(st){
+    if(st && st.backend){ LIVE.mode = 'backend'; LIVE.status = st; LIVE.settings = settingFromPub(st.openai); renderMode(); }
+    else { LIVE.mode = 'static'; renderMode(); }
+  }).catch(function(){ LIVE.mode = 'offline'; renderMode(); });
+}
+function refreshStatus(){
+  apiCall('GET', 'api/status').then(function(st){
+    if(!st || !st.backend) return;
+    LIVE.status = st;
+    if(st.openai) LIVE.settings = settingFromPub(st.openai);
+    renderMode(); renderSettingsState();
+  }).catch(function(){});
+}
+function renderMode(){
+  const b = $('#modeBadge');
+  if(!b) return;
+  if(LIVE.mode === 'backend'){
+    const st = LIVE.status || {};
+    const lawTxt = st.law ? (st.law.connected ? 'law.go.kr 정상' : 'law.go.kr 응답 지연') : 'law.go.kr 확인 중';
+    const aiTxt = LIVE.settings.openai ? ('AI ' + esc(LIVE.settings.model)) : 'AI 키 미등록';
+    b.className = 'mode';
+    b.innerHTML = '<i></i><span><b>LIVE</b> 백엔드 가동 · ' + esc(lawTxt) + ' · ' + aiTxt + ' · 누적 <b>' + liveEntries.length + '</b>건</span>';
+  } else if(LIVE.mode === 'static'){
+    b.className = 'mode static';
+    b.innerHTML = '<i></i><span>정적 웹 모드 (기본 ' + BASE.length + '건 + 개인 메모 · 실시간 법령/AI 백엔드는 피클 미니앱에서 동작)</span>';
+  } else if(LIVE.mode === 'offline'){
+    b.className = 'mode offline';
+    b.innerHTML = '<i></i><span>백엔드에 연결되지 않아 정적 모드로 동작 중 — 기본 ' + BASE.length + '건 + 개인 메모 (실시간 법령/AI는 피클 미니앱에서 동작)</span>';
+  } else {
+    b.className = 'mode';
+    b.innerHTML = '<i></i><span>백엔드 확인 중…</span>';
+  }
+}
+function liveSt(){
+  if(LIVE.busy) return '조회 중…';
+  if(LIVE.aiBusy) return 'AI 정리 중…';
+  if(LIVE.err) return '실패';
+  if(LIVE.res) return 'law.go.kr ' + (LIVE.res.articles||[]).length + '조문 · ' + (LIVE.res.laws||[]).length + '법령';
+  return '';
+}
+function lawCardHTML(a, isLaw){
+  const name = a.law || a.name || '';
+  const art = isLaw ? '' : (a.art || '');
+  const title = isLaw ? (a.kind || '') : (a.title || '');
+  const meta = [];
+  if(a.ministry) meta.push(a.ministry);
+  if(a.effective) meta.push('시행 ' + a.effective);
+  if(isLaw && a.revision) meta.push(a.revision);
+  return '<div class="lawcard">'
+    + '<div class="lc-top"><span class="lc-name">' + esc(name) + '</span>'
+    + (art ? '<span class="lc-art">' + esc(art) + '</span>' : '')
+    + (a.upcoming ? '<span class="lc-soon">시행 예정</span>' : '')
+    + '<span class="lc-meta">' + esc(meta.join(' · ')) + '</span></div>'
+    + (title ? '<div class="lc-title">' + esc(title) + '</div>' : '')
+    + (!isLaw && a.excerpt ? '<div class="lc-ex">' + esc(a.excerpt) + '</div>' : '')
+    + '<div class="lc-links"><a href="' + esc(a.url || a.law_url || 'https://www.law.go.kr/') + '" target="_blank" rel="noopener">' + (isLaw ? '법령 원문' : '조문 원문') + ' ↗</a>'
+    + '</div></div>';
+}
+function draftHTML(e){
+  if(!e) return '';
+  const detail = (e.detail || []).map(function(d){ return '<li>' + esc(d) + '</li>'; }).join('');
+  const L = e.law || {};
+  return '<div class="live-draft">'
+    + '<div class="ld-top"><span class="ld-vt">' + esc(VT[e.vt] || e.verdict || '안내') + '</span>'
+    + '<span class="badge cat cat-' + esc(e.cat || '공통') + '">' + esc(CATLABEL[e.cat] || e.cat || '공통') + '</span></div>'
+    + '<h3>' + esc(e.q) + '</h3>'
+    + '<div class="ld-ans">' + esc(e.answer || '') + '</div>'
+    + (detail ? '<ul>' + detail + '</ul>' : '')
+    + (L.name ? '<div class="ld-law"><b>근거</b> ' + esc(L.name) + ' ' + esc(L.art || '') + (L.eff ? ' (' + esc(L.eff) + ')' : '') + '</div>' : '')
+    + '</div>';
+}
+function renderLive(){
+  const p = $('#livePanel');
+  if(!p) return;
+  if(!LIVE.open){ p.hidden = true; p.innerHTML = ''; return; }
+  p.hidden = false;
+  const q = LIVE.q || state.q || '';
+  let h = '<div class="live-head"><span class="tag">live</span>'
+    + '<h2>🌐 실시간 법령 조회' + (q ? ' — <span class="q">' + esc(q) + '</span>' : '') + '</h2>'
+    + '<span class="st">' + esc(liveSt()) + '</span>'
+    + '<button class="x" type="button" data-act="live-close" aria-label="닫기">×</button></div>';
+  h += '<div class="live-body">';
+
+  if(LIVE.mode === 'static' || LIVE.mode === 'offline'){
+    h += '<div class="live-note info">이 파일은 <b>정적 웹</b>으로 열려 있어 law.go.kr 실시간 조회·AI 백엔드를 부를 수 없습니다. 기본 ' + BASE.length + '건 검색·즐겨찾기·메모·아웃팅은 그대로 동작합니다. 실시간 확장은 <b>피클 앱의 ECO-LAW Q&A</b>에서, 또는 아래 버튼으로 뮤휴에게 바로 부탁하세요.</div>'
+      + '<div class="live-actions"><a class="lbtn light" href="prompt:' + esc(PROMPT_TEXT) + '">🤖 뮤휴에게 실시간 법령·사례 조회 시키기</a>'
+      + '<button class="lbtn light" type="button" data-act="set-open">⚙️ AI·실시간 설정</button></div>';
+    h += '</div></div>';
+    p.innerHTML = h;
+    return;
+  }
+  if(LIVE.busy){
+    h += '<div class="live-skel"><div></div><div></div><div></div></div><div class="live-note info">국가법령정보센터(law.go.kr)에서 관련 법령명을 찾고, 본문 조문까지 확인하는 중입니다…</div>';
+    h += '</div></div>'; p.innerHTML = h; return;
+  }
+  if(LIVE.err){
+    h += '<div class="live-note err">' + esc(LIVE.err) + '</div>'
+      + '<div class="live-actions"><button class="lbtn light" type="button" data-act="live-run">다시 조회</button>'
+      + '<a class="lbtn light" href="prompt:' + esc(PROMPT_TEXT) + '">🤖 뮤휴에게 부탁하기</a></div>';
+    h += '</div></div>'; p.innerHTML = h; return;
+  }
+  const r = LIVE.res;
+  if(r){
+    const arts = r.articles || [], laws = r.laws || [];
+    if(arts.length){
+      h += '<div class="lawlist">' + arts.map(function(a){ return lawCardHTML(a, false); }).join('') + '</div>';
+    } else if(laws.length){
+      h += '<div class="lawlist">' + laws.map(function(a){ return lawCardHTML(a, true); }).join('') + '</div>';
+    }
+    (r.notes || []).forEach(function(n){ h += '<div class="live-note info">' + esc(n) + '</div>'; });
+    if(r.needs_key){
+      h += '<div class="live-note">OpenAI 키가 아직 없어 <b>조문 카드까지만</b> 나옵니다. 키를 넣으면 이 조문을 근거로 5단 구조 답변을 만들어 계속 쌓아 둡니다.</div>';
+    }
+    if(LIVE.aiBusy){
+      h += '<div class="live-note info"><span class="spin"></span> AI가 조문을 근거로 5단 구조(즉답·해설·근거·사례)를 정리하는 중입니다…</div>';
+    }
+    if(LIVE.aiErr){
+      h += '<div class="live-note err">' + esc(LIVE.aiErr) + '</div>';
+    }
+    if(LIVE.draft){
+      h += '<div class="live-draft-wrap">' + draftHTML(LIVE.draft) + '</div>';
+      h += '<div class="live-actions">';
+      const savedNow = liveEntries.some(function(x){ return x.id === LIVE.draft.id; });
+      if(savedNow){
+        h += '<span class="live-note info" style="margin:0">✅ 이 앱에 저장됨 — 검색·아웃팅에 바로 포함됩니다</span>';
+      } else {
+        h += '<button class="lbtn light" type="button" data-act="live-save">이 결과를 Q&A에 저장</button>';
+      }
+      if(LIVE.settings.openai && !savedNow){
+        h += '<button class="lbtn light" type="button" data-act="live-ai">AI 5단 정리 다시 시도</button>';
+      }
+      if(!LIVE.settings.openai){
+        h += '<button class="lbtn light" type="button" data-act="set-open">⚙️ AI 키 넣기</button>';
+      }
+      h += '</div>';
+    }
+    if(LIVE.savedHint){ h += '<div class="live-note info">' + esc(LIVE.savedHint) + '</div>'; }
+    h += '<div class="live-actions">'
+      + '<button class="lbtn light" type="button" data-act="live-run">🔄 다시 조회</button>'
+      + '<a class="lbtn light" href="prompt:' + esc(PROMPT_TEXT) + '">🤖 뮤휴에게 실시간 법령·사례 조회 시키기</a>'
+      + '<button class="lbtn light" type="button" data-act="set-open">⚙️ 설정</button>'
+      + '</div>';
+    h += '<div class="live-note info" style="font-size:11.3px">출처: 국가법령정보센터 law.go.kr 실시간 조회' + (r.fetched_at ? ' · ' + esc(r.fetched_at) : '') + (r.elapsed_ms ? ' · ' + r.elapsed_ms + 'ms' : '') + (r.mode === 'ai' ? ' · AI ' + esc(r.ai_model || LIVE.settings.model) : '') + '</div>';
+  }
+  h += '</div></div>';
+  p.innerHTML = h;
+}
+function savePromptState(q, cat){
+  try{ lsSet(LS_PROMPT, JSON.stringify({ q: q || '', cat: cat || '', at: new Date().toISOString() })); }catch(e){}
+}
+function openLive(){
+  LIVE.open = true;
+  LIVE.savedHint = '';
+  const q = ((state.q || '') + '').trim();
+  if(LIVE.mode === 'static' || LIVE.mode === 'offline'){
+    LIVE.q = q; renderLive(); scrollLive(); return;
+  }
+  if(!q){ renderLive(); toast('먼저 검색창에 궁금한 말을 입력하세요 (예: 방류벽)'); try{ $('#q').focus(); }catch(e){} return; }
+  LIVE.q = q;
+  savePromptState(q, state.cat === 'all' ? '' : state.cat);
+  renderLive(); scrollLive();
+  if(!LIVE.busy && (!LIVE.res || LIVE.res.query !== q)) runLive(q);
+}
+function scrollLive(){
+  const p = $('#livePanel');
+  if(!p) return;
+  try{ p.scrollIntoView({ behavior:'smooth', block:'start' }); }catch(e){}
+}
+async function runLive(q){
+  q = (q || '').trim();
+  if(!q){ toast('검색어를 입력하세요'); return; }
+  if(LIVE.mode !== 'backend'){ renderLive(); return; }
+  const cat = state.cat === 'all' ? '' : state.cat;
+  LIVE.busy = true; LIVE.aiBusy = false; LIVE.err = ''; LIVE.aiErr = ''; LIVE.q = q; LIVE.res = null; LIVE.draft = null; LIVE.savedHint = '';
+  savePromptState(q, cat);
+  renderLive();
+  try{
+    const res = await apiCall('POST', 'api/search-live', { query: q, category: cat });
+    LIVE.busy = false;
+    if(!res || res.ok === false){ LIVE.err = (res && res.error) || '조회에 실패했습니다'; renderLive(); return; }
+    LIVE.res = res; LIVE.draft = res.entry || null;
+    if(res.entry && res.saved) mergeLiveEntry(res.entry);
+    renderLive(); render();
+    if(res.ai_ready) runAi();
+  }catch(e){
+    LIVE.busy = false;
+    LIVE.err = '백엔드에 연결하지 못했습니다 (' + (e && e.message ? e.message : 'network') + ') — 피클 앱에서 열면 실시간 조회가 동작합니다';
+    LIVE.mode = 'offline'; renderMode(); renderLive();
+  }
+}
+async function runAi(){
+  if(!LIVE.res) return;
+  LIVE.aiBusy = true; LIVE.aiErr = ''; renderLive();
+  try{
+    const r = await apiCall('POST', 'api/ai-summary', { query: LIVE.res.query, category: LIVE.res.category, articles: LIVE.res.articles || [], laws: LIVE.res.laws || [] });
+    if(r && r.ok && r.entry){ LIVE.draft = r.entry; mergeLiveEntry(r.entry); LIVE.aiBusy = false; renderLive(); render(); toast('AI 5단 정리를 만들어 Q&A에 저장했습니다'); return; }
+    LIVE.aiErr = (r && r.error) || 'AI 정리에 실패했습니다';
+  }catch(e){ LIVE.aiErr = 'AI 정리 실패 (' + (e && e.message ? e.message : 'network') + ')'; }
+  LIVE.aiBusy = false; renderLive();
+}
+async function saveDraft(){
+  if(!LIVE.draft) return;
+  try{
+    const r = await apiCall('POST', 'api/custom', { entry: LIVE.draft });
+    if(r && r.ok && r.entry){ mergeLiveEntry(r.entry); LIVE.savedHint = '저장했습니다 — 이 앱에 계속 쌓이고 검색·아웃팅에 포함됩니다'; toast('Q&A에 저장했습니다'); renderLive(); render(); return; }
+    toast((r && r.error) || '저장 실패');
+  }catch(e){ toast('저장 실패 (' + (e && e.message ? e.message : 'network') + ')'); }
+}
+function mergeLiveEntry(entry){
+  const e = normalizeLive(entry);
+  if(!e) return;
+  for(let i = 0; i < liveEntries.length; i++){
+    if(liveEntries[i].id === e.id){ liveEntries[i] = e; buildHay(e); renderMode(); return; }
+  }
+  liveEntries.unshift(e);
+  buildHay(e);
+  renderMode();
+}
+async function deleteLive(id){
+  if(LIVE.mode !== 'backend'){ toast('백엔드에서만 삭제할 수 있습니다'); return; }
+  try{
+    const r = await apiCall('DELETE', 'api/custom/' + encodeURIComponent(id));
+    if(r && r.ok){
+      liveEntries = liveEntries.filter(function(x){ return x.id !== id; });
+      openIds.delete(id); bodyBuilt.delete(id);
+      toast('실시간 Q&A를 삭제했습니다'); renderMode(); render();
+      return;
+    }
+    toast((r && r.error) || '삭제 실패');
+  }catch(e){ toast('삭제 실패'); }
+}
+function renderSettingsState(){
+  const el = $('#setState');
+  if(!el) return;
+  const st = LIVE.status || {};
+  const lawOk = !!(st.law && st.law.connected);
+  const lawTxt = st.law ? (lawOk ? 'law.go.kr 연결 정상' + (st.law.ms ? ' · ' + st.law.ms + 'ms' : '') : 'law.go.kr 응답 지연') : 'law.go.kr 확인 전';
+  let h = '';
+  h += '<span class="' + (LIVE.mode === 'backend' ? 'on' : 'off') + '">백엔드 ' + (LIVE.mode === 'backend' ? '가동 중' : '없음(정적)') + '</span>';
+  h += '<span class="' + (lawOk ? 'on' : 'off') + '">' + esc(lawTxt) + '</span>';
+  h += '<span class="' + (LIVE.settings.openai ? 'on' : 'off') + '">OpenAI ' + (LIVE.settings.openai ? esc(LIVE.settings.masked || '등록됨') : '키 없음') + '</span>';
+  if(st.counts) h += '<span>누적 ' + st.counts.custom + '건 / 내장 ' + st.counts.builtin + '건</span>';
+  el.innerHTML = h;
+}
+function openSettings(){
+  const keyEl = $('#setKey');
+  if(keyEl) keyEl.value = '';
+  const mEl = $('#setModel');
+  if(mEl) mEl.value = LIVE.settings.model || 'gpt-4o-mini';
+  const help = $('#setHelp');
+  if(help){
+    help.innerHTML = (LIVE.mode === 'backend')
+      ? '키는 이 앱의 서버(내 PC 안 <code>data/settings.json</code>, 권한 0600)에만 저장되고 GitHub·외부로 나가지 않습니다. 키가 없어도 <b>law.go.kr 실시간 조회</b>는 그대로 동작합니다(AI 요약만 키 필요).'
+      : '지금은 <b>정적 웹 모드</b>라 설정을 저장할 서버가 없습니다. 실시간 조회·AI 설정은 <b>피클 앱의 ECO-LAW Q&A</b>에서 하세요.';
+  }
+  const saveBtn = $('#setSave'), clearBtn = $('#setClear');
+  if(saveBtn) saveBtn.disabled = LIVE.mode !== 'backend';
+  if(clearBtn) clearBtn.disabled = LIVE.mode !== 'backend';
+  renderSettingsState();
+  const ov = $('#setOverlay'); if(ov) ov.hidden = false;
+}
+function closeSettings(){ const ov = $('#setOverlay'); if(ov) ov.hidden = true; }
+async function saveSettings(){
+  if(LIVE.mode !== 'backend'){ toast('정적 웹 모드에서는 저장할 수 없습니다'); return; }
+  const key = ($('#setKey') && $('#setKey').value || '').trim();
+  const model = ($('#setModel') && $('#setModel').value) || 'gpt-4o-mini';
+  if(!key && !LIVE.settings.openai){ toast('OpenAI 키를 입력하세요'); return; }
+  const btn = $('#setSave'); if(btn){ btn.disabled = true; btn.textContent = '저장 중…'; }
+  try{
+    const r = await apiCall('POST', 'api/settings', { openai_api_key: key, model: model });
+    if(r && r.ok && r.openai){
+      LIVE.settings = settingFromPub(r);
+      toast('저장했습니다 — 서버에만 보관되고 GitHub에는 올라가지 않습니다');
+      $('#setKey').value = '';
+      renderSettingsState(); renderMode();
+      if(LIVE.res) renderLive();
+    } else {
+      toast((r && r.error) || '설정 저장 실패');
+    }
+  }catch(e){ toast('설정 저장 실패 (' + (e && e.message ? e.message : 'network') + ')'); }
+  if(btn){ btn.disabled = false; btn.textContent = '저장'; }
+}
+async function clearSettings(){
+  if(LIVE.mode !== 'backend') return;
+  try{
+    const r = await apiCall('POST', 'api/settings', { clear: true });
+    if(r && r.ok){ LIVE.settings = settingFromPub(r.openai || {}); toast('키를 삭제했습니다'); renderSettingsState(); renderMode(); }
+    else toast((r && r.error) || '삭제 실패');
+  }catch(e){ toast('삭제 실패'); }
+}
+
+/* ============ EVENTS ============ */
+let searchTimer = null;
+$('#q').addEventListener('input', function(){
+  const v = this.value;
+  $('#qClear').classList.toggle('show', v.length > 0);
+  clearTimeout(searchTimer); searchTimer = setTimeout(function(){ state.q = v; render(); }, 90);
+});
+$('#q').addEventListener('keydown', function(ev){
+  if(ev.key === 'Enter'){ ev.preventDefault(); state.q = this.value; render(); this.blur(); }
+});
+$('#qClear').addEventListener('click', function(){ const el = $('#q'); el.value = ''; state.q = ''; render(); el.focus(); });
+$('#catChips').addEventListener('click', function(ev){
+  const b = ev.target.closest('button'); if(!b) return;
+  if(b.id === 'favToggle'){ state.favOnly = !state.favOnly; render(); return; }
+  const c = b.getAttribute('data-cat'); if(!c) return;
+  state.cat = c; render();
+  window.scrollTo({top: Math.min(window.scrollY, $('#results').offsetTop - 180), behavior:'smooth'});
+});
+$('#quickChips').addEventListener('click', function(ev){
+  const b = ev.target.closest('button[data-q]'); if(!b) return;
+  const v = b.getAttribute('data-q');
+  const el = $('#q'); el.value = v; state.q = v; state.cat = 'all';
+  render();
+  $('#results').scrollIntoView({behavior:'smooth', block:'start'});
+});
+document.addEventListener('click', function(ev){
+  const t = ev.target.closest('[data-act]');
+  if(t){
+    const act = t.getAttribute('data-act'), id = t.getAttribute('data-id');
+    const e = byId(id);
+    if(act === 'toggle'){ toggleCard(id); return; }
+    if(act === 'fav'){ toggleFav(id); return; }
+    if(act === 'kakao'){ if(e) copyText(kakaoText(e), '카톡/메신저용 요약'); return; }
+    if(act === 'formal'){ if(e) copyText(formalText(e), '고객사·보고서용 공식 문구'); return; }
+    if(act === 'print'){ printEntry(id); return; }
+    if(act === 'export'){ if(e) exportHTML(e); return; }
+    if(act === 'deluser'){ delUser(id); return; }
+    if(act === 'dellive'){ deleteLive(id); return; }
+    if(act === 'live-open'){ openLive(); return; }
+    if(act === 'live-close'){ LIVE.open = false; renderLive(); return; }
+    if(act === 'live-run'){ runLive((state.q || '').trim() || LIVE.q); return; }
+    if(act === 'live-save'){ saveDraft(); return; }
+    if(act === 'live-ai'){ runAi(); return; }
+    if(act === 'set-open'){ openSettings(); return; }
+  }
+  const rc = ev.target.closest('[data-rel]');
+  if(rc){
+    const rid = rc.getAttribute('data-rel');
+    const re = byId(rid); if(!re) return;
+    state.q = ''; state.cat = 'all'; state.favOnly = false;
+    $('#q').value = ''; render();
+    if(!openIds.has(rid)) toggleCard(rid);
+    const card = document.getElementById('card-'+rid);
+    if(card) card.scrollIntoView({behavior:'smooth', block:'start'});
+    return;
+  }
+  if(ev.target && ev.target.id === 'emptyReset'){
+    state.q = ''; state.cat = 'all'; state.favOnly = false; $('#q').value = ''; render();
+  }
+});
+$('#copyClose').addEventListener('click', closeCopySheet);
+$('#setClose').addEventListener('click', closeSettings);
+$('#setSave').addEventListener('click', saveSettings);
+$('#setClear').addEventListener('click', clearSettings);
+$('#setOverlay').addEventListener('click', function(ev){ if(ev.target === this) closeSettings(); });
+$('#copyOverlay').addEventListener('click', function(ev){ if(ev.target === this) closeCopySheet(); });
+document.addEventListener('keydown', function(ev){
+  if(ev.key === 'Escape'){
+    if(!$('#copyOverlay').hidden) closeCopySheet();
+    if(!$('#setOverlay').hidden) closeSettings();
+  }
+});
+$('#copySelect').addEventListener('click', function(){
+  const ta = $('#copyArea'); ta.focus(); ta.select(); try{ ta.setSelectionRange(0, ta.value.length); }catch(e){}
+  toast('전체 선택됨 — 길게 눌러 복사하세요');
+});
+$('#copyRetry').addEventListener('click', function(){
+  const t = copyLast;
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(function(){ closeCopySheet(); toast('클립보드에 복사되었습니다'); }, function(){ toast('자동 복사가 제한됩니다 — 길게 눌러 복사하세요'); });
+  } else if(fallbackCopy(t)){ closeCopySheet(); toast('클립보드에 복사되었습니다'); }
+  else { toast('자동 복사가 제한됩니다 — 길게 눌러 복사하세요'); }
+});
+$('#btnAddMemo').addEventListener('click', function(){
+  $('#memoForm').hidden = false; this.hidden = true; $('#mQ').focus();
+});
+$('#mCancel').addEventListener('click', function(){
+  $('#memoForm').hidden = true; $('#btnAddMemo').hidden = false;
+});
+$('#memoForm').addEventListener('submit', saveMemo);
+
+/* ============ INIT ============ */
+(function init(){
+  BASE.forEach(buildHay);
+  loadUser();
+  if(window.initialData) applyLoad(window.initialData);
+  liveEntries.forEach(buildHay);
+  renderQuick();
+  render();
+  try{ detectMode(); }catch(e){ LIVE.mode = 'offline'; renderMode(); }
+  // open a card directly from hash (#A01)
+  const h = (location.hash || '').replace('#','');
+  if(h){ const e = byId(h); if(e){ if(!openIds.has(h)) toggleCard(h); const c = document.getElementById('card-'+h); if(c) c.scrollIntoView(); } }
+})();
+</script>
+</body>
+</html>
