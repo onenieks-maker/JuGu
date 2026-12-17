@@ -3978,7 +3978,11 @@ function render(){
     res.innerHTML = '';
     const em = $('#empty'); em.hidden = false;
     em.innerHTML = '<b>일치하는 Q&A가 없습니다</b>다른 단어로 검색하거나, 아래 <b>＋ 새 메모 추가</b>로 이 질문을 직접 등록해 보세요.'
-      + '<div style="margin-top:10px"><button class="btn" type="button" id="emptyReset">검색·필터 초기화</button></div>';
+      + '<div style="margin-top:10px; display:flex; flex-wrap:wrap; gap:8px; justify-content:center">'
+      + '<button class="btn" type="button" id="emptyReset">검색·필터 초기화</button>'
+      + '<button class="btn primary" type="button" data-act="live-open">🌐 실시간 법령·AI 확장 조회</button>'
+      + '<a class="btn ghost" style="text-decoration:none" href="prompt:' + esc(PROMPT_TEXT) + '">🤖 뮤휴에게 조회 시키기</a>'
+      + '</div>';
   } else {
     $('#empty').hidden = true;
     res.innerHTML = list.map(function(x){ return cardHTML(x.e, x.rel); }).join('');
