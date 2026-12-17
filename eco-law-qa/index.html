@@ -12537,6 +12537,22 @@ function expandToken(tok){
   }
   return Array.from(set);
 }
+let idxReady = false;
+function ensureIndex(){
+  if(idxReady) return;
+  for(let i=0;i<BASE.length;i++){ if(!BASE[i]._hay) buildHay(BASE[i]); }
+  idxReady = true;
+}
+function startIndex(){
+  let cur = 0;
+  const step = function(){
+    const end = Math.min(BASE.length, cur + 80);
+    for(; cur < end; cur++) buildHay(BASE[cur]);
+    if(cur < BASE.length) setTimeout(step, 0);
+    else idxReady = true;
+  };
+  setTimeout(step, 0);
+}
 function scoreEntry(e, tokens){
   let total = 0;
   for(let i=0;i<tokens.length;i++){
@@ -12565,6 +12581,7 @@ function scoreEntry(e, tokens){
 function computeList(){
   const q = state.q.trim();
   const tokens = q ? q.split(/\s+/).map(norm).filter(Boolean) : [];
+  if(tokens.length) ensureIndex();
   const all = allEntries();
   let list = [];
   if(tokens.length === 0){
@@ -13567,12 +13584,12 @@ $('#memoForm').addEventListener('submit', saveMemo);
 
 /* ============ INIT ============ */
 (function init(){
-  BASE.forEach(buildHay);
   loadUser();
   if(window.initialData) applyLoad(window.initialData);
   liveEntries.forEach(buildHay);
   renderQuick();
   render();
+  startIndex();
   try{ detectMode(); }catch(e){ LIVE.mode = 'offline'; renderMode(); }
   // open a card directly from hash (#A01)
   const h = (location.hash || '').replace('#','');
