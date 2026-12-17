@@ -13356,8 +13356,8 @@ async function saveSettings(){
   let key = ($('#setKey') && $('#setKey').value || '').trim();
   let provider = ($('#setProvider') && $('#setProvider').value) || LIVE.settings.provider || 'gemini';
   const model = ($('#setModel') && $('#setModel').value) || LIVE.settings.model;
-  // 키 접두사로 제공자 자동 보정: AIza… → Gemini, sk-… → OpenAI
-  if(key.indexOf('AIza') === 0) provider = 'gemini';
+  // 키 접두사로 제공자 자동 보정: AIza…/AQ.… → Gemini, sk-… → OpenAI
+  if(key.indexOf('AIza') === 0 || key.indexOf('AQ.') === 0) provider = 'gemini';
   else if(key.indexOf('sk-') === 0) provider = 'openai';
   if(!key && provider !== 'off' && !LIVE.settings.aiOn){ toast('API 키를 입력하거나 AI OFF 를 선택하세요'); return; }
   const btn = $('#setSave'); if(btn){ btn.disabled = true; btn.textContent = '저장 중…'; }

@@ -1107,7 +1107,7 @@ function aiSaveKeyLocal(){
   if(prov==='off'){ toast('AI 가 OFF 입니다. 제공자를 먼저 고르세요','bad'); return; }
   if(prov==='openai'){ toast('OpenAI 는 브라우저 직접 호출이 막혀 있어 미니앱(서버)판에서만 동작합니다','bad'); return; }
   if(!key){ toast('API 키를 입력하세요','bad'); return; }
-  if(!/^AIza[A-Za-z0-9_\-]{20,}$/.test(key)){ toast('Gemini 키는 보통 AIza 로 시작합니다. 전체를 공백 없이 붙여넣으세요','bad'); return; }
+  if(!/^(AIza[A-Za-z0-9_\-]{20,}|AQ\.[A-Za-z0-9_.\-]{20,})$/.test(key)){ toast('Gemini 키는 AIza 또는 AQ. 로 시작합니다. 전체를 공백 없이 붙여넣으세요','bad'); return; }
   const model=(modelEl&&modelEl.value)||prev.model||aiProviderSpec('gemini').default;
   const mask=key.slice(0,6)+'…'+key.slice(-4);
   if(!aiLocalSave(Object.assign({},prev,{provider:'gemini',key:key,mask:mask,model:model,savedAt:nowStr()}))){ toast('저장 실패 — 브라우저 저장소를 쓸 수 없습니다','bad'); return; }

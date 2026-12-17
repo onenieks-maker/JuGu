@@ -88,7 +88,7 @@ window.EcoAI = (function(){
     var p=peek().provider||'gemini';
     if(!backendReady()){
       if(p!=='gemini') return Promise.resolve({ok:false,error:'OpenAI 는 브라우저 직접 호출이 막혀 있어 미니앱(서버)판에서만 동작합니다'});
-      if(!/^AIza[A-Za-z0-9_\-]{20,}$/.test(key||'')) return Promise.resolve({ok:false,error:'Gemini 키는 보통 AIza 로 시작합니다'});
+      if(!/^(AIza[A-Za-z0-9_\-]{20,}|AQ\.[A-Za-z0-9_.\-]{20,})$/.test(key||'')) return Promise.resolve({ok:false,error:'Gemini 키는 AIza 또는 AQ. 로 시작합니다'});
       var l=localRead(); l.provider='gemini'; l.key=key; l.mask=key.slice(0,6)+'…'+key.slice(-4);
       l.model=model||l.model||SPEC.gemini.def; l.savedAt=new Date().toISOString().slice(0,16).replace('T',' ');
       localWrite(l); cached=localStatus();
