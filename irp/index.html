@@ -1056,8 +1056,8 @@ table.ag-tbl{border-collapse:collapse;width:100%;min-width:1062px;font-size:11px
 <div id="printRoot"></div>
 
 <script>
-/* 단일 파일(file://) 모드 — 서버·백엔드 없이 동작 */
-window.__STANDALONE__=true; window.__NO_BACKEND__=true;
+/* 단일 파일(정적 호스팅) 모드 — 서버·백엔드 없이 동작 */
+window.__STANDALONE__=true; window.__NO_BACKEND__=true; window.__EIS_STATIC__=true;
 </script>
 <script>
 /* =============== IRP · 상수 · 기준 · 지식 템플릿 =============== */
@@ -1069,30 +1069,90 @@ function soloBanner(){
   if(!STANDALONE) return '';
   return '<div class="solo">'+ico('alert',15)+'<div><b>단일 HTML 파일 모드</b> — 서버 없이 <b>이 브라우저에만</b> 저장됩니다(localStorage). '
     +'기기를 바꾸면 데이터가 따라가지 않으니 <b>JSON 백업</b>을 주기적으로 받아 두세요. '
-    +'OpenAI 위험요인 분석은 브라우저 보안(CORS) 정책으로 직접 호출할 수 없어 <b>미니앱(서버)판</b>이 필요하고, 이 파일에서는 <b>내부 규칙 엔진</b>이 100% 동작합니다.</div></div>';
+    +'AI 위험요인 분석은 <b>Google Gemini 키</b>를 이 브라우저에 저장하면 이 파일에서도 브라우저가 직접 호출해 동작합니다(사진 분석 포함). OpenAI 는 브라우저 직접 호출(CORS)이 막혀 있어 미니앱(서버)판에서만 동작합니다. 키가 없으면 <b>내부 규칙 엔진</b>이 100% 동작합니다.</div></div>';
 }
 const AI_LOCAL_KEY='irp_ai_key_local';
-function aiLocalKey(){ try{ const raw=localStorage.getItem(AI_LOCAL_KEY); return raw?JSON.parse(raw):null; }catch(e){ return null; } }
+/* 단독 HTML(GitHub Pages 등)에서는 브라우저가 Gemini 를 직접 부른다. Gemini API 는 CORS 를 허용하고,
+   OpenAI 는 허용하지 않아 단독 파일에서는 Gemini 만 실제 호출이 된다. 키는 이 브라우저에만 둔다. */
+const AI_PROVIDER_SPECS_JS={
+  gemini:{label:'Google Gemini',default:'gemini-2.5-flash',models:['gemini-2.5-flash','gemini-2.5-flash-lite','gemini-2.0-flash','gemini-2.5-pro'],keyHint:'AIza… (aistudio.google.com/apikey)',help:'aistudio.google.com/apikey 에서 무료 티어 키를 발급합니다.'},
+  openai:{label:'OpenAI',default:'gpt-4o-mini',models:['gpt-4o-mini','gpt-4o','gpt-4.1-mini','gpt-4.1'],keyHint:'sk-proj-… (platform.openai.com/api-keys)',help:'OpenAI 는 브라우저 직접 호출(CORS)이 막혀 있어 미니앱(서버)판에서만 동작합니다.'},
+  off:{label:'AI 사용 안 함',default:'',models:[],keyHint:'',help:'AI 를 끄면 내부 규칙 엔진(사내 지식 템플릿)만 사용합니다.'}
+};
+function aiProviderSpec(id){ return AI_PROVIDER_SPECS_JS[id]||AI_PROVIDER_SPECS_JS.gemini; }
+function aiLocalKey(){ try{ const raw=localStorage.getItem(AI_LOCAL_KEY); const o=raw?JSON.parse(raw):null; return (o&&typeof o==='object')?o:null; }catch(e){ return null; } }
+function aiLocalSave(obj){ try{ localStorage.setItem(AI_LOCAL_KEY, JSON.stringify(obj)); return true; }catch(e){ return false; } }
+function aiLocalStatus(){
+  const lk=aiLocalKey()||{};
+  const prov=(lk.provider==='openai'||lk.provider==='off')?lk.provider:'gemini';
+  const spec=aiProviderSpec(prov);
+  const hasKey=!!lk.key;
+  const model=lk.model||spec.default||'';
+  return { ok:true, backend:false, standalone:true, provider:prov, providerLabel:spec.label,
+    off:prov==='off', configured:hasKey, masked:lk.mask||'', model:model, models:spec.models.slice(),
+    modelDefault:spec.default, keyHint:spec.keyHint, help:spec.help, source:hasKey?'local':'',
+    savedAt:lk.savedAt||'', vision:prov==='gemini',
+    providers:[{id:'gemini',label:'Google Gemini',models:AI_PROVIDER_SPECS_JS.gemini.models,default:AI_PROVIDER_SPECS_JS.gemini.default,keyHint:AI_PROVIDER_SPECS_JS.gemini.keyHint,help:AI_PROVIDER_SPECS_JS.gemini.help,free:true,vision:true},
+               {id:'openai',label:'OpenAI',models:AI_PROVIDER_SPECS_JS.openai.models,default:AI_PROVIDER_SPECS_JS.openai.default,keyHint:AI_PROVIDER_SPECS_JS.openai.keyHint,help:AI_PROVIDER_SPECS_JS.openai.help,free:false,vision:true},
+               {id:'off',label:'AI 사용 안 함',models:[],default:'',keyHint:'',help:AI_PROVIDER_SPECS_JS.off.help,free:true,vision:false}],
+    engineLabel: prov==='off' ? 'AI 사용 안 함 — 내부 규칙 엔진'
+      : (hasKey ? (spec.label+' 연동됨 ('+model+')') : (spec.label+' 키 미등록 — 내부 규칙 엔진')) };
+}
 function aiSaveKeyLocal(){
   const el=document.getElementById('aiKeyInput');
   const key=el?String(el.value||'').trim():'';
   const modelEl=document.getElementById('aiModel');
-  const model=modelEl?modelEl.value:'gpt-4o-mini';
-  if(!/^sk-[A-Za-z0-9_\-]{16,}$/.test(key)){ toast('sk- 로 시작하는 키 전체를 공백 없이 붙여넣으세요','bad'); return; }
-  const mask=key.slice(0,7)+'…'+key.slice(-4);
-  try{ localStorage.setItem(AI_LOCAL_KEY, JSON.stringify({mask,model,savedAt:nowStr()})); }
-  catch(e){ toast('저장 실패: '+e.message,'bad'); return; }
-  S.aiStatus={ ok:false, backend:false, standalone:true, configured:true, masked:mask, model, source:'local', savedAt:nowStr(), engineLabel:'내부 규칙 엔진 모드' };
+  const prev=aiLocalKey()||{};
+  const prov=(S.aiStatus&&S.aiStatus.provider)||prev.provider||'gemini';
+  if(prov==='off'){ toast('AI 가 OFF 입니다. 제공자를 먼저 고르세요','bad'); return; }
+  if(prov==='openai'){ toast('OpenAI 는 브라우저 직접 호출이 막혀 있어 미니앱(서버)판에서만 동작합니다','bad'); return; }
+  if(!key){ toast('API 키를 입력하세요','bad'); return; }
+  if(!/^AIza[A-Za-z0-9_\-]{20,}$/.test(key)){ toast('Gemini 키는 보통 AIza 로 시작합니다. 전체를 공백 없이 붙여넣으세요','bad'); return; }
+  const model=(modelEl&&modelEl.value)||prev.model||aiProviderSpec('gemini').default;
+  const mask=key.slice(0,6)+'…'+key.slice(-4);
+  if(!aiLocalSave(Object.assign({},prev,{provider:'gemini',key:key,mask:mask,model:model,savedAt:nowStr()}))){ toast('저장 실패 — 브라우저 저장소를 쓸 수 없습니다','bad'); return; }
+  S.aiStatus=aiLocalStatus(); S.aiTest=null;
   if(el) el.value='';
   rerender();
-  toast('키를 이 브라우저에만 저장했습니다 · OpenAI 진단은 미니앱(서버)판에서 동작합니다','ok');
+  toast('키를 이 브라우저에만 저장했습니다 · 연결 테스트로 실제 호출을 확인하세요','ok');
 }
 function aiDeleteKeyLocal(){
-  try{ localStorage.removeItem(AI_LOCAL_KEY); }catch(e){}
-  S.aiStatus={ ok:false, backend:false, standalone:true, configured:false, masked:'', model:'gpt-4o-mini', source:'', engineLabel:'내부 규칙 엔진 모드' };
+  const prev=aiLocalKey()||{};
+  const next=Object.assign({},prev);
+  delete next.key; delete next.mask;
+  next.deletedAt=nowStr();
+  aiLocalSave(next);
+  S.aiStatus=aiLocalStatus(); S.aiTest=null;
   rerender(); toast('저장된 키를 이 브라우저에서 삭제했습니다','ok');
 }
-
+function aiProviderLocal(id){
+  if(id!=='gemini'&&id!=='openai'&&id!=='off') return;
+  const prev=aiLocalKey()||{};
+  aiLocalSave(Object.assign({},prev,{provider:id}));
+  S.aiStatus=aiLocalStatus(); S.aiTest=null; rerender();
+  toast('AI 제공자를 '+(S.aiStatus.providerLabel||id)+' 으로 바꿨습니다','ok');
+}
+/* Gemini REST 직접 호출 — 단독 파일에서만 쓴다(미니앱은 서버가 대신 호출) */
+async function aiGeminiDirect(system, userText, photos, jsonMode, maxTokens){
+  const lk=aiLocalKey()||{};
+  const key=String(lk.key||'');
+  if(!key) throw new Error('이 브라우저에 저장된 Gemini 키가 없습니다');
+  const model=String(lk.model||aiProviderSpec('gemini').default);
+  const parts=[{text:userText}];
+  (photos||[]).forEach(d=>{ const m=/^data:(image\/[A-Za-z0-9.+-]+);base64,([A-Za-z0-9+/=\s]+)$/.exec(String(d||'')); if(m) parts.push({inlineData:{mimeType:m[1],data:m[2].replace(/\s+/g,'')}}); });
+  const gen={temperature:0.2,maxOutputTokens:maxTokens||1800};
+  if(jsonMode) gen.responseMimeType='application/json';
+  if(model.indexOf('flash')>=0) gen.thinkingConfig={thinkingBudget:0};
+  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{
+    method:'POST', headers:{'Content-Type':'application/json','x-goog-api-key':key},
+    body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents:[{role:'user',parts:parts}],generationConfig:gen})});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok){ const msg=((d&&d.error&&d.error.message)||('HTTP '+r.status)); throw new Error(String(msg).slice(0,180)); }
+  let text='';
+  ((d.candidates||[])[0]?((d.candidates[0].content||{}).parts||[]):[]).forEach(p=>{ if(p&&p.text) text+=p.text; });
+  if(!text.trim()) throw new Error('AI 응답이 비어 있습니다');
+  return { text:text.trim(), model:model, usage:(d.usageMetadata||{}) };
+}
 const ROLES = [
   { id:'worker',     name:'일반 근로자',   short:'근로자',   dept:'현장' },
   { id:'assessor',   name:'평가담당자',    short:'평가담당', dept:'환경안전팀' },
@@ -3192,15 +3252,15 @@ function adoptAiResult(raw, db, input){
       referenceCaseIds: refIds,
       reviewStatus: '담당자 검토 필요',
       scoreBasis: hs.scoreBasis||'AI 제안 — 현장 확인 후 담당자 확정',
-      source: 'openai',
+      source: raw.engine||'ai',
       index: i
     };
   }).filter(h=>h.hazardDescription);
   if(!hazards.length) return null;
   return {
     schemaVersion: raw.schemaVersion||'1.0',
-    engine:'openai',
-    engineLabel: raw.engineLabel||('OpenAI 연동됨'+(raw.model?' ('+raw.model+')':'')),
+    engine: raw.engine||'ai',
+    engineLabel: raw.engineLabel||('AI 연동됨'+(raw.model?' ('+raw.model+')':'')),
     model: raw.model||'',
     generatedAt: raw.generatedAt||nowStr(),
     process: raw.process||inp.processName||'(공정 미지정)',
@@ -3225,9 +3285,9 @@ function aiFallbackResult(db, input, reason){
   res.fallbackReason=reason||'';
   res.notes=(res.notes||[]).slice();
   if(reason){
-    res.notes.unshift(/키가 없|미설정|설정되어 있지/.test(reason)
-      ? 'OpenAI API 키가 없어 내부 규칙 엔진(사내 지식 템플릿 '+HAZ_TEMPLATES.length+'종)으로 분석했습니다.'
-      : 'OpenAI 호출을 마치지 못해 내부 규칙 엔진 결과로 대체했습니다 — '+reason);
+    res.notes.unshift(/키가 없|미설정|설정되어 있지|저장되어 있지/.test(reason)
+      ? 'AI 키가 없어 내부 규칙 엔진(사내 지식 템플릿 '+HAZ_TEMPLATES.length+'종)으로 분석했습니다.'
+      : 'AI 호출을 마치지 못해 내부 규칙 엔진 결과로 대체했습니다 — '+reason);
   }
   return res;
 }
@@ -3619,19 +3679,24 @@ const S = {
   aiStatus:null, aiBusy:false, aiTest:null, quickBusy:false, aiPhotos:null
 };
 
-/* ---------- OpenAI 연동 상태 ---------- */
-/* 서버(/api/ai/config)가 알려 준 상태. 화면 전체가 이 값으로 모드를 구분한다. */
+/* ---------- AI 연동 상태(제공자 · 키 · 모델) ---------- */
+/* 서버(/api/ai/config) 또는 단독 파일의 브라우저 설정이 알려 준 값. 화면 전체가 이 값으로 모드를 구분한다. */
 function aiConfigured(){ return !!(S.aiStatus && S.aiStatus.configured); }
 function aiUnknown(){ return S.aiStatus===null && aiBackendReady(); }
+function aiProviderId(){ return (S.aiStatus&&S.aiStatus.provider)||'gemini'; }
+function aiOffMode(){ return !!(S.aiStatus&&(S.aiStatus.off||S.aiStatus.provider==='off')); }
+function aiProviderLabel(){ const st=S.aiStatus||{}; return st.providerLabel||aiProviderSpec(st.provider||'gemini').label; }
+function aiModelLabel(){ const st=S.aiStatus||{}; return st.model||aiProviderSpec(st.provider||'gemini').default; }
+function aiIsAiEngine(e){ return e==='gemini'||e==='openai'||e==='ai'; }
+function aiEngineName(e){ return e==='gemini'?'Gemini':(e==='openai'?'OpenAI':'AI'); }
 function aiModeChip(){
   if(aiUnknown()) return '<span class="chip mute" title="AI 연동 상태를 확인하는 중입니다">AI 확인 중…</span>';
-  if(aiConfigured()){
-    const st=S.aiStatus||{};
-    return '<span class="chip g" title="'+esc(st.engineLabel||'OpenAI 연동됨')+'">OpenAI 연동됨'+(st.model?' · '+esc(st.model):'')+'</span>';
-  }
-  return '<span class="chip mute" title="OpenAI 키가 없어 사내 지식 템플릿 기반 규칙 엔진으로 동작합니다">내부 규칙 엔진 모드</span>';
+  const st=S.aiStatus||{};
+  if(aiOffMode()) return '<span class="chip o" title="AI 를 껐습니다 — 내부 규칙 엔진으로 동작">AI OFF · 규칙 엔진</span>';
+  if(aiConfigured()) return '<span class="chip g" title="'+esc(st.engineLabel||'AI 연동됨')+'">'+esc(aiProviderLabel())+' 연동됨'+(st.model?' · '+esc(st.model):'')+'</span>';
+  return '<span class="chip mute" title="AI 키가 없어 사내 지식 템플릿 기반 규칙 엔진으로 동작합니다">내부 규칙 엔진 모드</span>';
 }
-function aiModeLabel(){ return aiConfigured()?((S.aiStatus&&S.aiStatus.engineLabel)||'OpenAI 연동됨'):'내부 규칙 엔진 모드'; }
+function aiModeLabel(){ return aiConfigured()?((S.aiStatus&&S.aiStatus.engineLabel)||aiProviderLabel()+' 연동됨'):(aiOffMode()?'AI OFF — 내부 규칙 엔진 모드':'내부 규칙 엔진 모드'); }
 
 /* ---------- 아이콘 ---------- */
 function ico(name, size){
@@ -4813,7 +4878,7 @@ Views.ai = function(){
   const inp=S.aiInput||{processId:'pr1',taskName:'',detail:'',step:'작업 수행',place:'',equipment:'',substance:'',workers:'2',env:'',opinion:'',controls:'',projectId:(activeProject()||{}).id||''};
   const res=S.aiResult;
   const soloAi=(typeof STANDALONE!=='undefined'&&STANDALONE)
-    ? '<div class="solo" style="margin-bottom:10px">'+ico('alert',15)+'<div><b>단일 파일 모드</b> — OpenAI 분석은 미니앱(서버)판에서 실행됩니다. 이 파일에서는 사내 지식 템플릿 '+HAZ_TEMPLATES.length+'종 기반 <b>규칙 엔진</b> 결과를 100% 그대로 보여 줍니다(키 저장은 지원).</div></div>'
+    ? '<div class="solo" style="margin-bottom:10px">'+ico('alert',15)+'<div><b>단일 파일 모드</b> — <b>Google Gemini 키</b>를 이 브라우저에 저장하면 여기서도 브라우저가 직접 Gemini 를 호출해 분석합니다(사진 포함). 키가 없거나 OpenAI 를 고르면 사내 지식 템플릿 '+HAZ_TEMPLATES.length+'종 기반 <b>규칙 엔진</b> 결과를 보여 줍니다.</div></div>'
     : '';
   const aiNotice=soloAi+'<div class="banner o" id="aiSafetyNotice" style="margin-bottom:10px">'+ico('alert',15)+
     '<div><b>AI 평가 결과는 참고안입니다.</b> 담당자 최종 검토·승인 후 확정하며, 안전장치·인터록 무력화 조치는 절대 권장하지 않습니다.</div></div>';
@@ -4838,20 +4903,22 @@ Views.ai = function(){
     +'<div class="field full"><label>근로자 의견</label><textarea class="in" id="aiOpinion" placeholder="예: 배관 분리 시 폐수가 얼굴에 튈 것 같음">'+esc(inp.opinion)+'</textarea></div>'
     +'<div class="field full"><label>현장 사진 (선택)</label><div class="thumbs" id="aiPhotoPreview">'+((S.aiPhotos||[]).map((p,i)=>'<span style="position:relative;display:inline-block"><img src="'+p+'" alt="첨부"><button class="btn xs dan" data-act="aiDelPhoto" data-i="'+i+'" style="position:absolute;top:-6px;right:-6px;padding:0 5px">×</button></span>').join(''))+'</div>'
       +'<label class="btn xs" style="margin-top:6px">'+ico('camera',14)+' 현장 사진 선택<input type="file" accept="image/*" multiple hidden data-act="aiPhoto"></label>'
-      +'<div class="hintline">사진이 있으면 OpenAI가 사진에서 확인되는 사실도 함께 봅니다. 분석 요청 때 최대 2장(축소본)만 서버로 보내고, 서버는 사진을 저장하지 않습니다.</div></div>'
+      +'<div class="hintline">사진이 있으면 AI가 사진에서 확인되는 사실도 함께 봅니다(Gemini 멀티모달). 분석 요청 때 최대 2장(축소본)만 보내고, 서버는 사진을 저장하지 않습니다.</div></div>'
     +'<div class="field full"><label>평가 프로젝트(결과 저장 시)</label><select class="in" id="aiProject">'+projectOptions(inp.projectId)+'</select></div></div>'
     +'<div class="inline" style="justify-content:flex-end;gap:6px"><button class="btn gh" data-act="aiDemo">예시 채우기</button><button class="btn pri" data-act="aiRun"'+(S.aiBusy?' disabled style="opacity:.6"':'')+'>'+ico('spark',14)+' '+(S.aiBusy?'분석 중…':'분석 실행')+'</button></div>'
     +'<div class="hintline" style="margin-top:6px">'+(aiConfigured()
-      ? '※ OpenAI <b>'+esc((S.aiStatus&&S.aiStatus.model)||'gpt-4o-mini')+'</b> 로 공정·작업 정보를 분석합니다. 호출이 실패하면 사내 규칙 엔진 결과로 자동 대체하고, 결과에는 확정 위험도가 아닌 <b>참고 제안</b>만 표시합니다.'
-      : '※ OpenAI API 키가 없어 사내 지식 템플릿 '+HAZ_TEMPLATES.length+'종·승인 사례 검색 기반 <b>규칙 엔진</b>으로 분석합니다. 키를 넣으면 gpt-4o-mini 분석으로 바뀝니다. <button class="btn xs gh" data-act="tab" data-v="settings" data-t="ai" style="margin-left:4px">키 연결</button>')+'</div></div>';
+      ? '※ '+esc(aiProviderLabel())+' <b>'+esc(aiModelLabel())+'</b> 로 공정·작업 정보(사진 포함)를 분석합니다. 호출이 실패하면 사내 규칙 엔진 결과로 자동 대체하고, 결과에는 확정 위험도가 아닌 <b>참고 제안</b>만 표시합니다.'
+      : (aiOffMode()
+        ? '※ AI 가 <b>OFF</b> 라 사내 지식 템플릿 '+HAZ_TEMPLATES.length+'종 기반 <b>규칙 엔진</b>으로 분석합니다. <button class="btn xs gh" data-act="tab" data-v="settings" data-t="ai" style="margin-left:4px">AI 켜기</button>'
+        : '※ '+esc(aiProviderLabel())+' 키가 없어 사내 지식 템플릿 '+HAZ_TEMPLATES.length+'종·승인 사례 검색 기반 <b>규칙 엔진</b>으로 분석합니다. 키를 넣으면 AI 분석으로 바뀝니다. <button class="btn xs gh" data-act="tab" data-v="settings" data-t="ai" style="margin-left:4px">키 연결</button>'))+'</div></div>';
 
   let out='';
   if(res){
     const errs=validateAISchema(res);
-    const isAi=res.engine==='openai';
+    const isAi=aiIsAiEngine(res.engine);
     out='<div class="card" style="margin-top:12px"><div class="card-h"><h3>분석 결과</h3><span class="chip '+(isAi?'g':'mute')+'">'+esc(res.engineLabel)+'</span><span class="hint">'+esc(res.generatedAt)+(isAi&&res.latencyMs?' · '+res.latencyMs+'ms':'')+(isAi&&res.photoCount?' · 사진 '+res.photoCount+'장':'')+'</span></div>'
       +'<div class="banner b">'+ico('spark',15)+'<div><b>'+esc(res.process)+' · '+esc(res.task)+'</b> — 위험요인 '+res.hazards.length+'건 제안. 스키마 검증: <b>'+(errs.length?'오류 '+errs.length:'통과')+'</b> · 유사사례 '+(res.similarCases||[]).length+'건'+(isAi&&res.usage&&res.usage.totalTokens?' · 토큰 '+res.usage.totalTokens:'')+'</div></div>'
-      +((!isAi&&res.fallbackReason&&aiConfigured())?'<div class="banner o">'+ico('alert',14)+'<div><b>OpenAI 대체</b> — '+esc(res.fallbackReason)+'<br>같은 입력으로 내부 규칙 엔진(현장 지식 템플릿) 결과를 표시합니다.</div></div>':'')
+      +((!isAi&&res.fallbackReason&&(aiConfigured()||aiOffMode()))?'<div class="banner o">'+ico('alert',14)+'<div><b>AI 대체</b> — '+esc(res.fallbackReason)+'<br>같은 입력으로 내부 규칙 엔진(현장 지식 템플릿) 결과를 표시합니다.</div></div>':'')
       +(errs.length?'<div class="banner r">'+ico('alert',14)+'<div>스키마 오류: '+esc(errs.join(', '))+'</div></div>':'')
       +res.hazards.map((h,i)=>{
         const t=HAZ_TEMPLATES.find(x=>x.id===h.templateId)||{};
@@ -4875,15 +4942,15 @@ Views.ai = function(){
   }
 
   const logs=(db.aiLogs||[]).length?'<div class="card" style="margin-top:12px"><div class="card-h"><h3>분석 이력</h3><span class="hint">로컬 기록 · 최근 '+Math.min(db.aiLogs.length,8)+'건</span></div>'
-    +db.aiLogs.slice(0,8).map(l=>'<div class="kv"><span class="k">'+esc(l.at)+'</span><span class="v">'+esc(l.input&&l.input.taskName)+' · 제안 '+l.count+'건 <span class="chip '+(l.engine==='openai'?'g':'mute')+'" style="margin-left:4px">'+(l.engine==='openai'?'OpenAI':'규칙')+'</span></span></div>').join('')+'</div>':'';
+    +db.aiLogs.slice(0,8).map(l=>'<div class="kv"><span class="k">'+esc(l.at)+'</span><span class="v">'+esc(l.input&&l.input.taskName)+' · 제안 '+l.count+'건 <span class="chip '+(aiIsAiEngine(l.engine)?'g':'mute')+'" style="margin-left:4px">'+(aiIsAiEngine(l.engine)?aiEngineName(l.engine):'규칙')+'</span></span></div>').join('')+'</div>':'';
 
   return '<div class="page-h"><div class="tt"><div class="kicker">STEP 12</div><h1>AI 위험요인 분석</h1><div class="sub">위험요인·감소대책 제안 → 담당자 검토 후 확정</div></div>'
     +'<div class="acts">'+aiModeChip()
-    +(aiConfigured()?'<button class="btn sm gh" data-act="tab" data-v="settings" data-t="ai">OpenAI 설정</button>':'<button class="btn sm" data-act="tab" data-v="settings" data-t="ai">OpenAI 키 연결</button>')+'</div></div>'
+    +((aiConfigured()||aiOffMode())?'<button class="btn sm gh" data-act="tab" data-v="settings" data-t="ai">AI 설정</button>':'<button class="btn sm" data-act="tab" data-v="settings" data-t="ai">AI 키 연결</button>')+'</div></div>'
     +aiNotice+tpl
     +(aiConfigured()
-      ? '<div class="banner b">'+ico('spark',15)+'<div><b>OpenAI 연동됨</b> — '+esc((S.aiStatus&&S.aiStatus.model)||'gpt-4o-mini')+' 모델이 공정·작업 정보(사진이 있으면 사진 포함)를 분석해 명세서 13장 스키마로 위험요인 후보를 제안합니다. 결과는 <b>확정 안전성 판정이 아니며</b> 모든 항목에 "담당자 검토 필요"가 붙습니다. 키가 없거나 호출이 실패하면 내부 규칙 엔진으로 자동 대체합니다.</div></div>'
-      : '<div class="banner b">'+ico('spark',15)+'<div><b>정직한 고지</b> — OpenAI API 키가 연결되지 않아 사내 지식 템플릿 '+HAZ_TEMPLATES.length+'종과 승인 사례 검색(RAG 구조)으로 동작하는 <b>규칙 기반 추천</b>을 보여 줍니다. 결과에는 항상 "담당자 검토 필요"가 표시되고, 실제 사고확률을 예측하는 검증된 모델은 없습니다.</div></div>')
+      ? '<div class="banner b">'+ico('spark',15)+'<div><b>'+esc(aiProviderLabel())+' 연동됨</b> — '+esc(aiModelLabel())+' 모델이 공정·작업 정보(사진이 있으면 사진 포함)를 분석해 명세서 13장 스키마로 위험요인 후보를 제안합니다. 결과는 <b>확정 안전성 판정이 아니며</b> 모든 항목에 "담당자 검토 필요"가 붙습니다. 키가 없거나 호출이 실패하면 내부 규칙 엔진으로 자동 대체합니다.</div></div>'
+      : '<div class="banner b">'+ico('spark',15)+'<div><b>정직한 고지</b> — '+(aiOffMode()?'AI 가 OFF 로 설정되어 있어':'AI 키가 연결되지 않아')+' 사내 지식 템플릿 '+HAZ_TEMPLATES.length+'종과 승인 사례 검색(RAG 구조)으로 동작하는 <b>규칙 기반 추천</b>을 보여 줍니다. 결과에는 항상 "담당자 검토 필요"가 표시되고, 실제 사고확률을 예측하는 검증된 모델은 없습니다.</div></div>')
     +'<div class="grid g2">'+form+out+'</div>'+logs;
 };
 /* =============== 현장 고위험 작업 1탭 템플릿 =============== */
@@ -5257,53 +5324,65 @@ Views.settings = function(){
     +'<div class="field"><label>현재 사용자</label><select class="in" id="setUser">'+db.users.map(u=>'<option value="'+u.id+'" '+(st.currentUser===u.id?'selected':'')+'>'+esc(u.name)+' ('+esc((ROLES.find(r=>r.id===u.role)||{}).name)+')</option>').join('')+'</select></div>'
     +'<div class="inline" style="justify-content:flex-end"><button class="btn pri sm" data-act="saveSystem">저장</button></div>'
     +'<div class="hr"></div><div style="font-size:11px;color:var(--dim);line-height:1.8">'
-    +'<b>구현 완료</b> · <b>주제 입력 → 위험성평가표 8~12행 자동 생성(KRAS 5단계·A4 가로 인쇄)</b>, 원터치 현장 신고(AI 자동 매칭), 역할별 메뉴 필터, 위험 신호등·공정별 요약·역할별 할 일 대시보드, 15개 메뉴 전체 CRUD·검색·필터·상태전환, 위험요인 라이브러리 18메뉴·법령 45조, 위험도 자동계산·우선순위 대시보드, 5×5 히트맵, AI 규칙엔진, <b>OpenAI(gpt-4o-mini) 연동 — 키 연결 시</b>, 지식DB 검색·가져오기(엑셀 .xlsx 서식 자동 인식), 개선조치·재평가·승인 워크플로우, TBM·교육확인, 사고·아차사고, 보고서 15종, CSV·XLSX 가져오기·내보내기(서버 없이도 .xlsx 해석·생성), A4 인쇄(방향·여백), 점검표 인쇄, JSON 백업/복원, 사진 첨부, 라이트/다크, 역할 전환<br>'
+    +'<b>구현 완료</b> · <b>주제 입력 → 위험성평가표 8~12행 자동 생성(KRAS 5단계·A4 가로 인쇄)</b>, 원터치 현장 신고(AI 자동 매칭), 역할별 메뉴 필터, 위험 신호등·공정별 요약·역할별 할 일 대시보드, 15개 메뉴 전체 CRUD·검색·필터·상태전환, 위험요인 라이브러리 18메뉴·법령 45조, 위험도 자동계산·우선순위 대시보드, 5×5 히트맵, AI 규칙엔진, <b>AI 연동 — Google Gemini 기본(무료)·OpenAI 선택·OFF</b>, 지식DB 검색·가져오기(엑셀 .xlsx 서식 자동 인식), 개선조치·재평가·승인 워크플로우, TBM·교육확인, 사고·아차사고, 보고서 15종, CSV·XLSX 가져오기·내보내기(서버 없이도 .xlsx 해석·생성), A4 인쇄(방향·여백), 점검표 인쇄, JSON 백업/복원, 사진 첨부, 라이트/다크, 역할 전환<br>'
     +'<b>미연동(로컬 모드)</b> · 서버 인증/계정, 클라우드 DB(Supabase), 이메일·문자·푸시 알림, QR 근로자 접속, PWA 설치<br>'
     +'<b>주의</b> · 이 프로그램은 위험성평가 기록·관리를 지원하는 도구이며, 법적 의무 이행을 자동으로 보장하지 않습니다. 위험예측은 잠재 위험요인 발굴·평가 지원 범위입니다.</div></div>';
 
-  /* ---------- OpenAI 연동 ---------- */
+  /* ---------- AI 연동 (Google Gemini 기본 · OpenAI 선택 · OFF) ---------- */
   const aiSt=S.aiStatus||{};
   const aiCfg=aiConfigured();
   const backend=aiBackendReady();
+  const aiProv=aiProviderId();
+  const provSpec=(aiSt.providers||[]).find(p=>p.id===aiProv)||aiProviderSpec(aiProv);
+  const provBtn=(id,label)=>{
+    const on=(aiProv===id);
+    return '<button class="btn sm'+(on?' pri':' gh')+'" data-act="aiProvider" data-p="'+id+'"'+(S.aiBusy?' disabled style="opacity:.6"':'')+'>'+(on?'✓ ':'')+label+'</button>';
+  };
   const aiTestBox=S.aiTest?(S.aiTest.ok
-    ?'<div class="banner b" style="margin-top:9px">'+ico('check',14)+'<div><b>연결 성공</b> — 모델 '+esc(String(S.aiTest.modelCount==null?'—':S.aiTest.modelCount))+'개 확인 · 응답 '+esc(String(S.aiTest.latencyMs==null?'—':S.aiTest.latencyMs))+'ms'+(S.aiTest.modelAvailable?'':' ('+esc(String(S.aiTest.model||''))+' 모델이 목록에 없습니다)')+'</div></div>'
+    ?'<div class="banner b" style="margin-top:9px">'+ico('check',14)+'<div><b>연결 성공</b> — '+esc(String(S.aiTest.message||'응답 확인'))+' · 응답 '+esc(String(S.aiTest.latencyMs==null?'—':S.aiTest.latencyMs))+'ms'+(S.aiTest.answer?(' · "'+esc(String(S.aiTest.answer).slice(0,20))+'"'):'')+'</div></div>'
     :'<div class="banner r" style="margin-top:9px">'+ico('alert',14)+'<div><b>연결 실패</b> — '+esc(S.aiTest.error||'알 수 없는 오류')+(S.aiTest.code?' ('+esc(S.aiTest.code)+')':'')+'</div></div>'):'';
-  const ai='<div class="card"><div class="card-h"><h3>OpenAI 연동</h3>'+aiModeChip()+'</div>'
-    +(backend?'':'<div class="banner o">'+ico('alert',14)+'<div><b>단일 HTML 파일 모드</b> — 키는 <b>이 브라우저(localStorage)</b>에만 저장되고, 브라우저 보안(CORS) 정책으로 OpenAI를 직접 호출할 수는 없습니다. 실제 OpenAI 분석은 전용 <b>미니앱(서버)판</b>에서 동작하며, 이 파일에서는 내부 규칙 엔진이 동작합니다.</div></div>')
-    +'<div class="aimode-box"><div style="flex:1;min-width:190px">'
-      +'<div style="font-size:13px;font-weight:700">'+(aiCfg?'OpenAI 연동됨':'내부 규칙 엔진 모드')+'</div>'
-      +'<div class="aikey-meta" style="margin-top:3px">'
-        +(aiCfg
-          ? '키 <b>'+esc(aiSt.masked||'')+'</b> · 모델 <b>'+esc(aiSt.model||'gpt-4o-mini')+'</b><br>'
-            +(aiSt.source==='env'?'서버 환경변수 OPENAI_API_KEY 로 동작 중':'저장 '+esc(aiSt.savedAt||'—'))
-          : '키가 없으면 AI 위험요인 분석과 원터치 신고가 사내 지식 템플릿 '+HAZ_TEMPLATES.length+'종 기반 <b>규칙 엔진</b>으로 동작합니다.')
-      +'</div></div>'
-      +'<div class="inline" style="gap:5px">'
-        +(aiCfg?'<button class="btn sm" data-act="aiTestKey"'+(S.aiBusy?' disabled style="opacity:.6"':'')+'>'+ico('check',13)+' 연결 테스트</button><button class="btn sm dan" data-act="aiDeleteKey">키 삭제</button>':'')
-      +'</div></div>'
-    +kv('동작 모드', aiCfg?('OpenAI · '+esc(aiSt.model||'gpt-4o-mini')+' (호출 실패·키 없음 → 내부 규칙 엔진 자동 대체)'):'내부 규칙 엔진 (사내 지식 템플릿 · 승인 사례 검색)')
+  const aiModelOpts=(aiSt.models&&aiSt.models.length?aiSt.models:provSpec.models||[]).map(m=>'<option value="'+m+'" '+(m===(aiSt.model||provSpec.default)?'selected':'')+'>'+m+'</option>').join('');
+  const ai='<div class="card"><div class="card-h"><h3>AI 연동</h3>'+aiModeChip()+'</div>'
+    +(backend?'':'<div class="banner o">'+ico('alert',14)+'<div><b>단일 HTML 파일 모드</b> — <b>Google Gemini 키</b>는 <b>이 브라우저(localStorage)</b>에만 저장되고 브라우저가 Gemini 를 직접 호출합니다(Gemini API 는 CORS 허용). OpenAI 는 브라우저 직접 호출이 막혀 있어 Pickle 앱의 <b>미니앱(서버)판</b>에서 씁니다. 키가 없으면 내부 규칙 엔진으로 동작합니다.</div></div>')
+    +'<div class="field"><label>AI 제공자</label><div class="inline" style="gap:6px;flex-wrap:wrap">'
+      +provBtn('gemini','Google Gemini (무료)')+provBtn('openai','OpenAI')+provBtn('off','OFF · 사용 안 함')+'</div>'
+      +'<div class="hintline">기본값은 <b>Google Gemini</b>('+esc(provSpec.default||'gemini-2.5-flash')+' · 무료 티어)입니다. <b>OFF</b> 로 두면 AI 호출 없이 내부 규칙 엔진(사내 지식 템플릿 '+HAZ_TEMPLATES.length+'종)만 씁니다. 제공자를 바꿔도 기존 평가 데이터(localStorage/JSON 백업)는 그대로 남습니다.</div></div>'
+    +(aiProv==='off'
+      ? '<div class="banner o" style="margin-top:8px">'+ico('alert',14)+'<div><b>AI OFF</b> — 위험요인 분석·주제 자동 생성은 내부 규칙 엔진으로 동작합니다. 다시 쓰려면 <b>Google Gemini</b> 또는 <b>OpenAI</b> 를 고르세요.</div></div>'
+      : '<div class="aimode-box"><div style="flex:1;min-width:190px">'
+          +'<div style="font-size:13px;font-weight:700">'+(aiCfg?(esc(aiProviderLabel())+' 연동됨'):(esc(aiProviderLabel())+' 키 미등록 — 내부 규칙 엔진'))+'</div>'
+          +'<div class="aikey-meta" style="margin-top:3px">'
+            +(aiCfg
+              ? '키 <b>'+esc(aiSt.masked||'')+'</b> · 모델 <b>'+esc(aiSt.model||provSpec.default||'')+'</b><br>'
+                +(aiSt.source==='env'?'서버 환경변수로 동작 중':'저장 '+esc(aiSt.savedAt||'—'))
+              : esc(provSpec.help||'키를 넣으면 AI 분석이 켜집니다.'))
+          +'</div></div>'
+          +'<div class="inline" style="gap:5px">'
+            +(aiCfg?'<button class="btn sm" data-act="aiTestKey"'+(S.aiBusy?' disabled style="opacity:.6"':'')+'>'+ico('check',13)+' 연결 테스트</button><button class="btn sm dan" data-act="aiDeleteKey">키 삭제</button>':'')
+          +'</div></div>'
+        +kv('동작 모드', aiCfg?(esc(aiProviderLabel())+' · '+esc(aiSt.model||provSpec.default||'')+' (호출 실패·키 없음 → 내부 규칙 엔진 자동 대체)'):'내부 규칙 엔진 (사내 지식 템플릿 · 승인 사례 검색)')
+        +'<div class="hr"></div>'
+        +'<div class="field"><label>'+(aiCfg?'키 교체':(esc(aiProviderLabel())+' API 키'))+'</label>'
+          +'<div class="keyrow"><input class="in" id="aiKeyInput" type="password" autocomplete="off" spellcheck="false" placeholder="'+esc(provSpec.keyHint||'')+'">'
+          +'<button class="btn pri sm" data-act="aiSaveKey"'+(S.aiBusy?' disabled style="opacity:.6"':'')+'>'+(S.aiBusy?'저장 중…':'저장')+'</button></div>'
+          +'<div class="hintline">'+(backend
+            ? '키는 이 미니앱 서버의 <b>settings.json(0600)</b> 에만 저장되고 화면·응답에는 <b>마스킹된 값</b>만 나갑니다. JSON 백업 파일에도 들어가지 않습니다.'
+            : (aiProv==='openai'
+              ? 'OpenAI 키는 브라우저에서 직접 호출할 수 없습니다(CORS). 저장은 되지만 실제 호출은 미니앱(서버)판에서 합니다.'
+              : '단독 파일에서는 키를 <b>이 브라우저(localStorage)에만</b> 저장합니다(기기·브라우저를 바꾸면 사라짐). 저장한 키로 이 페이지가 Gemini 를 직접 호출합니다.'))+'</div></div>'
+        +'<div class="field"><label>모델</label><div class="keyrow" style="flex-wrap:nowrap">'
+          +'<select class="in" id="aiModel" data-act="aiModelSel" style="max-width:250px">'+aiModelOpts+'</select><button class="btn sm gh" data-act="aiSaveModel"'+(aiCfg?'':' disabled style="opacity:.5"')+'>모델만 변경</button></div>'
+          +'<div class="hintline">Gemini 기본은 <b>gemini-2.5-flash</b>(무료 티어). 모델에 따라 정확도·속도·한도가 달라집니다.'+(aiProv==='openai'?' OpenAI 모델·토큰은 사용자 OpenAI 계정으로 과금됩니다.':'')+'</div></div>'
+        +aiTestBox)
     +'<div class="hr"></div>'
-    +'<div class="field"><label>'+(aiCfg?'키 교체':'OpenAI API 키')+'</label>'
-      +'<div class="keyrow"><input class="in" id="aiKeyInput" type="password" autocomplete="off" spellcheck="false" placeholder="sk-proj-… (platform.openai.com → API keys)">'
-      +'<button class="btn pri sm" data-act="aiSaveKey"'+(S.aiBusy||(!backend&&!STANDALONE)?' disabled style="opacity:.6"':'')+'>'+(S.aiBusy?'저장 중…':'저장')+'</button></div>'
-      +'<div class="hintline">'+(backend
-        ? '키는 이 미니앱 서버의 <b>settings.json(0600)</b> 에만 저장되고 화면·응답에는 <b>마스킹된 값</b>만 나갑니다. JSON 백업 파일에도 들어가지 않습니다.'
-        : '단일 파일에서는 키를 <b>이 브라우저에만</b> 저장합니다(기기·브라우저를 바꾸면 사라짐). 저장한 키로 OpenAI를 호출할 수는 없고, 진단은 규칙 엔진으로 표시됩니다.')+'</div></div>'
-    +'<div class="field"><label>모델</label><div class="keyrow" style="flex-wrap:nowrap">'
-      +'<select class="in" id="aiModel" data-act="aiModelSel" style="max-width:230px">'
-      + (typeof AI_MODELS!=='undefined'?AI_MODELS:['gpt-4o-mini']).map(m=>'<option value="'+m+'" '+(m===(aiSt.model||'gpt-4o-mini')?'selected':'')+'>'+m+'</option>').join('')
-      +'</select><button class="btn sm gh" data-act="aiSaveModel"'+(aiCfg?'':' disabled style="opacity:.5"')+'>모델만 변경</button></div>'
-      +'<div class="hintline">기본 gpt-4o-mini. 변경 내용은 표의 정확도·속도·비용에 영향을 줍니다(모델·토큰은 사용자 OpenAI 계정으로 과금).</div></div>'
-    +aiTestBox
-    +'<div class="hr"></div>'
-    +'<div class="ai-mode-note">· 키가 없거나 OpenAI 호출이 실패하면 <b>자동으로 내부 규칙 엔진</b>으로 대체하고, 결과 배지에 어느 엔진이 만든 결과인지 표시합니다.<br>'
+    +'<div class="ai-mode-note">· AI 가 OFF 이거나 키가 없거나 호출이 실패하면 <b>자동으로 내부 규칙 엔진</b>으로 대체하고, 결과 배지에 어느 엔진이 만든 결과인지 표시합니다.<br>'
       +'· AI는 <b>참고 제안만</b> 만들며 확정 위험도·안전성 판정은 하지 않습니다. 모든 항목은 "담당자 현장 확인 후 확정" 대상입니다.<br>'
-      +'· 사진은 분석 요청 때 최대 2장의 축소본만 서버로 보내고, 서버는 사진을 저장하지 않습니다.<br>'
-      +'· 키를 삭제하면 바로 규칙 엔진 모드로 돌아갑니다.</div></div>'
+      +'· 사진은 분석 요청 때 최대 2장의 축소본만 보내고(사진이 있으면 Vision 으로 함께 분석), 서버는 사진을 저장하지 않습니다.<br>'
+      +'· 키를 삭제하면 바로 규칙 엔진 모드로 돌아갑니다. 기존 데이터는 바뀌지 않습니다.</div></div>'
     +'<div class="card" style="margin-top:10px"><div class="card-h"><h3>연동되면 어디에 쓰이나</h3></div>'
       +'<div class="rowlist" style="gap:7px;font-size:11.5px">'
       +'<div><span class="chip b">분석</span> <b>AI 위험요인 분석</b> — 공정·작업·사진을 읽어 위험요인과 감소대책 제안(원인→상황→피해 3단 문구, 예상 재해유형, 참고 위험도)</div>'
-      +'<div><span class="chip o">신고</span> <b>원터치 현장 신고</b> — 한 줄 신고를 공정과 맞춰 위험요인 자동 매칭</div>'
+      +'<div><span class="chip o">주제</span> <b>주제만 주면 위험성평가표</b> — 한 줄 주제로 8~12행 자동 생성</div>'
       +'<div><span class="chip mute">지식</span> 유사사례는 프롬프트 참고자료로만 넘기고, 실제로 참고한 사례번호만 표시합니다.</div>'
       +'</div></div>';
 
@@ -5741,8 +5820,8 @@ function renderChrome(){
     const on=!!st.configured;
     const unknown=(S.aiStatus===null&&aiBackendReady());
     aiBtn.className='iconbtn ai-mode'+(on?' on':'')+(S.aiBusy?' busy':'');
-    aiBtn.innerHTML='<span class="dot"></span><span class="lbl">'+(unknown?'확인 중':on?'OpenAI':'규칙 엔진')+'</span>';
-    aiBtn.setAttribute('title', unknown?'AI 연동 상태 확인 중':(on?('OpenAI 연동됨 · '+String(st.model||'gpt-4o-mini')):'OpenAI 키 없음 — 내부 규칙 엔진 모드로 동작합니다. 눌러서 키를 연결하세요.'));
+    aiBtn.innerHTML='<span class="dot"></span><span class="lbl">'+(unknown?'확인 중':on?aiProviderLabel():'규칙 엔진')+'</span>';
+    aiBtn.setAttribute('title', unknown?'AI 연동 상태 확인 중':(on?(aiProviderLabel()+' 연동됨 · '+String(st.model||aiModelLabel())):(aiOffMode()?'AI OFF — 내부 규칙 엔진 모드로 동작합니다.':'AI 키 없음 — 내부 규칙 엔진 모드로 동작합니다. 눌러서 키를 연결하세요.')));
   }
   const bell=document.getElementById('bellDot');
   const ns=Store.notifications();
@@ -8606,7 +8685,7 @@ Views.autogen=function(){
   const input='<div class="ag-card ag-in">'
     +'<div class="ag-in-h"><span class="ag-spark">'+ico('spark',17)+'</span><div><b>작업 주제를 입력하세요</b>'
       +'<span>공정·작업 흐름·위험요인·감소대책을 자동으로 채웁니다. 주제는 자유롭게 적어도 됩니다.</span></div>'
-      +'<span class="ag-engine2">'+(st.engine==='openai'?'OpenAI 맞춤 생성':(aiConfigured()?'OpenAI 연결됨':'내장 규칙 엔진'))+'</span></div>'
+      +'<span class="ag-engine2">'+(aiIsAiEngine(st.engine)?(aiEngineName(st.engine)+' 맞춤 생성'):(aiConfigured()?aiProviderLabel()+' 연결됨':'내장 규칙 엔진'))+'</span></div>'
     +'<textarea class="in ag-topic" id="autoTopic" rows="2" placeholder="예) 화학물질 폐기물 수거·폐기 / 압력용기·드라이어 패널 교체 공사 / 배관 용접·절단 / 고소 사다리 작업">'+esc(st.topic||'')+'</textarea>'
     +'<div class="ag-chips">'+AUTO_TOPIC_CHIPS.map(t=>'<button class="ag-chip '+(st.topic===t?'on':'')+'" data-act="autoChip" data-t="'+esc(t)+'">'+esc(t)+'</button>').join('')+'</div>'
     +'<div class="ag-opts">'
@@ -8684,8 +8763,8 @@ async function autoRun(){
       const proc=Store.get('processes',st.processId);
       const r=await postJson('api/ai/topic',{ topic:topic, task:autoTaskName(topic), process:(proc&&proc.name)||'', site:(Store.db.settings.site||'') });
       if(r&&r.ok&&Array.isArray(r.rows)&&r.rows.length){
-        rows=autoNormalizeAiRows(r.rows,topic); engine='openai';
-        note='OpenAI 맞춤 생성'+(r.model?(' · '+r.model):'')+' · 현장 확인 후 확정하세요';
+        rows=autoNormalizeAiRows(r.rows,topic); engine=(r.engine||r.provider||'ai');
+        note=aiEngineName(engine)+' 맞춤 생성'+(r.model?(' · '+r.model):'')+' · 현장 확인 후 확정하세요';
       } else {
         note='내장 규칙 엔진으로 생성'+(r&&(r.error||r.code)?(' · '+String(r.error||r.code).slice(0,60)):'');
       }
@@ -8693,7 +8772,8 @@ async function autoRun(){
   } else {
     note = aiConfigured()
       ? '내장 규칙 엔진으로 생성 · 이 화면에서는 서버 AI를 부를 수 없습니다'
-      : '내장 규칙 엔진 · OpenAI 키를 연결하면 주제에 더 맞춰 생성합니다';
+      : (aiOffMode() ? '내장 규칙 엔진 · AI 가 OFF 입니다'
+        : '내장 규칙 엔진 · '+aiProviderLabel()+' 키를 연결하면 주제에 더 맞춰 생성합니다');
   }
   if(!rows||!rows.length){ rows=autoRowsFrom(topic); engine='local'; }
   st.rows=rows; st.engine=engine; st.note=note; st.busy=false;
@@ -8830,7 +8910,7 @@ function autoXlsx(){
   if(!rows.length){ toast('먼저 표를 생성하세요','bad'); return; }
   const head=['작업구분','위험분류','유해·위험요인 파악','위험요인','재해형태','현재 빈도','현재 강도','현재 위험도','현재 등급','위험성 감소대책','개선 후 빈도','개선 후 강도','개선 후 위험도','개선 후 등급','작업 전 확인 항목'];
   const data=rows.map(r=>[r.phase,r.category,r.desc,r.factor,r.accident,Number(r.freq)||'',Number(r.sev)||'',Number(r.risk)||'',r.grade,autoMeasuresText(r),Number(r.freq2)||'',Number(r.sev2)||'',Number(r.risk2)||'',r.grade2,(r.verify||[]).join(', ')]);
-  const info=[['주제',st.topic||''],['작업명',autoTaskName(st.topic)],['공정',Store.processName(st.processId||autoProcessId(st.topic))],['출력일시',nowStr()],['행 수',rows.length],['생성 엔진',st.engine==='openai'?'OpenAI':'내장 규칙 엔진'],[]];
+  const info=[['주제',st.topic||''],['작업명',autoTaskName(st.topic)],['공정',Store.processName(st.processId||autoProcessId(st.topic))],['출력일시',nowStr()],['행 수',rows.length],['생성 엔진',aiIsAiEngine(st.engine)?aiEngineName(st.engine):'내장 규칙 엔진'],[]];
   const rule=[['등급','위험도','관리기준','조치']].concat(KRAS_GRADES.map(g=>[g.lv,g.min+'-'+g.max,g.manage,g.act]));
   const ok=xlsxDownload('IRP_주제자동생성_'+todayStr()+'.xlsx',[
     {name:'위험성평가표',rows:info.concat([head]).concat(data)},
@@ -9073,6 +9153,7 @@ const CLICK_ACTS={
   aiAddAll:()=>aiAddAll(),
   aiDiscard:()=>{ S.aiResult=null; rerender(); },
   aiSaveKey:()=>aiSaveKey(),
+  aiProvider:(el)=>aiSetProvider(el.dataset.p),
   aiSaveModel:()=>aiSaveModel(),
   aiTestKey:()=>aiTestKey(),
   aiDeleteKey:()=>aiDeleteKey(),
@@ -9184,14 +9265,71 @@ function aiRun(){
   const inp=readAiInput();
   if(!inp.taskName.trim()){ toast('작업명을 입력하세요','bad'); return; }
   S.aiInput=inp;
-  if(STANDALONE){
-    const lk=aiLocalKey();
-    return aiFinishResult(aiFallbackResult(Store.db, inp, lk
-      ? 'OpenAI 키는 이 브라우저에 저장되어 있지만, 단독 파일에서는 브라우저 보안(CORS) 정책으로 OpenAI를 직접 호출할 수 없습니다. 같은 입력의 OpenAI 분석은 미니앱(서버)판에서 실행하세요.'
-      : 'OpenAI API 키가 설정되어 있지 않습니다'), inp);
+  const prov=aiProviderId();
+  if(STANDALONE || !aiBackendReady()){
+    const lk=aiLocalKey()||{};
+    if(prov==='gemini' && lk.key) return aiRunDirectGemini(inp);
+    return aiFinishResult(aiFallbackResult(Store.db, inp, prov==='off'
+      ? 'AI 가 꺼져 있습니다(OFF). 내부 규칙 엔진으로 분석했습니다.'
+      : (prov==='gemini'
+        ? 'Google Gemini 키가 이 브라우저에 저장되어 있지 않습니다. 설정 > AI 연동에서 키를 넣으면 이 파일에서도 Gemini 분석이 동작합니다.'
+        : 'OpenAI 는 브라우저 직접 호출(CORS)이 막혀 있어 미니앱(서버)판에서 실행합니다. 단독 파일에서는 Gemini 키를 쓰세요.')), inp);
   }
-  if(!aiConfigured()) return aiFinishResult(aiFallbackResult(Store.db, inp, 'OpenAI API 키가 설정되어 있지 않습니다'), inp);
+  if(aiOffMode()) return aiFinishResult(aiFallbackResult(Store.db, inp, 'AI 가 꺼져 있습니다(OFF). 내부 규칙 엔진으로 분석했습니다.'), inp);
+  if(!aiConfigured()) return aiFinishResult(aiFallbackResult(Store.db, inp, aiProviderLabel()+' API 키가 설정되어 있지 않습니다.'), inp);
   return aiRunAsync(inp);
+}
+/* 단독 파일(GitHub Pages 등)에서 브라우저가 Gemini 를 직접 호출하는 분석 — 사진은 inlineData 로 함께 보낸다 */
+function aiDirectSystemPrompt(){
+  const cats=Object.keys(HAZ_CATEGORIES).map(k=>'- '+k+': '+HAZ_CATEGORIES[k].join(' / ')).join('\n');
+  return '당신은 한국 산업안전 위험성평가(위험성평가 고시, 빈도·강도법 5x5) 보조 엔진입니다. '
+    +'환경·폐수처리·대기방지 시설의 공정과 작업 설명을 읽고 위험요인 후보와 감소대책을 제안합니다.\n'
+    +'출력은 설명·마크다운 없이 JSON 객체 하나만 반환합니다.\n\n'
+    +'반드시 지킬 규칙:\n'
+    +'1. hazardDescription 은 "…으로 인해 …하여 …할 위험." 형태의 한 문장(원인 → 상황 → 피해)으로 씁니다.\n'
+    +'2. hazardCategory 는 아래 목록 중 하나만 씁니다.\n'+cats+'\n'
+    +'3. accidentType 은 다음 중 하나만 씁니다: '+ACCIDENT_TYPES.join(', ')+'\n'
+    +'4. workStep 은 다음 중 하나만 씁니다: '+WORK_STEPS.join(', ')+'\n'
+    +'5. 확정 위험도를 판정하지 않습니다. suggestedFrequency·suggestedSeverity 는 1~5 정수로 참고 제안이 가능할 때만 넣고, 근거가 없으면 null 입니다.\n'
+    +'6. reviewStatus 는 항상 "담당자 검토 필요" 입니다.\n'
+    +'7. 입력에 없는 설비명·물질명·사례번호·수치를 만들어 내지 않습니다. referenceCaseIds 에는 입력의 similarCases 에 있는 id 만 씁니다.\n'
+    +'8. 감소대책은 실행·확인 가능한 문장으로 제거 → 대체 → 공학적 → 관리적 → 보호구 순서로 배치합니다.\n'
+    +'9. 위험요인은 최대 6개, 각 배열은 최대 4개 항목, 한 문장은 120자 이내로 씁니다.\n'
+    +'10. 모든 문구는 한국어로 씁니다. 사진이 주어지면 사진에서 확인되는 사실만 근거로 씁니다.\n\n'
+    +'반환 JSON 스키마(키 이름을 그대로 사용):\n'
+    +'{"process":"공정명","task":"작업명","hazards":[{"workStep":"작업단계","hazardCategory":"위험요인 분류","accidentType":"예상 재해유형",'
+    +'"hazardDescription":"...","existingControls":["..."],"suggestedFrequency":null,"suggestedSeverity":null,'
+    +'"elimination":["..."],"substitution":["..."],"engineeringControls":["..."],"administrativeControls":["..."],'
+    +'"personalProtectiveEquipment":["..."],"verificationRequired":["..."],"referenceCaseIds":[],"reviewStatus":"담당자 검토 필요"}],"notes":["..."]}';
+}
+async function aiRunDirectGemini(inp){
+  if(S.aiBusy){ toast('분석이 진행 중입니다'); return; }
+  S.aiBusy=true; S.aiResult=null; rerender();
+  const proc=Store.get('processes',inp.processId);
+  const started=Date.now();
+  let res=null, why='';
+  try{
+    const photos=await aiPhotosForAnalyze(S.aiPhotos||[]);
+    const similar=aiSimilarBrief(inp);
+    const body={process:(proc&&proc.name)||'', task:inp.taskName, detail:inp.detail, step:inp.step,
+      place:inp.place, equipment:inp.equipment, substance:inp.substance, workers:inp.workers,
+      env:inp.env, opinion:inp.opinion, controls:inp.controls, similarCases:similar};
+    const out=await aiGeminiDirect(aiDirectSystemPrompt(),
+      '다음 작업 정보로 위험요인을 분석해 JSON 으로만 답하세요.\n'+JSON.stringify(body,null,1),
+      photos, true, 1800);
+    let obj=null;
+    try{ obj=JSON.parse(out.text); }
+    catch(e){ const s=String(out.text||''); const a=s.indexOf('{'), b=s.lastIndexOf('}'); if(a>=0&&b>a) obj=JSON.parse(s.slice(a,b+1)); }
+    const raw={ok:true, hazards:(obj&&obj.hazards)||[], process:(obj&&obj.process)||'', task:(obj&&obj.task)||'',
+      notes:(obj&&obj.notes)||[], engine:'gemini', engineLabel:'Google Gemini ('+out.model+')', model:out.model,
+      generatedAt:nowStr(), latencyMs:Date.now()-started, photoCount:photos.length,
+      usage:{totalTokens:(out.usage&&out.usage.totalTokenCount)||null}};
+    res=adoptAiResult(raw, Store.db, inp);
+    if(!res) why='AI 응답을 쓸 수 없습니다';
+  }catch(e){ why='연결 실패: '+(e.message||''); }
+  S.aiBusy=false;
+  if(!res) res=aiFallbackResult(Store.db, inp, why);
+  return aiFinishResult(res, inp);
 }
 async function aiRunAsync(inp){
   if(S.aiBusy){ toast('분석이 진행 중입니다'); return; }
@@ -9217,7 +9355,7 @@ function aiFinishResult(res, inp){
   Store.db.aiLogs.unshift({id:uid('ai'),at:nowStr(),input:{taskName:inp.taskName,process:res.process},count:res.hazards.length,engine:res.engine||'rule'});
   if(Store.db.aiLogs.length>40) Store.db.aiLogs.length=40;
   Store.persist(); rerender();
-  toast((res.engine==='openai'?'OpenAI 분석 ':'규칙 엔진 ')+res.hazards.length+'건 제안 (참고용)', res.engine==='openai'?'ok':undefined);
+  toast((aiIsAiEngine(res.engine)?(aiEngineName(res.engine)+' 분석 '):'규칙 엔진 ')+res.hazards.length+'건 제안 (참고용)', aiIsAiEngine(res.engine)?'ok':undefined);
 }
 function aiDemo(){
   S.aiInput={ processId:'pr1', taskName:'배관 잔류 폐수 제거', detail:'플랜지 볼트 해체 후 배관 분리, 드레인으로 잔류 폐수 배출',
@@ -9239,7 +9377,7 @@ function aiAdd(index){
     taskName:inp.taskName||res.task, step:h.workStep, category:h.hazardCategory, accident:h.accidentType,
     hazard:h.hazardDescription, opinionText:inp.opinion||'', controls:inp.controls||'',
     freq:'', sev:'', risk:null, allowed:false, owner:'', due:'', done:'', freq2:'', sev2:'', risk2:null, confirm:'',
-    assessor:Store.userName(), reviewer:'', approver:'', note:(res.engine==='openai'?'AI(OpenAI) 제안 — 현장 확인 필요':'AI(규칙) 제안 — 현장 확인 필요'),
+    assessor:Store.userName(), reviewer:'', approver:'', note:(aiIsAiEngine(res.engine)?('AI('+aiEngineName(res.engine)+') 제안 — 현장 확인 필요'):'AI(규칙) 제안 — 현장 확인 필요'),
     source:'ai', aiText:h.hazardDescription, editedText:'', reviewStatus:'담당자 검토 필요',
     verify:h.verificationRequired||[], aiSuggested:h.suggestedFrequency?{freq:h.suggestedFrequency,sev:h.suggestedSeverity}:null
   });
@@ -9258,38 +9396,53 @@ function aiAddAll(){
   toast(n+'건을 평가표에 추가했습니다 · 담당자 검토 필요','ok');
 }
 
-/* ---------- OpenAI 연동 설정 (서버 /api/ai/config) ---------- */
-/* 화면을 열 때 서버에서 연동 상태를 한 번 읽어 온다 (키는 마스킹된 값으로만 온다) */
+/* ---------- AI 연동 설정 (서버 /api/ai/config · 단독 파일은 브라우저) ---------- */
+/* 화면을 열 때 연동 상태를 한 번 읽어 온다 (키는 마스킹된 값으로만 온다) */
 async function refreshAiStatus(force){
   if(S.aiStatus && !force) return S.aiStatus;
   if(!aiBackendReady()){
-    const lk=aiLocalKey();
-    S.aiStatus={ok:false,backend:false,standalone:!!STANDALONE,configured:!!lk,masked:lk?(lk.mask||''):'',
-      model:(lk&&lk.model)||'gpt-4o-mini',source:lk?'local':'',savedAt:(lk&&lk.savedAt)||'',engineLabel:'내부 규칙 엔진 모드'};
+    S.aiStatus=aiLocalStatus();
     return S.aiStatus;
   }
   try{
     const r=await fetch('api/ai/config');
     const d=await r.json();
-    S.aiStatus=(d&&typeof d==='object')?d:{ok:false,backend:true,configured:false,masked:'',model:'gpt-4o-mini',engineLabel:'내부 규칙 엔진 모드'};
-    if(!('configured' in S.aiStatus)) S.aiStatus.configured=false;
-  }catch(e){
-    S.aiStatus={ok:false,backend:true,configured:false,masked:'',model:'gpt-4o-mini',source:'',engineLabel:'내부 규칙 엔진 모드'};
+    S.aiStatus=(d&&typeof d==='object'&&d.ok!==false)?d:null;
+  }catch(e){ S.aiStatus=null; }
+  if(!S.aiStatus){
+    S.aiStatus={ok:false,backend:true,provider:'gemini',providerLabel:'Google Gemini',off:false,
+      configured:false,masked:'',model:'gemini-2.5-flash',models:aiProviderSpec('gemini').models,
+      providers:[],source:'',engineLabel:'내부 규칙 엔진 모드'};
   }
+  if(!('configured' in S.aiStatus)) S.aiStatus.configured=false;
   return S.aiStatus;
+}
+async function aiSetProvider(id){
+  if(id!=='gemini'&&id!=='openai'&&id!=='off') return;
+  if(!aiBackendReady()){ aiProviderLocal(id); return; }
+  if(S.aiBusy) return;
+  S.aiBusy=true; S.aiTest=null; rerender();
+  try{
+    const r=await postJson('api/ai/config',{action:'provider',provider:id});
+    S.aiBusy=false;
+    if(!r||!r.ok){ rerender(); toast((r&&r.error)||'제공자를 바꾸지 못했습니다','bad'); return; }
+    S.aiStatus=r; rerender(); toast(r.message||'AI 제공자를 바꿨습니다','ok');
+  }catch(e){ S.aiBusy=false; rerender(); toast('오류: '+e.message,'bad'); }
 }
 async function aiSaveKey(){
   if(!aiBackendReady()){ aiSaveKeyLocal(); return; }
   const el=document.getElementById('aiKeyInput');
   const key=el?String(el.value||'').trim():'';
   const modelEl=document.getElementById('aiModel');
-  const model=modelEl?modelEl.value:'gpt-4o-mini';
+  const model=modelEl?modelEl.value:'';
+  const prov=aiProviderId();
+  if(prov==='off'){ toast('AI 가 OFF 입니다. 제공자를 먼저 고르세요','bad'); return; }
   if(!key){ toast('API 키를 입력하세요','bad'); return; }
-  if(!/^sk-[A-Za-z0-9_\-]{16,}$/.test(key)){ toast('sk- 로 시작하는 키 전체를 공백 없이 붙여넣으세요','bad'); return; }
+  if(!/\S/.test(key) || key.length<20){ toast('API 키 전체를 공백 없이 붙여넣으세요','bad'); return; }
   if(S.aiBusy) return;
   S.aiBusy=true; S.aiTest=null; rerender();
   try{
-    const r=await postJson('api/ai/config',{action:'save',key,model});
+    const r=await postJson('api/ai/config',{action:'save',key:key,model:model,provider:prov});
     S.aiBusy=false;
     if(!r||!r.ok){ if(el) el.value=''; rerender(); toast((r&&r.error)||'키를 저장하지 못했습니다','bad'); return; }
     S.aiStatus=r; if(el) el.value='';
@@ -9303,7 +9456,7 @@ async function aiSaveModel(){
   if(S.aiBusy) return;
   S.aiBusy=true; rerender();
   try{
-    const r=await postJson('api/ai/config',{action:'model',model});
+    const r=await postJson('api/ai/config',{action:'model',model:model,provider:aiProviderId()});
     S.aiBusy=false;
     if(!r||!r.ok){ rerender(); toast((r&&r.error)||'모델을 바꾸지 못했습니다','bad'); return; }
     S.aiStatus=r; rerender(); toast(r.message||('모델을 '+model+' 로 변경했습니다'),'ok');
@@ -9312,9 +9465,9 @@ async function aiSaveModel(){
 function aiDeleteKey(){
   if(!aiBackendReady()){ aiDeleteKeyLocal(); return; }
   if(!aiConfigured()){ toast('저장된 키가 없습니다'); return; }
-  openSheet('OpenAI 키 삭제',
-    '<div class="banner o">'+ico('alert',15)+'<div>저장된 API 키를 삭제하면 <b>AI 위험요인 분석과 원터치 신고 매칭이 내부 규칙 엔진으로</b> 돌아갑니다. 이미 만든 평가 데이터는 바뀌지 않습니다.</div></div>'
-    +((S.aiStatus&&S.aiStatus.source==='env')?'<div class="hintline">서버 환경변수 OPENAI_API_KEY 가 설정되어 있으면 그 키로는 계속 동작합니다.</div>':''),
+  openSheet('AI 키 삭제 — '+aiProviderLabel(),
+    '<div class="banner o">'+ico('alert',15)+'<div>저장된 API 키를 삭제하면 <b>AI 위험요인 분석·주제 생성이 내부 규칙 엔진으로</b> 돌아갑니다. 이미 만든 평가 데이터는 바뀌지 않습니다.</div></div>'
+    +((S.aiStatus&&S.aiStatus.source==='env')?'<div class="hintline">서버 환경변수 키가 설정되어 있으면 그 키로는 계속 동작합니다.</div>':''),
     '<button class="btn gh" data-close="1">취소</button><button class="btn dan" data-act="aiDeleteKeyDo">삭제</button>');
 }
 async function aiDeleteKeyDo(){
@@ -9322,23 +9475,43 @@ async function aiDeleteKeyDo(){
   if(S.aiBusy) return;
   S.aiBusy=true; S.aiTest=null; rerender();
   try{
-    const r=await postJson('api/ai/config',{action:'delete'});
+    const r=await postJson('api/ai/config',{action:'delete',provider:aiProviderId()});
     S.aiBusy=false;
     if(!r||!r.ok){ rerender(); toast((r&&r.error)||'키를 삭제하지 못했습니다','bad'); return; }
     S.aiStatus=r; rerender(); toast(r.message||'키를 삭제했습니다','ok');
   }catch(e){ S.aiBusy=false; rerender(); toast('오류: '+e.message,'bad'); }
 }
 async function aiTestKey(){
-  if(!aiBackendReady()){ toast('백엔드 없이 연 단독 파일에서는 연결 테스트를 할 수 없습니다','bad'); return; }
+  const prov=aiProviderId();
+  if(prov==='off'){ toast('AI 가 OFF 입니다. 제공자를 먼저 고르세요','bad'); return; }
+  if(!aiBackendReady()){
+    const lk=aiLocalKey()||{};
+    if(!lk.key){ toast('먼저 Gemini 키를 저장하세요','bad'); return; }
+    if(prov!=='gemini'){ toast('OpenAI 연결 테스트는 미니앱(서버)판에서 동작합니다','bad'); return; }
+    if(S.aiBusy) return;
+    S.aiBusy=true; S.aiTest=null; rerender();
+    const started=Date.now();
+    try{
+      const out=await aiGeminiDirect('연결 확인. 한 단어로만 답하세요.', 'OK', [], false, 24);
+      S.aiBusy=false;
+      S.aiTest={ok:true,message:'Google Gemini 응답 확인 · '+out.model,answer:out.text,
+        latencyMs:Date.now()-started,model:out.model};
+      rerender(); toast('연결 성공 · '+out.model,'ok');
+    }catch(e){
+      S.aiBusy=false; S.aiTest={ok:false,error:e.message,code:'browser'};
+      rerender(); toast('연결 실패: '+e.message,'bad');
+    }
+    return;
+  }
   if(!aiConfigured()){ toast('먼저 API 키를 저장하세요','bad'); return; }
   if(S.aiBusy) return;
   S.aiBusy=true; S.aiTest=null; rerender();
   try{
-    const r=await postJson('api/ai/config',{action:'test'});
+    const r=await postJson('api/ai/config',{action:'test',provider:prov});
     S.aiBusy=false;
     S.aiTest=r||{ok:false,error:'서버 응답을 읽지 못했습니다'};
     rerender();
-    toast(r&&r.ok?('연결 성공 · '+r.model):('연결 실패: '+((r&&r.error)||'알 수 없는 오류')), r&&r.ok?'ok':'bad');
+    toast(r&&r.ok?('연결 성공 · '+(r.model||prov)):('연결 실패: '+((r&&r.error)||'알 수 없는 오류')), r&&r.ok?'ok':'bad');
   }catch(e){ S.aiBusy=false; S.aiTest={ok:false,error:e.message}; rerender(); toast('오류: '+e.message,'bad'); }
 }
 
