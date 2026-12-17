@@ -2457,6 +2457,10 @@ function renderDash() {
   var minChem = chems.slice().sort(function (a, b) { return (a.level_pct == null ? 999 : a.level_pct) - (b.level_pct == null ? 999 : b.level_pct); })[0];
   var head = f.length ? (f[0].name + (f.length > 1 ? ' 등 ' + f.length + '건 감지' : ' 감지')) : (w.length ? (w[0].name + ' 주의 관찰') : '관제 정상 — 이상 징후 없음');
   var sub = (A.composite.summary || '') + ' · 데이터: ' + ds.mode_label + ' · 기준 시각 ' + (ds.last_ts || '—');
+  if (LIVE.on && LIVE.scen !== 'normal') {
+    head = '데모 연출 — ' + (SCEN_LABEL[LIVE.scen] || LIVE.scen);
+    sub = '화면 시연용 가상 값이 흐르는 중입니다(AI 판정·경보 이력에는 반영되지 않음). ' + sub;
+  }
 
   var h = '';
   // hero
