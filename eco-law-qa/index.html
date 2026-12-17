@@ -360,7 +360,7 @@ ul.detail li::marker{color:var(--emerald)}
 <header class="hero">
   <div class="hero-in">
     <div class="hero-top">
-      <span class="eyebrow">ECO-LAW Q&A · v2.0 LIVE</span>
+      <span class="eyebrow">ECO-LAW Q&A · v3.0 LIVE · 307 Q&amp;A</span>
       <span class="hero-date">법령 기준 2026-12-17</span>
     </div>
     <h1>환경·안전 6대 분야 <span>통합 Q&A</span></h1>
@@ -440,7 +440,7 @@ ul.detail li::marker{color:var(--emerald)}
   </section>
 
   <footer class="foot">
-    <b>ECO-LAW Q&A v2.0</b> · 법령 기준일 2026-12-17 · 수록 조문은 국가법령정보센터(law.go.kr) 현행본을 대조해 정리했습니다. <b>🌐 실시간 법령·AI 확장 조회</b>는 질의 시점에 law.go.kr을 다시 조회하고(정적 웹에서는 피클 앱에서 동작), 조문 인용 옆의 <b>‘원문’</b>은 발췌, <b>‘요지’</b>는 실무용 정리입니다. 행정처분·사례는 공표된 처분기준(별표)과 단속·지도점검 패턴을 유형화한 참고 자료이며, 개별 사안의 최종 판단은 관할 행정기관·최신 법령 원문 확인 후 확정하십시오. 화학물질·가스·폐기물 세부 기준은 사업장 규모·물질·지역에 따라 달라질 수 있습니다.
+    <b>ECO-LAW Q&A v3.0</b> · 내장 307건(6대 분야 + 공통·산안) · AI 기본 Gemini(무료 티어, OpenAI 전환·OFF 가능) · 법령 기준일 2026-12-17 · 수록 조문은 국가법령정보센터(law.go.kr) 현행본을 대조해 정리했습니다. <b>🌐 실시간 법령·AI 확장 조회</b>는 질의 시점에 law.go.kr을 다시 조회하고(정적 웹에서는 피클 앱에서 동작), 조문 인용 옆의 <b>‘원문’</b>은 발췌, <b>‘요지’</b>는 실무용 정리입니다. 행정처분·사례는 공표된 처분기준(별표)과 단속·지도점검 패턴을 유형화한 참고 자료이며, 개별 사안의 최종 판단은 관할 행정기관·최신 법령 원문 확인 후 확정하십시오. 화학물질·가스·폐기물 세부 기준은 사업장 규모·물질·지역에 따라 달라질 수 있습니다.
   </footer>
 </main>
 
@@ -13075,10 +13075,10 @@ function renderMode(){
     b.innerHTML = '<i></i><span><b>LIVE</b> 백엔드 가동 · ' + esc(lawTxt) + ' · ' + aiTxt + ' · 누적 <b>' + liveEntries.length + '</b>건</span>';
   } else if(LIVE.mode === 'static'){
     b.className = 'mode static';
-    b.innerHTML = '<i></i><span>정적 웹 모드 (기본 ' + BASE.length + '건 + 개인 메모 · 실시간 법령/AI 백엔드는 피클 미니앱에서 동작)</span>';
+    b.innerHTML = '<i></i><span>정적 웹 모드 · 내장 ' + BASE.length + '건 + 개인 메모 · 실시간 법령/AI(기본 Gemini)는 피클 미니앱에서 동작</span>';
   } else if(LIVE.mode === 'offline'){
     b.className = 'mode offline';
-    b.innerHTML = '<i></i><span>백엔드에 연결되지 않아 정적 모드로 동작 중 — 기본 ' + BASE.length + '건 + 개인 메모 (실시간 법령/AI는 피클 미니앱에서 동작)</span>';
+    b.innerHTML = '<i></i><span>백엔드에 연결되지 않아 정적 모드로 동작 중 — 내장 ' + BASE.length + '건 + 개인 메모 (실시간 법령/AI는 피클 미니앱에서 동작)</span>';
   } else {
     b.className = 'mode';
     b.innerHTML = '<i></i><span>백엔드 확인 중…</span>';
@@ -13312,7 +13312,7 @@ function fillModelOptions(provider, current){
       ? (m + (m === 'gemini-2.5-flash' ? ' · 빠름·무료 티어 권장' : (m === 'gemini-2.5-pro' ? ' · 정확도 우선' : '')))
       : (m + (m === 'gpt-4o-mini' ? ' · 빠름·저렴 (권장)' : ((m === 'gpt-4o' || m === 'gpt-4.1') ? ' · 정확도 우선' : '')));
     return '<option value="' + esc(m) + '"' + (m === cur ? ' selected' : '') + '>' + esc(label) + '</option>';
-  }).join('') + '<option value="' + esc(cur) + '"' + (list.indexOf(cur) < 0 ? ' selected' : '') + ' hidden>' + esc(cur) + '</option>';
+  }).join('') + (list.indexOf(cur) < 0 ? '<option value="' + esc(cur) + '" selected hidden>' + esc(cur) + '</option>' : '');
 }
 function openSettings(){
   const keyEl = $('#setKey');
