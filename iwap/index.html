@@ -611,6 +611,58 @@ html[data-theme="dark"] .demobar{background:linear-gradient(90deg,rgba(234,88,12
 
 @media print{.cmdb,.demobar,.pfdbadge,.pfds-hint,#dev-pill{display:none!important}}
 
+/* ===== v3.1 UX 레이어: 상단 핵심 상태 바 · 스텝퍼 · 공정 단계 카드 · 30초 안내 ===== */
+.sribbon{display:flex;align-items:center;gap:6px;padding:6px 22px;overflow-x:auto;scrollbar-width:none;white-space:nowrap;background:var(--panel);border-bottom:1px solid var(--line);min-width:0}
+.sribbon::-webkit-scrollbar{display:none}
+.sr-pill{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:3px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);font-size:11.5px;font-weight:800;color:var(--tx2);cursor:pointer;transition:.15s}
+.sr-pill:hover{filter:brightness(.98)}
+.sr-pill i{width:8px;height:8px;border-radius:50%;background:var(--ok);flex:0 0 auto}
+.sr-pill span{font-weight:600;color:var(--tx3);font-size:11px}
+.sr-pill.normal{border-color:var(--ok-line);background:var(--ok-bg);color:var(--ok-tx)} .sr-pill.normal i{background:var(--ok)}
+.sr-pill.caution{border-color:var(--cau-line);background:var(--cau-bg);color:var(--cau-tx)} .sr-pill.caution i{background:var(--cau)}
+.sr-pill.warning{border-color:var(--warn-line);background:var(--warn-bg);color:var(--warn-tx)} .sr-pill.warning i{background:var(--warn)}
+.sr-pill.danger{border-color:var(--dan-line);background:var(--dan-bg);color:var(--dan-tx)} .sr-pill.danger i{background:var(--dan)}
+.sr-chip{flex:0 0 auto;display:inline-flex;align-items:baseline;gap:4px;min-height:32px;padding:3px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-size:12px;transition:.15s}
+.sr-chip:hover{border-color:var(--acc-line)}
+.sr-chip .sr-l{font-size:10.5px;color:var(--tx3);font-weight:700}
+.sr-chip b{font-size:14px;font-weight:700;color:var(--tx)}
+.sr-chip em{font-style:normal;font-size:10px;color:var(--tx3)}
+.sr-chip.normal{border-color:var(--ok-line)} .sr-chip.normal b{color:var(--ok)}
+.sr-chip.caution{border-color:var(--cau-line);background:var(--cau-bg)} .sr-chip.caution b{color:var(--cau)}
+.sr-chip.warning{border-color:var(--warn-line);background:var(--warn-bg)} .sr-chip.warning b{color:var(--warn)}
+.sr-chip.danger{border-color:var(--dan-line);background:var(--dan-bg)} .sr-chip.danger b{color:var(--dan)}
+.sr-sp{flex:0 0 auto;font-size:10.5px;color:var(--tx3);padding-left:4px;font-weight:700}
+.proc{transition:transform .1s,border-color .15s}
+.proc:hover{border-color:var(--acc-line)}
+.proc:active{transform:scale(.985)}
+.proc .pbar{height:4px;background:var(--panel3);border-radius:99px;margin-top:5px;overflow:hidden}
+.proc .pbar span{display:block;height:100%;border-radius:99px;background:var(--ok);transition:width .25s}
+.proc.caution .pbar span{background:var(--cau)} .proc.warning .pbar span{background:var(--warn)} .proc.danger .pbar span{background:var(--dan)}
+.nstep{display:flex;align-items:center;gap:2px;min-width:0}
+.nstep input{flex:1 1 56px;min-width:0;width:auto !important}
+.stp{flex:0 0 auto;width:26px;height:32px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line2);background:var(--panel);color:var(--acc);font-size:15px;font-weight:800;border-radius:7px;cursor:pointer;padding:0;line-height:1;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.stp:active{background:var(--acc);color:#fff}
+.nstep input::-webkit-outer-spin-button,.nstep input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.nstep input{-moz-appearance:textfield;appearance:textfield}
+.cmdb-gain{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700;color:var(--tx3);flex:0 0 auto}
+.cmdb-gain input[type=range]{width:76px;accent-color:var(--acc)}
+.cmdb-gain b{font-family:var(--mono);color:var(--tx2);min-width:28px;text-align:right}
+details.qx{background:var(--panel);border:1px dashed var(--line2);border-radius:12px;padding:8px 12px;margin-top:12px;font-size:12px;color:var(--tx2)}
+details.qx summary{cursor:pointer;font-weight:800;color:var(--acc);list-style:none}
+details.qx summary::-webkit-details-marker{display:none}
+details.qx summary::before{content:"▸ ";font-size:11px}
+details.qx[open] summary::before{content:"▾ "}
+details.qx .qxol{margin:8px 0 2px;padding-left:18px;line-height:1.6}
+details.qx .qxol li{margin-bottom:4px}
+details.qx .qxol b{color:var(--tx)}
+@media (max-width:1079px){
+  .sribbon{padding:6px 12px}
+  .cmdb{top:calc(var(--hdr-h) + 53px)}
+  .stp{width:32px;height:40px}
+}
+@media (max-width:560px){
+  .sr-chip,.sr-pill{min-height:36px}
+}
 </style>
 </head>
 <body>
@@ -649,6 +701,7 @@ html[data-theme="dark"] .demobar{background:linear-gradient(90deg,rgba(234,88,12
         <button class="iconbtn" data-act="refresh" title="다시 계산" aria-label="새로고침">↻</button>
       </div>
     </header>
+    <div class="sribbon" id="sribbon" aria-label="핵심 상태 요약"></div>
     <nav class="mobile-tabs" id="mobile-tabs" aria-label="화면 이동"></nav>
     <div class="cmdb" id="cmdb" aria-label="실시간 데모 컨트롤"></div>
     <main class="view" id="view"></main>
@@ -2368,6 +2421,12 @@ function bindEvents() {
     var mod = el.getAttribute('data-toggle-module');
     if (mod) ACTIONS['toggle-module'](mod + '|' + (el.checked ? '1' : '0'));
   });
+  document.addEventListener('input', function (e) {
+    var el = e.target;
+    if (!el || !el.getAttribute) return;
+    var inp = el.getAttribute('data-input');
+    if (inp && ACTIONS[inp]) ACTIONS[inp](el.value, el, e);
+  });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.getElementById('overlay').classList.contains('on')) closeModal(); });
 }
 
@@ -2489,6 +2548,12 @@ function renderDash() {
   }
 
   h += liveDemoBanner();
+  h += '<details class="qx"><summary>💡 30초 사용법 — 이 화면 조작 순서</summary><ol class="qxol">' +
+    '<li><b>LIVE 시나리오</b>: 상단 [정상 운전 · pH 급변 · 약품 고갈 임박 · 유입 과부하 …] 버튼을 누르면 값이 살아 움직이며 AI 판정이 즉시 바뀝니다. <b>[강도]</b> 슬라이더로 변화 속도를 조절합니다.</li>' +
+    '<li><b>공정 단계 카드</b>: 공정별 상태 요약 카드를 누르면 공정도(P&amp;ID)로 이동합니다. 막대는 설계·기준 대비 부하율(%)입니다.</li>' +
+    '<li><b>센서 상세</b>: KPI 카드나 위 핵심 상태 바의 칩을 누르면 해당 태그의 예측·추세 화면으로 이동합니다.</li>' +
+    '<li><b>이상 발생 시</b>: [진단] 탭에서 ①확인된 근거 → ②추정 원인 → ③현장 확인 → ④조치 가이드 순서로 확인합니다. 경보는 [이력]에서 실제/오경보로 검증합니다.</li>' +
+    '<li><b>개발자 모드</b>: 사이드바 맨 아래 버전 배지(v3.0)를 두 번 탭하고 비밀번호(기본 1234)를 입력합니다.</li></ol></details>';
 
   // KPIs
   var kp = [];
@@ -2526,17 +2591,25 @@ function renderDash() {
     out: worstOf([outph, outq]),
     tms: worstOf([cod, toc, outph])
   };
+  var inqDesign = inq ? (inq.design || inq.limits.normal[1] / 1.3) : null;
+  var outqDesign = outq ? (outq.design || outq.limits.normal[1] / 1.3) : null;
   var procs = [
-    {t: '1 유입', v: inq ? fmt(inq.value, 2) + ' m³/h' : '—', u: rawph ? '유입 pH ' + fmt(rawph.value, 2) : '유입 pH —', st: procStatus.in},
-    {t: '2 pH 조정', v: neuph ? fmt(neuph.value, 2) + ' pH' : '—', u: secph ? '2차 반응조 ' + fmt(secph.value, 2) : '', st: procStatus.ph},
-    {t: '3 반응·응집', v: minChem ? esc(minChem.chem) + ' ' + fmt(minChem.level_pct, 1) + '%' : '—', u: minChem ? '최저 약품 잔량 · ' + esc(minChem.name) : '', st: procStatus.chem},
-    {t: '4 침전·저류', v: topTank ? fmt(topTank.level, 1) + '%' : '—', u: topTank ? esc(topTank.name) + ' 수위' : '', st: procStatus.sed},
-    {t: '5 여과·방류', v: outph ? fmt(outph.value, 2) + ' pH' : '—', u: outq ? '방류 ' + fmt(outq.value, 2) + ' m³/h' : '', st: procStatus.out},
-    {t: '6 TMS 방류수질', v: cod ? fmt(cod.value, 1) + ' mg/L' : '—', u: cod ? 'COD 허용 130의 ' + fmt(cod.value / 130 * 100, 0) + '%' : '', st: procStatus.tms}
+    {t: '1 유입', v: inq ? fmt(inq.value, 2) + ' m³/h' : '—', u: rawph ? '유입 pH ' + fmt(rawph.value, 2) : '유입 pH —', st: procStatus.in,
+     pct: inq && inqDesign ? inq.value / inqDesign * 100 : 0, hint: '유입 유량·pH — 막대는 설계 유량 대비 부하율. 누르면 공정도로 이동'},
+    {t: '2 pH 조정', v: neuph ? fmt(neuph.value, 2) + ' pH' : '—', u: secph ? '2차 반응조 ' + fmt(secph.value, 2) : '', st: procStatus.ph,
+     pct: neuph ? neuph.value / 14 * 100 : 0, hint: '2차 pH 조정조 pH — 막대는 pH 눈금(0~14) 위치. 누르면 공정도로 이동'},
+    {t: '3 반응·응집', v: minChem ? esc(minChem.chem) + ' ' + fmt(minChem.level_pct, 1) + '%' : '—', u: minChem ? '최저 약품 잔량 · ' + esc(minChem.name) : '', st: procStatus.chem,
+     pct: minChem ? minChem.level_pct : 0, hint: '약품 잔량 — 막대는 탱크 잔량 %. 20% 미만이면 보충. 누르면 공정도로 이동'},
+    {t: '4 침전·저류', v: topTank ? fmt(topTank.level, 1) + '%' : '—', u: topTank ? esc(topTank.name) + ' 수위' : '', st: procStatus.sed,
+     pct: topTank ? topTank.pct : 0, hint: '최고 수위 수조 — 막대는 수위 %. 경고 80%·월류 94% 기준. 누르면 공정도로 이동'},
+    {t: '5 여과·방류', v: outph ? fmt(outph.value, 2) + ' pH' : '—', u: outq ? '방류 ' + fmt(outq.value, 2) + ' m³/h' : '', st: procStatus.out,
+     pct: outq && outqDesign ? outq.value / outqDesign * 100 : 0, hint: '방류 pH·방류 유량 — 막대는 설계 유량 대비 부하율. 누르면 공정도로 이동'},
+    {t: '6 TMS 방류수질', v: cod ? fmt(cod.value, 1) + ' mg/L' : '—', u: cod ? 'COD 허용 130의 ' + fmt(cod.value / 130 * 100, 0) + '%' : '', st: procStatus.tms,
+     pct: cod ? cod.value / 130 * 100 : 0, hint: '방류 COD — 막대는 배출허용기준 130 대비 %. 누르면 공정도로 이동'}
   ];
-  h += '<section class="sec"><div class="sec-h"><h3>공정별 상태 요약</h3><span class="cap">PROCESS STATUS</span><span class="sp tiny">유입 → pH 조정 → 반응·응집 → 침전 → 여과·방류 → TMS</span></div>' +
+  h += '<section class="sec"><div class="sec-h"><h3>공정별 상태 요약</h3><span class="cap">PROCESS STATUS</span><span class="sp tiny">유입 → pH 조정 → 반응·응집 → 침전 → 여과·방류 → TMS · 카드를 누르면 공정도</span></div>' +
     '<div class="proc-strip">' + procs.map(function (p) {
-      return '<div class="proc ' + p.st + '" data-act="go" data-arg="pfd" style="cursor:pointer"><div class="pt"><i></i>' + esc(p.t) + '</div><div class="pv">' + p.v + '</div><div class="pu">' + p.u + '</div></div>';
+      return '<div class="proc ' + p.st + '" data-act="go" data-arg="pfd" title="' + esc(p.hint || '') + '" style="cursor:pointer" role="button" tabindex="0"><div class="pt"><i></i>' + esc(p.t) + '</div><div class="pv">' + p.v + '</div><div class="pbar"><span style="width:' + Math.max(0, Math.min(100, p.pct || 0)).toFixed(0) + '%"></span></div><div class="pu">' + p.u + '</div></div>';
     }).join('') + '</div></section>';
 
   // main chart card
@@ -3122,7 +3195,7 @@ function renderInput() {
         return '<div class="field"><label class="lb">' + esc(x.name) + ' <span class="tag">' + esc(x.unit || '') + '</span></label>' +
           '<input class="inp mono" data-manual-tag="' + esc(t) + '" inputmode="decimal" placeholder="현재 ' + fmt(x.value, x.decimals) + '"></div>';
       }).join('') + '</div>' +
-      '<button class="btn primary mt" data-act="do-manual">수기 값 저장 → 분석 반영</button></div>';
+      '<div class="row wrap"><button class="btn primary mt" data-act="do-manual">수기 값 저장 → 분석 반영</button><button class="btn mt" data-act="clear-manual">입력값 지우기</button></div></div>';
   }
   if (S.dataTab === 'backup') {
     h += '<div class="grid g2"><div class="card"><div class="ch"><span>JSON 백업</span></div><div class="small mb">기준값(임계·수조·약품·센서) 전체, 추가 업로드/수기 데이터, 경보·검증 이력을 하나의 JSON 파일로 내려받습니다. 다른 기기·브라우저에서 복원할 수 있습니다.</div>' +
@@ -3420,6 +3493,64 @@ function renderNav() {
   var bd = document.getElementById('sb-backdrop');
   if (bd) bd.classList.toggle('on', !!S.navOpen);
 }
+var RIBBON_LABEL = {in_q: '유입유량', out_q: '방류유량', out_ph: '방류 pH', raw_ph: '유입 pH', neu_ph: '방류 pH', cod: '방류 COD', toc: '방류 TOC'};
+function ribbonLevel() {
+  var c = A.counts || {}, f = A.findings || [], w = A.watch || [];
+  var lv = 'normal';
+  if (c.danger) lv = 'danger'; else if (c.warning) lv = 'warning'; else if (c.caution) lv = 'caution';
+  f.forEach(function (x) { lv = worse(lv, x.level); });
+  if (w.length) lv = worse(lv, 'caution');
+  return lv;
+}
+function renderRibbon() {
+  var el = document.getElementById('sribbon'); if (!el || !A) return;
+  var s = A.sensors, f = A.findings || [], w = A.watch || [];
+  var lv = ribbonLevel();
+  var lvTxt = {normal: '정상', caution: '주의', warning: '경고', danger: '위험'}[lv] || lv;
+  var sub = f.length ? ('경고 이상 ' + f.length + '건') : (w.length ? ('주의 시나리오 ' + w.length + '건') : '이상 징후 없음');
+  var h = '<button class="sr-pill ' + lv + '" data-act="go" data-arg="dash" title="종합 판정 — 누르면 종합 관제로 이동"><i></i><b>' + lvTxt + '</b><span>' + sub + '</span></button>';
+  ['in_q', 'out_ph', 'cod', 'toc'].forEach(function (r) {
+    var tag = A.roles ? A.roles[r] : null, x = tag ? s[tag] : null; if (!x) return;
+    h += '<button class="sr-chip ' + x.status + '" data-lv-card="' + esc(tag) + '" data-base="sr-chip" data-c="' + x.status + '" data-act="pick-tag" data-arg="' + esc(tag) + '" title="' + esc(x.name) + ' — 누르면 예측 화면으로">' +
+      '<span class="sr-l">' + esc(RIBBON_LABEL[r] || x.name) + '</span><b class="mono" data-lv="' + esc(tag) + '" data-lv-dec="' + x.decimals + '">' + fmt(x.value, x.decimals) + '</b><em>' + esc(x.unit || '') + '</em></button>';
+  });
+  var hl = (A.tanks || []).filter(function (t) { return t.level != null && t.level_tag && s[t.level_tag]; });
+  if (hl.length) {
+    var tt = hl.slice().sort(function (a, b) { return (b.pct || 0) - (a.pct || 0); })[0];
+    var nm = tt.name.replace('HF 폐수 ', '').replace('슬러지 ', '');
+    h += '<span class="sr-sp">최고 수위</span><button class="sr-chip ' + tt.status + '" data-lv-card="' + esc(tt.level_tag) + '" data-base="sr-chip" data-c="' + tt.status + '" data-act="pick-tag" data-arg="' + esc(tt.level_tag) + '" title="' + esc(tt.name) + ' — 수위 ' + fmt(tt.level, 1) + '%"><span class="sr-l">' + esc(nm) + '</span><b class="mono" data-lv="' + esc(tt.level_tag) + '" data-lv-dec="1">' + fmt(tt.level, 1) + '</b><em>%</em></button>';
+  }
+  el.innerHTML = h;
+}
+function enhanceStepperIw() {
+  ['view', 'sheet'].forEach(function (id) {
+    var root = document.getElementById(id); if (!root) return;
+    Array.prototype.forEach.call(root.querySelectorAll('input[type=number]'), function (inp) {
+      if (inp.getAttribute('data-step-on')) return;
+      inp.setAttribute('data-step-on', '1');
+      var wrap = document.createElement('span'); wrap.className = 'nstep';
+      inp.parentNode.insertBefore(wrap, inp);
+      var bm = document.createElement('button'); bm.type = 'button'; bm.className = 'stp stp-m'; bm.tabIndex = -1; bm.setAttribute('aria-label', '감소 −'); bm.textContent = '−';
+      var bp = document.createElement('button'); bp.type = 'button'; bp.className = 'stp stp-p'; bp.tabIndex = -1; bp.setAttribute('aria-label', '증가 +'); bp.textContent = '+';
+      wrap.appendChild(bm); wrap.appendChild(inp); wrap.appendChild(bp);
+      function stp(dir) {
+        var st = parseFloat(inp.step) || 1; if (!isFinite(st) || st <= 0) st = 1;
+        var v = parseFloat(inp.value); if (isNaN(v)) v = inp.min !== '' ? (parseFloat(inp.min) || 0) : 0;
+        v = v + dir * st;
+        var mn = inp.min !== '' ? parseFloat(inp.min) : -Infinity, mx = inp.max !== '' ? parseFloat(inp.max) : Infinity;
+        if (isFinite(mn)) v = Math.max(mn, v); if (isFinite(mx)) v = Math.min(mx, v);
+        var dp = Math.min(4, Math.max(0, (String(st).split('.')[1] || '').length));
+        inp.value = Number(v.toFixed(dp));
+        inp.dispatchEvent(new Event('input', {bubbles: true}));
+        inp.dispatchEvent(new Event('change', {bubbles: true}));
+      }
+      bm.addEventListener('mousedown', function (e) { e.preventDefault(); });
+      bp.addEventListener('mousedown', function (e) { e.preventDefault(); });
+      bm.addEventListener('click', function () { stp(-1); });
+      bp.addEventListener('click', function () { stp(1); });
+    });
+  });
+}
 function renderFoot() {
   var sbp = document.getElementById('sb-plant');
   if (sbp && A) sbp.innerHTML = '<div class="pn">' + esc(A.facility.name) + '</div><div class="pm"><span>설계 ' + fmtInt(A.facility.design_capacity_m3d) + ' m³/d</span><span>v2.0</span></div>';
@@ -3447,7 +3578,8 @@ function render() {
     if (window.console && console.error) console.error(e);
   }
   view.setAttribute('data-tab', S.tab);
-  renderCmdBar(); renderDevPill(); applyLiveDOM();
+  renderRibbon();
+  renderCmdBar(); renderDevPill(); applyLiveDOM(); enhanceStepperIw();
   if (S.tab === 'dev') bindTuneInputs();
 }
 
@@ -3513,6 +3645,7 @@ ACTIONS['set-sel-tag'] = function (v) { S.selTag = v; render(); };
 ACTIONS['live-mod'] = function (m) { S.liveModule = m; render(); };
 ACTIONS['data-tab'] = function (t) { S.dataTab = t; S.uploadMsg = null; S.jsonMsg = null; render(); };
 ACTIONS['report-period'] = function (p) { S.period = p; S.report = null; render(); };
+ACTIONS['clear-manual'] = function () { Array.prototype.forEach.call(document.querySelectorAll('[data-manual-tag]'), function (el) { el.value = ''; }); toast('수기 입력값을 지웠습니다', 'ok'); };
 ACTIONS['report-date'] = function (v) { S.date = v; };
 ACTIONS['alert-filter'] = function (f) { S.alertFilter = f; render(); };
 
@@ -3893,7 +4026,7 @@ function devLock() {
 }
 
 /* ------------------------------------------------------------------ LIVE engine */
-var LIVE = {on: false, tid: null, period: 1500, noise: 1.0, scen: 'normal', tickN: 0, base: {}, drift: {}, vals: {}, status: {}, prev: {}, hist: {}, tag: 'AT-1402', lastT: null};
+var LIVE = {on: false, tid: null, period: 1500, noise: 1.0, gain: 1.0, scen: 'normal', tickN: 0, base: {}, drift: {}, vals: {}, status: {}, prev: {}, hist: {}, tag: 'AT-1402', lastT: null};
 var SCEN_LABEL = {normal: '정상 운전', ph_spike: 'pH 급변', chem_low: '약품 고갈 임박', overload: '유입 과부하', pump_stop: '방류펌프 정지', noise: '계측 노이즈', drift: '센서 드리프트'};
 function liveSigma(s) {
   if (s.kind === 'level' || s.kind === 'chem') return 0.22;
@@ -3922,6 +4055,7 @@ function liveTick() {
   var n = LIVE.tickN, sc = LIVE.scen, tags = Object.keys(LIVE.base);
   tags.forEach(function (tag) {
     var s = A.sensors[tag], v = LIVE.base[tag], d = LIVE.drift[tag] || 0;
+    var d0 = d;
     var isRawPh = (A.roles.raw_ph === tag), isOutPh = (A.roles.out_ph === tag), isNeuPh = (A.roles.neu_ph === tag);
     var isIn = (A.roles.in_q === tag), isOut = (A.roles.out_q === tag);
     var isChem1 = (tag === 'LT-1701'), isChem2 = (tag === 'LT-1702');
@@ -3950,8 +4084,9 @@ function liveTick() {
       if (isOutPh) d = clampN(d + 0.028, 0, 0.9);
       else if (isCod) d = clampN(d + 0.75, 0, 30);
     }
+    if (LIVE.gain !== 1) d = d0 + (d - d0) * LIVE.gain;
     LIVE.drift[tag] = d;
-    var sigma = liveSigma(s) * (sc === 'noise' ? 7 : 1) * LIVE.noise;
+    var sigma = liveSigma(s) * (sc === 'noise' ? 7 : 1) * LIVE.noise * LIVE.gain;
     var val = v + d + (sigma ? gauss() * sigma : 0);
     if (s.kind === 'level' || s.kind === 'chem') val = clampN(val, 0, 100);
     else if (s.module === 'ph') val = clampN(val, 2, 12.5);
@@ -4362,15 +4497,17 @@ function buildPfdSvg() {
 
 
 /* ------------------------------------------------------------------ 커맨드 바 */
+var SCEN_HINT = {normal: '정상 기준값으로 시연', ph_spike: 'pH 급변 — pH 상승·COD 동반 상승', chem_low: '약품 고갈 임박 — 황산·가성소다 잔량 감소', overload: '유입 과부하 — 유입 유량·수위·COD 상승', pump_stop: '방류펌프 정지 — 방류 유량 감소·수위 상승', noise: '계측 노이즈 — 센서 변동 확대', drift: '센서 드리프트 — 방류 pH·COD 서서히 상승'};
 function renderCmdBar() {
   var box = document.getElementById('cmdb'); if (!box) return;
-  var scns = ['normal', 'ph_spike', 'chem_low', 'overload'];
+  var scns = ['normal', 'ph_spike', 'chem_low', 'overload', 'pump_stop', 'noise', 'drift'];
   box.innerHTML = '<span class="clab">LIVE</span>' +
     '<button class="live-btn ' + (LIVE.on ? 'on' : '') + '" data-act="live-toggle">' + (LIVE.on ? '<span class="ld"></span>실시간 ON' : '<span class="ld"></span>실시간 OFF') + '</button>' +
     '<span class="sep"></span>' +
     scns.map(function (k) {
-      return '<button class="scn-btn ' + (LIVE.on && LIVE.scen === k ? 'on' : '') + '" data-act="live-scn" data-arg="' + k + '">' + esc(SCEN_LABEL[k]) + '</button>';
+      return '<button class="scn-btn ' + (LIVE.on && LIVE.scen === k ? 'on' : '') + '" data-act="live-scn" data-arg="' + k + '" title="' + esc(SCEN_HINT[k] || '') + '">' + esc(SCEN_LABEL[k]) + '</button>';
     }).join('') +
+    '<label class="cmdb-gain" title="시나리오 변화 속도(강도) — 값이 클수록 빠르게 변합니다"><span>강도</span><input type="range" min="0.5" max="3" step="0.25" value="' + LIVE.gain + '" data-input="live-gain" aria-label="시나리오 강도"><b>×' + LIVE.gain + '</b></label>' +
     (LIVE.on && LIVE.scen !== 'normal' ? '<button class="scn-btn" data-act="live-reset">↺ 데모 초기화</button>' : '') +
     '<span class="tar">' + (LIVE.on ? '데모 스트림 · ' + (LIVE.period / 1000) + 's 갱신 · <b>' + esc((LIVE.lastT || '').slice(11)) + '</b>' : '실시간 연출을 켜면 1~3초마다 값이 움직입니다 (데모·가상)') + '</span>';
 }
@@ -4481,6 +4618,11 @@ function renderDev() {
 ACTIONS['live-toggle'] = function () { if (LIVE.on) liveStop(); else liveStart(); };
 ACTIONS['live-scn'] = function (k) { liveScenario(k); };
 ACTIONS['live-reset'] = function () { liveReset(); };
+ACTIONS['live-gain'] = function (v) {
+  LIVE.gain = Math.max(0.5, Math.min(3, Number(v) || 1));
+  var lb = document.querySelector('.cmdb-gain b'); if (lb) lb.textContent = '×' + LIVE.gain;
+  var sl = document.querySelector('input[data-input="live-gain"]'); if (sl && Number(sl.value) !== LIVE.gain) sl.value = LIVE.gain;
+};
 ACTIONS['scope-tag'] = function (v) { LIVE.tag = v; render(); drawScope(); };
 ACTIONS['copy-select'] = function () {
   var t = document.getElementById('copybox');
