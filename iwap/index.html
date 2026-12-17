@@ -2752,7 +2752,6 @@ function renderLive() {
     '</div></div>';
   h += '<div class="notice info mb" style="font-size:11.5px">▷ <b>데모 스트림</b> — 실시간 연출은 화면 시연용 가상 값입니다(경보 이력·AI 판정에는 반영되지 않음). 실제 판정 시험은 <b>개발자 모드 → 시뮬레이션 시나리오 강제 주입</b>을 쓰세요.</div>';
   h += scopePanel();
-  h += scopePanel();
   h += '<div class="sgrid">' + list.map(function (t) {
     var x = s[t], col = hexOf(x.status === 'normal' ? 'normal' : x.status);
     var f60 = x.forecast && x.forecast['60'];
@@ -4211,8 +4210,9 @@ function buildPfdSvg() {
     var x = PL + i * (cw + cgap), stc = col(c.status), p = clampN(c.level_pct || 0, 0, 100);
     var gx = x + 12, gy = cy + 38, gw = 17, gh = 48;
     g.push('<g>');
-    g.push('<rect x="' + x + '" y="' + cy + '" width="' + cw + '" height="' + chh + '" rx="11" style="fill:var(--panel)" stroke="' + stc + '" stroke-width="1.5"/>');
-    g.push('<rect x="' + x + '" y="' + cy + '" width="' + cw + '" height="4.5" rx="2" fill="' + stc + '"/>');
+    var clc = ' data-lv-col="' + esc(c.level_tag || '') + '"';
+    g.push('<rect x="' + x + '" y="' + cy + '" width="' + cw + '" height="' + chh + '" rx="11" style="fill:var(--panel)" stroke="' + stc + '" stroke-width="1.5"' + clc + ' data-col-attr="stroke"/>');
+    g.push('<rect x="' + x + '" y="' + cy + '" width="' + cw + '" height="4.5" rx="2" fill="' + stc + '"' + clc + ' data-col-attr="fill"/>');
     g.push('<text x="' + (x + 12) + '" y="' + (cy + 19) + '" font-size="10.6" font-weight="800" style="fill:var(--tx)">' + esc(c.id) + ' ' + esc(c.name) + '</text>');
     g.push('<text x="' + (x + 12) + '" y="' + (cy + 32) + '" font-size="8.8" style="fill:var(--tx3)">' + esc(c.chem || '') + ' → ' + esc((c.targets || []).join(' · ')) + '</text>');
     g.push('<rect x="' + gx + '" y="' + gy + '" width="' + gw + '" height="' + gh + '" rx="5" style="fill:var(--panel3)" stroke="var(--line)"/>');
@@ -4248,14 +4248,14 @@ function buildPfdSvg() {
       g.push('<rect x="' + (x + 1) + '" y="' + wBot + '" width="' + (bw - 2) + '" height="0" fill="' + (urg ? 'url(#wgd)' : 'url(#wg)') + '" data-lv-bar="' + esc(t.level_tag || '') + '" data-lv-fill data-y0="' + wTop + '" data-h="' + wH + '"/>');
       var waveD = 'M' + (x - 70) + ',0 q14,-4.6 28,0 t28,0 t28,0 t28,0 t28,0 t28,0 t28,0 t28,0 t28,0 t28,0';
       g.push('<g data-lv-bar="' + esc(t.level_tag || '') + '" data-lv-wave data-y0="' + wTop + '" data-h="' + wH + '" transform="translate(0,' + surf.toFixed(1) + ')"><path class="wave" d="' + waveD + '" fill="none" stroke="#F0FDFA" stroke-width="2.4" stroke-linecap="round" opacity=".9" style="--wdur:' + (3.2 + (i % 3) * 0.6) + 's"/></g>');
-      if (t.kind === 'react' || t.id === 'S-1106') {
-        for (var bb = 0; bb < 3; bb++) g.push('<circle class="bubble" cx="' + (x + bw * (0.28 + bb * 0.22)).toFixed(1) + '" cy="' + (wBot - 6 - bb * 9) + '" r="' + (1.5 + bb * 0.5).toFixed(1) + '" fill="#fff" opacity=".55" style="--bdur:' + (2.6 + bb * 0.9) + 's;animation-delay:' + (bb * 0.7) + 's"/>');
-      }
     } else {
       /* 수위계 없음: 값을 만들지 않고 '유체 통과'만 표현 */
       g.push('<rect x="' + (x + 1) + '" y="' + wTop + '" width="' + (bw - 2) + '" height="' + wH + '" fill="url(#hatch)" opacity=".55"/>');
       g.push('<line x1="' + (x + 4) + '" y1="' + (wTop + wH * 0.42) + '" x2="' + (x + bw - 4) + '" y2="' + (wTop + wH * 0.42) + '" stroke="#0891B2" stroke-width="2.2" class="flowline" style="--fdur:' + flowDur(inq, 2.2) + '" opacity=".55"/>');
       g.push('<text x="' + cx + '" y="' + (wTop + wH * 0.42 - 8) + '" text-anchor="middle" font-size="7.6" style="fill:var(--tx3)">수위계 없음</text>');
+    }
+    if (t.kind === 'react' || t.id === 'S-1106') {
+      for (var bb = 0; bb < 3; bb++) g.push('<circle class="bubble" cx="' + (x + bw * (0.3 + bb * 0.2)).toFixed(1) + '" cy="' + (wBot - 8 - bb * 10) + '" r="' + (1.5 + bb * 0.5).toFixed(1) + '" fill="#0891B2" opacity=".5" style="--bdur:' + (2.6 + bb * 0.9) + 's;animation-delay:' + (bb * 0.7) + 's"/>');
     }
     g.push('</g>');
     /* 교반기 / 스크레이퍼 */
