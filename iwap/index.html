@@ -599,6 +599,18 @@ html[data-theme="dark"] .cmdb{background:linear-gradient(90deg,rgba(45,212,191,.
   background:var(--dan-bg);color:var(--dan-tx);font-size:11.5px;font-weight:800}
 .lockbtn:hover{filter:brightness(.97)}
 
+/* tag / numeric cells must not break */
+td.tag,.tag{white-space:nowrap}
+td.num,th.num{white-space:nowrap}
+/* live demo banner */
+.demobar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:linear-gradient(90deg,#FFF1E8,#FFFBEB);
+  border:1px solid var(--warn-line);color:var(--warn-tx);border-radius:12px;padding:8px 12px;font-size:12px;font-weight:700;margin-bottom:10px}
+html[data-theme="dark"] .demobar{background:linear-gradient(90deg,rgba(234,88,12,.18),rgba(217,119,6,.1))}
+.demobar b{font-family:var(--mono);font-size:13px}
+.demobar .bt{margin-left:auto;display:flex;gap:6px}
+
+@media print{.cmdb,.demobar,.pfdbadge,.pfds-hint,#dev-pill{display:none!important}}
+
 </style>
 </head>
 <body>
@@ -2453,6 +2465,7 @@ function renderDash() {
     (ds.sufficiency && !ds.sufficiency.trend_ok ? '<span class="chip">⚠ 데이터 부족 — 규칙 기반만 가동</span>' : '') + '</div>' +
     '<h2>' + esc(head) + '</h2><div class="summary">' + esc(sub) + '</div>' +
     '<div class="hero-meta" style="margin-top:8px">' +
+      (LIVE.on ? '<span class="flowpill"><span style="width:6px;height:6px;border-radius:50%;background:var(--acc);display:inline-block"></span>LIVE 데모 ' + esc(SCEN_LABEL[LIVE.scen] || '') + '</span>' : '') +
       '<span class="chip">설계 ' + fmtInt(A.facility.design_capacity_m3d) + ' m³/d</span>' +
       '<span class="chip">배출허용: pH 5.8~8.6 / COD 130 / TOC 75</span>' +
       '<span class="chip">표본 ' + fmtInt(ds.count) + '값 · ' + ds.tags + '태그</span>' +
@@ -2470,6 +2483,8 @@ function renderDash() {
   if (f.length) {
     h += '<div class="alertbar ' + f[0].level + '"><span>⚠</span><span>' + esc(A.composite.summary || '') + '</span><button class="btn sm" style="margin-left:auto;background:rgba(255,255,255,.2);border-color:transparent;color:#fff" data-act="go" data-arg="diag">진단 상세 →</button></div>';
   }
+
+  h += liveDemoBanner();
 
   // KPIs
   var kp = [];
@@ -4370,6 +4385,21 @@ function dashLiveSection() {
       var x = A.sensors[t];
       return '<span class="chip"><span class="mono" style="font-weight:800" data-lv="' + esc(t) + '" data-lv-dec="' + x.decimals + '">' + fmt(x.value, x.decimals) + '</span>&nbsp;' + esc(x.unit) + '</span>';
     }).join('') + '</div></div></section>';
+}
+
+/* ------------------------------------------------------------------ 데모 배너 */
+function liveDemoBanner() {
+  if (!LIVE.on || LIVE.scen === 'normal') return '';
+  var ph = A.roles.out_ph ? A.sensors[A.roles.out_ph] : null;
+  var iq = A.roles.in_q ? A.sensors[A.roles.in_q] : null;
+  var c1 = A.sensors['LT-1701'];
+  var parts = [];
+  if (ph) parts.push('방류 pH <b data-lv="' + esc(ph.tag) + '" data-lv-dec="2">' + fmt(ph.value, 2) + '</b>');
+  if (iq) parts.push('유입 <b data-lv="' + esc(iq.tag) + '" data-lv-dec="2">' + fmt(iq.value, 2) + '</b> m³/h');
+  if (c1) parts.push('황산 잔량 <b data-lv="LT-1701" data-lv-dec="1">' + fmt(c1.value, 1) + '</b>%');
+  return '<div class="demobar"><span class="badge" style="background:var(--dan);color:#fff">LIVE 데모</span>' +
+    '<span>' + esc(SCEN_LABEL[LIVE.scen] || LIVE.scen) + ' 시나리오 진행 중 — </span>' + parts.join('<span style="opacity:.5">·</span>') +
+    '<span class="bt"><button class="btn sm" data-act="live-reset">↺ 정상 복귀</button><button class="btn sm ghost" data-act="live-toggle">■ 정지</button></span></div>';
 }
 
 /* ------------------------------------------------------------------ 화면: 실시간 스코프 */
