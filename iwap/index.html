@@ -3792,8 +3792,14 @@ ACTIONS['copy-ai'] = function () {
   function fallback() {
     try {
       var ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
-      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); toast('진단 리포트 문구를 복사했습니다', 'ok');
-    } catch (e) { toast('복사가 차단되었습니다 — 보고서 HTML로 내보내세요', 'err'); }
+      document.body.appendChild(ta); ta.select();
+      var okc = false; try { okc = document.execCommand('copy'); } catch (e2) {}
+      ta.remove();
+      if (okc) { toast('진단 리포트 문구를 복사했습니다', 'ok'); return; }
+    } catch (e) {}
+    openModal('<h3>진단 리포트 문구</h3><div class="small">이 화면에서는 자동 복사가 막혀 있습니다. 아래 글자를 길게 눌러 전체 선택한 뒤 복사하세요.</div>' +
+      '<textarea class="inp" id="copybox" readonly style="min-height:260px;margin-top:8px;font-size:11.5px;line-height:1.55;white-space:pre-wrap">' + esc(txt) + '</textarea>' +
+      '<div class="acts"><button class="btn ghost" data-act="modal-close">닫기</button><button class="btn primary" data-act="copy-select">전체 선택</button></div>');
   }
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function () { toast('진단 리포트 문구를 복사했습니다', 'ok'); }).catch(fallback);
   else fallback();
@@ -4476,6 +4482,13 @@ ACTIONS['live-toggle'] = function () { if (LIVE.on) liveStop(); else liveStart()
 ACTIONS['live-scn'] = function (k) { liveScenario(k); };
 ACTIONS['live-reset'] = function () { liveReset(); };
 ACTIONS['scope-tag'] = function (v) { LIVE.tag = v; render(); drawScope(); };
+ACTIONS['copy-select'] = function () {
+  var t = document.getElementById('copybox');
+  if (!t) return;
+  t.focus(); t.select();
+  try { if (document.execCommand('copy')) { toast('복사했습니다', 'ok'); return; } } catch (e) {}
+  toast('길게 눌러 전체 선택 후 복사하세요');
+};
 ACTIONS['dev-tap'] = function () { devTap(); };
 ACTIONS['dev-key'] = function (k) {
   if (!S.pwBuf) S.pwBuf = '';
