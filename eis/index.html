@@ -2877,12 +2877,19 @@ function renderSettings(){
 function renderAiCard(){
   const ai = (S && S.ai) || {};
   const prov = ai.provider || 'gemini';
+  const isStatic = !!window.__EIS_STATIC__;   // GitHub Pages 정적 배포본(서버 없음)
   const st = $('#aiProvState');
   if(st){
     st.textContent = ai.off ? 'AI OFF · 규칙 기반' : (ai.linked ? (ai.providerLabel+' 연동됨 · '+(ai.model||'')) : (ai.providerLabel||'AI')+' 키 미등록');
     st.className = 'state ' + (ai.linked ? 'ok' : 'no');
   }
   const box = $('#aiProvBtns');
+  if(box && isStatic){
+    if(st){ st.textContent = '정적 페이지 — AI는 서버판에서'; st.className = 'state no'; }
+    box.innerHTML = '<div class="mini muted" style="line-height:1.6">정적(GitHub Pages) 페이지에는 서버가 없어 <b>AI 제공자·키를 저장할 수 없습니다</b>. AI 브리핑·근거 질의는 Pickle 앱의 <b>EIS 미니앱(서버판)</b>에서 Google Gemini(무료 티어) 또는 OpenAI 키로 동작하며, 이 페이지는 내장 수집본 기반 <b>규칙 요약</b>을 보여 줍니다.</div>';
+    ['#aiModelSel','#aiTestBtn','#aiDeleteBtn'].forEach(sel=>{ const el=$(sel); if(el) el.disabled = true; });
+    return;
+  }
   if(box){
     const provs = ai.providers || [
       {id:'gemini',label:'Google Gemini'},{id:'openai',label:'OpenAI'},{id:'off',label:'OFF · 사용 안 함'}];
