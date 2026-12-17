@@ -42,7 +42,7 @@ window.__STANDALONE__=true; window.__NO_BACKEND__=true; window.__EIS_STATIC__=tr
      OpenAI 는 브라우저 직접 호출(CORS)이 막혀 있어 서버판에서만 동작한다. */
 window.EcoAI = (function(){
   var SPEC = {
-    gemini:{label:'Google Gemini',def:'gemini-2.5-flash',models:['gemini-2.5-flash','gemini-2.5-flash-lite','gemini-2.0-flash','gemini-2.5-pro'],hint:'AIza… (aistudio.google.com/apikey)'},
+    gemini:{label:'Google Gemini',def:'gemini-3.1-flash-lite',models:['gemini-3.1-flash-lite','gemini-flash-lite-latest','gemini-3.5-flash-lite','gemini-3.8-flash'],hint:'AIza… (aistudio.google.com/apikey)'},
     openai:{label:'OpenAI',def:'gpt-4o-mini',models:['gpt-4o-mini','gpt-4o','gpt-4.1-mini','gpt-4.1'],hint:'sk-proj-… (platform.openai.com/api-keys)'},
     off:{label:'AI 사용 안 함',def:'',models:[],hint:''}
   };
@@ -54,6 +54,7 @@ window.EcoAI = (function(){
   function localRead(){ try{ return JSON.parse(localStorage.getItem(LS)||'{}')||{}; }catch(e){ return {}; } }
   function localWrite(o){ try{ localStorage.setItem(LS, JSON.stringify(o)); return true; }catch(e){ return false; } }
   function specOf(p){ return SPEC[p]||SPEC.gemini; }
+function migGemModel(m){ m=String(m||''); return /^gemini-(2\.5|2\.0)-/.test(m)?'gemini-3.1-flash-lite':m; }
   function localStatus(){
     var l=localRead(), p=(l.provider==='openai'||l.provider==='off')?l.provider:'gemini', sp=specOf(p);
     var has=!!l.key, model=l.model||sp.def||'';
@@ -64,14 +65,14 @@ window.EcoAI = (function(){
                  {id:'openai',label:SPEC.openai.label,models:SPEC.openai.models,default:SPEC.openai.def,keyHint:SPEC.openai.hint},
                  {id:'off',label:'AI 사용 안 함',models:[],default:'',keyHint:''}]};
   }
-  function peek(){ return cached || (backendReady()?{provider:'gemini',providerLabel:'Google Gemini',configured:false,off:false,model:'gemini-2.5-flash'}:(cached=localStatus())); }
+  function peek(){ return cached || (backendReady()?{provider:'gemini',providerLabel:'Google Gemini',configured:false,off:false,model:'gemini-3.1-flash-lite'}:(cached=localStatus())); }
   function status(force){
     if(!backendReady()){ cached=localStatus(); return Promise.resolve(cached); }
     if(cached && !force) return Promise.resolve(cached);
     return fetch('api/ai/config').then(function(r){return r.json();}).then(function(d){
-      cached = (d&&typeof d==='object'&&d.ok!==false)?Object.assign({backend:true},d):{provider:'gemini',providerLabel:'Google Gemini',configured:false,off:false,model:'gemini-2.5-flash',providers:[],backend:true};
+      cached = (d&&typeof d==='object'&&d.ok!==false)?Object.assign({backend:true},d):{provider:'gemini',providerLabel:'Google Gemini',configured:false,off:false,model:'gemini-3.1-flash-lite',providers:[],backend:true};
       return cached;
-    }).catch(function(){ cached={provider:'gemini',providerLabel:'Google Gemini',configured:false,off:false,model:'gemini-2.5-flash',providers:[]}; return cached; });
+    }).catch(function(){ cached={provider:'gemini',providerLabel:'Google Gemini',configured:false,off:false,model:'gemini-3.1-flash-lite',providers:[]}; return cached; });
   }
   function post(action, body){
     return fetch('api/ai/config',{method:'POST',headers:{'Content-Type':'application/json'},
@@ -118,10 +119,10 @@ window.EcoAI = (function(){
     return post('test',{provider:p});
   }
   function geminiDirect(system, userText, maxTokens){
-    var l=localRead(), key=l.key||'', model=l.model||SPEC.gemini.def;
+    var l=localRead(), key=l.key||'', model=migGemModel(l.model)||SPEC.gemini.def;
     if(!key) return Promise.reject(new Error('이 브라우저에 저장된 Gemini 키가 없습니다'));
     var gen={temperature:0.2,maxOutputTokens:maxTokens||700};
-    if(model.indexOf('flash')>=0) gen.thinkingConfig={thinkingBudget:0};
+    if(model.indexOf('flash')>=0 && model.indexOf('lite')<0) gen.thinkingConfig={thinkingBudget:0};
     return fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{
       method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},
       body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents:[{role:'user',parts:[{text:userText}]}],generationConfig:gen})
@@ -258,7 +259,7 @@ ${e.calc.basis}`,e.calc.caution?`[주의] ${e.calc.caution}`:""].filter(Boolean)
   const [s,a]=z.useState(!1);
   const [c,y]=z.useState(!1);
   const [v,k]=z.useState("");
-  const [S,w]=z.useState(window.EcoAI?window.EcoAI.peek():{provider:"gemini",configured:false,off:false,model:"gemini-2.5-flash"});
+  const [S,w]=z.useState(window.EcoAI?window.EcoAI.peek():{provider:"gemini",configured:false,off:false,model:"gemini-3.1-flash-lite"});
   const [q,T]=z.useState(null);
   z.useEffect(()=>{let live=true;window.EcoAI.status(false).then(x=>{if(live)w(x);});return ()=>{live=false};},[]);
   z.useEffect(()=>{o(null);},[e.calc&&e.calc.id]);
@@ -322,7 +323,7 @@ ${e.calc.basis}`,e.calc.caution?`[주의] ${e.calc.caution}`:""].filter(Boolean)
       u.jsxs("div",{className:"mt-1.5 flex flex-wrap gap-1.5",children:[
         pv("gemini","Google Gemini (무료)"),pv("openai","OpenAI"),pv("off","OFF · 사용 안 함")]}),
       u.jsx("p",{className:"mt-1.5 text-[10px] leading-relaxed",style:{color:"var(--ink-10)"},
-        children:"기본값은 Google Gemini(gemini-2.5-flash 무료 티어)입니다. OFF 로 두면 계산기별 무료 내장 답변으로 동작합니다."}),
+        children:"기본값은 Google Gemini(gemini-3.1-flash-lite 무료 티어)입니다. OFF 로 두면 계산기별 무료 내장 답변으로 동작합니다."}),
       !off&&u.jsxs(u.Fragment,{children:[
         u.jsx("label",{className:"mt-2 block text-[10.5px] font-semibold",style:{color:"var(--ink-7)"},htmlFor:"ai-key",
           children:(S.providerLabel||"Google Gemini")+" API 키 "+(on?"(교체)":"(선택)")}),

@@ -2976,7 +2976,7 @@ const state = {
   data: null, pred: null, horizon: 12, mode: 'toc', busy: false,
   rows: [], total: 0, start: 0, limit: 30,
   editIdx: null, editArmed: false, delArmed: false,
-  tags: [], ai: { on: false, provider: 'gemini', model: 'gemini-2.5-flash', configured: false, masked: '', off: false }, hrtAuto: true, field: null,
+  tags: [], ai: { on: false, provider: 'gemini', model: 'gemini-3.1-flash-lite', configured: false, masked: '', off: false }, hrtAuto: true, field: null,
   pidSel: null, pidWide: null, sim: null, simRes: null, simBusy: false, chartPts: null,
   view: 'ops', undoStack: []
 };
@@ -2996,9 +2996,10 @@ function aiStoreRead(){
   o = (o && typeof o === 'object') ? o : {};
   return { provider: o.provider || 'gemini',
     keys: Object.assign({gemini: '', openai: ''}, o.keys || {}),
-    models: Object.assign({gemini: 'gemini-2.5-flash', openai: 'gpt-4o-mini'}, o.models || {}) };
+    models: Object.assign({gemini: 'gemini-3.1-flash-lite', openai: 'gpt-4o-mini'}, o.models || {}) };
 }
 function aiStoreWrite(o){ try { localStorage.setItem(AI_STORE_KEY, JSON.stringify(o)); } catch (e) {} }
+function migGemModel(m){ m=String(m||''); return /^gemini-(2\.5|2\.0)-/.test(m)?'gemini-3.1-flash-lite':m; }
 function aiMask(k){ if (!k) return ''; return k.length <= 8 ? (k.slice(0, 2) + '...') : (k.slice(0, 4) + '...' + k.slice(-4)); }
 function staticAiStatus(){
   const o = aiStoreRead(); const p = o.provider;
@@ -3024,7 +3025,7 @@ async function aiFetchJson(url, opts, timeoutMs){
 }
 async function aiCall(prov, key, model, sysMsg, userText, jsonMode){
   if (prov === 'gemini'){
-    const mdl = model || 'gemini-2.5-flash';
+    const mdl = migGemModel(model) || 'gemini-3.1-flash-lite';
     const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(mdl) + ':generateContent?key=' + encodeURIComponent(key);
     const body = { system_instruction: { parts: [{ text: sysMsg }] },
       contents: [{ role: 'user', parts: [{ text: userText }] }],

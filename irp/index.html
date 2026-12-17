@@ -1075,11 +1075,12 @@ const AI_LOCAL_KEY='irp_ai_key_local';
 /* 단독 HTML(GitHub Pages 등)에서는 브라우저가 Gemini 를 직접 부른다. Gemini API 는 CORS 를 허용하고,
    OpenAI 는 허용하지 않아 단독 파일에서는 Gemini 만 실제 호출이 된다. 키는 이 브라우저에만 둔다. */
 const AI_PROVIDER_SPECS_JS={
-  gemini:{label:'Google Gemini',default:'gemini-2.5-flash',models:['gemini-2.5-flash','gemini-2.5-flash-lite','gemini-2.0-flash','gemini-2.5-pro'],keyHint:'AIza… (aistudio.google.com/apikey)',help:'aistudio.google.com/apikey 에서 무료 티어 키를 발급합니다.'},
+  gemini:{label:'Google Gemini',default:'gemini-3.1-flash-lite',models:['gemini-3.1-flash-lite','gemini-flash-lite-latest','gemini-3.5-flash-lite','gemini-3.8-flash'],keyHint:'AIza… (aistudio.google.com/apikey)',help:'aistudio.google.com/apikey 에서 무료 티어 키를 발급합니다.'},
   openai:{label:'OpenAI',default:'gpt-4o-mini',models:['gpt-4o-mini','gpt-4o','gpt-4.1-mini','gpt-4.1'],keyHint:'sk-proj-… (platform.openai.com/api-keys)',help:'OpenAI 는 브라우저 직접 호출(CORS)이 막혀 있어 미니앱(서버)판에서만 동작합니다.'},
   off:{label:'AI 사용 안 함',default:'',models:[],keyHint:'',help:'AI 를 끄면 내부 규칙 엔진(사내 지식 템플릿)만 사용합니다.'}
 };
 function aiProviderSpec(id){ return AI_PROVIDER_SPECS_JS[id]||AI_PROVIDER_SPECS_JS.gemini; }
+function migGemModel(m){ m=String(m||''); return /^gemini-(2\.5|2\.0)-/.test(m)?'gemini-3.1-flash-lite':m; }
 function aiLocalKey(){ try{ const raw=localStorage.getItem(AI_LOCAL_KEY); const o=raw?JSON.parse(raw):null; return (o&&typeof o==='object')?o:null; }catch(e){ return null; } }
 function aiLocalSave(obj){ try{ localStorage.setItem(AI_LOCAL_KEY, JSON.stringify(obj)); return true; }catch(e){ return false; } }
 function aiLocalStatus(){
@@ -1087,7 +1088,7 @@ function aiLocalStatus(){
   const prov=(lk.provider==='openai'||lk.provider==='off')?lk.provider:'gemini';
   const spec=aiProviderSpec(prov);
   const hasKey=!!lk.key;
-  const model=lk.model||spec.default||'';
+  const model=migGemModel(lk.model)||spec.default||'';
   return { ok:true, backend:false, standalone:true, provider:prov, providerLabel:spec.label,
     off:prov==='off', configured:hasKey, masked:lk.mask||'', model:model, models:spec.models.slice(),
     modelDefault:spec.default, keyHint:spec.keyHint, help:spec.help, source:hasKey?'local':'',
@@ -1137,12 +1138,12 @@ async function aiGeminiDirect(system, userText, photos, jsonMode, maxTokens){
   const lk=aiLocalKey()||{};
   const key=String(lk.key||'');
   if(!key) throw new Error('이 브라우저에 저장된 Gemini 키가 없습니다');
-  const model=String(lk.model||aiProviderSpec('gemini').default);
+  const model=String(migGemModel(lk.model)||aiProviderSpec('gemini').default);
   const parts=[{text:userText}];
   (photos||[]).forEach(d=>{ const m=/^data:(image\/[A-Za-z0-9.+-]+);base64,([A-Za-z0-9+/=\s]+)$/.exec(String(d||'')); if(m) parts.push({inlineData:{mimeType:m[1],data:m[2].replace(/\s+/g,'')}}); });
   const gen={temperature:0.2,maxOutputTokens:maxTokens||1800};
   if(jsonMode) gen.responseMimeType='application/json';
-  if(model.indexOf('flash')>=0) gen.thinkingConfig={thinkingBudget:0};
+  if(model.indexOf('flash')>=0 && model.indexOf('lite')<0) gen.thinkingConfig={thinkingBudget:0};
   const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{
     method:'POST', headers:{'Content-Type':'application/json','x-goog-api-key':key},
     body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents:[{role:'user',parts:parts}],generationConfig:gen})});
@@ -5346,7 +5347,7 @@ Views.settings = function(){
     +(backend?'':'<div class="banner o">'+ico('alert',14)+'<div><b>단일 HTML 파일 모드</b> — <b>Google Gemini 키</b>는 <b>이 브라우저(localStorage)</b>에만 저장되고 브라우저가 Gemini 를 직접 호출합니다(Gemini API 는 CORS 허용). OpenAI 는 브라우저 직접 호출이 막혀 있어 Pickle 앱의 <b>미니앱(서버)판</b>에서 씁니다. 키가 없으면 내부 규칙 엔진으로 동작합니다.</div></div>')
     +'<div class="field"><label>AI 제공자</label><div class="inline" style="gap:6px;flex-wrap:wrap">'
       +provBtn('gemini','Google Gemini (무료)')+provBtn('openai','OpenAI')+provBtn('off','OFF · 사용 안 함')+'</div>'
-      +'<div class="hintline">기본값은 <b>Google Gemini</b>('+esc(provSpec.default||'gemini-2.5-flash')+' · 무료 티어)입니다. <b>OFF</b> 로 두면 AI 호출 없이 내부 규칙 엔진(사내 지식 템플릿 '+HAZ_TEMPLATES.length+'종)만 씁니다. 제공자를 바꿔도 기존 평가 데이터(localStorage/JSON 백업)는 그대로 남습니다.</div></div>'
+      +'<div class="hintline">기본값은 <b>Google Gemini</b>('+esc(provSpec.default||'gemini-3.1-flash-lite')+' · 무료 티어)입니다. <b>OFF</b> 로 두면 AI 호출 없이 내부 규칙 엔진(사내 지식 템플릿 '+HAZ_TEMPLATES.length+'종)만 씁니다. 제공자를 바꿔도 기존 평가 데이터(localStorage/JSON 백업)는 그대로 남습니다.</div></div>'
     +(aiProv==='off'
       ? '<div class="banner o" style="margin-top:8px">'+ico('alert',14)+'<div><b>AI OFF</b> — 위험요인 분석·주제 자동 생성은 내부 규칙 엔진으로 동작합니다. 다시 쓰려면 <b>Google Gemini</b> 또는 <b>OpenAI</b> 를 고르세요.</div></div>'
       : '<div class="aimode-box"><div style="flex:1;min-width:190px">'
@@ -5372,7 +5373,7 @@ Views.settings = function(){
               : '단독 파일에서는 키를 <b>이 브라우저(localStorage)에만</b> 저장합니다(기기·브라우저를 바꾸면 사라짐). 저장한 키로 이 페이지가 Gemini 를 직접 호출합니다.'))+'</div></div>'
         +'<div class="field"><label>모델</label><div class="keyrow" style="flex-wrap:nowrap">'
           +'<select class="in" id="aiModel" data-act="aiModelSel" style="max-width:250px">'+aiModelOpts+'</select><button class="btn sm gh" data-act="aiSaveModel"'+(aiCfg?'':' disabled style="opacity:.5"')+'>모델만 변경</button></div>'
-          +'<div class="hintline">Gemini 기본은 <b>gemini-2.5-flash</b>(무료 티어). 모델에 따라 정확도·속도·한도가 달라집니다.'+(aiProv==='openai'?' OpenAI 모델·토큰은 사용자 OpenAI 계정으로 과금됩니다.':'')+'</div></div>'
+          +'<div class="hintline">Gemini 기본은 <b>gemini-3.1-flash-lite</b>(무료 티어). 모델에 따라 정확도·속도·한도가 달라집니다.'+(aiProv==='openai'?' OpenAI 모델·토큰은 사용자 OpenAI 계정으로 과금됩니다.':'')+'</div></div>'
         +aiTestBox)
     +'<div class="hr"></div>'
     +'<div class="ai-mode-note">· AI 가 OFF 이거나 키가 없거나 호출이 실패하면 <b>자동으로 내부 규칙 엔진</b>으로 대체하고, 결과 배지에 어느 엔진이 만든 결과인지 표시합니다.<br>'
@@ -9411,7 +9412,7 @@ async function refreshAiStatus(force){
   }catch(e){ S.aiStatus=null; }
   if(!S.aiStatus){
     S.aiStatus={ok:false,backend:true,provider:'gemini',providerLabel:'Google Gemini',off:false,
-      configured:false,masked:'',model:'gemini-2.5-flash',models:aiProviderSpec('gemini').models,
+      configured:false,masked:'',model:'gemini-3.1-flash-lite',models:aiProviderSpec('gemini').models,
       providers:[],source:'',engineLabel:'내부 규칙 엔진 모드'};
   }
   if(!('configured' in S.aiStatus)) S.aiStatus.configured=false;

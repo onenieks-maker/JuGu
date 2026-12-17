@@ -1942,13 +1942,13 @@ function delUser(id){
 /* ============ LIVE: 실시간 법령·AI 확장 ============ */
 const PROVIDER_UI = { gemini:'Gemini', openai:'OpenAI', off:'OFF' };
 const AI_MODELS = {
-  gemini: ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.5-pro', 'gemini-2.0-flash'],
+  gemini: ['gemini-3.1-flash-lite', 'gemini-flash-lite-latest', 'gemini-3.5-flash-lite', 'gemini-3.8-flash'],
   openai: ['gpt-4o-mini', 'gpt-4.1-mini', 'gpt-4o', 'gpt-4.1']
 };
 const LIVE = {
   mode: 'checking',      // checking | backend | static | offline
   status: null,
-  settings: { provider:'gemini', aiOn:false, masked:'', model:'gemini-2.5-flash', models: AI_MODELS },
+  settings: { provider:'gemini', aiOn:false, masked:'', model:'gemini-3.1-flash-lite', models: AI_MODELS },
   open: false,
   busy: false,
   aiBusy: false,
@@ -1972,7 +1972,7 @@ function settingFromPub(p){
   const aiOn = (p.ai_enabled !== undefined) ? !!p.ai_enabled : (provider !== 'off' && !!(p.gemini || p.openai));
   const masked = p.key_masked || (provider === 'openai' ? (p.openai_masked || '') : (p.gemini_masked || ''));
   const models = (p.models && p.models.gemini) ? p.models : AI_MODELS;
-  const model = p.model || (provider === 'openai' ? 'gpt-4o-mini' : 'gemini-2.5-flash');
+  const model = (/^gemini-(2\.5|2\.0)-/.test(String(p.model||'')) ? 'gemini-3.1-flash-lite' : p.model) || (provider === 'openai' ? 'gpt-4o-mini' : 'gemini-3.1-flash-lite');
   return { provider:provider, aiOn:aiOn, masked:masked, model:model, models:models };
 }
 async function apiCall(method, path, body){
@@ -2271,7 +2271,7 @@ function fillModelOptions(provider, current){
   const cur = current || (list[0] || '');
   sel.innerHTML = list.map(function(m){
     const label = (provider === 'gemini')
-      ? (m + (m === 'gemini-2.5-flash' ? ' · 빠름·무료 티어 권장' : (m === 'gemini-2.5-pro' ? ' · 정확도 우선' : '')))
+      ? (m + (m === 'gemini-3.1-flash-lite' ? ' · 빠름·무료 티어 권장' : (m === 'gemini-3.8-flash' ? ' · 정확도 우선' : '')))
       : (m + (m === 'gpt-4o-mini' ? ' · 빠름·저렴 (권장)' : ((m === 'gpt-4o' || m === 'gpt-4.1') ? ' · 정확도 우선' : '')));
     return '<option value="' + esc(m) + '"' + (m === cur ? ' selected' : '') + '>' + esc(label) + '</option>';
   }).join('') + (list.indexOf(cur) < 0 ? '<option value="' + esc(cur) + '" selected hidden>' + esc(cur) + '</option>' : '');
