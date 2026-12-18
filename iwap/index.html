@@ -681,6 +681,88 @@ details.qx .qxol b{color:var(--tx)}
 @media (max-width:560px){
   .sr-chip,.sr-pill{min-height:36px}
 }
+
+/* ===== v3.2 🏭 3D 디지털 트윈 공정 관제 ===== */
+.tw-card{position:relative;padding:12px}
+.tw-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.tw-bar .tw-grp{display:flex;gap:4px;align-items:center;padding:3px;border:1px solid var(--line);border-radius:11px;background:var(--panel2);max-width:100%}
+.tw-bar .tw-sp{margin-left:auto;display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.tw-bar .btn.sm{min-height:36px}
+.tw-stagewrap{position:relative;min-width:0}
+.tw-stage{position:relative;width:100%;height:560px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--panel3);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.tw-stage:active{cursor:grabbing}
+@media (max-width:1079px){.tw-stage{height:480px}}
+@media (max-width:560px){.tw-stage{height:min(60vh,420px);min-height:300px}}
+.tw-canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+.tw-labels{position:absolute;left:0;top:0;right:0;bottom:0;pointer-events:none;overflow:hidden}
+.tw-lbl{position:absolute;left:0;top:0;display:flex;align-items:center;gap:4px;padding:2px 6px 2px 5px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.90);color:var(--tx);font-size:10px;font-weight:700;line-height:1.3;white-space:nowrap;pointer-events:auto;cursor:pointer;box-shadow:0 2px 8px -3px rgba(15,36,51,.25);will-change:transform;min-height:0}
+html[data-theme="dark"] .tw-lbl{background:rgba(24,36,47,.88)}
+.tw-lbl i{width:7px;height:7px;border-radius:50%;background:#0D9488;flex:0 0 auto;display:block}
+.tw-lbl.caution i{background:var(--cau)}
+.tw-lbl.warning i,.tw-lbl.danger i{background:var(--dan);animation:twblink .72s steps(1,end) infinite}
+.tw-lbl.unknown i{background:var(--unk)}
+.tw-lbl.warning,.tw-lbl.danger{border-color:var(--dan-line);color:var(--dan-tx)}
+@keyframes twblink{0%,49%{opacity:1}50%,100%{opacity:.2}}
+.tw-lbl.on{border-color:var(--acc2);box-shadow:0 0 0 2px var(--acc-soft),0 2px 8px -3px rgba(15,36,51,.3);z-index:4}
+.tw-lbl em{font-style:normal;font-family:var(--mono);font-weight:600;font-size:9.5px;color:var(--tx2)}
+.tw-lbl.minor{display:none}
+@media (min-width:900px){.tw-lbl.minor{display:flex}}
+.tw-badge{position:absolute;left:10px;top:10px;display:flex;gap:5px;align-items:center;font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:99px;background:rgba(255,255,255,.86);border:1px solid var(--line);color:var(--tx2);pointer-events:none;letter-spacing:.01em}
+html[data-theme="dark"] .tw-badge{background:rgba(24,36,47,.84)}
+.tw-badge b{font-family:var(--mono);font-weight:700;color:var(--acc)}
+.tw-hint{position:absolute;right:10px;top:10px;font-size:10px;color:var(--tx2);background:rgba(255,255,255,.84);border:1px solid var(--line);border-radius:99px;padding:3px 9px;pointer-events:none;white-space:nowrap}
+html[data-theme="dark"] .tw-hint{background:rgba(24,36,47,.84)}
+@media (max-width:640px){.tw-hint{display:none}}
+.tw-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 2px 2px;font-size:11px;color:var(--tx2)}
+.tw-legend span{display:inline-flex;align-items:center;gap:5px}
+.tw-legend i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.tw-legend i.n{background:#0D9488}
+.tw-legend i.c{background:var(--cau)}
+.tw-legend i.w{background:var(--dan);animation:twblink .72s steps(1,end) infinite}
+.tw-legend i.u{background:var(--unk)}
+.tw-hud{position:absolute;left:10px;bottom:10px;width:352px;max-width:calc(100% - 20px);max-height:calc(100% - 20px);overflow:auto;background:rgba(255,255,255,.97);border:1px solid var(--acc-line);border-radius:14px;box-shadow:0 14px 34px -14px rgba(13,80,100,.45);padding:11px 12px;z-index:6;min-width:0}
+html[data-theme="dark"] .tw-hud{background:rgba(24,36,47,.97)}
+.tw-hud.empty{display:none}
+@media (max-width:760px){.tw-hud{position:static;width:auto;max-width:none;max-height:none;margin-top:10px;box-shadow:var(--shadow)}}
+.tw-hud-h{display:flex;align-items:center;gap:6px;font-size:12.5px;flex-wrap:wrap}
+.tw-hud-h b{flex:1;min-width:120px;font-size:12.5px;font-weight:800;line-height:1.3}
+.tw-x{margin-left:auto;width:36px;height:36px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--tx2);font-size:13px;flex:0 0 auto}
+.tw-hud-sub{font-size:11px;color:var(--tx3);margin:3px 0 7px;line-height:1.45}
+.tw-hud-sec{font-size:10.5px;font-weight:800;color:var(--acc);letter-spacing:.03em;margin:9px 0 4px;display:flex;align-items:center;gap:6px}
+.tw-hud-sec::after{content:"";flex:1;height:1px;background:var(--line)}
+.tw-srow{border:1px solid var(--line);border-radius:10px;padding:6px 8px;margin-bottom:5px;background:var(--panel2);min-width:0}
+.tw-srow.caution{border-color:var(--cau-line);background:var(--cau-bg)}
+.tw-srow.warning{border-color:var(--warn-line);background:var(--warn-bg)}
+.tw-srow.danger{border-color:var(--dan-line);background:var(--dan-bg)}
+.tw-sr1{display:flex;align-items:center;gap:5px;font-size:11px;min-width:0;flex-wrap:wrap}
+.tw-sr1 .tg{font-family:var(--mono);font-weight:700;color:var(--acc)}
+.tw-sr1 .nm{color:var(--tx2);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.tw-sr2{display:flex;align-items:baseline;gap:4px;flex-wrap:wrap;margin-top:2px}
+.tw-sr2 b{font-family:var(--mono);font-size:16px;font-weight:800}
+.tw-sr2 em{font-style:normal;font-size:10px;color:var(--tx3)}
+.tw-sr2 span{font-size:10.5px;color:var(--tx2);font-family:var(--mono);word-break:break-word}
+.tw-sr3{margin-top:3px;display:flex;gap:3px;flex-wrap:wrap}
+.st.sm{font-size:10px;padding:1px 6px}
+.tw-find{border:1px solid var(--warn-line);border-left-width:3px;border-radius:9px;padding:6px 8px;margin-bottom:5px;font-size:11px;background:var(--panel2);line-height:1.5;min-width:0}
+.tw-find.danger{border-color:var(--dan-line)}
+.tw-find.caution{border-color:var(--cau-line)}
+.tw-fh{display:flex;align-items:center;gap:5px;font-weight:800;flex-wrap:wrap}
+.tw-find ul{margin:3px 0 0;padding-left:16px}
+.tw-find li{margin:1px 0;color:var(--tx2)}
+.tw-fl{color:var(--tx2);margin-top:3px}
+.tw-fl b{color:var(--tx);font-weight:700}
+.tw-ok{font-size:11px;color:var(--ok-tx);background:var(--ok-bg);border:1px solid var(--ok-line);border-radius:9px;padding:6px 8px}
+.tw-chips{display:flex;flex-wrap:wrap;gap:5px}
+.tw-chip{display:inline-flex;align-items:center;gap:5px;min-height:38px;padding:4px 9px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-size:11px;font-weight:700;color:var(--tx);white-space:nowrap}
+.tw-chip i{width:8px;height:8px;border-radius:50%;background:#0D9488;flex:0 0 auto}
+.tw-chip span{font-family:var(--mono);font-weight:600;font-size:10.5px;color:var(--tx2)}
+.tw-chip.caution{border-color:var(--cau-line);background:var(--cau-bg)}
+.tw-chip.caution i{background:var(--cau)}
+.tw-chip.warning,.tw-chip.danger{border-color:var(--dan-line);background:var(--dan-bg);color:var(--dan-tx)}
+.tw-chip.warning i,.tw-chip.danger i{background:var(--dan);animation:twblink .72s steps(1,end) infinite}
+.tw-chip.unknown i{background:var(--unk)}
+.tw-chip.on{box-shadow:0 0 0 2px var(--acc2);border-color:var(--acc2)}
+@media print{.tw-bar{display:none!important}}
 </style>
 </head>
 <body>
@@ -2085,6 +2167,7 @@ var LS = {theme: 'iwap.v2.theme', cfg: 'iwap.v2.config', readings: 'iwap.v2.read
 var TABS = [
   {k: 'dash', n: '종합 관제', i: '◉', en: 'CONTROL', desc: '핵심 지표·공정 상태·원인·조치'},
   {k: 'pfd', n: '공정도', i: '⛁', en: 'P&ID', desc: '유입→반응→침전→여과→방류 공정 흐름'},
+  {k: 'twin', n: '3D 관제', i: '🏭', en: 'DIGITAL TWIN', desc: '3D 디지털 트윈 공정 관제 — 설비 탭 진단'},
   {k: 'live', n: '실시간', i: '⌁', en: 'LIVE TAGS', desc: '센서별 실시간 값·변화율·이상 플래그'},
   {k: 'fore', n: '예측', i: '⟋', en: 'FORECAST', desc: '추세 예측·신뢰구간·임계 도달 예상'},
   {k: 'diag', n: '진단', i: '⚕', en: 'DIAGNOSIS', desc: '10개 시나리오·원인·현장 확인·조치'},
@@ -3912,7 +3995,7 @@ function renderGuide() {
 /* ============================================================================
    IWAP v2 — 앱 셸 · 라우팅 · 액션 핸들러
    ========================================================================== */
-var VIEWS = {dash: renderDash, pfd: renderPfd, live: renderLive, fore: renderFore, diag: renderDiag,
+var VIEWS = {dash: renderDash, pfd: renderPfd, twin: renderTwin, live: renderLive, fore: renderFore, diag: renderDiag,
   alerts: renderAlerts, verify: renderVerify, input: renderInput, report: renderReportTab, set: renderSettings,
   dev: renderDev, guide: renderGuide};
 
@@ -4024,6 +4107,7 @@ function render() {
   renderRibbon();
   renderCmdBar(); renderDevPill(); applyLiveDOM(); enhanceStepperIw();
   if (S.tab === 'dev') bindTuneInputs();
+  if (window.TW) { try { if (S.tab === 'twin') TW.mount(); else TW.unmount(); } catch (e) { if (window.console && console.warn) console.warn('TW mount', e); } }
 }
 
 /* ---------------------------------------------------------------- actions */
@@ -4554,6 +4638,7 @@ function liveTick() {
   });
   LIVE.lastT = nowStr();
   applyLiveDOM();
+  if (window.TW && TW.isActive()) { try { TW.onLiveTick(); } catch (e) {} }
 }
 function liveStart() {
   if (LIVE.on) return;
@@ -5212,6 +5297,1321 @@ function initV3() {
   try { window.addEventListener('error', function (e) { devLog('오류: ' + (e.message || e.type), 'e'); }); } catch (e) {}
 }
 
+
+/* ===== IWAP v3.2 — 🏭 3D 디지털 트윈 공정 관제 모듈 ===== */
+/* ============================================================================
+   IWAP v3.2 — 🏭 3D 디지털 트윈 공정 관제 (TW)
+   · 외부 라이브러리 0 — 경량 WebGL 1 3D 엔진 + Canvas2D 2.5D 등각(원근) 폴백
+   · IWAP 실시간 센서·EWMA 추세·10종 시나리오 진단과 즉시 연동
+   ========================================================================== */
+function renderTwin() { return TW.viewHtml(); }
+
+var TW = (function () {
+  'use strict';
+
+  var FOV = 38 * Math.PI / 180;
+  var LIGHT = (function () { var x = -0.45, y = 0.86, z = 0.42, l = Math.sqrt(x * x + y * y + z * z); return [x / l, y / l, z / l]; })();
+  var SEV_KO = {normal: '정상', caution: '주의', warning: '경고', danger: '위험', unknown: '계측없음'};
+  var ALERT_RGB = {caution: [234, 179, 8], warning: [239, 68, 68], danger: [220, 38, 38]};
+
+  var X = {
+    active: false, sel: null, engine: 'iso', pref: 'auto', autoRot: false, dragging: false,
+    W: 0, H: 0, dpr: 1, phase: 0, last: 0, raf: 0, fps: 0, frames: 0, fpsT: 0,
+    fitDist: 80, fitT: 0, camInit: false, probed: undefined, base: {tx: 2.4, ty: 1.15, tz: 0.7},
+    cam: {yaw: 0.72, pitch: 0.54, zoom: 1, tx: 2.4, ty: 1.15, tz: 0.7},
+    model: null, scene: null, pal: null, lblEls: {}, glr: null, ctx2d: null, canvas: null, stage: null,
+    ev: [], ro: null, ptrs: {}, pinch0: 0, tap: null, selAt: 0, lastLblT: 0
+  };
+
+  /* ------------------------------------------------------------ 스타일 팔레트 */
+  function palette() {
+    var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    if (dark) return {
+      bg: [15, 24, 32], ground: [19, 31, 42], grid: [33, 55, 71], edge: 'rgba(150,200,225,.16)',
+      tank: [44, 64, 82], tankTop: [70, 96, 116], concrete: [62, 82, 98], metal: [88, 112, 130],
+      water: [26, 130, 164], waterTop: [56, 189, 248], pipe: [74, 112, 138],
+      chem: [150, 128, 82], chemLiq: [244, 168, 48], sludge: [104, 88, 70], sludgeLiq: [150, 120, 86],
+      air: [120, 186, 216], dark: [10, 18, 26]
+    };
+    return {
+      bg: [233, 242, 248], ground: [223, 235, 243], grid: [196, 214, 228], edge: 'rgba(20,60,80,.20)',
+      tank: [200, 216, 229], tankTop: [226, 238, 246], concrete: [208, 221, 232], metal: [170, 192, 210],
+      water: [56, 170, 210], waterTop: [96, 206, 240], pipe: [112, 152, 180],
+      chem: [206, 186, 146], chemLiq: [234, 164, 52], sludge: [156, 138, 120], sludgeLiq: [126, 100, 72],
+      air: [120, 184, 214], dark: [40, 66, 84]
+    };
+  }
+  function sevRGB(sev) {
+    if (sev === 'caution') return [217, 119, 6];
+    if (sev === 'warning') return [234, 88, 12];
+    if (sev === 'danger') return [220, 38, 38];
+    if (sev === 'unknown') return [100, 116, 139];
+    return [13, 148, 136];
+  }
+  function rgbStr(c, a) { return 'rgba(' + (c[0] | 0) + ',' + (c[1] | 0) + ',' + (c[2] | 0) + ',' + (a == null ? 1 : a) + ')'; }
+  function clampN(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+  /* ------------------------------------------------------------ 공정 설비 정의 */
+  function unitDefs() {
+    return [
+      {id: 'INLET', kind: 'inlet', nm: '유입 스크린 · 이송펌프 PU-1101', sh: '유입', x: -25.2, z: 0, w: 3.4, d: 3.4, h: 2.0, major: true,
+       tags: ['@in_q'], scn: ['ABNORMAL_INFLUENT', 'HYDRAULIC_OVERLOAD', 'PIPE_BLOCK_LEAK'],
+       desc: 'HF 폐수 유입 → 자동 스크린 → 이송펌프 PU-1101 → 집수조(S-1101)'},
+      {id: 'S-1101', kind: 'tank', nm: 'HF 폐수 집수조 (유량조정)', sh: 'S-1101', x: -19.4, z: 0, w: 4.8, d: 4.8, h: 3.6, tank: 'S-1101', major: true,
+       scn: ['OVERFLOW_LOW_LEVEL', 'HYDRAULIC_OVERLOAD', 'ABNORMAL_INFLUENT'],
+       desc: 'HF 폐수 집수·유량 조정조 (약 30 m³) · 수위계 LT-1101'},
+      {id: 'S-1102', kind: 'tank', nm: '1차 pH 조정조', sh: 'S-1102', x: -13.2, z: 0, w: 3.4, d: 3.4, h: 3.2, tank: 'S-1102', mix: true, major: true,
+       scn: ['NEUTRALIZATION_FAILURE'], desc: '황산(H₂SO₄)·가성소다(NaOH) 주입 pH 조정 · pH계 AT-1101A'},
+      {id: 'S-1103', kind: 'react', nm: '1차 반응조 (혐기 · 교반)', sh: 'S-1103', x: -8.4, z: 0, w: 3.4, d: 3.4, h: 3.2, tank: 'S-1103', mix: true, aer: true,
+       indirect: ['@raw_ph', '@sec_ph'], scn: ['NEUTRALIZATION_FAILURE'], desc: '교반기 AG-1101 · FeCl₃ 주입 · 블로워 폭기 (직접 계측 태그 없음)'},
+      {id: 'S-1104', kind: 'react', nm: '2차 반응조 (무산소 · 폭기)', sh: 'S-1104', x: -3.6, z: 0, w: 3.4, d: 3.4, h: 3.2, tank: 'S-1104', mix: true, aer: true, major: true,
+       scn: ['NEUTRALIZATION_FAILURE'], desc: '교반기 AG-1104 · CaCl₂ 주입 · pH계 AT-1101B'},
+      {id: 'S-1105', kind: 'tank', nm: '2차 pH 조정조', sh: 'S-1105', x: 1.2, z: 0, w: 3.4, d: 3.4, h: 3.2, tank: 'S-1105', mix: true,
+       scn: ['NEUTRALIZATION_FAILURE'], desc: '최종 pH 조정조 · pH계 AT-1101C'},
+      {id: 'S-1106', kind: 'tank', nm: '응집조 (교반 · Polymer)', sh: 'S-1106', x: 6.0, z: 0, w: 3.4, d: 3.4, h: 3.2, tank: 'S-1106', mix: true,
+       indirect: ['@neu_ph'], desc: '교반기 AG-1105 · Polymer(AP-1701) 주입 (직접 계측 태그 없음)'},
+      {id: 'S-1107', kind: 'clarifier', nm: '최종침전조 (원형 스크레이퍼 RD-1101)', sh: 'S-1107', x: 12.8, z: 0, r: 3.2, h: 3.4, tank: 'S-1107', major: true,
+       indirect: ['@neu_ph'], scn: ['OVERFLOW_LOW_LEVEL', 'PIPE_BLOCK_LEAK'], desc: '원형 침전조 · 스크레이퍼 RD-1101 회전 · 슬러지 인발 → S-1501 (직접 계측 태그 없음)'},
+      {id: 'C-1401', kind: 'filter', nm: 'SAND FILTER (사여과기)', sh: 'C-1401', x: 18.6, z: -2.4, w: 2.8, d: 2.8, h: 3.0, tank: 'C-1401',
+       indirect: ['@out_ph', '@cod', '@toc'], scn: ['TMS_QUALITY'], desc: '여과 12 m³/hr · 여과사층 (직접 계측 태그 없음)'},
+      {id: 'C-1402', kind: 'filter', nm: 'A/C FILTER (활성탄 여과기)', sh: 'C-1402', x: 18.6, z: 2.4, w: 2.8, d: 2.8, h: 3.0, tank: 'C-1402',
+       indirect: ['@out_ph', '@cod', '@toc'], scn: ['TMS_QUALITY'], desc: '여과 12 m³/hr · 활성탄층 (직접 계측 태그 없음)'},
+      {id: 'S-1401', kind: 'outlet', nm: '방류수조 (TMS · G-1401A/B)', sh: 'S-1401', x: 24.4, z: 0, w: 4.6, d: 4.6, h: 3.4, tank: 'S-1401', tags: ['@out_q'], major: true,
+       scn: ['TMS_QUALITY', 'OVERFLOW_LOW_LEVEL', 'DISCHARGE_PUMP_FAULT', 'PIPE_BLOCK_LEAK'], desc: '방류 pH AT-1402 · COD/TOC AT-1401 · 유량 FT-1401 · 방류펌프 G-1401A/B'},
+      {id: 'OUTLET', kind: 'gate', nm: '방류 TMS · 배출펌프 G-1401A/B', sh: '방류 TMS', x: 29.3, z: 0, w: 2.4, d: 2.8, h: 1.6, major: true,
+       tags: ['@pump_run', '@out_q'], scn: ['DISCHARGE_PUMP_FAULT', 'TMS_QUALITY', 'PIPE_BLOCK_LEAK'], desc: '배출펌프 G-1401A/B → 방류 TMS (FT-1401 · AT-1402)'},
+
+      {id: 'D-1701', kind: 'chem', nm: '황산 탱크 (H₂SO₄)', sh: 'D-1701', x: -12.5, z: 8.8, r: 1.5, h: 3.8, chem: 'D-1701', major: true,
+       scn: ['CHEM_DEPLETION', 'CHEM_OVERCONSUMPTION', 'CHEM_DOSING_FAILURE', 'NEUTRALIZATION_FAILURE'], desc: '5,530 L · 주입펌프 PU-1701A/B/C → S-1102 · S-1105'},
+      {id: 'D-1702', kind: 'chem', nm: '가성소다 탱크 (NaOH)', sh: 'D-1702', x: -7.4, z: 8.8, r: 1.9, h: 4.3, chem: 'D-1702', major: true,
+       scn: ['CHEM_DEPLETION', 'CHEM_OVERCONSUMPTION', 'CHEM_DOSING_FAILURE', 'NEUTRALIZATION_FAILURE'], desc: '14,400 L · 주입펌프 PU-1702A/B → S-1102 · S-1103 · S-1104 · S-1105'},
+      {id: 'D-1703', kind: 'chem', nm: '염화제이철 탱크 (FeCl₃)', sh: 'D-1703', x: -2.2, z: 8.8, r: 1.5, h: 3.8, chem: 'D-1703',
+       scn: ['CHEM_DEPLETION', 'CHEM_OVERCONSUMPTION', 'CHEM_DOSING_FAILURE'], desc: '5,470 L · 주입펌프 PU-1703A/B → S-1103'},
+      {id: 'D-1704', kind: 'chem', nm: '염화칼슘 탱크 (CaCl₂)', sh: 'D-1704', x: 2.9, z: 8.8, r: 1.65, h: 4.0, chem: 'D-1704',
+       scn: ['CHEM_DEPLETION', 'CHEM_OVERCONSUMPTION', 'CHEM_DOSING_FAILURE'], desc: '10,720 L · 주입펌프 PU-1704A/B → S-1104'},
+
+      {id: 'BL-1601', kind: 'blower', nm: '송풍기 BL-1601A/B', sh: 'BL-1601', x: -6.4, z: -8.2, w: 5.0, d: 2.2, h: 1.9,
+       desc: '8 m³/min × 2대 · 폭기조(S-1103 · S-1104) 공기 공급 (계측 태그 없음)'},
+      {id: 'S-1501', kind: 'sludge', nm: '슬러지 저류조', sh: 'S-1501', x: 12.8, z: 8.8, w: 3.8, d: 3.8, h: 3.0, tank: 'S-1501', major: true,
+       scn: ['OVERFLOW_LOW_LEVEL'], desc: '10 m³ · 수위계 LT-1501 · 이송펌프 G-1501A/B → 탈수기 DH-1501'},
+      {id: 'DH-1501', kind: 'dehyd', nm: '탈수기 DH-1501 (FILTER PRESS)', sh: 'DH-1501', x: 18.6, z: 8.8, w: 3.4, d: 2.4, h: 2.6,
+       indirect: ['LT-1501'], desc: 'FILTER PRESS 탈수 · 슬러지 케이크 반출'}
+    ];
+  }
+
+  /* ------------------------------------------------------------ 센서·모델 */
+  function resolveTags(list, def) {
+    var out = [];
+    function push(t) { if (t && A.sensors[t] && out.indexOf(t) < 0) out.push(t); }
+    if (def) {
+      if (def.tank) Object.keys(A.sensors).forEach(function (t) { if (A.sensors[t].tank === def.tank) push(t); });
+      if (def.chem) Object.keys(A.sensors).forEach(function (t) { if (A.sensors[t].chem === def.chem && A.sensors[t].kind === 'chem') push(t); });
+    }
+    (list || []).forEach(function (tok) {
+      if (tok.charAt(0) === '@') push((A.roles || {})[tok.slice(1)]);
+      else push(tok);
+    });
+    return out;
+  }
+  function LV(tag) {
+    var s = A.sensors[tag]; if (!s) return null;
+    var live = LIVE.on && LIVE.vals[tag] != null;
+    return {tag: tag, name: s.name, unit: s.unit, decimals: s.decimals, value: live ? LIVE.vals[tag] : s.value,
+      status: live ? (LIVE.status[tag] || s.status) : s.status, live: live, ewma: s.ewma, slope: s.slope_per_hour,
+      rate: s.rate_1h, forecast: s.forecast, eta: s.eta, flags: s.flags || [], limits: s.limits, kind: s.kind, design: s.design};
+  }
+  var CHEM_CODES = ['CHEM_DEPLETION', 'CHEM_OVERCONSUMPTION', 'CHEM_DOSING_FAILURE'];
+
+  function model() {
+    var defs = unitDefs();
+    var m = {order: [], units: {}};
+    defs.forEach(function (d) {
+      var u = {def: d, direct: resolveTags(d.tags, d), indirect: resolveTags(d.indirect, d), sev: 'normal', base: 'normal', hasData: false, etaSoon: false, findings: [], watch: []};
+      m.units[d.id] = u; m.order.push(d.id);
+    });
+    // 1) 계측 기반 상태
+    m.order.forEach(function (id) {
+      var u = m.units[id], tags = u.direct.length ? u.direct : u.indirect, worst = 'normal', has = false, soon = false;
+      tags.forEach(function (t) {
+        var x = LV(t); if (!x) return;
+        if (x.value != null) { has = true; worst = worse(worst, x.status || 'unknown'); }
+        if (x.eta && x.eta.minutes != null && !x.eta.passed && x.eta.minutes <= 60) soon = true;
+      });
+      if (soon && worst === 'normal') worst = 'warning';
+      // 직접 계측이 없는 설비는 인접 계측 상태를 최대 '주의'까지만 반영 (과도한 확산 방지)
+      if (!u.direct.length && (worst === 'warning' || worst === 'danger')) worst = 'caution';
+      u.base = worst; u.hasData = has; u.etaSoon = soon;
+    });
+    // 약품 최저 잔량 설비
+    var chemLow = null, chemLowPct = 999;
+    m.order.forEach(function (id) {
+      var u = m.units[id], d = u.def;
+      if (d.kind !== 'chem') return;
+      var tx = LV(u.direct[0]);
+      if (tx && tx.value != null && tx.value < chemLowPct) { chemLowPct = tx.value; chemLow = id; }
+    });
+    // 2) 이상 진단(10종 시나리오) 반영
+    function applies(f, u) {
+      var d = u.def;
+      if (f.tank) return f.tank === d.id || f.tank === d.tank;
+      if (f.code === 'INSTRUMENT_COMMS_FAULT') return false;
+      if (CHEM_CODES.indexOf(f.code) >= 0) {
+        if (d.kind !== 'chem' || (d.scn || []).indexOf(f.code) < 0) return false;
+        var st = u.base !== 'normal' && u.base !== 'unknown';
+        return st || d.id === chemLow;
+      }
+      return !!(d.scn && d.scn.indexOf(f.code) >= 0);
+    }
+    (A.findings || []).forEach(function (f) {
+      m.order.forEach(function (id) { if (applies(f, m.units[id])) m.units[id].findings.push(f); });
+    });
+    (A.watch || []).forEach(function (f) {
+      m.order.forEach(function (id) { if (applies(f, m.units[id])) m.units[id].watch.push(f); });
+    });
+    m.order.forEach(function (id) {
+      var u = m.units[id], st = u.base;
+      u.findings.forEach(function (f) { st = worse(st, f.level); });
+      u.watch.forEach(function (f) { st = worse(st, f.level); });
+      if (!u.hasData && !u.findings.length && !u.watch.length) st = 'unknown';
+      u.sev = st;
+      u.blink = (st === 'warning' || st === 'danger' || u.etaSoon);
+    });
+    return m;
+  }
+  function unitsForFinding(f, m) {
+    var out = [];
+    m.order.forEach(function (id) {
+      var u = m.units[id];
+      if (u.findings.indexOf(f) >= 0 || u.watch.indexOf(f) >= 0) out.push(id);
+    });
+    return out;
+  }
+
+  /* ------------------------------------------------------------ 3D 기하 생성 */
+  function pushFace(sc, pts, rgb, alpha, uid, kind, ref) {
+    var n = pts.length;
+    var ax = pts[1][0] - pts[0][0], ay = pts[1][1] - pts[0][1], az = pts[1][2] - pts[0][2];
+    var bx = pts[2][0] - pts[0][0], by = pts[2][1] - pts[0][1], bz = pts[2][2] - pts[0][2];
+    var nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx;
+    var nl = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1; nx /= nl; ny /= nl; nz /= nl;
+    if (ref) {
+      var cx = 0, cy = 0, cz = 0;
+      for (var i = 0; i < n; i++) { cx += pts[i][0]; cy += pts[i][1]; cz += pts[i][2]; }
+      cx /= n; cy /= n; cz /= n;
+      var vx = cx - ref[0], vy = cy - ref[1], vz = cz - ref[2];
+      if (nx * vx + ny * vy + nz * vz < 0) {
+        var rp = []; for (var j = n - 1; j >= 0; j--) rp.push(pts[j]);
+        pts = rp; nx = -nx; ny = -ny; nz = -nz;
+      }
+    }
+    var sh = 0.70 + 0.36 * Math.max(0, nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2]);
+    var col = [Math.min(255, Math.round(rgb[0] * sh)), Math.min(255, Math.round(rgb[1] * sh)), Math.min(255, Math.round(rgb[2] * sh))];
+    sc.faces.push({pts: pts, rgb: col, a: alpha, uid: uid, k: kind || 'wall', px: new Float32Array(n), py: new Float32Array(n), d: 0});
+  }
+  function addBox(sc, x0, x1, y0, y1, z0, z1, rgb, alpha, uid, opt) {
+    opt = opt || {};
+    var mid = [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2];
+    pushFace(sc, [[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], opt.top || rgb, alpha, uid, 'top', mid);
+    pushFace(sc, [[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], rgb, alpha, uid, 'wall', mid);
+    pushFace(sc, [[x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0]], rgb, alpha, uid, 'wall', mid);
+    pushFace(sc, [[x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0]], rgb, alpha, uid, 'wall', mid);
+    pushFace(sc, [[x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1]], rgb, alpha, uid, 'wall', mid);
+  }
+  function addCyl(sc, cx, cz, r, y0, y1, seg, rgb, alpha, uid, opt) {
+    opt = opt || {};
+    var mid = [cx, (y0 + y1) / 2, cz], i, ring = [];
+    for (i = 0; i < seg; i++) { var a = i / seg * Math.PI * 2; ring.push([cx + r * Math.cos(a), cz + r * Math.sin(a)]); }
+    for (i = 0; i < seg; i++) {
+      var p0 = ring[i], p1 = ring[(i + 1) % seg];
+      pushFace(sc, [[p0[0], y0, p0[1]], [p0[0], y1, p0[1]], [p1[0], y1, p1[1]], [p1[0], y0, p1[1]]], rgb, alpha, uid, 'wall', mid);
+    }
+    if (!opt.noTop) {
+      var top = ring.map(function (q) { return [q[0], y1, q[1]]; });
+      pushFace(sc, top, opt.top || rgb, opt.topA == null ? alpha : opt.topA, uid, 'top', mid);
+    }
+    return ring;
+  }
+  function addRing(sc, cx, cz, rOut, rIn, y, rgb, alpha, uid, seg) {
+    var i;
+    for (i = 0; i < seg; i++) {
+      var a0 = i / seg * Math.PI * 2, a1 = (i + 1) / seg * Math.PI * 2;
+      var o0 = [cx + rOut * Math.cos(a0), y, cz + rOut * Math.sin(a0)], o1 = [cx + rOut * Math.cos(a1), y, cz + rOut * Math.sin(a1)];
+      var i0 = [cx + rIn * Math.cos(a0), y, cz + rIn * Math.sin(a0)], i1 = [cx + rIn * Math.cos(a1), y, cz + rIn * Math.sin(a1)];
+      pushFace(sc, [o0, o1, i1, i0], rgb, alpha, uid, 'top', [cx, y - 1, cz]);
+    }
+  }
+  function addPipe(sc, pts, rad, rgb, alpha, uid, kind) {
+    for (var i = 0; i < pts.length - 1; i++) {
+      var p0 = pts[i], p1 = pts[i + 1];
+      var dx = p1[0] - p0[0], dy = p1[1] - p0[1], dz = p1[2] - p0[2];
+      var L = Math.sqrt(dx * dx + dy * dy + dz * dz); if (L < 1e-4) continue;
+      dx /= L; dy /= L; dz /= L;
+      var sx = -dz, sz = dx, sl = Math.sqrt(sx * sx + sz * sz);
+      if (sl < 1e-4) { sx = 1; sz = 0; sl = 1; }
+      sx /= sl; sz /= sl;
+      var ux = dy * sz - dz * 0, uy = dz * sx - dx * sz, uz = dx * 0 - dy * sx;
+      var cs = [[1, 1], [-1, 1], [-1, -1], [1, -1]], qa = [], qb = [];
+      for (var c = 0; c < 4; c++) {
+        var ox = (sx * cs[c][0] + ux * cs[c][1]) * rad, oy = (0 * cs[c][0] + uy * cs[c][1]) * rad, oz = (sz * cs[c][0] + uz * cs[c][1]) * rad;
+        qa.push([p0[0] + ox, p0[1] + oy, p0[2] + oz]);
+        qb.push([p1[0] + ox, p1[1] + oy, p1[2] + oz]);
+      }
+      var mid = [(p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, (p0[2] + p1[2]) / 2];
+      for (var k = 0; k < 4; k++) {
+        var k2 = (k + 1) % 4;
+        pushFace(sc, [qa[k], qb[k], qb[k2], qa[k2]], rgb, alpha, uid, kind || 'pipe', mid);
+      }
+    }
+  }
+
+  function flowPath(sc, pts, color, rad, alpha, kind) {
+    var cum = [0], total = 0, i;
+    for (i = 0; i < pts.length - 1; i++) {
+      var dx = pts[i + 1][0] - pts[i][0], dy = pts[i + 1][1] - pts[i][1], dz = pts[i + 1][2] - pts[i][2];
+      total += Math.sqrt(dx * dx + dy * dy + dz * dz); cum.push(total);
+    }
+    return {pts: pts, cum: cum, len: total || 1, rad: rad, color: color, alpha: alpha, kind: kind, n: Math.max(2, Math.round(total / 1.6)), speed: 2};
+  }
+  function pointAt(fl, d) {
+    var i = 1;
+    while (i < fl.cum.length - 1 && fl.cum[i] < d) i++;
+    var a = fl.pts[i - 1], b = fl.pts[i];
+    var seg = (fl.cum[i] - fl.cum[i - 1]) || 1, t = clampN((d - fl.cum[i - 1]) / seg, 0, 1);
+    return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+  }
+
+  function buildScene(m, pal) {
+    var sc = {faces: [], groundPoly: [[-29.5, 0, -12.4], [34.5, 0, -12.4], [34.5, 0, 13.4], [-29.5, 0, 13.4]], gridLines: [],
+      flows: [], bubbles: [], spinners: [], halos: []};
+    var gx, gz;
+    for (gx = -28; gx <= 34; gx += 4) sc.gridLines.push([[gx, 0.01, -12.4], [gx, 0.01, 13.4]]);
+    for (gz = -12; gz <= 13; gz += 4) sc.gridLines.push([[-29.5, 0.01, gz], [34.5, 0.01, gz]]);
+
+    var inQ = A.roles.in_q ? LV(A.roles.in_q) : null;
+    var outQ = A.roles.out_q ? LV(A.roles.out_q) : null;
+    var ratioIn = inQ && inQ.value != null ? clampN(inQ.value / (inQ.design || 8.33), 0.15, 1.8) : 0.9;
+    var ratioOut = outQ && outQ.value != null ? clampN(outQ.value / (outQ.design || 8.33), 0.1, 1.8) : 0.9;
+
+    m.order.forEach(function (id) {
+      var u = m.units[id], d = u.def, sev = u.sev, sc0 = sevRGB(sev);
+      var lvl = null;
+      if (d.tank) {
+        var t = (A.tanks || []).filter(function (x) { return x.id === d.tank; })[0];
+        if (t && t.pct != null) lvl = t.pct;
+      }
+      var cpct = null;
+      if (d.chem) {
+        var c = (A.chemicals || []).filter(function (x) { return x.id === d.chem; })[0];
+        if (c && c.level_pct != null) cpct = c.level_pct;
+      }
+
+      if (d.kind === 'clarifier') {
+        addCyl(sc, d.x, d.z, d.r, 0, d.h, 22, pal.tank, 1, id, {noTop: true});
+        addRing(sc, d.x, d.z, d.r, d.r - 0.34, d.h, sc0, 1, id, 22);
+        addCyl(sc, d.x, d.z, d.r - 0.36, 0.12, d.h - 0.16, 20, pal.dark, 1, id, {noTop: true, top: pal.dark});
+        var wy = d.h - 0.55; // 직접 수위계 없음 — 명목 수면(계측값 아님)
+        var wc = lvl != null ? pal.waterTop : [pal.water[0], pal.water[1], pal.water[2]];
+        var wAlpha = lvl != null ? 0.78 : 0.30;
+        var ring = [];
+        for (var i = 0; i < 20; i++) { var a = i / 20 * Math.PI * 2; ring.push([d.x + (d.r - 0.42) * Math.cos(a), wy, d.z + (d.r - 0.42) * Math.sin(a)]); }
+        pushFace(sc, ring, wc, wAlpha, id, 'water', [d.x, wy - 2, d.z]);
+        addCyl(sc, d.x, d.z, 0.34, 0, d.h + 0.35, 10, pal.metal, 1, id, {top: pal.metal});
+        sc.spinners.push({type: 'arm', x: d.x, z: d.z, y: wy + 0.22, r: d.r - 0.62, speed: 0.55, w: 0.30, col: pal.metal, uid: id});
+        sc.spinners.push({type: 'arm', x: d.x, z: d.z, y: wy + 0.22, r: d.r - 0.62, speed: 0.55, w: 0.30, col: pal.metal, uid: id, phase: Math.PI});
+        sc.halos.push({x: d.x, z: d.z, r: d.r + 0.5, uid: id, shape: 'c'});
+      } else if (d.kind === 'chem') {
+        addCyl(sc, d.x, d.z, d.r, 0, d.h, 18, pal.chem, 0.52, id, {noTop: true});
+        addRing(sc, d.x, d.z, d.r, d.r - 0.2, d.h, sc0, 1, id, 18);
+        var lh = 0.18 + (d.h - 0.36) * clampN((cpct == null ? 30 : cpct) / 100, 0, 1);
+        addCyl(sc, d.x, d.z, d.r * 0.78, 0.1, lh, 14, pal.chemLiq, cpct == null ? 0.35 : 0.9, id, {top: pal.chemLiq, topA: cpct == null ? 0.4 : 0.95});
+        // 주입펌프 (작은 박스)
+        addBox(sc, d.x - 0.55, d.x + 0.55, 0, 0.85, d.z - d.r - 1.15, d.z - d.r - 0.25, pal.metal, 1, id, {top: sc0});
+        var yc = 1.7 + d.h * 0.35;
+        sc.halos.push({x: d.x, z: d.z, r: d.r + 0.55, uid: id, shape: 'c'});
+      } else {
+        var x0 = d.x - d.w / 2, x1 = d.x + d.w / 2, z0 = d.z - d.d / 2, z1 = d.z + d.d / 2, h = d.h;
+        if (d.kind === 'blower') {
+          addBox(sc, x0, d.x - 0.15, 0, h, z0, z1, pal.concrete, 1, id, {top: pal.tankTop});
+          addBox(sc, d.x + 0.15, x1, 0, h, z0, z1, pal.concrete, 1, id, {top: pal.tankTop});
+          addBox(sc, x0, d.x - 0.15, h, h + 0.08, z0, z1, sc0, 1, id, {top: sc0});
+          addBox(sc, d.x + 0.15, x1, h, h + 0.08, z0, z1, sc0, 1, id, {top: sc0});
+          sc.spinners.push({type: 'fan', x: x0 + (d.w / 2 - 0.15) / 2, z: d.z, y: h + 0.12, r: 0.62, speed: 8, w: 0.2, col: pal.dark, uid: id});
+          sc.spinners.push({type: 'fan', x: x1 - (d.w / 2 - 0.15) / 2, z: d.z, y: h + 0.12, r: 0.62, speed: 8, w: 0.2, col: pal.dark, uid: id});
+          sc.halos.push({x: d.x, z: d.z, r: d.w / 2 + 0.5, uid: id, shape: 'r', w: d.w, dd: d.d});
+        } else {
+          addBox(sc, x0, x1, 0, h, z0, z1, pal.tank, 1, id, {top: pal.tankTop});
+          // 상단 상태 림 (테두리)
+          var rw = 0.24;
+          pushFace(sc, [[x0, h + 0.02, z1 - rw], [x1, h + 0.02, z1 - rw], [x1, h + 0.02, z1], [x0, h + 0.02, z1]], sc0, 1, id, 'top', [d.x, h - 2, d.z]);
+          pushFace(sc, [[x0, h + 0.02, z0], [x1, h + 0.02, z0], [x1, h + 0.02, z0 + rw], [x0, h + 0.02, z0 + rw]], sc0, 1, id, 'top', [d.x, h - 2, d.z]);
+          pushFace(sc, [[x0, h + 0.02, z0 + rw], [x0 + rw, h + 0.02, z0 + rw], [x0 + rw, h + 0.02, z1 - rw], [x0, h + 0.02, z1 - rw]], sc0, 1, id, 'top', [d.x, h - 2, d.z]);
+          pushFace(sc, [[x1 - rw, h + 0.02, z0 + rw], [x1, h + 0.02, z0 + rw], [x1, h + 0.02, z1 - rw], [x1 - rw, h + 0.02, z1 - rw]], sc0, 1, id, 'top', [d.x, h - 2, d.z]);
+          // 내부 물 표면
+          var inset = 0.26, wTop;
+          if (lvl != null) wTop = 0.28 + (h - 0.6) * clampN(lvl / 100, 0, 1);
+          else wTop = h * 0.60;
+          var wAlpha2 = lvl != null ? 0.80 : 0.26;
+          var wcol = lvl != null ? pal.waterTop : pal.water;
+          pushFace(sc, [[x0 + inset, wTop, z0 + inset], [x1 - inset, wTop, z0 + inset], [x1 - inset, wTop, z1 - inset], [x0 + inset, wTop, z1 - inset]], wcol, wAlpha2, id, 'water', [d.x, wTop - 2, d.z]);
+          if (d.kind === 'filter') {
+            addBox(sc, x0 + 0.5, x1 - 0.5, wTop + 0.05, wTop + 0.55, z0 + 0.5, z1 - 0.5, d.id === 'C-1401' ? [170, 150, 110] : [70, 70, 76], 0.95, id, {top: d.id === 'C-1401' ? [190, 170, 130] : [90, 90, 98]});
+          }
+          if (d.kind === 'inlet') {
+            addBox(sc, x0 + 0.4, x0 + 0.62, 0.2, h - 0.15, z0 + 0.3, z1 - 0.3, pal.metal, 1, id, {});
+            addBox(sc, x1 - 0.9, x1 - 0.25, 0.0, 1.0, z0 + 0.55, z1 - 0.55, pal.metal, 1, id, {top: sc0});
+          }
+          if (d.kind === 'outlet') {
+            addBox(sc, x0 + 0.45, x0 + 1.15, 0.0, 0.9, z1 - 0.05, z1 + 0.62, pal.metal, 1, id, {top: sc0});
+            addBox(sc, x0 + 1.35, x0 + 2.05, 0.0, 0.9, z1 - 0.05, z1 + 0.62, pal.metal, 1, id, {top: sc0});
+          }
+          if (d.kind === 'gate') {
+            addBox(sc, x0 + 0.3, x0 + 0.95, 0, 1.05, z0 + 0.5, z0 + 1.35, pal.metal, 1, id, {top: sc0});
+            addBox(sc, x1 - 0.95, x1 - 0.3, 0, 1.05, z0 + 0.5, z0 + 1.35, pal.metal, 1, id, {top: sc0});
+          }
+          if (d.kind === 'dehyd') {
+            for (var pz = 0; pz < 4; pz++) addBox(sc, x0 + 0.35, x1 - 0.35, 0.35, h - 0.45, z0 + 0.35 + pz * 0.45, z0 + 0.62 + pz * 0.45, pal.metal, 1, id, {});
+          }
+          if (d.mix) {
+            addBox(sc, d.x - 0.08, d.x + 0.08, h - 0.2, h + 0.75, d.z - 0.08, d.z + 0.08, pal.metal, 1, id, {});
+            sc.spinners.push({type: 'cross', x: d.x, z: d.z, y: h + 0.62, r: 0.72, speed: 2.2, w: 0.16, col: pal.dark, uid: id});
+          }
+          sc.halos.push({x: d.x, z: d.z, r: 0, uid: id, shape: 'r', w: d.w + 0.5, dd: d.d + 0.5});
+        }
+        // 폭기조 기포
+        if (d.aer) sc.bubbles.push({x: d.x, z: d.z, w: d.w - 1.1, d: d.d - 1.1, h: h, n: 16, seed: (id.charCodeAt(id.length - 1) * 7) % 97});
+      }
+    });
+
+    /* ---- 배관 & 유체 흐름 ---- */
+    var yP = 1.12, R = 0.19;
+    function mainPipe(pts, speed) {
+      addPipe(sc, pts, R, pal.pipe, 1, 'PIPE');
+      var f = flowPath(sc, pts, [56, 200, 240], 0.2, 0.95, 'water'); f.speed = speed; sc.flows.push(f);
+    }
+    mainPipe([[-29.2, yP, 0], [-26.9, yP, 0]], 1.2 + 2.2 * ratioIn);
+    mainPipe([[-23.5, yP, 0], [-21.8, yP, 0]], 1.2 + 2.2 * ratioIn);
+    mainPipe([[-17.0, yP, 0], [-14.9, yP, 0]], 1.2 + 2.2 * ratioIn);
+    mainPipe([[-11.5, yP, 0], [-10.1, yP, 0]], 1.2 + 2.2 * ratioIn);
+    mainPipe([[-6.7, yP, 0], [-5.3, yP, 0]], 1.2 + 2.2 * ratioIn);
+    mainPipe([[-1.9, yP, 0], [-0.5, yP, 0]], 1.2 + 2.2 * ratioIn);
+    mainPipe([[2.9, yP, 0], [4.3, yP, 0]], 1.2 + 2.2 * ratioIn);
+    mainPipe([[7.7, yP, 0], [9.56, yP, 0]], 1.2 + 2.2 * ratioIn);
+    mainPipe([[15.9, yP, 0], [16.9, yP, -2.4], [17.2, yP, -2.4]], 1.1 + 2.0 * ratioIn);
+    mainPipe([[15.9, yP, 0], [16.9, yP, 2.4], [17.2, yP, 2.4]], 1.1 + 2.0 * ratioIn);
+    mainPipe([[20.0, yP, -2.4], [21.4, yP, -2.4], [21.4, yP, 0], [22.1, yP, 0]], 1.1 + 2.0 * ratioIn);
+    mainPipe([[20.0, yP, 2.4], [21.4, yP, 2.4], [21.4, yP, 0]], 1.1 + 2.0 * ratioIn);
+    mainPipe([[26.7, yP, 0], [28.1, yP, 0]], 1.2 + 2.2 * ratioOut);
+    mainPipe([[30.5, yP, 0], [33.4, yP, 0]], 1.2 + 2.2 * ratioOut);
+    // 약품 주입 라인 (호박색)
+    var yC = 2.55, RC = 0.1;
+    function chemPipe(pts, chemId, targetId) {
+      var st = m.units[chemId] ? m.units[chemId].sev : 'normal';
+      var col = st === 'normal' || st === 'unknown' ? [217, 119, 6] : [234, 88, 12];
+      addPipe(sc, pts, RC, col, 0.95, 'PIPE');
+      var f = flowPath(sc, pts, col, 0.15, 0.9, 'chem'); f.speed = st === 'normal' ? 1.4 : 0.7; sc.flows.push(f);
+    }
+    chemPipe([[-12.5, yC, 7.2], [-12.5, yC, 3.0], [-13.2, yC, 1.7]], 'D-1701', 'S-1102');
+    chemPipe([[-12.5, yC + 0.35, 7.2], [-12.5, yC + 0.35, 4.3], [1.2, yC + 0.35, 4.3], [1.2, yC + 0.35, 1.7]], 'D-1701', 'S-1105');
+    chemPipe([[-7.4, yC, 6.8], [-7.4, yC, 3.6], [1.2, yC, 3.6], [1.2, yC, 1.7]], 'D-1702', 'S-1105');
+    chemPipe([[-2.2, yC, 7.2], [-2.2, yC, 5.1], [-8.4, yC, 5.1], [-8.4, yC, 1.7]], 'D-1703', 'S-1103');
+    chemPipe([[2.9, yC, 7.05], [2.9, yC, 5.7], [-3.6, yC, 5.7], [-3.6, yC, 1.7]], 'D-1704', 'S-1104');
+    // 슬러지 라인
+    var yS = 0.72, RS = 0.14;
+    function sludgePipe(pts) {
+      addPipe(sc, pts, RS, pal.sludge, 1, 'PIPE');
+      var f = flowPath(sc, pts, pal.sludgeLiq, 0.16, 0.95, 'sludge'); f.speed = 0.9; sc.flows.push(f);
+    }
+    sludgePipe([[12.8, yS, 3.1], [12.8, yS, 6.9]]);
+    sludgePipe([[14.7, yS, 8.8], [16.9, yS, 8.8]]);
+    sludgePipe([[20.3, yS, 8.8], [22.5, yS, 8.8]]);
+    // 공기 라인 (블로워 → 폭기조)
+    var yA = 0.95, RA = 0.11;
+    function airPipe(pts) {
+      addPipe(sc, pts, RA, pal.air, 0.95, 'PIPE');
+      var f = flowPath(sc, pts, [130, 210, 240], 0.15, 0.9, 'air'); f.speed = 3.6; sc.flows.push(f);
+    }
+    airPipe([[-6.4, yA, -7.05], [-6.4, yA, -4.4], [-8.4, yA, -4.4], [-8.4, yA, -1.7]]);
+    airPipe([[-6.4, yA, -4.4], [-3.6, yA, -4.4], [-3.6, yA, -1.7]]);
+
+    return sc;
+  }
+
+  /* ------------------------------------------------------------ 카메라 */
+  function camBasis() {
+    var c = X.cam, yaw = c.yaw, pitch = c.pitch;
+    var cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+    var dist = X.fitDist / Math.max(0.35, c.zoom);
+    var ex = c.tx + dist * sy * cp, ey = c.ty + dist * sp, ez = c.tz + dist * cy * cp;
+    var fx = -sy * cp, fy = -sp, fz = -cy * cp;
+    var rx = cy, ry = 0, rz = -sy;
+    var ux = -sy * sp, uy = cp, uz = -cy * sp;
+    var focal = 0.5 * X.H / Math.tan(FOV / 2);
+    var out = [0, 0, 0];
+    return {eye: [ex, ey, ez], r: [rx, ry, rz], u: [ux, uy, uz], f: [fx, fy, fz], focal: focal, dist: dist,
+      proj: function (x, y, z) {
+        var vx = x - ex, vy = y - ey, vz = z - ez;
+        var d = vx * fx + vy * fy + vz * fz;
+        var k = focal / Math.max(0.08, d);
+        out[0] = X.W / 2 + (vx * rx + vy * ry + vz * rz) * k;
+        out[1] = X.H / 2 - (vx * ux + vy * uy + vz * uz) * k;
+        out[2] = d;
+        return out;
+      }};
+  }
+  var FIT_CORNERS = (function () {
+    var xs = [-27.6, 33.8], ys = [-0.4, 4.5], zs = [-11.8, 12.6], out = [];
+    xs.forEach(function (x) { ys.forEach(function (y) { zs.forEach(function (z) { out.push([x, y, z]); }); }); });
+    return out;
+  })();
+  function fitPoints() {
+    var m = X.model; if (!m) return FIT_CORNERS;
+    var pts = [];
+    for (var i = 0; i < m.order.length; i++) {
+      var d = m.units[m.order[i]].def;
+      var hw = (d.kind === 'clarifier' || d.kind === 'chem') ? d.r : d.w / 2;
+      var hd = (d.kind === 'clarifier' || d.kind === 'chem') ? d.r : d.d / 2;
+      var yT = d.h + (d.major ? 1.35 : 0.55);
+      var cs = [[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]];
+      for (var c = 0; c < 4; c++) { pts.push([d.x + cs[c][0], -0.2, d.z + cs[c][1]]); pts.push([d.x + cs[c][0], yT, d.z + cs[c][1]]); }
+    }
+    return pts;
+  }
+  function computeFit() {
+    var c = X.cam, W = X.W, H = X.H;
+    if (!W || !H) return {dist: 80, cx: 0, cy: 0};
+    var focal = 0.5 * H / Math.tan(FOV / 2);
+    var cy = Math.cos(c.yaw), sy = Math.sin(c.yaw), cp = Math.cos(c.pitch), sp = Math.sin(c.pitch);
+    var fx = -sy * cp, fy = -sp, fz = -cy * cp, rx = cy, rz = -sy, ux = -sy * sp, uy = cp, uz = -cy * sp;
+    var pts = fitPoints();
+    function bounds(dist) {
+      var ex = c.tx + dist * sy * cp, ey = c.ty + dist * sp, ez = c.tz + dist * cy * cp;
+      var minx = 1e9, maxx = -1e9, miny = 1e9, maxy = -1e9;
+      for (var i = 0; i < pts.length; i++) {
+        var p = pts[i], vx = p[0] - ex, vy = p[1] - ey, vz = p[2] - ez;
+        var d = vx * fx + vy * fy + vz * fz; if (d < 1) return null;
+        var k = focal / d;
+        var sx = (vx * rx + vz * rz) * k, sy2 = (vx * ux + vy * uy + vz * uz) * k;
+        if (sx < minx) minx = sx; if (sx > maxx) maxx = sx;
+        if (sy2 < miny) miny = sy2; if (sy2 > maxy) maxy = sy2;
+      }
+      return {minx: minx, maxx: maxx, miny: miny, maxy: maxy};
+    }
+    function fits(dist) {
+      var b = bounds(dist); if (!b) return false;
+      return (b.maxx - b.minx) <= W * 0.94 && (b.maxy - b.miny) <= H * 0.92;
+    }
+    var lo = 10, hi = 340;
+    for (var it = 0; it < 20; it++) { var mid = (lo + hi) / 2; if (fits(mid)) hi = mid; else lo = mid; }
+    var bb = bounds(hi) || {minx: 0, maxx: 0, miny: 0, maxy: 0};
+    return {dist: hi, cx: (bb.minx + bb.maxx) / 2, cy: (bb.miny + bb.maxy) / 2};
+  }
+  function updateFit() {
+    var c = X.cam;
+    c.tx = X.base.tx; c.ty = X.base.ty; c.tz = X.base.tz;
+    var res = computeFit();
+    X.fitDist = res.dist;
+    // 화면 중앙으로 정렬: 대상점을 카메라 right/up 방향으로 이동
+    var focal = 0.5 * X.H / Math.tan(FOV / 2);
+    var k = focal / Math.max(1, res.dist / Math.max(0.35, c.zoom));
+    var cy = Math.cos(c.yaw), sy = Math.sin(c.yaw), cp = Math.cos(c.pitch), sp = Math.sin(c.pitch);
+    var rx = cy, rz = -sy, ux = -sy * sp, uy = cp, uz = -cy * sp;
+    var dx = rx * (res.cx / k) + ux * (res.cy / k);
+    var dy = uy * (res.cy / k);
+    var dz = rz * (res.cx / k) + uz * (res.cy / k);
+    c.tx += dx; c.ty += dy; c.tz += dz;
+  }
+
+  /* ------------------------------------------------------------ WebGL */
+  var VSH = 'attribute vec3 aP; attribute vec4 aC; uniform mat4 uM; varying vec4 vC; uniform vec3 uAlert; uniform float uMix;' +
+    'void main(){ vC = vec4(mix(aC.rgb, uAlert, uMix), aC.a); gl_Position = uM * vec4(aP, 1.0); }';
+  var FSH = 'precision mediump float; varying vec4 vC; void main(){ gl_FragColor = vC; }';
+
+  function m4Perspective(fovy, aspect, near, far) {
+    var f = 1 / Math.tan(fovy / 2), nf = 1 / (near - far);
+    return [f / aspect, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) * nf, -1, 0, 0, 2 * far * near * nf, 0];
+  }
+  function m4LookAt(eye, tgt, up) {
+    var zx = eye[0] - tgt[0], zy = eye[1] - tgt[1], zz = eye[2] - tgt[2];
+    var l = Math.sqrt(zx * zx + zy * zy + zz * zz) || 1; zx /= l; zy /= l; zz /= l;
+    var xx = up[1] * zz - up[2] * zy, xy = up[2] * zx - up[0] * zz, xz = up[0] * zy - up[1] * zx;
+    l = Math.sqrt(xx * xx + xy * xy + xz * xz) || 1; xx /= l; xy /= l; xz /= l;
+    var yx = zy * xz - zz * xy, yy = zz * xx - zx * xz, yz = zx * xy - zy * xx;
+    return [xx, yx, zx, 0, xy, yy, zy, 0, xz, yz, zz, 0,
+      -(xx * eye[0] + xy * eye[1] + xz * eye[2]), -(yx * eye[0] + yy * eye[1] + yz * eye[2]), -(zx * eye[0] + zy * eye[1] + zz * eye[2]), 1];
+  }
+  function m4Mul(a, b) {
+    var o = new Array(16);
+    for (var c = 0; c < 4; c++) for (var r = 0; r < 4; r++) {
+      o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3];
+    }
+    return o;
+  }
+  function probeWebGL() {
+    if (X.probed !== undefined) return X.probed;
+    var ok = false;
+    try {
+      var c = document.createElement('canvas');
+      var g = c.getContext('webgl', {failIfMajorPerformanceCaveat: false}) || c.getContext('experimental-webgl');
+      if (g) { ok = true; var lose = g.getExtension('WEBGL_lose_context'); if (lose) try { lose.loseContext(); } catch (e) {} }
+    } catch (e) { ok = false; }
+    X.probed = ok;
+    return ok;
+  }
+  function initGL(canvas) {
+    var gl = null;
+    try {
+      gl = canvas.getContext('webgl', {alpha: false, antialias: true}) || canvas.getContext('experimental-webgl', {alpha: false, antialias: true});
+    } catch (e) { gl = null; }
+    if (!gl) return null;
+    function sh(type, src) {
+      var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+      return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null;
+    }
+    var vs = sh(gl.VERTEX_SHADER, VSH), fs = sh(gl.FRAGMENT_SHADER, FSH);
+    if (!vs || !fs) return null;
+    var pr = gl.createProgram(); gl.attachShader(pr, vs); gl.attachShader(pr, fs); gl.linkProgram(pr);
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null;
+    return {gl: gl, prog: pr, aP: gl.getAttribLocation(pr, 'aP'), aC: gl.getAttribLocation(pr, 'aC'),
+      uM: gl.getUniformLocation(pr, 'uM'), uAlert: gl.getUniformLocation(pr, 'uAlert'), uMix: gl.getUniformLocation(pr, 'uMix'),
+      buf: gl.createBuffer(), dbuf: gl.createBuffer(), groups: []};
+  }
+  function glVertsFromFace(arr, f, alertMix) {
+    var pts = f.pts, i;
+    for (i = 1; i < pts.length - 1; i++) {
+      arr.push(pts[0][0], pts[0][1], pts[0][2], f.rgb[0] / 255, f.rgb[1] / 255, f.rgb[2] / 255, f.a);
+      arr.push(pts[i][0], pts[i][1], pts[i][2], f.rgb[0] / 255, f.rgb[1] / 255, f.rgb[2] / 255, f.a);
+      arr.push(pts[i + 1][0], pts[i + 1][1], pts[i + 1][2], f.rgb[0] / 255, f.rgb[1] / 255, f.rgb[2] / 255, f.a);
+    }
+  }
+  function buildGLMeshes() {
+    var R = X.glr; if (!R) return;
+    var gl = R.gl, sc = X.scene, m = X.model;
+    var byUid = {};
+    function bucket(uid) { return byUid[uid] || (byUid[uid] = {op: [], tr: []}); }
+    // ground + grid
+    var gb = bucket('GROUND');
+    glVertsFromFace(gb.op, {pts: sc.groundPoly, rgb: X.pal.ground, a: 1}, 0);
+    sc.gridLines.forEach(function (ln) {
+      var a = ln[0], b = ln[1], w = 0.055, q;
+      if (a[2] === b[2]) q = [[a[0], 0.02, a[2] - w], [b[0], 0.02, b[2] - w], [b[0], 0.02, b[2] + w], [a[0], 0.02, a[2] + w]];
+      else q = [[a[0] - w, 0.02, a[2]], [a[0] - w, 0.02, b[2]], [b[0] + w, 0.02, b[2]], [b[0] + w, 0.02, a[2]]];
+      glVertsFromFace(gb.tr, {pts: q, rgb: X.pal.grid, a: 0.9}, 0);
+    });
+    sc.faces.forEach(function (f) {
+      var b = bucket(f.uid);
+      if (f.a >= 0.999) glVertsFromFace(b.op, f, 0); else glVertsFromFace(b.tr, f, 0);
+    });
+    var order = ['GROUND', 'PIPE'].concat(m.order);
+    (R.groups || []).forEach(function (g) { try { gl.deleteBuffer(g.buf); } catch (e) {} });
+    R.groups = [];
+    order.forEach(function (uid) {
+      var b = byUid[uid]; if (!b) return;
+      var arr = b.op.concat(b.tr);
+      if (!arr.length) return;
+      var nOpaque = b.op.length / 7, nTotal = arr.length / 7;
+      var buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW);
+      var u = m.units[uid];
+      var alert = u && (u.sev === 'warning' || u.sev === 'danger');
+      var alCol = u ? (ALERT_RGB[u.sev] || ALERT_RGB.warning) : ALERT_RGB.warning;
+      R.groups.push({uid: uid, buf: buf, count: arr.length, nOpaque: nOpaque, nTotal: nTotal, alert: !!alert, al: alCol});
+    });
+  }
+
+  /* ------------------------------------------------------------ 동적 요소 (입자·회전·기포) */
+  function buildDyn(cb) {
+    var sc = X.scene, m = X.model, ph = X.phase, out = [], tmp;
+    var r = cb.r, u = cb.u;
+    function billboard(p, rad, rgb, a) {
+      var q = [
+        [p[0] - r[0] * rad - u[0] * rad, p[1] - r[1] * rad - u[1] * rad, p[2] - r[2] * rad - u[2] * rad],
+        [p[0] + r[0] * rad - u[0] * rad, p[1] + r[1] * rad - u[1] * rad, p[2] + r[2] * rad - u[2] * rad],
+        [p[0] + r[0] * rad + u[0] * rad, p[1] + r[1] * rad + u[1] * rad, p[2] + r[2] * rad + u[2] * rad],
+        [p[0] - r[0] * rad + u[0] * rad, p[1] - r[1] * rad + u[1] * rad, p[2] - r[2] * rad + u[2] * rad]
+      ];
+      out.push({pts: q, rgb: rgb, a: a, k: 'dot', ctr: p, rad: rad});
+    }
+    // 유체 흐름 입자
+    sc.flows.forEach(function (fl) {
+      for (var i = 0; i < fl.n; i++) {
+        var d = (ph * fl.speed + i * (fl.len / fl.n)) % fl.len;
+        billboard(pointAt(fl, d), fl.rad, fl.color, fl.alpha);
+      }
+    });
+    // 폭기조 기포
+    sc.bubbles.forEach(function (b) {
+      for (var i = 0; i < b.n; i++) {
+        var s1 = ((b.seed + i * 37) % 97) / 97, s2 = ((b.seed * 3 + i * 53) % 89) / 89;
+        var sp = 0.55 + s1 * 0.6;
+        var yy = 0.35 + ((ph * sp + s2 * 3) % 1) * (b.h * 0.62);
+        var bx = b.x + (s1 - 0.5) * b.w + Math.sin(ph * 2.2 + i) * 0.12;
+        var bz = b.z + (s2 - 0.5) * b.d + Math.cos(ph * 1.8 + i * 1.3) * 0.12;
+        billboard([bx, yy, bz], 0.11 + s1 * 0.09, [180, 235, 250], 0.80);
+      }
+    });
+    // 회전 부품 (스크레이퍼 · 교반기 · 송풍기 팬)
+    sc.spinners.forEach(function (sp) {
+      var a = ph * sp.speed + (sp.phase || 0);
+      var dx = Math.cos(a), dz = Math.sin(a), px = -dz, pz = dx, w = sp.w / 2;
+      var pts = [
+        [sp.x - dx * sp.r - px * w, sp.y, sp.z - dz * sp.r - pz * w],
+        [sp.x + dx * sp.r - px * w, sp.y, sp.z + dz * sp.r - pz * w],
+        [sp.x + dx * sp.r + px * w, sp.y, sp.z + dz * sp.r + pz * w],
+        [sp.x - dx * sp.r + px * w, sp.y, sp.z - dz * sp.r + pz * w]
+      ];
+      out.push({pts: pts, rgb: sp.col, a: 0.95, k: 'dyn'});
+      if (sp.type !== 'arm') {
+        var a2 = a + Math.PI / 2, dx2 = Math.cos(a2), dz2 = Math.sin(a2), px2 = -dz2, pz2 = dx2;
+        out.push({pts: [
+          [sp.x - dx2 * sp.r - px2 * w, sp.y + 0.01, sp.z - dz2 * sp.r - pz2 * w],
+          [sp.x + dx2 * sp.r - px2 * w, sp.y + 0.01, sp.z + dz2 * sp.r - pz2 * w],
+          [sp.x + dx2 * sp.r + px2 * w, sp.y + 0.01, sp.z + dz2 * sp.r + pz2 * w],
+          [sp.x - dx2 * sp.r + px2 * w, sp.y + 0.01, sp.z - dz2 * sp.r + pz2 * w]
+        ], rgb: sp.col, a: 0.95, k: 'dyn'});
+      }
+    });
+    // 이상 설비 경보 할로
+    m.order.forEach(function (id) {
+      var u2 = m.units[id];
+      if (u2.sev !== 'warning' && u2.sev !== 'danger' && u2.sev !== 'caution') return;
+      var h = null;
+      sc.halos.forEach(function (x) { if (x.uid === id) h = x; });
+      if (!h) return;
+      var pulse = 0.5 + 0.5 * Math.sin(ph * 6.2);
+      var al = u2.sev === 'caution' ? [234, 179, 8] : [239, 68, 68];
+      var a = u2.sev === 'caution' ? 0.10 + 0.14 * pulse : 0.14 + 0.46 * pulse;
+      var pts = [];
+      if (h.shape === 'c') {
+        for (var i = 0; i < 18; i++) { var ag = i / 18 * Math.PI * 2; pts.push([h.x + h.r * Math.cos(ag), 0.05, h.z + h.r * Math.sin(ag)]); }
+      } else {
+        var x0 = h.x - h.w / 2, x1 = h.x + h.w / 2, z0 = h.z - h.dd / 2, z1 = h.z + h.dd / 2;
+        pts = [[x0, 0.05, z0], [x1, 0.05, z0], [x1, 0.05, z1], [x0, 0.05, z1]];
+      }
+      out.push({pts: pts, rgb: al, a: a, k: 'halo'});
+    });
+    return out;
+  }
+
+  /* ------------------------------------------------------------ 렌더 (WebGL) */
+  function drawGL(cb) {
+    var R = X.glr, gl = R.gl, pal = X.pal;
+    var cw = Math.round(X.W * X.dpr), ch = Math.round(X.H * X.dpr);
+    if (X.canvas.width !== cw || X.canvas.height !== ch) { X.canvas.width = cw; X.canvas.height = ch; }
+    gl.viewport(0, 0, cw, ch);
+    gl.clearColor(pal.bg[0] / 255, pal.bg[1] / 255, pal.bg[2] / 255, 1);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    var aspect = X.W / Math.max(1, X.H);
+    var proj = m4Perspective(FOV, aspect, 0.5, 500);
+    var view = m4LookAt(cb.eye, [X.cam.tx, X.cam.ty, X.cam.tz], [0, 1, 0]);
+    var mvp = m4Mul(proj, view);
+    gl.useProgram(R.prog);
+    gl.uniformMatrix4fv(R.uM, false, new Float32Array(mvp));
+    gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.disable(gl.CULL_FACE);
+    var pulse = 0.5 + 0.5 * Math.sin(X.phase * 6.4);
+    var STRIDE = 7 * 4;
+    for (var gi = 0; gi < R.groups.length; gi++) {
+      var g = R.groups[gi];
+      gl.bindBuffer(gl.ARRAY_BUFFER, g.buf);
+      gl.enableVertexAttribArray(R.aP); gl.vertexAttribPointer(R.aP, 3, gl.FLOAT, false, STRIDE, 0);
+      gl.enableVertexAttribArray(R.aC); gl.vertexAttribPointer(R.aC, 4, gl.FLOAT, false, STRIDE, 12);
+      var mix = 0;
+      if (g.alert) mix = 0.16 + 0.62 * pulse;
+      gl.uniform3f(R.uAlert, g.al[0] / 255, g.al[1] / 255, g.al[2] / 255);
+      gl.uniform1f(R.uMix, mix);
+      gl.depthMask(true);
+      gl.drawArrays(gl.TRIANGLES, 0, g.nOpaque);
+      if (g.nTotal > g.nOpaque) {
+        gl.depthMask(false);
+        gl.drawArrays(gl.TRIANGLES, g.nOpaque, g.nTotal - g.nOpaque);
+        gl.depthMask(true);
+      }
+    }
+    // 동적 지오메트리
+    var dyn = buildDyn(cb), arr = [];
+    for (var i = 0; i < dyn.length; i++) glVertsFromFace(arr, dyn[i], 0);
+    if (arr.length) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, R.dbuf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.DYNAMIC_DRAW);
+      gl.enableVertexAttribArray(R.aP); gl.vertexAttribPointer(R.aP, 3, gl.FLOAT, false, STRIDE, 0);
+      gl.enableVertexAttribArray(R.aC); gl.vertexAttribPointer(R.aC, 4, gl.FLOAT, false, STRIDE, 12);
+      gl.uniform1f(R.uMix, 0);
+      gl.depthMask(false);
+      gl.drawArrays(gl.TRIANGLES, 0, arr.length / 7);
+      gl.depthMask(true);
+    }
+  }
+
+  /* ------------------------------------------------------------ 렌더 (Canvas2D 2.5D 등각) */
+  function draw2D(cb) {
+    var ctx = X.ctx2d, sc = X.scene, pal = X.pal, m = X.model;
+    var cw = Math.round(X.W * X.dpr), ch = Math.round(X.H * X.dpr);
+    if (X.canvas.width !== cw || X.canvas.height !== ch) { X.canvas.width = cw; X.canvas.height = ch; }
+    ctx.setTransform(X.dpr, 0, 0, X.dpr, 0, 0);
+    ctx.fillStyle = rgbStr(pal.bg); ctx.fillRect(0, 0, X.W, X.H);
+    var p = cb.proj, i, n;
+
+    // 바닥
+    var gp = sc.groundPoly;
+    ctx.beginPath();
+    for (i = 0; i < gp.length; i++) { var q0 = p(gp[i][0], gp[i][1], gp[i][2]); if (i) ctx.lineTo(q0[0], q0[1]); else ctx.moveTo(q0[0], q0[1]); }
+    ctx.closePath(); ctx.fillStyle = rgbStr(pal.ground); ctx.fill();
+    // 그리드
+    ctx.strokeStyle = rgbStr(pal.grid); ctx.lineWidth = 1; ctx.beginPath();
+    for (i = 0; i < sc.gridLines.length; i++) {
+      var ln = sc.gridLines[i];
+      var qa = p(ln[0][0], ln[0][1], ln[0][2]); ctx.moveTo(qa[0], qa[1]);
+      var qb = p(ln[1][0], ln[1][1], ln[1][2]); ctx.lineTo(qb[0], qb[1]);
+    }
+    ctx.stroke();
+
+    var pulse = 0.5 + 0.5 * Math.sin(X.phase * 6.2);
+    var list = [];
+    // 정적 면 투영
+    for (i = 0; i < sc.faces.length; i++) {
+      var f = sc.faces[i], pts = f.pts, dsum = 0, ok = false;
+      for (var j = 0; j < pts.length; j++) {
+        var q1 = p(pts[j][0], pts[j][1], pts[j][2]);
+        f.px[j] = q1[0]; f.py[j] = q1[1]; dsum += q1[2];
+        if (q1[2] > 0.4) ok = true;
+      }
+      if (!ok) continue;
+      f.d = dsum / pts.length; f.n = pts.length;
+      list.push(f);
+    }
+    // 동적 면
+    var dyn = buildDyn(cb);
+    for (i = 0; i < dyn.length; i++) {
+      var q = dyn[i], qp = q.pts, dq = 0, ok2 = false, px2 = [], py2 = [];
+      for (var k = 0; k < qp.length; k++) {
+        var q2 = p(qp[k][0], qp[k][1], qp[k][2]);
+        px2.push(q2[0]); py2.push(q2[1]); dq += q2[2];
+        if (q2[2] > 0.4) ok2 = true;
+      }
+      if (!ok2) continue;
+      list.push({px: px2, py: py2, n: qp.length, d: dq / qp.length, rgb: q.rgb, a: q.a, k: q.k, dyn: q, uid: null});
+    }
+    list.sort(function (a, b) { return b.d - a.d; });
+
+    // 이상 설비 알파(깜빡임) — 유닛별
+    var alertA = {};
+    for (i = 0; i < m.order.length; i++) {
+      var uid = m.order[i], uu = m.units[uid];
+      if (uu.sev === 'warning' || uu.sev === 'danger') alertA[uid] = 0.12 + 0.46 * pulse;
+      else if (uu.sev === 'caution') alertA[uid] = 0.06 + 0.10 * pulse;
+    }
+
+    for (i = 0; i < list.length; i++) {
+      var it = list[i];
+      if (it.k === 'dot') {
+        var ct = it.dyn.ctr;
+        var q3 = p(ct[0], ct[1], ct[2]);
+        var rad = Math.max(0.9, it.dyn.rad * cb.focal / Math.max(0.1, q3[2]));
+        ctx.beginPath(); ctx.arc(q3[0], q3[1], Math.min(rad, 7), 0, 6.2832);
+        ctx.fillStyle = rgbStr(it.rgb, it.a); ctx.fill();
+        continue;
+      }
+      ctx.beginPath(); ctx.moveTo(it.px[0], it.py[0]);
+      for (var k2 = 1; k2 < it.n; k2++) ctx.lineTo(it.px[k2], it.py[k2]);
+      ctx.closePath();
+      ctx.fillStyle = rgbStr(it.rgb, it.a); ctx.fill();
+      if (it.uid && alertA[it.uid]) {
+        ctx.fillStyle = it.uid && m.units[it.uid] && m.units[it.uid].sev === 'caution' ? 'rgba(234,179,8,' + alertA[it.uid].toFixed(2) + ')' : 'rgba(239,68,68,' + alertA[it.uid].toFixed(2) + ')';
+        ctx.fill();
+      }
+      if (it.k === 'wall' || it.k === 'top') {
+        ctx.strokeStyle = pal.edge; ctx.lineWidth = 0.7; ctx.stroke();
+      }
+    }
+    // 선택 설비 강조 링
+    if (X.sel && m.units[X.sel]) {
+      var sd = m.units[X.sel].def, h = null;
+      for (i = 0; i < sc.halos.length; i++) if (sc.halos[i].uid === X.sel) h = sc.halos[i];
+      if (h) {
+        ctx.beginPath();
+        if (h.shape === 'c') {
+          for (i = 0; i < 18; i++) { var ag = i / 18 * Math.PI * 2; var q4 = p(h.x + (h.r + 0.25) * Math.cos(ag), 0.08, h.z + (h.r + 0.25) * Math.sin(ag)); if (i) ctx.lineTo(q4[0], q4[1]); else ctx.moveTo(q4[0], q4[1]); }
+        } else {
+          var ex = h.w / 2 + 0.28, ez = h.dd / 2 + 0.28;
+          var cs2 = [[h.x - ex, h.z - ez], [h.x + ex, h.z - ez], [h.x + ex, h.z + ez], [h.x - ex, h.z + ez]];
+          for (i = 0; i < 4; i++) { var q5 = p(cs2[i][0], 0.08, cs2[i][1]); if (i) ctx.lineTo(q5[0], q5[1]); else ctx.moveTo(q5[0], q5[1]); }
+        }
+        ctx.closePath(); ctx.strokeStyle = '#0891B2'; ctx.lineWidth = 2; ctx.stroke();
+      }
+    }
+  }
+
+  /* ------------------------------------------------------------ 라벨·배지 */
+  function ensureLabels() {
+    var box = document.getElementById('tw-labels'); if (!box) return;
+    var m = X.model, html = '';
+    for (var i = 0; i < m.order.length; i++) {
+      var id = m.order[i], u = m.units[id], d = u.def;
+      html += '<button type="button" class="tw-lbl ' + u.sev + (d.major ? '' : ' minor') + '" data-act="tw-sel" data-arg="' + id + '" data-tw-lbl="' + id + '" title="' + esc(d.nm) + '"><i></i><span>' + esc(d.sh) + '</span><em></em></button>';
+    }
+    box.innerHTML = html;
+    X.lblEls = {};
+    Array.prototype.forEach.call(box.children, function (el) { X.lblEls[el.getAttribute('data-tw-lbl')] = el; });
+  }
+  function unitPrimaryValue(u) {
+    var tx = u.direct.length ? LV(u.direct[0]) : (u.indirect.length ? LV(u.indirect[0]) : null);
+    if (tx && tx.value != null) return fmt(tx.value, tx.decimals) + (tx.unit === '—' ? '' : (tx.unit || ''));
+    var d = u.def;
+    if (d.kind === 'chem') {
+      var c = (A.chemicals || []).filter(function (x) { return x.id === d.chem; })[0];
+      if (c && c.level_pct != null) return fmt(c.level_pct, 1) + '%';
+    }
+    return '';
+  }
+  function updateLabelTexts() {
+    var m = X.model; if (!m) return;
+    for (var i = 0; i < m.order.length; i++) {
+      var id = m.order[i], u = m.units[id], el = X.lblEls[id]; if (!el) continue;
+      var em = el.querySelector('em'); if (em) em.textContent = (X.sel === id) ? (' ' + unitPrimaryValue(u)) : '';
+      el.className = 'tw-lbl ' + u.sev + (u.def.major ? '' : ' minor') + (X.sel === id ? ' on' : '');
+    }
+  }
+  function updateLabels(cb) {
+    var m = X.model; if (!m) return;
+    var p = cb.proj, narrow = window.innerWidth < 900;
+    var placed = [], i, k;
+    var ids = m.order.slice().sort(function (a, b) {
+      if (a === X.sel) return -1; if (b === X.sel) return 1;
+      return (m.units[a].def.major ? 0 : 1) - (m.units[b].def.major ? 0 : 1);
+    });
+    for (i = 0; i < ids.length; i++) {
+      var id = ids[i], d = m.units[id].def, el = X.lblEls[id]; if (!el) continue;
+      var isSel = id === X.sel;
+      if (narrow && !d.major && !isSel) { if (el.style.display !== 'none') el.style.display = 'none'; continue; }
+      var q6 = p(d.x, d.h + 0.85, d.z);
+      var vis = q6[2] > 1 && q6[0] > -60 && q6[0] < X.W + 60 && q6[1] > -10 && q6[1] < X.H + 40;
+      if (vis) {
+        var txt = el.textContent || '', w = Math.max(32, txt.length * 6.1 + 20), h = 19;
+        var x0 = q6[0] - w / 2, x1 = q6[0] + w / 2, y0 = q6[1] - h, y1 = q6[1];
+        for (k = 0; k < placed.length; k++) {
+          if (x0 < placed[k][2] && x1 > placed[k][0] && y0 < placed[k][3] && y1 > placed[k][1]) { vis = false; break; }
+        }
+        if (vis) placed.push([x0, y0, x1, y1]);
+      }
+      if (!vis) { if (el.style.display !== 'none') el.style.display = 'none'; continue; }
+      if (el.style.display === 'none') el.style.display = '';
+      el.style.transform = 'translate(' + q6[0].toFixed(1) + 'px,' + q6[1].toFixed(1) + 'px) translate(-50%,-100%)';
+    }
+  }
+  function updateBadge() {
+    var b = document.getElementById('tw-badge'); if (!b) return;
+    var st = document.getElementById('tw-stage'); if (!st) return;
+    var e = X.engine;
+    st.setAttribute('data-engine', e);
+    b.innerHTML = '<b>' + (e === 'webgl' ? 'WebGL 3D' : '2.5D 등각') + '</b><span>' + (e === 'webgl' ? '경량 3D 엔진' : 'Canvas2D 폴백 엔진') + '</span><span style="font-family:var(--mono)">· ' + X.fps + ' fps</span>';
+  }
+
+  /* ------------------------------------------------------------ 칩 · HUD · 뷰 */
+  function barHtml() {
+    var e = X.engine || 'iso';
+    return '<div class="tw-grp">' +
+      '<button class="btn sm" data-act="tw-view" data-arg="iso" title="기본 등각 시점">등각</button>' +
+      '<button class="btn sm" data-act="tw-view" data-arg="top" title="상면 시점">상면</button>' +
+      '<button class="btn sm" data-act="tw-view" data-arg="front" title="정면 시점">정면</button>' +
+      '<button class="btn sm" data-act="tw-view" data-arg="reset" title="시점 초기화">↺ 리셋</button>' +
+      '</div>' +
+      '<div class="tw-grp">' +
+      '<button class="btn sm' + (X.autoRot ? ' on' : '') + '" data-act="tw-view" data-arg="rot" title="자동 회전">⟳ 회전</button>' +
+      '<button class="btn sm" data-act="tw-view" data-arg="in" title="확대" aria-label="확대">＋</button>' +
+      '<button class="btn sm" data-act="tw-view" data-arg="out" title="축소" aria-label="축소">−</button>' +
+      '</div>' +
+      '<div class="tw-sp">' +
+      '<button class="btn sm' + (X.pref === 'iso' ? ' on' : '') + '" data-act="tw-engine" data-arg="iso" title="Canvas2D 2.5D 등각 엔진">2.5D 등각</button>' +
+      '<button class="btn sm' + (X.pref !== 'iso' ? ' on' : '') + '" data-act="tw-engine" data-arg="auto" title="WebGL 3D 엔진 (미지원 시 자동 폴백)">WebGL 3D</button>' +
+      '</div>';
+  }
+  function chipsHtml() {
+    var m = model(), h = '';
+    for (var i = 0; i < m.order.length; i++) {
+      var id = m.order[i], u = m.units[id], d = u.def;
+      var v = unitPrimaryValue(u);
+      h += '<button class="tw-chip ' + u.sev + (X.sel === id ? ' on' : '') + '" data-act="tw-sel" data-arg="' + id + '"><i></i><b>' + esc(d.sh) + '</b>' +
+        (v ? '<span>' + esc(v) + '</span>' : '') + '</button>';
+    }
+    return h;
+  }
+  function refreshChips() {
+    var box = document.getElementById('tw-chips'); if (!box) return;
+    box.innerHTML = chipsHtml();
+  }
+  function sensorRowHtml(tag) {
+    var x = LV(tag); if (!x) return '';
+    var dec = x.decimals == null ? 1 : x.decimals, st = x.status || 'unknown', bits = [];
+    if (x.ewma != null) bits.push('EWMA ' + fmt(x.ewma, dec));
+    if (x.slope != null) bits.push('기울기 ' + (x.slope >= 0 ? '+' : '') + fmt(x.slope, 3) + '/h');
+    if (x.forecast && x.forecast['60']) bits.push('1h 예측 ' + fmt(x.forecast['60'].pred, dec));
+    if (x.eta && x.eta.minutes != null) bits.push('⏱ ' + esc(x.eta.label || '임계') + ' ' + (x.eta.passed ? '도달' : remain(x.eta.minutes) + ' 후'));
+    var h = '<div class="tw-srow ' + st + '">' +
+      '<div class="tw-sr1"><span class="st sm ' + st + '"><i></i>' + (SK[st] || st) + '</span><span class="tg">' + esc(tag) + '</span><span class="nm">' + esc(x.name) + '</span></div>' +
+      '<div class="tw-sr2"><b>' + fmt(x.value, dec) + '</b><em>' + esc(x.unit || '') + '</em><span>' + bits.join(' · ') + '</span></div>';
+    if (x.flags && x.flags.length) h += '<div class="tw-sr3">' + x.flags.map(flagChip).join('') + '</div>';
+    return h + '</div>';
+  }
+  function findingBlock(f) {
+    var h = '<div class="tw-find ' + f.level + '">';
+    h += '<div class="tw-fh"><span class="st sm ' + f.level + '"><i></i>' + (SK[f.level] || f.level) + '</span><b>' + esc(f.name) + '</b>' + (f.confirmed ? ' <span class="tiny">확정 근거</span>' : '') + '</div>';
+    if (f.evidence && f.evidence.length) h += '<ul>' + f.evidence.slice(0, 3).map(function (e) { return '<li>' + esc(e) + '</li>'; }).join('') + '</ul>';
+    if (f.possible_causes && f.possible_causes.length) h += '<div class="tw-fl"><b>추정 원인</b> ' + esc(f.possible_causes.slice(0, 3).join(' / ')) + '</div>';
+    if (f.actions && f.actions.length) h += '<div class="tw-fl"><b>권고 조치</b> ' + esc(f.actions.slice(0, 3).join(' / ')) + '</div>';
+    if (f.field_checks && f.field_checks.length) h += '<div class="tw-fl"><b>현장 확인</b> ' + esc(f.field_checks.slice(0, 3).join(' / ')) + '</div>';
+    if (f.note) h += '<div class="tiny" style="margin-top:3px">※ ' + esc(f.note) + '</div>';
+    return h + '</div>';
+  }
+  function hudHtml(id) {
+    var m = X.model || model(), u = m.units[id]; if (!u) return '';
+    var d = u.def, h = '';
+    h += '<div class="tw-hud-h"><span class="st ' + u.sev + '"><i></i>' + (SEV_KO[u.sev] || u.sev) + '</span><b>' + esc(d.id) + ' · ' + esc(d.nm) + '</b>' +
+      '<button class="tw-x" data-act="tw-close" aria-label="상세 닫기">✕</button></div>';
+    h += '<div class="tw-hud-sub">' + esc(d.desc || '') + '</div>';
+    var tags = u.direct.length ? u.direct : u.indirect;
+    if (!u.direct.length) {
+      h += '<div class="notice' + (u.indirect.length ? ' info' : '') + '" style="font-size:11px;padding:6px 8px;margin-bottom:6px">' +
+        (u.indirect.length ? '직접 계측 태그 없음 — 인접 공정 계측(' + esc(u.indirect.join(', ')) + ') 기준으로 상태를 표시합니다.' : '계측 태그 없음 — 운전 상태는 현장 확인이 필요합니다.') + '</div>';
+    }
+    if (tags.length) {
+      h += '<div class="tw-hud-sec">실시간 계측 · EWMA 추세 (' + (LIVE.on ? 'LIVE 데모 값' : '스냅샷') + ')</div>';
+      for (var i = 0; i < tags.length; i++) h += sensorRowHtml(tags[i]);
+    }
+    if (d.tank) {
+      var t = (A.tanks || []).filter(function (x) { return x.id === d.tank; })[0];
+      if (t && t.level != null) {
+        h += '<div class="tiny" style="margin:2px 0 4px">수조 ' + esc(t.id) + ' · 수위 ' + fmt(t.level, 1) + esc(t.unit || '%') + ' · 저류 ' + fmt(t.volume_est_m3, 1) + ' / ' + fmt(t.volume_m3, 1) + ' m³' +
+          (t.retention_h != null ? ' · 체류 ' + fmt(t.retention_h, 2) + ' h' : '') + ' · 정상 ' + fmt(t.l_low, 0) + '~' + fmt(t.l_high, 0) + '%</div>';
+      }
+    }
+    if (d.chem) {
+      var c = (A.chemicals || []).filter(function (x) { return x.id === d.chem; })[0];
+      if (c) {
+        h += '<div class="tiny" style="margin:2px 0 4px">' + esc(c.chem || '') + ' 잔량 ' + fmt(c.level_pct, 1) + '% · ' + fmtInt(c.current_L) + ' / ' + fmtInt(c.capacity_L) + ' L' +
+          (c.eta_empty_min != null ? ' · 고갈 예상 ' + remain(c.eta_empty_min) : '') + ' · 주입처 ' + esc((c.targets || []).join(', ')) + '</div>';
+      }
+    }
+    h += '<div class="tw-hud-sec">이상 진단 · 조치 가이드</div>';
+    if (!u.findings.length && !u.watch.length) {
+      h += '<div class="tw-ok">경고·주의 시나리오 없음 — 현재 계측 기준 정상 범위입니다.</div>';
+    } else {
+      for (var j = 0; j < u.findings.length; j++) h += findingBlock(u.findings[j]);
+      for (var k = 0; k < u.watch.length; k++) h += findingBlock(u.watch[k]);
+    }
+    if (tags.length) {
+      h += '<div class="row wrap" style="margin-top:6px"><button class="btn sm" data-act="pick-tag" data-arg="' + esc(tags[0]) + '">예측 화면에서 보기 →</button></div>';
+    }
+    return h;
+  }
+  function renderHud(id) {
+    var box = document.getElementById('tw-hud'); if (!box) return;
+    if (!id) { box.className = 'tw-hud empty'; box.innerHTML = ''; return; }
+    box.className = 'tw-hud';
+    box.innerHTML = hudHtml(id);
+  }
+  function findingsSummaryHtml() {
+    var m = model(), f = A.findings || [], w = A.watch || [], h = '';
+    h += '<section class="sec"><div class="card"><div class="ch"><span>이상 징후 → 3D 설비</span><small>경고 이상 ' + f.length + '건 · 주의 시나리오 ' + w.length + '건</small></div>';
+    if (!f.length && !w.length) {
+      h += '<div class="tw-ok">현재 경고·주의 시나리오가 없습니다. 10종 시나리오 점검 결과 모두 정상 범위입니다.</div>';
+    } else {
+      var all = f.concat(w);
+      for (var i = 0; i < all.length; i++) {
+        var x = all[i], ids = unitsForFinding(x, m);
+        h += '<div class="row wrap" style="gap:6px;padding:5px 0;border-bottom:1px solid var(--line)">' +
+          '<span class="st sm ' + x.level + '"><i></i>' + (SK[x.level] || x.level) + '</span>' +
+          '<b style="font-size:12px">' + esc(x.name) + '</b>' +
+          '<span class="tiny" style="flex:1;min-width:120px">' + esc((x.evidence && x.evidence[0]) || (x.note || '')) + '</span>' +
+          ids.slice(0, 3).map(function (id) { return '<button class="btn sm" data-act="tw-sel" data-arg="' + esc(id) + '">' + esc(id) + ' →</button>'; }).join('') +
+          '</div>';
+      }
+    }
+    return h + '</div></section>';
+  }
+  function viewHtml() {
+    X.model = model();
+    var h = '<div class="alertbar normal"><span>◈</span><span><b>3D 디지털 트윈 공정 관제</b> — 실제 SCADA 공정 구성(유입 → S-1101 → S-1102~1106 → S-1107 → C-1401/1402 → S-1401 → 방류, 약품 D-1701~1704, 슬러지 S-1501 → DH-1501)을 입체로 표시하고 IWAP 실시간 센서·EWMA 추세·10종 이상 진단과 연동합니다.</span></div>';
+    h += '<section class="sec"><div class="card tw-card">' +
+      '<div class="tw-bar" id="tw-bar">' + barHtml() + '</div>' +
+      '<div class="tw-stagewrap">' +
+        '<div class="tw-stage" id="tw-stage" data-engine="">' +
+          '<canvas id="tw-canvas" class="tw-canvas"></canvas>' +
+          '<div class="tw-labels" id="tw-labels"></div>' +
+          '<div class="tw-badge" id="tw-badge"><b>3D</b><span>초기화 중…</span></div>' +
+          '<div class="tw-hint">드래그 회전 · 휠/핀치 확대 · 설비 탭 → 진단 HUD</div>' +
+        '</div>' +
+        '<div class="tw-hud empty" id="tw-hud"></div>' +
+      '</div>' +
+      '<div class="tw-legend"><span><i class="n"></i>정상 (청록)</span><span><i class="c"></i>주의 (황색)</span><span><i class="w"></i>경고·위험 · 임계 도달 임박 (적색 점멸)</span><span><i class="u"></i>계측 없음</span></div>' +
+      '</div></section>';
+    h += '<section class="sec"><div class="card"><div class="ch"><span>공정 설비 상태</span><small>설비를 누르면 3D에서 선택됩니다 · 실시간 연동</small></div><div class="tw-chips" id="tw-chips">' + chipsHtml() + '</div></div></section>';
+    h += findingsSummaryHtml();
+    return h;
+  }
+
+  /* ------------------------------------------------------------ 마운트 · 루프 · 입력 */
+  function resize() {
+    if (!X.stage) return;
+    var w = X.stage.clientWidth, h = X.stage.clientHeight;
+    if (!w || !h) return;
+    X.W = w; X.H = h;
+    X.dpr = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
+    updateFit();
+  }
+  function resetCam(kind) {
+    var narrow = X.W < 620;
+    if (kind === 'top') { X.cam.yaw = narrow ? -1.2 : 0.72; X.cam.pitch = 1.30; X.cam.zoom = 1; }
+    else if (kind === 'front') { X.cam.yaw = 0; X.cam.pitch = 0.26; X.cam.zoom = 1; }
+    else { X.cam.yaw = narrow ? -1.2 : 0.72; X.cam.pitch = narrow ? 0.56 : 0.54; X.cam.zoom = 1; }
+    X.camInit = true;
+    updateFit();
+  }
+  function sync() {
+    if (!X.active) return;
+    var m = model(); X.model = m;
+    X.pal = palette();
+    X.scene = buildScene(m, X.pal);
+    if (X.engine === 'webgl' && X.glr) { try { buildGLMeshes(); } catch (e) { fallbackIso(); return; } }
+    ensureLabels(); updateLabelTexts();
+    refreshChips();
+    if (X.sel) renderHud(X.sel);
+    updateBadge();
+  }
+  function frame(now) {
+    if (!X.active) return;
+    var dt = Math.min(0.06, (now - X.last) / 1000 || 0.016); X.last = now;
+    X.phase += dt;
+    if (X.autoRot && !X.dragging) X.cam.yaw += dt * 0.14;
+    X.frames++;
+    if (now - X.fpsT > 1000) { X.fps = Math.round(X.frames * 1000 / (now - X.fpsT)); X.frames = 0; X.fpsT = now; updateBadge(); }
+    if (!X.dragging && now - X.fitT > 260) { updateFit(); X.fitT = now; }
+    var cb = camBasis();
+    try {
+      if (X.engine === 'webgl' && X.glr) drawGL(cb); else draw2D(cb);
+    } catch (err) {
+      if (X.engine === 'webgl') { fallbackIso(); return; }
+      if (window.console && console.warn) console.warn('TW render', err);
+      X.raf = 0; return;
+    }
+    if (now - X.lastLblT > 33) { updateLabels(cb); X.lastLblT = now; }
+    X.raf = requestAnimationFrame(frame);
+  }
+  function onEv(el, type, fn, opt) { el.addEventListener(type, fn, opt || false); X.ev.push([el, type, fn, opt || false]); }
+  function bindInput() {
+    var st = X.stage;
+    onEv(st, 'pointerdown', function (e) {
+      if (e.target && e.target.closest && e.target.closest('[data-act]')) return;
+      try { st.setPointerCapture(e.pointerId); } catch (er) {}
+      X.ptrs[e.pointerId] = {x: e.clientX, y: e.clientY};
+      var ids = Object.keys(X.ptrs);
+      if (ids.length === 1) {
+        X.dragging = true; X.tap = {x: e.clientX, y: e.clientY, t: Date.now(), moved: false, id: e.pointerId};
+      } else if (ids.length === 2) {
+        var a = X.ptrs[ids[0]], b = X.ptrs[ids[1]];
+        X.pinch0 = Math.sqrt((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y)) || 1;
+        if (X.tap) X.tap.moved = true;
+      }
+    });
+    onEv(st, 'pointermove', function (e) {
+      var p = X.ptrs[e.pointerId]; if (!p) return;
+      var dx = e.clientX - p.x, dy = e.clientY - p.y;
+      p.x = e.clientX; p.y = e.clientY;
+      var ids = Object.keys(X.ptrs);
+      if (ids.length >= 2) {
+        var a = X.ptrs[ids[0]], b = X.ptrs[ids[1]];
+        var d = Math.sqrt((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y)) || 1;
+        if (X.pinch0 > 0) X.cam.zoom = clampN(X.cam.zoom * (d / X.pinch0), 0.4, 4.5);
+        X.pinch0 = d;
+        return;
+      }
+      if (X.tap) {
+        if (Math.abs(e.clientX - X.tap.x) + Math.abs(e.clientY - X.tap.y) > 7) X.tap.moved = true;
+      }
+      if (X.dragging) {
+        X.cam.yaw -= dx * 0.0085;
+        X.cam.pitch = clampN(X.cam.pitch + dy * 0.0055, 0.12, 1.42);
+      }
+    });
+    function up(e) {
+      var wasTap = X.tap && X.tap.id === e.pointerId;
+      delete X.ptrs[e.pointerId];
+      var ids = Object.keys(X.ptrs);
+      if (ids.length === 0) X.dragging = false;
+      X.pinch0 = 0;
+      if (wasTap) {
+        var move = X.tap.moved, dt = Date.now() - X.tap.t;
+        X.tap = null;
+        if (!move && dt < 500) {
+          var rc = st.getBoundingClientRect();
+          var id = pick(e.clientX - rc.left, e.clientY - rc.top);
+          if (id) select(id); else select(null);
+        }
+        X.fitT = 0;
+      }
+    }
+    onEv(st, 'pointerup', up);
+    onEv(st, 'pointercancel', up);
+    onEv(st, 'wheel', function (e) {
+      e.preventDefault();
+      X.cam.zoom = clampN(X.cam.zoom * Math.exp(-e.deltaY * 0.0012), 0.4, 4.5);
+    }, {passive: false});
+    onEv(st, 'mousedown', function (e) { if (e.detail === 2) resetCam('iso'); });
+  }
+  function inPoly(px, py, xs, ys, n) {
+    var inside = false;
+    for (var i = 0, j = n - 1; i < n; j = i++) {
+      var xi = xs[i], yi = ys[i], xj = xs[j], yj = ys[j];
+      if (((yi > py) !== (yj > py)) && (px < (xj - xi) * (py - yi) / (yj - yi) + xi)) inside = !inside;
+    }
+    return inside;
+  }
+  function pick(sx, sy) {
+    if (!X.model) return null;
+    var cb = camBasis(), m = X.model, best = null, bestD = 1e9, p = cb.proj;
+    var bx = [], by = [], pbx = [], pby = [];
+    for (var i = 0; i < m.order.length; i++) {
+      var id = m.order[i], d = m.units[id].def, x0, x1, z0, z1, poly = [];
+      if (d.kind === 'clarifier' || d.kind === 'chem') {
+        x0 = d.x - d.r; x1 = d.x + d.r; z0 = d.z - d.r; z1 = d.z + d.r;
+        var seg = d.kind === 'clarifier' ? 18 : 12;
+        for (var s2 = 0; s2 < seg; s2++) { var a = s2 / seg * Math.PI * 2; poly.push([d.x + d.r * Math.cos(a), d.h + 0.01, d.z + d.r * Math.sin(a)]); }
+      } else {
+        x0 = d.x - d.w / 2; x1 = d.x + d.w / 2; z0 = d.z - d.d / 2; z1 = d.z + d.d / 2;
+        poly = [[x0, d.h + 0.01, z0], [x1, d.h + 0.01, z0], [x1, d.h + 0.01, z1], [x0, d.h + 0.01, z1]];
+      }
+      // 1) 상면(지붕) 다각형 정밀 판정
+      bx.length = 0; by.length = 0;
+      var okP = true;
+      for (var k = 0; k < poly.length; k++) {
+        var q = p(poly[k][0], poly[k][1], poly[k][2]);
+        if (q[2] < 0.5) { okP = false; break; }
+        bx.push(q[0]); by.push(q[1]);
+      }
+      if (okP && inPoly(sx, sy, bx, by, poly.length)) {
+        var qc = p(d.x, d.h, d.z), dd = qc[2] - 0.2;
+        if (dd < bestD) { bestD = dd; best = id; }
+      }
+      // 2) 폴백: 8개 꼭짓점 바운딩 박스
+      var minx = 1e9, maxx = -1e9, miny = 1e9, maxy = -1e9, ok = false;
+      var cs = [[x0, 0, z0], [x1, 0, z0], [x1, 0, z1], [x0, 0, z1], [x0, d.h, z0], [x1, d.h, z0], [x1, d.h, z1], [x0, d.h, z1]];
+      for (var k2 = 0; k2 < 8; k2++) {
+        var q7 = p(cs[k2][0], cs[k2][1], cs[k2][2]);
+        if (q7[2] < 0.5) continue;
+        ok = true;
+        if (q7[0] < minx) minx = q7[0]; if (q7[0] > maxx) maxx = q7[0];
+        if (q7[1] < miny) miny = q7[1]; if (q7[1] > maxy) maxy = q7[1];
+      }
+      if (!ok) continue;
+      var pad = 3;
+      if (sx >= minx - pad && sx <= maxx + pad && sy >= miny - pad && sy <= maxy + pad) {
+        var q8 = p(d.x, d.h * 0.5, d.z);
+        if (q8[2] + 2 < bestD) { bestD = q8[2] + 2; best = id; }
+      }
+    }
+    return best;
+  }
+
+  function unmount() {
+    if (X.raf) { cancelAnimationFrame(X.raf); X.raf = 0; }
+    for (var i = 0; i < X.ev.length; i++) { try { X.ev[i][0].removeEventListener(X.ev[i][1], X.ev[i][2], X.ev[i][3]); } catch (e) {} }
+    X.ev = [];
+    if (X.ro) { try { X.ro.disconnect(); } catch (e) {} X.ro = null; }
+    if (X.glr) {
+      try { var lose = X.glr.gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext(); } catch (e) {}
+      X.glr = null;
+    }
+    X.active = false; X.ctx2d = null; X.stage = null; X.canvas = null; X.ptrs = {}; X.dragging = false; X.tap = null; X.lblEls = {};
+  }
+  function fallbackIso() {
+    X.pref = 'iso';
+    try { refreshBar(); } catch (e) {}
+    mount(true);
+  }
+  function mount(silent) {
+    var stage = document.getElementById('tw-stage'); if (!stage) return;
+    unmount();
+    X.stage = stage;
+    var oldCv = document.getElementById('tw-canvas');
+    var fresh = document.createElement('canvas');
+    fresh.id = 'tw-canvas'; fresh.className = 'tw-canvas';
+    if (oldCv && oldCv.parentNode) oldCv.parentNode.replaceChild(fresh, oldCv);
+    X.canvas = fresh;
+    resize();
+    var useGL = false;
+    if (X.pref !== 'iso') {
+      if (probeWebGL()) { X.glr = initGL(X.canvas); useGL = !!X.glr; }
+    }
+    if (useGL) { X.engine = 'webgl'; X.ctx2d = null; }
+    else { X.engine = 'iso'; X.glr = null; X.ctx2d = X.canvas.getContext('2d'); }
+    if (!X.ctx2d && !X.glr) { X.engine = 'iso'; X.ctx2d = X.canvas.getContext('2d'); }
+    X.active = true;
+    if (!X.camInit) resetCam('iso'); else updateFit();
+    bindInput();
+    if (window.ResizeObserver) {
+      X.ro = new ResizeObserver(function () { if (!X.active) return; var w = X.stage ? X.stage.clientWidth : 0, h = X.stage ? X.stage.clientHeight : 0; if (w !== X.W || h !== X.H) { resize(); } });
+      try { X.ro.observe(stage); } catch (e) {}
+    }
+    onEv(window, 'resize', function () { if (X.active) resize(); });
+    sync();
+    X.last = performance.now(); X.fpsT = X.last; X.frames = 0; X.lastLblT = 0;
+    if (X.raf) cancelAnimationFrame(X.raf);
+    X.raf = requestAnimationFrame(frame);
+    if (!silent && X.sel) renderHud(X.sel);
+  }
+  function select(id) {
+    if (id && (!X.model || !X.model.units[id])) return;
+    X.sel = id;
+    if (X.model) updateLabelTexts();
+    refreshChips();
+    renderHud(id);
+  }
+  function onLiveTick() { if (X.active) sync(); }
+  function refreshBar() { var b = document.getElementById('tw-bar'); if (b) b.innerHTML = barHtml(); }
+  function state() {
+    var m = X.model || model(), out = {engine: X.engine, active: X.active, sel: X.sel, fps: X.fps, autoRot: X.autoRot,
+      pref: X.pref, cam: {yaw: +X.cam.yaw.toFixed(3), pitch: +X.cam.pitch.toFixed(3), zoom: +X.cam.zoom.toFixed(3), fit: +X.fitDist.toFixed(1)},
+      W: X.W, H: X.H, dpr: X.dpr, sev: {}, blink: [], tags: {}};
+    for (var i = 0; i < m.order.length; i++) {
+      var id = m.order[i], u = m.units[id];
+      out.sev[id] = u.sev;
+      if (u.blink) out.blink.push(id);
+      out.tags[id] = u.direct.concat(u.indirect);
+    }
+    return out;
+  }
+
+  function setPref(p) {
+    if (p !== 'iso' && !probeWebGL()) {
+      p = 'iso';
+      if (typeof toast === 'function') toast('이 기기에서는 WebGL을 사용할 수 없어 2.5D 등각 엔진으로 표시합니다', 'err');
+    }
+    X.pref = p;
+    refreshBar();
+    if (X.active) mount(false);
+  }
+  function zoom(k) { X.cam.zoom = clampN(X.cam.zoom * k, 0.4, 4.5); }
+  function toggleRot() { X.autoRot = !X.autoRot; }
+
+  return {viewHtml: viewHtml, mount: function () { mount(false); }, unmount: unmount, isActive: function () { return X.active; },
+    select: select, onLiveTick: onLiveTick, state: state, model: model, resetCam: resetCam, refreshBar: refreshBar,
+    setPref: setPref, zoom: zoom, toggleRot: toggleRot,
+    camBasis: camBasis, engine: function () { return X.engine; }, scene: function () { return X.scene; }};
+})();
+
+ACTIONS['tw-sel'] = function (id) { TW.select(id); };
+ACTIONS['tw-close'] = function () { TW.select(null); };
+ACTIONS['tw-engine'] = function (arg) {
+  TW.setPref(arg === 'iso' ? 'iso' : 'auto');
+};
+ACTIONS['tw-view'] = function (arg) {
+  if (arg === 'iso' || arg === 'top' || arg === 'front') TW.resetCam(arg);
+  else if (arg === 'reset') TW.resetCam('iso');
+  else if (arg === 'in') TW.zoom(1.25);
+  else if (arg === 'out') TW.zoom(0.8);
+  else if (arg === 'rot') TW.toggleRot();
+  TW.refreshBar();
+};
 
 /* ---------------------------------------------------------------- boot */
 function boot() {
