@@ -87,6 +87,9 @@ a{color:var(--acc2)}
 .mark svg{width:26px;height:26px}
 .sb-brand .nm{font-family:var(--disp);font-weight:800;font-size:26px;line-height:1;letter-spacing:.06em;color:#fff}
 .sb-brand .sub{font-size:10px;letter-spacing:.08em;color:rgba(255,255,255,.86);font-weight:600;margin-top:2px}
+.sb-brand[data-act]{cursor:pointer;user-select:none;transition:background .15s}
+.sb-brand[data-act]:hover,.sb-brand[data-act]:focus-visible{background:rgba(255,255,255,.12);outline:none}
+.sb-brand[data-act]:active{transform:scale(.99)}
 .sb-plant{margin:2px 12px 8px;padding:9px 11px;border-radius:12px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.2);position:relative;z-index:1}
 .sb-plant .pn{font-size:12px;font-weight:700;color:#fff;line-height:1.3}
 .sb-plant .pm{font-size:10.5px;color:rgba(255,255,255,.86);margin-top:3px;display:flex;justify-content:space-between;gap:6px}
@@ -114,6 +117,8 @@ a{color:var(--acc2)}
 }
 html[data-theme="dark"] .topbar{background:rgba(24,36,47,.92)}
 .topbar .t-ttl{min-width:0;flex:1}
+.topbar .t-ttl[data-act]{cursor:pointer;border-radius:10px;transition:background .15s}
+.topbar .t-ttl[data-act]:hover,.topbar .t-ttl[data-act]:focus-visible{background:var(--acc-soft);outline:none}
 .topbar .eyebrow{display:block;font-family:var(--disp);font-size:10.5px;letter-spacing:.18em;color:var(--acc);font-weight:700;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .topbar h1{margin:0;font-size:18px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tb-right{display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
@@ -938,7 +943,7 @@ body.present .present-exit{display:inline-flex}
 <body>
 <div class="app">
   <aside class="sidebar" id="sidebar" aria-label="사이드바">
-    <div class="sb-brand">
+    <div class="sb-brand" data-act="go-dash-top" role="button" tabindex="0" title="종합 관제 최상단으로" aria-label="IWAP — 종합 관제 최상단으로 이동">
       <div class="mark" aria-hidden="true">
         <svg viewBox="0 0 48 48" fill="none">
           <path d="M24 5c6.5 8.2 12.5 15.4 12.5 23.2A12.5 12.5 0 0 1 24 40.7 12.5 12.5 0 0 1 11.5 28.2C11.5 20.4 17.5 13.2 24 5Z" fill="#0891B2"/>
@@ -959,7 +964,7 @@ body.present .present-exit{display:inline-flex}
   <div class="main">
     <header class="topbar">
       <button class="menu-btn" data-act="toggle-nav" aria-label="메뉴 열기">☰</button>
-      <div class="t-ttl">
+      <div class="t-ttl" data-act="go-dash-top" role="button" tabindex="0" title="종합 관제 최상단으로" aria-label="IWAP — 종합 관제 최상단으로 이동">
         <span class="eyebrow" id="page-eyebrow">IWAP CONTROL</span>
         <h1 id="page-title">종합 관제</h1>
       </div>
@@ -2213,7 +2218,7 @@ async function _inflateRaw(bytes) {
     throw new Error('압축 XLSX 해제 실패 — CSV로 저장해 업로드해 주세요.');
   }
 }
-async function unzipAll(buf) {
+function zipOpen(buf) {
   var u8 = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
   var dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
   var eocd = -1;
@@ -2228,37 +2233,42 @@ async function unzipAll(buf) {
     var name = dec.decode(u8.subarray(p + 46, p + 46 + nameLen));
     var lnLen = _u16(dv, lho + 26), leLen = _u16(dv, lho + 28);
     var dStart = lho + 30 + lnLen + leLen;
-    var comp = u8.subarray(dStart, dStart + cSize);
-    entries[name] = {method: method, comp: comp};
+    entries[name] = {method: method, dStart: dStart, cSize: cSize};
     p += 46 + nameLen + extraLen + cmtLen;
   }
-  var out = {};
-  for (var k in entries) {
-    var e = entries[k];
-    out[k] = e.method === 0 ? e.comp : await _inflateRaw(e.comp);
-  }
-  return out;
+  var names = Object.keys(entries);
+  return {
+    names: names,
+    has: function (name) { return !!entries[name]; },
+    read: async function (name) {
+      var e = entries[name]; if (!e) return null;
+      var comp = u8.subarray(e.dStart, e.dStart + e.cSize);
+      if (e.method === 0) return comp;
+      if (e.method === 8) return await _inflateRaw(comp);
+      throw new Error('지원하지 않는 ZIP 압축 방식입니다: ' + e.method);
+    }
+  };
 }
+function _colIdx(letters) { var n = 0; for (var i = 0; i < letters.length; i++) n = n * 26 + (letters.charCodeAt(i) - 64); return n; }
 function _excelSerialToTs(serial) {
   var ms = Math.round((serial - 25569) * 86400 * 1000);
   var d = new Date(ms);
-  // 엑셀은 보통 UTC 기준 -> 로컬 보정 없이 KST 근사: UTC 값을 그대로 사용
   var p = function (n) { return String(n).padStart(2, '0'); };
   return d.getUTCFullYear() + '-' + p(d.getUTCMonth() + 1) + '-' + p(d.getUTCDate()) + ' ' + p(d.getUTCHours()) + ':' + p(d.getUTCMinutes());
 }
-async function xlsxRead(buf) {
-  var files = await unzipAll(buf);
+async function xlsxOpenWorkbook(buf) {
+  // ZIP을 필요한 엔트리만 지연 해제한다(styles.xml 등 대용량 미사용 파트는 읽지 않음).
+  var z = zipOpen(buf);
   var dec = new TextDecoder('utf-8');
   var parser = new DOMParser();
-  function parseXml(name) {
-    if (!files[name]) return null;
-    var txt = dec.decode(files[name]);
-    var doc = parser.parseFromString(txt, 'application/xml');
-    return doc;
+  async function xml(name) {
+    var b = await z.read(name);
+    if (!b) return null;
+    return parser.parseFromString(dec.decode(b), 'application/xml');
   }
   // shared strings
   var shared = [];
-  var ssDoc = parseXml('xl/sharedStrings.xml');
+  var ssDoc = await xml('xl/sharedStrings.xml');
   if (ssDoc) {
     var sis = Array.prototype.slice.call(ssDoc.getElementsByTagName('si'));
     shared = sis.map(function (si) {
@@ -2267,58 +2277,78 @@ async function xlsxRead(buf) {
     });
   }
   // workbook sheet names + rels
-  var sheets = [];
-  var wb = parseXml('xl/workbook.xml');
-  var relsDoc = parseXml('xl/_rels/workbook.xml.rels');
+  var wb = await xml('xl/workbook.xml');
+  var relsDoc = await xml('xl/_rels/workbook.xml.rels');
   var relMap = {};
   if (relsDoc) Array.prototype.slice.call(relsDoc.getElementsByTagName('Relationship')).forEach(function (r) {
-    var id = r.getAttribute('Id'), tg = r.getAttribute('Target');
+    var id = r.getAttribute('Id'), tg = r.getAttribute('Target') || '';
     relMap[id] = tg.indexOf('/') === 0 ? tg.slice(1) : ('xl/' + tg.replace(/^\.?\//, ''));
   });
+  var sheetDefs = [];
   if (wb) {
     Array.prototype.slice.call(wb.getElementsByTagName('sheet')).forEach(function (sh, i) {
       var name = sh.getAttribute('name');
       var rid = sh.getAttribute('r:id') || sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id');
       var path = relMap[rid] || ('xl/worksheets/sheet' + (i + 1) + '.xml');
-      if (files[path]) sheets.push({name: name || ('Sheet' + (i + 1)), path: path});
+      if (z.has(path)) sheetDefs.push({name: name || ('Sheet' + (i + 1)), path: path});
     });
   }
-  if (!sheets.length) {
-    Object.keys(files).filter(function (f) { return /^xl\/worksheets\/sheet\d+\.xml$/.test(f); }).sort().forEach(function (f, i) {
-      sheets.push({name: 'Sheet' + (i + 1), path: f});
+  if (!sheetDefs.length) {
+    z.names.filter(function (f) { return /^xl\/worksheets\/sheet\d+\.xml$/.test(f); }).sort().forEach(function (f, i) {
+      sheetDefs.push({name: 'Sheet' + (i + 1), path: f});
     });
   }
-  var out = [];
-  sheets.forEach(function (sh) {
-    var doc = parseXml(sh.path);
-    if (!doc) return;
-    var rows = [];
-    Array.prototype.slice.call(doc.getElementsByTagName('row')).forEach(function (rowEl) {
-      var ri = parseInt(rowEl.getAttribute('r') || '0', 10) - 1;
-      if (ri < 0 || ri > 20000) return;
-      var row = rows[ri] || (rows[ri] = []);
-      Array.prototype.slice.call(rowEl.getElementsByTagName('c')).forEach(function (c) {
-        var ref = c.getAttribute('r') || '';
-        var m = ref.match(/^([A-Z]+)(\d+)$/);
-        var ci = 0;
-        if (m) { var letters = m[1]; for (var x = 0; x < letters.length; x++) ci = ci * 26 + (letters.charCodeAt(x) - 64); ci -= 1; }
-        var t = c.getAttribute('t') || 'n';
-        var vEl = c.getElementsByTagName('v')[0], isEl = c.getElementsByTagName('is')[0];
-        var val = null;
-        if (t === 'inlineStr') {
-          if (isEl) val = Array.prototype.slice.call(isEl.getElementsByTagName('t')).map(function (tt) { return tt.textContent; }).join('');
-        } else if (vEl) {
-          if (t === 's') val = shared[parseInt(vEl.textContent, 10)] || '';
-          else if (t === 'str' || t === 'b' || t === 'e') val = vEl.textContent;
-          else { val = Number(vEl.textContent); if (isNaN(val)) val = vEl.textContent; }
-        }
-        row[ci] = val == null ? '' : val;
-      });
+  return {
+    names: sheetDefs.map(function (s) { return s.name; }),
+    sheets: sheetDefs.map(function (sh) {
+      var cache = null;
+      return {name: sh.name, path: sh.path, load: async function () { if (!cache) cache = await xlsxLoadSheet(z, sh.path, shared); return cache; }};
+    })
+  };
+}
+async function xlsxLoadSheet(z, path, shared) {
+  var bytes = await z.read(path);
+  if (!bytes) return {rows: [], merges: []};
+  var dec = new TextDecoder('utf-8');
+  var txt = dec.decode(bytes);
+  // 병합 셀 범위(1-based) — 다단 병합 헤더 재구성용
+  var merges = [];
+  var reM = /<mergeCell[^>]*ref="([A-Z]+)(\d+):([A-Z]+)(\d+)"/g, mm;
+  while ((mm = reM.exec(txt))) merges.push({c1: _colIdx(mm[1]), r1: parseInt(mm[2], 10), c2: _colIdx(mm[3]), r2: parseInt(mm[4], 10)});
+  var doc = new DOMParser().parseFromString(txt, 'application/xml');
+  var rows = [];
+  Array.prototype.slice.call(doc.getElementsByTagName('row')).forEach(function (rowEl) {
+    var ri = parseInt(rowEl.getAttribute('r') || '0', 10) - 1;
+    if (ri < 0 || ri > 20000) return;
+    var row = rows[ri] || (rows[ri] = []);
+    Array.prototype.slice.call(rowEl.getElementsByTagName('c')).forEach(function (c) {
+      var ref = c.getAttribute('r') || '';
+      var m = ref.match(/^([A-Z]+)(\d+)$/);
+      var ci = 0;
+      if (m) ci = _colIdx(m[1]) - 1;
+      var t = c.getAttribute('t') || 'n';
+      var vEl = c.getElementsByTagName('v')[0], isEl = c.getElementsByTagName('is')[0];
+      var val = null;
+      if (t === 'inlineStr') {
+        if (isEl) val = Array.prototype.slice.call(isEl.getElementsByTagName('t')).map(function (tt) { return tt.textContent; }).join('');
+      } else if (vEl) {
+        if (t === 's') val = shared[parseInt(vEl.textContent, 10)] || '';
+        else if (t === 'str' || t === 'b' || t === 'e') val = vEl.textContent;
+        else { val = Number(vEl.textContent); if (isNaN(val)) val = vEl.textContent; }
+      }
+      row[ci] = val == null ? '' : val;
     });
-    // fill holes
-    for (var r = 0; r < rows.length; r++) if (!rows[r]) rows[r] = [];
-    out.push({name: sh.name, rows: rows});
   });
+  for (var r = 0; r < rows.length; r++) if (!rows[r]) rows[r] = [];
+  return {rows: rows, merges: merges};
+}
+async function xlsxRead(buf) {
+  var wb = await xlsxOpenWorkbook(buf);
+  var out = [];
+  for (var i = 0; i < wb.sheets.length; i++) {
+    var sh = wb.sheets[i]; var data = await sh.load();
+    out.push({name: sh.name, rows: data.rows, merges: data.merges});
+  }
   return out;
 }
 
@@ -2351,12 +2381,356 @@ function parseCsv(text) {
   return rows.filter(function (r) { return r.some(function (c) { return String(c).trim() !== ''; }); });
 }
 
+/* ---------------------------------------------------------------- 법적일지·표 스마트 매핑 (브라우저 내장 — 정적/GitHub/오프라인 100%) */
+function _pad2(n) { n = parseInt(n, 10) || 0; return (n < 10 ? '0' : '') + n; }
+function parseDelimitedText(text) {
+  text = String(text).replace(/^\ufeff/, '');
+  var sample = text.slice(0, 2000);
+  var delim = ',';
+  ['\t', ';', ','].forEach(function (cand) { if (sample.indexOf(cand) >= 0 && sample.split(cand).length >= sample.split(delim).length) delim = cand; });
+  if (delim === ',') return parseCsv(text);
+  var rows = [], row = [], cur = '', q = false;
+  for (var i = 0; i < text.length; i++) {
+    var ch = text[i];
+    if (q) {
+      if (ch === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; }
+      else cur += ch;
+    } else if (ch === '"') q = true;
+    else if (ch === delim) { row.push(cur); cur = ''; }
+    else if (ch === '\n') { row.push(cur); rows.push(row); row = []; cur = ''; }
+    else if (ch === '\r') { }
+    else cur += ch;
+  }
+  if (cur !== '' || row.length) { row.push(cur); rows.push(row); }
+  return rows.filter(function (r) { return r.some(function (c) { return String(c).trim() !== ''; }); });
+}
+function legalTimeSlot(v) {
+  if (v == null) return null;
+  if (typeof v === 'number' && isFinite(v)) {
+    var frac = v - Math.floor(v);
+    if (frac > 0.0001 && frac < 0.9999) {
+      var mins = Math.round(frac * 1440);
+      return _pad2(Math.floor(mins / 60) % 24) + ':' + _pad2(mins % 60);
+    }
+    return null;
+  }
+  var m = String(v).match(/(\d{1,2}):(\d{2})/);
+  if (m) return _pad2(m[1]) + ':' + m[2];
+  return null;
+}
+function legalDate(v) {
+  if (typeof v === 'number' && isFinite(v) && v > 20000 && v < 80000) {
+    var d = new Date(Date.UTC(1899, 11, 30) + Math.floor(v) * 86400000);
+    return d.getUTCFullYear() + '-' + _pad2(d.getUTCMonth() + 1) + '-' + _pad2(d.getUTCDate());
+  }
+  if (typeof v === 'string') {
+    var s = v.trim().replace(/\//g, '-').replace(/\./g, '-');
+    var m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+    if (m) return m[1] + '-' + _pad2(m[2]) + '-' + _pad2(m[3]);
+  }
+  return null;
+}
+function legalNum(v) {
+  if (v == null || v === '') return null;
+  if (typeof v === 'number') return isFinite(v) ? v : null;
+  var s = String(v).trim().replace(/,/g, '');
+  if (!s || s === '-' || /^(NA|N\/A)$/i.test(s)) return null;
+  var n = Number(s);
+  return isNaN(n) ? null : n;
+}
+var LEGAL_QUALITY_TAGS = {cod: 'AT-1401-COD', toc: 'AT-1401-TOC', ss: 'AT-1401-SS', f: 'AT-1401-F'};
+var LEGAL_CHEM_TAGS = [['황산', 'LT-1701'], ['수산화나트륨', 'LT-1702'], ['염화철', 'LT-1703'], ['염화칼슘', 'LT-1704']];
+
+function legalRule(parts, cfg) {
+  var toks = [];
+  parts.forEach(function (p) { var s = String(p).trim().toLowerCase(); if (s) toks.push(s); });
+  var tokset = {}; toks.forEach(function (t) { tokset[t] = 1; });
+  var compact = toks.join('|').replace(/ /g, '');
+  function has(x) { return compact.indexOf(x) >= 0; }
+  // 유량 (순간유량 m3/h)
+  if ((has('유량계(유입)') || has('ft-1101')) && has('유량값')) return {tag: 'FT-1101', prio: 1, unit: 'm³/h', transform: 'none', note: 'HF 폐수 집수조 유량계(유입) FT-1101 유량값'};
+  if ((has('유량계(방류)') || has('ft-1103')) && has('유량값')) return {tag: 'FT-1401', prio: 1, unit: 'm³/h', transform: 'none', note: '방류수조 유량계(방류) 원본 태그 FT-1103 → IWAP FT-1401(방류유량)'};
+  if (has('적산값')) return {skip: '적산값(누적 유량) — IWAP 유량 태그는 순간유량(m³/h) 기준'};
+  // pH
+  if (has('hf1차ph조정조') && has('계측기') && tokset['ph']) return {tag: 'AT-1101A', prio: 1, unit: 'pH', transform: 'none', note: 'HF 1차 pH 조정조 계측기'};
+  if (has('hf2차반응조') && has('계측기') && tokset['ph']) return {tag: 'AT-1101B', prio: 1, unit: 'pH', transform: 'none', note: 'HF 2차 반응조 계측기'};
+  if (has('hf2차ph조정조') && has('계측기') && tokset['ph']) return {tag: 'AT-1101C', prio: 1, unit: 'pH', transform: 'none', note: 'HF 2차 pH 조정조 계측기'};
+  if (has('방류수조') && has('계측기') && tokset['ph']) return {tag: 'AT-1402', prio: 1, unit: 'pH', transform: 'none', note: '방류수조 pH 계측기(원본 열 태그 표기 AT-1101A)'};
+  if (has('계측기(방류)') && tokset['ph']) return {tag: 'AT-1402', prio: 2, unit: 'pH', transform: 'none', note: '수질오염물질 측정내용>계측기(방류) pH'};
+  if (has('수질오염물질측정내용(방류수)') && tokset['ph']) return {tag: 'AT-1402', prio: 3, unit: 'pH', transform: 'none', note: '수질오염물질 측정내용(방류수) pH'};
+  if (has('수질오염물질측정내용(원폐수)') && tokset['ph']) return {tag: 'AT-1101A', prio: 3, unit: 'pH', transform: 'none', note: '원폐수 실험실 pH'};
+  // 수질 (방류수 COD/TOC/SS/F)
+  var item = null;
+  ['cod', 'toc', 'ss', 'f'].forEach(function (cand) { if (tokset[cand]) item = cand; });
+  var outWater = has('수질오염물질측정내용(방류수)');
+  var instrOut = has('계측기(방류)');
+  var extOut = has('외부분석(방류수)');
+  if (item && outWater) return {tag: LEGAL_QUALITY_TAGS[item], prio: 1, unit: 'mg/L', transform: 'none', note: '수질오염물질 측정내용(방류수) ' + item.toUpperCase()};
+  if (item === 'cod' && instrOut) return {tag: 'AT-1401-COD', prio: 2, unit: 'mg/L', transform: 'none', note: '계측기(방류) COD'};
+  if (item && extOut) return {tag: LEGAL_QUALITY_TAGS[item], prio: 3, unit: 'mg/L', transform: 'none', note: '외부분석(방류수) ' + item.toUpperCase() + ' — 위탁 분석 참고'};
+  if (tokset['t-n'] || tokset['t-p'] || tokset['bod']) return {skip: 'T-N/T-P/BOD — IWAP 수질 태그 미정의(방류 허용기준 참고)'};
+  // 수위
+  if (has('hf폐수집수조') && has('수위계') && has('수위')) return {tag: 'LT-1101', prio: 1, unit: '%', transform: 'none', note: 'HF 폐수 집수조 수위계 LT-1101'};
+  if (has('슬러지저류조') && has('수위계') && has('수위')) return {tag: 'LT-1501', prio: 1, unit: '%', transform: 'none', note: '슬러지 저류조 수위계 LT-1501'};
+  for (var ci = 0; ci < LEGAL_CHEM_TAGS.length; ci++) {
+    var ck = LEGAL_CHEM_TAGS[ci][0], ct = LEGAL_CHEM_TAGS[ci][1];
+    if (has(ck) && has('수위계')) {
+      if (has('수위(kg)')) return {tag: ct, prio: 1, unit: '%', transform: 'kg2pct', note: '원본 수위(KG) → 탱크 용량 기준 % 환산'};
+      if (has('수위(')) return {skip: '보조 수위 열(L/m³) — KG 수위계 열 우선 사용'};
+    }
+  }
+  // 슬러지 / 일별 총량 / 폴리머 (참고 제외)
+  if (has('슬러지발생량') || (has('슬러지') && (has('처리량') || has('보관량') || has('함수율')))) return {skip: '슬러지 발생·처리량 — 대응 IWAP 태그 없음(슬러지 관련 태그는 LT-1501 수위계)'};
+  var chemHit = LEGAL_CHEM_TAGS.some(function (x) { return has(x[0]); });
+  if ((has('약품소모량') || has('잔고량')) && chemHit) return {skip: '약품 소모량/잔고량(kg/d) — 같은 약품의 수위계 LT-170x 열(동일 재고)로 매핑됨'};
+  if (tokset['폐수발생량'] || tokset['폐수배출량']) return {skip: '일별 폐수 발생·배출량(m³/d) — IWAP 유량 태그는 순간유량(m³/h)'};
+  if (has('폴리머') || has('a-polymer')) return {skip: 'A-POLYMER — 대응 IWAP 약품 탱크 없음(D-1701~D-1704)'};
+  return null;
+}
+function legalSheetsSurvey(names) {
+  return names.map(function (n) {
+    var nm = String(n); var role;
+    if (nm.trim() === '입력') role = '일별 운영일지 입력 시트(다단 병합 헤더 + 일별 날짜 행) — 주 데이터';
+    else if (nm.indexOf('법적일지') >= 0) role = '일일 보고서 양식(선택 날짜 1일치 출력) — 미사용';
+    else if (nm === '그래프') role = '차트 시트 — 미사용';
+    else if (['H2SO4', 'NaOH', 'CaCl2', 'FeCl3', 'A-polymer'].indexOf(nm) >= 0) role = '화학물질 관리대장 — 입력 시트와 동일 재고값(중복) → 입력 시트 사용';
+    else if (nm.indexOf('특별관리물질') >= 0) role = '특별관리물질 취급일지 — 중복 → 입력 시트 사용';
+    else if (nm === '별첨') role = '사업장 배출시설 신고 첨부 — 설계·배출시설 정보(참고)';
+    else if (nm.indexOf('중수도') >= 0) role = '방류수 중수도 이송량 — 대응 IWAP 태그 없음(참고)';
+    else role = '참고';
+    return {name: nm, role: role};
+  });
+}
+function cfgUnitOf(cfg, tag) { var s = (cfg.sensors || []).find(function (x) { return x.tag === tag; }); return s ? (s.unit || '') : ''; }
+
+function analyzeLegalSheet(sheetName, names, rows, merges, cfg) {
+  if (!rows || rows.length < 3) return null;
+  var dateCol = -1, hdrEnd = 0;
+  for (var r = 0; r < Math.min(15, rows.length) && dateCol < 0; r++) {
+    var row0 = rows[r] || [];
+    for (var ci = 0; ci < row0.length; ci++) {
+      var v = row0[ci];
+      if (typeof v === 'string' && ['날짜', '일자', '일시', '운영일자'].indexOf(v.replace(/\s+/g, '').trim()) >= 0) { dateCol = ci; hdrEnd = r + 1; break; }
+    }
+  }
+  if (dateCol < 0) return null;
+  var firstData = -1;
+  for (var r2 = hdrEnd; r2 < rows.length; r2++) {
+    var rr0 = rows[r2] || [];
+    if (dateCol < rr0.length && legalDate(rr0[dateCol]) != null) { firstData = r2; break; }
+  }
+  if (firstData < 0) return null;
+  var hdrRows = firstData;
+  var ncol = 1;
+  for (var r3 = 0; r3 < hdrRows; r3++) ncol = Math.max(ncol, (rows[r3] || []).length);
+  var grid = []; for (var gr = 0; gr < hdrRows; gr++) grid.push(new Array(ncol).fill(null));
+  (merges || []).forEach(function (m) {
+    if (m.r1 - 1 >= hdrRows) return;
+    var top = (rows[m.r1 - 1] && m.c1 - 1 < rows[m.r1 - 1].length) ? rows[m.r1 - 1][m.c1 - 1] : null;
+    if (top === '' || top == null) top = null;
+    for (var rr = m.r1 - 1; rr < Math.min(m.r2, hdrRows); rr++) {
+      for (var cc = m.c1 - 1; cc < Math.min(m.c2, ncol); cc++) grid[rr][cc] = top;
+    }
+  });
+  for (var rr2 = 0; rr2 < hdrRows; rr2++) {
+    var rowH = rows[rr2] || [];
+    for (var cc2 = 0; cc2 < Math.min(rowH.length, ncol); cc2++) {
+      if (grid[rr2][cc2] == null) grid[rr2][cc2] = rowH[cc2];
+    }
+  }
+  var dataRows = [];
+  for (var r4 = firstData; r4 < rows.length; r4++) {
+    var rowD = rows[r4] || [];
+    if (dateCol >= rowD.length) continue;
+    var d = legalDate(rowD[dateCol]);
+    if (d == null) continue;
+    dataRows.push({date: d, row: rowD});
+  }
+  if (!dataRows.length) return null;
+
+  var capOfTag = {};
+  (cfg.chemicals || []).forEach(function (c) { var lt = (c.level_tag || '').trim() || (c.id + '_L'); if (lt) capOfTag[lt] = Number(c.capacity_L || 0); });
+
+  var mappings = [], ignored = [], rowsOut = [];
+  for (var col = 0; col < ncol; col++) {
+    var parts = [], slot = null;
+    for (var hr = 1; hr < hdrRows; hr++) {
+      var hv = grid[hr][col];
+      if (hv == null || hv === '') continue;
+      var hs = String(hv).trim();
+      if (!hs) continue;
+      var tslot = legalTimeSlot(hv);
+      if (tslot && (hr === hdrRows - 1 || (typeof hv === 'number' && hv % 1 !== 0))) { slot = tslot; continue; }
+      if (parts.length && parts[parts.length - 1] === hs) continue;
+      parts.push(hs);
+    }
+    if (!parts.length) continue;
+    var headerShort = parts.slice(-4).join(' > ');
+    var rule = legalRule(parts, cfg);
+    var colLetter = colName(col);
+    if (rule == null) {
+      var tailTxt = parts.slice(-2).join(' ').toLowerCase().replace(/ /g, '');
+      if (/수위|유량|ph|cod|toc|ss|불소|슬러지|약품|잔고|소모|발생량|배출량|폴리머|polymer/.test(tailTxt)) {
+        ignored.push({sheet: sheetName, column: colLetter, header: headerShort, reason: 'IWAP 태그 대응 없음'});
+      }
+      continue;
+    }
+    if (rule.skip) { ignored.push({sheet: sheetName, column: colLetter, header: headerShort, reason: rule.skip}); continue; }
+    var tag = rule.tag, transform = rule.transform || 'none', cap = capOfTag[tag];
+    var vals = [];
+    for (var di = 0; di < dataRows.length; di++) {
+      var drow = dataRows[di].row;
+      var vv = col < drow.length ? legalNum(drow[col]) : null;
+      if (vv == null) continue;
+      var outV = vv;
+      if (transform === 'kg2pct') { if (!cap || cap <= 0) continue; outV = Math.round(vv / cap * 100 * 100) / 100; }
+      var ts = dataRows[di].date + ' ' + (slot || '10:00');
+      vals.push([ts, Math.round(outV * 1000) / 1000]);
+    }
+    var nz = 0; vals.forEach(function (p) { if (Math.abs(p[1]) > 1e-9) nz++; });
+    var mid = sheetName + '!' + colLetter;
+    var note = rule.note || '';
+    if (!slot) note = (note ? note + ' · ' : '') + '시각 미표기 일일값 → 10:00 기준 기록';
+    var mm = {id: mid, sheet: sheetName, column: colLetter, col_idx: col + 1, header: headerShort, header_path: parts.join(' > '),
+      slot: slot || '', tag: tag, transform: transform, unit: rule.unit || cfgUnitOf(cfg, tag), prio: rule.prio == null ? 9 : rule.prio,
+      note: note, rows: vals.length, nonzero: nz, first_ts: vals.length ? vals[0][0] : null, last_ts: vals.length ? vals[vals.length - 1][0] : null,
+      min: vals.length ? Math.min.apply(null, vals.map(function (p) { return p[1]; })) : null,
+      max: vals.length ? Math.max.apply(null, vals.map(function (p) { return p[1]; })) : null,
+      sample: vals.slice(0, 3)};
+    mm._vals = vals;
+    mappings.push(mm);
+  }
+
+  // 같은 태그 안에서의 후보 정리 (백엔드 로직 1:1)
+  var byTag = {};
+  mappings.forEach(function (m) { (byTag[m.tag] = byTag[m.tag] || []).push(m); });
+  var warnings = [];
+  Object.keys(byTag).forEach(function (tag2) {
+    var ms = byTag[tag2];
+    if (ms.length > 1 && ms.some(function (m) { return m.nonzero > 0; })) {
+      ms.forEach(function (m) { if (m.rows > 0 && m.nonzero === 0) { m.excluded = true; m.reason = '전 기간 0(미기록) — 같은 태그의 다른 시각 열에 실측값이 있어 미측정으로 제외'; } });
+    }
+    var hasData = ms.filter(function (m) { return !m.excluded && m.rows > 0; });
+    var pool = hasData.length ? hasData : ms.filter(function (m) { return !m.excluded; });
+    if (!pool.length) pool = ms.slice();
+    var bestPrio = Math.min.apply(null, pool.map(function (m) { return m.prio; }));
+    ms.forEach(function (m) {
+      if (!m.excluded && m.prio === bestPrio && pool.indexOf(m) >= 0) m.selected = true;
+      else { m.selected = false; if (!m.reason) m.reason = (m.rows > 0 ? '대체 후보(선택된 열이 우선)' : '값 없음'); }
+    });
+  });
+  var selected = mappings.filter(function (m) { return m.selected; });
+  selected.forEach(function (m) { if (m.rows === 0) warnings.push(m.tag + '(' + m.header + ') 열은 헤더는 있지만 이 파일에 측정값이 없어 미제공'); });
+  var presentTags = {}; selected.forEach(function (m) { if (m.rows > 0) presentTags[m.tag] = 1; });
+  (cfg.sensors || []).forEach(function (s) {
+    if (['AT-1401-COD', 'AT-1401-TOC', 'AT-1401-SS', 'AT-1401-F'].indexOf(s.tag) >= 0 && !presentTags[s.tag]) {
+      if (!mappings.some(function (m) { return m.tag === s.tag; })) warnings.push(s.tag + '(' + s.name + ') — 원본 파일에 대응 열이 없습니다');
+    }
+  });
+  mappings.forEach(function (m) { (m._vals || []).forEach(function (p) { rowsOut.push({ts: p[0], tag: m.tag, v: p[1], mid: m.id}); }); });
+  var selTs = [];
+  selected.forEach(function (m) { (m._vals || []).forEach(function (p) { selTs.push(p[0]); }); });
+  selTs.sort();
+  var preview = {
+    format: 'legal_log', sheet: sheetName, sheets: legalSheetsSurvey(names),
+    data_start_row: firstData + 1, header_rows: hdrRows, date_column: colName(dateCol), day_rows: dataRows.length,
+    mappings: mappings, ignored: ignored.slice(0, 40), ignored_count: ignored.length, warnings: warnings,
+    total_values: selected.reduce(function (a, m) { return a + m.rows; }, 0),
+    tags: Array.from(new Set(selected.filter(function (m) { return m.rows > 0; }).map(function (m) { return m.tag; }))).sort(),
+    first_ts: selTs.length ? selTs[0] : null, last_ts: selTs.length ? selTs[selTs.length - 1] : null, skipped: 0
+  };
+  mappings.forEach(function (m) { delete m._vals; });
+  return {preview: preview, rows: rowsOut};
+}
+
+function analyzeTableRows(table, cfg) {
+  table = (table || []).filter(function (r) { return r && r.some(function (c) { return String(c == null ? '' : c).trim() !== ''; }); });
+  if (!table.length) return {preview: null, rows: []};
+  var header = (table[0] || []).map(function (h) { return String(h == null ? '' : h).trim(); });
+  var lookup = {};
+  (cfg.sensors || []).forEach(function (s) {
+    lookup[s.tag.toUpperCase()] = s.tag;
+    lookup[String(s.name || '').trim().toUpperCase()] = s.tag;
+    lookup[String(s.name || '').replace(/\s+/g, '').toUpperCase()] = s.tag;
+  });
+  var tsIdx = -1, cols = [];
+  var tsNames = ['시각', '시간', '일시', 'TS', 'TIME', 'TIMESTAMP', 'DATETIME', 'DATE', 'TAG_TS'];
+  header.forEach(function (h, i) {
+    var hu = h.toUpperCase().replace(/ /g, '').replace(/_/g, '');
+    if (tsIdx < 0 && tsNames.indexOf(hu) >= 0) { tsIdx = i; return; }
+    var tag = lookup[h.toUpperCase()] || lookup[h.replace(/\s+/g, '').toUpperCase()] || lookup[h.replace(/\s+/g, '').replace(/_/g, '').toUpperCase()];
+    if (tag) cols.push({i: i, tag: tag, header: h});
+  });
+  if (tsIdx < 0) tsIdx = 0;
+  var colSet = {}; cols.forEach(function (c) { colSet[c.i] = 1; });
+  var unknown = header.filter(function (h, i) { return h && i !== tsIdx && !colSet[i]; });
+  var byTag = {}, skipped = 0, rowsOut = [], allTs = [];
+  cols.forEach(function (c) { byTag[c.tag] = byTag[c.tag] || []; });
+  for (var r = 1; r < table.length; r++) {
+    var row = table[r];
+    if (!row || row.every(function (cell) { return cell == null || String(cell).trim() === ''; })) continue;
+    var tsRaw = tsIdx < row.length ? row[tsIdx] : null;
+    var ts = (tsRaw instanceof Date) ? tsFmt(tsRaw) : _normTs(tsRaw);
+    if (!ts) { skipped++; continue; }
+    var any = false;
+    cols.forEach(function (c) {
+      if (c.i >= row.length) return;
+      var v = row[c.i];
+      if (v == null || String(v).trim() === '') return;
+      var num = (typeof v === 'number') ? v : Number(String(v).replace(/,/g, '').trim());
+      if (isNaN(num)) return;
+      byTag[c.tag].push([ts, num]);
+      rowsOut.push({ts: ts, tag: c.tag, v: num, mid: c.tag + ':'});
+      allTs.push(ts);
+      any = true;
+    });
+    if (!any) skipped++;
+  }
+  var mappings = Object.keys(byTag).filter(function (t) { return byTag[t].length; }).map(function (tag) {
+    var vals = byTag[tag]; var nz = 0; vals.forEach(function (p) { if (Math.abs(p[1]) > 1e-9) nz++; });
+    return {id: tag + ':', sheet: '', column: '', header: tag, slot: '', transform: 'none', unit: cfgUnitOf(cfg, tag),
+      prio: 1, note: '헤더 태그/센서명 직접 일치', rows: vals.length, nonzero: nz,
+      first_ts: vals[0][0], last_ts: vals[vals.length - 1][0],
+      min: Math.min.apply(null, vals.map(function (p) { return p[1]; })), max: Math.max.apply(null, vals.map(function (p) { return p[1]; })),
+      sample: vals.slice(0, 3), selected: true};
+  });
+  allTs.sort();
+  var preview = {format: 'table', sheet: '', sheets: [], mappings: mappings, ignored: [], ignored_count: unknown.length,
+    warnings: unknown.length ? ['매핑되지 않은 열: ' + unknown.slice(0, 12).join(', ')] : [],
+    total_values: rowsOut.length, tags: Object.keys(byTag).filter(function (t) { return byTag[t].length; }).sort(),
+    first_ts: allTs.length ? allTs[0] : null, last_ts: allTs.length ? allTs[allTs.length - 1] : null, skipped: skipped};
+  return {preview: preview, rows: rowsOut};
+}
+
+async function localPreviewFile(file) {
+  var name = String(file.name || '').toLowerCase();
+  if (/\.(csv|txt)$/.test(name)) {
+    var rows = parseDelimitedText(await file.text());
+    return analyzeTableRows(rows, CFG);
+  }
+  var buf = await file.arrayBuffer();
+  var wb = await xlsxOpenWorkbook(buf);
+  if (/\.(xlsx|xlsm)$/.test(name) && wb.sheets.length) {
+    var targetIdx = -1;
+    for (var i = 0; i < wb.sheets.length; i++) if (wb.sheets[i].name.trim() === '입력') { targetIdx = i; break; }
+    if (targetIdx < 0) { for (var j = 0; j < wb.sheets.length; j++) if (wb.sheets[j].name.indexOf('법적일지') >= 0) { targetIdx = j; break; } }
+    if (targetIdx >= 0) {
+      var sh = wb.sheets[targetIdx]; var data = await sh.load();
+      var got = analyzeLegalSheet(sh.name, wb.names, data.rows, data.merges, CFG);
+      if (got) return got;
+    }
+  }
+  var first = wb.sheets.length ? await wb.sheets[0].load() : {rows: []};
+  return analyzeTableRows(first.rows, CFG);
+}
+
 /* ===== ui_core.js ===== */
 /* ============================================================================
    IWAP v2 — 상태·저장·공통 UI (오프라인 내장)
    ========================================================================== */
 var EMBED = JSON.parse(document.getElementById('embed-data').textContent);
-var LS = {theme: 'iwap.v2.theme', cfg: 'iwap.v2.config', readings: 'iwap.v2.readings', alerts: 'iwap.v2.alerts', seen: 'iwap.v2.saved'};
+var LS = {theme: 'iwap.v2.theme', cfg: 'iwap.v2.config', readings: 'iwap.v2.readings', alerts: 'iwap.v2.alerts', seen: 'iwap.v2.saved', simCleared: 'iwap.v2.sim_cleared'};
+var SIM_CLEARED = false; // 정적 모드: 내장 시뮬레이션 스냅샷 삭제 여부(localStorage 유지)
 var TABS = [
   {k: 'dash', n: '종합 관제', i: '◉', en: 'CONTROL', desc: '핵심 지표·공정 상태·원인·조치'},
   {k: 'pfd', n: '공정도', i: '⛁', en: 'P&ID', desc: '유입→반응→침전→여과→방류 공정 흐름'},
@@ -2376,7 +2750,7 @@ var S = {
   tab: 'dash', theme: 'light', selTag: null, dashChart: 'AT-1401-COD', liveModule: 'all',
   dataTab: 'status', period: 'daily', date: '', report: null, alertFilter: 'all',
   navOpen: false, diagOpen: {}, modalAction: null, engineMode: true, lastSaved: null,
-  up: {preview: null, file: null, msg: null, busy: false, replace: 'sim', sel: {}},
+  up: {preview: null, file: null, msg: null, busy: false, replace: 'sim', sel: {}, ovr: {}, local: null},
   present: false, replay: {idx: null, playing: false, tid: null},
   gatherStatus: null
 };
@@ -2452,16 +2826,18 @@ function idbPut(key, val) {
 /* ---------------------------------------------------------------- data state */
 function rebuildData() {
   var merged = {}; // tag -> {ts: [ts, value, source]}
-  var backend = !!(BACKEND.ok && BACKEND.data && (BACKEND.data.ts || []).length);
+  var backendUp = !!(BACKEND.ok && BACKEND.data);
+  var hasServerData = backendUp && (BACKEND.data.ts || []).length > 0;
   var extraCount = {upload: 0, manual: 0, api: 0, temp: 0};
-  if (backend) {
+  if (backendUp) {
     var bts = BACKEND.data.ts || [], bser = BACKEND.data.series || {};
     Object.keys(bser).forEach(function (tag) {
       var arr = bser[tag].v || [], src = bser[tag].s || 'upload';
       var m = merged[tag] = merged[tag] || {};
       for (var i = 0; i < bts.length; i++) if (arr[i] != null) m[bts[i]] = [bts[i], Number(arr[i]), src];
     });
-  } else {
+  } else if (!SIM_CLEARED) {
+    // 정적(오프라인/GitHub) 모드: 시뮬레이션 스냅샷. '기존 데이터 전체 삭제' 후에는 SIM_CLEARED=true 로 내장 스냅샷도 무시한다.
     Object.keys(EMBED.series || {}).forEach(function (tag) {
       var m = {};
       EMBED.series[tag].forEach(function (p) { m[p[0]] = [p[0], Number(p[1]), 'sim']; });
@@ -2470,7 +2846,7 @@ function rebuildData() {
   }
   READINGS.forEach(function (r) {
     if (!r || !r.tag || r.value == null || !r.ts) return;
-    if (backend && r.source !== 'temp') return; // 백엔드 모드: 서버 DB가 기준, 임시 주입값(temp)만 위에 덧씌움
+    if (backendUp && r.source !== 'temp') return; // 백엔드 모드: 서버 DB가 기준, 임시 주입값(temp)만 위에 덧씌움
     var m = merged[r.tag] || (merged[r.tag] = {});
     var src = r.source || 'manual';
     m[r.ts] = [r.ts, Number(r.value), src];
@@ -2479,20 +2855,51 @@ function rebuildData() {
   var seriesMap = {};
   Object.keys(merged).forEach(function (tag) {
     var m = merged[tag];
-    seriesMap[tag] = Object.keys(m).sort().map(function (k) { return m[k]; });
+    var keys = Object.keys(m).sort();
+    if (keys.length) seriesMap[tag] = keys.map(function (k) { return m[k]; });
   });
   var tagMeta = {};
   var allTs = [];
   Object.keys(seriesMap).forEach(function (t) { var s = seriesMap[t]; if (s.length) { allTs.push(s[0][0]); allTs.push(s[s.length - 1][0]); } });
   allTs.sort();
   var firstTs, latestTs, sources, completeness;
-  if (backend) {
+  if (backendUp) {
     firstTs = allTs.length ? allTs[0] : null;
     latestTs = allTs.length ? allTs[allTs.length - 1] : null;
     var bs = BACKEND.data.sources || {};
     sources = {sim: bs.sim || 0, upload: bs.upload || 0, manual: bs.manual || 0, api: bs.api || 0};
     ['upload', 'manual', 'api'].forEach(function (k) { if (extraCount[k]) sources[k] = (sources[k] || 0) + extraCount[k]; });
     completeness = BACKEND.data.completeness_pct;
+    if (!hasServerData && !extraCount.temp) { sources = {sim: 0, upload: 0, manual: 0, api: 0}; completeness = null; }
+  } else if (SIM_CLEARED) {
+    // 정적 모드 + 기존 데이터 삭제됨: 업로드/수기 실측값만 사용
+    sources = {sim: 0, upload: 0, manual: 0, api: 0};
+    Object.keys(seriesMap).forEach(function (t) {
+      var s = seriesMap[t];
+      var c = {sim: 0, upload: 0, manual: 0, api: 0};
+      s.forEach(function (p) { if (p[2] !== 'temp' && c[p[2]] != null) c[p[2]]++; });
+      Object.keys(c).forEach(function (k) { sources[k] += c[k]; });
+      tagMeta[t] = {n: s.length};
+    });
+    firstTs = allTs.length ? allTs[0] : null;
+    latestTs = allTs.length ? allTs[allTs.length - 1] : null;
+    completeness = null;
+    if (allTs.length) {
+      var best = null;
+      Object.keys(seriesMap).forEach(function (t) { if (!best || seriesMap[t].length > best.length) best = seriesMap[t]; });
+      if (best && best.length > 1) {
+        var diffs = [];
+        for (var bi = 1; bi < best.length; bi++) {
+          var d0 = tsParse(best[bi - 1][0]), d1 = tsParse(best[bi][0]);
+          if (d0 && d1) { var mm = (d1.getTime() - d0.getTime()) / 60000; if (mm > 0 && mm <= 20160) diffs.push(mm); }
+        }
+        diffs.sort(function (a, b) { return a - b; });
+        var iv = diffs.length ? Math.max(1, Math.round(diffs[Math.floor(diffs.length / 2)])) : (CFG.facility.collection_interval_min || 5);
+        var span = (tsParse(latestTs).getTime() - tsParse(firstTs).getTime()) / 60000;
+        var expected = Math.floor(span / iv) + 1;
+        if (expected > 0) completeness = Math.round(Math.min(100, best.length / expected * 100) * 10) / 10;
+      }
+    }
   } else {
     Object.keys(EMBED.meta.orig_n || {}).forEach(function (t) { tagMeta[t] = {n: EMBED.meta.orig_n[t]}; });
     firstTs = (allTs.length && allTs[0] < EMBED.meta.first_ts) ? allTs[0] : EMBED.meta.first_ts;
@@ -2502,19 +2909,21 @@ function rebuildData() {
   }
   READINGS.forEach(function (r) {
     if (!r || !r.tag) return;
+    if (backendUp && r.source !== 'temp') return;
+    if (!backendUp && SIM_CLEARED) return; // 업로드/수기 실측은 위 seriesMap에서 이미 집계
     if (!tagMeta[r.tag]) tagMeta[r.tag] = {n: 0};
     tagMeta[r.tag].n += 1;
   });
   SERIES_MAP = seriesMap;
   try { if (typeof idtReplayReset === 'function') idtReplayReset(); } catch (e0) {}
   ST_DATA = {
-    cfg: CFG, app: EMBED.app, isoBase: backend ? {} : EMBED.meta.orig_iso, tagMeta: tagMeta,
+    cfg: CFG, app: EMBED.app, isoBase: (backendUp || SIM_CLEARED) ? {} : EMBED.meta.orig_iso, tagMeta: tagMeta,
     getSeries: function (tag) { return seriesMap[tag] || []; },
     latestTs: latestTs, firstTs: firstTs, sources: sources,
     completeness: completeness,
-    backend: backend, backendInterval: backend ? BACKEND.data.interval_min : null,
-    backendIntervalCfg: backend ? BACKEND.data.interval_cfg_min : null,
-    backendIntervalBasis: backend ? BACKEND.data.interval_basis : null
+    backend: !!BACKEND.ok, backendInterval: backendUp ? BACKEND.data.interval_min : null,
+    backendIntervalCfg: backendUp ? BACKEND.data.interval_cfg_min : null,
+    backendIntervalBasis: backendUp ? BACKEND.data.interval_basis : null
   };
   A = computeAnalysis(ST_DATA);
   S.d = A;
@@ -2578,6 +2987,7 @@ function commit(msg, opts) {
   if (opts.saveCfg) lsSet(LS.cfg, CFG);
   if (opts.saveReadings) lsSet(LS.readings, READINGS);
   if (opts.saveAlerts) lsSet(LS.alerts, ALERTS);
+  try { if (SIM_CLEARED) localStorage.setItem(LS.simCleared, '1'); else localStorage.removeItem(LS.simCleared); } catch (e0) {}
   idbPut('state', {savedAt: S.lastSaved, cfg: CFG, readings: READINGS, alerts: ALERTS});
   render();
   if (msg) toast(msg, opts.kind || 'ok');
@@ -2589,6 +2999,7 @@ function initData() {
   if (!Array.isArray(READINGS)) READINGS = [];
   ALERTS = lsGet(LS.alerts, []) || [];
   if (!Array.isArray(ALERTS)) ALERTS = [];
+  try { SIM_CLEARED = localStorage.getItem(LS.simCleared) === '1'; } catch (e) { SIM_CLEARED = false; }
   try { S.theme = localStorage.getItem(LS.theme) === 'dark' ? 'dark' : 'light'; } catch (e) { S.theme = 'light'; }
   S.lastSaved = (function () { try { return localStorage.getItem(LS.seen) || null; } catch (e) { return null; } })();
   S.date = (EMBED.meta.snapshot_ts || '').slice(0, 10);
@@ -3187,6 +3598,13 @@ function bindEvents() {
     if (inp && ACTIONS[inp]) ACTIONS[inp](el.value, el, e);
   });
   document.addEventListener('keydown', function (e) { if (e.key !== 'Escape') return; if (document.getElementById('overlay').classList.contains('on')) closeModal(); else if (S.present) presentToggle(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var el = e.target && e.target.closest ? e.target.closest('[role="button"][data-act]') : null;
+    if (!el) return;
+    var act = el.getAttribute('data-act');
+    if (act && ACTIONS[act]) { e.preventDefault(); ACTIONS[act](el.getAttribute('data-arg'), el, e); }
+  });
 }
 
 /* ===== ui_views1.js ===== */
@@ -3551,6 +3969,9 @@ function renderDash() {
   }
 
   var h = '';
+  if (!ds.count) {
+    h += '<div class="card acc mb" id="empty-data-banner"><div class="ch"><span>🗂 데이터 없음 — 0값</span><small>기존 데이터 삭제됨</small></div><div class="small mb">현재 분석할 측정값이 없습니다. <b>데이터</b> 탭에서 <b>📂 실제 파일(.xlsx/.csv) 매핑 업로드</b>로 법적일지·CSV를 올리거나, <b>개발자 모드</b>에서 시뮬레이션을 다시 생성하세요.</div><button class="btn primary" data-act="open-upload-card">📂 실제 파일 매핑 업로드 →</button></div>';
+  }
   // hero
   h += '<section class="hero ' + lv + '"><div class="hero-in"><div class="hero-main">' +
     '<div class="hero-top"><span class="kicker">PLANT CONTROL · ' + esc(A.facility.name) + '</span>' + modeBadge(ds) +
@@ -4188,11 +4609,27 @@ function rowsTableHtml(limit) {
   return h;
 }
 /* ---------------------------------------------------------------- 백엔드 스마트 업로드 (법적일지 매핑) */
+function dataQuickCardHtml() {
+  var ds = A.data_status;
+  var modeKo = {sim: '시뮬레이션(가상)', measured: '실측/업로드', api: 'API', mixed: '출처 혼재', empty: '데이터 없음'}[ds.data_mode] || ds.data_mode;
+  var h = '<div class="card acc mb" id="data-quick-card"><div class="ch"><span>⚡ 실데이터 전환 — 기존 데이터 삭제 · 엑셀 매핑 업로드</span><small>' + (BACKEND.ok ? '미니앱 백엔드 DB(iwap.db)' : '브라우저 로컬 저장(정적/GitHub 모드)') + '</small></div>';
+  h += '<div class="small mb">현재 데이터: <b>' + esc(modeKo) + '</b> · <b>' + fmtInt(ds.count) + '값</b> · ' + ds.tags + '태그' +
+    (ds.first_ts ? ' · ' + esc(String(ds.first_ts).slice(0, 16) + ' ~ ' + String(ds.last_ts || '—').slice(0, 16)) : '') +
+    (ds.data_mode === 'empty' ? ' · <b>0값(데이터 없음)</b>' : '') + '</div>';
+  h += '<div class="row wrap"><button class="btn danger" data-act="clear-all-data" id="btn-clear-all">🗑️ 기존(시뮬레이션) 데이터 전체 삭제</button>' +
+    '<button class="btn primary" data-act="open-upload-card" id="btn-open-upload">📂 실제 파일(.xlsx/.csv) 매핑 업로드</button></div>';
+  h += '<div class="tiny mt">업로드 시 <b>기존 데이터(sim/전체) 삭제 후 실측으로 덮어쓰기</b>가 기본 체크됩니다. · 정적 모드 업로드값은 이 브라우저(localStorage·IndexedDB)에 저장되어 새로고침 후에도 유지됩니다.</div></div>';
+  return h;
+}
+function upEffTag(m) { return (S.up.ovr && S.up.ovr[m.id]) ? S.up.ovr[m.id] : m.tag; }
 function uploadBackendHtml() {
   var up = S.up;
-  var h = '<div class="card mb"><div class="ch"><span>법적일지 · 엑셀 스마트 업로드</span><small>미니앱 백엔드 — 시트·열→IWAP 태그 자동 매핑</small></div>' +
-    '<div class="small mb">법적일지 운영일지(<b>입력</b> 시트 다단 병합 헤더 + 일별 날짜 행)를 올리면 <b>유입·방류 유량, 공정별 pH, 수위, 약품 탱크 잔량, 방류수질(COD/TOC/SS/F)</b>을 IWAP 태그로 자동 매핑합니다. 태그·시각 헤더가 있는 단순 표(CSV/XLSX)도 그대로 처리합니다.</div>' +
-    '<div class="fld-grid"><div class="field"><label class="lb">파일 선택 (.xlsx / .xlsm / .csv / .txt)</label><input class="inp" type="file" id="up-file" accept=".xlsx,.xlsm,.csv,.txt" aria-label="업로드할 법적일지·엑셀 파일"></div></div>' +
+  var be = !!BACKEND.ok;
+  var h = '<div class="card mb" id="up-card"><div class="ch"><span>📂 실제 파일(.xlsx/.csv) 매핑 업로드</span><small>' + (be ? '미니앱 백엔드 — 시트·열→IWAP 태그 자동 매핑' : '브라우저 내장 파서 — 외부 전송 0 · 정적 모드') + '</small></div>' +
+    '<div class="small mb">법적일지 운영일지(<b>입력</b> 시트 다단 병합 헤더 + 일별 날짜 행)를 올리면 <b>유입·방류 유량, 공정별 pH, 수위, 약품 탱크 잔량, 방류수질(COD/TOC/SS/F)</b>을 IWAP 태그로 자동 매핑합니다. 태그·시각 헤더가 있는 단순 표(CSV/XLSX)도 그대로 처리합니다.' +
+    (be ? '' : ' <b style="color:var(--ok)">정적(GitHub)·오프라인에서도 100% 브라우저에서 동작.</b>') + '</div>' +
+    '<div class="fld-grid"><div class="field"><label class="lb">파일 선택 (.xlsx / .xlsm / .csv / .txt)</label><input class="inp" type="file" id="up-file" accept=".xlsx,.xlsm,.csv,.txt" data-change="up-file-change" aria-label="업로드할 법적일지·엑셀 파일"></div></div>' +
+    '<div class="tiny mt" id="up-file-name">' + (up.file ? '선택 파일: <b>' + esc(up.file.name || '') + '</b>' + (up.file.size ? ' (' + Math.round(up.file.size / 1024) + ' KB)' : '') : '선택된 파일이 없습니다.') + '</div>' +
     '<div class="row wrap mt"><button class="btn primary" data-act="do-preview"' + (up.busy ? ' disabled' : '') + '>' + (up.busy ? '분석 중…' : '① 매핑 미리보기 (저장 안 함)') + '</button>' +
     '<button class="btn" data-act="download-template">엑셀 템플릿(.xlsx)</button><button class="btn" data-act="download-template-csv">CSV 템플릿</button></div>';
   if (up.msg && !up.msg.ok) h += '<div class="notice warn mt"><span>⚠ ' + esc(up.msg.text) + '</span></div>';
@@ -4206,25 +4643,30 @@ function uploadPreviewHtml(pv) {
   var isLegal = pv.format === 'legal_log';
   var selMaps = (pv.mappings || []).filter(function (m) { return m.selected; });
   var altMaps = (pv.mappings || []).filter(function (m) { return !m.selected; });
-  var h = '<div class="hr"></div><div class="row between wrap"><div class="ch" style="margin:0"><span>② 매핑 미리보기 · 확인</span><small>' + esc(pv.filename || '') + '</small></div><span class="chip">' + (isLegal ? '법적일지 운영일지 감지' : '일반 표 형식') + '</span></div>';
+  var allTags = Object.keys(A.sensors || {}).sort();
+  var h = '<div class="hr"></div><div class="row between wrap"><div class="ch" style="margin:0"><span>② 매핑 미리보기 · 확인 (태그 직접 수정 가능)</span><small>' + esc(pv.filename || (up.file && up.file.name) || '') + '</small></div><span class="chip">' + (isLegal ? '법적일지 운영일지 감지' : '일반 표 형식') + '</span></div>';
   h += '<div class="row wrap mt" style="gap:6px">' +
     (isLegal ? '<span class="chip">시트 ' + esc(pv.sheet) + '</span><span class="chip">헤더 ' + pv.header_rows + '행 · 다단 병합</span><span class="chip">일별 행 ' + pv.day_rows + '일</span>' : '') +
     '<span class="chip">매핑 ' + selMaps.length + '열 → ' + (pv.tags || []).length + '태그</span>' +
     '<span class="chip">값 ' + fmtInt(pv.total_values) + '건</span>' +
     (pv.first_ts ? '<span class="chip">' + esc(pv.first_ts) + ' ~ ' + esc(pv.last_ts) + '</span>' : '') +
-    '<span class="chip">기존 DB ' + fmtInt((pv.existing || {}).count || 0) + '값' + ((pv.existing || {}).sources && pv.existing.sources.sim ? ' · sim ' + fmtInt(pv.existing.sources.sim) : '') + '</span></div>';
+    (pv.existing ? '<span class="chip">기존 ' + fmtInt(pv.existing.count || 0) + '값' + ((pv.existing.sources && pv.existing.sources.sim) ? ' · sim ' + fmtInt(pv.existing.sources.sim) : '') + '</span>' : '') + '</div>';
   if (isLegal && pv.sheets && pv.sheets.length) {
     h += '<details class="mt"><summary class="small" style="cursor:pointer;font-weight:700">시트 구성 ' + pv.sheets.length + '개 보기</summary><div class="small mt">' + pv.sheets.map(function (x) { return '<div>· <b>' + esc(x.name) + '</b> — ' + esc(x.role) + '</div>'; }).join('') + '</div></details>';
   }
-  h += '<div class="scroll-x mt"><table><thead><tr><th>포함</th><th>열</th><th>원본 헤더</th><th>→ IWAP 태그</th><th>변환</th><th class="num">건수</th><th>샘플</th></tr></thead><tbody>';
+  h += '<div class="scroll-x mt"><table><thead><tr><th>포함</th><th>열</th><th>원본 헤더</th><th>→ IWAP 태그 (수정 가능)</th><th>변환</th><th class="num">건수</th><th>샘플</th></tr></thead><tbody>';
   selMaps.forEach(function (m) {
-    var sen = A.sensors[m.tag];
+    var eff = upEffTag(m);
+    var sen = A.sensors[eff];
     var checked = up.sel[m.id] !== false;
-    var smp = (m.sample && m.sample.length) ? m.sample.map(function (x) { return esc(x[0].slice(5, 16)) + ' → ' + fmt(x[1], 2); }).join('<br>') : '<span class="muted">값 없음</span>';
+    var smp = (m.sample && m.sample.length) ? m.sample.map(function (x) { return esc(String(x[0]).slice(5, 16)) + ' → ' + fmt(x[1], 2); }).join('<br>') : '<span class="muted">값 없음</span>';
+    var opts = allTags.map(function (t) { return '<option value="' + esc(t) + '"' + (t === eff ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('');
+    if (eff && allTags.indexOf(eff) < 0) opts = '<option value="' + esc(eff) + '" selected>' + esc(eff) + '</option>' + opts;
     h += '<tr><td><input type="checkbox" data-change-check="up-toggle" data-change-arg="' + esc(m.id) + '"' + (checked ? ' checked' : '') + ' aria-label="' + esc(m.tag) + ' 열 포함"></td>' +
       '<td class="tag">' + esc(m.column || '—') + (m.slot ? ' <span class="tiny">' + esc(m.slot) + '</span>' : '') + '</td>' +
       '<td class="tiny">' + esc(m.header) + '</td>' +
-      '<td><span class="tag">' + esc(m.tag) + '</span><div class="tiny">' + esc(sen ? sen.name : '') + '</div></td>' +
+      '<td><select class="inp mono" data-change="up-map-tag" data-change-arg="' + esc(m.id) + '" aria-label="' + esc(m.tag) + ' 태그 변경" style="min-height:32px;padding:3px 6px;font-size:12px;max-width:142px">' + opts + '</select>' +
+      '<div class="tiny">' + esc(sen ? sen.name : '') + (eff !== m.tag ? ' · 원본 ' + esc(m.tag) : '') + '</div></td>' +
       '<td class="tiny">' + (m.transform === 'kg2pct' ? 'kg → %<br>탱크 용량 기준' : '—') + '</td>' +
       '<td class="num mono">' + fmtInt(m.rows) + '</td><td class="tiny">' + smp + '</td></tr>';
     if (m.note) h += '<tr><td></td><td colspan="6" class="tiny" style="padding-top:0">↳ ' + esc(m.note) + '</td></tr>';
@@ -4237,18 +4679,19 @@ function uploadPreviewHtml(pv) {
     (pv.ignored_count > (pv.ignored || []).length ? '<div class="tiny">… 외 ' + (pv.ignored_count - pv.ignored.length) + '개</div>' : '') + '</div></details>';
   if (pv.warnings && pv.warnings.length) h += '<div class="notice warn mt"><span>⚠ ' + pv.warnings.map(esc).join('<br>⚠ ') + '</span></div>';
   h += '<div class="card mt" style="background:var(--panel2)"><div class="ch"><span>덮어쓰기 옵션</span><small>업로드가 기존 데이터를 어떻게 다룰지 선택</small></div>' +
-    '<label class="small" style="display:flex;gap:8px;align-items:flex-start;padding:6px 0"><input type="checkbox" data-change-check="up-opt" data-change-arg="sim" style="margin-top:3px"' + (up.replace === 'sim' ? ' checked' : '') + '><span><b>기존 시뮬레이션(sim) 데이터 삭제 후 실측(upload)으로 덮어쓰기</b> <span class="tiny">(권장 · 기본 ON) — 시뮬레이션 측정값·경보·예측을 지우고 업로드한 실측값으로 대체합니다.</span></span></label>' +
+    '<label class="small" style="display:flex;gap:8px;align-items:flex-start;padding:6px 0"><input type="checkbox" data-change-check="up-opt" data-change-arg="sim" style="margin-top:3px"' + (up.replace === 'sim' ? ' checked' : '') + '><span><b>기존 데이터(sim) 삭제 후 실측으로 덮어쓰기</b> <span class="tiny">(권장 · 기본 ON) — 시뮬레이션 측정값·경보·예측을 지우고 업로드한 실측값으로 대체합니다.</span></span></label>' +
     '<label class="small" style="display:flex;gap:8px;align-items:flex-start;padding:6px 0"><input type="checkbox" data-change-check="up-opt" data-change-arg="all" style="margin-top:3px"' + (up.replace === 'all' ? ' checked' : '') + '><span><b>전체 초기화 후 덮어쓰기</b> <span class="tiny">— 기존의 모든 측정값(실측 포함)·경보·예측을 삭제하고 업로드값만 남깁니다(기준값 설정은 유지).</span></span></label>' +
     '<label class="small" style="display:flex;gap:8px;align-items:flex-start;padding:6px 0"><input type="checkbox" data-change-check="up-opt" data-change-arg="none" style="margin-top:3px"' + (up.replace === 'none' ? ' checked' : '') + '><span><b>기존 데이터 유지 · 추가만</b> <span class="tiny">— 아무것도 삭제하지 않고 업로드값을 추가합니다(같은 시각·태그는 덮어쓰기).</span></span></label>' +
     '</div>';
-  h += '<div class="row wrap mt"><button class="btn primary" data-act="do-upload-confirm"' + (up.busy ? ' disabled' : '') + '>' + (up.busy ? '업로드 중…' : '③ 선택한 매핑으로 업로드 → 분석 반영') + '</button>' +
+  h += '<div class="row wrap mt"><button class="btn primary" data-act="do-upload-confirm"' + (up.busy ? ' disabled' : '') + '>' + (up.busy ? '업로드 중…' : '③ 선택한 매핑으로 업로드 → EWMA·예측 재계산') + '</button>' +
     '<button class="btn ghost" data-act="up-cancel">취소</button></div>';
   return h;
 }
-
 function renderInput() {
   var ds = A.data_status;
-  var h = '<div class="card pad-sm mb"><div class="pill-tabs">' +
+  var h = '';
+  h += dataQuickCardHtml();
+  h += '<div class="card pad-sm mb"><div class="pill-tabs">' +
     [['status', '데이터 현황'], ['upload', '엑셀·CSV 업로드'], ['manual', '수기 입력'], ['backup', 'JSON 백업·복원']].map(function (x) {
       return '<button class="btn sm ' + (S.dataTab === x[0] ? 'primary' : '') + '" data-act="data-tab" data-arg="' + x[0] + '">' + x[1] + '</button>';
     }).join('') + '</div></div>';
@@ -4272,19 +4715,7 @@ function renderInput() {
       '<div class="row wrap"><button class="btn sm danger" data-act="reset-data" data-arg="readings">추가 데이터·경보 초기화</button><button class="btn sm" data-act="reset-data" data-arg="all">기준값까지 초기화</button></div></div>';
   }
   if (S.dataTab === 'upload') {
-    if (BACKEND.ok) {
-      h += uploadBackendHtml();
-    } else {
-      h += '<div class="card mb"><div class="ch"><span>엑셀(.xlsx) · CSV 업로드</span><small>브라우저 안에서 전부 파싱 — 외부 전송 0</small></div>' +
-        '<div class="small mb">첫 행에 <b>태그(FT-1101, AT-1402 …) 또는 센서명</b>, 첫 열(또는 “시각” 열)에 날짜·시각. 업로드한 값은 <b>[업로드/실측]</b>으로 태그·시각에 추가됩니다(같은 시각·태그는 덮어쓰기).</div>' +
-        '<div class="fld-grid"><div class="field"><label class="lb">파일 선택 (.xlsx / .csv / .txt)</label><input class="inp" type="file" id="up-file" accept=".xlsx,.xlsm,.csv,.txt"></div></div>' +
-        '<div class="row wrap mt"><button class="btn primary" data-act="do-upload">업로드 → 분석 반영</button>' +
-        '<button class="btn" data-act="download-template">엑셀 템플릿(.xlsx)</button>' +
-        '<button class="btn" data-act="download-template-csv">CSV 템플릿</button></div>' +
-        '<div id="up-result" class="small mt"></div>' +
-        '<div class="hr"></div><div class="small"><b>인식 규칙</b><br>· 열 이름 = 태그(FT-1101, AT-1402, LT-1101 …) 또는 센서명(HF 폐수 이송유량, 방류수조 pH …)<br>· 시각 형식: 2026-12-15 08:30 / 2026-12-15T08:30 / 엑셀 날짜 셀<br>· 빈 칸은 결측으로 처리하고 저장하지 않습니다.<br>· 매칭되지 않은 열은 결과에 표시합니다.<br>· .xlsx는 압축 해제(브라우저 내장 DecompressionStream)로 읽습니다.</div></div>';
-      h += '<div class="notice info mt" style="font-size:11.5px">▷ <b>법적일지(다단 병합 헤더) 스마트 매핑</b>은 미니앱(백엔드 연결)에서 동작합니다. 지금은 정적 페이지 모드라 태그·시각 헤더가 있는 단순 표(CSV/XLSX)만 브라우저에서 바로 파싱합니다. <button class="btn sm" data-act="backend-retry">백엔드 다시 확인</button></div>';
-    }
+    h += uploadBackendHtml();
   }
   if (S.dataTab === 'manual') {
     var tags = Object.keys(A.sensors);
@@ -4775,6 +5206,20 @@ function readDataSheets() {
 async function _download(data, name) { downloadBlob(data instanceof Blob ? data : _u8ToBlob(data), name); }
 
 ACTIONS['go'] = function (k) { S.tab = k; S.navOpen = false; S.gatherStatus = null; render(); try { window.scrollTo({top: 0, behavior: 'auto'}); } catch (e) {} };
+ACTIONS['go-dash-top'] = function () {
+  // 상단 IWAP 로고·제목 클릭: 어느 탭·스크롤 위치에서든 종합 관제 탭 최상단으로 즉시 이동 (시연 모드 중이면 시연 모드 유지)
+  S.tab = 'dash'; S.navOpen = false; S.gatherStatus = null;
+  try { if (document.getElementById('overlay').classList.contains('on')) closeModal(); } catch (e0) {}
+  render();
+  try {
+    // CSS html{scroll-behavior:smooth} 때문에 즉시 이동이 안 되므로 일시적으로 auto로 바꿔 최상단으로 바로 이동
+    var de = document.documentElement, prevSb = de.style.scrollBehavior;
+    de.style.scrollBehavior = 'auto';
+    window.scrollTo(0, 0); de.scrollTop = 0; if (document.body) document.body.scrollTop = 0;
+    var mn = document.querySelector('.main'); if (mn) mn.scrollTop = 0; var vw = document.getElementById('view'); if (vw) vw.scrollTop = 0;
+    de.style.scrollBehavior = prevSb || '';
+  } catch (e) { try { window.scrollTo(0, 0); } catch (e2) {} }
+};
 ACTIONS['modal-close'] = function () { closeModal(); };
 ACTIONS['modal-yes'] = function () { var f = S.modalAction; closeModal(); if (f) f(); };
 ACTIONS['toggle-theme'] = function () { toggleTheme(); };
@@ -4903,8 +5348,22 @@ ACTIONS['apply-preset'] = function () {
 };
 ACTIONS['reset-data'] = function (kind) {
   var all = kind === 'all';
-  confirmModal('데이터 초기화', all ? '추가 데이터·경보 이력 <b>그리고 기준값 변경</b>이 모두 기본값으로 돌아갑니다. 되돌릴 수 없습니다.' : '추가한 업로드·수기 데이터와 경보·검증 이력이 삭제됩니다. 기준값은 유지됩니다. 되돌릴 수 없습니다.', '삭제', function () {
+  confirmModal('데이터 초기화', all ? '추가 데이터·경보 이력 <b>그리고 기준값 변경</b>이 모두 기본값으로 돌아갑니다. 되돌릴 수 없습니다.' : '추가한 업로드·수기 데이터와 경보·검증 이력이 삭제됩니다. 기준값은 유지됩니다. 되돌릴 수 없습니다.', '삭제', async function () {
+    if (BACKEND.ok) {
+      try {
+        var r = await aiFetchJson('api/reset', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({scope: all ? 'all' : 'readings'})}, 12000);
+        if (!r.ok || !r.data || !r.data.ok) throw new Error((r.data && r.data.message) || '초기화에 실패했습니다.');
+        READINGS = []; ALERTS = [];
+        try { lsSet(LS.readings, []); lsSet(LS.alerts, []); } catch (e0) {}
+        await backendReload();
+        if (all) { try { var rc = await aiFetchJson('api/config', {headers: {Accept: 'application/json'}}, 5000); if (rc.ok && rc.data && rc.data.config) { CFG = normalizeCfg(rc.data.config); rebuildData(); } } catch (e1) {} }
+        S.lastSaved = nowStr(); render(); toast('초기화했습니다', 'ok');
+      } catch (e) { toast((e && e.message) || String(e), 'err'); }
+      return;
+    }
     READINGS = []; ALERTS = [];
+    SIM_CLEARED = false; // 정적 모드: 내장 시뮬레이션 스냅샷으로 복귀
+    try { localStorage.removeItem(LS.simCleared); } catch (e2) {}
     if (all) CFG = baseConfig();
     commit('초기화했습니다', {saveCfg: all, saveReadings: true, saveAlerts: true});
   });
@@ -4985,18 +5444,47 @@ ACTIONS['backend-retry'] = async function () {
   toast('현재 페이지는 정적 모드입니다. 미니앱(백엔드 연결)에서 열거나 다시 확인하세요.', 'ok');
   await backendProbe(true);
 };
+ACTIONS['up-file-change'] = function (arg, el) {
+  var f = el && el.files && el.files[0];
+  if (!f) return;
+  S.up.file = f; S.up.msg = null; S.up.preview = null; S.up.local = null; S.up.sel = {}; S.up.ovr = {};
+  render();
+};
+ACTIONS['up-map-tag'] = function (val, el) {
+  // data-change 핸들러는 (el.value, el, e)로 호출 → 매핑 id는 el의 data-change-arg에서 읽는다.
+  var id = el && el.getAttribute ? el.getAttribute('data-change-arg') : null;
+  var v = val || (el && el.value);
+  if (!id || !v) return;
+  if (!S.up.ovr) S.up.ovr = {};
+  S.up.ovr[id] = v;
+  var sen = A.sensors[v];
+  var td = el.parentNode;
+  if (td && td.querySelector) { var nm = td.querySelector('.tiny'); if (nm) nm.textContent = sen ? sen.name : ''; }
+};
 ACTIONS['do-preview'] = async function () {
-  var fEl = document.getElementById('up-file'); var file = fEl && fEl.files && fEl.files[0];
+  var fEl = document.getElementById('up-file');
+  var file = (fEl && fEl.files && fEl.files[0]) || S.up.file;
   if (!file) { toast('파일을 선택하세요', 'err'); return; }
   if (S.up.busy) return;
-  S.up.file = file; S.up.msg = null; S.up.preview = null; S.up.sel = {}; S.up.replace = 'sim'; S.up.busy = true; render();
+  S.up.file = file; S.up.msg = null; S.up.preview = null; S.up.sel = {}; S.up.ovr = {}; S.up.local = null; S.up.replace = 'sim'; S.up.busy = true; render();
   try {
-    var fd = new FormData(); fd.append('file', file);
-    var r = await aiFetchJson('api/upload/preview', {method: 'POST', body: fd}, 18000);
-    if (!r.ok || !r.data || !r.data.ok) throw new Error((r.data && r.data.message) || '매핑 미리보기에 실패했습니다.');
-    S.up.preview = r.data;
-    (r.data.mappings || []).forEach(function (m) { if (m.selected) S.up.sel[m.id] = true; });
-  } catch (e) { S.up.msg = {ok: false, text: (e && e.message) || String(e)}; toast(S.up.msg.text, 'err'); }
+    if (BACKEND.ok) {
+      var fd = new FormData(); fd.append('file', file);
+      var r = await aiFetchJson('api/upload/preview', {method: 'POST', body: fd}, 18000);
+      if (!r.ok || !r.data || !r.data.ok) throw new Error((r.data && r.data.message) || '매핑 미리보기에 실패했습니다.');
+      S.up.preview = r.data; S.up.local = null;
+      (r.data.mappings || []).forEach(function (m) { if (m.selected) S.up.sel[m.id] = true; });
+    } else {
+      var got = await localPreviewFile(file);
+      if (!got || !got.preview) throw new Error('파일을 해석하지 못했습니다. 법적일지(.xlsx) 또는 태그·시각 헤더가 있는 표(CSV/XLSX)를 올려주세요.');
+      var pv = got.preview;
+      pv.filename = file.name || '';
+      pv.existing = {count: A.data_status.count || 0, sources: A.data_status.sources || {}, first_ts: A.data_status.first_ts, last_ts: A.data_status.last_ts};
+      if (!pv.total_values) throw new Error('저장할 수 있는 값이 없습니다. 법적일지 운영일지(입력 시트) 또는 첫 행에 태그·시각 헤더가 있는 표를 올려주세요.');
+      S.up.preview = pv; S.up.local = {rows: got.rows || []};
+      (pv.mappings || []).forEach(function (m) { if (m.selected) S.up.sel[m.id] = true; });
+    }
+  } catch (e) { S.up.msg = {ok: false, text: (e && e.message) || String(e)}; toast(S.up.msg.text, 'err'); S.up.preview = null; S.up.local = null; }
   S.up.busy = false; render();
 };
 ACTIONS['up-toggle'] = function (id, el) { S.up.sel[id] = !!(el && el.checked); };
@@ -5005,35 +5493,119 @@ ACTIONS['up-opt'] = function (arg, el) {
   else if (S.up.replace === arg) S.up.replace = 'none';
   render();
 };
-ACTIONS['up-cancel'] = function () { S.up.preview = null; S.up.file = null; S.up.msg = null; S.up.sel = {}; render(); };
+ACTIONS['up-cancel'] = function () { S.up.preview = null; S.up.file = null; S.up.msg = null; S.up.sel = {}; S.up.ovr = {}; S.up.local = null; render(); };
 ACTIONS['do-upload-confirm'] = async function () {
   if (S.up.busy) return;
   if (!S.up.file || !S.up.preview) { toast('먼저 파일을 선택하고 매핑 미리보기를 실행하세요', 'err'); return; }
   var ids = Object.keys(S.up.sel).filter(function (k) { return S.up.sel[k]; });
   if (!ids.length) { toast('매핑된 열을 하나 이상 선택하세요', 'err'); return; }
+  var replace = S.up.replace || 'none';
   S.up.busy = true; render();
   try {
-    var fd = new FormData(); fd.append('file', S.up.file);
-    fd.append('include', JSON.stringify(ids)); fd.append('replace', S.up.replace || 'none');
-    var r = await aiFetchJson('api/upload', {method: 'POST', body: fd}, 25000);
-    if (!r.ok || !r.data || !r.data.ok) throw new Error((r.data && r.data.message) || '업로드에 실패했습니다.');
-    var j = r.data;
-    READINGS = [];
-    if (j.replace && j.replace !== 'none') { ALERTS = []; lsSet(LS.alerts, ALERTS); }
-    lsSet(LS.readings, READINGS);
-    await backendReload();
-    if (j.replace && j.replace !== 'none') syncAlerts();
-    S.lastSaved = nowStr();
-    var dl = j.deleted || {};
-    var txt = j.message + (j.format === 'legal_log' ? ' (법적일지 자동 매핑 ' + (j.tags || []).length + '태그)' : '') +
-      ' · 기간 ' + (j.first_ts || '—') + ' ~ ' + (j.last_ts || '—') +
-      (j.replace !== 'none' ? ' · 기존 삭제: 측정값 ' + fmtInt(dl.readings || 0) + ' · 경보 ' + (dl.alerts || 0) + ' · 예측 ' + (dl.forecasts || 0) : '') +
-      ' · 현재 DB ' + fmtInt((A.data_status || {}).count || 0) + '값';
-    S.up.msg = {ok: true, text: txt};
-    S.up.preview = null; S.up.file = null; S.up.sel = {};
-    S.up.busy = false;
-    render(); toast('업로드 완료 — ' + fmtInt(j.saved) + '값 반영', 'ok');
+    if (BACKEND.ok) {
+      var fd = new FormData(); fd.append('file', S.up.file);
+      fd.append('include', JSON.stringify(ids)); fd.append('replace', replace);
+      if (S.up.ovr && Object.keys(S.up.ovr).length) fd.append('overrides', JSON.stringify(S.up.ovr));
+      var r = await aiFetchJson('api/upload', {method: 'POST', body: fd}, 25000);
+      if (!r.ok || !r.data || !r.data.ok) throw new Error((r.data && r.data.message) || '업로드에 실패했습니다.');
+      var j = r.data;
+      READINGS = [];
+      if (replace !== 'none') { ALERTS = []; lsSet(LS.alerts, ALERTS); }
+      lsSet(LS.readings, READINGS);
+      await backendReload();
+      if (replace !== 'none' && typeof syncAlerts === 'function') syncAlerts();
+      S.lastSaved = nowStr();
+      var dl = j.deleted || {};
+      var txt = j.message + (j.format === 'legal_log' ? ' (법적일지 자동 매핑 ' + (j.tags || []).length + '태그)' : '') +
+        ' · 기간 ' + (j.first_ts || '—') + ' ~ ' + (j.last_ts || '—') +
+        (j.replace !== 'none' ? ' · 기존 삭제: 측정값 ' + fmtInt(dl.readings || 0) + ' · 경보 ' + (dl.alerts || 0) + ' · 예측 ' + (dl.forecasts || 0) : '') +
+        ' · 현재 DB ' + fmtInt((A.data_status || {}).count || 0) + '값 (' + ((A.data_status || {}).mode_label || '') + ')';
+      S.up.msg = {ok: true, text: txt};
+      S.up.preview = null; S.up.file = null; S.up.sel = {}; S.up.ovr = {}; S.up.local = null;
+      S.up.busy = false;
+      render(); toast('업로드 완료 — ' + fmtInt(j.saved) + '값 반영', 'ok');
+    } else {
+      var res = _applyStaticUpload(ids, replace);
+      commit('업로드 완료 — ' + res.saved + '값 반영', {saveReadings: true, saveAlerts: true});
+      var dls = res.deleted || {};
+      var txt2 = res.saved + '값을 업로드했습니다. · 기간 ' + (res.first_ts || '—') + ' ~ ' + (res.last_ts || '—') + ' · 매핑 ' + res.tags.length + '태그 (' + res.tags.join(', ') + ')' +
+        (replace !== 'none' ? ' · 기존 삭제: 측정값 ' + fmtInt(dls.readings || 0) + ' · 경보 ' + (dls.alerts || 0) : '') +
+        ' · 현재 데이터 ' + fmtInt((A.data_status || {}).count || 0) + '값 (' + ((A.data_status || {}).mode_label || '') + ')';
+      S.up.msg = {ok: true, text: txt2};
+      S.up.preview = null; S.up.file = null; S.up.sel = {}; S.up.ovr = {}; S.up.local = null;
+      S.up.busy = false;
+      render(); toast('업로드 완료 — ' + fmtInt(res.saved) + '값 반영', 'ok');
+    }
   } catch (e) { S.up.busy = false; S.up.msg = {ok: false, text: (e && e.message) || String(e)}; render(); toast(S.up.msg.text, 'err'); }
+};
+function _applyStaticUpload(ids, replace) {
+  var local = S.up.local;
+  if (!local || !local.rows) throw new Error('미리보기 데이터가 없습니다. 다시 매핑 미리보기를 실행하세요.');
+  var ovr = S.up.ovr || {};
+  var idSet = {}; ids.forEach(function (id) { idSet[id] = true; });
+  var dedup = {};
+  local.rows.forEach(function (r) {
+    if (!idSet[r.mid]) return;
+    var tag = ovr[r.mid] || r.tag;
+    if (!A.sensors[tag]) return;
+    dedup[r.ts + '|' + tag] = {ts: r.ts, tag: tag, value: r.v, source: 'upload'};
+  });
+  var newRows = Object.keys(dedup).map(function (k) { return dedup[k]; });
+  if (!newRows.length) throw new Error('저장할 수 있는 값이 없습니다.');
+  var deleted = {readings: 0, alerts: 0, forecasts: 0, scope: replace};
+  var ds = A.data_status || {};
+  if (replace === 'sim') {
+    deleted.readings = SIM_CLEARED ? 0 : ((ds.sources && ds.sources.sim) || 0);
+    deleted.alerts = ALERTS.length;
+    SIM_CLEARED = true; ALERTS = []; lsSet(LS.alerts, ALERTS);
+  } else if (replace === 'all') {
+    deleted.readings = ds.count || 0;
+    deleted.alerts = ALERTS.length;
+    SIM_CLEARED = true; READINGS = []; ALERTS = []; lsSet(LS.alerts, ALERTS);
+  }
+  var keySet = {}; newRows.forEach(function (x) { keySet[x.ts + '|' + x.tag] = 1; });
+  READINGS = READINGS.filter(function (x) { return !keySet[x.ts + '|' + x.tag]; }).concat(newRows);
+  var tagSet = {}; newRows.forEach(function (x) { tagSet[x.tag] = 1; });
+  var tsList = newRows.map(function (x) { return x.ts; }).sort();
+  return {saved: newRows.length, rows: newRows, deleted: deleted, tags: Object.keys(tagSet).sort(), first_ts: tsList[0], last_ts: tsList[tsList.length - 1]};
+}
+ACTIONS['open-upload-card'] = function () {
+  S.tab = 'input'; S.dataTab = 'upload'; S.up.msg = null; render();
+  try { var el = document.getElementById('up-card'); if (el && el.scrollIntoView) el.scrollIntoView({behavior: 'smooth', block: 'start'}); } catch (e) {}
+};
+ACTIONS['clear-all-data'] = function () {
+  var ds = A.data_status;
+  if (BACKEND.ok) {
+    var sc = ds.sources || {};
+    var simN = sc.sim || 0, realN = (sc.upload || 0) + (sc.manual || 0) + (sc.api || 0);
+    var html = '<div class="small">서버 DB(iwap.db)의 기존 측정값·경보·예측을 삭제합니다. 되돌릴 수 없습니다.<br>현재: 시뮬레이션(sim) <b>' + fmtInt(simN) + '값</b> · 업로드 실측 <b>' + fmtInt(realN) + '값</b> · 경보 ' + ALERTS.length + '건</div>';
+    html += '<div class="row wrap mt"><button class="btn danger" data-act="clear-data-confirm" data-arg="all"' + (ds.count ? '' : ' disabled') + '>전체 데이터 삭제 (실측 포함)</button>' +
+      '<button class="btn" data-act="clear-data-confirm" data-arg="sim"' + (simN ? '' : ' disabled') + '>시뮬레이션(sim)만 삭제' + (simN ? '' : ' (0값)') + '</button>' +
+      '<button class="btn ghost" data-act="modal-close">취소</button></div>';
+    openModal('<h3>🗑️ 기존 데이터 삭제</h3>' + html);
+  } else {
+    confirmModal('🗑️ 기존 데이터 전체 삭제', '현재 화면의 기존 데이터(<b>' + esc(ds.mode_label) + '</b> · ' + fmtInt(ds.count) + '값)를 모두 삭제하고 <b>데이터 없음(0값)</b> 상태로 만듭니다. 되돌릴 수 없습니다. (시뮬레이션 스냅샷·업로드 실측값·수기값·경보 이력 모두 삭제)', '🗑️ 전체 삭제', function () { _staticClearAll(); });
+  }
+};
+function _staticClearAll() {
+  SIM_CLEARED = true;
+  try { localStorage.setItem(LS.simCleared, '1'); } catch (e0) {}
+  READINGS = []; ALERTS = [];
+  lsSet(LS.readings, []); lsSet(LS.alerts, []);
+  S.up.preview = null; S.up.file = null; S.up.msg = null; S.up.sel = {}; S.up.ovr = {}; S.up.local = null;
+  commit('기존 데이터를 전체 삭제했습니다 — 0값(데이터 없음)', {saveReadings: true, saveAlerts: true});
+}
+ACTIONS['clear-data-confirm'] = async function (scope) {
+  try {
+    var r = await aiFetchJson('api/clear', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({scope: scope === 'all' ? 'all' : 'sim'})}, 12000);
+    if (!r.ok || !r.data || !r.data.ok) throw new Error((r.data && r.data.message) || '삭제에 실패했습니다.');
+    READINGS = []; ALERTS = [];
+    try { lsSet(LS.readings, []); lsSet(LS.alerts, []); } catch (e0) {}
+    closeModal();
+    await backendReload(); if (typeof syncAlerts === 'function') syncAlerts();
+    S.lastSaved = nowStr(); render();
+    toast('기존 데이터를 삭제했습니다 — ' + fmtInt(((r.data.deleted || {}).readings) || 0) + '값', 'ok');
+  } catch (e) { toast((e && e.message) || String(e), 'err'); }
 };
 ACTIONS['export-xlsx'] = function () {
   try { var bytes = xlsxWrite(readDataSheets()); downloadBlob(_u8ToBlob(bytes), 'IWAP_측정데이터.xlsx'); toast('엑셀 파일을 내려받았습니다: IWAP_측정데이터.xlsx', 'ok'); }
