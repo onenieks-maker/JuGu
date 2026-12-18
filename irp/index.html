@@ -1011,6 +1011,9 @@ table.ag-tbl{border-collapse:collapse;width:100%;min-width:1062px;font-size:11px
         <div><b>IRP</b><small>Identify · Assess · Prevent</small></div>
       </div>
       <div class="grow"></div>
+      <a class="iconbtn" id="btnPortalHome" href="https://onenieks-maker.github.io/JuGu/" target="_blank" rel="noopener" aria-label="홈으로 (운영 대문)" title="홈으로 (운영 대문)" style="display:none;text-decoration:none">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M9 20v-6h6v6"/></svg>
+      </a>
       <button class="iconbtn ai-mode" id="btnAiMode" data-act="tab" data-v="settings" data-t="ai" aria-label="AI 연동 상태" title="AI 연동 상태">
         <span class="dot"></span><span class="lbl">AI</span>
       </button>
@@ -1061,7 +1064,7 @@ window.__STANDALONE__=true; window.__NO_BACKEND__=true; window.__EIS_STATIC__=tr
 </script>
 <script>
 /* =============== IRP · 상수 · 기준 · 지식 템플릿 =============== */
-const APP = { version:'1.3', build:'2026-12-16', brand:'SAFETY ENV' };
+const APP = { version:'1.4', build:'2026-12-18', brand:'SAFETY ENV' };
 
 /* =============== 단일 파일(file://) 모드 지원 =============== */
 const STANDALONE = !!(typeof window!=='undefined' && (window.__STANDALONE__===true || window.__NO_BACKEND__===true));
@@ -1197,7 +1200,8 @@ const MEASURE_TYPES = [
   { id:'sub',  name:'대체(낮은 위험)', rank:2 },
   { id:'eng',  name:'공학적 대책', rank:3 },
   { id:'adm',  name:'관리적 대책', rank:4 },
-  { id:'ppe',  name:'개인보호구', rank:5 }
+  { id:'ppe',  name:'개인보호구', rank:5 },
+  { id:'edu',  name:'교육적 대책', rank:6 }
 ];
 const CHANGE_TYPES = ['신규 설비 도입','설비 변경','작업방법 변경','취급물질 변경','공정 변경','신규 작업','정비 및 보수작업','사고 발생','아차사고 발생','근로자 신규 의견','기존 안전조치 변경'];
 const ACCIDENT_TYPES = ['끼임','협착','절단','충돌','낙하','전도','회전체 접촉','불시 가동','감전','누전','화재','폭발','유해물질 접촉','화학적 화상','유해가스 흡입','중독','질식','추락','미끄러짐','넘어짐','요통','청력 손실','화상','기타'];
@@ -3044,6 +3048,9 @@ function validateAll(db){
   const S=settingsOf(db), issues=[];
   const push=(level,code,msg,view,target)=>issues.push({level,code,msg,view,target});
   const hs=(db.hazards||[]), ops=(db.opinions||[]), acts=(db.actions||[]), pjs=(db.projects||[]);
+  /* 대량(2,000건+)에서도 빠르게 — 대책·조치를 위험요인별로 한 번만 묶는다 */
+  const mIdx={};(db.measures||[]).forEach(m=>{ const k=m.hazardId||''; (mIdx[k]=mIdx[k]||[]).push(m); });
+  const aIdx={};acts.forEach(a=>{ const k=a.hazardId||''; (aIdx[k]=aIdx[k]||[]).push(a); });
 
   hs.forEach(h=>{
     const p=byId(pjs,h.projectId); const tag=h.no+' · '+h.taskName;
@@ -3053,24 +3060,32 @@ function validateAll(db){
     else if(riskOf(h.freq,h.sev)!==h.risk && h.risk) push('high','calc','위험도 계산 불일치 ('+tag+')','assessment',h.id);
     else if(riskOf(h.freq,h.sev)!==(h.risk||null) && !h.risk) push('low','calc','위험도 미계산 ('+tag+')','assessment',h.id);
     if(h.freq && h.sev && num(h.freq)>5) push('high','calc','평가점수 범위 초과 ('+tag+')','assessment',h.id);
-    const ms=(db.measures||[]).filter(m=>m.hazardId===h.id);
+    const ms=(mIdx[h.id]||[]);
     if(!isAllowed(db, riskOf(h.freq,h.sev)) && !ms.length) push('high','measure','고위험 항목에 감소대책이 없습니다 ('+tag+')','measures',h.id);
     if(!isAllowed(db, riskOf(h.freq,h.sev)) && ms.length && !ms.some(m=>m.type!=='ppe')) push('mid','measure','보호구 외 감소대책이 없습니다 ('+tag+')','measures',h.id);
-    const a=acts.filter(x=>x.hazardId===h.id);
+    const a=(aIdx[h.id]||[]);
     if(gradeLevel(db,riskOf(h.freq,h.sev))>=2 && !a.length) push('high','action','고위험 항목에 개선조치가 없습니다 ('+tag+')','actions',h.id);
     if(h.source==='ai' && h.reviewStatus==='담당자 검토 필요') push('mid','ai','AI 제안 항목 미확인 ('+tag+')','assessment',h.id);
     if(p && p.status==='승인 완료' && !h.approver) push('low','approve','승인 완료 평가에 승인자 미기록 ('+tag+')','approvals',h.id);
   });
-  /* 위험요인 중복 등록 */
-  for(let i=0;i<hs.length;i++){
-    for(let j=i+1;j<hs.length;j++){
-      const a=hs[i], b=hs[j];
-      if(a.projectId!==b.projectId) continue;
-      if(normText(a.taskName)!==normText(b.taskName)) continue;
-      const sim=jaccard(bigrams(a.hazard||''), bigrams(b.hazard||''));
-      if(sim>0.82) push('mid','duplicate','위험요인 중복 의심 ('+a.no+' ↔ '+b.no+', 유사도 '+Math.round(sim*100)+'%)','assessment',b.id);
+  /* 위험요인 중복 등록 — 같은 프로젝트·작업명끼리만 비교하고, 대량일 때는 비교 범위를 제한한다 */
+  const bgCache={};
+  const bgOf=(h)=>bgCache[h.id]||(bgCache[h.id]=bigrams(h.hazard||''));
+  const groups={};
+  hs.forEach(h=>{ const k=(h.projectId||'')+'|'+normText(h.taskName); (groups[k]=groups[k]||[]).push(h); });
+  let dupPushed=0;
+  Object.keys(groups).forEach(k=>{
+    const g=groups[k]; if(g.length<2) return;
+    const WINDOW=(g.length>120)?40:g.length;   // 작업별 건이 많으면 내 주변만 비교
+    for(let i=0;i<g.length && dupPushed<120;i++){
+      const a=g[i];
+      for(let j=i+1;j<Math.min(g.length,i+1+WINDOW) && dupPushed<120;j++){
+        const b=g[j];
+        const sim=jaccard(bgOf(a), bgOf(b));
+        if(sim>0.82){ push('mid','duplicate','위험요인 중복 의심 ('+a.no+' ↔ '+b.no+', 유사도 '+Math.round(sim*100)+'%)','assessment',b.id); dupPushed++; }
+      }
     }
-  }
+  });
   ops.filter(o=>o.status==='접수').forEach(o=>push('high','opinion','근로자 의견 미검토 ('+o.no+')','opinions',o.id));
   ops.filter(o=>o.status==='미반영' && !o.rejectReason).forEach(o=>push('high','opinion','미반영 사유 미입력 ('+o.no+')','opinions',o.id));
   acts.filter(a=>ACTION_OPEN.includes(a.status)).forEach(a=>{
@@ -3173,6 +3188,11 @@ const IMPORT_FIELDS = [
   {key:'hazardDesc', label:'위험요인', match:['위험요인','유해위험요인','유해·위험요인','hazard']},
   {key:'accidentType', label:'재해형태', match:['재해','재해형태','사고형태']},
   {key:'controls', label:'현재 안전조치', match:['안전조치','현재','기존']},
+  {key:'elim', label:'근원적 대책(제거·대체)', match:['근원적대책','근원적 대책','제거 또는 대체']},
+  {key:'eng', label:'공학적 대책', match:['공학적대책','공학적 대책','엔지니어링']},
+  {key:'adm', label:'관리적 대책', match:['관리적대책','관리적 대책','인지수단']},
+  {key:'ppe', label:'보호구 사용', match:['보호구사용','보호구 사용','개인보호장비']},
+  {key:'edu', label:'교육적 대책', match:['교육적대책','교육적 대책','작업절차교육']},
   {key:'freq', label:'개선 전 빈도', match:['빈도','발생빈도']},
   {key:'sev', label:'개선 전 강도', match:['강도','사고강도']},
   {key:'risk', label:'개선 전 위험도', match:['위험도']},
@@ -3307,10 +3327,19 @@ function aiSimilarBrief(input){
 function kbImportFromParsed(parsed, fileName){
   const headers=((parsed&&parsed.headers)||[]).map(h=>String(h==null?'':h));
   const rows=((parsed&&parsed.rows)||[]).map(r=>Array.isArray(r)?r:[]);
-  return { headers, rows, map:autoMapHeaders(headers), fileName:fileName||'', kind:'xlsx',
+  /* 서버가 열 의미를 확정해 주면(fieldMap) 그대로 쓰고, 없으면 머리글 글자로 자동 매핑 */
+  let map=autoMapHeaders(headers);
+  const fm=(parsed&&parsed.fieldMap&&typeof parsed.fieldMap==='object')?parsed.fieldMap:null;
+  if(fm && Object.keys(fm).length){
+    map={};
+    Object.keys(fm).forEach(k=>{ const v=fm[k]; if(v) map[Number(k)]=v; });
+  }
+  return { headers, rows, map, fileName:fileName||'', kind:'xlsx',
     sheet:(parsed&&parsed.sheet)||'', sheets:((parsed&&parsed.sheets)||[]).slice(),
+    sheetCounts:((parsed&&parsed.sheetCounts)||[]).slice(),
     headerRow:(parsed&&parsed.headerRow)||0, headerSpan:(parsed&&parsed.headerSpan)||1,
     note:(parsed&&parsed.note)||'', truncated:!!(parsed&&parsed.truncated),
+    blockMode:!!(parsed&&parsed.blockMode),
     rowCount:(parsed&&typeof parsed.rowCount==='number')?parsed.rowCount:rows.length };
 }
 /* 연결한 열만 뽑아 행별 레코드로 — 기존 데이터를 건드리지 않는 '추가'용 재료 */
@@ -3478,11 +3507,20 @@ const Store = {
     let ok=false;
     if(this._idb){ ok = await this.idbSet(this._idb, full); }
     const lite = this.stripDeep(full);
-    let lsOk = this.lsSet(this.LITE, lite);
-    if(!lsOk){
-      /* 용량 초과 대비: 사진 완전 비우고 재시도 */
-      lite.projects = lite.projects||[];
+    let lsOk = false;
+    /* 미니앱 저장값 동기화 한도(값 1개 1MB) 보호 — 대용량(2,000건+ 가져오기)은 IndexedDB 에만 저장한다 */
+    let liteChars = 0;
+    try{ liteChars = JSON.stringify(lite).length; }catch(e){ liteChars = 0; }
+    if(liteChars > 950000 && this._idb){
+      lsOk = false;
+      try{ localStorage.removeItem(this.LITE); }catch(e){}
+    } else {
       lsOk = this.lsSet(this.LITE, lite);
+      if(!lsOk){
+        /* 용량 초과 대비: 사진 완전 비우고 재시도 */
+        lite.projects = lite.projects||[];
+        lsOk = this.lsSet(this.LITE, lite);
+      }
     }
     if(!this._warned && !ok && !lsOk){ this._warned=true; }
     return ok||lsOk;
@@ -3495,9 +3533,22 @@ const Store = {
   /* ---- CRUD ---- */
   table(t){ return this.db[t] || (this.db[t]=[]); },
   get(t,id){ return byId(this.table(t),id); },
+  /* 대책·조치 인덱스 — 위험요인 수천 건에서도 measuresOf/actionsOf 가 O(1) 이 되게 */
+  _invalidateIdx(){ this._midx=null; this._aidx=null; },
+  _measureIdx(){
+    if(this._midx) return this._midx;
+    const m={}; (this.table('measures')||[]).forEach(x=>{ const k=x.hazardId||''; (m[k]=m[k]||[]).push(x); });
+    this._midx=m; return m;
+  },
+  _actionIdx(){
+    if(this._aidx) return this._aidx;
+    const m={}; (this.table('actions')||[]).forEach(x=>{ const k=x.hazardId||''; (m[k]=m[k]||[]).push(x); });
+    this._aidx=m; return m;
+  },
   add(t, obj, opts){
     const rec = Object.assign({ id: uid(t.slice(0,2)), createdAt: nowStr(), updatedAt: nowStr(), isSample:false }, obj);
     this.table(t).push(rec);
+    if(t==='measures'||t==='actions') this._invalidateIdx();
     this.log('추가', t, rec.id, rec.no||rec.name||'');
     if(!(opts&&opts.silent)) this.persist();
     return rec;
@@ -3505,6 +3556,7 @@ const Store = {
   update(t,id,patch,opts){
     const rec=this.get(t,id); if(!rec) return null;
     Object.assign(rec, patch, { updatedAt: nowStr() });
+    if(t==='measures'||t==='actions') this._invalidateIdx();
     this.log('수정', t, id, patch && Object.keys(patch).slice(0,3).join(','));
     if(!(opts&&opts.silent)) this.persist();
     return rec;
@@ -3513,6 +3565,7 @@ const Store = {
     const arr=this.table(t); const i=arr.findIndex(x=>x.id===id);
     if(i<0) return false;
     const rec=arr[i]; arr.splice(i,1);
+    if(t==='measures'||t==='actions'||t==='hazards') this._invalidateIdx();
     this.log('삭제', t, id, rec.no||rec.name||'');
     if(!(opts&&opts.silent)) this.persist();
     return true;
@@ -3520,6 +3573,7 @@ const Store = {
   removeWhere(t, fn){
     const arr=this.table(t); const before=arr.length;
     this.db[t]=arr.filter(x=>!fn(x));
+    if(t==='measures'||t==='actions'||t==='hazards') this._invalidateIdx();
     return before-this.db[t].length;
   },
   log(action, table, targetId, detail){
@@ -3571,6 +3625,7 @@ const Store = {
     if(!obj || typeof obj!=='object') throw new Error('JSON 형식이 아닙니다.');
     if(!Array.isArray(obj.hazards)) throw new Error('IRP 백업 파일이 아닙니다 (hazards 없음).');
     this.db = this.migrate(obj);
+    this._invalidateIdx();
     this.persistNow();
     return { hazards:this.db.hazards.length, projects:this.db.projects.length };
   },
@@ -3583,6 +3638,7 @@ const Store = {
       db.processes = JSON.parse(JSON.stringify(SEED.processes));
       return db;
     })();
+    this._invalidateIdx();
     this.persistNow();
   },
   deleteSamples(){
@@ -3591,13 +3647,48 @@ const Store = {
       if(['users','orgs','processes'].includes(t)) return;
       n += this.removeWhere(t, x=>x.isSample===true);
     });
+    this._invalidateIdx();
     this.persistNow();
     return n;
   },
+  /* '삭제 후 덮어쓰기' 미리보기 — 몇 건이 지워질지 */
+  overwritePreview(projectId){
+    const db=this.db||{};
+    const samples=DB_TABLES.reduce((n,t)=> (['users','orgs','processes'].includes(t)?n:n+((db[t]||[]).filter(x=>x&&x.isSample===true).length)), 0);
+    const hs=(db.hazards||[]).filter(h=>!projectId||h.projectId===projectId);
+    const hids={}; hs.forEach(h=>{ hids[h.id]=1; });
+    const measures=(db.measures||[]).filter(m=>hids[m.hazardId]).length;
+    const acts=(db.actions||[]).filter(a=>hids[a.hazardId]).length;
+    return { samples, hazards:hs.length, measures, actions:acts };
+  },
+  /* 기존 샘플 + 이 프로젝트의 평가 결과(위험요인·대책·조치·재평가·승인이력·개정본)를 지운다.
+     프로젝트 자체가 샘플이면 실제 프로젝트로 승격해 유지한다(가져온 데이터가 들어갈 자리). */
+  wipeForOverwrite(projectId){
+    const db=this.db, out=this.overwritePreview(projectId);
+    const pj = projectId ? byId(db.projects, projectId) : null;
+    if(pj && pj.isSample===true){ pj.isSample=false; pj.updatedAt=nowStr(); }
+    DB_TABLES.forEach(t=>{
+      if(['users','orgs','processes'].includes(t)) return;
+      const arr=db[t]||[];
+      db[t]=arr.filter(x=> !(x && x.isSample===true && !(t==='projects'&&x.id===projectId)));
+    });
+    const hids={}; (db.hazards||[]).forEach(h=>{ if(!projectId||h.projectId===projectId) hids[h.id]=1; });
+    db.hazards=(db.hazards||[]).filter(h=>!hids[h.id]);
+    db.measures=(db.measures||[]).filter(m=>!hids[m.hazardId]);
+    db.actions=(db.actions||[]).filter(a=>!hids[a.hazardId]);
+    db.reassess=(db.reassess||[]).filter(r=>!hids[r.hazardId]);
+    if(projectId){
+      db.versions=(db.versions||[]).filter(v=>!v||v.projectId!==projectId);
+      db.approvals=(db.approvals||[]).filter(a=>!a||a.projectId!==projectId);
+    }
+    this._invalidateIdx();
+    this.persist();
+    return out;
+  },
 
   /* ---- 파생 컬렉션 ---- */
-  measuresOf(hid){ return this.table('measures').filter(m=>m.hazardId===hid).sort((a,b)=>(MEASURE_TYPES.find(t=>t.id===a.type)||{rank:9}).rank-(MEASURE_TYPES.find(t=>t.id===b.type)||{rank:9}).rank); },
-  actionsOf(hid){ return this.table('actions').filter(a=>a.hazardId===hid); },
+  measuresOf(hid){ return (this._measureIdx()[hid]||[]).slice().sort((a,b)=>(MEASURE_TYPES.find(t=>t.id===a.type)||{rank:9}).rank-(MEASURE_TYPES.find(t=>t.id===b.type)||{rank:9}).rank); },
+  actionsOf(hid){ return (this._actionIdx()[hid]||[]).slice(); },
   hazardsOf(pid){ return this.table('hazards').filter(h=>h.projectId===pid); },
   projectName(id){ const p=this.get('projects',id); return p?(p.name):'—'; },
   processName(id){ const p=this.get('processes',id); return p?p.name:'—'; },
@@ -3675,10 +3766,29 @@ const VIEW_CAPS = {
 
 const S = {
   view:'dashboard', tab:{}, q:'', filter:{}, sel:null, aiResult:null, aiInput:null,
-  doc:null, kbImport:null, sheet:null, expanded:{}, matrixSelect:null,
+  doc:null, kbImport:null, sheet:null, expanded:{}, matrixSelect:null, page:{},
   quickSel:null, quickHint:'',
   aiStatus:null, aiBusy:false, aiTest:null, quickBusy:false, aiPhotos:null
 };
+
+/* ---------- 대량 목록 페이지네이션 (2,000건 이상 엑셀 가져오기 대비) ---------- */
+function pageState(key, total, size){
+  size=size||40;
+  const pages=Math.max(1, Math.ceil(total/size));
+  let p=Math.max(0, Number((S.page&&S.page[key])||0));
+  if(p>=pages) p=pages-1;
+  return { key:key, page:p, pages:pages, size:size, total:total, start:p*size, end:Math.min(total,(p+1)*size) };
+}
+function pagerHtml(pg){
+  if(!pg || pg.pages<=1) return '';
+  return '<div class="inline" style="margin:10px 0 4px;justify-content:center;gap:8px;align-items:center;flex-wrap:wrap">'
+    +'<button class="btn xs gh" data-act="pgPrev" data-k="'+pg.key+'" '+(pg.page<=0?'disabled':'')+'>← 이전</button>'
+    +'<span style="font-size:11.5px;color:var(--dim)"><b>'+(pg.page+1)+'</b> / '+pg.pages+' 페이지 · '+(pg.start+1).toLocaleString()+'–'+pg.end.toLocaleString()+' / 전체 '+pg.total.toLocaleString()+'건</span>'
+    +'<button class="btn xs gh" data-act="pgNext" data-k="'+pg.key+'" '+(pg.page>=pg.pages-1?'disabled':'')+'>다음 →</button></div>';
+}
+function sampleTotalCount(){
+  return DB_TABLES.reduce((n,t)=>n+((Store.db[t]||[]).filter(x=>x&&x.isSample===true).length),0);
+}
 
 /* ---------- AI 연동 상태(제공자 · 키 · 모델) ---------- */
 /* 서버(/api/ai/config) 또는 단독 파일의 브라우저 설정이 알려 준 값. 화면 전체가 이 값으로 모드를 구분한다. */
@@ -4084,15 +4194,19 @@ Views.hazards = function(){
   const db=Store.db, tab=S.tab.hazards||'list';
   const q=(S.q||'').toLowerCase(); const f=S.filter;
   let list=db.hazards.slice();
+  if(f.origin==='real') list=list.filter(h=>!h.isSample);
+  if(f.origin==='sample') list=list.filter(h=>h.isSample);
   if(f.processId) list=list.filter(h=>h.processId===f.processId);
   if(f.category) list=list.filter(h=>h.category===f.category);
   if(f.step) list=list.filter(h=>h.step===f.step);
   if(f.level) list=list.filter(h=>String(gradeLevel(db,hazardRisk(h)))===f.level);
   if(q) list=list.filter(h=>[h.hazard,h.taskName,h.no,h.accident].join(' ').toLowerCase().includes(q));
   list=sortBy(list,h=>h.no);
+  const pgH=pageState('hazards', list.length, 40);
+  const pageListH=pgH.pages>1?list.slice(pgH.start,pgH.end):list;
 
-  const rows=list.map(h=>'<div class="row tap" data-act="openHazard" data-id="'+h.id+'"><div class="grow">'
-    +'<div class="ttl"><span class="code">'+esc(h.no)+'</span> '+esc(h.taskName)+' '+riskChip(db,hazardRisk(h))+(h.source==='ai'?'<span class="chip b">AI 제안</span>':'')+(h.opinionId?'<span class="chip mute">근로자 의견</span>':'')+'</div>'
+  const rows=pageListH.map(h=>'<div class="row tap" data-act="openHazard" data-id="'+h.id+'"><div class="grow">'
+    +'<div class="ttl"><span class="code">'+esc(h.no)+'</span> '+esc(h.taskName)+' '+riskChip(db,hazardRisk(h))+(h.isSample?'<span class="chip y">샘플</span>':'')+(h.source==='ai'?'<span class="chip b">AI 제안</span>':'')+(h.opinionId?'<span class="chip mute">근로자 의견</span>':'')+'</div>'
     +'<div class="body">'+esc(h.hazard)+'</div>'
     +'<div class="meta"><span>'+esc(Store.processName(h.processId))+'</span><span>'+esc(h.step)+'</span><span>'+esc(h.category)+'</span><span>'+esc(h.accident)+'</span>'+(h.reviewStatus?statusChip(h.reviewStatus):'')+'</div></div></div>').join('');
 
@@ -4119,10 +4233,11 @@ Views.hazards = function(){
     +tabsHtml('hazards',[{id:'list',name:'위험요인 목록',count:db.hazards.length},{id:'matrix',name:'단계별 검토'},{id:'helper',name:'문구 작성 도우미'}],tab)
     +(tab==='list'
       ? '<div class="inline" style="margin-bottom:10px">'+searchBox('위험요인·작업명 검색',S.q)
+        +'<select class="in" style="width:auto" data-act="filter" data-k="origin"><option value="">실제+샘플 전체</option><option value="real" '+(f.origin==='real'?'selected':'')+'>실제 데이터만</option><option value="sample" '+(f.origin==='sample'?'selected':'')+'>예시(샘플)만</option></select>'
         +'<select class="in" style="width:auto" data-act="filter" data-k="processId"><option value="">공정 전체</option>'+db.processes.map(p=>'<option value="'+p.id+'" '+(f.processId===p.id?'selected':'')+'>'+esc(p.name)+'</option>').join('')+'</select>'
         +'<select class="in" style="width:auto" data-act="filter" data-k="category"><option value="">분류 전체</option>'+Object.keys(HAZ_CATEGORIES).map(c=>'<option '+(f.category===c?'selected':'')+'>'+c+'</option>').join('')+'</select>'
         +'<select class="in" style="width:auto" data-act="filter" data-k="step"><option value="">단계 전체</option>'+WORK_STEPS.map(s=>'<option '+(f.step===s?'selected':'')+'>'+s+'</option>').join('')+'</select>'
-        +'</div><div class="rowlist">'+(rows||emptyBox('위험요인이 없습니다','의견을 변환하거나 AI 분석으로 등록하세요'))+'</div>'
+        +'</div><div class="rowlist">'+(rows||emptyBox('위험요인이 없습니다','의견을 변환하거나 AI 분석으로 등록하세요'))+'</div>'+pagerHtml(pgH)
       : tab==='matrix'
         ? '<div class="banner o">'+ico('filter',15)+'<div>작업단계 × 위험요인 분류 검토 현황입니다. 비어 있는 칸(·)은 해당 단계에서 검토되지 않은 조합입니다 — 실제 위험이 없다고 단정할 수는 없으므로 현장 확인이 필요합니다.</div></div>'
           +'<div class="tw"><table><thead><tr><th>작업단계</th>'+Object.keys(HAZ_CATEGORIES).map(c=>'<th style="text-align:center;font-size:10px">'+esc(c.replace(' 요인',''))+'</th>').join('')+'</tr></thead><tbody>'+cells+'</tbody></table></div>'
@@ -4593,23 +4708,29 @@ Views.assessment = function(){
   const cols=db.settings.columns||DEFAULT_SETTINGS.columns;
   const q=(S.q||'').toLowerCase(); const f=S.filter;
   let list=db.hazards.filter(h=>!pj||h.projectId===pj.id);
+  if(f.origin==='real') list=list.filter(h=>!h.isSample);
+  if(f.origin==='sample') list=list.filter(h=>h.isSample);
   if(f.processId) list=list.filter(h=>h.processId===f.processId);
   if(f.level) list=list.filter(h=>String(gradeLevel(db,hazardRisk(h)))===f.level);
   if(f.allow) list=list.filter(h=>isAllowed(db,hazardRisk(h))===(f.allow==='1'));
   if(f.freq) list=list.filter(h=>String(h.freq)===f.freq && String(h.sev)===f.sev);
   if(q) list=list.filter(h=>[h.hazard,h.taskName,h.no].join(' ').toLowerCase().includes(q));
   list=sortBy(list,h=>h.no);
+  const pgA=pageState('assessment', list.length, 40);
+  const pageList=pgA.pages>1?list.slice(pgA.start,pgA.end):list;
 
   const head='<tr>'+cols.map(c=>'<th style="min-width:'+(c.w||80)+'px;'+(c.key==='no'?'position:sticky;left:0;z-index:3;background:var(--panel2)':'')+'">'+esc(c.label)+'</th>').join('')+'<th style="width:36px"></th></tr>';
-  const body=list.map(h=>'<tr data-row="'+h.id+'">'+cols.map(c=>cellTd(h,c,db)).join('')+'<td><button class="btn xs gh" data-act="openHazard" data-id="'+h.id+'" style="padding:2px 5px">⋯</button></td></tr>').join('');
+  const body=pageList.map(h=>'<tr data-row="'+h.id+'">'+cols.map(c=>cellTd(h,c,db)).join('')+'<td><button class="btn xs gh" data-act="openHazard" data-id="'+h.id+'" style="padding:2px 5px">⋯</button></td></tr>').join('');
   const counts={}; db.hazards.filter(h=>!pj||h.projectId===pj.id).forEach(h=>{ const r=hazardRisk(h); if(r) counts[r]=(counts[r]||0)+1; });
 
   const tbl='<div class="inline" style="margin-bottom:8px">'+searchBox('위험요인·작업명 검색',S.q)
     +'<select class="in" style="width:auto" data-act="filter" data-k="processId"><option value="">공정 전체</option>'+db.processes.map(p=>'<option value="'+p.id+'" '+(f.processId===p.id?'selected':'')+'>'+esc(p.name)+'</option>').join('')+'</select>'
     +'<select class="in" style="width:auto" data-act="filter" data-k="level"><option value="">등급 전체</option>'+db.settings.grades.map(g=>'<option value="'+g.level+'" '+(f.level===String(g.level)?'selected':'')+'>'+g.name+'</option>').join('')+'</select>'
+    +'<select class="in" style="width:auto" data-act="filter" data-k="origin"><option value="">실제+샘플 전체</option><option value="real" '+(f.origin==='real'?'selected':'')+'>실제 데이터만</option><option value="sample" '+(f.origin==='sample'?'selected':'')+'>예시(샘플)만</option></select>'
     +'<button class="btn xs gh" data-act="clearFreq">점수 필터 해제'+(f.freq?' ('+f.freq+'×'+f.sev+')':'')+'</button></div>'
     +'<div class="banner b" style="font-size:11px">'+ico('eye',14)+'<div>'+(Store.can('risk.write')?'표의 <b>회색 점선 셀</b>은 클릭해서 직접 수정할 수 있습니다. 빈도·강도를 바꾸면 위험도·위험등급·허용여부가 즉시 재계산됩니다. 감소대책 칸을 누르면 대책 편집으로 이동합니다.':'<b>열람 전용</b> — 현재 역할('+esc((ROLES.find(r=>r.id===Store.role())||{}).name)+')은 평가표를 수정할 수 없습니다. 평가담당자·관리감독자·안전관리자 역할에서 수정할 수 있습니다.')+(hjNotice(pj))+'</div></div>'
     +'<div class="tw"><table class="tbl-lg"><thead>'+head+'</thead><tbody>'+(body||'<tr><td colspan="'+(cols.length+1)+'">'+emptyBox('평가 항목이 없습니다','의견 변환 또는 AI 분석으로 항목을 추가하세요')+'</td></tr>')+'</tbody></table></div>'
+    +pagerHtml(pgA)
     +'<div class="inline" style="margin-top:8px;justify-content:space-between"><span style="font-size:11px;color:var(--dim2)">총 '+list.length+'행 · 열 '+cols.length+'개'+(pj?' · '+esc(pj.no)+' v'+pj.version:'')+'</span>'
     +'<span class="inline"><button class="btn xs gh" data-act="exportTableCsv">CSV</button><button class="btn xs gh" data-act="exportTableXlsx">엑셀(.xlsx)</button><button class="btn xs gh" data-act="exportTableXls">엑셀(xls)</button><button class="btn xs gh" data-act="printTable">인쇄/PDF</button></span></div>';
 
@@ -4654,6 +4775,8 @@ Views.measures = function(){
   const hs=db.hazards.filter(h=>!pj||h.projectId===pj.id);
   const q=(S.q||'').toLowerCase();
   const rows=hs.filter(h=>!q||[h.hazard,h.taskName].join(' ').toLowerCase().includes(q));
+  const pgM=pageState('measures', rows.length, 25);
+  const pageRowsM=pgM.pages>1?rows.slice(pgM.start,pgM.end):rows;
   const need=rows.filter(h=>!isAllowed(db,hazardRisk(h)));
   const missing=rows.filter(h=>!Store.measuresOf(h.id).length);
   const onlyPPE=rows.filter(h=>{ const ms=Store.measuresOf(h.id); return ms.length && !ms.some(m=>m.type!=='ppe'); });
@@ -4671,9 +4794,9 @@ Views.measures = function(){
       +'<li><b>개인보호구</b> — 다른 대책으로 제거되지 않는 잔여 위험에만 적용</li></ol>'
       +'<div class="banner o" style="margin-top:8px">'+ico('alert',14)+'<div>보호구 착용만으로 모든 위험요인을 종결하지 않습니다. 실행 가능하고 확인 가능한 문장으로 작성하십시오.</div></div></div></div>'
     +'<div class="inline" style="margin:12px 0 10px">'+searchBox('위험요인·작업명 검색',S.q)+'</div>'
-    +'<div class="rowlist">'+rows.map(h=>{
+    +'<div class="rowlist">'+pageRowsM.map(h=>{
       const ms=Store.measuresOf(h.id); const r=hazardRisk(h);
-      return '<div class="row"><div class="grow"><div class="ttl"><span class="code">'+esc(h.no)+'</span> '+esc(h.taskName)+' '+riskChip(db,r)+(!isAllowed(db,r)?'<span class="chip r">대책 필요</span>':'')+'</div>'
+      return '<div class="row"><div class="grow"><div class="ttl"><span class="code">'+esc(h.no)+'</span> '+esc(h.taskName)+' '+(h.isSample?'<span class="chip y">샘플</span>':'')+riskChip(db,r)+(!isAllowed(db,r)?'<span class="chip r">대책 필요</span>':'')+'</div>'
         +'<div class="body">'+esc(h.hazard)+'</div>'
         +'<div style="margin-top:7px">'+(ms.length?ms.map(m=>{ const t=MEASURE_TYPES.find(x=>x.id===m.type)||{name:m.type,rank:9};
           return '<div style="display:flex;gap:6px;font-size:11.5px;padding:3px 0;align-items:flex-start"><span class="chip '+(m.type==='ppe'?'y':'b')+'" style="flex:none">'+t.rank+'. '+esc(t.name)+'</span><span style="flex:1;min-width:0">'+esc(m.text)+'</span>'+(m.status?statusChip(m.status):'')
@@ -4681,7 +4804,7 @@ Views.measures = function(){
         +'<div class="inline" style="margin-top:7px"><button class="btn xs" data-act="newMeasure" data-id="'+h.id+'">'+ico('plus',12)+' 대책 추가</button>'
         +'<button class="btn xs gh" data-act="suggestMeasures" data-id="'+h.id+'">템플릿에서 제안</button>'
         +'<button class="btn xs gh" data-act="openHazard" data-id="'+h.id+'">위험요인 보기</button></div></div></div>';
-    }).join('')||emptyBox('항목이 없습니다','')+'</div>';
+    }).join('')||emptyBox('항목이 없습니다','')+'</div>'+pagerHtml(pgM);
 };
 
 /* ================= 7. 개선조치 관리 ================= */
@@ -4733,10 +4856,12 @@ Views.reassess = function(){
   const targets=hs.filter(h=>h.done||h.freq2!==''&&h.freq2!=null);
   const ready=hs.filter(h=>!isAllowed(db,hazardRisk(h)));
   const pending=hs.filter(h=>h.done && (h.freq2===''||h.freq2==null));
-  const rows=hs.map(h=>{
+  const pgR=pageState('reassess', hs.length, 40);
+  const pageRowsR=pgR.pages>1?hs.slice(pgR.start,pgR.end):hs;
+  const rows=pageRowsR.map(h=>{
     const before=hazardRisk(h), after=hazardRisk2(h), rate=reductionOf(before,after);
     const residual=after!=null&&!isAllowed(db,after);
-    return '<tr><td class="num"><span class="code">'+esc(h.no)+'</span></td><td>'+esc(h.taskName)+'<div class="meta" style="color:var(--dim2);font-size:10px">'+esc(h.accident)+'</div></td>'
+    return '<tr><td class="num"><span class="code">'+esc(h.no)+'</span>'+(h.isSample?'<span class="chip y" style="margin-left:4px">샘플</span>':'')+'</td><td>'+esc(h.taskName)+'<div class="meta" style="color:var(--dim2);font-size:10px">'+esc(h.accident)+'</div></td>'
       +'<td>'+riskChip(db,before)+'</td>'
       +'<td>'+scoreSelect(h,'freq2',db)+'</td><td>'+scoreSelect(h,'sev2',db)+'</td>'
       +'<td>'+riskChip(db,after)+'</td>'
@@ -4751,7 +4876,7 @@ Views.reassess = function(){
     +'<div class="kpis" style="grid-template-columns:repeat(2,1fr)">'+kpi('재평가 대상',hs.length,'전체 평가 항목')+kpi('재평가 완료',targets.filter(h=>hazardRisk2(h)!=null).length,'개선 후 점수 입력','ok')
       +kpi('재평가 대기',pending.length,'개선 완료 후 미실시',pending.length?'warn':'ok')+kpi('잔여 위험(허용초과)',hs.filter(async h=>hazardRisk2(h)!=null&&!isAllowed(db,hazardRisk2(h))).length,'추가 대책 필요','bad')+'</div>'
     +'<div class="banner b" style="margin-top:12px">'+ico('refresh',15)+'<div><b>계산식</b> — 개선 후 위험도 = 개선 후 빈도 × 개선 후 강도 · 위험도 감소율 = (개선 전 − 개선 후) / 개선 전 × 100. 이 감소율은 <b>평가점수의 감소율</b>이며 실제 사고확률 감소율이 아닙니다. 실제 이행되지 않은 대책은 재평가에 반영하지 않습니다.</div></div>'
-    +'<div class="tw"><table><thead><tr><th>번호</th><th>작업명</th><th>개선 전</th><th>개선 후 빈도</th><th>개선 후 강도</th><th>개선 후</th><th>감소율</th><th>허용 여부</th><th>확인 결과</th><th></th></tr></thead><tbody>'+(rows||'<tr><td colspan="10">'+emptyBox('항목 없음','')+'</td></tr>')+'</tbody></table></div>'
+    +'<div class="tw"><table><thead><tr><th>번호</th><th>작업명</th><th>개선 전</th><th>개선 후 빈도</th><th>개선 후 강도</th><th>개선 후</th><th>감소율</th><th>허용 여부</th><th>확인 결과</th><th></th></tr></thead><tbody>'+(rows||'<tr><td colspan="10">'+emptyBox('항목 없음','')+'</td></tr>')+'</tbody></table></div>'+pagerHtml(pgR)
     +(ready.length?'<div class="card" style="margin-top:12px"><div class="card-h"><h3>잔여 위험 요약</h3><span class="hint">허용기준 초과</span></div><div class="rowlist">'+ready.slice(0,6).map(h=>'<div class="row"><div class="grow"><div class="ttl">'+esc(h.no)+' '+esc(h.taskName)+' '+riskChip(db,hazardRisk2(h)||hazardRisk(h))+'</div><div class="body">'+esc(h.hazard)+'</div></div></div>').join('')+'</div><div class="hintline">개선 후에도 허용기준을 초과하면 추가 감소대책을 작성해야 합니다.</div></div>':'');
 };
 /* =============== IRP · 화면 C : 승인 · 공유/교육 · 사고 · AI ================= */
@@ -4786,9 +4911,11 @@ Views.approvals = function(){
     +'<div class="card" style="margin-top:12px"><div class="card-h"><h3>평가 개정 이력</h3><span class="hint">승인본 보존</span></div>'
     +((db.versions||[]).length?db.versions.map(v=>'<div class="row"><div class="grow"><div class="ttl">'+esc(Store.projectName(v.projectId))+' · v'+v.version+' <span class="chip mute">'+esc(v.label)+'</span></div><div class="meta"><span>보존 '+esc(v.savedAt)+'</span><span>승인자 '+esc(v.approvedBy||'—')+'</span><span>항목 '+((v.snapshot||[]).length)+'건</span></div></div></div>').join(''):'<div class="empty-sm">개정 이력이 없습니다. 승인 완료본을 수정하면 기존 버전이 자동 보존됩니다.</div>')+'</div>';
 
-  const check='<div class="banner '+(val.counts.high?'r':'g')+'">'+ico(val.counts.high?'alert':'check',15)+'<div><b>자동 검증</b> — 필수 누락 '+val.counts.high+'건 · 확인 '+val.counts.mid+'건 · 참고 '+val.counts.low+'건. '
+  const pgI=pageState('issues', val.issues.length, 40);
+  const pageIssues=pgI.pages>1?val.issues.slice(pgI.start,pgI.end):val.issues;
+  const check='<div class="banner '+(val.counts.high?'r':'g')+'">'+ico(val.counts.high?'alert':'check',15)+'<div><b>자동 검증</b> — 필수 누락 '+val.counts.high.toLocaleString()+'건 · 확인 '+val.counts.mid.toLocaleString()+'건 · 참고 '+val.counts.low.toLocaleString()+'건. '
     +(val.counts.high?'<b>필수 항목이 누락된 평가는 최종 승인이 제한됩니다.</b>':'승인 가능한 상태입니다.')+'</div></div>'
-    +'<div class="rowlist">'+val.issues.map(i=>'<div class="row tap" data-act="issueGo" data-v="'+i.view+'" data-t="'+(i.target||'')+'"><div class="grow"><div class="ttl"><span class="dot '+(i.level==='high'?'r':i.level==='mid'?'o':'y')+'"></span>'+esc(i.msg)+'</div></div><span class="chip '+(i.level==='high'?'r':i.level==='mid'?'o':'mute')+'">'+esc(i.code)+'</span></div>').join('')+'</div>'
+    +'<div class="rowlist">'+pageIssues.map(i=>'<div class="row tap" data-act="issueGo" data-v="'+i.view+'" data-t="'+(i.target||'')+'"><div class="grow"><div class="ttl"><span class="dot '+(i.level==='high'?'r':i.level==='mid'?'o':'y')+'"></span>'+esc(i.msg)+'</div></div><span class="chip '+(i.level==='high'?'r':i.level==='mid'?'o':'mute')+'">'+esc(i.code)+'</span></div>').join('')+'</div>'+pagerHtml(pgI)
     +'<div class="hintline" style="margin-top:8px">검증 항목: 필수 입력 누락 · 의견 미검토 · 위험요인 중복 · 위험도 산정 오류 · 감소대책 미작성 · 고위험 개선계획 누락 · 담당자 미지정 · 기한 미설정/초과 · 재평가 미실시 · 승인 누락 · 교육 확인 누락 · 미확인 AI 제안 · 평가기준 변경</div>';
 
   return '<div class="page-h"><div class="tt"><div class="kicker">STEP 09</div><h1>검토 및 승인</h1><div class="sub">작성 → 관리감독자 검토 → 안전관리자/최고책임자 승인 · 반려 사유 기록</div></div></div>'
@@ -4995,12 +5122,16 @@ Views.knowledge = function(){
   const db=Store.db, tab=S.tab.knowledge||'list';
   const q=(S.q||'').toLowerCase(); const f=S.filter;
   let list=db.knowledge.slice();
+  if(f.origin==='real') list=list.filter(k=>!k.isSample);
+  if(f.origin==='sample') list=list.filter(k=>k.isSample);
   if(f.processId) list=list.filter(k=>k.processId===f.processId);
   if(f.approved==='1') list=list.filter(k=>k.approved);
   if(q) list=list.filter(k=>[k.taskName,k.hazardDesc,k.no,k.accidentType].join(' ').toLowerCase().includes(q));
   list=sortBy(list,k=>k.no);
+  const pgK=pageState('knowledge', list.length, 40);
+  const pageListK=pgK.pages>1?list.slice(pgK.start,pgK.end):list;
 
-  const rows=list.map(k=>'<div class="row tap" data-act="openCase" data-id="'+k.id+'"><div class="grow">'
+  const rows=pageListK.map(k=>'<div class="row tap" data-act="openCase" data-id="'+k.id+'"><div class="grow">'
     +'<div class="ttl"><span class="code">'+esc(k.no)+'</span> '+esc(k.taskName)+' '+(k.approved?'<span class="chip g">승인</span>':'<span class="chip mute">미승인</span>')+' '+(k.isSample?'<span class="chip y">샘플</span>':'')+'</div>'
     +'<div class="body">'+esc(k.hazardDesc)+'</div>'
     +'<div class="meta"><span>'+esc(Store.processName(k.processId))+'</span><span>'+esc(k.step)+'</span><span>'+esc(k.accidentType)+'</span><span>'+esc(k.date||'')+'</span><span>위험도 '+k.freq+'×'+k.sev+'='+(k.freq*k.sev)+'</span></div></div></div>').join('');
@@ -5049,8 +5180,9 @@ Views.knowledge = function(){
     +tabsHtml('knowledge',[{id:'list',name:'사례',count:db.knowledge.length},{id:'import',name:'자료 등록'},{id:'search',name:'유사 사례 검색'}],tab)
     +(tab==='list'?'<div class="inline" style="margin-bottom:10px">'+searchBox('작업명·위험요인 검색',S.q)
       +'<select class="in" style="width:auto" data-act="filter" data-k="processId"><option value="">공정 전체</option>'+db.processes.map(p=>'<option value="'+p.id+'" '+(f.processId===p.id?'selected':'')+'>'+esc(p.name)+'</option>').join('')+'</select>'
-      +'<select class="in" style="width:auto" data-act="filter" data-k="approved"><option value="">승인 전체</option><option value="1" '+(f.approved==='1'?'selected':'')+'>승인만</option></select></div>'
-      +'<div class="rowlist">'+(rows||emptyBox('지식 사례가 없습니다','기존 위험성평가 엑셀을 업로드하거나 직접 등록하세요'))+'</div>'
+      +'<select class="in" style="width:auto" data-act="filter" data-k="approved"><option value="">승인 전체</option><option value="1" '+(f.approved==='1'?'selected':'')+'>승인만</option></select>'
+      +'<select class="in" style="width:auto" data-act="filter" data-k="origin"><option value="">실제+샘플 전체</option><option value="real" '+(f.origin==='real'?'selected':'')+'>실제 데이터만</option><option value="sample" '+(f.origin==='sample'?'selected':'')+'>예시(샘플)만</option></select></div>'
+      +'<div class="rowlist">'+(rows||emptyBox('지식 사례가 없습니다','기존 위험성평가 엑셀을 업로드하거나 직접 등록하세요'))+'</div>'+pagerHtml(pgK)
       :tab==='import'?importPane:searchPane);
 };
 
@@ -5768,7 +5900,7 @@ async function handlePhotos(input, onDone){
 
 /* ---------- 화면 이동/공통 ---------- */
 function go(view, target){
-  S.view=view; S.q=''; S.filter={};
+  S.view=view; S.q=''; S.filter={}; S.page={};
   if(target) S.sel=target;
   render();
   try{ window.scrollTo({top:0,behavior:'smooth'}); }catch(e){}
@@ -5829,6 +5961,12 @@ function renderChrome(){
   if(bell){ const n=ns.filter(x=>x.level==='high').length; bell.style.display=n?'grid':'none'; bell.textContent=n; }
   const bm=document.getElementById('btnMenu');
   if(bm){ const wide=(typeof window!=='undefined'&&window.innerWidth>=1024); bm.style.display=wide?'none':'grid'; }
+  /* 정적 웹/단일 파일 배포본에서는 운영 대문으로 돌아가는 홈 링크를 보여 준다 */
+  const ph=document.getElementById('btnPortalHome');
+  if(ph){
+    const stat=(typeof STANDALONE!=='undefined'&&STANDALONE) || (typeof location!=='undefined' && /github\.io$/i.test(location.hostname||''));
+    ph.style.display=stat?'grid':'none';
+  }
   applyTheme();
 }
 function render(){
@@ -7076,11 +7214,12 @@ async function uploadXlsxChunks(file){
   }
   return { uploadId, total };
 }
-async function parseXlsx(file, sheet){
+async function parseXlsx(file, sheet, opts){
+  opts=opts||{};
   if(!xlsxBackendReady()){
-    /* 서버 없이도 읽는다: ZIP + XML 직접 해석 */
+    /* 서버 없이도 읽는다: ZIP + XML 직접 해석 (단일 시트) */
     try{
-      const res=await xlsxParseFile(file, sheet||'');
+      const res=await xlsxParseFile(file, sheet==='__all__'?'':(sheet||''));
       return res;
     }catch(e){
       toast('엑셀 해석 실패: '+e.message,'bad');
@@ -7089,7 +7228,10 @@ async function parseXlsx(file, sheet){
   }
   try{
     let body;
-    if(file.size>105*1024){
+    if(opts.cacheKey && opts.page!=null){
+      /* 이어 읽기 요청: 파일을 다시 올리지 않고 서버 캐시에서 다음 페이지를 받는다 */
+      body={ cacheKey:opts.cacheKey, page:opts.page, sheet:sheet||'' };
+    }else if(file.size>105*1024){
       const up=await uploadXlsxChunks(file);
       if(!up){ toast('파일을 올리지 못했습니다. 잠시 뒤 다시 시도해 주세요','bad'); return null; }
       body={ uploadId:up.uploadId, total:up.total, filename:file.name, sheet:sheet||'' };
@@ -7099,20 +7241,41 @@ async function parseXlsx(file, sheet){
     }
     const res=await postJson('api/parse-xlsx',body);
     if(!res||!res.ok){
+      if(opts.cacheKey) return res;
       /* 서버 해석 실패 → 브라우저에서 직접 해석 시도 */
-      try{ return await xlsxParseFile(file, sheet||''); }catch(e2){}
+      try{ return await xlsxParseFile(file, sheet==='__all__'?'':(sheet||'')); }catch(e2){}
       toast((res&&res.error)||'엑셀 파일을 해석하지 못했습니다','bad'); return null;
     }
     return res;
   }catch(e){
-    try{ return await xlsxParseFile(file, sheet||''); }catch(e2){}
+    if(opts.cacheKey) return null;
+    try{ return await xlsxParseFile(file, sheet==='__all__'?'':(sheet||'')); }catch(e2){}
     toast('엑셀 파일을 읽지 못했습니다: '+e.message,'bad'); return null;
   }
+}
+/* 전체 시트·대용량: 서버가 192KB 한도에 맞춰 나눠 준 페이지를 끝까지 이어 받는다 */
+async function parseXlsxComplete(file, sheet, onProgress){
+  const first=await parseXlsx(file, sheet, {});
+  if(!first) return null;
+  if(!first.cacheKey || first.nextPage==null) return first;
+  const rows=(first.rows||[]).slice();
+  let next=first.nextPage, guard=0, pageCount=first.pageCount||1;
+  while(next!=null && guard<400){
+    guard++;
+    if(onProgress) onProgress(next, pageCount);
+    const nx=await parseXlsx(null, sheet, { cacheKey:first.cacheKey, page:next });
+    if(!nx||!nx.ok||!Array.isArray(nx.rows)) break;
+    for(let i=0;i<nx.rows.length;i++) rows.push(nx.rows[i]);
+    pageCount=nx.pageCount||pageCount; next=nx.nextPage;
+  }
+  first.rows=rows; first.returnedRows=rows.length; first.truncated=false; first.nextPage=null; first.pageCount=pageCount;
+  if(pageCount>1) first.note=(first.note||'')+' 전체 '+rows.length.toLocaleString()+'행을 '+pageCount+'페이지로 나눠 모두 읽었습니다.';
+  return first;
 }
 async function kbFileXlsx(file){
   XLSX_FILE=file;
   toast(file.name+' 분석 중…');
-  const parsed=await parseXlsx(file,'');
+  const parsed=await parseXlsxComplete(file,'__all__');
   if(!parsed) return;
   const imp=kbImportFromParsed(parsed,file.name);
   S.kbImport=imp; S.tab.knowledge='import'; render();
@@ -7125,14 +7288,44 @@ async function kbFileXlsx(file){
 async function kbSheet(name){
   if(!XLSX_FILE) return;
   toast('"'+name+'" 시트 분석 중…');
-  const parsed=await parseXlsx(XLSX_FILE,name);
+  const parsed=await parseXlsxComplete(XLSX_FILE,name==='__all__'?'__all__':name);
   if(!parsed) return;
   const imp=kbImportFromParsed(parsed,XLSX_FILE.name);
   S.kbImport=imp; render();
-  toast('"'+imp.sheet+'" · '+imp.rows.length+'행'+(imp.headerRow?' · 머리글 '+imp.headerRow+'행':''),'ok');
+  toast('"'+(imp.sheet==='__all__'?'전체 시트':imp.sheet)+'" · '+imp.rows.length+'행'+(imp.headerRow?' · 머리글 '+imp.headerRow+'행':''),'ok');
 }
 
 /* ---------- 가져오기 반영 : 언제나 '추가'만 (기존 데이터 유지) ---------- */
+/* 가져온 5단계 대책(elim/eng/adm/ppe/edu)을 감소대책 레코드로 만든다 */
+function catJoin(rec){
+  const defs=[['elim','근원적'],['eng','공학적'],['adm','관리적'],['ppe','보호구'],['edu','교육']];
+  return defs.filter(([k])=>String(rec[k]||'').trim()).map(([k,nm])=>'['+nm+'] '+String(rec[k]).trim()).join(' / ');
+}
+function addImportMeasures(hazardId, rec){
+  let m=0;
+  ['elim','eng','adm','ppe','edu'].forEach(t=>{
+    const tx=String(rec[t]||'').trim();
+    if(tx){ Store.add('measures',{ hazardId:hazardId, type:t, text:tx, status:'검토' },{silent:true}); m++; }
+  });
+  const impText=String(rec.measures||'').trim();
+  if(impText){
+    /* 개선대책이 '[근원적] … / [공학적] …' 형태로 오면 유형별로 나눠 저장한다 */
+    const cmap={'근원적':'elim','공학적':'eng','관리적':'adm','보호구':'ppe','교육':'edu'};
+    const re=/\[(근원적|공학적|관리적|보호구|교육)\]\s*/g;
+    const found=[]; let mm;
+    while((mm=re.exec(impText))!==null){ found.push({type:cmap[mm[1]], start:mm.index, end:re.lastIndex}); }
+    if(found.length){
+      found.forEach((f,i)=>{
+        const to=found[i+1]?found[i+1].start:impText.length;
+        const tx=impText.slice(f.end,to).replace(/^[\s/]+|[\s/]+$/g,'').trim();
+        if(tx){ Store.add('measures',{ hazardId:hazardId, type:f.type, text:tx, status:'검토' },{silent:true}); m++; }
+      });
+    } else {
+      Store.add('measures',{ hazardId:hazardId, type:'adm', text:impText, status:'검토' },{silent:true}); m++;
+    }
+  }
+  return m;
+}
 function kbApply(){
   if(!requireCap('knowledge.write')) return;
   const imp=S.kbImport; if(!imp) return;
@@ -7148,6 +7341,8 @@ function kbApply(){
       taskName:rec.taskName, step:rec.step||'작업 수행', accidentType:rec.accidentType||'기타',
       hazardDesc:rec.hazardDesc, controls:rec.controls||'', freq:scoreNum(rec.freq), sev:scoreNum(rec.sev),
       measures:rec.measures||'', freq2:scoreNum(rec.freq2), sev2:scoreNum(rec.sev2),
+      elim:rec.elim||'', eng:rec.eng||'', adm:rec.adm||'', ppe:rec.ppe||'', edu:rec.edu||'',
+      category:rec.category?(String(rec.category).trim()||''):'',
       opinion:rec.opinion||'', cases:rec.cases||'', owner:rec.owner||'', due:rec.due||'',
       refs:rec.refs||'', date:rec.date||todayStr(),
       approved:false, source:'가져오기: '+(imp.fileName||'붙여넣기')
@@ -7181,8 +7376,8 @@ function kbApplyToTable(){
       no:'RA-'+String(base+1).padStart(3,'0'), projectId:pj.id, date:rec.date||todayStr(),
       processId:(proc&&proc.id)||'pr1', taskName:rec.taskName,
       step:(rec.step&&WORK_STEPS.indexOf(rec.step)>=0)?rec.step:'작업 수행',
-      category:inferCategory(rec.category, rec.accidentType), accident:rec.accidentType||'기타',
-      hazard:rec.hazardDesc, controls:rec.controls||'', opinionText:rec.opinion||'',
+      category:rec.category?(HAZ_CATEGORIES[rec.category]?rec.category:(String(rec.category).trim()||inferCategory('', rec.accidentType))):inferCategory('', rec.accidentType), accident:rec.accidentType||'기타',
+      hazard:rec.hazardDesc, controls:String(rec.controls||'').trim()||(String(rec.elim||'')+String(rec.eng||'')+String(rec.adm||'')+String(rec.ppe||'')+String(rec.edu||'')?catJoin(rec):''), opinionText:rec.opinion||'',
       freq, sev, risk, allowed:isAllowed(Store.db,risk),
       owner:rec.owner||'', due:rec.due||'', done:'',
       freq2:scoreNum(rec.freq2), sev2:scoreNum(rec.sev2), risk2:riskOf(scoreNum(rec.freq2),scoreNum(rec.sev2)),
@@ -7190,7 +7385,7 @@ function kbApplyToTable(){
       note:'가져오기: '+(imp.fileName||'표'), source:'import', aiText:'', editedText:'',
       reviewStatus:'검토 필요', verify:[]
     },{silent:true});
-    if(rec.measures){ Store.add('measures',{ hazardId:hz.id, type:'adm', text:rec.measures, status:'검토' },{silent:true}); m++; }
+    m+=addImportMeasures(hz.id, rec);
     n++;
   });
   Store.persist();
@@ -7739,64 +7934,85 @@ function openQImport(){
 function qImportBody(){
   const st=S.qImp;
   const head='<div class="banner b" style="font-size:11.5px">'+ico('eye',14)
-    +'<div>회사에서 쓰던 <b>위험성평가표 엑셀을 그대로</b> 올리면 머리글 행과 병합셀을 자동으로 인식해 항목을 리스트업합니다. 가져온 뒤 등급·법규를 확인하고 다시 엑셀로 내보낼 수 있습니다.</div></div>';
+    +'<div>회사에서 쓰던 <b>위험성평가표 엑셀을 그대로</b> 올리면 머리글 행과 병합셀을 자동으로 인식해 항목을 리스트업합니다. <b>5행 블록 양식</b>(현재안전조치 1~5단계가 세로 5행)과 <b>여러 시트</b>도 한 건도 빠뜨리지 않고 병합해 읽습니다.</div></div>';
   if(!st){
     return head
       +'<div class="qimp-drop">'
         +'<div style="font-size:26px;line-height:1">📄</div>'
         +'<div style="font-size:13px;font-weight:700;margin-top:6px">위험성평가 엑셀 파일 선택</div>'
-        +'<div style="font-size:11px;color:var(--dim);margin-top:2px">.xlsx · .xlsm · .csv · .tsv — 여러 시트도 인식</div>'
+        +'<div style="font-size:11px;color:var(--dim);margin-top:2px">.xlsx · .xlsm · .csv · .tsv — 여러 시트 모두 자동 인식</div>'
         +'<label class="btn pri" style="margin-top:12px;justify-content:center">'+ico('up',15)+' 파일 선택<input type="file" accept=".xlsx,.xlsm,.csv,.tsv,text/csv" hidden data-act="qImpFile"></label>'
       +'</div>'
       +'<div class="inline" style="justify-content:center;margin-top:10px"><button class="btn xs gh" data-act="kbSampleFormat">샘플 서식(.csv) 받기</button></div>';
   }
   if(st.status==='parsing'){
-    return head+'<div class="qimp-drop"><div class="spin"></div><div style="font-size:12.5px;margin-top:8px"><b>'+esc(st.fileName||'파일')+'</b> 분석 중…</div><div style="font-size:11px;color:var(--dim2);margin-top:2px">행이 많으면 몇 초 걸립니다</div></div>';
+    return head+'<div class="qimp-drop"><div class="spin"></div><div style="font-size:12.5px;margin-top:8px"><b>'+esc(st.fileName||'파일')+'</b> 분석 중…</div>'
+      +'<div id="qImpProgress" style="font-size:11px;color:var(--dim2);margin-top:2px">'+(st.progress?esc(st.progress):'시트를 읽는 중입니다 — 행이 많으면 몇 초 걸립니다')+'</div></div>';
   }
   if(st.status==='error'||!st.imp){
     return head+'<div class="banner r" style="margin:0">'+ico('alert',15)+'<div><b>파일을 읽지 못했습니다</b><br>'+esc(st.error||'')+'</div></div>'
       +'<div class="inline" style="justify-content:center;margin-top:10px"><label class="btn sm">다른 파일 선택<input type="file" accept=".xlsx,.xlsm,.csv,.tsv,text/csv" hidden data-act="qImpFile"></label></div>';
   }
   const imp=st.imp;
-  const fields=[{k:'process',l:'공정'},{k:'taskName',l:'작업명'},{k:'hazardDesc',l:'유해·위험요인'},{k:'accidentType',l:'재해형태'},{k:'freq',l:'발생빈도'},{k:'sev',l:'사고강도'},{k:'measures',l:'감소대책'},{k:'owner',l:'담당자'},{k:'due',l:'완료기한'},{k:'controls',l:'현재 조치'}];
+  const fields=[{k:'process',l:'공정'},{k:'taskName',l:'작업명'},{k:'hazardDesc',l:'유해·위험요인'},{k:'category',l:'위험요인 분류'},{k:'accidentType',l:'재해형태'},{k:'controls',l:'현재 안전조치'},{k:'elim',l:'1.근원적대책'},{k:'eng',l:'2.공학적대책'},{k:'adm',l:'3.관리적대책'},{k:'ppe',l:'4.보호구사용'},{k:'edu',l:'5.교육적대책'},{k:'freq',l:'발생빈도'},{k:'sev',l:'사고강도'},{k:'risk',l:'위험도'},{k:'freq2',l:'개선 후 빈도'},{k:'sev2',l:'개선 후 강도'},{k:'measures',l:'감소대책'},{k:'owner',l:'담당자'},{k:'due',l:'완료기한'}];
   const mapOf={};
   Object.keys(imp.map||{}).forEach(i=>{ if(imp.map[i]) mapOf[imp.map[i]]=String(i); });
   const sel=(f)=>'<select class="in" data-act="qMap" data-k="'+f.k+'"><option value="">— 연결 안 함 —</option>'
     +imp.headers.map((h,i)=>'<option value="'+i+'" '+(mapOf[f.k]===String(i)?'selected':'')+'>'+esc(String(h||'').trim()||('열 '+(i+1)))+'</option>').join('')+'</select>';
   const recs=kbMappedRecords(imp).filter(r=>String(r.hazardDesc||'').trim()&&String(r.taskName||'').trim());
-  const keyIdx=['taskName','hazardDesc','accidentType','freq','sev','measures'].map(k=>mapOf[k]).filter(v=>v!=null);
+  const keyIdx=['taskName','hazardDesc','elim','adm','freq','sev'].map(k=>mapOf[k]).filter(v=>v!=null);
   const prevRows=imp.rows.slice(0,3).map(r=>'<tr>'+(keyIdx.length?keyIdx:imp.headers.slice(0,5).map((_,i)=>String(i))).map(i=>'<td>'+esc(String(r[i]==null?'':r[i]).slice(0,40))+'</td>').join('')+'</tr>').join('');
+  const isAll = imp.sheet==='__all__';
+  const sheetLabel = isAll ? ('전체 시트 ('+imp.sheets.length+'개)') : (imp.sheet?('시트 "'+imp.sheet+'"'):'');
+  const counts=(imp.sheetCounts&&imp.sheetCounts.length&&isAll)
+    ? '<div class="hintline" style="margin-top:4px;line-height:1.7">'+imp.sheetCounts.map(c=>esc(String(c.sheet).replace(/^.*?[_\s]/, ''))+' <b>'+Number(c.rowCount||0).toLocaleString()+'</b>건').join(' · ')+'</div>' : '';
+  const ow=!!st.overwrite;
+  const pj=activeProject();
+  const pv=Store.overwritePreview(pj?pj.id:'');
+  const owBox='<div style="margin-top:10px;border:1px solid '+(ow?'var(--vhigh)':'var(--line2)')+';border-radius:10px;padding:9px 10px;background:'+(ow?'var(--vhigh-bg,var(--panel2))':'var(--panel2)')+'">'
+    +'<label class="check" style="display:flex;gap:8px;align-items:flex-start;cursor:pointer;font-size:12px;line-height:1.5">'
+    +'<input type="checkbox" data-act="qImpOverwrite" '+(ow?'checked':'')+' style="width:18px;height:18px;flex:none;margin-top:2px">'
+    +'<span><b>기존 샘플·평가 데이터 삭제 후 덮어쓰기</b><br>'
+    +'<span style="font-size:11px;color:var(--dim)">'+(ow
+      ? '삭제 예정: 예시(샘플) <b>'+pv.samples.toLocaleString()+'건</b> · 현재 프로젝트 평가 <b>'+pv.hazards.toLocaleString()+'건</b>(대책 '+pv.measures.toLocaleString()+' · 조치 '+pv.actions.toLocaleString()+'건). 삭제 후 이 엑셀 데이터로 교체합니다.'
+      : '체크하지 않으면 기존 자료는 그대로 두고 <b>추가</b>합니다. 체크하면 샘플과 현재 프로젝트 평가를 지우고 이 엑셀로 <b>교체</b>합니다.')+'</span></span></label></div>';
   return head
     +'<div class="qimp-file"><span class="fi">'+ico('file',14)+'</span><div style="min-width:0"><b>'+esc(imp.fileName||'선택한 파일')+'</b>'
-      +'<span>'+imp.rows.length+'행'+(imp.sheet?' · 시트 "'+esc(imp.sheet)+'"':'')+(imp.headerRow?' · 머리글 '+imp.headerRow+'행 자동 인식':'')+(imp.truncated?' · 일부만 읽음':'')+'</span></div>'
+      +'<span>'+(Number(imp.rows.length)).toLocaleString()+'행'+(sheetLabel?' · '+esc(sheetLabel):'')+(imp.headerRow?' · 머리글 '+imp.headerRow+'행 자동 인식':'')+(imp.blockMode?' · 5행 블록 병합':'')+(imp.truncated?' · 일부만 읽음':'')+'</span></div>'
       +'<label class="btn xs gh" style="margin-left:auto;flex:none">다른 파일<input type="file" accept=".xlsx,.xlsm,.csv,.tsv,text/csv" hidden data-act="qImpFile"></label></div>'
-    +(imp.sheets&&imp.sheets.length>1?'<div class="qc-l">시트 선택</div><div class="qchips">'+imp.sheets.map(s=>'<button class="qchip sm '+(imp.sheet===s?'on':'')+'" data-act="qImpSheet" data-s="'+esc(s)+'">'+esc(s)+'</button>').join('')+'</div>':'')
+    +counts
+    +(imp.sheets&&imp.sheets.length>1?'<div class="qc-l">시트 선택</div><div class="qchips">'
+      +'<button class="qchip sm '+(imp.sheet==='__all__'?'on':'')+'" data-act="qImpSheet" data-s="__all__">전체 시트 ('+imp.sheets.length+'개)</button>'
+      +imp.sheets.map(s=>'<button class="qchip sm '+(imp.sheet===s?'on':'')+'" data-act="qImpSheet" data-s="'+esc(s)+'">'+esc(s)+'</button>').join('')+'</div>':'')
     +'<div class="qc-l">열 연결 <span style="text-transform:none;letter-spacing:0;color:var(--dim2)">자동으로 맞췄습니다 — 틀린 것만 바꾸세요</span></div>'
     +'<div class="qimp-map">'+fields.map(f=>'<label class="qimp-f"><span>'+esc(f.l)+'</span>'+sel(f)+'</label>').join('')+'</div>'
     +(keyIdx.length?'<div class="qc-l">미리보기</div><div class="qimp-prev"><table><tbody>'+prevRows+'</tbody></table></div>':'')
     +'<div class="qimp-ready '+(recs.length?'ok':'bad')+'">'+ico(recs.length?'check':'alert',14)
-      +'<div>'+(recs.length?'가져올 수 있는 행 <b>'+recs.length+'</b>건':'가져올 행이 없습니다 — <b>작업명</b>과 <b>유해·위험요인</b> 열을 연결하세요')+'</div></div>';
+      +'<div>'+(recs.length?('가져올 수 있는 행 <b>'+recs.length.toLocaleString()+'</b>건'):'가져올 행이 없습니다 — <b>작업명</b>과 <b>유해·위험요인</b> 열을 연결하세요')+'</div></div>'
+    +owBox;
 }
 function qImportFoot(){
   const st=S.qImp;
   const ready=st&&st.imp&&st.status==='ready';
+  const ow=!!(st&&st.overwrite);
   return '<button class="btn gh" data-close="1">닫기</button>'
-    +(ready?'<button class="btn pri" data-act="qImpApply">'+ico('up',14)+' 평가표로 가져오기</button>':'');
+    +(ready?'<button class="btn pri" data-act="qImpApply">'+ico('up',14)+(ow?' 삭제 후 덮어쓰기':' 평가표로 가져오기')+'</button>':'');
 }
 function qImportPick(file){
   if(!file) return;
-  S.qImp={ fileName:file.name, status:'parsing', file:file };
+  S.qImp={ fileName:file.name, status:'parsing', file:file, overwrite:false };
   openQImport();
   const finish=(parsed,kind)=>{
-    if(!parsed){ S.qImp={ fileName:file.name, status:'error', error:'표를 해석하지 못했습니다. 다른 시트를 선택하거나 CSV로 저장해 다시 시도해 주세요.', file:file }; openQImport(); return; }
+    if(!parsed){ S.qImp={ fileName:file.name, status:'error', error:'표를 해석하지 못했습니다. 다른 시트를 선택하거나 CSV로 저장해 다시 시도해 주세요.', file:file, overwrite:false }; openQImport(); return; }
     const imp=kbImportFromParsed(parsed, file.name);
     imp.kind=kind||'xlsx';
-    S.qImp={ fileName:file.name, imp:imp, status:imp.rows.length?'ready':'error', error:imp.rows.length?'':(imp.note||'표로 읽을 행을 찾지 못했습니다'), file:file };
+    S.qImp={ fileName:file.name, imp:imp, status:imp.rows.length?'ready':'error', error:imp.rows.length?'':(imp.note||'표로 읽을 행을 찾지 못했습니다'), file:file, overwrite:false };
     openQImport();
-    if(imp.rows.length) toast(imp.rows.length+'행을 읽었습니다 · 열 연결을 확인하세요','ok');
+    if(imp.rows.length) toast(imp.rows.length.toLocaleString()+'행을 읽었습니다 · 열 연결을 확인하세요','ok');
   };
   if(isXlsxName(file.name)){
-    parseXlsx(file,'').then(p=>finish(p,'xlsx')).catch(e=>finish(null));
+    const prog=(p,tot)=>{ if(S.qImp){ S.qImp.progress='여러 시트를 합쳐 읽는 중… ('+p+'/'+tot+' 페이지)'; const el=document.getElementById('qImpProgress'); if(el) el.textContent=S.qImp.progress; } };
+    parseXlsxComplete(file,'__all__',prog).then(p=>finish(p,'xlsx')).catch(e=>finish(null));
     return;
   }
   try{
@@ -7813,11 +8029,15 @@ function qImportPick(file){
 }
 async function qImpSheet(name){
   if(!S.qImp||!S.qImp.file) return;
-  S.qImp.status='parsing'; openQImport();
-  const parsed=await parseXlsx(S.qImp.file,name);
-  if(!parsed){ S.qImp.status='error'; S.qImp.error='"'+name+'" 시트를 읽지 못했습니다'; openQImport(); return; }
+  const keepOverwrite=!!S.qImp.overwrite;
+  S.qImp.status='parsing'; S.qImp.progress='';
+  openQImport();
+  const target=(name==='__all__')?'__all__':name;
+  const prog=(p,tot)=>{ if(S.qImp){ S.qImp.progress='읽는 중… ('+p+'/'+tot+' 페이지)'; const el=document.getElementById('qImpProgress'); if(el) el.textContent=S.qImp.progress; } };
+  const parsed=await parseXlsxComplete(S.qImp.file, target, prog);
+  if(!parsed){ S.qImp.status='error'; S.qImp.error='"'+(name==='__all__'?'전체 시트':name)+'"를 읽지 못했습니다'; openQImport(); return; }
   const imp=kbImportFromParsed(parsed, S.qImp.file.name); imp.kind='xlsx';
-  S.qImp.imp=imp; S.qImp.status=imp.rows.length?'ready':'error';
+  S.qImp.imp=imp; S.qImp.status=imp.rows.length?'ready':'error'; S.qImp.overwrite=keepOverwrite;
   openQImport();
 }
 function qMapSet(field, idx){
@@ -7827,15 +8047,20 @@ function qMapSet(field, idx){
   if(idx!=='' && idx!=null) imp.map[idx]=field;
   openQImport();
 }
-/* 가져온 행을 현재 평가 프로젝트의 평가표에 추가 (중복 문구는 건너뜀) */
+/* 가져온 행을 현재 평가 프로젝트의 평가표에 추가 (중복 문구는 건너뜀)
+   · overwrite 옵션이 켜져 있으면 샘플·현재 프로젝트 평가를 지우고 교체한다 */
 function qImpApply(){
   if(!requireCap('risk.write')) return;
   const imp=S.qImp&&S.qImp.imp; if(!imp) return;
   const pj=activeProject();
   if(!pj){ toast('평가 프로젝트를 먼저 선택하세요','bad'); return; }
   if(!Object.keys(imp.map||{}).some(i=>imp.map[i])){ toast('연결할 열을 하나 이상 선택하세요','bad'); return; }
+  const overwrite=!!(S.qImp&&S.qImp.overwrite);
   const recs=kbMappedRecords(imp);
-  Store.ensureEditable(pj.id);
+  let wipe=null;
+  if(overwrite){ wipe=Store.wipeForOverwrite(pj.id); }
+  else { Store.ensureEditable(pj.id); }
+  const pj2=Store.get('projects',pj.id)||activeProject();
   let n=0, skipped=0, dup=0, m=0, newProc=0, firstSel=null;
   const procFor=(name)=>{
     const nm=String(name||'').trim();
@@ -7844,44 +8069,56 @@ function qImpApply(){
     if(!p){ p=Store.add('processes',{ name:nm, code:'IM', tasks:[] },{silent:true}); newProc++; }
     return p;
   };
-  const seen={};
-  Store.db.hazards.filter(h=>h.projectId===pj.id).forEach(h=>{ seen[normText(h.taskName)+'|'+normText(h.hazard)]=true; });
+  /* 중복 제외는 '가져오기 전 이미 프로젝트에 있던 행'과만 비교한다 —
+     파일 안에 같은 문구가 여러 위치·장비로 반복되는 행은 한 건도 빠뜨리지 않는다 */
+  const seen={}; const usedPids=[];
+  if(!overwrite) Store.db.hazards.filter(h=>h.projectId===pj2.id).forEach(h=>{ seen[normText(h.taskName)+'|'+normText(h.hazard)]=true; });
   recs.forEach(rec=>{
     const hzText=String(rec.hazardDesc||'').trim(), task=String(rec.taskName||'').trim();
     if(!hzText||!task){ skipped++; return; }
     const key=normText(task)+'|'+normText(hzText);
-    if(seen[key]){ dup++; return; }
-    seen[key]=true;
+    if(!overwrite && seen[key]){ dup++; return; }
     const p=procFor(rec.process);
     const pid=(p&&p.id)||'pr1';
+    if(pid && usedPids.indexOf(pid)<0) usedPids.push(pid);
     if(p){ p.tasks=p.tasks||[]; if(task&&!p.tasks.some(x=>x.name===task)) p.tasks.push({ id:uid('tk'), name:task }); }
     const freq=scoreNum(rec.freq), sev=scoreNum(rec.sev);
     const risk=riskOf(freq,sev);
-    const base=Store.db.hazards.filter(h=>h.projectId===pj.id).length;
+    const base=Store.db.hazards.filter(h=>h.projectId===pj2.id).length;
+    const hasCat=['elim','eng','adm','ppe','edu'].some(t=>String(rec[t]||'').trim());
+    const catText=hasCat?catJoin(rec):'';
+    const cat=rec.category?(HAZ_CATEGORIES[rec.category]?rec.category:(String(rec.category).trim()||inferCategory('', rec.accidentType))):inferCategory('', rec.accidentType);
     const hz=Store.add('hazards',{
-      no:'RA-'+String(base+1).padStart(3,'0'), projectId:pj.id, date:rec.date||todayStr(),
+      no:'RA-'+String(base+1).padStart(3,'0'), projectId:pj2.id, date:rec.date||todayStr(),
       processId:pid, taskName:task,
       step:(rec.step&&WORK_STEPS.indexOf(rec.step)>=0)?rec.step:'작업 수행',
-      category:inferCategory(rec.category, rec.accidentType), accident:rec.accidentType||'기타',
-      hazard:hzText, controls:rec.controls||'', opinionText:rec.opinion||'',
+      category:cat, accident:rec.accidentType||'기타',
+      hazard:hzText, controls:String(rec.controls||'').trim()||catText, opinionText:rec.opinion||'',
       freq:freq===''?null:freq, sev:sev===''?null:sev, risk:risk, allowed:risk==null?false:isAllowed(Store.db,risk),
       owner:rec.owner||'', due:rec.due||'', done:'',
       freq2:scoreNum(rec.freq2), sev2:scoreNum(rec.sev2), risk2:riskOf(scoreNum(rec.freq2),scoreNum(rec.sev2)),
       confirm:'', assessor:Store.userName(), reviewer:'', approver:'',
-      note:'엑셀 가져오기: '+(imp.fileName||''), source:'import', aiText:'', editedText:'',
+      note:(overwrite?'엑셀 덮어쓰기: ':'엑셀 가져오기: ')+(imp.fileName||''), source:'import', aiText:'', editedText:'',
       reviewStatus:'검토 필요', verify:[]
     },{silent:true});
-    if(rec.measures){ Store.add('measures',{ hazardId:hz.id, type:'adm', text:String(rec.measures), status:'검토' },{silent:true}); m++; }
+    m+=addImportMeasures(hz.id, rec);
     if(!firstSel) firstSel={ proc:pid, task:task };
     n++;
   });
+  /* 간편 화면 1단계 공정 칩은 프로젝트의 processIds 를 쓴다 — 가져온 공정이 보이도록 연결한다 */
+  if(pj2 && usedPids.length){
+    pj2.processIds = overwrite ? usedPids.slice() : uniq((pj2.processIds||[]).concat(usedPids));
+    pj2.updatedAt = nowStr();
+  }
   Store.persist();
-  if(!n){ toast('가져올 행이 없습니다 · '+skipped+'행 누락 / '+dup+'행 중복','bad'); return; }
+  if(!n){ Store.persist(); toast('가져올 행이 없습니다 · '+skipped+'행 누락 / '+dup+'행 중복','bad'); return; }
   S.qImp=null;
   if(firstSel){ S.quickSel={ proc:firstSel.proc, task:firstSel.task }; }
-  S.view='quick';
+  S.view='quick'; S.page={};
   closeSheet(); rerender();
-  toast(n+'건 리스트업 완료'+(dup?' · 중복 '+dup+'건 제외':'')+(skipped?' · 누락 '+skipped+'행 제외':'')+(m?' · 감소대책 '+m+'건':''),'ok');
+  toast(n.toLocaleString()+'건 '+(overwrite?'덮어쓰기 완료':'가져오기 완료')
+    +(wipe?(' · 샘플 '+wipe.samples.toLocaleString()+'건·기존 평가 '+wipe.hazards.toLocaleString()+'건 삭제'):'')
+    +(dup?' · 중복 '+dup+'건 제외':'')+(skipped?' · 누락 '+skipped+'행 제외':'')+(m?' · 대책 '+m.toLocaleString()+'건':''),'ok');
   setTimeout(()=>qJump('qs2'),150);
 }
 
@@ -7899,6 +8136,8 @@ Views.quick = function(){
   const hiWatch=watch.filter(w=>w.level==='high').length;
   const dd=legalDday();
   const isWorker=Store.role()==='worker';
+  const sampleN=sampleTotalCount();
+  const sampleBanner=sampleN?('<div class="banner o" style="font-size:11px">'+ico('alert',15)+'<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span><b>예시(샘플) 데이터 '+sampleN.toLocaleString()+'건</b>이 포함되어 있습니다 — 실제 데이터와 구분됩니다. 엑셀을 <b>삭제 후 덮어쓰기</b>로 가져오면 샘플이 정리됩니다.</span><span style="margin-left:auto;display:flex;gap:5px"><button class="btn xs gh" data-act="viewSample" data-t="assessment">샘플만 보기</button><button class="btn xs dan" data-act="viewSample" data-t="deleteSamples">샘플 삭제</button></span></div></div>'):'';
 
   /* ---------- 상단: 과태료 · 자가진단 요약 ---------- */
   const hero='<div class="qhero">'
@@ -7921,6 +8160,8 @@ Views.quick = function(){
     +'<button class="btn pri" data-act="qOpenImport">'+ico('up',15)+' 기존 엑셀 불러오기</button>'
     +'<button class="btn" data-act="quickXlsx">'+ico('down',15)+' 엑셀 리스트로 내보내기</button>'
     +'<button class="btn gh" data-act="go" data-v="assessment">'+ico('table',15)+' 전체 평가표</button>'
+    +'<button class="btn gh" data-act="exportJson">JSON 백업</button>'
+    +'<button class="btn gh" data-act="importJson">JSON 복원</button>'
   +'</div>';
 
   /* ---------- 1단계 ---------- */
@@ -8004,9 +8245,9 @@ Views.quick = function(){
   return '<div class="theme-clear vwrap">'
     +'<div class="page-h"><div class="tt"><div class="kicker">QUICK · 3 STEPS</div>'
     +'<h1>'+esc(isWorker?'안전 홈':'간편 위험성평가')+'</h1>'
-    +'<div class="sub">'+esc(pj?pj.name:'평가 프로젝트 없음')+' · '+esc(todayStr())+' · '+(hiWatch?'<b style="color:var(--vhigh)">놓친 항목 '+hiWatch+'건</b>':'놓친 항목 없음')+'</div></div>'
+    +'<div class="sub">'+esc(pj?pj.name:'평가 프로젝트 없음')+' · '+esc(todayStr())+' · '+(watch.length?'<b style="color:'+(hiWatch?'var(--vhigh)':'inherit')+'">놓친 항목 '+watch.length+'건'+(hiWatch?' (우선 '+hiWatch+')':'')+'</b>':'놓친 항목 없음')+'</div></div>'
     +'<div class="acts">'+(db.projects.length?'<select class="in" style="width:auto;max-width:250px;height:36px;min-height:36px" data-act="pickProject">'+projectOptions(pj&&pj.id)+'</select>':'<button class="btn sm" data-act="newProject">'+ico('plus',13)+' 평가계획 만들기</button>')+'</div></div>'
-    +soloBanner()
+    +soloBanner()+sampleBanner
     +'<button class="ag-cta" data-act="go" data-v="autogen"><span class="ag-cta-ic">✨</span><div><b>주제만 넣으면 위험성평가표가 쭈욱</b><span>작업 주제 한 줄 → 8~12행 자동 생성 · 5×5 매트릭스 · A4 가로 인쇄</span></div><span class="ag-cta-go">열기</span></button>'
     +hero+tools
     +'<div class="qwrap"><div class="qmain">'+step1+step2+step3+'</div>'+rail+'</div>'
@@ -9021,6 +9262,9 @@ const CLICK_ACTS={
   qImpCancel:()=>{ S.qImp=null; closeSheet(); rerender(); },
   qImpApply:()=>qImpApply(),
   qImpSheet:(el)=>qImpSheet(el.dataset.s),
+  pgPrev:(el)=>{ const k=el.dataset.k||''; S.page=S.page||{}; S.page[k]=Math.max(0,(Number(S.page[k])||0)-1); rerender(); },
+  pgNext:(el)=>{ const k=el.dataset.k||''; S.page=S.page||{}; S.page[k]=(Number(S.page[k])||0)+1; rerender(); },
+  viewSample:(el)=>{ const db=Store.db; const t=el.dataset.t; if(t==='deleteSamples'){ confirmSheet('샘플 데이터 삭제','isSample로 표시된 샘플 평가·의견·위험요인·개선조치·지식사례가 모두 삭제됩니다. 사용자가 직접 추가한 데이터는 유지됩니다.',()=>{ const n=Store.deleteSamples(); closeSheet(); rerender(); toast(n.toLocaleString()+'건의 샘플 데이터를 삭제했습니다','ok'); },'삭제',true); } else { S.filter.origin=(S.filter.origin==='sample'?'':'sample'); S.view=(t||'assessment'); S.page={}; rerender(); } },
   quickPrint:()=>printQuick(),
   quickXlsx:()=>quickXlsx('all'),
   quickXlsxSel:()=>quickXlsx('sel'),
@@ -9762,6 +10006,7 @@ function bindEvents(){
       else if(name==='autoProject'){ autoState().projectId=t.value; autoSaveDraft(); }
       else if(name==='qImpFile'){ const f=t.files&&t.files[0]; try{ t.value=''; }catch(e){} if(f) qImportPick(f); }
       else if(name==='qMap'){ qMapSet(t.dataset.k, t.value); }
+      else if(name==='qImpOverwrite'){ if(S.qImp){ S.qImp.overwrite=!!t.checked; openQImport(); } }
     }catch(err){ console.error(err); toast('오류: '+err.message,'bad'); }
   });
   document.addEventListener('input',(e)=>{
@@ -9803,8 +10048,49 @@ function setScore(id,key,val){
 
 /* ---------- 부트 ---------- */
 function homeView(){ return Store.role()==='worker'?'dashboard':'quick'; }
+
+/* 미니앱 저장값 동기화 한도(값 1개 1MB) 때문에 실제 평가 데이터는 gzip+base64 묶음(irp_boot_gz_v1)으로
+   전달될 수 있다. 한 번만 적용(적용 id 기록)하고 IndexedDB·localStorage 에 저장한다. */
+async function gunzipBase64(b64){
+  if(typeof DecompressionStream==='undefined') throw new Error('DecompressionStream 없음');
+  const bin=atob(String(b64||'').replace(/\s+/g,''));
+  const u8=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) u8[i]=bin.charCodeAt(i);
+  const stream=new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'));
+  const buf=await new Response(stream).arrayBuffer();
+  return new TextDecoder('utf-8').decode(buf);
+}
+async function applyBootPayload(){
+  try{
+    const raw=localStorage.getItem('irp_boot_gz_v1');
+    if(!raw) return false;
+    const sig=String(raw.length)+'-'+String(raw).slice(0,32);
+    if(localStorage.getItem('irp_boot_applied_v1')===sig) return false;
+    let id='', dbObj=null;
+    try{
+      const obj=JSON.parse(raw);
+      if(obj && obj.db && Array.isArray(obj.db.hazards)){ id=String(obj.id||sig); dbObj=obj.db; }
+    }catch(e){ /* gzip+base64 문자열이면 아래에서 푼다 */ }
+    if(!dbObj){
+      const txt=await gunzipBase64(raw);
+      const o=JSON.parse(txt);
+      if(o && o.db && Array.isArray(o.db.hazards)){ id=String(o.id||sig); dbObj=o.db; }
+      else if(o && Array.isArray(o.hazards)){ dbObj=o; id=sig; }
+    }
+    if(!dbObj || !Array.isArray(dbObj.hazards)) return false;
+    Store.db=Store.migrate(dbObj);
+    Store.db.meta=Store.db.meta||{};
+    Store.db.meta.appliedBootId=id;
+    Store._invalidateIdx(); Store.ready=true;
+    try{ localStorage.setItem('irp_boot_applied_v1', sig); }catch(e){}
+    await Store.persistNow();
+    try{ localStorage.removeItem('irp_boot_gz_v1'); }catch(e){}
+    return true;
+  }catch(e){ try{ console.warn('boot payload skipped:', e && e.message); }catch(_){} return false; }
+}
 async function boot(){
   await Store.init();
+  await applyBootPayload();
   if(S.view==='dashboard') S.view=homeView();
   bindEvents();
   render();
