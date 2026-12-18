@@ -1965,15 +1965,24 @@ function renderSearch(){
 }
 
 /* ---------------- API ---------------- */
-async function api(method, path, body){
+async function api(method, path, body, timeoutMs){
   const opt = {method:method, headers:{'Accept':'application/json'}};
   if(body !== undefined){ opt.headers['Content-Type']='application/json'; opt.body = JSON.stringify(body); }
-  const res = await fetch(path, opt);
-  const txt = await res.text();
-  let data = null;
-  try{ data = JSON.parse(txt); }catch(e){ throw new Error('응답을 읽지 못했습니다 ('+res.status+')'); }
-  if(!res.ok && !(data && data.ok === false)) throw new Error((data && data.message) || ('요청 실패 '+res.status));
-  return data;
+  /* 응답 지연(타임아웃) 방어 — 실시간 수집/보고서는 길게, 일반 조회는 짧게 */
+  const ms = timeoutMs || (/(refresh|brief|analy|report|ai\/|apis\/test)/.test(String(path||'')) ? 90000 : 15000);
+  let ctl = null, tid = null;
+  try{ if(typeof AbortController !== 'undefined'){ ctl = new AbortController(); opt.signal = ctl.signal; tid = setTimeout(function(){ try{ ctl.abort(); }catch(e){} }, ms); } }catch(e){}
+  try{
+    const res = await fetch(path, opt);
+    const txt = await res.text();
+    let data = null;
+    try{ data = JSON.parse(txt); }catch(e){ throw new Error('응답을 읽지 못했습니다 ('+res.status+')'); }
+    if(!res.ok && !(data && data.ok === false)) throw new Error((data && data.message) || ('요청 실패 '+res.status));
+    return data;
+  }catch(e){
+    if(e && (e.name === 'AbortError' || /abort/i.test(String(e && e.message || '')))) throw new Error('응답 시간 초과 ('+Math.round(ms/1000)+'초) — 네트워크 상태를 확인하고 다시 시도하세요');
+    throw e;
+  }finally{ if(tid) clearTimeout(tid); }
 }
 
 /* ---------------- full news (load 는 64KB 제한 → 전체 목록은 따로) ---------------- */
@@ -3500,7 +3509,7 @@ function boot(){
   $('#themeBtn').textContent = th === 'dark' ? '☀️' : '🌙';
   bind();
   if(!S){
-    api('GET','api/load').then(d=>{ if(d && d.ok){ S = d; ONLINE = true; renderAll(); if(!(S.news||[]).length) doRefresh(true); else loadFullNews(); } })
+    api('GET','api/load').then(d=>{ if(d && d.ok){ S = d; ONLINE = true; renderAll(); if(!(S.news||[]).length) doRefresh(true); else loadFullNews(); } else { renderAll(); } })
       .catch(e=>{ renderAll(); });
   } else {
     renderAll();

@@ -2639,11 +2639,20 @@ function settingFromPub(p){
 async function apiCall(method, path, body){
   const opt = { method: method, cache: 'no-store', headers: {} };
   if(body !== undefined){ opt.headers['Content-Type'] = 'application/json'; opt.body = JSON.stringify(body); }
-  const r = await fetch(path, opt);
-  let data = null;
-  try{ data = await r.json(); }catch(e){ data = null; }
-  if(!data) throw new Error('서버 응답을 읽지 못했습니다 (HTTP ' + r.status + ')');
-  return data;
+  /* 응답 지연(타임아웃) 방어 — law.go.kr 실시간 조회·AI 요약은 길게, 상태 확인은 짧게 */
+  const ms = /(search-live|ai-summary)/.test(String(path||'')) ? 60000 : (/(law-article|custom|settings)/.test(String(path||'')) ? 30000 : 10000);
+  let ctl = null, tid = null;
+  try{ if(typeof AbortController !== 'undefined'){ ctl = new AbortController(); opt.signal = ctl.signal; tid = setTimeout(function(){ try{ ctl.abort(); }catch(e){} }, ms); } }catch(e){}
+  try{
+    const r = await fetch(path, opt);
+    let data = null;
+    try{ data = await r.json(); }catch(e){ data = null; }
+    if(!data) throw new Error('서버 응답을 읽지 못했습니다 (HTTP ' + r.status + ')');
+    return data;
+  }catch(e){
+    if(e && (e.name === 'AbortError' || /abort/i.test(String(e && e.message || '')))) throw new Error('응답 시간 초과 (' + Math.round(ms/1000) + '초) — 네트워크 상태를 확인하고 다시 시도하세요');
+    throw e;
+  }finally{ if(tid) clearTimeout(tid); }
 }
 function normalizeLive(e){
   if(!e || !e.id) return null;

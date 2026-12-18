@@ -3593,10 +3593,15 @@ const Store = {
     return out;
   },
   migrate(db){
-    DB_TABLES.forEach(t=>{ if(!Array.isArray(db[t])) db[t]=[]; });
-    db.settings = Object.assign({}, DEFAULT_SETTINGS, db.settings||{});
+    if(!db || typeof db!=='object' || Array.isArray(db)) db={};
+    DB_TABLES.forEach(t=>{
+      if(!Array.isArray(db[t])){ db[t]=[]; return; }
+      /* 손상 JSON 방어: 배열 안의 null·숫자·문자열 등 객체가 아닌 항목은 버린다 */
+      db[t]=db[t].filter(x=>x && typeof x==='object' && !Array.isArray(x));
+    });
+    db.settings = Object.assign({}, DEFAULT_SETTINGS, (db.settings && typeof db.settings==='object' && !Array.isArray(db.settings)) ? db.settings : {});
     if(!db.settings.columns || !db.settings.columns.length) db.settings.columns = DEFAULT_SETTINGS.columns;
-    if(!db.meta) db.meta={ schema:1, createdAt:nowStr(), savedAt:nowStr() };
+    if(!db.meta || typeof db.meta!=='object') db.meta={ schema:1, createdAt:nowStr(), savedAt:nowStr() };
     db.schema=1;
     return db;
   },
@@ -3659,7 +3664,7 @@ const Store = {
     } else if(lsOk){
       try{ if(localStorage.getItem(this.LITE_GZ)) localStorage.removeItem(this.LITE_GZ); }catch(e){}
     }
-    if(!this._warned && !ok && !lsOk && !gzOk){ this._warned=true; }
+    if(!this._warned && !ok && !lsOk && !gzOk){ this._warned=true; try{ if(typeof toast==='function') toast('저장 실패 — 브라우저 저장 공간(IndexedDB·localStorage)을 확인하세요','bad'); }catch(e){} }
     return ok||lsOk||gzOk;
   },
   hardReload(){
