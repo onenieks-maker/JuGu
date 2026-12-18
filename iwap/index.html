@@ -2236,7 +2236,7 @@ var LS = {theme: 'iwap.v2.theme', cfg: 'iwap.v2.config', readings: 'iwap.v2.read
 var TABS = [
   {k: 'dash', n: '종합 관제', i: '◉', en: 'CONTROL', desc: '핵심 지표·공정 상태·원인·조치'},
   {k: 'pfd', n: '공정도', i: '⛁', en: 'P&ID', desc: '유입→반응→침전→여과→방류 공정 흐름'},
-  {k: 'twin', n: '3D 관제', i: '🏭', en: 'DIGITAL TWIN', desc: '3D 디지털 트윈 공정 관제 — 설비 탭 진단'},
+  {k: 'twin', n: 'IDT 디지털 트윈', i: '🏭', en: '3D 관제 · IDT', desc: 'Intelligent Digital Twin (3D 관제 · IDT) — 3D 공정 관제 · 과거 재생 · 공정·태그 매핑 편집'},
   {k: 'live', n: '실시간', i: '⌁', en: 'LIVE TAGS', desc: '센서별 실시간 값·변화율·이상 플래그'},
   {k: 'fore', n: '예측', i: '⟋', en: 'FORECAST', desc: '추세 예측·신뢰구간·임계 도달 예상'},
   {k: 'diag', n: '진단', i: '⚕', en: 'DIAGNOSIS', desc: '10개 시나리오·원인·현장 확인·조치'},
@@ -2381,6 +2381,7 @@ function rebuildData() {
     tagMeta[r.tag].n += 1;
   });
   SERIES_MAP = seriesMap;
+  try { if (typeof idtReplayReset === 'function') idtReplayReset(); } catch (e0) {}
   ST_DATA = {
     cfg: CFG, app: EMBED.app, isoBase: backend ? {} : EMBED.meta.orig_iso, tagMeta: tagMeta,
     getSeries: function (tag) { return seriesMap[tag] || []; },
@@ -4077,7 +4078,7 @@ function renderInput() {
     h += '<div class="grid g2"><div class="card"><div class="ch"><span>JSON 백업</span></div><div class="small mb">기준값(임계·수조·약품·센서) 전체, 추가 업로드/수기 데이터, 경보·검증 이력을 하나의 JSON 파일로 내려받습니다. 다른 기기·브라우저에서 복원할 수 있습니다.</div>' +
       '<button class="btn primary" data-act="export-json">JSON 백업 내려받기</button>' +
       '<div class="kv mt"><span class="k">기준값</span><span class="v">센서 ' + CFG.sensors.length + ' · 수조 ' + CFG.tanks.length + ' · 약품 ' + CFG.chemicals.length + '</span></div>' +
-      '<div class="kv"><span class="k">추가 데이터</span><span class="v">' + fmtInt(READINGS.length) + '값</span></div>' +
+      '<div class="kv"><span class="k">' + (BACKEND.ok ? '백엔드 DB 측정값' : '추가 데이터') + '</span><span class="v">' + fmtInt((BACKEND.ok && BACKEND.data) ? (BACKEND.data.count || 0) : READINGS.length) + '값</span></div>' +
       '<div class="kv"><span class="k">경보 이력</span><span class="v">' + fmtInt(ALERTS.length) + '건</span></div></div>' +
       '<div class="card"><div class="ch"><span>JSON 복원</span></div><div class="small mb">내보낸 IWAP JSON 백업을 선택해 복원합니다. 현재 기준값·추가 데이터·경보가 백업 내용으로 교체됩니다.</div>' +
       '<div class="field"><label class="lb">백업 파일 (.json)</label><input class="inp" type="file" id="json-file" accept=".json,application/json"></div>' +
@@ -4719,6 +4720,12 @@ async function backendReload() {
     var r = await aiFetchJson('api/series?limit=1200', {headers: {Accept: 'application/json'}}, 6000);
     if (r.ok && r.data && r.data.ok) {
       BACKEND.ok = true; BACKEND.checked = true; BACKEND.data = r.data; BACKEND.error = null;
+      try {
+        var rm = await aiFetchJson('api/idt-map', {headers: {Accept: 'application/json'}}, 4000);
+        if (rm.ok && rm.data && rm.data.ok && rm.data.map && Object.keys(rm.data.map).length) {
+          IDT_MAP = rm.data.map; idtMapSaveLocal();
+        } else if (!Object.keys(IDT_MAP || {}).length) { idtMapLoad(); }
+      } catch (e0) {}
       rebuildData();
       return true;
     }
@@ -5885,6 +5892,170 @@ function initV3() {
    · 외부 라이브러리 0 — 경량 WebGL 1 3D 엔진(PBR 풍 셰이더·절차적 재질·글로우) + Canvas2D 2.5D 폴백
    · IWAP 실시간 센서·EWMA 추세·10종 시나리오 진단과 즉시 연동
    ========================================================================== */
+/* ================================================================ IDT (Intelligent Digital Twin) — 과거 재생 · 공정·태그 매핑 편집 */
+var IDT_REPLAY = {on: false, idx: null, times: [], ts: null, playing: false, speed: 1, tid: null};
+var IDT_MAP = {};
+var IDT_MAP_KEY = 'iwap.v3.idt_map';
+function idtMapLoad() { try { IDT_MAP = JSON.parse(localStorage.getItem(IDT_MAP_KEY) || '{}') || {}; } catch (e) { IDT_MAP = {}; } return IDT_MAP; }
+function idtMapSaveLocal() { try { localStorage.setItem(IDT_MAP_KEY, JSON.stringify(IDT_MAP)); } catch (e) {} }
+function idtReplayValue(tag, ts) {
+  var ser = SERIES_MAP[tag] || [];
+  for (var i = ser.length - 1; i >= 0; i--) if (ser[i][0] <= ts && ser[i][1] != null) return ser[i][1];
+  return null;
+}
+function idtReplayTimes() { IDT_REPLAY.times = replayTimes(); return IDT_REPLAY.times; }
+function idtReplayStopTimer() { if (IDT_REPLAY.tid) { clearInterval(IDT_REPLAY.tid); IDT_REPLAY.tid = null; } IDT_REPLAY.playing = false; }
+function idtReplayReset() {
+  idtReplayStopTimer();
+  IDT_REPLAY.on = false; IDT_REPLAY.idx = null; IDT_REPLAY.ts = null;
+  try { IDT_REPLAY.times = replayTimes(); } catch (e) { IDT_REPLAY.times = []; }
+}
+function idtReplayCellsHtml(snap) {
+  return snap.map(function (x) {
+    return '<div class="heat-cell ' + x.st + '" title="' + esc(x.nm + ' · ' + x.id + ' · ' + (SK[x.st] || x.st)) + '"><b><i style="background:' + hexOf(x.st) + '"></i>' + esc(x.nm) + '</b><span>' + (x.val == null ? '—' : fmt(x.val, x.dec) + ' ' + esc(x.unit || '')) + '</span><div class="tiny">' + esc(SK[x.st] || x.st) + '</div></div>';
+  }).join('');
+}
+function idtReplayPaint() {
+  var times = IDT_REPLAY.times.length ? IDT_REPLAY.times : idtReplayTimes();
+  if (!times.length) return;
+  var idx = (IDT_REPLAY.on && IDT_REPLAY.idx != null) ? IDT_REPLAY.idx : times.length - 1;
+  var ts = times[Math.max(0, Math.min(times.length - 1, idx))];
+  var el = document.getElementById('idt-replay-ts'); if (el) el.textContent = (IDT_REPLAY.on ? '재생 시점 · ' : '현재 · ') + ts;
+  var sl = document.getElementById('idt-replay-slider'); if (sl) sl.value = idx;
+  var strip = document.getElementById('idt-replay-strip'); if (strip) strip.innerHTML = idtReplayCellsHtml(replayValuesAt(ts));
+  var btn = document.querySelector('[data-act="idt-replay-toggle"]'); if (btn) btn.textContent = IDT_REPLAY.playing ? '⏸ 일시정지' : '▶ 재생';
+  if (window.TW && TW.isActive && TW.isActive()) { try { TW.onLiveTick(); } catch (e) {} }
+}
+function idtReplayCardHtml() {
+  var times = idtReplayTimes();
+  if (times.length < 2) return '';
+  var idx = (IDT_REPLAY.on && IDT_REPLAY.idx != null) ? IDT_REPLAY.idx : times.length - 1;
+  var ts = times[Math.max(0, Math.min(times.length - 1, idx))];
+  var sp = IDT_REPLAY.speed || 1;
+  var nm0 = '기본';
+  return '<section class="sec"><div class="card"><div class="ch"><span>IDT 과거 운전 데이터 재생</span><small>법적일지 실측·시뮬레이션 시계열을 3D 설비에 실시간 반영 — 슬라이더 · 재생/일시정지 · 배속</small><span class="sp chip" id="idt-replay-ts">' + (IDT_REPLAY.on ? '재생 시점 · ' : '현재 · ') + esc(ts) + '</span></div>' +
+    '<div class="replay-row">' +
+    '<button class="btn sm ' + (IDT_REPLAY.playing ? 'primary' : '') + '" data-act="idt-replay-toggle">' + (IDT_REPLAY.playing ? '⏸ 일시정지' : '▶ 재생') + '</button>' +
+    '<input type="range" id="idt-replay-slider" min="0" max="' + (times.length - 1) + '" step="1" value="' + idx + '" data-input="idt-replay-slide" aria-label="IDT 재생 시점">' +
+    [0.5, 1, 2].map(function (s2) { return '<button class="btn sm ' + (sp === s2 ? 'primary' : '') + '" data-act="idt-replay-speed" data-arg="' + s2 + '">' + s2 + '×</button>'; }).join('') +
+    '<button class="btn sm ghost" data-act="idt-replay-live">● 현재로</button></div>' +
+    '<div class="heat-strip mt" id="idt-replay-strip">' + idtReplayCellsHtml(replayValuesAt(ts)) + '</div>' +
+    '<div class="tiny mt">재생 중에는 3D/2.5D 설비의 수위·pH·약품 잔량과 경광등이 <b>재생 시점 값·임계 판정</b>으로 바뀝니다(현재 판정·경보 이력과는 별개). 시점 ' + times.length + '개 · 수집 간격 ' + (A.data_status.interval_min || '—') + '분 · 단계 ' + (A.data_status.interval_basis === 'data' ? '데이터 기준' : '설정 기준') + '</div></div></section>';
+}
+function idtHeaderHtml() {
+  var nOv = Object.keys(IDT_MAP || {}).length;
+  return '<div class="row between wrap mb"><div class="ch" style="margin:0"><span>IDT 디지털 트윈 <span class="tiny">(3D 관제 · Intelligent Digital Twin)</span></span><small>HD WebGL 3D + Canvas2D 2.5D 자동 폴백 · 실시간 연동 · 과거 재생 · 태그 매핑</small></div>' +
+    '<button class="btn sm" data-act="idt-edit">⚙️ 공정·태그 매핑 편집' + (nOv ? ' <span class="chip">' + nOv + '</span>' : '') + '</button></div>';
+}
+function idtModalClose() { closeModal(); }
+function idtTokens(s) { return String(s || '').split(/[,\s]+/).map(function (x) { return x.trim(); }).filter(Boolean); }
+function idtEditModalHtml(msg) {
+  var raw = (window.TW && TW.unitsRaw) ? TW.unitsRaw() : [];
+  var h = '<h3>⚙️ 공정·태그 매핑 편집 <span class="tiny">IDT (3D 관제)</span></h3>' +
+    '<div class="small mb">설비별 <b>표시명 · 설명 · 위치 오프셋(dx · dz, m) · 숨김 여부</b>와 <b>연결 계측 태그(직접·간접·수위)</b>를 편집합니다. 저장하면 <b>localStorage</b>' + (BACKEND.ok ? ' 와 <b>미니앱 서버 config.json(idt_map)</b>' : '') + '에 보관되고 3D/2.5D IDT에 즉시 반영됩니다.</div>' +
+    '<div class="notice info mb" style="font-size:11px">태그 형식: 쉼표 구분 · <b>@역할</b>(@in_q @out_q @raw_ph @sec_ph @neu_ph @out_ph @cod @toc @ss @f @pump_run) 또는 실제 태그(FT-1101 · AT-1402 · LT-1101 …)</div>' +
+    '<div class="scroll-x"><table><thead><tr><th>설비</th><th>표시명</th><th>직접 태그 / 간접 태그</th><th>수위 태그</th><th>dx</th><th>dz</th><th>숨김</th></tr></thead><tbody>';
+  raw.forEach(function (d) {
+    var ov = IDT_MAP[d.id] || {};
+    var nm = ov.nm != null ? ov.nm : d.nm;
+    var tags = (ov.tags != null ? ov.tags : (d.tags || [])).join(', ');
+    var ind = (ov.indirect != null ? ov.indirect : (d.indirect || [])).join(', ');
+    h += '<tr data-idt-row="' + esc(d.id) + '"><td class="tag">' + esc(d.id) + '</td>' +
+      '<td><input class="inp" data-idt-f="nm" value="' + esc(nm) + '" style="min-width:150px"></td>' +
+      '<td><input class="inp" data-idt-f="tags" value="' + esc(tags) + '" placeholder="예: @in_q, FT-1101" style="min-width:140px"><input class="inp" data-idt-f="indirect" value="' + esc(ind) + '" placeholder="간접 태그" style="min-width:110px;margin-top:3px"></td>' +
+      '<td>' + (d.tank ? '<input class="inp" data-idt-f="levelTag" value="' + esc(ov.levelTag || '') + '" placeholder="예: LT-1101" style="min-width:84px">' : '<span class="tiny">—</span>') + '</td>' +
+      '<td><input class="inp mono" type="number" step="0.5" data-idt-f="dx" value="' + (ov.dx || 0) + '" style="width:64px"></td>' +
+      '<td><input class="inp mono" type="number" step="0.5" data-idt-f="dz" value="' + (ov.dz || 0) + '" style="width:64px"></td>' +
+      '<td><input type="checkbox" data-idt-f="hide" aria-label="' + esc(d.id) + ' 숨김"' + (ov.hide ? ' checked' : '') + '></td></tr>' +
+      '<tr data-idt-row="' + esc(d.id) + '"><td></td><td colspan="6"><input class="inp" data-idt-f="desc" value="' + esc(ov.desc != null ? ov.desc : (d.desc || '')) + '" placeholder="설명" style="width:100%"></td></tr>';
+  });
+  h += '</tbody></table></div>';
+  if (msg) h += '<div class="notice ' + (msg.ok ? 'ok' : 'warn') + ' mt"><span>' + esc(msg.text) + '</span></div>';
+  h += '<div class="row wrap mt"><button class="btn primary" data-act="idt-save">저장 → IDT 반영</button><button class="btn ghost" data-act="idt-reset">기본값으로</button><button class="btn" data-act="modal-close">닫기</button></div>';
+  return h;
+}
+ACTIONS['idt-edit'] = function () { openModal(idtEditModalHtml()); };
+ACTIONS['idt-save'] = async function () {
+  var raw = (window.TW && TW.unitsRaw) ? TW.unitsRaw() : [];
+  var byId = {};
+  Array.prototype.forEach.call(document.querySelectorAll('[data-idt-row]'), function (tr) {
+    var id = tr.getAttribute('data-idt-row'); byId[id] = byId[id] || {};
+    Array.prototype.forEach.call(tr.querySelectorAll('[data-idt-f]'), function (el) {
+      byId[id][el.getAttribute('data-idt-f')] = (el.type === 'checkbox') ? el.checked : el.value;
+    });
+  });
+  var mp = {};
+  raw.forEach(function (d) {
+    var r = byId[d.id] || {}; var o = {};
+    var nmv = String(r.nm || '').trim(); if (nmv && nmv !== d.nm) o.nm = nmv;
+    var dv = String(r.desc || '').trim(); if (dv && dv !== (d.desc || '')) o.desc = dv;
+    var dx = Number(r.dx) || 0, dz = Number(r.dz) || 0;
+    if (Math.abs(dx) > 0.0001) o.dx = dx;
+    if (Math.abs(dz) > 0.0001) o.dz = dz;
+    if (r.hide) o.hide = true;
+    var bt = idtTokens((d.tags || []).join(',')).join(','); var tv = idtTokens(r.tags).join(',');
+    if (tv !== bt) o.tags = idtTokens(r.tags);
+    var bi = idtTokens((d.indirect || []).join(',')).join(','); var iv = idtTokens(r.indirect).join(',');
+    if (iv !== bi) o.indirect = idtTokens(r.indirect);
+    if (d.tank) { var lv = String(r.levelTag || '').trim(); if (lv) o.levelTag = lv; }
+    if (Object.keys(o).length) mp[d.id] = o;
+  });
+  IDT_MAP = mp; idtMapSaveLocal();
+  var srv = null;
+  if (BACKEND.ok) {
+    try {
+      var res = await aiFetchJson('api/idt-map', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({map: mp})}, 6000);
+      srv = !!(res.ok && res.data && res.data.ok);
+    } catch (e) { srv = false; }
+  }
+  render();
+  openModal(idtEditModalHtml({ok: true, text: '저장했습니다 — ' + Object.keys(mp).length + '개 설비 재정의 · ' + (BACKEND.ok ? (srv ? 'localStorage + 서버 config.json' : 'localStorage만 저장(서버 저장 실패)') : 'localStorage 저장')}));
+};
+ACTIONS['idt-reset'] = async function () {
+  IDT_MAP = {}; idtMapSaveLocal();
+  if (BACKEND.ok) { try { await aiFetchJson('api/idt-map', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({map: {}})}, 6000); } catch (e) {} }
+  render();
+  openModal(idtEditModalHtml({ok: true, text: '기본값으로 되돌렸습니다.'}));
+};
+ACTIONS['idt-replay-slide'] = function (v) {
+  var times = idtReplayTimes(); if (!times.length) return;
+  var i = Math.max(0, Math.min(times.length - 1, parseInt(v, 10) || 0));
+  IDT_REPLAY.idx = i;
+  if (i >= times.length - 1) { IDT_REPLAY.on = false; IDT_REPLAY.ts = null; }
+  else { IDT_REPLAY.on = true; IDT_REPLAY.ts = times[i]; }
+  idtReplayPaint();
+};
+ACTIONS['idt-replay-toggle'] = function () {
+  var times = idtReplayTimes(); if (times.length < 2) return;
+  if (IDT_REPLAY.playing) { idtReplayStopTimer(); idtReplayPaint(); return; }
+  if (!IDT_REPLAY.on || IDT_REPLAY.idx == null || IDT_REPLAY.idx >= times.length - 1) { IDT_REPLAY.idx = 0; IDT_REPLAY.on = true; IDT_REPLAY.ts = times[0]; }
+  IDT_REPLAY.playing = true;
+  IDT_REPLAY.tid = setInterval(function () {
+    var t2 = idtReplayTimes(); if (!t2.length) return;
+    var ni = Math.min(t2.length - 1, (IDT_REPLAY.idx || 0) + 1);
+    IDT_REPLAY.idx = ni;
+    if (ni >= t2.length - 1) { IDT_REPLAY.on = false; IDT_REPLAY.ts = null; idtReplayStopTimer(); }
+    else { IDT_REPLAY.on = true; IDT_REPLAY.ts = t2[ni]; }
+    idtReplayPaint();
+  }, Math.round(800 / (IDT_REPLAY.speed || 1)));
+  idtReplayPaint();
+};
+ACTIONS['idt-replay-speed'] = function (arg) {
+  IDT_REPLAY.speed = Number(arg) || 1;
+  if (IDT_REPLAY.playing) {
+    clearInterval(IDT_REPLAY.tid); IDT_REPLAY.tid = null; IDT_REPLAY.playing = false;
+    ACTIONS['idt-replay-toggle']();
+  }
+  if (S.tab === 'twin' && !S.present) render(); else idtReplayPaint();
+};
+ACTIONS['idt-replay-live'] = function () {
+  idtReplayStopTimer();
+  var times = idtReplayTimes();
+  IDT_REPLAY.on = false; IDT_REPLAY.ts = null; IDT_REPLAY.idx = times.length ? times.length - 1 : null;
+  idtReplayPaint();
+  if (S.tab === 'twin' && !S.present) render();
+};
+
 function renderTwin() { return TW.viewHtml(); }
 
 var TW = (function () {
@@ -5951,6 +6122,27 @@ var TW = (function () {
 
   /* ------------------------------------------------------------ 공정 설비 정의 */
   function unitDefs() {
+    var raw = unitDefsRaw();
+    var mp = (typeof IDT_MAP !== 'undefined' && IDT_MAP) ? IDT_MAP : null;
+    if (!mp) return raw;
+    var out = [];
+    raw.forEach(function (d) {
+      var ov = mp[d.id];
+      if (!ov) { out.push(d); return; }
+      if (ov.hide) return;
+      var c = {}; Object.keys(d).forEach(function (k) { c[k] = d[k]; });
+      if (ov.nm) c.nm = ov.nm;
+      if (ov.desc) c.desc = ov.desc;
+      if (typeof ov.dx === 'number') c.x = (d.x || 0) + ov.dx;
+      if (typeof ov.dz === 'number') c.z = (d.z || 0) + ov.dz;
+      if (Array.isArray(ov.tags)) c.tags = ov.tags.slice();
+      if (Array.isArray(ov.indirect)) c.indirect = ov.indirect.slice();
+      if (ov.levelTag) c.levelTag = ov.levelTag;
+      out.push(c);
+    });
+    return out;
+  }
+  function unitDefsRaw() {
     return [
       {id: 'INLET', kind: 'inlet', nm: '유입 스크린 · 이송펌프 PU-1101', sh: '유입', x: -25.2, z: 0, w: 3.4, d: 3.4, h: 2.0, major: true,
        tags: ['@in_q'], scn: ['ABNORMAL_INFLUENT', 'HYDRAULIC_OVERLOAD', 'PIPE_BLOCK_LEAK'],
@@ -6002,7 +6194,10 @@ var TW = (function () {
     var out = [];
     function push(t) { if (t && A.sensors[t] && out.indexOf(t) < 0) out.push(t); }
     if (def) {
-      if (def.tank) Object.keys(A.sensors).forEach(function (t) { if (A.sensors[t].tank === def.tank) push(t); });
+      if (def.tank) {
+        if (def.levelTag) push(def.levelTag);  // IDT 매핑 편집: 수위 태그 재지정
+        else Object.keys(A.sensors).forEach(function (t) { if (A.sensors[t].tank === def.tank) push(t); });
+      }
       if (def.chem) Object.keys(A.sensors).forEach(function (t) { if (A.sensors[t].chem === def.chem && A.sensors[t].kind === 'chem') push(t); });
     }
     (list || []).forEach(function (tok) {
@@ -6013,6 +6208,15 @@ var TW = (function () {
   }
   function LV(tag) {
     var s = A.sensors[tag]; if (!s) return null;
+    if (typeof IDT_REPLAY !== 'undefined' && IDT_REPLAY.on && IDT_REPLAY.ts) {
+      // IDT 과거 재생: 재생 시점 값 + 그 시점 임계 판정 (3D/2.5D 설비·경광등에 반영)
+      var rv = idtReplayValue(tag, IDT_REPLAY.ts);
+      var sc = (CFG.sensors || []).find(function (x) { return x.tag === tag; }) || s;
+      var lim = sensorLimitsFor(CFG, sc);
+      if (rv == null) return {tag: tag, name: s.name, unit: s.unit, decimals: s.decimals, value: null, status: 'unknown', live: false, ewma: null, slope: null, rate: null, forecast: {}, eta: null, flags: [], limits: lim, kind: s.kind, design: s.design, replay: true};
+      return {tag: tag, name: s.name, unit: s.unit, decimals: s.decimals, value: rv, status: classify(rv, lim, s.kind), live: false,
+        ewma: null, slope: null, rate: null, forecast: {}, eta: null, flags: [], limits: lim, kind: s.kind, design: s.design, replay: true};
+    }
     var live = LIVE.on && LIVE.vals[tag] != null;
     return {tag: tag, name: s.name, unit: s.unit, decimals: s.decimals, value: live ? LIVE.vals[tag] : s.value,
       status: live ? (LIVE.status[tag] || s.status) : s.status, live: live, ewma: s.ewma, slope: s.slope_per_hour,
@@ -6060,12 +6264,15 @@ var TW = (function () {
       }
       return !!(d.scn && d.scn.indexOf(f.code) >= 0);
     }
-    (A.findings || []).forEach(function (f) {
-      m.order.forEach(function (id) { if (applies(f, m.units[id])) m.units[id].findings.push(f); });
-    });
-    (A.watch || []).forEach(function (f) {
-      m.order.forEach(function (id) { if (applies(f, m.units[id])) m.units[id].watch.push(f); });
-    });
+    var _replayOn = (typeof IDT_REPLAY !== 'undefined' && IDT_REPLAY.on);
+    if (!_replayOn) {
+      (A.findings || []).forEach(function (f) {
+        m.order.forEach(function (id) { if (applies(f, m.units[id])) m.units[id].findings.push(f); });
+      });
+      (A.watch || []).forEach(function (f) {
+        m.order.forEach(function (id) { if (applies(f, m.units[id])) m.units[id].watch.push(f); });
+      });
+    }
     m.order.forEach(function (id) {
       var u = m.units[id], st = u.base;
       u.findings.forEach(function (f) { st = worse(st, f.level); });
@@ -7941,7 +8148,9 @@ var TW = (function () {
   }
   function viewHtml() {
     X.model = model();
-    var h = '<div class="alertbar normal"><span>◈</span><span><b>3D 디지털 트윈 공정 관제</b> — 실제 SCADA 공정 구성(유입 → S-1101 → S-1102~1106 → S-1107 → C-1401/1402 → S-1401 → 방류, 약품 D-1701~1704, 슬러지 S-1501 → DH-1501)을 입체로 표시하고 IWAP 실시간 센서·EWMA 추세·10종 이상 진단과 연동합니다.</span></div>';
+    var h = idtHeaderHtml();
+    h += idtReplayCardHtml();
+    h += '<div class="alertbar normal"><span>◈</span><span><b>IDT 디지털 트윈 (3D 관제 · Intelligent Digital Twin)</b> — 실제 SCADA 공정 구성(유입 → S-1101 → S-1102~1106 → S-1107 → C-1401/1402 → S-1401 → 방류, 약품 D-1701~1704, 슬러지 S-1501 → DH-1501)을 입체로 표시하고 IWAP 실시간 센서·EWMA 추세·10종 이상 진단·과거 재생과 연동합니다.</span></div>';
     h += '<section class="sec"><div class="card tw-card">' +
       '<div class="tw-bar" id="tw-bar">' + barHtml() + '</div>' +
       '<div class="tw-stagewrap">' +
@@ -8209,7 +8418,7 @@ var TW = (function () {
   function zoom(k) { X.cam.zoom = clampN(X.cam.zoom * k, 0.4, 4.5); }
   function toggleRot() { X.autoRot = !X.autoRot; }
 
-  return {viewHtml: viewHtml, mount: function () { mount(false); }, unmount: unmount, isActive: function () { return X.active; },
+  return {viewHtml: viewHtml, mount: function () { mount(false); }, unmount: unmount, isActive: function () { return X.active; }, unitsRaw: unitDefsRaw,
     select: select, onLiveTick: onLiveTick, state: state, model: model, resetCam: resetCam, refreshBar: refreshBar,
     setPref: setPref, zoom: zoom, toggleRot: toggleRot,
     camBasis: camBasis, engine: function () { return X.engine; }, scene: function () { return X.scene; }};
@@ -8232,6 +8441,7 @@ ACTIONS['tw-view'] = function (arg) {
 /* ---------------------------------------------------------------- boot */
 function boot() {
   initData();
+  try { idtMapLoad(); } catch (e0) {}
   bindEvents();
   initV3();
   // 초기 로드 시에는 저장하지 않음(저장된 시작값 덮어쓰기 방지)
