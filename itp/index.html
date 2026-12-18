@@ -709,6 +709,60 @@ body.present #contribCard .cbar .track{height:18px}
   body.present #heroCard .advice{font-size:15px}
   body.present #contribCard .cbar{grid-template-columns:92px 1fr 78px; gap:7px}
 }
+
+/* ===== 시연 모드 실시간 모니터링 (LIVE DEMO) ===== */
+.gz{transition:opacity .35s ease}
+.gz.zone-on{opacity:1 !important; filter:drop-shadow(0 0 6px rgba(125,211,252,.55))}
+#gNeedle,#gPivot{display:none}
+body.present #gNeedle, body.present #gPivot{display:block}
+@keyframes gPulse{0%,100%{opacity:.16; stroke-width:2}50%{opacity:.82; stroke-width:11}}
+@keyframes gKnobBeat{0%,100%{stroke-width:4}50%{stroke-width:6.5}}
+@keyframes gBigPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.35)}}
+.gauge.pulse #gKnobHalo{animation:gPulse 1.1s ease-in-out infinite}
+.gauge.pulse #gKnob{animation:gKnobBeat 1.1s ease-in-out infinite}
+.gauge.pulse .big{animation:gBigPulse 1.1s ease-in-out infinite}
+.demohud{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0 2px;padding:8px 10px;border-radius:12px;border:1px solid rgba(34,211,238,.34);background:linear-gradient(90deg, rgba(34,211,238,.12), rgba(8,26,46,.55) 62%)}
+.demohud[hidden],.demotrend[hidden]{display:none !important}
+.dh-live{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:#9be7f7;padding:3px 8px;border-radius:999px;border:1px solid rgba(34,211,238,.42);background:rgba(34,211,238,.10);white-space:nowrap}
+.dh-live i{width:6px;height:6px;border-radius:50%;background:#34f5b0;box-shadow:0 0 0 3px rgba(52,245,176,.18);animation:prespulse 1.4s ease-in-out infinite}
+.dh-live b{color:#eafaff;font-weight:700;letter-spacing:0;font-size:10.5px}
+.dhk{display:flex;flex-direction:column;line-height:1.05;min-width:54px}
+.dhk span{font-size:9.5px;color:#8fb6d2;white-space:nowrap}
+.dhk b{font-family:var(--num);font-size:17px;font-weight:600;color:#eafaff}
+.dhk em{font-style:normal;font-size:9px;color:#7ba2bf;margin-left:2px}
+.dh-ctl{margin-left:auto;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.dh-spd{display:inline-flex;border-radius:9px;overflow:hidden;border:1px solid rgba(34,211,238,.34)}
+.dh-spd button{border:0;background:rgba(10,30,52,.85);color:#a7c8df;font-size:11px;font-weight:700;padding:5px 8px;min-width:36px;min-height:30px;cursor:pointer;white-space:nowrap}
+.dh-spd button.on{background:linear-gradient(135deg,#22d3ee,#38bdf8);color:#021018}
+.dh-ctl select{background:rgba(10,30,52,.85);border:1px solid rgba(34,211,238,.34);color:#cfeefb;border-radius:9px;font-size:11px;padding:5px 6px;min-height:30px;max-width:118px}
+body.demo-on #chFutLine{animation:chFlow 1.05s linear infinite}
+@keyframes chFlow{to{stroke-dashoffset:-15}}
+body.demo-on #chFutBand{animation:chBandPulse 2.4s ease-in-out infinite}
+@keyframes chBandPulse{0%,100%{opacity:.8}50%{opacity:1}}
+body.demo-on #demoScanDot{filter:drop-shadow(0 0 6px #7dd3fc)}
+body.demo-on #demoNowDot{animation:nowBlink 1.35s ease-in-out infinite}
+@keyframes nowBlink{0%,100%{opacity:1}50%{opacity:.2}}
+body.demo-on #errBars i{animation:errSweep 2.6s linear infinite; animation-delay:calc(var(--i,0) * -75ms)}
+@keyframes errSweep{0%,100%{filter:brightness(1)}10%{filter:brightness(1.6)}20%{filter:brightness(1)}}
+.demotrend{margin-top:12px;border-top:1px solid rgba(34,211,238,.22);padding-top:12px}
+.demotrend .dth{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;font-size:12px;color:#8fb6d2}
+.demotrend .dth b{color:#eafaff;font-size:13.5px}
+.demotrend .dtv{margin-left:auto;font-family:var(--num);font-size:20px;font-weight:600;color:#7df0ff}
+.demotrend .dtv em{font-style:normal;font-size:10.5px;color:#8fb6d2;margin-left:3px}
+.dtsvgwrap{border:1px solid rgba(34,211,238,.22);border-radius:10px;background:rgba(4,16,30,.75);padding:4px;margin-top:6px}
+.dtsvgwrap svg{display:block;width:100%;height:auto}
+@media (max-width:760px){
+  .demohud{padding:7px 8px;gap:5px 6px}
+  .dh-live{font-size:9px;padding:2px 6px;gap:4px}
+  .dh-live b{font-size:9.5px}
+  .dhk{min-width:46px}
+  .dhk span{font-size:9px}
+  .dhk b{font-size:15px}
+  .dh-ctl{width:100%;margin-left:0}
+  .dh-ctl select{flex:1;max-width:none;min-height:36px}
+  .dh-spd button{min-height:36px;min-width:44px;font-size:12px;padding:5px 9px}
+}
+@media (max-width:520px){ #dtSvg .dtlbl{display:none} }
 </style>
 <style>.gh-home{position:fixed;left:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:60;display:inline-flex;align-items:center;gap:4px;padding:9px 12px;border-radius:999px;background:var(--panel,#fff);border:1px solid var(--line2,#cbd5e1);color:var(--ink,#0f172a);font-size:12px;font-weight:700;text-decoration:none;box-shadow:var(--shadow,0 2px 8px rgba(0,0,0,.14))}.gh-home:active{transform:scale(.97)}</style>
 </head>
@@ -754,6 +808,26 @@ body.present #contribCard .cbar .track{height:18px}
         <h2>예상 방류 TOC<span class="sub" id="heroSub">HRT 경과 후 방류수</span></h2>
       </div>
       <div class="hchips" id="hchips"></div>
+    </div>
+    <div class="demohud" id="demoHud" hidden>
+      <span class="dh-live" title="시연 모드 실시간 모니터링"><i></i><span>LIVE</span><b id="dhLabel">시연</b></span>
+      <div class="dhk"><span>유량 Q</span><b id="dhQ">—</b><em>m³/d</em></div>
+      <div class="dhk"><span>예측 TOC</span><b id="dhToc">—</b><em>mg/L</em></div>
+      <div class="dhk" title="예측 방류 TOC ÷ 법적 배출허용기준"><span>부하율</span><b id="dhLoad">—</b><em>%</em></div>
+      <div class="dh-ctl">
+        <div class="dh-spd" role="group" aria-label="시연 속도">
+          <button type="button" data-speed="1" class="on" aria-pressed="true" title="1배속">1×</button>
+          <button type="button" data-speed="2" aria-pressed="false" title="2배속">2×</button>
+          <button type="button" data-speed="0" aria-pressed="false" title="일시정지">일시정지</button>
+        </div>
+        <select id="dhScen" class="sel" aria-label="시연 시나리오">
+          <option value="auto">자동 순환</option>
+          <option value="normal">정상 운전</option>
+          <option value="load">고부하 유입</option>
+          <option value="warn">경고선 접근</option>
+          <option value="danger">조치선 초과</option>
+        </select>
+      </div>
     </div>
     <div class="gauge">
       <div id="gaugeSvg"></div>
@@ -907,6 +981,10 @@ body.present #contribCard .cbar .track{height:18px}
       <div class="errhead"><b>실측 − 예측 오차 추세</b> <span class="sub">위 = 실측이 더 큼 · 아래 = 예측이 더 큼 · 빨간 막대 = 이상치(±2·RMSE 밖)</span><span class="errmeta" id="errMeta"></span></div>
       <div class="errbars" id="errBars"></div>
       <div class="errdates" id="errDates"></div>
+    </div>
+    <div class="demotrend" id="demoTrend" hidden>
+      <div class="dth"><b>실시간 롤링 추세</b><span class="sub">방류 TOC · 최근 60틱 자동 순환 · 실시간 갱신</span><span class="dtv" id="dtVal">—</span></div>
+      <div class="dtsvgwrap" id="dtWrap"></div>
     </div>
   </section>
 
@@ -3867,19 +3945,25 @@ function hz(){
   return p.horizons[clamp(state.horizon - 1, 0, p.horizons.length - 1)] || null;
 }
 function renderHero(){
-  const p = state.pred, d = state.data; if (!p || !d) return;
+  const p = state.pred; if (!p) return;
   const h = hz(); if (!h) return;
+  paintHero(p, h, false);
+}
+/* 히어로(게이지·KPI) 페인트 — live=true 이면 시연 모드 실시간 프레임(게이지 구조 유지, 값만 갱신) */
+function paintHero(p, h, live){
+  const d = state.data; if (!p || !d || !h) return;
   const lim = limOf(p.limits), max = gaugeMax(lim);
   const val = h.toc == null ? 0 : h.toc;
   const level = h.level || 'ok';
   $('#gVal').textContent = F(val, 2);
-  $('#gVal').style.color = level === 'ok' ? 'var(--ink)' : 'var(--' + lcol(level) + ')';  $('#heroSub').textContent = state.horizon + '시간 후 · HRT ' + F(p.inputs.hrt, 1) + 'h 기준';
+  $('#gVal').style.color = level === 'ok' ? 'var(--ink)' : 'var(--' + lcol(level) + ')';
+  $('#heroSub').textContent = state.horizon + '시간 후 · HRT ' + F(p.inputs.hrt, 1) + 'h 기준' + (live ? ' · 실시간' : '');
   const tgt = addHours(lastRowTs(), state.horizon);
   const sd = (h.hi != null && h.toc != null) ? Math.abs(h.hi - h.toc) : null;
   $('#gWhen').textContent = (tgt ? '→ ' + shortTs(tgt) + ' 방류' : '') + (sd != null ? ' · 95% ±' + F(sd * 1.96, 2) : '');
   const pill = $('#gPill');
-  pill.className = 'pill ' + lcol(level);
-  pill.innerHTML = '<i></i><span>' + LV[level] + ' · ' + LV_TXT[level] + '</span>';
+  const pcls = 'pill ' + lcol(level), ptxt = LV[level] + ' · ' + LV_TXT[level];
+  if (pill.dataset.sig !== pcls + '|' + ptxt){ pill.dataset.sig = pcls + '|' + ptxt; pill.className = pcls; pill.innerHTML = '<i></i><span>' + ptxt + '</span>'; }
 
   const lastOut = lastRowOut();
   $('#gVs').textContent = (lastOut != null && val != null)
@@ -3914,16 +3998,21 @@ function renderHero(){
     $('#kRisk').style.color = rc;
     if ($('#kRiskSub')) $('#kRiskSub').textContent = worstLv === 'ok' ? ('경고선 여유 ' + F(Math.max(0, mar), 1)) : (hitH + 'h 후 ' + LV[worstLv]);
   }
-  if ($('#lbarTarget')) $('#lbarTarget').style.left = clamp(tline / max * 100, 0, 100) + '%';
+  if (!live && $('#lbarTarget')) $('#lbarTarget').style.left = clamp(tline / max * 100, 0, 100) + '%';
 
   $('#lbarDot').style.left = clamp(val / max * 100, 0, 100) + '%';
   $('#lbarDot').style.borderColor = 'var(--' + lcol(level) + ')';
   $('#advice').textContent = adviceFor(level, val, lim);
-  $('#hchips').querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.h === state.horizon));
-  drawGauge(val, level, lim, max);
-  fillStatusBar(val, level, lim, h, sd);
-  renderActPanel(level, lim, val, p);
+  if (!live) $('#hchips').querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.h === state.horizon));
+  if (live){
+    gaugeTick(val, level, lim, max, true);
+  } else {
+    drawGauge(val, level, lim, max);
+    fillStatusBar(val, level, lim, h, sd);
+    renderActPanel(level, lim, val, p);
+  }
 }
+
 function fillStatusBar(val, level, lim, h, sd){
   const lvEl = $('#sbLv'); if (!lvEl) return;
   lvEl.className = 'sb sb-lv ' + lcol(level);
@@ -4095,13 +4184,10 @@ function arcPath(cx, cy, r, t0, t1){
   const large = Math.abs(t1 - t0) > 0.5 ? 1 : 0;
   return 'M' + x0.toFixed(2) + ' ' + y0.toFixed(2) + ' A' + r + ' ' + r + ' 0 ' + large + ' 1 ' + x1.toFixed(2) + ' ' + y1.toFixed(2);
 }
-function drawGauge(val, level, lim, max){
+function gaugeSvgMarkup(lim, max){
   const cx = 170, cy = 166, r = 126;
-  const t = clamp(val / max, 0, 1);
   const L = limOf(lim);
   const tw = clamp(L.warning / max, 0, 1), tm = clamp(L.mgmt / max, 0, 1), tl = clamp(L.legal / max, 0, 1);
-  const [kx, ky] = polar(cx, cy, r, t);
-  const col = 'var(--' + lcol(level) + ')';
   const seq = [0, tw, tm, tl, 1];
   const vals = ['0', F(L.warning, L.warning % 1 ? 1 : 0), F(L.mgmt, L.mgmt % 1 ? 1 : 0), F(L.legal, L.legal % 1 ? 1 : 0), String(max)];
   const ticks = seq.map((p, i) => {
@@ -4109,18 +4195,56 @@ function drawGauge(val, level, lim, max){
     return '<text x="' + x.toFixed(1) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="middle" font-size="10.5" font-weight="600" ' +
       'fill="var(--dim)" font-family="JetBrains Mono,monospace">' + vals[i] + '</text>';
   }).join('');
-  const svg =
-    '<svg viewBox="0 0 340 196" role="img" aria-label="예상 방류 TOC ' + F(val, 2) + ' mg/L, ' + LV[level] + '">' +
+  return '<svg viewBox="0 0 340 196" id="gSvg" role="img" aria-label="예상 방류 TOC">' +
       '<path d="' + arcPath(cx, cy, r, 0, 1) + '" fill="none" stroke="var(--track)" stroke-width="19"/>' +
-      '<path d="' + arcPath(cx, cy, r, 0, tw) + '" fill="none" stroke="var(--ok)" stroke-width="19" opacity=".58"/>' +
-      '<path d="' + arcPath(cx, cy, r, tw, tm) + '" fill="none" stroke="var(--warn)" stroke-width="19" opacity=".58"/>' +
-      '<path d="' + arcPath(cx, cy, r, tm, tl) + '" fill="none" stroke="var(--bad)" stroke-width="19" opacity=".58"/>' +
-      '<path d="' + arcPath(cx, cy, r, tl, 1) + '" fill="none" stroke="var(--bad)" stroke-width="19" opacity=".30"/>' +
-      '<path d="' + arcPath(cx, cy, r, Math.max(0, t - 0.06), t) + '" fill="none" stroke="' + col + '" stroke-width="19"/>' +
-      '<circle cx="' + kx.toFixed(1) + '" cy="' + ky.toFixed(1) + '" r="7.5" fill="var(--panel)" stroke="' + col + '" stroke-width="4"/>' +
+      '<path id="gzOk" class="gz" d="' + arcPath(cx, cy, r, 0, tw) + '" fill="none" stroke="var(--ok)" stroke-width="19" opacity=".55"/>' +
+      '<path id="gzWarn" class="gz" d="' + arcPath(cx, cy, r, tw, tm) + '" fill="none" stroke="var(--warn)" stroke-width="19" opacity=".55"/>' +
+      '<path id="gzAct" class="gz" d="' + arcPath(cx, cy, r, tm, tl) + '" fill="none" stroke="var(--bad)" stroke-width="19" opacity=".55"/>' +
+      '<path id="gzOver" class="gz" d="' + arcPath(cx, cy, r, tl, 1) + '" fill="none" stroke="var(--bad)" stroke-width="19" opacity=".28"/>' +
+      '<path id="gValArcGlow" d="" fill="none" stroke-width="29" stroke-linecap="round" opacity=".22"/>' +
+      '<path id="gValArc" d="" fill="none" stroke-width="19" stroke-linecap="round"/>' +
+      '<line id="gNeedle" x1="' + cx + '" y1="' + cy + '" x2="' + cx + '" y2="' + (cy - r + 30) + '" stroke-width="3.2" stroke-linecap="round"/>' +
+      '<circle id="gPivot" cx="' + cx + '" cy="' + cy + '" r="6.5" fill="var(--panel)" stroke-width="2.5"/>' +
+      '<circle id="gKnobHalo" cx="' + cx + '" cy="' + (cy - r) + '" r="16" fill="none" stroke-width="2" opacity=".25"/>' +
+      '<circle id="gKnob" cx="' + cx + '" cy="' + (cy - r) + '" r="7.5" fill="var(--panel)" stroke-width="4"/>' +
       ticks +
     '</svg>';
-  $('#gaugeSvg').innerHTML = fixVars(svg);
+}
+/* 게이지 동적 갱신 — 무지개 구간 하이라이트·값 아크·노브·니들(시연 모드)을 부드럽게 움직인다 */
+function gaugeTick(val, level, lim, max, live){
+  const host = $('#gaugeSvg'); if (!host) return;
+  const arc = host.querySelector('#gValArc'); if (!arc) return;
+  const cx = 170, cy = 166, r = 126;
+  const t = clamp(val / max, 0, 1);
+  const L = limOf(lim);
+  const tw = clamp(L.warning / max, 0, 1), tm = clamp(L.mgmt / max, 0, 1), tl = clamp(L.legal / max, 0, 1);
+  const col = 'var(--' + lcol(level) + ')';
+  const dArc = t > 0.003 ? arcPath(cx, cy, r, Math.max(0, t - 0.07), t) : '';
+  arc.setAttribute('d', dArc); arc.style.stroke = col;
+  const glow = host.querySelector('#gValArcGlow');
+  if (glow){ glow.setAttribute('d', dArc); glow.style.stroke = col; }
+  const [kx, ky] = polar(cx, cy, r, t);
+  const kx1 = kx.toFixed(1), ky1 = ky.toFixed(1);
+  const knob = host.querySelector('#gKnob'); if (knob){ knob.setAttribute('cx', kx1); knob.setAttribute('cy', ky1); knob.style.stroke = col; }
+  const halo = host.querySelector('#gKnobHalo'); if (halo){ halo.setAttribute('cx', kx1); halo.setAttribute('cy', ky1); halo.style.stroke = col; }
+  const nd = host.querySelector('#gNeedle');
+  if (nd){ const npt = polar(cx, cy, r - 30, t); nd.setAttribute('x2', npt[0].toFixed(1)); nd.setAttribute('y2', npt[1].toFixed(1)); nd.style.stroke = col; }
+  const pv = host.querySelector('#gPivot'); if (pv) pv.style.stroke = col;
+  let zone = 'Ok';
+  if (t > tw) zone = (t <= tm) ? 'Warn' : (t <= tl ? 'Act' : 'Over');
+  ['Ok', 'Warn', 'Act', 'Over'].forEach(function (z) {
+    const el = host.querySelector('#gz' + z);
+    if (el) el.classList.toggle('zone-on', z === zone);
+  });
+  const g = host.parentNode;
+  if (g && g.classList) g.classList.toggle('pulse', !!live && level !== 'ok' && level !== '');
+  const svg = host.querySelector('#gSvg');
+  if (svg) svg.setAttribute('aria-label', '예상 방류 TOC ' + F(val, 2) + ' mg/L, ' + (LV[level] || ''));
+}
+function drawGauge(val, level, lim, max){
+  const host = $('#gaugeSvg'); if (!host) return;
+  host.innerHTML = fixVars(gaugeSvgMarkup(lim, max));
+  gaugeTick(val, level, lim, max, demo.on);
 }
 
 /* ------------------------------------------------ chart */
@@ -4171,7 +4295,14 @@ function drawChart(){
   const narrow = W < 520;
   const FSY = pres ? (narrow ? 10 : 11.5) : 9, FSX = pres ? (narrow ? 10 : 11) : 9;
   const FST = pres ? (narrow ? 9.5 : 11) : 9, FSL = pres ? (narrow ? 10.5 : 12.5) : 10.5;
-  const X = t => L + (t - t0) / (t1 - t0) * (W - L - R);
+  /* 시연 모드: 실측 30일(왼쪽 68%)과 앞으로 24h 예측(오른쪽 32%)을 나눠 예측 구간을 크게 보여 준다 */
+  const fxZone = pres && !isEta && fut.length > 1;
+  const xSplit = L + (W - L - R) * 0.68;
+  const tb = hist[N - 1].t;
+  const X = fxZone
+    ? (t => (t <= tb) ? L + (t - t0) / Math.max(1e-6, tb - t0) * (xSplit - L)
+                      : xSplit + (t - tb) / Math.max(1e-6, t1 - tb) * (W - R - xSplit))
+    : (t => L + (t - t0) / (t1 - t0) * (W - L - R));
 
   let yMin = 0, yMax;
   if (isEta){
@@ -4323,13 +4454,13 @@ function drawChart(){
     '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="실측과 예측 ' + (isEta ? '제거율' : '방류 TOC') + ' 추이">' +
       grid + th + split + futMark +
       (bandActual ? '<path d="' + bandActual + '" fill="var(--band)" stroke="var(--band-line)" stroke-width="' + (pres ? 1.2 : .8) + '"/>' : '') +
-      (bandFut ? '<path d="' + bandFut + '" fill="var(--band)" stroke="var(--band-line)" stroke-width="' + (pres ? 1.2 : .8) + '"/>' : '') +
+      (bandFut ? '<path id="chFutBand" d="' + bandFut + '" fill="var(--band)" stroke="var(--band-line)" stroke-width="' + (pres ? 1.2 : .8) + '"/>' : '') +
       '<path d="' + lineOf(hist, 'pr') + '" fill="none" stroke="var(--cyan)" stroke-width="' + (pres ? 2.2 : 1.5) + '" stroke-dasharray="5 3" stroke-linejoin="round"/>' +
-      (fut.length ? '<path d="' + lineOf(fut, 'pr') + '" fill="none" stroke="var(--cyan)" stroke-width="' + (pres ? 2.4 : 1.7) + '" stroke-dasharray="2 3" stroke-linejoin="round"/>' : '') +
+      (fut.length ? '<path id="chFutLine" d="' + lineOf(fut, 'pr') + '" fill="none" stroke="var(--cyan)" stroke-width="' + (pres ? 2.4 : 1.7) + '" stroke-dasharray="2 3" stroke-linejoin="round"/>' : '') +
       '<path d="' + lineOf(hist, 'act') + '" fill="none" stroke="var(--water)" stroke-width="' + (pres ? 3 : 2) + '" stroke-linejoin="round"/>' +
       dots + outlrx +
-      (fut.length ? '<circle cx="' + X(fut[fut.length - 1].t).toFixed(1) + '" cy="' + Y(fut[fut.length - 1].pr).toFixed(1) + '" r="' + (pres ? 4 : 3) + '" fill="var(--cyan)"/>' : '') +
-      (fut.length ? '<text x="' + (X(fut[fut.length - 1].t) - 4).toFixed(1) + '" y="' + (Y(fut[fut.length - 1].pr) - 8).toFixed(1) + '" text-anchor="end" font-size="' + (pres ? 13 : 10.5) + '" font-weight="700" fill="var(--cyan)" font-family="JetBrains Mono,monospace">' + F(fut[fut.length - 1].pr, 2) + '</text>' : '') +
+      (fut.length ? '<circle id="chFutDot" cx="' + X(fut[fut.length - 1].t).toFixed(1) + '" cy="' + Y(fut[fut.length - 1].pr).toFixed(1) + '" r="' + (pres ? 4 : 3) + '" fill="var(--cyan)"/>' : '') +
+      (fut.length ? '<text id="chFutTxt" x="' + (X(fut[fut.length - 1].t) - 4).toFixed(1) + '" y="' + (Y(fut[fut.length - 1].pr) - 8).toFixed(1) + '" text-anchor="end" font-size="' + (pres ? 13 : 10.5) + '" font-weight="700" fill="var(--cyan)" font-family="JetBrains Mono,monospace">' + F(fut[fut.length - 1].pr, 2) + '</text>' : '') +
       xlab + futTag +
     '</svg>';
   host.innerHTML = fixVars(svg);
@@ -4341,7 +4472,7 @@ function drawChart(){
     const tp = document.createElement('div'); tp.className = 'ctip'; tp.id = 'chartTip';
     host.appendChild(tp);
   }
-  state.chartPts = { W: W, H: H, L: L, R: R, T: T, B: B, hist: hist, fut: fut, isEta: isEta, lim: lim, target: target };
+  state.chartPts = { W: W, H: H, L: L, R: R, T: T, B: B, hist: hist, fut: fut, isEta: isEta, lim: lim, target: target, X: X, Y: Y, t0: t0, t1: t1, yMin: yMin, yMax: yMax };
 
   const lg = $('#legend');
   if (isEta){
@@ -4355,6 +4486,7 @@ function drawChart(){
       '<span><i class="out"></i>이상치</span>';
   }
   try { renderErrBars(); } catch (e) {}
+  if (demo.on) { try { demoInitChartFx(); } catch (e) {} }
 }
 function renderErrBars(){
   const host = $('#errBars'); if (!host) return;
@@ -4368,11 +4500,11 @@ function renderErrBars(){
   const band = Number(state.data && state.data.series && state.data.series.band) || 0.4;
   const thr = Math.max(band * 2, 0.6);
   const maxAbs = Math.max.apply(null, items.map(function (h) { return Math.abs(h.act - h.pr); }).concat([thr, 0.1]));
-  host.innerHTML = items.map(function (h) {
+  host.innerHTML = items.map(function (h, i) {
     const e = h.act - h.pr, a = Math.abs(e), over = a > thr;
     const pct = Math.min(100, a / maxAbs * 100);
     const col = over ? 'var(--st-bad)' : 'var(--' + lcol(h.lvl) + ')';
-    return '<i class="' + (e >= 0 ? 'up' : 'dn') + (over ? ' over' : '') + '" style="height:' + Math.max(5, pct).toFixed(0) + '%;background:' + col + '" title="' + esc(shortTs(h.ts)) + ' · 실측 ' + F(h.act, 2) + ' / 예측 ' + F(h.pr, 2) + ' · 오차 ' + (e >= 0 ? '+' : '−') + F(a, 2) + '"></i>';
+    return '<i class="' + (e >= 0 ? 'up' : 'dn') + (over ? ' over' : '') + '" style="height:' + Math.max(5, pct).toFixed(0) + '%;background:' + col + ';--i:' + i + '" title="' + esc(shortTs(h.ts)) + ' · 실측 ' + F(h.act, 2) + ' / 예측 ' + F(h.pr, 2) + ' · 오차 ' + (e >= 0 ? '+' : '−') + F(a, 2) + '"></i>';
   }).join('');
   if (meta) meta.textContent = '평균 |오차| ' + F(items.reduce(function (s, h) { return s + Math.abs(h.act - h.pr); }, 0) / items.length, 2) + ' mg/L · 이상치 ' + items.filter(function (h) { return Math.abs(h.act - h.pr) > thr; }).length + '건';
   /* 오차 막대 아래 날짜 눈금 — 일별 표본이면 한 달 일자(MM-DD)를 고르게 */
@@ -4399,7 +4531,7 @@ function chartHover(e){
   if (!all.length) return;
   let best = null, bd = 1e9;
   all.forEach(function (pt) {
-    const x = cp.L + (pt.t - all[0].t) / Math.max(1e-6, (all[all.length - 1].t - all[0].t)) * (cp.W - cp.L - cp.R);
+    const x = cp.X ? cp.X(pt.t) : cp.L + (pt.t - all[0].t) / Math.max(1e-6, (all[all.length - 1].t - all[0].t)) * (cp.W - cp.L - cp.R);
     const dd = Math.abs(x - vx);
     if (dd < bd){ bd = dd; best = { pt: pt, x: x }; }
   });
@@ -5168,10 +5300,10 @@ function renderPidDetail(stages){
 
 /* ================================================= 기여도 */
 const SHORT = { toc_in: '유입TOC', eta_avg: '제거율', srt: 'SRT', hrt: 'HRT', q: '유입유량', mlss: 'MLSS', fm: 'F/M비', do: 'DO', ph: 'pH', temp: '수온' };
-function renderContrib(){
+function renderContrib(pOverride){
   const host = $('#cbars'), rad = $('#radar');
   if (!host) return;
-  const p = state.pred;
+  const p = pOverride || state.pred;
   const c = p && p.contrib;
   const lim = limOf((p && p.limits) || (state.data && state.data.cfg) || null);
   if (!c || !c.items || !c.items.length){
@@ -5682,9 +5814,412 @@ function wire(){
       if (document.body.classList.contains('present')) drawChart();
     }, 180);
   });
+  /* ---- 시연 모드 실시간 모니터링 컨트롤 ---- */
+  if ($('#demoHud')){
+    $('#demoHud').addEventListener('click', function (e) {
+      const b = e.target.closest ? e.target.closest('button[data-speed]') : null;
+      if (b) setDemoSpeed(+b.dataset.speed);
+    });
+    const sc = $('#dhScen');
+    if (sc) sc.addEventListener('change', function () { setDemoScenario(sc.value); });
+  }
   /* 시연 모드 버튼 */
   if ($('#btnPresent')) $('#btnPresent').addEventListener('click', function () { setPresent(!document.body.classList.contains('present')); });
 }
+/* ================================================= 시연 모드 실시간 모니터링 (LIVE DEMO) */
+const DEMO_KEYS = ['normal', 'load', 'warn', 'danger'];
+const DEMO_SCEN_LABEL = { auto: '자동 순환', normal: '정상 운전', load: '고부하 유입', warn: '경고선 접근', danger: '조치선 초과' };
+const DEMO_AUTO = [
+  { key: 'normal', hold: 7 },
+  { key: 'load', hold: 8 },
+  { key: 'warn', hold: 8 },
+  { key: 'danger', hold: 8 },
+  { key: 'warn', hold: 6 },
+  { key: 'load', hold: 6 }
+];
+const DEMO_TREND_N = 60;
+const DEMO_TREND_DT = 0.42;
+const demo = {
+  on: false, raf: 0, last: 0, t: 0, speed: 1, lastSpeed: 1, paused: false,
+  scenario: 'auto', anchors: null, specs: null, calibTok: 0,
+  w: { normal: 1, load: 0, warn: 0, danger: 0 },
+  cur: null, hist: [], lastSample: 0, tSlow: -1, trendGeo: null, actShown: false
+};
+function smooth01(x){ x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }
+function demoTargetKey(){
+  if (demo.scenario === 'auto'){
+    const total = DEMO_AUTO.reduce(function (s, x) { return s + x.hold; }, 0);
+    let tt = ((demo.t % total) + total) % total;
+    for (let i = 0; i < DEMO_AUTO.length; i++){
+      if (tt < DEMO_AUTO[i].hold) return DEMO_AUTO[i].key;
+      tt -= DEMO_AUTO[i].hold;
+    }
+    return DEMO_AUTO[0].key;
+  }
+  return DEMO_KEYS.indexOf(demo.scenario) >= 0 ? demo.scenario : 'normal';
+}
+function demoUpdateWeights(step){
+  const tk = demoTargetKey();
+  const k = 1 - Math.exp(-step * 2.0);
+  DEMO_KEYS.forEach(function (name) {
+    const target = (name === tk) ? 1 : 0;
+    demo.w[name] += (target - demo.w[name]) * k;
+  });
+}
+/* 시나리오별 기준 운전조건으로 실제 예측 엔진(api/predict)을 한 번씩 호출해 앵커를 만든다 */
+async function demoCalibrate(){
+  const p = state.pred; if (!p || !p.inputs) return;
+  const tok = ++demo.calibTok;
+  const b = p.inputs;
+  const v0 = nn(b.v, 100), mlss0 = nn(b.mlss, 3200), srt0 = nn(b.srt, 15), ph0 = nn(b.ph, 7.1), temp0 = nn(b.temp, 15);
+  const q0 = nn(b.q_in, 200), toc0 = nn(b.toc_in, 20), do0 = nn(b.do, 2.1);
+  const specs = {
+    normal: { q: q0, toc: toc0, do: do0, temp: temp0 },
+    load:   { q: clamp(q0 + 25, 180, 250), toc: Math.max(toc0 + 22, 42), do: Math.min(do0, 2.0), temp: temp0 - 0.2 },
+    warn:   { q: clamp(q0 + 50, 200, 270), toc: 66, do: 1.5, temp: temp0 - 0.5 },
+    danger: { q: clamp(q0 + 80, 220, 300), toc: 100, do: 1.0, temp: temp0 - 0.8 }
+  };
+  const anchors = { normal: p };
+  for (let i = 1; i < DEMO_KEYS.length; i++){
+    const name = DEMO_KEYS[i], s = specs[name];
+    const body = { v: v0, q_in: s.q, toc_in: s.toc, do: s.do, mlss: mlss0, temp: s.temp, ph: ph0, srt: srt0 };
+    let r = null;
+    try { r = await api('api/predict', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); } catch (e) { r = null; }
+    if (tok !== demo.calibTok) return;
+    if (r && r.ok && r.horizons && r.horizons.length) anchors[name] = r;
+  }
+  demo.specs = specs;
+  demo.anchors = anchors;
+}
+function demoBlendContrib(anc, w, nowMap){
+  const first = (anc.normal && anc.normal.contrib && anc.normal.contrib.items) ? anc.normal.contrib : null;
+  if (!first) return null;
+  let totAbs = 0;
+  const items = first.items.map(function (base) {
+    const key = base.key;
+    let dToc = 0, dEta = 0, z = 0, inR = 0, ws = 0, label = base.label || key, ref = base.ref, lo = base.lo, hi = base.hi;
+    DEMO_KEYS.forEach(function (name) {
+      const a = anc[name]; const wk = Math.max(0, w[name] || 0);
+      if (!a || !a.contrib || !a.contrib.items || wk <= 0.0001) return;
+      const it = a.contrib.items.filter(function (x) { return x.key === key; })[0];
+      if (!it) return;
+      dToc += wk * (it.d_toc || 0); dEta += wk * (it.d_eta || 0); z += wk * (it.z || 0);
+      inR += wk * (it.in_range === false ? 0 : 1); ws += wk;
+      label = it.label || label; ref = it.ref;
+    });
+    if (ws <= 0) return null;
+    dToc /= ws; dEta /= ws; z /= ws;
+    totAbs += Math.abs(dToc);
+    return { key: key, label: label, now: (nowMap[key] != null ? Number(F(nowMap[key], 2)) : null), ref: ref, lo: lo, hi: hi,
+      in_range: (inR / ws) >= 0.5, z: z, d_eta: dEta, d_toc: dToc, share: 0 };
+  }).filter(Boolean);
+  if (!totAbs) totAbs = 1;
+  let sEta = 0, sToc = 0;
+  items.forEach(function (x) { x.share = Math.abs(x.d_toc) / totAbs * 100; sEta += x.d_eta; sToc += x.d_toc; });
+  items.sort(function (a, b) { return (b.d_toc || 0) - (a.d_toc || 0); });
+  return { window: first.window || 0, ref_label: first.ref_label || '학습구간 평균 조건', items: items, sum_eta: sEta, sum_toc: sToc, linear: first.linear !== false };
+}
+function demoCompute(){
+  const p = state.pred; if (!p || !p.inputs) return null;
+  const anc = demo.anchors || { normal: p };
+  const specs = demo.specs || null;
+  const baseIn = p.inputs;
+  const w = demo.w, t = demo.t;
+  const lim = limOf(p.limits), max = gaugeMax(lim);
+  const V = nn(baseIn.v, 100), mlss = nn(baseIn.mlss, 3200);
+  let q0 = 0, toc0 = 0, do0 = 0, temp0 = 0, wsum = 0;
+  DEMO_KEYS.forEach(function (name) {
+    const s = specs && specs[name]; const wk = Math.max(0, w[name] || 0);
+    if (!s || wk <= 0.0001) return;
+    q0 += wk * s.q; toc0 += wk * s.toc; do0 += wk * s.do; temp0 += wk * s.temp; wsum += wk;
+  });
+  if (wsum <= 0){ q0 = nn(baseIn.q_in, 200); toc0 = nn(baseIn.toc_in, 20); do0 = nn(baseIn.do, 2.1); temp0 = nn(baseIn.temp, 15); wsum = 1; }
+  q0 /= wsum; toc0 /= wsum; do0 /= wsum; temp0 /= wsum;
+  /* 실시간 변동(사인 합성 — 부드럽고 결정적) */
+  const wq = 1 + 0.055 * Math.sin(0.85 * t) + 0.03 * Math.sin(1.9 * t + 1.2) + 0.014 * Math.sin(3.7 * t + 0.6);
+  const wt = 1 + 0.05 * Math.sin(1.15 * t + 0.7) + 0.024 * Math.sin(2.6 * t + 2.1) + 0.01 * Math.sin(4.3 * t);
+  const wdo = 0.06 * Math.sin(1.4 * t + 0.2);
+  const q = Math.max(20, q0 * wq);
+  const tocIn = Math.max(2, toc0 * wt);
+  const doNow = clamp(do0 + wdo, 0.3, 6);
+  const temp = temp0 + 0.15 * Math.sin(1.1 * t + 0.4);
+  const hrt = V / q * 24;
+  const fm = q * tocIn / (V * mlss);
+  const H = [];
+  for (let i = 0; i < 24; i++){
+    let toc = 0, eta = 0, upw = 0, dnw = 0, tin = 0, ws = 0;
+    DEMO_KEYS.forEach(function (name) {
+      const a = anc[name]; const wk = Math.max(0, w[name] || 0);
+      if (!a || !a.horizons || !a.horizons[i] || wk <= 0.0001) return;
+      const hh = a.horizons[i];
+      toc += wk * (hh.toc || 0); eta += wk * (hh.eta || 0);
+      upw += wk * Math.max(0, (hh.hi != null ? hh.hi : hh.toc) - hh.toc);
+      dnw += wk * Math.max(0, hh.toc - (hh.lo != null ? hh.lo : hh.toc));
+      tin += wk * (hh.toc_in || 0); ws += wk;
+    });
+    if (ws <= 0){
+      const b = p.horizons && p.horizons[i] ? p.horizons[i] : null;
+      if (b){ toc = b.toc || 0; eta = b.eta || 0; upw = Math.max(0, (b.hi != null ? b.hi : b.toc) - b.toc); dnw = Math.max(0, b.toc - (b.lo != null ? b.lo : b.toc)); tin = b.toc_in || 0; }
+    } else { toc /= ws; eta /= ws; upw /= ws; dnw /= ws; tin /= ws; }
+    toc *= wt; upw *= wt; dnw *= wt; tin *= wt;
+    H.push({ h: i + 1, toc: toc, eta: eta, hi: toc + upw, lo: Math.max(0, toc - dnw), toc_in: tin, level: lvlOf(toc, lim) });
+  }
+  const idx = clamp(state.horizon - 1, 0, 23);
+  const h = H[idx];
+  const contrib = demoBlendContrib(anc, w, { toc_in: tocIn, eta_avg: nn(p.eta_avg, 70), srt: nn(baseIn.srt, 15), hrt: hrt, q: q, mlss: mlss, fm: fm, do: doNow, ph: nn(baseIn.ph, 7.1), temp: temp });
+  return { t: t, q: q, tocIn: tocIn, do: doNow, temp: temp, hrt: hrt, fm: fm,
+    horizons: H, h: h, toc: h.toc, eta: h.eta, level: h.level, hi: h.hi, lo: h.lo, toc_in_h: h.toc_in,
+    lim: lim, max: max, contrib: contrib };
+}
+function demoPredOf(cur){
+  const p = state.pred || {};
+  const pi = (p && p.inputs) || {};
+  return { ok: true,
+    inputs: { v: nn(pi.v, 100), q_in: cur.q, hrt: cur.hrt, toc_in: cur.tocIn, do: cur.do, mlss: nn(pi.mlss, 3200), temp: cur.temp, ph: nn(pi.ph, 7.1), srt: nn(pi.srt, 15), fm: cur.fm, hrt_auto: true },
+    horizons: cur.horizons, limits: p.limits, contrib: cur.contrib, eta_avg: p.eta_avg, model: p.model,
+    base: { toc: cur.horizons[0].toc, eta: cur.horizons[0].eta, h: 1, level: cur.horizons[0].level } };
+}
+/* ---------- 예측 그래프 실시간 오버레이(스캔 커서·글로우 점·흐르는 예측선) ---------- */
+function demoInitChartFx(){
+  const host = $('#chart'); if (!host) return;
+  const svg = host.querySelector('svg'); if (!svg || !state.chartPts) return;
+  const old = svg.querySelector('#demoFx'); if (old && old.parentNode) old.parentNode.removeChild(old);
+  const NS = 'http://www.w3.org/2000/svg';
+  const g = document.createElementNS(NS, 'g');
+  g.setAttribute('id', 'demoFx'); g.setAttribute('pointer-events', 'none');
+  const add = function (tag, attrs) {
+    const e = document.createElementNS(NS, tag);
+    Object.keys(attrs).forEach(function (k) { e.setAttribute(k, String(attrs[k])); });
+    g.appendChild(e); return e;
+  };
+  const ln = add('line', { id: 'demoScanLine', x1: 0, y1: 0, x2: 0, y2: 0, 'stroke-width': 1.4, 'stroke-dasharray': '4 4', opacity: 0.8 });
+  const hlo = add('circle', { id: 'demoScanHalo', cx: 0, cy: 0, r: 13, fill: 'none', 'stroke-width': 1.6, opacity: 0.55 });
+  const dot = add('circle', { id: 'demoScanDot', cx: 0, cy: 0, r: 5.2 });
+  const now = add('circle', { id: 'demoNowDot', cx: 0, cy: 0, r: 4.5 });
+  ln.style.stroke = 'var(--cyan)'; hlo.style.stroke = 'var(--cyan)'; dot.style.fill = 'var(--cyan)'; now.style.fill = 'var(--water)';
+  svg.appendChild(g);
+  const cp = state.chartPts, hist = cp.hist;
+  if (hist && hist.length){
+    const lh = hist[hist.length - 1];
+    if (lh && lh.act != null){ now.setAttribute('cx', cp.X(lh.t).toFixed(1)); now.setAttribute('cy', cp.Y(lh.act).toFixed(1)); }
+  }
+  demoPaintChart();
+}
+function demoPaintChart(){
+  const cp = state.chartPts, cur = demo.cur;
+  const host = $('#chart'); if (!cp || !cur || !host) return;
+  const svg = host.querySelector('svg'); if (!svg) return;
+  const fx = svg.querySelector('#demoFx');
+  if (!fx) return;
+  if (cp.isEta || !cp.fut || !cp.fut.length){ fx.style.display = 'none'; return; }
+  fx.style.display = '';
+  const fut = cp.fut, X = cp.X, Y = cp.Y, T = cp.T, H = cp.H, B = cp.B;
+  const sp = state.pred;
+  const idx = clamp(state.horizon - 1, 0, 23);
+  const baseHz = (sp && sp.horizons && sp.horizons[idx]) ? Number(sp.horizons[idx].toc) : 0;
+  const r = (baseHz > 0.01) ? clamp(cur.toc / baseHz, 0.15, 25) : 1;
+  const hzLen = Math.max(1, state.horizon);
+  const t = cur.t;
+  const arr = [];
+  for (let i = 0; i < fut.length; i++){
+    const f = fut[i];
+    const ramp = smooth01(clamp(f.h / hzLen, 0, 1));
+    const wv = 1 + 0.012 * Math.sin(t * 2.2 - i * 0.5) * ramp;
+    const k = (1 + (r - 1) * ramp) * wv;
+    const pr = f.pr * k;
+    arr.push({ t: f.t, pr: pr, lo: pr - (f.pr - f.lo) * k, hi: pr + (f.hi - f.pr) * k });
+  }
+  let dLine = '', up = '', dn = '';
+  arr.forEach(function (o, i) { dLine += (i ? 'L' : 'M') + X(o.t).toFixed(1) + ' ' + Y(o.pr).toFixed(1) + ' '; });
+  arr.forEach(function (o, i) { up += (i ? 'L' : 'M') + X(o.t).toFixed(1) + ' ' + Y(o.hi).toFixed(1) + ' '; });
+  arr.slice().reverse().forEach(function (o) { dn += 'L' + X(o.t).toFixed(1) + ' ' + Y(o.lo).toFixed(1) + ' '; });
+  const lineEl = svg.querySelector('#chFutLine'); if (lineEl) lineEl.setAttribute('d', dLine);
+  const bandEl = svg.querySelector('#chFutBand'); if (bandEl) bandEl.setAttribute('d', up + dn + 'Z');
+  const last = arr[arr.length - 1];
+  const lastX = X(last.t).toFixed(1), lastY = Y(last.pr).toFixed(1);
+  const dotEl = svg.querySelector('#chFutDot'); if (dotEl){ dotEl.setAttribute('cx', lastX); dotEl.setAttribute('cy', lastY); }
+  const txtEl = svg.querySelector('#chFutTxt');
+  if (txtEl){ txtEl.textContent = F(last.pr, 2); txtEl.setAttribute('y', (Y(last.pr) - 8).toFixed(1)); }
+  /* 스캔 커서 — 예측 구간을 좌→우로 훑고 지나가는 글로우 점 */
+  const scan = ((t * 0.17) % 1 + 1) % 1;
+  const t0s = arr[0].t, t1s = arr[arr.length - 1].t;
+  const tcur = t0s + scan * (t1s - t0s);
+  let i1 = 1;
+  while (i1 < arr.length && arr[i1].t < tcur) i1++;
+  if (i1 >= arr.length) i1 = arr.length - 1;
+  const a = arr[Math.max(0, i1 - 1)], b = arr[i1];
+  const fq = (b.t > a.t) ? clamp((tcur - a.t) / (b.t - a.t), 0, 1) : 0;
+  const vcur = a.pr + (b.pr - a.pr) * fq;
+  const xc = X(tcur).toFixed(1), yc = Y(vcur).toFixed(1);
+  const ln = svg.querySelector('#demoScanLine');
+  if (ln){ ln.setAttribute('x1', xc); ln.setAttribute('x2', xc); ln.setAttribute('y1', T.toFixed(1)); ln.setAttribute('y2', (H - B).toFixed(1)); }
+  const halo = svg.querySelector('#demoScanHalo'); if (halo){ halo.setAttribute('cx', xc); halo.setAttribute('cy', yc); }
+  const sdot = svg.querySelector('#demoScanDot'); if (sdot){ sdot.setAttribute('cx', xc); sdot.setAttribute('cy', yc); }
+}
+/* ---------- 실시간 롤링 추세 스파크라인 ---------- */
+function demoInitTrend(){
+  const wrap = $('#dtWrap'); if (!wrap) return;
+  const lim = limOf((state.pred && state.pred.limits) || (state.data && state.data.cfg) || null);
+  const max = gaugeMax(lim);
+  const W = 640, H = 96, L = 8, R = 8, T = 10, B = 14;
+  const Y = function (v) { return T + (1 - clamp(v, 0, max) / max) * (H - T - B); };
+  let st = '<defs><linearGradient id="dtGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22d3ee" stop-opacity=".55"/><stop offset="1" stop-color="#22d3ee" stop-opacity="0"/></linearGradient></defs>';
+  st += '<line x1="' + L + '" y1="' + Y(0).toFixed(1) + '" x2="' + (W - R) + '" y2="' + Y(0).toFixed(1) + '" stroke="#16395a" stroke-width="1"/>';
+  [[lim.warning, '#fbbf24', '경고'], [lim.mgmt, '#ff6b81', '조치'], [lim.legal, '#ff4d6a', '법적']].forEach(function (ln) {
+    const y = Y(ln[0]).toFixed(1);
+    st += '<line x1="' + L + '" y1="' + y + '" x2="' + (W - R) + '" y2="' + y + '" stroke="' + ln[1] + '" stroke-width="1" stroke-dasharray="' + (ln[2] === '법적' ? '9 5' : '4 4') + '" opacity=".6"/>';
+    st += '<text x="' + (W - R - 2) + '" y="' + (Number(y) - 3).toFixed(1) + '" text-anchor="end" class="dtlbl" font-size="9.5" fill="' + ln[1] + '" font-family="JetBrains Mono,monospace">' + ln[2] + ' ' + F(ln[0], 1) + '</text>';
+  });
+  st += '<path id="dtArea" d="" fill="url(#dtGrad)"/>' +
+        '<path id="dtLine" d="" fill="none" stroke="#22d3ee" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>' +
+        '<circle id="dtDot" cx="0" cy="0" r="4.5" fill="#7df0ff"/>';
+  wrap.innerHTML = '<svg id="dtSvg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="실시간 롤링 추세 그래프">' + st + '</svg>';
+  demo.trendGeo = { W: W, H: H, L: L, R: R, T: T, B: B, Y: Y, max: max };
+  demoDrawTrend();
+}
+function demoDrawTrend(){
+  const geo = demo.trendGeo, box = $('#demoTrend'), svg = $('#dtSvg');
+  if (!geo || !svg || !box) return;
+  const hist = demo.hist || [];
+  if (!hist.length) return;
+  const N = DEMO_TREND_N;
+  const xs = function (i) { return geo.L + i * (geo.W - geo.L - geo.R) / (N - 1); };
+  let d = '';
+  for (let i = 0; i < hist.length; i++){
+    d += (i ? 'L' : 'M') + xs(i).toFixed(1) + ' ' + geo.Y(hist[i]).toFixed(1) + ' ';
+  }
+  const last = hist[hist.length - 1];
+  const xl = xs(hist.length - 1).toFixed(1), yl = geo.Y(last).toFixed(1);
+  const line = svg.querySelector('#dtLine'); if (line) line.setAttribute('d', d);
+  const area = svg.querySelector('#dtArea');
+  if (area) area.setAttribute('d', d + 'L' + xl + ' ' + geo.Y(0).toFixed(1) + ' L' + xs(0).toFixed(1) + ' ' + geo.Y(0).toFixed(1) + ' Z');
+  const lvl = lvlOf(last, demo.cur ? demo.cur.lim : null);
+  const col = lvl === 'ok' ? '#34f5b0' : lvl === 'warn' ? '#fbbf24' : '#ff6b81';
+  const dot = svg.querySelector('#dtDot'); if (dot){ dot.setAttribute('cx', xl); dot.setAttribute('cy', yl); dot.setAttribute('fill', col); }
+  if (line) line.setAttribute('stroke', col);
+  const v = $('#dtVal'); if (v){ v.innerHTML = F(last, 2) + '<em> mg/L</em>'; v.style.color = col; }
+}
+/* ---------- 프레임 페인트 & 루프 ---------- */
+function demoPaint(){
+  const cur = demo.cur; if (!cur) return;
+  const dp = demoPredOf(cur);
+  const h = cur.horizons[clamp(state.horizon - 1, 0, 23)];
+  try { paintHero(dp, h, true); } catch (e) {}
+  const qEl = $('#dhQ'), tEl = $('#dhToc'), lEl = $('#dhLoad'), lb = $('#dhLabel');
+  if (qEl) qEl.textContent = F(cur.q, 0);
+  const lcolHex = cur.level === 'ok' ? 'var(--ok)' : (cur.level === 'warn' ? 'var(--warn)' : 'var(--bad)');
+  if (tEl){ tEl.textContent = F(cur.toc, 2); tEl.style.color = lcolHex; }
+  if (lEl){ lEl.textContent = F(cur.toc / Math.max(1e-6, nn(cur.lim.legal, 75)) * 100, 0); lEl.style.color = lcolHex; }
+  if (lb) lb.textContent = (demo.scenario === 'auto' ? '자동 · ' : '') + (DEMO_SCEN_LABEL[demoTargetKey()] || '시연');
+}
+function demoStep(dt){
+  const cur = demoCompute(); if (!cur) return;
+  demo.cur = cur;
+  demoPaint();
+  demoPaintChart();
+  if (demo.t - demo.lastSample >= DEMO_TREND_DT){
+    demo.lastSample = demo.t;
+    demo.hist.push(cur.toc);
+    while (demo.hist.length > DEMO_TREND_N) demo.hist.shift();
+    demoDrawTrend();
+  }
+  if (demo.t - demo.tSlow >= 0.5){
+    demo.tSlow = demo.t;
+    const dp = demoPredOf(cur);
+    try { renderContrib(dp); } catch (e) {}
+    try {
+      if (cur.level !== 'ok'){
+        renderActPanel(cur.level, cur.lim, cur.toc, dp);
+        demo.actShown = true;
+      } else if (demo.actShown){
+        const ap = $('#actPanel'); if (ap){ ap.hidden = true; ap.innerHTML = ''; }
+        demo.actShown = false;
+      }
+    } catch (e) {}
+  }
+}
+function demoSeedTrend(){
+  const cur = demo.cur || demoCompute(); if (!cur) return;
+  demo.hist = [];
+  for (let i = 0; i < DEMO_TREND_N; i++){
+    demo.hist.push(cur.toc * (1 + 0.012 * Math.sin(i * 0.42) + 0.006 * Math.sin(i * 1.3 + 1)));
+  }
+  demo.lastSample = demo.t;
+  demoDrawTrend();
+}
+function demoFrame(now){
+  if (!demo.on) return;
+  const dt = Math.min(0.07, Math.max(0, (now - demo.last) / 1000));
+  demo.last = now;
+  if (!demo.paused){
+    const step = dt * (demo.speed || 1);
+    demo.t += step;
+    demoUpdateWeights(step);
+    demoStep(dt);
+  }
+  if (window.requestAnimationFrame) demo.raf = requestAnimationFrame(demoFrame);
+}
+function startDemo(){
+  if (demo.on || !state.pred) return;
+  demo.on = true;
+  demo.t = 0; demo.tSlow = -1; demo.paused = false; demo.speed = demo.lastSpeed || 1;
+  demo.anchors = null; demo.specs = null; demo.actShown = false;
+  demo.w = { normal: 1, load: 0, warn: 0, danger: 0 };
+  demo.cur = null; demo.hist = [];
+  document.body.classList.add('demo-on');
+  const hud = $('#demoHud'); if (hud) hud.hidden = false;
+  const box = $('#demoTrend'); if (box) box.hidden = false;
+  syncDemoCtl();
+  try { demoInitTrend(); } catch (e) {}
+  try { demoStep(0); } catch (e) {}
+  try { demoSeedTrend(); } catch (e) {}
+  demoCalibrate().then(function () {
+    if (!demo.on) return;
+    try { demoSeedTrend(); } catch (e) {}
+  }).catch(function () {});
+  demo.last = (window.performance && performance.now) ? performance.now() : Date.now();
+  if (demo.raf) cancelAnimationFrame(demo.raf);
+  if (window.requestAnimationFrame) demo.raf = requestAnimationFrame(demoFrame);
+}
+function stopDemo(){
+  if (!demo.on) return;
+  demo.on = false; demo.paused = false; demo.calibTok++;
+  if (demo.raf){ try { cancelAnimationFrame(demo.raf); } catch (e) {} demo.raf = 0; }
+  document.body.classList.remove('demo-on');
+  const hud = $('#demoHud'); if (hud) hud.hidden = true;
+  const box = $('#demoTrend'); if (box) box.hidden = true;
+  const fx = $('#chart svg #demoFx'); if (fx && fx.parentNode) fx.parentNode.removeChild(fx);
+  const g = $('.gauge'); if (g) g.classList.remove('pulse');
+  demo.cur = null; demo.hist = []; demo.anchors = null; demo.specs = null;
+  try { renderHero(); } catch (e) {}
+  try { drawChart(); } catch (e) {}
+  try { renderContrib(); } catch (e) {}
+  try { renderErrBars(); } catch (e) {}
+}
+function syncDemoCtl(){
+  $$('#demoHud button[data-speed]').forEach(function (b) {
+    const v = +b.dataset.speed;
+    const on = (v === 0) ? demo.paused : (!demo.paused && demo.speed === v);
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  const sc = $('#dhScen'); if (sc) sc.value = demo.scenario;
+}
+function setDemoSpeed(v){
+  if (v === 0){
+    demo.paused = !demo.paused;
+  } else {
+    demo.speed = v; demo.lastSpeed = v; demo.paused = false;
+  }
+  syncDemoCtl();
+  toast(demo.paused ? '시연 일시정지' : ('시연 속도 ' + demo.speed + '×'), 1400);
+}
+function setDemoScenario(v){
+  demo.scenario = DEMO_SCEN_LABEL[v] ? v : 'normal';
+  syncDemoCtl();
+  toast('시연 시나리오 · ' + DEMO_SCEN_LABEL[demo.scenario], 1500);
+}
+
 let presentOn = false;
 function setPresent(on){
   presentOn = !!on;
@@ -5695,11 +6230,12 @@ function setPresent(on){
     b.classList.toggle('on', presentOn);
     b.setAttribute('aria-pressed', presentOn ? 'true' : 'false');
   }
+  if (presentOn){ try { startDemo(); } catch (e) {} } else { try { stopDemo(); } catch (e) {} }
   try { setView(state.view || 'ops', true); } catch (e) {}
   try { drawChart(); } catch (e) {}
   try { renderContrib(); } catch (e) {}
   if (presentOn){ try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {} }
-  toast(presentOn ? '시연 모드를 켰습니다 — 관제실 프레젠테이션 화면으로 핵심 KPI와 예측 그래프를 크게 봅니다' : '시연 모드를 종료했습니다');
+  toast(presentOn ? '시연 모드를 켰습니다 — 실시간 모니터링 애니메이션으로 핵심 KPI·게이지·예측 그래프가 살아 움직입니다' : '시연 모드를 종료했습니다 — 실측/표본 기준 화면으로 복귀했습니다');
 }
 /* ---- ITP 로고 클릭: 어느 탭·스크롤·시연 모드에서도 관제 화면(① 관제·운영) 맨 위로 ---- */
 function goHomeTop(){
