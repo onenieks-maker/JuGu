@@ -863,6 +863,7 @@ html[data-theme="dark"] .openfull{color:#04231b}
   <button data-tab="biz"><span class="i">🚀</span>신사업</button>
   <button data-tab="bids"><span class="i">🏛️</span>입찰</button>
   <button data-tab="analyze"><span class="i">🧭</span>분석</button>
+  <button data-tab="settings"><span class="i">⚙️</span>설정</button>
 </nav>
 
 <div id="toast"></div>
@@ -2825,8 +2826,17 @@ async function ask(q){
    SETTINGS
    ======================================================================= */
 function renderSettings(){
+  const isStatic = !!window.__EIS_STATIC__;
   const apis = S.apis || [];
   const linked = apis.filter(a=>a.linked).length;
+  if(isStatic){
+    $('#apiSummary').textContent = '정적 페이지 — 서버판에서';
+    $('#apiSummary').className = 'state no';
+    const snap = (S.standalone && S.standalone.snapshot) || '';
+    $('#apiList').innerHTML = '<div class="mini muted" style="line-height:1.6">정적(GitHub Pages) 페이지에는 서버가 없어 <b>공공 API 키를 저장·테스트할 수 없습니다</b>. 나라장터 실시간 조회·국가법령 API 연동은 Pickle 앱의 <b>EIS 미니앱(서버판)</b>에서 동작하며, 이 페이지는 내장 수집본'+(snap?'(수집 시각 '+esc(snap)+')':'')+' 기반으로 동작합니다.</div>';
+    const xb = $('#dlXlsx');
+    if(xb){ xb.disabled = true; xb.textContent = 'Excel(.xlsx) · 정적 페이지 미지원'; xb.title = '정적 페이지에서는 Excel 내보내기를 지원하지 않습니다 — CSV로 내려받아 Excel에서 여세요.'; }
+  } else {
   $('#apiSummary').textContent = linked ? (linked+'/'+apis.length+' 연동') : '미연동';
   $('#apiSummary').className = 'state ' + (linked ? 'ok' : 'no');
 
@@ -2849,6 +2859,7 @@ function renderSettings(){
       +   '<a class="btn xs ghost" href="'+esc(a.portal)+'" target="_blank" rel="noopener">신청</a>'
       + '</div></div>';
   }).join('');
+  }
 
   const ai = S.ai || {};
   const aiEl = $('#aiSummary');
@@ -3027,7 +3038,11 @@ async function downloadReport(kind){
   const name = 'EIS_report_'+new Date().toISOString().slice(0,10)+'.'+(kind==='xlsx'?'xlsx':'csv');
   try{
     const res = await fetch(url);
-    if(!res.ok) throw new Error('HTTP '+res.status);
+    if(!res.ok){
+      let msg = 'HTTP '+res.status;
+      try{ const j = await res.json(); if(j && (j.message || j.error)) msg = j.message || j.error; }catch(e){}
+      throw new Error(msg);
+    }
     const blob = await res.blob();
     const href = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -3036,7 +3051,7 @@ async function downloadReport(kind){
     setTimeout(()=>URL.revokeObjectURL(href), 6000);
     toast((kind==='xlsx'?'Excel':'CSV')+' 보고서를 만들었습니다.');
   }catch(e){
-    toast('내려받기 실패: '+e.message+' — 미리보기에서는 백엔드가 없을 수 있습니다.', 4200);
+    toast('내려받기 실패: '+e.message, 4200);
   }
 }
 
@@ -3342,17 +3357,22 @@ async function delCompany(id){
   catch(e){ toast('실패: '+e.message); }
 }
 async function saveApiKey(id, test){
+  if(window.__EIS_STATIC__){ toast('정적 페이지에서는 공공 API 키를 저장·테스트할 수 없습니다. Pickle 앱의 EIS 미니앱(서버판)을 사용하세요.', 4200); return; }
   const input = document.querySelector('[data-key="'+id+'"]');
   const key = input ? input.value.trim() : '';
   if(!key && !(S.apis||[]).find(a=>a.id===id && a.linked)){ toast('키를 입력하세요.'); return; }
   try{
     if(key){
-      S = await api('POST','api/apis', {[id]: key});
+      const d = await api('POST','api/apis', {[id]: key});
+      if(!d || d.ok === false || !d.apis) throw new Error((d && d.message) || '키를 저장하지 못했습니다.');
+      S = d;
       if(input) input.value = '';
     }
     if(test){
       toast('실제 호출로 확인 중…', 1800);
-      S = await api('POST','api/apis/test', {id:id});
+      const d2 = await api('POST','api/apis/test', {id:id});
+      if(!d2 || d2.ok === false || !d2.apis) throw new Error((d2 && d2.message) || '연결 테스트를 실행하지 못했습니다.');
+      S = d2;
       const t = S.test || {};
       toast((t.status==='ok'?'연동 정상: ':(t.status==='unconfigured'?'키 없음: ':'오류: '))+(t.message||''), 4200);
     } else {

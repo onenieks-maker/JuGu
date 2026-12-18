@@ -1931,8 +1931,8 @@ function saveMemo(ev){
   lsSet(LS_USER + id, JSON.stringify(o));
   loadUser();
   $('#memoForm').reset(); $('#memoForm').hidden = true; $('#btnAddMemo').hidden = false;
-  toast('내 Q&A 메모를 저장했습니다');
-  render();
+  toast('내 Q&A 메모를 저장했습니다 — 목록에서 방금 추가한 메모를 열었습니다');
+  jumpToEntry(id);  // 방금 저장한 메모를 펼쳐 보여 주고 화면을 이동 (이전에는 목록 정렬상 아래에 묻혀 안 보였음)
 }
 function delUser(id){
   lsDel(LS_USER + id); openIds.delete(id); bodyBuilt.delete(id);
@@ -2290,8 +2290,10 @@ function openSettings(){
       : '지금은 <b>정적 웹 모드</b>라 설정을 저장할 서버가 없습니다. 실시간 조회·AI 설정은 <b>피클 앱의 ECO-LAW Q&A</b>에서 하세요.';
   }
   const saveBtn = $('#setSave'), clearBtn = $('#setClear');
-  if(saveBtn) saveBtn.disabled = LIVE.mode !== 'backend';
-  if(clearBtn) clearBtn.disabled = LIVE.mode !== 'backend';
+  const ro = LIVE.mode !== 'backend';
+  ['#setProvider','#setModel','#setKey'].forEach(function(sel){ const el = $(sel); if(el) el.disabled = ro; });
+  if(saveBtn) saveBtn.disabled = ro;
+  if(clearBtn) clearBtn.disabled = ro;
   renderSettingsState();
   const ov = $('#setOverlay'); if(ov) ov.hidden = false;
 }

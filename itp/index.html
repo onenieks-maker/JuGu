@@ -490,10 +490,15 @@ tr.pick td{color:var(--ink);font-weight:600}
   .seg button{min-height:40px}
   .pbtn{min-height:40px;padding:7px 11px}
   .stp{width:40px;height:44px}
-  .f .nstep .stp{width:40px;height:42px}
+  /* 모바일 3열 그리드에서는 스텝퍼(−/+)가 입력칸을 밀어내 값이 0px로 접히므로 2열로 내려 입력칸 폭 확보 */
+  .grid.three{grid-template-columns:1fr 1fr}
+  .f .nstep .stp{width:32px;height:42px}
   .views button{min-height:44px}
   .sb{min-height:38px}
   .tags button{min-height:40px}
+}
+@media (max-width:400px){
+  .f .nstep .stp{width:28px}
 }
 @media (min-width:760px){
   main>.views, main>.viewhint{grid-column:1 / -1}
