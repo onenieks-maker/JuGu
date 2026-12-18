@@ -302,6 +302,24 @@ details.scn .body ul{margin:0;padding-left:17px;font-size:12px;line-height:1.55}
 .ai-rep .sec-t{font-size:11px;font-weight:800;color:var(--acc);letter-spacing:.04em;margin-top:10px;text-transform:uppercase}
 .ai-rep p{margin:3px 0 0;font-size:12.5px;line-height:1.6;color:var(--tx)}
 .ai-rep ul{margin:3px 0 0;padding-left:17px;font-size:12.5px;line-height:1.55}
+/* Gemini AI 보고 리포팅 (추가모드) */
+.ai-gem{background:linear-gradient(160deg,var(--panel),var(--panel2) 60%);border:1px solid var(--acc-line);border-radius:16px;padding:14px 16px;min-width:0}
+.ai-gem h4{margin:0 0 6px;font-size:13px;font-weight:800;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ai-gem .ai-badge{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:800;padding:2px 7px;border-radius:99px;background:var(--acc-soft);color:var(--acc);border:1px solid var(--acc-line)}
+.ai-gem .ai-headline{font-size:14px;font-weight:800;margin:4px 0 2px;color:var(--tx)}
+.ai-gem .ai-meta{font-size:10.5px;color:var(--tx3);font-weight:600}
+.ai-gem .ai-sec-t{font-size:11px;font-weight:800;color:var(--acc);letter-spacing:.04em;margin-top:12px;text-transform:uppercase}
+.ai-gem p{margin:3px 0 0;font-size:12.5px;line-height:1.6;color:var(--tx)}
+.ai-gem ul,.ai-gem ol{margin:3px 0 0;padding-left:18px;font-size:12.5px;line-height:1.55}
+.ai-gem li{margin:4px 0}
+.ai-gem .ai-k{font-weight:700;color:var(--tx)}
+.ai-gem .ai-sub{color:var(--tx2);font-size:12px}
+.ai-gem .ai-status{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.ai-gem .ai-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.ai-gem .ai-pri{display:flex;gap:8px;align-items:flex-start;padding:7px 9px;border:1px solid var(--line);border-radius:10px;background:var(--panel);margin-top:5px}
+.ai-gem .ai-pri .rk{flex:0 0 auto;width:22px;height:22px;border-radius:7px;background:var(--grad);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center}
+.ai-gem .ai-pri .bd{flex:1;min-width:0;font-size:12.5px;line-height:1.5}
+@media (max-width:480px){.ai-gem{padding:12px}.ai-gem .ai-actions .btn{flex:1 1 auto}}
 
 /* chart tabs */
 .seg{display:inline-flex;background:var(--panel3);border:1px solid var(--line);border-radius:10px;padding:2px;gap:2px;flex-wrap:wrap}
@@ -2403,6 +2421,423 @@ function aiReportHtml(rep) {
 
 /* ---------------------------------------------------------------- event delegation */
 var ACTIONS = {};
+
+/* ---------------------------------------------------------------- Gemini AI 보고 리포팅 (추가모드) */
+var AI_MODELS_DEF = ['gemini-3.1-flash-lite', 'gemini-flash-lite-latest', 'gemini-3.5-flash-lite', 'gemini-3.8-flash'];
+var AI_LS_KEY = 'iwap.v3.ai';
+var AIG = {checked: false, backend: null, status: null, report: null, rawText: '', res: null, busy: false, error: null, msg: null, test: null, at: null};
+
+function aiLocalRead() {
+  try { var d = JSON.parse(localStorage.getItem(AI_LS_KEY) || '{}'); return {key: String(d.key || ''), model: String(d.model || AI_MODELS_DEF[0])}; }
+  catch (e) { return {key: '', model: AI_MODELS_DEF[0]}; }
+}
+function aiLocalWrite(cfg) { try { localStorage.setItem(AI_LS_KEY, JSON.stringify({key: cfg.key || '', model: cfg.model || AI_MODELS_DEF[0]})); } catch (e) {} }
+function aiMask(k) { k = String(k || ''); if (!k) return ''; if (k.length <= 8) return '••••••••'; return k.slice(0, 4) + '••••••••' + k.slice(-4); }
+function aiEsc(s) { return esc(s == null ? '' : String(s)); }
+
+async function aiFetchJson(url, opts, timeoutMs) {
+  var ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+  var tm = ctl ? setTimeout(function () { try { ctl.abort(); } catch (e) {} }, timeoutMs || 10000) : null;
+  try {
+    var o = Object.assign({}, opts || {});
+    if (ctl) o.signal = ctl.signal;
+    var r = await fetch(url, o);
+    var j = null;
+    try { j = await r.json(); } catch (e2) { j = null; }
+    return {ok: r.ok, status: r.status, data: j};
+  } finally { if (tm) clearTimeout(tm); }
+}
+
+async function aiProbe(force) {
+  if (AIG.checked && !force) return;
+  AIG.checked = true;
+  try {
+    var r = await aiFetchJson('api/settings', {headers: {Accept: 'application/json'}}, 2500);
+    if (r.ok && r.data && r.data.ok && r.data.ai) {
+      AIG.backend = true; AIG.status = r.data.ai; return;
+    }
+  } catch (e) {}
+  AIG.backend = false;
+  var local = aiLocalRead();
+  AIG.status = {provider: 'gemini', configured: !!local.key, masked: aiMask(local.key), model: local.model, models: AI_MODELS_DEF, backend: false, updated_at: ''};
+}
+
+function aiNum(v, dec, unit) {
+  if (v == null || v === '' || isNaN(v)) return '—';
+  var n = Number(v), d = dec == null ? 2 : dec;
+  var s = n.toFixed(d), parts = s.split('.');
+  parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  s = parts.join('.');
+  return s + (unit ? ' ' + unit : '');
+}
+function aiMinStr(minutes) {
+  var m = Number(minutes);
+  if (!isFinite(m)) return '—';
+  if (m <= 0) return '도달(초과)';
+  if (m > 7 * 24 * 60) return '7일+';
+  if (m >= 1440) return Math.floor(m / 1440) + '일 ' + Math.floor((m % 1440) / 60) + '시간';
+  if (m >= 60) return Math.floor(m / 60) + '시간 ' + Math.floor(m % 60) + '분';
+  return Math.round(m) + '분';
+}
+
+function buildAiContext() {
+  var KO = {normal: '정상', caution: '주의', warning: '경고', danger: '위험', unknown: '미확인'};
+  var ds = A.data_status || {};
+  var sens = Object.keys(A.sensors || {}).map(function (tag) {
+    var x = A.sensors[tag];
+    var f60 = x.forecast && x.forecast['60'];
+    var eta = x.eta ? {label: x.eta.label, target: x.eta.target, minutes: x.eta.minutes, beyond: !!x.eta.beyond} : null;
+    return {
+      tag: tag, name: x.name, unit: x.unit, value: x.value,
+      status: KO[x.status] || x.status || '미확인',
+      normal: x.limits ? x.limits.normal : null,
+      warning: x.limits ? x.limits.warning : null,
+      slope_per_hour: x.slope_per_hour == null ? null : x.slope_per_hour,
+      forecast_60: f60 ? {pred: f60.pred, lo: f60.lo, hi: f60.hi} : null,
+      eta: eta, flags: (x.flags || []).slice(0, 4)
+    };
+  });
+  var fnd = (A.findings || []).map(function (f) {
+    return {name: f.name, level: KO[f.level] || f.level, confirmed: !!f.confirmed, tank: f.tank || null,
+      evidence: (f.evidence || []).slice(0, 6), possible_causes: (f.possible_causes || []).slice(0, 5),
+      field_checks: (f.field_checks || []).slice(0, 5), actions: (f.actions || []).slice(0, 5)};
+  });
+  var watch = (A.watch || []).map(function (w) { return {name: w.name, level: KO[w.level] || w.level, evidence: (w.evidence || []).slice(0, 4)}; });
+  var scn = (A.scenarios || []).map(function (s) { return {name: s.name, level: KO[s.level] || s.level, confirmed: !!s.confirmed, evidence: (s.evidence || []).slice(0, 2)}; });
+  var b = A.balance || {};
+  var bal = b.available ? {available: true, span_h: b.span_h, vol_in_m3: b.vol_in_m3, vol_out_m3: b.vol_out_m3, d_store_m3: b.d_store_m3,
+    residual_m3: b.residual_m3, residual_pct: b.residual_pct, interpretation: b.interpretation, direction: b.direction} : null;
+  var chems = (A.chemicals || []).map(function (c) {
+    return {id: c.id, name: c.name, chem: c.chem, level_pct: c.level_pct, current_L: c.current_L, capacity_L: c.capacity_L,
+      eta_empty_min: c.eta_empty_min, status: KO[c.status] || c.status};
+  });
+  var tanks = (A.tanks || []).map(function (t) { return {id: t.id, name: t.name, level: t.level, pct: t.pct, status: KO[t.status] || t.status}; });
+  var vm = (typeof computeVerifyMetrics === 'function') ? computeVerifyMetrics() : null;
+  var metrics = vm ? {n_judged: vm.judged, false_alarm_rate: vm.far, miss_rate: vm.miss, lead_time_min: vm.lead, mae: vm.bt && vm.bt.mae, mape: vm.bt && vm.bt.mape, open_alerts: (ALERTS || []).filter(function (a) { return !a.verdict; }).length} : {};
+  return {
+    facility: {name: A.facility.name, design_capacity_m3d: A.facility.design_capacity_m3d, discharge_permit: A.facility.discharge_permit || '', operator: A.facility.operator || ''},
+    generated_at: nowStr(),
+    data: {mode_label: ds.mode_label || '', count: ds.count, tags: ds.tags, interval_min: ds.interval_min, first_ts: ds.first_ts || '', last_ts: ds.last_ts || '', completeness_pct: ds.completeness_pct, sufficiency_note: (ds.sufficiency || {}).message || null},
+    counts: {normal: A.counts.normal || 0, caution: A.counts.caution || 0, warning: A.counts.warning || 0, danger: A.counts.danger || 0},
+    composite: {summary: A.composite.summary || '', count: A.composite.count || 0, multi: !!A.composite.multi},
+    findings: fnd, watch: watch, scenarios: scn, sensors: sens, balance: bal, chemicals: chems, tanks: tanks, metrics: metrics
+  };
+}
+
+function aiContextLines(ctx) {
+  var fac = ctx.facility || {}, data = ctx.data || {}, counts = ctx.counts || {}, comp = ctx.composite || {};
+  var lines = [];
+  lines.push('[시설] ' + (fac.name || '-') + ' · 설계 ' + aiNum(fac.design_capacity_m3d, 0) + ' m³/d · 배출허용기준 ' + (fac.discharge_permit || '-') + ' · 작성기준시각 ' + (ctx.generated_at || '-'));
+  lines.push('[데이터 출처] ' + (data.mode_label || '-') + ' · 표본 ' + aiNum(data.count, 0) + '값 / ' + aiNum(data.tags, 0) + '태그 · 수집주기 ' + aiNum(data.interval_min, 0) + '분 · 기간 ' + (data.first_ts || '-') + ' ~ ' + (data.last_ts || '-') + ' · 완전성 ' + (data.completeness_pct != null ? data.completeness_pct + '%' : '—'));
+  lines.push('[태그 상태] 정상 ' + aiNum(counts.normal, 0) + ' · 주의 ' + aiNum(counts.caution, 0) + ' · 경고 ' + aiNum(counts.warning, 0) + ' · 위험 ' + aiNum(counts.danger, 0));
+  lines.push('[복합 이상 판정] ' + (comp.summary || '—'));
+  if (data.sufficiency_note) lines.push('[데이터 한계] ' + data.sufficiency_note);
+  var fs = ctx.findings || [];
+  if (fs.length) {
+    lines.push('[경고·이상 시나리오] ' + fs.length + '건');
+    fs.slice(0, 6).forEach(function (f) {
+      lines.push('- [' + (f.level || '-') + '·' + (f.confirmed ? '확정' : '추정') + '] ' + (f.name || '-') + (f.tank ? ' ' + f.tank : '') + ': 근거 ' + ((f.evidence || []).slice(0, 3).join('; ') || '-') + ' / 추정 원인 ' + ((f.possible_causes || []).slice(0, 3).join('; ') || '-') + ' / 현장 확인 ' + ((f.field_checks || []).slice(0, 3).join('; ') || '-') + ' / 권고 조치 ' + ((f.actions || []).slice(0, 3).join('; ') || '-'));
+    });
+  } else lines.push('[경고·이상 시나리오] 없음 — 경고 수준 이상 finding 없음');
+  var ws = ctx.watch || [];
+  if (ws.length) { lines.push('[주의 관찰 시나리오]'); ws.slice(0, 6).forEach(function (w) { lines.push('- [주의] ' + (w.name || '-') + ': ' + ((w.evidence || []).slice(0, 3).join('; ') || '-')); }); }
+  var scs = ctx.scenarios || [];
+  if (scs.length) lines.push('[10개 복합 이상 시나리오 판정] ' + scs.slice(0, 12).map(function (s) { return (s.name || '-') + '(' + (s.level || '-') + ')'; }).join(', '));
+  var sens = (ctx.sensors || []).slice();
+  if (sens.length) {
+    var rank = function (x) { var st = String(x.status || ''); return (st === '위험' || st === '경고') ? 0 : (st === '주의' ? 1 : 2); };
+    sens.sort(function (a, b) { return rank(a) - rank(b); });
+    lines.push('[센서 현재값·추세·예측]');
+    sens.slice(0, 26).forEach(function (x) {
+      var bits = [x.tag + ' ' + (x.name || '') + ' ' + aiNum(x.value, 2) + ' ' + (x.unit || '') + ' [' + (x.status || '미확인') + ']'];
+      if (x.normal && x.normal.length === 2) bits.push('정상범위 ' + aiNum(x.normal[0], 2) + '~' + aiNum(x.normal[1], 2));
+      if (x.slope_per_hour != null) bits.push('기울기 ' + aiNum(x.slope_per_hour, 3) + '/h');
+      if (x.forecast_60 && x.forecast_60.pred != null) bits.push('1시간 후 예측 ' + aiNum(x.forecast_60.pred, 2) + ' (' + aiNum(x.forecast_60.lo, 2) + '~' + aiNum(x.forecast_60.hi, 2) + ')');
+      if (x.eta) bits.push((x.eta.label || '임계') + '(' + aiNum(x.eta.target, 2) + ') 도달 예상 ' + aiMinStr(x.eta.minutes) + (x.eta.beyond ? '(7일 초과·참고)' : ''));
+      var fl = (x.flags || []).filter(function (v) { return v !== 'iso_anomaly'; });
+      if (fl.length) bits.push('플래그 ' + fl.slice(0, 3).join(', '));
+      lines.push('- ' + bits.join(' · '));
+    });
+  }
+  var bal = ctx.balance;
+  if (bal && bal.available) lines.push('[물질수지] 최근 ' + aiNum(bal.span_h, 2) + '시간: 유입 ' + aiNum(bal.vol_in_m3, 1) + ' m³ · 방류 ' + aiNum(bal.vol_out_m3, 1) + ' m³ · 저류변화 ' + aiNum(bal.d_store_m3, 1) + ' m³ → 잔차 ' + aiNum(bal.residual_m3, 1) + ' m³ (' + aiNum(bal.residual_pct, 1) + '%) · ' + (bal.interpretation || '-'));
+  else lines.push('[물질수지] 계산 불가(유량 데이터 부족)');
+  var chems = ctx.chemicals || [];
+  if (chems.length) lines.push('[약품 탱크] ' + chems.slice(0, 8).map(function (c) { return (c.name || '-') + '(' + (c.chem || '') + ') 잔량 ' + aiNum(c.level_pct, 1) + '% / ' + aiNum(c.current_L, 0) + ' L' + (c.eta_empty_min != null ? ', 5% 고갈 예상 ' + aiMinStr(c.eta_empty_min) : '') + ' (' + (c.status || '-') + ')'; }).join('; '));
+  var tanks = (ctx.tanks || []).filter(function (t) { return t.pct != null || t.level != null; });
+  if (tanks.length) lines.push('[수조 수위] ' + tanks.slice(0, 12).map(function (t) { return (t.id || '-') + ' ' + (t.name || '') + ' ' + aiNum(t.pct, 1) + '% (' + (t.status || '-') + ')'; }).join('; '));
+  var m = ctx.metrics || {};
+  lines.push('[검증 지표] 오경보율 ' + (m.false_alarm_rate != null ? m.false_alarm_rate + '%' : '—') + ' · 미탐지율 ' + (m.miss_rate != null ? m.miss_rate + '%' : '—') + ' · 평균 리드타임 ' + (m.lead_time_min != null ? m.lead_time_min + '분' : '—') + ' · 백테스트 MAE ' + aiNum(m.mae, 3) + ' · 미판정 경보 ' + aiNum(m.open_alerts, 0) + '건');
+  lines.push('[안전] ' + (EMBED.app.notice || '운전 의사결정 보조용 — 펌프·약품설비 자동 제어 금지'));
+  return lines;
+}
+
+function aiPromptParts(ctx) {
+  var schema = '{\n  "headline": "한 줄 핵심 소견 (50자 이내)",\n  "overall": "현장 운전원·관리자용 종합 소견 3~4문장",\n  "causes": [{"item": "대상 이상/시나리오", "assessment": "원인 분석(추정이면 추정이라고 표시)", "evidence": "근거 수치", "certainty": "확정|추정"}],\n  "priorities": [{"rank": 1, "target": "점검 대상", "check": "점검 내용", "timing": "즉시|1시간 내|오늘 중|정기"}],\n  "actions": [{"target": "대상", "action": "권고 조치", "caution": "주의사항"}],\n  "watch": ["계속 지켜볼 지표/조건"],\n  "manager_note": "관리자 보고용 2문장 요약"\n}';
+  var system = '너는 HF 폐수처리장(200 m³/d, 응집·침전·여과 공정)의 운전원과 관리자를 돕는 15년 경력 수처리 환경 엔지니어다. ' +
+    '아래 [IWAP 엔진 계산 결과]만 근거로 AI 보고 리포팅을 작성한다. ' +
+    '규칙: 1) 제공된 수치와 판정만 인용하고 데이터에 없는 값·측정하지 않은 항목을 지어내지 않는다. ' +
+    '2) \'확정\'은 측정값이 임계를 벗어난 사실, \'추정\'은 패턴 기반 가능성이며 반드시 구분한다. ' +
+    '3) 근거가 약하면 \'추정\' 또는 \'현장 확인 필요\'라고 명시한다. ' +
+    '4) 펌프·약품설비 자동 제어를 지시하지 않고, 운전 의사결정 보조용 관점에서 종합 소견·원인 분석·점검 우선순위·조치 권고를 제시한다. ' +
+    '5) 답변은 반드시 한국어 JSON 하나로만 출력한다.';
+  var user = '[IWAP 엔진 계산 결과]\n' + aiContextLines(ctx).join('\n') +
+    '\n\n[요청] 위 데이터를 근거로 아래 JSON 스키마로만 답한다. causes 1~4개, priorities 2~5개, actions 2~5개, watch 2~4개. ' +
+    '각 항목은 짧고 구체적으로(문장 80자 이내). 경고 이상이 없으면 정상 범위임을 밝히고 예방 점검·모니터링 항목을 제시한다.\n' + schema;
+  return {system: system, user: user};
+}
+
+function aiParseJson(text) {
+  if (!text) return null;
+  var s = String(text).trim();
+  if (s.indexOf('```') === 0) { s = s.replace(/^```[a-zA-Z]*\s*/, '').replace(/\s*```$/, ''); }
+  try { var v = JSON.parse(s); return (v && typeof v === 'object' && !Array.isArray(v)) ? v : null; } catch (e) {}
+  var i = s.indexOf('{'), j = s.lastIndexOf('}');
+  if (i >= 0 && j > i) { try { var v2 = JSON.parse(s.slice(i, j + 1)); return (v2 && typeof v2 === 'object') ? v2 : null; } catch (e2) { return null; } }
+  return null;
+}
+
+async function aiBrowserGemini(system, user) {
+  var local = aiLocalRead();
+  var model = local.model || AI_MODELS_DEF[0];
+  var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(local.key);
+  var gen = {temperature: 0.25, maxOutputTokens: 1600, responseMimeType: 'application/json'};
+  if (model.indexOf('flash') >= 0 && model.indexOf('lite') < 0) gen.thinkingConfig = {thinkingBudget: 0};
+  var payload = {contents: [{role: 'user', parts: [{text: user}]}], generationConfig: gen, systemInstruction: {parts: [{text: system}]}};
+  var t0 = Date.now();
+  var r = await fetch(url, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)});
+  var j = null; try { j = await r.json(); } catch (e) {}
+  var ms = Date.now() - t0;
+  if (!r.ok) {
+    var em = (j && j.error && j.error.message) || ('HTTP ' + r.status);
+    var msg = r.status === 429 ? 'Gemini 무료 호출 한도에 걸렸습니다(429). 잠시 후 다시 시도하세요.' :
+      ((r.status === 400 || r.status === 403) ? 'Gemini API 키가 유효하지 않거나 권한이 없습니다(' + r.status + ').' :
+      (r.status === 404 ? 'Gemini 모델을 찾을 수 없습니다(404).' : ('Gemini 오류 ' + r.status + ': ' + em)));
+    throw new Error(msg);
+  }
+  var cand = ((j && j.candidates) || [{}])[0];
+  var parts = (cand.content && cand.content.parts) || [];
+  var text = parts.map(function (p) { return p.text || ''; }).join('').trim();
+  if (!text) throw new Error('Gemini가 빈 응답을 보냈습니다.');
+  return {text: text, ms: ms, model: model, usage: {in: j.usageMetadata && j.usageMetadata.promptTokenCount, out: j.usageMetadata && j.usageMetadata.candidatesTokenCount}};
+}
+
+async function aiBrowserTest() {
+  var local = aiLocalRead();
+  if (!local.key) return {ok: false, message: '저장된 키가 없습니다.'};
+  if (!/^(AIza|AQ\.)/.test(local.key)) return {ok: false, message: 'Gemini API 키는 AIza 또는 AQ. 로 시작합니다.'};
+  var t0 = Date.now();
+  try {
+    var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(local.model) + '?key=' + encodeURIComponent(local.key);
+    var r = await fetch(url);
+    var ms = Date.now() - t0;
+    if (r.ok) return {ok: true, ms: ms, message: '연결 정상 · ' + local.model + ' 모델을 사용할 수 있습니다.'};
+    return {ok: false, ms: ms, message: (r.status === 429 ? 'Gemini 무료 호출 한도(429)' : ((r.status === 400 || r.status === 403) ? 'Gemini API 키가 유효하지 않습니다(' + r.status + ')' : 'Gemini 오류 ' + r.status))};
+  } catch (e) { return {ok: false, message: 'Gemini 서버에 연결하지 못했습니다: ' + e.message}; }
+}
+
+function aiGeminiReportHtml(res) {
+  if (!res) return '';
+  var rep = res.report || null;
+  var h = '<div class="ai-gem mt" id="ai-gem-report"><h4>✨ AI 보고 리포팅 <span class="ai-badge">Google Gemini · ' + aiEsc(res.model || 'gemini-3.1-flash-lite') + '</span><span class="sp ai-meta" style="margin-left:auto">' + aiEsc(res.generated_at || nowStr()) + (res.ms != null ? ' · ' + (res.ms / 1000).toFixed(1) + '초' : '') + '</span></h4>';
+  if (rep) {
+    if (rep.headline) h += '<div class="ai-headline">' + aiEsc(rep.headline) + '</div>';
+    if (rep.overall) h += '<p>' + aiEsc(rep.overall) + '</p>';
+    var causes = Array.isArray(rep.causes) ? rep.causes : [];
+    if (causes.length) {
+      h += '<div class="ai-sec-t">원인 분석</div><ul>';
+      causes.forEach(function (c) {
+        if (typeof c === 'string') { h += '<li>' + aiEsc(c) + '</li>'; return; }
+        h += '<li><span class="ai-k">' + aiEsc(c.item || '') + '</span>' + (c.certainty ? ' <span class="chip">' + aiEsc(c.certainty) + '</span>' : '') + ' — ' + aiEsc(c.assessment || '') + (c.evidence ? ' <span class="ai-sub">(근거: ' + aiEsc(c.evidence) + ')</span>' : '') + '</li>';
+      });
+      h += '</ul>';
+    }
+    var pri = Array.isArray(rep.priorities) ? rep.priorities : [];
+    if (pri.length) {
+      h += '<div class="ai-sec-t">점검 우선순위</div>';
+      pri.forEach(function (p, i) {
+        if (typeof p === 'string') p = {target: p};
+        h += '<div class="ai-pri"><span class="rk">' + aiEsc(p.rank || (i + 1)) + '</span><div class="bd"><span class="ai-k">' + aiEsc(p.target || '') + '</span>' + (p.timing ? ' <span class="chip">' + aiEsc(p.timing) + '</span>' : '') + '<div class="ai-sub">' + aiEsc(p.check || '') + '</div></div></div>';
+      });
+    }
+    var acts = Array.isArray(rep.actions) ? rep.actions : [];
+    if (acts.length) {
+      h += '<div class="ai-sec-t">조치 권고</div><ul>';
+      acts.forEach(function (a) {
+        if (typeof a === 'string') { h += '<li>' + aiEsc(a) + '</li>'; return; }
+        h += '<li><span class="ai-k">' + aiEsc(a.target || '') + '</span>: ' + aiEsc(a.action || '') + (a.caution ? ' <span class="ai-sub">— ' + aiEsc(a.caution) + '</span>' : '') + '</li>';
+      });
+      h += '</ul>';
+    }
+    var w = Array.isArray(rep.watch) ? rep.watch : [];
+    if (w.length) h += '<div class="ai-sec-t">계속 지켜볼 지표</div><ul>' + w.map(function (x) { return '<li>' + aiEsc(typeof x === 'string' ? x : JSON.stringify(x)) + '</li>'; }).join('') + '</ul>';
+    if (rep.manager_note) h += '<div class="notice info mt"><span><b>관리자 보고 요약</b> — ' + aiEsc(rep.manager_note) + '</span></div>';
+  } else if (res.text) {
+    h += '<div class="ai-sec-t">Gemini 응답</div><p style="white-space:pre-wrap">' + aiEsc(res.text) + '</p>';
+  }
+  h += '<div class="tiny mt" style="color:var(--tx3)">' + aiEsc(res.disclaimer || 'AI 보고 리포팅은 IWAP 자체 분석 엔진 결과를 근거로 Gemini가 작성한 참고 소견입니다. 운전 의사결정 보조용으로만 사용하고, 펌프·약품설비 자동 제어에 사용하지 마십시오.') + '</div>';
+  h += '<div class="row mt no-print"><button class="btn sm" data-act="ai-copy">AI 리포트 문구 복사</button></div></div>';
+  return h;
+}
+
+function aiGeminiPlainHtml(res) {
+  var rep = res && res.report ? res.report : null;
+  if (!rep) return '<div style="font-size:11px;white-space:pre-wrap">' + aiEsc((res && res.text) || '') + '</div>';
+  var h = '';
+  if (rep.headline) h += '<div style="font-weight:800;font-size:12px">' + aiEsc(rep.headline) + '</div>';
+  if (rep.overall) h += '<div style="font-size:11px;margin-top:3px">' + aiEsc(rep.overall) + '</div>';
+  function sect(t, arr, fmt) { if (!Array.isArray(arr) || !arr.length) return ''; return '<div style="font-weight:800;font-size:10.5px;color:#0D7377;margin-top:5px">' + aiEsc(t) + '</div><ul style="margin:2px 0 0;padding-left:15px;font-size:10px">' + arr.map(function (x, i) { return '<li>' + aiEsc(fmt(x, i)) + '</li>'; }).join('') + '</ul>'; }
+  h += sect('원인 분석', rep.causes, function (c) { return typeof c === 'string' ? c : (c.item || '') + ' [' + (c.certainty || '') + '] ' + (c.assessment || '') + (c.evidence ? ' (근거: ' + c.evidence + ')' : ''); });
+  h += sect('점검 우선순위', rep.priorities, function (p, i) { return typeof p === 'string' ? p : (p.rank || i + 1) + ') ' + (p.target || '') + ' [' + (p.timing || '') + '] ' + (p.check || ''); });
+  h += sect('조치 권고', rep.actions, function (a) { return typeof a === 'string' ? a : (a.target || '') + ': ' + (a.action || '') + (a.caution ? ' (' + a.caution + ')' : ''); });
+  h += sect('계속 지켜볼 지표', rep.watch, function (x) { return typeof x === 'string' ? x : JSON.stringify(x); });
+  if (rep.manager_note) h += '<div style="font-size:10.5px;margin-top:5px"><b>관리자 보고 요약</b> — ' + aiEsc(rep.manager_note) + '</div>';
+  return h;
+}
+
+function aiGeminiPanelHtml() {
+  var st = AIG.status || {};
+  var local = aiLocalRead();
+  var ready = AIG.backend ? !!(st.configured) : !!(local.key);
+  var modeTxt = AIG.backend === true ? '미니앱 백엔드 연결됨' : (AIG.backend === false ? '정적 페이지 모드 · 브라우저 직접 호출' : '연결 확인 전');
+  var h = '<div class="ai-gem" id="ai-gem-panel"><h4>✨ AI 보고 리포팅 (Gemini) <span class="ai-badge">추가모드</span><span class="sp ai-meta" style="margin-left:auto">' + aiEsc(modeTxt) + '</span></h4>' +
+    '<div class="small" style="color:var(--tx2)">IWAP 오프라인 엔진이 계산한 센서 상태·예측 도달시간·물질수지·10종 복합 이상 시나리오 결과를 요약해 Gemini에게 보내, 현장 운전원·관리자용 <b>종합 소견 · 원인 분석 · 점검 우선순위 · 조치 권고</b>로 정리합니다. <span class="tiny">(기존 오프라인 엔진·리포트는 그대로 유지)</span></div>';
+  h += '<div class="ai-status"><span class="chip">' + (ready ? '● 연결 준비됨 · ' + aiEsc(st.masked || aiMask(local.key)) : (AIG.checked ? '○ Gemini 키 미등록' : '○ 키 확인은 첫 실행 시 자동')) + '</span><span class="chip">모델 · ' + aiEsc(st.model || local.model) + '</span>' + (AIG.res && AIG.res.ms != null ? '<span class="chip">최근 생성 ' + (AIG.res.ms / 1000).toFixed(1) + '초</span>' : '') + '</div>';
+  h += '<div class="ai-actions"><button class="btn primary sm" data-act="ai-generate"' + (AIG.busy ? ' disabled' : '') + '>' + (AIG.busy ? 'AI 리포팅 생성 중…' : (AIG.res ? '↻ AI 리포트 다시 생성' : 'AI 리포트 생성')) + '</button>' +
+    '<button class="btn sm" data-act="ai-settings">🔑 키 설정 · 연결 테스트</button></div>';
+  if (AIG.busy) h += '<div class="notice info mt"><span>Gemini가 IWAP 분석 결과를 정리하고 있습니다… (보통 2~5초)</span></div>';
+  if (AIG.error) h += '<div class="notice warn mt"><span>⚠ ' + aiEsc(AIG.error) + '</span></div>';
+  if (AIG.res) h += aiGeminiReportHtml(AIG.res);
+  h += '</div>';
+  return h;
+}
+
+function aiSettingsModalHtml(msg) {
+  var st = AIG.status || {};
+  var local = aiLocalRead();
+  var backend = AIG.backend === true;
+  var model = st.model || local.model || AI_MODELS_DEF[0];
+  var models = (st.models && st.models.length ? st.models : AI_MODELS_DEF);
+  var h = '<h3>🔑 Gemini AI 보고 리포팅 설정</h3>';
+  h += '<div class="small">' + (backend ? '미니앱 백엔드에 연결되어 있습니다. 키는 백엔드 데이터 폴더에만 저장되고 화면에는 마스킹되어 표시됩니다.' :
+      '이 페이지는 백엔드 없이 열린 정적 페이지입니다(GitHub Pages 등). 입력한 키는 <b>이 브라우저에만</b> 저장되며 브라우저에서 Gemini API를 직접 호출합니다.') + '</div>';
+  h += '<div class="row mt" style="gap:6px"><span class="chip">' + (st.configured ? '● 키 등록됨 · ' + aiEsc(st.masked || aiMask(local.key)) : '○ 키 미등록') + '</span><span class="chip">모델 · ' + aiEsc(model) + '</span></div>';
+  h += '<label class="small mt" style="display:block;font-weight:700">Gemini API 키 <span class="tiny">(aistudio.google.com/apikey 발급 · AIza… 또는 AQ.…)</span></label>' +
+       '<input class="inp mono" id="ai-key" type="password" autocomplete="off" placeholder="' + (st.configured ? '새 키로 변경할 때만 입력' : 'AIza… 또는 AQ.…') + '" style="margin-top:4px">';
+  h += '<label class="small mt" style="display:block;font-weight:700">모델</label><select class="inp" id="ai-model" style="margin-top:4px">' + models.map(function (m) { return '<option value="' + aiEsc(m) + '"' + (m === model ? ' selected' : '') + '>' + aiEsc(m) + '</option>'; }).join('') + '</select>';
+  if (msg) h += '<div class="notice ' + (msg.ok ? 'ok' : 'warn') + ' mt"><span>' + aiEsc(msg.text) + '</span></div>';
+  h += '<div class="acts"><button class="btn ghost" data-act="modal-close">닫기</button><button class="btn" data-act="ai-test">연결 테스트</button><button class="btn primary" data-act="ai-save">저장</button></div>';
+  return h;
+}
+
+ACTIONS['ai-settings'] = async function () {
+  if (!AIG.checked) await aiProbe();
+  openModal(aiSettingsModalHtml(AIG.msg));
+  render();
+};
+ACTIONS['ai-save'] = async function () {
+  if (!AIG.checked) await aiProbe();
+  var kEl = document.getElementById('ai-key'), mEl = document.getElementById('ai-model');
+  var key = kEl ? kEl.value.trim() : '', model = mEl ? mEl.value : AI_MODELS_DEF[0];
+  var msg = null;
+  try {
+    if (AIG.backend) {
+      var r = await aiFetchJson('api/settings', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({action: 'save', provider: 'gemini', api_key: key, model: model, verify: true})}, 8000);
+      var j = r.data || {};
+      if (j.ai) AIG.status = j.ai;
+      if (!j.ok) msg = {ok: false, text: j.message || '저장에 실패했습니다.'};
+      else { AIG.test = j.test || null; msg = {ok: !!(j.test ? j.test.ok : true), text: (j.message || '저장했습니다.') + (j.test ? ' · ' + j.test.message : '')}; }
+    } else {
+      var local = aiLocalRead();
+      if (key) local.key = key; local.model = model;
+      if (local.key && !/^(AIza|AQ\.)/.test(local.key)) msg = {ok: false, text: 'Gemini API 키는 AIza 또는 AQ. 로 시작합니다.'};
+      else {
+        aiLocalWrite(local); AIG.backend = false; AIG.checked = true;
+        AIG.status = {provider: 'gemini', configured: !!local.key, masked: aiMask(local.key), model: local.model, models: AI_MODELS_DEF, backend: false};
+        if (local.key) { AIG.test = await aiBrowserTest(); msg = {ok: !!AIG.test.ok, text: (key ? '브라우저에 키를 저장했습니다. ' : '저장했습니다. ') + AIG.test.message}; }
+        else msg = {ok: true, text: '설정을 저장했습니다.'};
+      }
+    }
+  } catch (e) { msg = {ok: false, text: '저장 중 오류: ' + (e && e.message ? e.message : e)}; }
+  AIG.msg = msg; AIG.error = null; render(); openModal(aiSettingsModalHtml(msg));
+};
+ACTIONS['ai-test'] = async function () {
+  if (!AIG.checked) await aiProbe();
+  var kEl = document.getElementById('ai-key'), mEl = document.getElementById('ai-model');
+  var key = kEl ? kEl.value.trim() : '', model = mEl ? mEl.value : AI_MODELS_DEF[0];
+  var msg = null;
+  try {
+    if (AIG.backend) {
+      if (key) {
+        var r = await aiFetchJson('api/settings', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({action: 'save', provider: 'gemini', api_key: key, model: model, verify: true})}, 8000);
+        var j = r.data || {}; if (j.ai) AIG.status = j.ai;
+        if (!j.ok) msg = {ok: false, text: j.message || '저장 실패'};
+        else if (j.test) msg = {ok: !!j.test.ok, text: (j.test.ok ? '연결 정상 — ' : '연결 실패 — ') + j.test.message};
+        else msg = {ok: false, text: '테스트 결과가 없습니다.'};
+      } else {
+        var r2 = await aiFetchJson('api/settings', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({action: 'test'})}, 7000);
+        var j2 = r2.data || {}; if (j2.ai) AIG.status = j2.ai;
+        if (j2.test) msg = {ok: !!j2.test.ok, text: (j2.test.ok ? '연결 정상 — ' : '연결 실패 — ') + j2.test.message};
+        else msg = {ok: false, text: j2.message || '테스트하지 못했습니다.'};
+      }
+    } else {
+      var local = aiLocalRead();
+      if (key) { local.key = key; local.model = model; aiLocalWrite(local); AIG.status = {provider: 'gemini', configured: true, masked: aiMask(local.key), model: local.model, models: AI_MODELS_DEF, backend: false}; }
+      if (!local.key) msg = {ok: false, text: '먼저 Gemini API 키를 입력하세요.'};
+      else { AIG.test = await aiBrowserTest(); msg = {ok: !!AIG.test.ok, text: (AIG.test.ok ? '연결 정상 — ' : '연결 실패 — ') + AIG.test.message}; }
+    }
+  } catch (e) { msg = {ok: false, text: '연결 테스트 중 오류: ' + (e && e.message ? e.message : e)}; }
+  AIG.msg = msg; render(); openModal(aiSettingsModalHtml(msg));
+};
+ACTIONS['ai-generate'] = async function () {
+  if (AIG.busy) return;
+  if (!AIG.checked) await aiProbe();
+  AIG.error = null; AIG.msg = null;
+  var local = aiLocalRead();
+  if (!AIG.backend && !local.key) { AIG.error = 'Gemini API 키가 등록되지 않았습니다. [키 설정 · 연결 테스트]에서 키를 저장하세요.'; render(); return; }
+  if (AIG.backend && AIG.status && !AIG.status.configured) { AIG.error = 'Gemini API 키가 등록되지 않았습니다. [키 설정 · 연결 테스트]에서 키를 저장하세요.'; render(); return; }
+  AIG.busy = true; render();
+  try {
+    var ctx = buildAiContext();
+    if (AIG.backend) {
+      var r = await aiFetchJson('api/ai-report', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({context: ctx})}, 12000);
+      var j = r.data || {};
+      if (!j.ok) {
+        AIG.error = j.message || 'AI 리포트 생성에 실패했습니다.';
+        if (j.code === 'no_key' || j.code === 'off') { await aiProbe(true); }
+      } else {
+        AIG.res = {report: j.report || null, text: j.text || '', model: j.model, ms: j.ms, usage: j.usage, generated_at: j.generated_at || nowStr(), disclaimer: j.disclaimer};
+        AIG.report = j.report || null; AIG.at = AIG.res.generated_at;
+      }
+    } else {
+      var parts = aiPromptParts(ctx);
+      var got = await aiBrowserGemini(parts.system, parts.user);
+      var parsed = aiParseJson(got.text);
+      AIG.res = {report: parsed, text: parsed ? '' : got.text, model: got.model, ms: got.ms, usage: got.usage, generated_at: nowStr()};
+      AIG.report = parsed; AIG.at = AIG.res.generated_at;
+    }
+  } catch (e) { AIG.error = 'AI 리포트 생성 중 오류: ' + (e && e.message ? e.message : e); }
+  AIG.busy = false; render();
+};
+ACTIONS['ai-copy'] = function () {
+  var res = AIG.res; if (!res) { toast('복사할 AI 리포트가 없습니다', 'err'); return; }
+  var rep = res.report || {};
+  var lines = ['[IWAP AI 보고 리포팅 · ' + (res.generated_at || nowStr()) + ' · ' + (res.model || 'gemini-3.1-flash-lite') + ']'];
+  if (rep.headline) lines.push('■ 핵심 소견\n' + rep.headline);
+  if (rep.overall) lines.push('■ 종합 소견\n' + rep.overall);
+  if (rep.causes && rep.causes.length) lines.push('■ 원인 분석\n' + rep.causes.map(function (c) { return (typeof c === 'string') ? '- ' + c : '- ' + (c.item || '') + ' [' + (c.certainty || '') + '] ' + (c.assessment || '') + (c.evidence ? ' (근거: ' + c.evidence + ')' : ''); }).join('\n'));
+  if (rep.priorities && rep.priorities.length) lines.push('■ 점검 우선순위\n' + rep.priorities.map(function (p, i) { return (p.rank || i + 1) + ') ' + (p.target || '') + ' [' + (p.timing || '') + '] ' + (p.check || ''); }).join('\n'));
+  if (rep.actions && rep.actions.length) lines.push('■ 조치 권고\n' + rep.actions.map(function (a) { return (typeof a === 'string') ? '- ' + a : '- ' + (a.target || '') + ': ' + (a.action || '') + (a.caution ? ' (' + a.caution + ')' : ''); }).join('\n'));
+  if (rep.watch && rep.watch.length) lines.push('■ 계속 볼 지표\n' + rep.watch.map(function (x) { return '- ' + (typeof x === 'string' ? x : JSON.stringify(x)); }).join('\n'));
+  if (rep.manager_note) lines.push('■ 관리자 보고 요약\n' + rep.manager_note);
+  if (!rep.headline && res.text) lines.push(res.text);
+  var txt = lines.join('\n\n');
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function () { toast('AI 리포트 문구를 복사했습니다', 'ok'); }).catch(function () { toast('자동 복사가 막혀 있습니다. 화면에서 길게 선택해 복사하세요.', 'err'); });
+    else toast('이 화면에서는 자동 복사가 지원되지 않습니다.', 'err');
+  } catch (e) { toast('복사 실패: ' + e.message, 'err'); }
+};
+
 function bindEvents() {
   document.addEventListener('click', function (e) {
     var el = e.target.closest ? e.target.closest('[data-act]') : null;
@@ -2553,7 +2988,7 @@ function renderDash() {
     '<li><b>공정 단계 카드</b>: 공정별 상태 요약 카드를 누르면 공정도(P&amp;ID)로 이동합니다. 막대는 설계·기준 대비 부하율(%)입니다.</li>' +
     '<li><b>센서 상세</b>: KPI 카드나 위 핵심 상태 바의 칩을 누르면 해당 태그의 예측·추세 화면으로 이동합니다.</li>' +
     '<li><b>이상 발생 시</b>: [진단] 탭에서 ①확인된 근거 → ②추정 원인 → ③현장 확인 → ④조치 가이드 순서로 확인합니다. 경보는 [이력]에서 실제/오경보로 검증합니다.</li>' +
-    '<li><b>개발자 모드</b>: 사이드바 맨 아래 버전 배지(v3.0)를 두 번 탭하고 비밀번호(기본 1234)를 입력합니다.</li></ol></details>';
+    '<li><b>개발자 모드</b>: 사이드바 맨 아래 버전 배지(v2.0)를 두 번 탭하고 비밀번호(기본 1234)를 입력합니다.</li></ol></details>';
 
   // KPIs
   var kp = [];
@@ -2660,6 +3095,9 @@ function renderDash() {
       '<div class="small" style="line-height:1.6">' + rep.sections[rep.sections.length - 2].list.map(function (x) { return '<div class="kv"><span class="k" style="text-align:left">• ' + esc(x) + '</span></div>'; }).join('') + '</div>' +
       '<div class="notice warn mt">⚠ ' + esc(EMBED.app.notice) + '</div></div>' +
     '</section>';
+
+  // Gemini AI 보고 리포팅 (추가모드 — 기존 오프라인 엔진·리포트는 그대로)
+  h += '<section class="sec">' + aiGeminiPanelHtml() + '</section>';
   return h;
 }
 
@@ -3282,6 +3720,10 @@ function reportHtml(r) {
     if (s.p) h += '<div style="font-size:10.5px">' + esc(s.p) + '</div>';
     if (s.list && s.list.length) h += '<ul style="margin:2px 0 0;padding-left:15px;font-size:10px">' + s.list.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
   });
+  if (AIG.res) {
+    h += '<h2>4-1. AI 보고 리포팅 (Gemini 추가모드)</h2>';
+    h += '<div class="rp-block">' + aiGeminiPlainHtml(AIG.res) + '<div style="font-size:10px;color:#4B5563;margin-top:6px">AI 보고 리포팅은 IWAP 자체 분석 엔진 결과를 근거로 Gemini가 작성한 참고 소견입니다. 운전 의사결정 보조용으로만 사용하십시오.</div></div>';
+  }
   h += '<h2>5. 센서 통계 (보존 시계열)</h2><table><thead><tr><th>태그</th><th>센서</th><th>단위</th><th class="num">측정수</th><th class="num">최소</th><th class="num">최대</th><th class="num">평균</th><th class="num">최근값</th><th class="num">주의(분)</th><th class="num">경고+위험(분)</th><th>상태</th></tr></thead><tbody>';
   r.sensors.forEach(function (s) {
     h += '<tr><td>' + esc(s.tag) + '</td><td>' + esc(s.name) + '</td><td>' + esc(s.unit || '') + '</td><td class="num">' + fmtInt(s.n) + '</td>' +
@@ -3322,6 +3764,7 @@ function renderReportTab() {
   } else {
     h += '<div class="card mt" style="padding:8px;background:var(--bg2)">' + reportHtml(S.report) + '</div>';
   }
+  h += '<div class="mt no-print" id="ai-gem-report-tab">' + aiGeminiPanelHtml() + '</div>';
   h += '<div class="card mt no-print"><div class="ch"><span>내보내기 안내</span></div><div class="small">· <b>A4 인쇄</b>: 보고서 탭에서 브라우저 인쇄/PDF로 저장하세요(화면 메뉴·사이드바는 인쇄에서 제외됩니다).<br>· <b>공개 리포트 HTML</b>: 스타일이 인라인된 단일 HTML을 내려받습니다.<br>· <b>엑셀(.xlsx)</b>: 요약·센서통계·수조약품·경보·진단시나리오 시트로 저장합니다.</div></div>';
   return h;
 }
@@ -3556,10 +3999,10 @@ function renderFoot() {
   if (sbp && A) sbp.innerHTML = '<div class="pn">' + esc(A.facility.name) + '</div><div class="pm"><span>설계 ' + fmtInt(A.facility.design_capacity_m3d) + ' m³/d</span><span>v2.0</span></div>';
   var sbf = document.getElementById('sb-foot');
   if (sbf && A) sbf.innerHTML = '<div class="sb-mode"><i></i>' + esc({sim: '시뮬레이션 데이터', measured: '실측 데이터', api: 'API 데이터', mixed: '출처 혼재', empty: '데이터 없음'}[A.data_status.data_mode] || A.data_status.data_mode) + '</div>' +
-    '<div class="row between"><span>기준 ' + esc((A.latest_ts || '—').slice(5, 16)) + '</span><span class="ver-badge" data-act="dev-tap" title="IWAP v3.0 · 버전 배지 두 번 탭">v3.0</span></div>' +
+    '<div class="row between"><span>기준 ' + esc((A.latest_ts || '—').slice(5, 16)) + '</span><span class="ver-badge" data-act="dev-tap" title="IWAP v2.0 · 버전 배지 두 번 탭">v2.0</span></div>' +
     '<div class="tiny" style="opacity:.85;margin-top:3px">저장 ' + esc(S.lastSaved || '아직 없음') + '</div>';
   var ft = document.getElementById('foot');
-  if (ft && A) ft.innerHTML = 'IWAP <span class="ver-badge" data-act="dev-tap" title="개발자 모드">v3.0</span> — 폐수처리장 AI 이상예지시스템 · 오프라인 내장 분석엔진(백엔드 v1.1.0 이식) · 데이터: ' + esc(A.data_status.mode_label) + '<br>⚠ ' + esc(EMBED.app.notice);
+  if (ft && A) ft.innerHTML = 'IWAP <span class="ver-badge" data-act="dev-tap" title="개발자 모드">v2.0</span> — 폐수처리장 AI 이상예지시스템 · 오프라인 내장 분석엔진(백엔드 v1.1.0 이식) · 데이터: ' + esc(A.data_status.mode_label) + '<br>⚠ ' + esc(EMBED.app.notice);
 }
 function render() {
   applyTheme();
@@ -3910,6 +4353,17 @@ ACTIONS['export-report-xlsx'] = function () {
   var s5 = [['태그', '센서', '기울기/h', '1시간 예측', '하한', '상한', '임계 도달 예상']].concat(r.trends.map(function (t) { return [t.tag, t.name, t.slope, t.fc60, t.lo, t.hi, t.eta]; }));
   var s6 = [['제목', '수준', '최초', '최근', '검증']].concat(r.alerts.length ? r.alerts.map(function (a) { return [a.title, SK[a.level], a.opened_ts, a.last_ts, {real: '실제', 'false': '오경보', missed: '미탐지'}[a.verdict] || '미판정']; }) : [['해당 기간 경보 없음', '', '', '', '']]);
   var s7 = [['구분', '내용']]; r.ai.sections.forEach(function (sec) { if (sec.p) s7.push([sec.t, sec.p]); (sec.list || []).forEach(function (x) { s7.push([sec.t, x]); }); });
+  if (AIG.res) {
+    var arep = AIG.res.report || {};
+    if (arep.headline) s7.push(['AI보고리포팅(Gemini)·핵심', arep.headline]);
+    if (arep.overall) s7.push(['AI보고리포팅(Gemini)·종합', arep.overall]);
+    (arep.causes || []).forEach(function (c) { if (typeof c === 'string') s7.push(['AI보고리포팅(Gemini)·원인', c]); else s7.push(['AI보고리포팅(Gemini)·원인', (c.item || '') + ' [' + (c.certainty || '') + '] ' + (c.assessment || '') + (c.evidence ? ' (근거: ' + c.evidence + ')' : '')]); });
+    (arep.priorities || []).forEach(function (p, i) { if (typeof p === 'string') s7.push(['AI보고리포팅(Gemini)·우선순위', p]); else s7.push(['AI보고리포팅(Gemini)·우선순위', (p.rank || i + 1) + ') ' + (p.target || '') + ' [' + (p.timing || '') + '] ' + (p.check || '')]); });
+    (arep.actions || []).forEach(function (a) { if (typeof a === 'string') s7.push(['AI보고리포팅(Gemini)·조치', a]); else s7.push(['AI보고리포팅(Gemini)·조치', (a.target || '') + ': ' + (a.action || '') + (a.caution ? ' (' + a.caution + ')' : '')]); });
+    (arep.watch || []).forEach(function (x) { s7.push(['AI보고리포팅(Gemini)·관찰', typeof x === 'string' ? x : JSON.stringify(x)]); });
+    if (arep.manager_note) s7.push(['AI보고리포팅(Gemini)·관리자', arep.manager_note]);
+    if (!arep.headline && AIG.res.text) s7.push(['AI보고리포팅(Gemini)·응답', AIG.res.text]);
+  }
   try {
     var bytes = xlsxWrite([{name: '요약', rows: s1}, {name: 'TMS수질', rows: s2}, {name: '센서통계', rows: s3}, {name: '약품', rows: s4}, {name: '추세예측', rows: s5}, {name: '경보', rows: s6}, {name: 'AI진단리포트', rows: s7}]);
     downloadBlob(_u8ToBlob(bytes), 'IWAP_운영보고서_' + r.date + '_' + r.period + '.xlsx');
@@ -4754,7 +5208,7 @@ function initV3() {
   loadTune();
   liveBaseline();
   LIVE.tag = (A.roles && A.roles.out_ph) || pickDefaultTag(A);
-  devLog('IWAP v3 시작 — 개발자 모드 잠김 (버전 배지 2회 탭으로 잠금 해제)');
+  devLog('IWAP v2 시작 — 개발자 모드 잠김 (버전 배지 2회 탭으로 잠금 해제)');
   try { window.addEventListener('error', function (e) { devLog('오류: ' + (e.message || e.type), 'e'); }); } catch (e) {}
 }
 
