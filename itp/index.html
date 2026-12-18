@@ -3990,8 +3990,12 @@ function paintHero(p, h, live){
     const rank = { ok: 0, warn: 1, action: 2, over: 3 };
     let worstLv = level, hitH = null;
     (p.horizons || []).forEach(function (x) {
-      if ((rank[x.level] || 0) > (rank[worstLv] || 0)){ worstLv = x.level; if (hitH == null) hitH = x.h; }
+      if ((rank[x.level] || 0) > (rank[worstLv] || 0)){ worstLv = x.level; hitH = x.h; }
     });
+    if (hitH == null && worstLv !== 'ok'){
+      const sameH = (p.horizons || []).filter(function (x) { return x.level === worstLv; })[0];
+      hitH = sameH ? sameH.h : state.horizon;
+    }
     const rt = worstLv === 'ok' ? '낮음' : worstLv === 'warn' ? '주의' : worstLv === 'action' ? '높음' : '위험';
     const rc = worstLv === 'ok' ? 'var(--ok)' : worstLv === 'warn' ? 'var(--warn)' : worstLv === 'action' ? 'var(--st-warn)' : 'var(--bad)';
     $('#kRisk').textContent = rt;
@@ -6068,7 +6072,7 @@ function demoInitTrend(){
   [[lim.warning, '#fbbf24', '경고'], [lim.mgmt, '#ff6b81', '조치'], [lim.legal, '#ff4d6a', '법적']].forEach(function (ln) {
     const y = Y(ln[0]).toFixed(1);
     st += '<line x1="' + L + '" y1="' + y + '" x2="' + (W - R) + '" y2="' + y + '" stroke="' + ln[1] + '" stroke-width="1" stroke-dasharray="' + (ln[2] === '법적' ? '9 5' : '4 4') + '" opacity=".6"/>';
-    st += '<text x="' + (W - R - 2) + '" y="' + (Number(y) - 3).toFixed(1) + '" text-anchor="end" class="dtlbl" font-size="9.5" fill="' + ln[1] + '" font-family="JetBrains Mono,monospace">' + ln[2] + ' ' + F(ln[0], 1) + '</text>';
+    st += '<text x="' + (L + 2) + '" y="' + (Number(y) - 3).toFixed(1) + '" text-anchor="start" class="dtlbl" font-size="9.5" fill="' + ln[1] + '" font-family="JetBrains Mono,monospace">' + ln[2] + ' ' + F(ln[0], 1) + '</text>';
   });
   st += '<path id="dtArea" d="" fill="url(#dtGrad)"/>' +
         '<path id="dtLine" d="" fill="none" stroke="#22d3ee" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>' +
