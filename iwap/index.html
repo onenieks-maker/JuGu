@@ -764,6 +764,130 @@ html[data-theme="dark"] .tw-hud{background:rgba(24,36,47,.97)}
 .tw-chip.on{box-shadow:0 0 0 2px var(--acc2);border-color:var(--acc2)}
 @media print{.tw-bar{display:none!important}}
 
+/* ===== v3.3 — SCADA 디지털 맵 HUD · 관제실 홀로그램 · IES 사고 시뮬 · 상태 카드 게더링 ===== */
+.tw-stage{position:relative;z-index:0}
+.tw-stage[data-holo="1"]{border-color:rgba(56,189,248,.42);box-shadow:inset 0 0 0 1px rgba(34,211,238,.20),inset 0 0 70px rgba(6,80,120,.35),0 18px 46px -24px rgba(2,132,199,.65);background:radial-gradient(120% 120% at 50% 0%,#0a2136 0%,#05121f 55%,#02080f 100%)}
+.tw-stage[data-holo="1"]::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:
+  linear-gradient(90deg,rgba(56,189,248,.30) 0 14px,transparent 14px) 8px 8px/24px 24px no-repeat,
+  linear-gradient(180deg,rgba(56,189,248,.30) 0 14px,transparent 14px) 8px 8px/24px 24px no-repeat,
+  linear-gradient(270deg,rgba(56,189,248,.30) 0 14px,transparent 14px) calc(100% - 8px) 8px/24px 24px no-repeat,
+  linear-gradient(180deg,rgba(56,189,248,.30) 0 14px,transparent 14px) calc(100% - 8px) 8px/24px 24px no-repeat,
+  linear-gradient(90deg,rgba(56,189,248,.30) 0 14px,transparent 14px) 8px calc(100% - 8px)/24px 24px no-repeat,
+  linear-gradient(0deg,rgba(56,189,248,.30) 0 14px,transparent 14px) 8px calc(100% - 8px)/24px 24px no-repeat,
+  linear-gradient(270deg,rgba(56,189,248,.30) 0 14px,transparent 14px) calc(100% - 8px) calc(100% - 8px)/24px 24px no-repeat,
+  linear-gradient(0deg,rgba(56,189,248,.30) 0 14px,transparent 14px) calc(100% - 8px) calc(100% - 8px)/24px 24px no-repeat}
+.tw-stage[data-holo="1"]::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:repeating-linear-gradient(0deg,rgba(125,211,252,.055) 0 1px,transparent 1px 3px),radial-gradient(120% 95% at 50% 45%,transparent 52%,rgba(1,7,14,.62) 100%)}
+.tw-labels{z-index:2}
+.tw-badge{z-index:3}
+.tw-hint{z-index:3}
+.tw-stage[data-holo="1"] .tw-lbl{background:rgba(4,20,36,.74);border-color:rgba(56,189,248,.46);color:#d9f4ff;box-shadow:0 0 12px rgba(34,211,238,.30);backdrop-filter:blur(3px)}
+.tw-stage[data-holo="1"] .tw-lbl em{color:#7dd3fc}
+.tw-stage[data-holo="1"] .tw-badge{background:rgba(4,20,36,.80);border-color:rgba(56,189,248,.42);color:#a5e4ff}
+.tw-stage[data-holo="1"] .tw-hint{background:rgba(4,20,36,.78);border-color:rgba(56,189,248,.32);color:#9fd8f5}
+.tw-lbl.ieshit{border-color:#fb923c!important;box-shadow:0 0 0 1px rgba(251,146,60,.55),0 0 14px rgba(251,146,60,.65)!important;animation:ieshitblink .9s ease-in-out infinite}
+.tw-lbl.ieshit i{background:#fb923c!important;animation:twblink .5s steps(1,end) infinite}
+@keyframes ieshitblink{0%,100%{opacity:1}50%{opacity:.55}}
+/* ---- SCADA HUD overlay (tw-stage 내부) ---- */
+.tw-oshud{position:absolute;inset:0;pointer-events:none;z-index:4;font-family:Pretendard,system-ui,sans-serif}
+.tw-stage.hud-off .tw-oshud{display:none}
+.tw-oh-tl{position:absolute;left:10px;top:36px;max-width:min(270px,calc(100% - 20px));padding:4px 9px 4px 8px;border-radius:10px;border:1px solid rgba(56,189,248,.34);border-left:3px solid #22d3ee;background:linear-gradient(135deg,rgba(4,22,40,.80),rgba(4,14,26,.55));backdrop-filter:blur(6px);color:#d6f3ff;box-shadow:0 8px 22px -14px rgba(0,0,0,.7)}
+.tw-oh-k{font-family:JetBrains Mono,monospace;font-size:8.5px;letter-spacing:.14em;color:#38bdf8;font-weight:700;line-height:1.2}
+.tw-oh-t{font-size:11px;font-weight:800;line-height:1.3;color:#e6f7ff;display:flex;gap:5px;align-items:baseline;flex-wrap:wrap}
+.tw-oh-t em{font-style:normal;font-family:JetBrains Mono,monospace;font-size:9px;color:#7dd3fc;font-weight:600}
+.tw-oh-s{display:flex;gap:6px;align-items:center;font-size:9.5px;color:#9fd8f5;margin-top:2px;font-family:JetBrains Mono,monospace;flex-wrap:wrap}
+.tw-oh-live{display:inline-flex;align-items:center;gap:4px;color:#34d399;font-weight:700}
+.tw-oh-live::before{content:"";width:6px;height:6px;border-radius:50%;background:#34d399;box-shadow:0 0 8px #34d399;animation:twblink 1.2s ease-in-out infinite}
+.tw-oh-live.off{color:#fbbf24}.tw-oh-live.off::before{background:#fbbf24;box-shadow:0 0 8px #fbbf24}
+.tw-oh-tr{position:absolute;right:10px;top:38px;display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 20px)}
+.tw-oh-kpi{display:inline-flex;align-items:baseline;gap:4px;padding:3px 7px;border-radius:8px;border:1px solid rgba(56,189,248,.30);background:rgba(4,20,36,.72);backdrop-filter:blur(6px);color:#d6f3ff;font-size:9.5px;line-height:1.2;white-space:nowrap}
+.tw-oh-kpi b{font-family:JetBrains Mono,monospace;font-size:11px;font-weight:800;color:#7dd3fc}
+.tw-oh-kpi i{font-style:normal;color:#8fc7e4}
+.tw-oh-kpi.warn b{color:#fbbf24}.tw-oh-kpi.dan b{color:#f87171}
+.tw-oh-bot{position:absolute;right:10px;bottom:10px;width:min(348px,calc(100% - 20px));display:flex;flex-direction:column;gap:4px;padding:6px 8px;border-radius:11px;border:1px solid rgba(56,189,248,.30);background:linear-gradient(180deg,rgba(4,20,36,.72),rgba(3,12,24,.58));backdrop-filter:blur(7px);box-shadow:0 10px 26px -16px rgba(0,0,0,.75)}
+.tw-oh-trends{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.tw-oh-tr1{min-width:0;padding:2px 5px 3px;border-radius:7px;background:rgba(8,36,60,.55);border:1px solid rgba(56,189,248,.16)}
+.tw-oh-tr1 span{display:block;font-size:8.5px;color:#8fc7e4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tw-oh-tr1 b{display:block;font-family:JetBrains Mono,monospace;font-size:10.5px;color:#e0f7ff;font-weight:700;line-height:1.25}
+.tw-oh-tr1 svg{width:100%;height:20px;display:block;margin-top:1px}
+.tw-oh-st{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:9px;color:#9fd8f5;font-family:JetBrains Mono,monospace}
+.tw-oh-st span{display:inline-flex;align-items:center;white-space:nowrap}
+.tw-oh-st i{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:3px}
+/* ---- IES HUD 배지 ---- */
+.tw-ieshud{position:absolute;left:10px;bottom:10px;top:auto;z-index:5;pointer-events:none;max-width:min(430px,calc(100% - 20px));display:none}
+.tw-ieshud.on{display:block}
+.ies-card{padding:8px 10px;border-radius:12px;border:1px solid rgba(248,113,113,.55);border-left:4px solid #ef4444;background:linear-gradient(135deg,rgba(48,10,12,.86),rgba(20,8,14,.72));backdrop-filter:blur(7px);color:#ffe4e6;box-shadow:0 0 0 1px rgba(248,113,113,.15) inset,0 12px 30px -16px rgba(220,38,38,.7)}
+.ies-r1{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11.5px;font-weight:800}
+.ies-r1 .tg{display:inline-flex;align-items:center;gap:3px;font-size:9.5px;font-weight:800;color:#fecaca;border:1px solid rgba(248,113,113,.5);border-radius:99px;padding:1px 7px;background:rgba(127,29,29,.5);letter-spacing:.02em}
+.ies-gt{margin-left:auto;font-family:JetBrains Mono,monospace;font-size:11px;font-weight:800;color:#fde68a;white-space:nowrap}
+.ies-gt.urg{color:#fca5a5;animation:twblink .7s steps(1,end) infinite}
+.ies-r2{display:flex;gap:8px;flex-wrap:wrap;margin-top:3px;font-size:10px;color:#fecdd3;font-family:JetBrains Mono,monospace}
+.ies-r2 b{color:#fff}
+.ies-r3{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
+.ies-z{display:inline-flex;align-items:center;gap:4px;font-size:9px;padding:1px 6px;border-radius:99px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.25);color:#ffe4e6;font-family:JetBrains Mono,monospace;white-space:nowrap}
+.ies-z i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.ies-r4{margin-top:5px;font-size:9.5px;color:#fecdd3;line-height:1.45;overflow-wrap:anywhere}
+.ies-r4 b{color:#fff}
+.ies-src{margin-top:2px;font-size:9.5px;color:#fdba74;line-height:1.4}
+.tw-iesgrp{display:flex!important;gap:4px;align-items:center;padding:3px 4px 3px 8px!important;flex-wrap:wrap;max-width:100%}
+.tw-ies-lb{font-size:11px;font-weight:800;color:var(--tx2);white-space:nowrap}
+.tw-ies-sel{min-height:36px;border-radius:8px;border:1px solid var(--line2);background:var(--panel);color:var(--tx);font-size:12px;font-weight:700;padding:0 6px;max-width:172px;font-family:inherit}
+.tw-stylegrp{flex-wrap:wrap}
+@media (max-width:760px){
+  .tw-oh-tl{top:34px;padding:4px 8px;max-width:calc(100% - 20px)}
+  .tw-oh-k{display:none}
+  .tw-oh-tr{display:none}
+  .tw-oh-bot{left:8px;right:8px;bottom:8px;width:auto;padding:4px 6px}
+  .tw-oh-tr1 span{font-size:8px}.tw-oh-tr1 b{font-size:9.5px}.tw-oh-tr1 svg{height:16px}
+  .tw-oh-st{font-size:8px;gap:4px}
+  .tw-ieshud{top:74px;left:8px;right:8px;max-width:none;bottom:auto}
+  .ies-card{padding:5px 8px}
+  .ies-r1{font-size:10.5px;gap:4px}
+  .ies-r1 .tg{font-size:8.5px;padding:0 5px}
+  .ies-gt{font-size:10px}
+  .ies-r2{font-size:9px;gap:6px;margin-top:2px}
+  .ies-r3{margin-top:3px;gap:4px}
+  .ies-z{font-size:8px;padding:0 5px}
+  .ies-r4{margin-top:3px;font-size:8.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ies-src{display:none}
+  .tw-ies-sel{max-width:150px;font-size:11px}
+  .tw-ies-lb{font-size:10px}
+}
+/* ---- 상태 카드(정상/주의/경고/위험) 클릭 게더링 ---- */
+.hm{font:inherit;color:inherit;appearance:none;-webkit-appearance:none;display:block;width:100%}
+.hm:active{transform:scale(.97)}
+.hm.on{border-color:var(--acc2);box-shadow:0 0 0 2px var(--acc-soft);background:var(--panel3)}
+.hm .l{align-items:center;justify-content:center;gap:3px}
+.hm .l::after{content:"▸";font-size:8px;opacity:.55}
+.hm-hint{font-size:10.5px;color:var(--acc);font-weight:700}
+.gather-card{margin:12px 0 6px;border:1px solid var(--acc-line);border-radius:16px;background:var(--panel);box-shadow:var(--shadow);padding:14px 16px;min-width:0;animation:gfade .22s ease;scroll-margin-top:122px}
+@media (max-width:1079px){.gather-card{scroll-margin-top:176px}}
+@media (max-width:560px){.gather-card{scroll-margin-top:210px}}
+@keyframes gfade{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.g-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.g-h b{font-size:13px}
+.g-sp{flex:1 1 auto}
+.g-empty{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:16px 12px;border:1px dashed var(--line2);border-radius:12px;color:var(--tx2);font-size:12px;line-height:1.5}
+.g-empty .big{font-size:22px}
+.g-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(262px,1fr));gap:10px}
+.g-item{border:1px solid var(--line);border-left:4px solid var(--acc2);border-radius:12px;padding:10px 11px;background:var(--panel2);min-width:0;display:flex;flex-direction:column;gap:5px}
+.g-item.normal{border-left-color:var(--ok)} .g-item.caution{border-left-color:var(--cau)} .g-item.warning{border-left-color:var(--warn)} .g-item.danger{border-left-color:var(--dan)}
+.g-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.g-top .tg{font-family:var(--mono);font-weight:800;font-size:11.5px;color:var(--acc)}
+.g-top .nm{font-size:12px;font-weight:700;min-width:0;overflow-wrap:anywhere}
+.g-val{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap}
+.g-val b{font-family:var(--mono);font-size:20px;font-weight:800;line-height:1.15}
+.g-val em{font-style:normal;font-size:10.5px;color:var(--tx3)}
+.g-val .g-lim{font-size:10.5px;color:var(--tx2);font-family:var(--mono)}
+.g-why{font-size:11px;color:var(--tx2);line-height:1.5}
+.g-why b{color:var(--tx)}
+.g-find{font-size:11px;border-left:3px solid var(--warn-line);padding:4px 7px;border-radius:6px;background:var(--panel);line-height:1.5;overflow-wrap:anywhere}
+.g-units{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.g-units .lb{font-size:10px;color:var(--tx3);font-weight:700;margin-right:2px}
+.g-unit{min-height:30px!important;padding:2px 8px!important;font-size:10.5px!important;display:inline-flex!important;align-items:center}
+.g-foot{display:flex;justify-content:flex-end;margin-top:2px}
+@media (max-width:560px){.gather-card{padding:11px 11px;margin:10px 0 4px}.g-grid{grid-template-columns:1fr}.g-h b{font-size:12px}.g-h .btn{min-height:34px}}
+
+
 /* ===== v2.1 — 시연 모드 · 시각화 보강 ===== */
 @media(max-width:640px){.present-btn{padding:4px 7px;min-height:32px}.present-lbl{display:none}.present-exit{top:6px;right:8px;font-size:11px;padding:5px 9px}}
 body.present .sidebar,body.present .mobile-tabs,body.present .cmdb,body.present .foot,body.present .sribbon,body.present .qx,body.present .sb-backdrop{display:none!important}
@@ -2253,7 +2377,8 @@ var S = {
   dataTab: 'status', period: 'daily', date: '', report: null, alertFilter: 'all',
   navOpen: false, diagOpen: {}, modalAction: null, engineMode: true, lastSaved: null,
   up: {preview: null, file: null, msg: null, busy: false, replace: 'sim', sel: {}},
-  present: false, replay: {idx: null, playing: false, tid: null}
+  present: false, replay: {idx: null, playing: false, tid: null},
+  gatherStatus: null
 };
 var CFG = null, READINGS = [], ALERTS = [], A = null, ST_DATA = null, SERIES_MAP = {};
 var BACKEND = {checked: false, ok: false, data: null, error: null};
@@ -3247,6 +3372,103 @@ function replayCardHtml() {
 }
 
 /* ---------------------------------------------------------------- 고객사 시연 모드 (Presentation) */
+/* ---------------------------------------------------------------- v3.3 상태 카드(정상/주의/경고/위험) 클릭 게더링 */
+var GATHER_META = {
+  normal: {ko: '정상', desc: '정상 범위로 판정된 태그'},
+  caution: {ko: '주의', desc: '주의 범위로 판정된 태그'},
+  warning: {ko: '경고', desc: '경고 범위로 판정된 태그'},
+  danger: {ko: '위험', desc: '위험 범위로 판정된 태그'}
+};
+function hmBtnHtml(status, n, ko, title) {
+  var on = S.gatherStatus === status;
+  return '<button type="button" class="hm ' + status + (on ? ' on' : '') + '" data-act="gather-status" data-arg="' + status + '" aria-pressed="' + (on ? 'true' : 'false') + '" title="' + esc(title || (ko + ' 태그 모아보기')) + '"><div class="n">' + (n || 0) + '</div><div class="l">' + esc(ko) + '</div></button>';
+}
+function gatherTags(status) {
+  var s0 = (A && A.sensors) || {}, out = [];
+  Object.keys(s0).forEach(function (t) { if ((s0[t].status || 'unknown') === status) out.push(s0[t]); });
+  out.sort(function (a, b) { return String(a.tag) < String(b.tag) ? -1 : 1; });
+  return out;
+}
+function gatherReason(x) {
+  var v = x.value, lim = x.limits || {}, n = lim.normal, w = lim.warning, dec = x.decimals == null ? 1 : x.decimals;
+  if (v == null) return '값 없음 — 판정 불가';
+  var txt = '';
+  if (n) {
+    if (v > n[1]) txt = '정상 상한(' + fmt(n[1], dec) + ') 대비 <b>+' + fmt(v - n[1], Math.min(2, dec)) + ' ' + esc(x.unit || '') + '</b> 초과';
+    else if (v < n[0]) txt = '정상 하한(' + fmt(n[0], dec) + ') 대비 <b>-' + fmt(n[0] - v, Math.min(2, dec)) + ' ' + esc(x.unit || '') + '</b> 미달';
+    else txt = '정상 범위(' + fmt(n[0], dec) + '~' + fmt(n[1], dec) + ') 내';
+    if (w) txt += ' · 경고 ' + fmt(w[0], dec) + '~' + fmt(w[1], dec);
+  }
+  if (x.rate_1h != null) txt += ' · 1h ' + (x.rate_1h >= 0 ? '+' : '') + fmt(x.rate_1h, Math.min(2, dec));
+  if (x.eta && x.eta.minutes != null) txt += ' · ⏱ ' + esc(x.eta.label || '임계') + ' ' + (x.eta.passed ? '도달' : remain(x.eta.minutes) + ' 후');
+  return txt;
+}
+function statusGatherHtml(status, isPresent) {
+  var gm = GATHER_META[status]; if (!gm) return '';
+  var list = gatherTags(status);
+  var um = null; try { if (window.TW && TW.model) um = TW.model(); } catch (e0) { um = null; }
+  var h = '<div class="gather-card ' + status + '" id="dash-gather" data-gather="' + status + '" role="region" aria-label="' + gm.ko + ' 상태 태그 모아보기">' +
+    '<div class="g-h"><span class="st sm ' + status + '"><i></i>' + gm.ko + '</span><b>' + gm.ko + ' 태그 ' + list.length + '건 모아보기</b>' +
+    '<span class="tiny">' + gm.desc + ' · 현재값 · 기준 · 판정 사유 · 연관 설비</span><span class="g-sp"></span>' +
+    '<button type="button" class="btn sm" data-act="gather-status" data-arg="' + status + '" title="다시 집계">↻ 새로고침</button>' +
+    '<button type="button" class="btn sm primary" data-act="gather-clear">✕ 해제 · 전체 보기</button></div>';
+  if (!list.length) {
+    h += '<div class="g-empty"><span class="big">🕳️</span><div><b>현재 ' + gm.ko + ' 판정 태그는 0건입니다.</b><br><span class="tiny">기준 시각 ' + esc((A.data_status || {}).last_ts || '—') + ' 스냅샷 판정 기준 · 값이 변하면 이 카드에 모입니다.</span></div></div></div>';
+    return h;
+  }
+  if (LIVE.on) h += '<div class="tiny" style="margin:-4px 0 8px">※ LIVE 스트림 중 — 모아보기는 스냅샷 판정 기준입니다.</div>';
+  h += '<div class="g-grid">';
+  list.forEach(function (x) {
+    var dec = x.decimals == null ? 1 : x.decimals;
+    var relUnits = [];
+    if (um) um.order.forEach(function (uid) { var u = um.units[uid]; if ((u.direct && u.direct.indexOf(x.tag) >= 0) || (u.indirect && u.indirect.indexOf(x.tag) >= 0)) relUnits.push(uid); });
+    var relFind = (A.findings || []).concat(A.watch || []).filter(function (f) {
+      if (f.tank && x.tank && f.tank === x.tank) return true;
+      var ev = (f.evidence || []).join(' ') + ' ' + (f.name || '');
+      return ev.indexOf(x.tag) >= 0 || ev.indexOf(x.name) >= 0;
+    });
+    h += '<div class="g-item ' + status + '">' +
+      '<div class="g-top"><span class="st sm ' + status + '"><i></i>' + (SK[status] || status) + '</span><span class="tg">' + esc(x.tag) + '</span><span class="nm">' + esc(x.name) + '</span></div>' +
+      '<div class="g-val"><b>' + (x.value == null ? '—' : fmt(x.value, dec)) + '</b><em>' + esc(x.unit || '') + '</em>' +
+      '<span class="g-lim">정상 ' + (x.limits && x.limits.normal ? fmt(x.limits.normal[0], dec) + '~' + fmt(x.limits.normal[1], dec) : '—') + '</span></div>' +
+      '<div class="g-why"><b>판정</b> ' + gatherReason(x) + '</div>';
+    if (relFind.length) {
+      h += relFind.slice(0, 2).map(function (f) {
+        return '<div class="g-find"><b>' + esc(f.name || '이상 징후') + '</b> <span class="tiny">' + esc(SK[f.level] || f.level || '') + '</span><br>' + esc((f.evidence || [])[0] || f.note || '') + '</div>';
+      }).join('');
+    } else {
+      h += '<div class="tiny">관련 경고·주의 시나리오 없음 — 계측 기준 판정</div>';
+    }
+    if (relUnits.length) {
+      h += '<div class="g-units"><span class="lb">연관 설비</span>' + relUnits.slice(0, 4).map(function (uid) {
+        var u = um.units[uid];
+        return '<button type="button" class="btn sm g-unit" data-act="gather-unit" data-arg="' + esc(uid) + '" title="' + esc(u.def.nm) + ' — IDT 3D에서 보기"><i style="display:inline-block;width:6px;height:6px;border-radius:50%;background:' + hexOf(u.sev) + ';margin-right:4px"></i>' + esc(uid) + '</button>';
+      }).join('') + '</div>';
+    }
+    h += '<div class="g-foot"><button type="button" class="btn sm ghost" data-act="pick-tag" data-arg="' + esc(x.tag) + '">예측·추세 화면 →</button></div></div>';
+  });
+  h += '</div></div>';
+  return h;
+}
+ACTIONS['gather-status'] = function (status) {
+  if (!GATHER_META[status]) return;
+  S.gatherStatus = (S.gatherStatus === status) ? null : status;
+  render();
+  if (S.gatherStatus) {
+    try { var el = document.getElementById('dash-gather'); if (el && el.scrollIntoView) el.scrollIntoView({behavior: 'smooth', block: 'start'}); } catch (e) {}
+    var n = gatherTags(S.gatherStatus).length;
+    toast(GATHER_META[S.gatherStatus].ko + ' 태그 ' + n + '건을 모아 보여줍니다' + (n ? '' : ' — 해당 상태 0건'), n ? 'ok' : '');
+  }
+};
+ACTIONS['gather-clear'] = function () { S.gatherStatus = null; render(); };
+ACTIONS['gather-unit'] = function (uid) {
+  S.gatherStatus = null;
+  if (S.present) { try { if (window.TW && TW.isActive && TW.isActive()) TW.select(uid); } catch (e) {} return; }
+  S.tab = 'twin'; render();
+  try { if (window.TW) TW.select(uid); } catch (e) {}
+  try { window.scrollTo({top: 0, behavior: 'auto'}); } catch (e) {}
+};
+
 function renderPresent() {
   var s = A.sensors, f = A.findings || [], w = A.watch || [], ds = A.data_status, c = A.counts;
   var inq = A.roles.in_q ? s[A.roles.in_q] : null, outq = A.roles.out_q ? s[A.roles.out_q] : null;
@@ -3265,10 +3487,12 @@ function renderPresent() {
     '<h2>' + esc(f.length ? (f[0].name + (f.length > 1 ? ' 등 ' + f.length + '건 감지' : ' 감지')) : (w.length ? w[0].name + ' 주의 관찰' : '관제 정상 — 이상 징후 없음')) + '</h2>' +
     '<div class="summary">' + esc(A.composite.summary || '') + ' · 기준 시각 ' + esc(ds.last_ts || '—') + ' · ' + esc(ds.mode_label) + '</div></div>' +
     '<div class="hero-side"><div class="hero-metrics">' +
-    '<div class="hm normal"><div class="n">' + (c.normal || 0) + '</div><div class="l">정상</div></div>' +
-    '<div class="hm caution"><div class="n">' + (c.caution || 0) + '</div><div class="l">주의</div></div>' +
-    '<div class="hm warning"><div class="n">' + (c.warning || 0) + '</div><div class="l">경고</div></div>' +
-    '<div class="hm danger"><div class="n">' + (c.danger || 0) + '</div><div class="l">위험</div></div></div></div></div></section>';
+    hmBtnHtml('normal', c.normal, '정상', '정상 태그 모아보기 (시연 모드)') +
+    hmBtnHtml('caution', c.caution, '주의', '주의 태그 모아보기 (시연 모드)') +
+    hmBtnHtml('warning', c.warning, '경고', '경고 태그 모아보기 (시연 모드)') +
+    hmBtnHtml('danger', c.danger, '위험', '위험 태그 모아보기 (시연 모드)') + '</div>' +
+    '<div class="tiny" style="margin-top:5px;text-align:center"><span class="hm-hint">상태 카드를 누르면 해당 태그만 모아 봅니다</span></div></div></div></section>';
+  if (S.gatherStatus) h += statusGatherHtml(S.gatherStatus, true);
   h += '<section class="sec pres-kpis">' +
     kpiHtml('유입유량', inq && inq.value != null ? fmt(inq.value, 2) : '—', inq ? inq.unit : '', inq ? inq.status : 'unknown', inq ? srcBadge(inq.source) + ' 설계 대비 ' + fmt(inq.value / ((A.facility.design_capacity_m3d || 200) / 24) * 100, 0) + '%' : '') +
     kpiHtml('방류유량', outq && outq.value != null ? fmt(outq.value, 2) : '—', outq ? outq.unit : '', outq ? outq.status : 'unknown', outq ? srcBadge(outq.source) : '') +
@@ -3340,13 +3564,14 @@ function renderDash() {
       '<span class="chip">완전성 ' + pct(ds.completeness_pct, 0) + '</span></div>' +
     '</div>' +
     '<div class="hero-side"><div class="hero-metrics">' +
-      '<div class="hm normal" title="정상"><div class="n">' + (c.normal || 0) + '</div><div class="l">정상</div></div>' +
-      '<div class="hm caution" title="주의"><div class="n">' + (c.caution || 0) + '</div><div class="l">주의</div></div>' +
-      '<div class="hm warning" title="경고"><div class="n">' + (c.warning || 0) + '</div><div class="l">경고</div></div>' +
-      '<div class="hm danger" title="위험"><div class="n">' + (c.danger || 0) + '</div><div class="l">위험</div></div>' +
+      hmBtnHtml('normal', c.normal, '정상', '정상 태그 모아보기 — 누르면 해당 상태 태그·설비를 모아 표시') +
+      hmBtnHtml('caution', c.caution, '주의', '주의 태그 모아보기 — 누르면 해당 상태 태그·설비를 모아 표시') +
+      hmBtnHtml('warning', c.warning, '경고', '경고 태그 모아보기 — 누르면 해당 상태 태그·설비를 모아 표시') +
+      hmBtnHtml('danger', c.danger, '위험', '위험 태그 모아보기 — 누르면 해당 상태 태그·설비를 모아 표시') +
     '</div>' +
-    '<div class="small" style="line-height:1.5">' + (f.length ? '경고 이상 <b class="s-danger" style="color:var(--dan)">' + f.length + '건</b> · ' : '경고 이상 <b style="color:var(--ok)">0건</b> · ') + '주의 ' + (c.caution || 0) + '개 태그 · 감시 ' + Object.keys(s).length + '개 태그</div>' +
+    '<div class="small" style="line-height:1.5">' + (f.length ? '경고 이상 <b class="s-danger" style="color:var(--dan)">' + f.length + '건</b> · ' : '경고 이상 <b style="color:var(--ok)">0건</b> · ') + '주의 ' + (c.caution || 0) + '개 태그 · 감시 ' + Object.keys(s).length + '개 태그 · <span class="hm-hint">상태 카드를 누르면 모아보기 ▸</span></div>' +
     '</div></div></section>';
+  if (S.gatherStatus) h += statusGatherHtml(S.gatherStatus, false);
 
   if (f.length) {
     h += '<div class="alertbar ' + f[0].level + '"><span>⚠</span><span>' + esc(A.composite.summary || '') + '</span><button class="btn sm" style="margin-left:auto;background:rgba(255,255,255,.2);border-color:transparent;color:#fff" data-act="go" data-arg="diag">진단 상세 →</button></div>';
@@ -4549,7 +4774,7 @@ function readDataSheets() {
 
 async function _download(data, name) { downloadBlob(data instanceof Blob ? data : _u8ToBlob(data), name); }
 
-ACTIONS['go'] = function (k) { S.tab = k; S.navOpen = false; render(); try { window.scrollTo({top: 0, behavior: 'auto'}); } catch (e) {} };
+ACTIONS['go'] = function (k) { S.tab = k; S.navOpen = false; S.gatherStatus = null; render(); try { window.scrollTo({top: 0, behavior: 'auto'}); } catch (e) {} };
 ACTIONS['modal-close'] = function () { closeModal(); };
 ACTIONS['modal-yes'] = function () { var f = S.modalAction; closeModal(); if (f) f(); };
 ACTIONS['toggle-theme'] = function () { toggleTheme(); };
@@ -5892,6 +6117,37 @@ function initV3() {
    · 외부 라이브러리 0 — 경량 WebGL 1 3D 엔진(PBR 풍 셰이더·절차적 재질·글로우) + Canvas2D 2.5D 폴백
    · IWAP 실시간 센서·EWMA 추세·10종 시나리오 진단과 즉시 연동
    ========================================================================== */
+/* ================================================================ IES (Environmental Incident Simulator) — 사고 영향반경 3D/2.5D 레이어 */
+var IES = {id: 'none', t0: 0};
+var IES_SCEN = {
+  none: {id: 'none', label: '없음'},
+  chem: {id: 'chem', label: '약품 누출(D-1701)', src: 'D-1701', x: -12.5, z: 8.8, rot: -1.0,
+    zones: [{nm: '핵심구역', rx: 7, rz: 4, rgb: [255, 64, 72]},
+            {nm: '주의구역', rx: 14, rz: 8, rgb: [255, 156, 44]},
+            {nm: '영향구역', rx: 22, rz: 12, rgb: [64, 172, 255]}],
+    golden: 1800, units: ['D-1701', 'D-1702', 'D-1703', 'S-1102', 'S-1103'],
+    note: 'H₂SO₄ 5,530 L 누출 — PU-1701 차단 · NaOH 중화 · 방유제 전개'},
+  overflow: {id: 'overflow', label: '수조 월류(S-1101)', src: 'S-1101', x: -19.4, z: 0, rot: 0.08,
+    zones: [{nm: '핵심구역', rx: 7, rz: 5.5, rgb: [255, 64, 72]},
+            {nm: '주의구역', rx: 13, rz: 10, rgb: [255, 156, 44]},
+            {nm: '영향구역', rx: 21, rz: 16, rgb: [64, 172, 255]}],
+    golden: 2700, units: ['S-1101', 'INLET', 'S-1102', 'S-1103', 'S-1104', 'BL-1601'],
+    note: '집수조 30 m³ 만수 월류 — 유입 차단(PU-1101 정지) · 이송펌프 증속'},
+  pipe: {id: 'pipe', label: '배관 파손(본관)', src: '본관 밸브', x: 8.6, z: 0, rot: 0,
+    zones: [{nm: '핵심구역', rx: 5.5, rz: 4.5, rgb: [255, 64, 72]},
+            {nm: '주의구역', rx: 11, rz: 8.5, rgb: [255, 156, 44]},
+            {nm: '영향구역', rx: 17, rz: 13, rgb: [64, 172, 255]}],
+    golden: 3600, units: ['S-1106', 'S-1107', 'C-1401', 'C-1402', 'S-1401', 'OUTLET'],
+    note: '본관 파손 — 상류 밸브 차단 · 우회 배관 전환 · 방류수조 수위 감시'},
+  power: {id: 'power', label: '정전(전체)', src: '전체 설비', x: 2.4, z: 0.4, rot: 0,
+    zones: [{nm: '핵심구역', rx: 12, rz: 8, rgb: [255, 64, 72]},
+            {nm: '주의구역', rx: 24, rz: 13, rgb: [255, 156, 44]},
+            {nm: '영향구역', rx: 39, rz: 18, rgb: [64, 172, 255]}],
+    golden: 900, units: ['INLET', 'S-1101', 'S-1102', 'S-1103', 'S-1104', 'S-1105', 'S-1106', 'S-1107', 'C-1401', 'C-1402', 'S-1401', 'OUTLET', 'D-1701', 'D-1702', 'D-1703', 'D-1704', 'BL-1601', 'S-1501', 'DH-1501'],
+    note: '전체 정전 — 예비발전기 기동 · 필수 펌프 UPS 절체 · 약품 주입 정지'}
+};
+function iesFmtMmss(sec) { sec = Math.max(0, Math.floor(sec)); var m = Math.floor(sec / 60), s2 = sec % 60; return (m < 10 ? '0' : '') + m + ':' + (s2 < 10 ? '0' : '') + s2; }
+
 /* ================================================================ IDT (Intelligent Digital Twin) — 과거 재생 · 공정·태그 매핑 편집 */
 var IDT_REPLAY = {on: false, idx: null, times: [], ts: null, playing: false, speed: 1, tid: null};
 var IDT_MAP = {};
@@ -6070,8 +6326,11 @@ var TW = (function () {
   var M_PLAIN = 0, M_CONC = 1, M_METAL = 2, M_WATER = 3, M_GLOW = 4, M_EMIS = 5,
       M_GLASS = 6, M_SHADOW = 7, M_RING = 8, M_FLOOR = 9, M_LIQ = 10, M_BEAM = 11;
 
+  var IDT_STYLE_KEY = 'iwap.v3.idt_style', IDT_HUD_KEY = 'iwap.v3.idt_hud';
+  function _lsGetRaw(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   var X = {
     active: false, sel: null, engine: 'iso', pref: 'auto', autoRot: false, dragging: false,
+    style: (_lsGetRaw(IDT_STYLE_KEY) === 'cad' ? 'cad' : 'holo'), hudOn: (_lsGetRaw(IDT_HUD_KEY) !== '0'), hudTid: 0,
     W: 0, H: 0, dpr: 1, phase: 0, last: 0, raf: 0, fps: 0, frames: 0, fpsT: 0,
     fitDist: 80, fitT: 0, camInit: false, probed: undefined, base: {tx: 2.4, ty: 1.15, tz: 0.7},
     cam: {yaw: 0.72, pitch: 0.54, zoom: 1, tx: 2.4, ty: 1.15, tz: 0.7},
@@ -6081,7 +6340,22 @@ var TW = (function () {
   };
 
   /* ------------------------------------------------------------ 스타일 팔레트 */
+  function HOLO_PAL() {
+    return { dark: true, holo: true,
+      bg: [3, 11, 22], bgTop: [7, 24, 42], ground: [5, 20, 36], pad: [12, 38, 60],
+      grid: [26, 108, 146], gridMinor: [12, 48, 74], edge: 'rgba(90,210,255,.32)',
+      tank: [28, 74, 106], tankIn: [12, 40, 62], tankTop: [70, 156, 204],
+      concrete: [26, 62, 90], concreteDark: [14, 36, 56], concreteMid: [20, 50, 74],
+      metal: [92, 162, 208], metalDark: [36, 74, 104], deck: [26, 66, 98],
+      pipe: [72, 158, 210], water: [10, 110, 168], waterTop: [92, 226, 255], waterDeep: [4, 40, 72],
+      chem: [36, 98, 132], chemLiq: [252, 170, 44], chemTop: [255, 214, 130],
+      sludge: [74, 66, 58], sludgeLiq: [132, 102, 68], air: [96, 198, 248], dark: [8, 26, 44],
+      sand: [122, 106, 80], carbon: [34, 44, 58],
+      shadow: [0, 6, 14], shadowA: 0.64,
+      ambSky: [0.30, 0.50, 0.70], ambGnd: [0.10, 0.18, 0.30], key: [0.44, 0.72, 0.95] };
+  }
   function palette() {
+    if (X.style !== 'cad') return HOLO_PAL();
     var dark = document.documentElement.getAttribute('data-theme') === 'dark';
     if (dark) return {
       dark: true,
@@ -7323,10 +7597,24 @@ var TW = (function () {
     glPushFace(arr, {pts: pts, n: [0, 1, 0], rgb: pr.rgb, a: pr.a, mat: M_GLOW, p: 0,
       uvs: [[0, 0], [1, 0], [1, 1], [0, 1]]});
   }
+  function ellipsePts(x, z, rx, rz, rot, y) {
+    var c = Math.cos(rot || 0), s2 = Math.sin(rot || 0);
+    function W(u, v) { var lx = u * rx, lz = v * rz; return [x + lx * c - lz * s2, y, z + lx * s2 + lz * c]; }
+    return [W(-1, -1), W(1, -1), W(1, 1), W(-1, 1)];
+  }
   function glPushRing(arr, pr) {
-    var r = pr.r / 0.85, y = pr.y || 0.07;
-    var pts = [[pr.x - r, y, pr.z - r], [pr.x + r, y, pr.z - r], [pr.x + r, y, pr.z + r], [pr.x - r, y, pr.z + r]];
+    var y = pr.y || 0.07, rx, rz;
+    if (pr.rx != null || pr.rz != null) {
+      rx = (pr.rx != null ? pr.rx : pr.r) / 0.85; rz = (pr.rz != null ? pr.rz : pr.r) / 0.85;
+    } else { rx = rz = pr.r / 0.85; }
+    var pts = ellipsePts(pr.x, pr.z, rx, rz, pr.rot || 0, y);
     glPushFace(arr, {pts: pts, n: [0, 1, 0], rgb: pr.rgb, a: pr.a, mat: M_RING, p: 0.85,
+      uvs: [[0, 0], [1, 0], [1, 1], [0, 1]]});
+  }
+  function glPushZone(arr, pr) {
+    var y = pr.y || 0.05;
+    var pts = ellipsePts(pr.x, pr.z, pr.rx || 1, pr.rz || 1, pr.rot || 0, y);
+    glPushFace(arr, {pts: pts, n: [0, 1, 0], rgb: pr.rgb, a: pr.a, mat: M_GLOW, p: 0,
       uvs: [[0, 0], [1, 0], [1, 1], [0, 1]]});
   }
   function glPushDecalQuad(arr, pr) {
@@ -7409,6 +7697,32 @@ var TW = (function () {
 
   function buildDyn(cb) {
     var sc = X.scene, m = X.model, ph = X.phase, out = [], pal = X.pal, i, k;
+    // 0) 관제실 홀로그램 — 설비 외곽 발광 와이어프레임 (표준 CAD 모드에서는 생략)
+    if (X.style !== 'cad') {
+      var hwCol = [74, 204, 255];
+      m.order.forEach(function (id) {
+        var d = m.units[id].def;
+        if (!d) return;
+        var isR = (d.kind === 'clarifier' || d.kind === 'chem');
+        if (isR) {
+          out.push({t: 'R', x: d.x, z: d.z, r: d.r, y: d.h, rgb: hwCol, a: 0.52});
+          out.push({t: 'R', x: d.x, z: d.z, r: d.r, y: 0.05, rgb: hwCol, a: 0.32});
+          for (var ha = 0; ha < 4; ha++) {
+            var an = ha / 4 * Math.PI * 2;
+            var vx = d.x + Math.cos(an) * d.r, vz = d.z + Math.sin(an) * d.r;
+            out.push({t: 'L', p0: [vx, 0.05, vz], p1: [vx, d.h, vz], rgb: hwCol, w: 0.045, alpha: 0.42});
+          }
+        } else {
+          var hw2 = d.w / 2, hd2 = d.d / 2, h2 = d.h;
+          var cs2 = [[d.x - hw2, d.z - hd2], [d.x + hw2, d.z - hd2], [d.x + hw2, d.z + hd2], [d.x - hw2, d.z + hd2]];
+          for (var he = 0; he < 4; he++) {
+            var qa = cs2[he], qb = cs2[(he + 1) % 4];
+            out.push({t: 'L', p0: [qa[0], h2, qa[1]], p1: [qb[0], h2, qb[1]], rgb: hwCol, w: 0.05, alpha: 0.58});
+            out.push({t: 'L', p0: [qa[0], 0.05, qa[1]], p1: [qa[0], h2, qa[1]], rgb: hwCol, w: 0.04, alpha: 0.38});
+          }
+        }
+      });
+    }
     // 1) 유체 흐름 발광 트레일
     sc.flows.forEach(function (fl) {
       var n = fl.n;
@@ -7509,6 +7823,32 @@ var TW = (function () {
       var rrS = Math.max(isR ? sd.r : sd.w / 2, isR ? sd.r : sd.d / 2) + 0.55;
       out.push({t: 'R', x: sd.x, z: sd.z, r: rrS, rgb: [13, 172, 196], a: 0.85, y: 0.08, thick: true});
     }
+    // 6) IES 환경사고 시뮬 — 3단 영향반경 · 다단계 확산 파동 · 영향 설비 점멸
+    if (iesHudOn()) {
+      var isc = IES_SCEN[IES.id], breath = 0.5 + 0.5 * Math.sin(ph * 2.4);
+      for (var zi = 0; zi < isc.zones.length; zi++) {
+        var zn = isc.zones[zi];
+        out.push({t: 'Z', x: isc.x, z: isc.z, rx: zn.rx, rz: zn.rz, rot: isc.rot, y: 0.046 + zi * 0.004, rgb: zn.rgb, a: (zi === 0 ? 0.60 : (zi === 1 ? 0.42 : 0.30)) * (0.84 + 0.16 * breath)});
+        out.push({t: 'R', x: isc.x, z: isc.z, rx: zn.rx, rz: zn.rz, rot: isc.rot, y: 0.088, rgb: zn.rgb, a: 0.95, thick: zi === 0});
+        for (var wv = 0; wv < 2; wv++) {
+          var wph = (ph * 0.36 + wv * 0.5 + zi * 0.21) % 1;
+          var wk = 0.16 + 0.84 * wph;
+          out.push({t: 'R', x: isc.x, z: isc.z, rx: zn.rx * wk, rz: zn.rz * wk, rot: isc.rot, y: 0.084, rgb: zn.rgb, a: (1 - wph) * (zi === 2 ? 0.42 : 0.62)});
+        }
+      }
+      out.push({t: 'S', p: [isc.x, 0.9, isc.z], r: 1.25 + 0.3 * breath, rgb: [255, 82, 74], a: 0.9});
+      out.push({t: 'R', x: isc.x, z: isc.z, r: 1.3 + 0.45 * breath, rgb: [255, 96, 84], a: 0.85, y: 0.095, thick: true});
+      isc.units.forEach(function (uid) {
+        var u2 = m.units[uid]; if (!u2) return;
+        var d2 = u2.def, isR2 = (d2.kind === 'clarifier' || d2.kind === 'chem');
+        var hw3 = isR2 ? d2.r : d2.w / 2, hd3 = isR2 ? d2.r : d2.d / 2;
+        var fl = 0.5 + 0.5 * Math.sin(ph * 7.2 + (d2.x + d2.z) * 0.25);
+        out.push({t: 'D', x: d2.x, z: d2.z, hw: hw3 + 1.1, hd: hd3 + 1.1, rgb: [255, 118, 54], a: 0.20 + 0.34 * fl});
+        var wp2 = (ph * 1.35 + (d2.x + d2.z) * 0.1) % 1;
+        out.push({t: 'R', x: d2.x, z: d2.z, r: Math.max(hw3, hd3) + 0.7 + wp2 * 2.5, rgb: [255, 134, 62], a: (1 - wp2) * (0.55 + 0.35 * fl), y: 0.1, thick: true});
+        out.push({t: 'S', p: [d2.x, d2.h + 0.55, d2.z], r: 0.5 + 0.18 * fl, rgb: [255, 150, 76], a: 0.45 + 0.4 * fl});
+      });
+    }
     return out;
   }
 
@@ -7587,6 +7927,17 @@ var TW = (function () {
       else if (pr.t === 'S') glPushSprite(glow, pr, cb);
       else if (pr.t === 'R') glPushRing(glow, pr);
       else if (pr.t === 'D') glPushDecalQuad(glow, pr);
+      else if (pr.t === 'Z') glPushZone(glow, pr);
+      else if (pr.t === 'L') {
+        var Rr = cb.r, wl = pr.w || 0.045, pa = pr.p0, pb = pr.p1;
+        var lpts = [
+          [pa[0] - Rr[0] * wl, pa[1] - Rr[1] * wl, pa[2] - Rr[2] * wl],
+          [pa[0] + Rr[0] * wl, pa[1] + Rr[1] * wl, pa[2] + Rr[2] * wl],
+          [pb[0] + Rr[0] * wl, pb[1] + Rr[1] * wl, pb[2] + Rr[2] * wl],
+          [pb[0] - Rr[0] * wl, pb[1] - Rr[1] * wl, pb[2] - Rr[2] * wl]
+        ];
+        glPushFace(glow, {pts: lpts, n: [0, 1, 0], rgb: pr.rgb, a: pr.alpha == null ? 0.5 : pr.alpha, mat: M_EMIS, p: 0});
+      }
     }
     gl.disable(gl.CULL_FACE);
     if (solid.length) {
@@ -7905,12 +8256,29 @@ var TW = (function () {
           ctx.globalAlpha = clampN(pr2.a * (dark ? 1 : 0.8), 0, 1);
           ctx.drawImage(spriteFor(pr2.rgb), -1, -1, 2, 2);
           ctx.restore();
+        } else if (pr2.t === 'Z') {
+          var zy = pr2.y || 0.05, zr = pr2.rot || 0, zc = Math.cos(zr), zs = Math.sin(zr);
+          var zrx = pr2.rx || 1, zrz = pr2.rz || 1;
+          var z0 = p(pr2.x, zy, pr2.z);
+          var z1 = p(pr2.x + zrx * zc, zy, pr2.z + zrx * zs);
+          var z2 = p(pr2.x - zrz * zs, zy, pr2.z + zrz * zc);
+          if (z0[2] < 0.4) continue;
+          ctx.save();
+          ctx.transform(z1[0] - z0[0], z1[1] - z0[1], z2[0] - z0[0], z2[1] - z0[1], z0[0], z0[1]);
+          ctx.globalAlpha = clampN(pr2.a * (dark ? 1 : 0.85), 0, 1);
+          ctx.drawImage(spriteFor(pr2.rgb), -1, -1, 2, 2);
+          ctx.restore();
         } else if (pr2.t === 'R') {
-          var n = 28, yy = pr2.y || 0.07;
+          var isEl = (pr2.rx != null || pr2.rz != null);
+          var erx = isEl ? (pr2.rx != null ? pr2.rx : pr2.r) : pr2.r;
+          var erz = isEl ? (pr2.rz != null ? pr2.rz : pr2.r) : pr2.r;
+          var ero = pr2.rot || 0, eco = Math.cos(ero), esi = Math.sin(ero);
+          var n = isEl ? 44 : 28, yy = pr2.y || 0.07;
           ctx.beginPath();
           for (var kk = 0; kk <= n; kk++) {
             var aa = kk / n * Math.PI * 2;
-            var q3 = p(pr2.x + pr2.r * Math.cos(aa), yy, pr2.z + pr2.r * Math.sin(aa));
+            var lxx = Math.cos(aa) * erx, lzz = Math.sin(aa) * erz;
+            var q3 = p(pr2.x + lxx * eco - lzz * esi, yy, pr2.z + lxx * esi + lzz * eco);
             if (kk === 0) ctx.moveTo(q3[0], q3[1]); else ctx.lineTo(q3[0], q3[1]);
           }
           ctx.closePath();
@@ -7923,6 +8291,26 @@ var TW = (function () {
             ctx.strokeStyle = rgbStr(pr2.rgb, Math.min(1, a2)); ctx.lineWidth = pr2.thick ? 2.8 : 2.2; ctx.stroke();
           }
         }
+      }
+      ctx.restore();
+    }
+    // 홀로그램 와이어프레임 (라인 프리미티브)
+    var hasL = false;
+    for (i = 0; i < prims.length; i++) { if (prims[i].t === 'L') { hasL = true; break; } }
+    if (hasL) {
+      ctx.save();
+      if (dark) ctx.globalCompositeOperation = 'lighter';
+      ctx.lineCap = 'round';
+      for (i = 0; i < prims.length; i++) {
+        var prL = prims[i]; if (prL.t !== 'L') continue;
+        var la = p(prL.p0[0], prL.p0[1], prL.p0[2]); if (la[2] < 0.4) continue;
+        var lb = p(prL.p1[0], prL.p1[1], prL.p1[2]); if (lb[2] < 0.4) continue;
+        var laA = clampN(prL.alpha == null ? 0.5 : prL.alpha, 0, 1);
+        var lw = clampN((prL.w || 0.05) * focal / Math.max(1, (la[2] + lb[2]) / 2), 0.8, 3.4);
+        ctx.strokeStyle = rgbStr(prL.rgb, laA * 0.26); ctx.lineWidth = lw * 3.4;
+        ctx.beginPath(); ctx.moveTo(la[0], la[1]); ctx.lineTo(lb[0], lb[1]); ctx.stroke();
+        ctx.strokeStyle = rgbStr(prL.rgb, laA); ctx.lineWidth = lw;
+        ctx.beginPath(); ctx.moveTo(la[0], la[1]); ctx.lineTo(lb[0], lb[1]); ctx.stroke();
       }
       ctx.restore();
     }
@@ -7983,10 +8371,15 @@ var TW = (function () {
   }
   function updateLabelTexts() {
     var m = X.model; if (!m) return;
+    var iesc = (typeof IES !== 'undefined' && IES.id && IES.id !== 'none' && IES_SCEN[IES.id]) ? IES_SCEN[IES.id] : null;
     for (var i = 0; i < m.order.length; i++) {
       var id = m.order[i], u = m.units[id], el = X.lblEls[id]; if (!el) continue;
-      var em = el.querySelector('em'); if (em) em.textContent = (X.sel === id) ? (' ' + unitPrimaryValue(u)) : '';
-      el.className = 'tw-lbl ' + u.sev + (u.def.major ? '' : ' minor') + (X.sel === id ? ' on' : '');
+      var val = unitPrimaryValue(u);
+      var showVal = (X.sel === id) || (X.style !== 'cad' && u.def.major);
+      var em = el.querySelector('em'); if (em) em.textContent = (showVal && val) ? (' ' + val) : '';
+      var cls = 'tw-lbl ' + u.sev + (u.def.major ? '' : ' minor') + (X.sel === id ? ' on' : '');
+      if (iesc && iesc.units && iesc.units.indexOf(id) >= 0) cls += ' ieshit';
+      el.className = cls;
     }
   }
   function updateLabels(cb) {
@@ -8021,12 +8414,125 @@ var TW = (function () {
     var st = document.getElementById('tw-stage'); if (!st) return;
     var e = X.engine;
     st.setAttribute('data-engine', e);
-    b.innerHTML = '<b>' + (e === 'webgl' ? 'WebGL 3D' : '2.5D 등각') + '</b><span>' + (e === 'webgl' ? 'HD 셰이더' : 'HD 폴백') + '</span><span style="font-family:var(--mono)">· ' + X.fps + ' fps</span>';
+    b.innerHTML = '<b>' + (e === 'webgl' ? 'WebGL 3D' : '2.5D 등각') + '</b><span>' + (X.style === 'cad' ? '표준 CAD' : (e === 'webgl' ? '관제실 홀로그램' : '홀로그램 2.5D')) + '</span><span style="font-family:var(--mono)">· ' + X.fps + ' fps</span>';
+  }
+
+  /* ------------------------------------------------------------ v3.3 SCADA HUD · 관제실 홀로그램 · IES */
+  function applyStageAttrs() {
+    var st = document.getElementById('tw-stage'); if (!st) return;
+    st.setAttribute('data-holo', X.style === 'cad' ? '0' : '1');
+    st.setAttribute('data-ies', (IES && IES.id) || 'none');
+    st.classList.toggle('hud-off', !X.hudOn);
+  }
+  function setStyle(s2) {
+    X.style = (s2 === 'cad') ? 'cad' : 'holo';
+    try { localStorage.setItem(IDT_STYLE_KEY, X.style); } catch (e) {}
+    applyStageAttrs();
+    refreshBar();
+    if (X.active) sync(); else updateBadge();
+  }
+  function setHud(on) {
+    X.hudOn = !!on;
+    try { localStorage.setItem(IDT_HUD_KEY, X.hudOn ? '1' : '0'); } catch (e) {}
+    applyStageAttrs();
+    refreshBar();
+    if (X.active) { updateHud(); updateIesHud(); }
+  }
+  function setIes(id) {
+    if (!IES_SCEN[id]) id = 'none';
+    IES.id = id; IES.t0 = (id === 'none') ? 0 : Date.now();
+    applyStageAttrs();
+    refreshBar();
+    if (!X.active) return;
+    updateLabelTexts();
+    updateHud();
+    updateIesHud();
+  }
+  function iesHudOn() { return !!(IES && IES.id && IES.id !== 'none' && IES_SCEN[IES.id]); }
+  function hstData() {
+    function cv(tag) {
+      if (!tag || !A || !A.sensors[tag]) return null;
+      var s0 = A.sensors[tag], live = LIVE.on && LIVE.vals[tag] != null;
+      var v = live ? LIVE.vals[tag] : s0.value; if (v == null) return null;
+      return {v: v, st: live ? (LIVE.status[tag] || s0.status) : s0.status, unit: s0.unit || '', tag: tag};
+    }
+    var r = (A && A.roles) || {}, topT = null;
+    ((A && A.tanks) || []).forEach(function (t) { if (t.level != null && (!topT || t.level > topT.level)) topT = t; });
+    return {inq: cv(r.in_q), outph: cv(r.out_ph), cod: cv(r.cod), toc: cv(r.toc), topT: topT, c: (A && A.counts) || {}, ds: (A && A.data_status) || {}};
+  }
+  function sparkVals(tag, limit) {
+    var arr = [];
+    if (!tag) return arr;
+    if (LIVE.on && LIVE.hist && LIVE.hist[tag] && LIVE.hist[tag].length > 1) arr = LIVE.hist[tag].slice();
+    else {
+      var ser = (typeof SERIES_MAP !== 'undefined' && SERIES_MAP[tag]) || [];
+      for (var i = 0; i < ser.length; i++) if (ser[i][1] != null) arr.push(Number(ser[i][1]));
+    }
+    return arr.slice(-(limit || 40));
+  }
+  function sparkSvg(vals, rgb) {
+    if (!vals || vals.length < 2) return '';
+    var mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals), rng = (mx - mn) || 1;
+    var W = 100, H = 20, d = [], i;
+    for (i = 0; i < vals.length; i++) {
+      var x = (i / (vals.length - 1)) * W, y = H - 2.5 - ((vals[i] - mn) / rng) * (H - 5.5);
+      d.push((i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1));
+    }
+    var ly = H - 2.5 - ((vals[vals.length - 1] - mn) / rng) * (H - 5.5);
+    return '<svg viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true"><path d="' + d.join(' ') + '" fill="none" stroke="' + rgb + '" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/><circle cx="98.5" cy="' + ly.toFixed(1) + '" r="1.7" fill="' + rgb + '"/></svg>';
+  }
+  function updateHud() {
+    var box = document.getElementById('tw-oshud'); if (!box) return;
+    var d = hstData(), c = d.c, ds = d.ds, r = (A && A.roles) || {};
+    function kp(lb, val, unit, st) {
+      var cls = (st === 'caution' || st === 'warning') ? ' warn' : (st === 'danger' ? ' dan' : '');
+      return '<span class="tw-oh-kpi' + cls + '"><i>' + esc(lb) + '</i><b>' + val + '</b>' + (unit ? '<i>' + esc(unit) + '</i>' : '') + '</span>';
+    }
+    var tl = '<div class="tw-oh-tl"><div class="tw-oh-k">IWAP · SCADA DIGITAL MAP' + (X.style === 'cad' ? ' · CAD' : ' · HOLOGRAM') + '</div>' +
+      '<div class="tw-oh-t"><span>HF 폐수처리장</span><em>200 m³/day</em></div>' +
+      '<div class="tw-oh-s"><span class="tw-oh-live' + (LIVE.on ? '' : ' off') + '">' + (LIVE.on ? 'LIVE 데모' : '스냅샷') + '</span>' +
+      '<span>기준 ' + esc((ds.last_ts || '—').slice(5, 16)) + '</span></div></div>';
+    var tr = '<div class="tw-oh-tr">' +
+      kp('유입', d.inq ? fmt(d.inq.v, 2) : '—', d.inq ? d.inq.unit : '', d.inq && d.inq.st) +
+      kp('방류 pH', d.outph ? fmt(d.outph.v, 2) : '—', '', d.outph && d.outph.st) +
+      kp('TOC', d.toc ? fmt(d.toc.v, 1) : '—', d.toc ? d.toc.unit : '', d.toc && d.toc.st) +
+      kp('최고수위', d.topT ? fmt(d.topT.level, 1) + '%' : '—', '', d.topT && d.topT.status) +
+      '</div>';
+    var lvlTag = (d.topT && d.topT.level_tag) || 'LT-1101';
+    var bot = '<div class="tw-oh-bot"><div class="tw-oh-trends">' +
+      '<div class="tw-oh-tr1"><span>유입유량 m³/h</span><b>' + (d.inq ? fmt(d.inq.v, 2) : '—') + '</b>' + sparkSvg(sparkVals(r.in_q), '#38bdf8') + '</div>' +
+      '<div class="tw-oh-tr1"><span>방류 pH</span><b>' + (d.outph ? fmt(d.outph.v, 2) : '—') + '</b>' + sparkSvg(sparkVals(r.out_ph), '#34d399') + '</div>' +
+      '<div class="tw-oh-tr1"><span>' + esc(d.topT ? d.topT.id : '수위') + ' 수위 %</span><b>' + (d.topT ? fmt(d.topT.level, 1) : '—') + '</b>' + sparkSvg(sparkVals(lvlTag), '#fbbf24') + '</div>' +
+      '</div><div class="tw-oh-st">' +
+      '<span><i style="background:#0D9488"></i>정상 ' + (c.normal || 0) + '</span>' +
+      '<span><i style="background:#D97706"></i>주의 ' + (c.caution || 0) + '</span>' +
+      '<span><i style="background:#DC2626"></i>경고 ' + (c.warning || 0) + '</span>' +
+      '<span><i style="background:#991B1B"></i>위험 ' + (c.danger || 0) + '</span>' +
+      '<span style="margin-left:auto">기준 ' + esc((ds.last_ts || '—').slice(5, 16)) + '</span></div></div>';
+    box.innerHTML = tl + tr + bot;
+  }
+  function updateIesHud() {
+    var box = document.getElementById('tw-ieshud'); if (!box) return;
+    if (!iesHudOn()) { box.className = 'tw-ieshud'; box.innerHTML = ''; return; }
+    var sc = IES_SCEN[IES.id];
+    var el = Math.max(0, (Date.now() - IES.t0) / 1000), left = sc.golden - el;
+    var zr = sc.zones[sc.zones.length - 1];
+    var z = sc.zones.map(function (zn) {
+      return '<span class="ies-z"><i style="background:rgb(' + zn.rgb.join(',') + ')"></i>' + esc(zn.nm) + ' ' + zn.rx + '×' + zn.rz + 'm</span>';
+    }).join('');
+    box.className = 'tw-ieshud on';
+    box.innerHTML = '<div class="ies-card">' +
+      '<div class="ies-r1"><span class="tg">⚠️ IES 사고 시뮬</span><span>' + esc(sc.label) + '</span>' +
+      '<span class="ies-gt' + (left <= 60 ? ' urg' : '') + '">⏱ 골든타임 ' + (left > 0 ? iesFmtMmss(left) : '경과 ' + iesFmtMmss(el - sc.golden)) + '</span></div>' +
+      '<div class="ies-r2"><span>📡 예상 확산 반경 <b>' + zr.rx + ' × ' + zr.rz + ' m</b></span><span>경과 <b>' + iesFmtMmss(el) + '</b></span><span>발원 <b>' + esc(sc.src || '—') + '</b></span></div>' +
+      '<div class="ies-r3">' + z + '</div>' +
+      '<div class="ies-r4"><b>영향 설비</b> ' + esc(sc.units.join(' · ')) + '</div>' +
+      '<div class="ies-src">▸ ' + esc(sc.note) + '</div></div>';
   }
 
   /* ------------------------------------------------------------ 칩 · HUD · 뷰 */
   function barHtml() {
-    var e = X.engine || 'iso';
+    var e = X.engine || 'iso', holo = (X.style !== 'cad');
     return '<div class="tw-grp">' +
       '<button class="btn sm" data-act="tw-view" data-arg="iso" title="기본 등각 시점">등각</button>' +
       '<button class="btn sm" data-act="tw-view" data-arg="top" title="상면 시점">상면</button>' +
@@ -8038,9 +8544,20 @@ var TW = (function () {
       '<button class="btn sm" data-act="tw-view" data-arg="in" title="확대" aria-label="확대">＋</button>' +
       '<button class="btn sm" data-act="tw-view" data-arg="out" title="축소" aria-label="축소">−</button>' +
       '</div>' +
-      '<div class="tw-sp">' +
+      '<div class="tw-grp tw-sp">' +
       '<button class="btn sm' + (X.pref === 'iso' ? ' on' : '') + '" data-act="tw-engine" data-arg="iso" title="Canvas2D 2.5D 등각 엔진">2.5D 등각</button>' +
       '<button class="btn sm' + (X.pref !== 'iso' ? ' on' : '') + '" data-act="tw-engine" data-arg="auto" title="WebGL 3D 엔진 (미지원 시 자동 폴백)">WebGL 3D</button>' +
+      '</div>' +
+      '<div class="tw-grp tw-stylegrp" role="group" aria-label="IDT 3D 뷰 스타일">' +
+      '<button class="btn sm' + (holo ? ' on' : '') + '" data-act="tw-style" data-arg="holo" title="관제실 홀로그램 — 심해 네이비·시안 발광 와이어프레임 + SCADA HUD">🌌 관제실 홀로그램</button>' +
+      '<button class="btn sm' + (!holo ? ' on' : '') + '" data-act="tw-style" data-arg="cad" title="표준 CAD — 앱 테마 기본 색상의 3D 뷰">☀️ 표준 CAD</button>' +
+      '</div>' +
+      '<div class="tw-grp tw-iesgrp" role="group" aria-label="IES 사고 시뮬레이션">' +
+      '<label class="tw-ies-lb" for="tw-ies-sel">⚠️ IES 사고 시뮬</label>' +
+      '<select id="tw-ies-sel" class="tw-ies-sel" data-change="tw-ies" aria-label="IES 사고 시뮬레이션 시나리오">' +
+      ['none', 'chem', 'overflow', 'pipe', 'power'].map(function (k) { return '<option value="' + k + '"' + ((IES.id || 'none') === k ? ' selected' : '') + '>' + esc(IES_SCEN[k].label) + '</option>'; }).join('') +
+      '</select>' +
+      '<button class="btn sm' + (X.hudOn ? ' on' : '') + '" data-act="tw-hud-toggle" title="SCADA HUD 오버레이 표시/숨김" aria-pressed="' + (X.hudOn ? 'true' : 'false') + '">🎛 HUD</button>' +
       '</div>';
   }
   function chipsHtml() {
@@ -8154,9 +8671,11 @@ var TW = (function () {
     h += '<section class="sec"><div class="card tw-card">' +
       '<div class="tw-bar" id="tw-bar">' + barHtml() + '</div>' +
       '<div class="tw-stagewrap">' +
-        '<div class="tw-stage" id="tw-stage" data-engine="">' +
+        '<div class="tw-stage" id="tw-stage" data-engine="" data-holo="' + (X.style === 'cad' ? '0' : '1') + '" data-ies="' + esc((IES && IES.id) || 'none') + '">' +
           '<canvas id="tw-canvas" class="tw-canvas"></canvas>' +
           '<div class="tw-labels" id="tw-labels"></div>' +
+          '<div class="tw-oshud" id="tw-oshud" aria-hidden="true"></div>' +
+          '<div class="tw-ieshud" id="tw-ieshud" aria-live="polite"></div>' +
           '<div class="tw-badge" id="tw-badge"><b>3D</b><span>초기화 중…</span></div>' +
           '<div class="tw-hint">드래그 회전 · 휠/핀치 확대 · 설비 탭 → 진단 HUD</div>' +
         '</div>' +
@@ -8197,6 +8716,8 @@ var TW = (function () {
     refreshChips();
     if (X.sel) renderHud(X.sel);
     updateBadge();
+    updateHud();
+    updateIesHud();
   }
   function frame(now) {
     if (!X.active) return;
@@ -8334,6 +8855,7 @@ var TW = (function () {
 
   function unmount() {
     if (X.raf) { cancelAnimationFrame(X.raf); X.raf = 0; }
+    if (X.hudTid) { clearInterval(X.hudTid); X.hudTid = 0; }
     for (var i = 0; i < X.ev.length; i++) { try { X.ev[i][0].removeEventListener(X.ev[i][1], X.ev[i][2], X.ev[i][3]); } catch (e) {} }
     X.ev = [];
     if (X.ro) { try { X.ro.disconnect(); } catch (e) {} X.ro = null; }
@@ -8371,6 +8893,7 @@ var TW = (function () {
     else { X.engine = 'iso'; X.glr = null; X.ctx2d = X.canvas.getContext('2d'); }
     if (!X.ctx2d && !X.glr) { X.engine = 'iso'; X.ctx2d = X.canvas.getContext('2d'); }
     X.active = true;
+    applyStageAttrs();
     if (!X.camInit) resetCam('iso'); else updateFit();
     bindInput();
     if (window.ResizeObserver) {
@@ -8382,6 +8905,8 @@ var TW = (function () {
     X.last = performance.now(); X.fpsT = X.last; X.frames = 0; X.lastLblT = 0;
     if (X.raf) cancelAnimationFrame(X.raf);
     X.raf = requestAnimationFrame(frame);
+    if (X.hudTid) clearInterval(X.hudTid);
+    X.hudTid = setInterval(function () { if (X.active) updateIesHud(); }, 500);
     if (!silent && X.sel) renderHud(X.sel);
   }
   function select(id) {
@@ -8395,6 +8920,7 @@ var TW = (function () {
   function refreshBar() { var b = document.getElementById('tw-bar'); if (b) b.innerHTML = barHtml(); }
   function state() {
     var m = X.model || model(), out = {engine: X.engine, active: X.active, sel: X.sel, fps: X.fps, autoRot: X.autoRot,
+      style: X.style, hudOn: X.hudOn, ies: (IES && IES.id) || 'none', iesT0: (IES && IES.t0) || 0,
       pref: X.pref, cam: {yaw: +X.cam.yaw.toFixed(3), pitch: +X.cam.pitch.toFixed(3), zoom: +X.cam.zoom.toFixed(3), fit: +X.fitDist.toFixed(1)},
       W: X.W, H: X.H, dpr: X.dpr, sev: {}, blink: [], tags: {}};
     for (var i = 0; i < m.order.length; i++) {
@@ -8421,6 +8947,7 @@ var TW = (function () {
   return {viewHtml: viewHtml, mount: function () { mount(false); }, unmount: unmount, isActive: function () { return X.active; }, unitsRaw: unitDefsRaw,
     select: select, onLiveTick: onLiveTick, state: state, model: model, resetCam: resetCam, refreshBar: refreshBar,
     setPref: setPref, zoom: zoom, toggleRot: toggleRot,
+    setStyle: setStyle, setHud: setHud, setIes: setIes, hudOn: function () { return X.hudOn; },
     camBasis: camBasis, engine: function () { return X.engine; }, scene: function () { return X.scene; }};
 })();
 
@@ -8437,6 +8964,9 @@ ACTIONS['tw-view'] = function (arg) {
   else if (arg === 'rot') TW.toggleRot();
   TW.refreshBar();
 };
+ACTIONS['tw-style'] = function (arg) { TW.setStyle(arg); };
+ACTIONS['tw-hud-toggle'] = function () { TW.setHud(!TW.hudOn()); };
+ACTIONS['tw-ies'] = function (val) { TW.setIes(val); };
 
 /* ---------------------------------------------------------------- boot */
 function boot() {
