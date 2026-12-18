@@ -1510,10 +1510,13 @@ function diagnose(cfg, sensors, tanks, chems, balance, corr, intervalMin) {
     out.push(scn('ABNORMAL_INFLUENT', '비정상 유입', 'normal', false, ['유입 pH·유량이 정상 범위'], null, null, null, null, n1, !!(raw && raw.value != null)));
   }
 
-  /* 2. 수리학적 과부하 — 간헐 운전 기준: 정상 상한(0~40 m³/h의 상한 40) 초과 시에만 과부하 판정 */
+  /* 2. 수리학적 과부하 — 간헐 운전 기준: 유입·방류 유량 정상 상한(0~40 m³/h의 상한 40) 초과 시에만 과부하 판정 */
   ev = []; lvl = 'normal'; conf = false;
+  var outFlowS = S('out_q');
   var inLimits = inq && inq.limits ? inq.limits : null;
   var flowUpper = inLimits && inLimits.normal && inLimits.normal[1] ? Number(inLimits.normal[1]) : 40;
+  var outLimits = outFlowS && outFlowS.limits ? outFlowS.limits : null;
+  var outUpper = outLimits && outLimits.normal && outLimits.normal[1] ? Number(outLimits.normal[1]) : 40;
   if (inq && inq.value != null) {
     var ratio = inq.value / flowUpper * 100;
     var tail = (inq.series || []).slice(-3).map(function (p) { return p[1]; });
@@ -1532,6 +1535,15 @@ function diagnose(cfg, sensors, tanks, chems, balance, corr, intervalMin) {
       ev.push('수위 상승 수조: ' + rising.slice(0, 4).map(function (t) { return t.name + '(' + (t.slope_per_hour >= 0 ? '+' : '') + t.slope_per_hour.toFixed(2) + ' ' + (t.unit || 'm') + '/h)'; }).join(', '));
     }
   }
+  if (outFlowS && outFlowS.value != null && outFlowS.value > outUpper) {
+    lvl = worse(lvl, (outFlowS.status === 'warning' || outFlowS.status === 'danger') ? outFlowS.status : 'caution');
+    ev.push('방류유량 ' + fmtN(outFlowS.value, 1, 'm³/h') + ' — 정상 상한 ' + fmtN(outUpper, 1, 'm³/h') + ' 대비 ' + (outFlowS.value / outUpper * 100).toFixed(0) + '%');
+    if (lvl !== 'caution') {
+      var otail = (outFlowS.series || []).slice(-3).map(function (p) { return p[1]; });
+      var oover = otail.filter(function (v) { return v != null && v > outUpper; }).length;
+      if (oover >= 3) { conf = true; ev.push('최근 ' + oover + '개 연속 측정값이 방류 정상 상한 ' + fmtN(outUpper, 1, 'm³/h') + ' 초과 — 지속 과부하'); }
+    }
+  }
   if (lvl !== 'normal') {
     out.push(scn('HYDRAULIC_OVERLOAD', '수리학적 과부하', lvl, conf, ev,
       ['상류 대량 방류·강우 유입', '유입 펌프 동시 운전', '공정 간 이송펌프 용량 부족'],
@@ -1539,8 +1551,10 @@ function diagnose(cfg, sensors, tanks, chems, balance, corr, intervalMin) {
       ['유입 유량을 조정조로 우회·저류', '이송펌프 추가 가동(수동)', '방류 펌프 가동으로 방류조 수위 확보'],
       null, '간헐 운전 정상 상한(40 m³/h) 기준의 계산값이며, 실제 처리한계는 운전 조건에 따라 다름'));
   } else {
-    out.push(scn('HYDRAULIC_OVERLOAD', '수리학적 과부하', 'normal', false,
-      V('in_q') != null ? ['유입유량 ' + fmtN(V('in_q') || 0, 1, 'm³/h') + ' — 정상 상한 ' + fmtN(flowUpper, 1, 'm³/h') + ' 이내 (정상 10~40 m³/h, 대기 0 포함)'] : [],
+    var evNorm = [];
+    if (V('in_q') != null) evNorm.push('유입유량 ' + fmtN(V('in_q') || 0, 1, 'm³/h') + ' — 정상 상한 ' + fmtN(flowUpper, 1, 'm³/h') + ' 이내 (정상 10~40 m³/h, 대기 0 포함)');
+    if (outFlowS && outFlowS.value != null) evNorm.push('방류유량 ' + fmtN(outFlowS.value, 1, 'm³/h') + ' — 정상 상한 ' + fmtN(outUpper, 1, 'm³/h') + ' 이내');
+    out.push(scn('HYDRAULIC_OVERLOAD', '수리학적 과부하', 'normal', false, evNorm,
       null, null, null, null, V('in_q') == null ? '유입유량 데이터 없음' : null, V('in_q') != null));
   }
 
