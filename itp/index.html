@@ -66,9 +66,17 @@ main{max-width:940px;margin:0 auto;padding:0 12px;display:flex;flex-direction:co
   font-family:var(--num);font-weight:700;letter-spacing:.06em;font-size:15px;
   color:var(--on-water);background:var(--water);border-radius:8px;padding:2px 8px;
 }
-.brand{display:flex;align-items:center;gap:9px;min-width:0}
-.brand b{font-size:15px;letter-spacing:-.01em;display:block;line-height:1.2}
-.brand small{color:var(--dim);font-size:11px;display:block;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand{display:flex;align-items:center;gap:9px;min-width:0;background:none;border:0;padding:0;margin:0;color:inherit;font:inherit;text-align:left;cursor:pointer;min-height:44px;border-radius:10px;-webkit-tap-highlight-color:transparent}
+.brand .brand-txt{display:block;min-width:0}
+.brand b{font-size:15px;letter-spacing:-.01em;display:block;line-height:1.2;pointer-events:none}
+.brand small{color:var(--dim);font-size:11px;display:block;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.brand .logo{transition:box-shadow .25s ease, transform .25s ease}
+.brand:hover .logo{box-shadow:0 0 0 2px color-mix(in srgb,var(--water) 36%,transparent)}
+.brand:active{transform:scale(.98)}
+.brand:focus-visible{outline:2px solid var(--water);outline-offset:3px}
+.brand.flash .logo{animation:brandflash .6s ease}
+@keyframes brandflash{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--water) 70%,transparent)}100%{box-shadow:0 0 0 12px transparent}}
+.presbadge{display:none}
 .live{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--dim);white-space:nowrap}
 .live i{width:7px;height:7px;border-radius:50%;background:var(--dim2);display:inline-block}
 .live.on i{background:var(--ok);box-shadow:0 0 0 3px var(--ok-a)}
@@ -523,44 +531,183 @@ tr.pick td{color:var(--ink);font-weight:600}
 .errdates{display:flex;justify-content:space-between;gap:4px;margin-top:3px;padding:0 4px;font-family:var(--mono);font-size:9.5px;color:var(--dim2);line-height:1.2}
 .errdates span{white-space:nowrap}
 
-/* ===== 고객사 시연 모드 (Presentation Mode) ===== */
+/* ===== 고객사 시연 모드 (Presentation Mode) — 관제실 다크 네이비·시안 ===== */
+body.present{
+  --bg:#030a14; --bg2:#06111f; --panel:#081a2e; --panel2:#0c243c;
+  --line:#16395a; --line2:#23577e; --track:#0e2942;
+  --ink:#f4fbff; --dim:#a7c8df; --dim2:#7ba2bf;
+  --water:#22d3ee; --water-d:#0b7f8f; --cyan:#7dd3fc; --on-water:#021018;
+  --ok:#34f5b0; --ok-a:rgba(52,245,176,.14);
+  --warn:#fbbf24; --warn-a:rgba(251,191,36,.15);
+  --bad:#ff6b81; --bad-a:rgba(255,107,129,.16);
+  --st-ok:#34f5b0; --st-caution:#fbbf24; --st-warn:#fb923c; --st-bad:#ff4d6a;
+  --band:rgba(34,211,238,.15); --band-line:rgba(34,211,238,.42);
+  --glow:rgba(34,211,238,.20);
+  --shadow:0 20px 54px rgba(0,0,0,.55);
+  color-scheme:dark; color:var(--ink);
+  background-color:#030a14;
+  background-image:radial-gradient(900px 520px at 14% -8%, rgba(34,211,238,.20), transparent 62%),
+    radial-gradient(820px 460px at 92% -4%, rgba(59,130,246,.16), transparent 64%),
+    linear-gradient(180deg,#051222 0%,#030a14 52%,#02060d 100%);
+  background-attachment:fixed;
+}
+body.present::before{
+  content:''; position:fixed; inset:0; z-index:-1; pointer-events:none;
+  background-image:linear-gradient(rgba(34,211,238,.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(34,211,238,.05) 1px, transparent 1px);
+  background-size:46px 46px;
+  -webkit-mask-image:radial-gradient(ellipse 90% 72% at 50% 26%, #000 24%, transparent 100%);
+  mask-image:radial-gradient(ellipse 90% 72% at 50% 26%, #000 24%, transparent 100%);
+}
 body.present .views, body.present .viewhint, body.present #banner, body.present #trust{display:none !important}
 body.present .top .statusbar, body.present .top .live{display:none !important}
-body.present main{max-width:1180px;padding:0 18px;gap:16px}
+body.present .top{
+  background:linear-gradient(180deg, rgba(5,18,34,.97), rgba(5,18,34,.88));
+  border-bottom:1px solid rgba(34,211,238,.36);
+  box-shadow:0 1px 0 rgba(34,211,238,.20), 0 12px 34px rgba(0,0,0,.45);
+  padding:12px 22px; backdrop-filter:blur(10px);
+}
+body.present .brand b{font-size:18px; letter-spacing:.01em; color:#f4fbff}
+body.present .brand small{font-size:12px; color:#8fb6d2}
+body.present .logo{
+  font-size:17px; padding:4px 11px; letter-spacing:.08em;
+  background:linear-gradient(135deg,#22d3ee,#38bdf8 60%,#67e8f9); color:#021018;
+  box-shadow:0 0 0 1px rgba(255,255,255,.22) inset, 0 0 20px rgba(34,211,238,.55);
+}
+body.present .presbadge{
+  display:inline-flex; align-items:center; gap:7px; margin-left:auto;
+  font-family:var(--mono); font-size:11px; letter-spacing:.16em; color:#8fd6ec;
+  padding:6px 12px; border-radius:999px; border:1px solid rgba(34,211,238,.32);
+  background:rgba(34,211,238,.08); white-space:nowrap;
+}
+body.present .presbadge i{width:7px;height:7px;border-radius:50%;background:#34f5b0;box-shadow:0 0 0 4px rgba(52,245,176,.16);animation:prespulse 1.8s ease-in-out infinite}
+body.present .presbadge b{color:#e9fbff; font-weight:700}
+@keyframes prespulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.82)}}
+body.present .presbtn{
+  margin-left:10px; min-height:40px; padding:8px 16px; font-size:13px;
+  background:rgba(34,211,238,.10); border:1px solid rgba(34,211,238,.5); color:#c8f4ff;
+  box-shadow:0 0 18px rgba(34,211,238,.14);
+}
+body.present .presbtn.on{
+  background:linear-gradient(135deg,#22d3ee,#38bdf8); color:#021018; border-color:transparent;
+  box-shadow:0 0 24px rgba(34,211,238,.5);
+}
+body.present main{max-width:1240px;padding:16px 20px 28px;gap:18px}
 body.present main > *{display:none !important}
 body.present main > #heroCard, body.present main > #trendCard, body.present main > #contribCard{display:block !important}
-body.present .card{padding:18px 20px}
-body.present #heroCard .gauge{max-width:560px}
-body.present #heroCard .gauge .big{font-size:96px}
-body.present #heroCard .gauge .unit{font-size:15px}
-body.present #heroCard .kpis{grid-template-columns:repeat(3,1fr);gap:12px}
-body.present #heroCard .kpi{padding:12px 14px}
-body.present #heroCard .kpi span{font-size:13px}
-body.present #heroCard .kpi b{font-size:34px}
-body.present #heroCard #kRisk{font-size:26px !important}
-body.present #heroCard .advice{font-size:17px}
-body.present #heroCard .hchips button{font-size:13px;min-width:46px;padding:6px 10px}
-body.present #heroCard h2{font-size:17px}
-body.present #heroCard .hero-top .sub{font-size:13px}
-body.present #trendCard .legend{font-size:12.5px}
+body.present .card{
+  background:linear-gradient(180deg, rgba(10,32,56,.94) 0%, rgba(5,19,36,.96) 100%);
+  border:1px solid rgba(34,211,238,.32); border-radius:20px;
+  box-shadow:0 0 0 1px rgba(34,211,238,.07), 0 0 30px rgba(34,211,238,.10), 0 22px 50px rgba(0,0,0,.5);
+  padding:20px 24px 22px; margin-top:0;
+}
+body.present #heroCard{
+  border-color:rgba(34,211,238,.5);
+  box-shadow:0 0 0 1px rgba(34,211,238,.16), 0 0 46px rgba(34,211,238,.20), 0 22px 54px rgba(0,0,0,.55);
+}
+body.present .card h2, body.present .h{color:#eafaff; font-size:18px; letter-spacing:.01em}
+body.present #heroCard .hero-top h2{font-size:19px}
+body.present #heroCard .hero-top .sub{font-size:13px; color:#8fb6d2}
+body.present .h .sub, body.present .hero-top .sub{color:#8fb6d2}
+body.present .hrow .hcount{color:#8fb6d2; font-family:var(--mono); font-size:12px}
+body.present #heroCard .gauge{max-width:470px}
+body.present #heroCard .gauge svg{filter:drop-shadow(0 0 14px rgba(34,211,238,.22))}
+body.present #heroCard .gauge .big{font-size:104px; text-shadow:0 0 34px rgba(34,211,238,.40); letter-spacing:-.03em}
+body.present #heroCard .gauge .unit{font-size:16px; color:#9fd0e4; letter-spacing:.14em}
+body.present .state .pill{font-size:15px; padding:6px 16px}
+body.present .state .vs{font-size:13px}
+body.present .gsub{font-size:12.5px; color:#8fb6d2}
+body.present #heroCard .hchips button{
+  font-size:14px; min-width:48px; min-height:36px; padding:6px 12px; border-radius:10px;
+  background:rgba(13,36,60,.9); border-color:rgba(34,211,238,.25); color:#a7c8df;
+}
+body.present #heroCard .hchips button.on{
+  background:linear-gradient(135deg,#22d3ee,#38bdf8); color:#021018; border-color:transparent;
+  box-shadow:0 0 16px rgba(34,211,238,.45);
+}
+body.present #heroCard .kpis{grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+body.present #heroCard .kpi{
+  background:linear-gradient(180deg, rgba(13,40,66,.92), rgba(8,26,46,.92));
+  border:1px solid rgba(34,211,238,.22); border-radius:14px; padding:12px 14px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04), 0 8px 20px rgba(0,0,0,.25);
+}
+body.present #heroCard .kpi span{font-size:12.5px; color:#9fc6de; white-space:normal; overflow:visible; text-overflow:clip; line-height:1.3}
+body.present #heroCard .kpi b{font-size:34px; line-height:1.05; letter-spacing:-.01em}
+body.present #heroCard .kpi em{font-size:12px; color:#7ba2bf}
+body.present #kpiEta{
+  border-color:rgba(34,211,238,.65);
+  background:linear-gradient(180deg, rgba(18,62,88,.95), rgba(8,32,54,.95));
+  box-shadow:0 0 0 1px rgba(34,211,238,.18), 0 0 26px rgba(34,211,238,.22), inset 0 0 28px rgba(34,211,238,.08);
+}
+body.present #kpiEta b{color:#7df0ff; text-shadow:0 0 22px rgba(34,211,238,.5)}
+body.present #kpiRisk{
+  grid-column:1 / -1; display:flex; align-items:baseline; gap:8px 14px; flex-wrap:wrap;
+  padding:14px 18px; border-color:rgba(34,211,238,.5);
+  background:linear-gradient(90deg, rgba(34,211,238,.16), rgba(10,32,56,.9) 58%, rgba(8,26,46,.92));
+  box-shadow:0 0 0 1px rgba(34,211,238,.12), 0 0 28px rgba(34,211,238,.16), inset 0 0 30px rgba(34,211,238,.06);
+}
+body.present #kpiRisk span{font-size:14px; color:#c3e9f8; white-space:normal; flex:1 1 140px}
+body.present #kpiRisk b{font-size:36px !important; line-height:1; text-shadow:0 0 24px color-mix(in srgb,currentColor 50%,transparent)}
+body.present #kpiRisk em{margin-left:0; font-size:13px; color:#9fc6de; font-family:var(--mono)}
+body.present #heroCard .lbar{margin-top:16px}
+body.present .lbar-track{height:12px}
+body.present .lbar .m{width:16px;height:16px;margin-left:-8px;margin-top:-8px;box-shadow:0 0 0 4px rgba(34,211,238,.25), 0 0 12px rgba(34,211,238,.5)}
+body.present .lbar-lbl{font-size:11.5px;margin-top:7px}
+body.present #heroCard .advice{
+  font-size:17px; line-height:1.55; margin-top:14px; padding:12px 14px;
+  border-left:3px solid var(--water); background:rgba(34,211,238,.07); border-radius:0 10px 10px 0;
+}
+body.present #trendCard .seg button{font-size:13px; padding:7px 14px; min-height:38px}
+body.present #trendCard .legend{font-size:13px; gap:12px 14px; color:#a7c8df}
+body.present #trendCard .errwrap{border-top-color:rgba(34,211,238,.22); padding-top:14px; margin-top:14px}
+body.present #trendCard .errhead{font-size:12.5px}
+body.present #trendCard .errbars{height:84px; border-color:rgba(34,211,238,.22); background:rgba(4,16,30,.75)}
+body.present #trendCard .errdates{font-size:11px}
+body.present .ctip{font-size:13px; padding:9px 12px}
+body.present .ctip b{font-size:16px}
+body.present #contribCard .cbar{grid-template-columns:110px 1fr 86px; gap:9px}
 body.present #contribCard .cbar .lbl{font-size:13px}
-body.present #contribCard .cbar .v{font-size:12.5px}
+body.present #contribCard .cbar .v{font-size:14px}
+body.present #contribCard .cbar .track{height:18px}
 @media (min-width:960px){
-  body.present main{display:grid;grid-template-columns:440px minmax(0,1fr);gap:16px;align-items:start}
+  body.present main{display:grid;grid-template-columns:minmax(420px,460px) minmax(0,1fr);gap:18px;align-items:start}
   body.present main > #heroCard{grid-column:1;grid-row:1 / span 2}
   body.present main > #trendCard{grid-column:2;grid-row:1}
   body.present main > #contribCard{grid-column:2;grid-row:2}
-  body.present #heroCard .gauge{max-width:400px}
-  body.present #heroCard .gauge .big{font-size:76px}
-  body.present #heroCard .kpis{grid-template-columns:1fr 1fr;gap:8px}
-  body.present #heroCard .kpi b{font-size:26px}
-  body.present #heroCard #kRisk{font-size:20px !important}
-  body.present #heroCard .advice{font-size:15px}
+  body.present #heroCard{padding:16px 20px 18px}
+  body.present #heroCard .hero-top h2{font-size:18px}
+  body.present #heroCard .hero-top .sub{font-size:12px}
+  body.present #heroCard .gauge{max-width:310px}
+  body.present #heroCard .gauge .big{font-size:72px}
+  body.present #heroCard .kpis{margin-top:12px; gap:8px}
+  body.present #heroCard .kpi{padding:10px 12px}
+  body.present #heroCard .kpi b{font-size:28px}
+  body.present #kpiRisk{padding:10px 16px}
+  body.present #heroCard #kRisk{font-size:28px !important}
+  body.present #heroCard .lbar{margin-top:12px}
+  body.present #heroCard .advice{font-size:14.5px; margin-top:12px; padding:10px 12px}
+}
+@media (max-width:900px){
+  body.present .presbadge{display:none}
+  body.present .presbtn{margin-left:auto}
 }
 @media (max-width:760px){
-  body.present #heroCard .gauge .big{font-size:64px}
-  body.present #heroCard .kpis{grid-template-columns:1fr 1fr}
-  body.present #heroCard .kpi b{font-size:24px}
+  body.present .top{padding:10px 14px}
+  body.present .brand b{font-size:16px}
+  body.present .brand small{font-size:11px}
+  body.present .presbtn{padding:7px 12px; font-size:12px}
+  body.present main{padding:12px 12px 24px;gap:14px}
+  body.present .card{padding:16px 16px 18px; border-radius:18px}
+  body.present #heroCard .hero-top h2{font-size:16px}
+  body.present #heroCard .gauge{max-width:320px}
+  body.present #heroCard .gauge .big{font-size:70px}
+  body.present #heroCard .hchips button{font-size:12.5px; min-width:44px; min-height:34px; padding:5px 9px}
+  body.present #heroCard .kpis{grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  body.present #heroCard .kpi b{font-size:28px}
+  body.present #heroCard #kRisk{font-size:30px !important}
+  body.present #kpiRisk em{flex:1 1 100%; margin-left:0}
+  body.present #heroCard .advice{font-size:15px}
+  body.present #contribCard .cbar{grid-template-columns:92px 1fr 78px; gap:7px}
 }
 </style>
 <style>.gh-home{position:fixed;left:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:60;display:inline-flex;align-items:center;gap:4px;padding:9px 12px;border-radius:999px;background:var(--panel,#fff);border:1px solid var(--line2,#cbd5e1);color:var(--ink,#0f172a);font-size:12px;font-weight:700;text-decoration:none;box-shadow:var(--shadow,0 2px 8px rgba(0,0,0,.14))}.gh-home:active{transform:scale(.97)}</style>
@@ -570,11 +717,12 @@ body.present #contribCard .cbar .v{font-size:12.5px}
 
 <header class="top">
   <div class="top-line">
-    <div class="brand">
+    <button type="button" class="brand" id="brandHome" title="관제 화면(① 관제·운영) 맨 위로 이동" aria-label="ITP — 관제 화면 맨 위로 이동">
       <span class="logo">ITP</span>
-      <div><b>TOC 예측 관제</b><small>방류수 TOC · 운전변수 시뮬레이터</small></div>
-    </div>
+      <span class="brand-txt"><b>TOC 예측 관제</b><small>방류수 TOC · 운전변수 시뮬레이터</small></span>
+    </button>
     <div class="live" id="live"><i></i><span id="liveTxt">불러오는 중</span></div>
+    <div class="presbadge" aria-hidden="true"><i></i><span>CONTROL ROOM</span><b>LIVE</b></div>
     <button id="btnPresent" class="presbtn" type="button" aria-pressed="false" title="고객사 시연용 큰 화면 — 입력 칸을 접고 핵심 KPI와 예측 그래프만 크게 표시합니다">🖥️ 시연 모드</button>
   </div>
   <div class="statusbar" id="statusbar" aria-label="핵심 상태 요약">
@@ -620,13 +768,13 @@ body.present #contribCard .cbar .v{font-size:12.5px}
     </div>
     <div class="gsub" id="gWhen"></div>
     <div class="kpis">
-      <div class="kpi"><span>예상 제거율</span><b id="kEta">—</b><em>%</em></div>
+      <div class="kpi" id="kpiEta"><span>예상 제거율</span><b id="kEta">—</b><em>%</em></div>
       <div class="kpi"><span>유입 TOC · HRT 전</span><b id="kIn">—</b><em>mg/L</em></div>
       <div class="kpi"><span>체류시간 HRT</span><b id="kHrt">—</b><em>h</em></div>
       <div class="kpi"><span>경고선 여유</span><b id="kMar">—</b><em>mg/L</em></div>
       <div class="kpi"><span>관리목표(80%) 여유</span><b id="kTgt">—</b><em>mg/L</em></div>
       <div class="kpi"><span>95% 예측상한</span><b id="kUp">—</b><em>mg/L</em></div>
-      <div class="kpi"><span>배출기준 도달 위험</span><b id="kRisk" style="font-size:17px">—</b><em id="kRiskSub"></em></div>
+      <div class="kpi" id="kpiRisk"><span>배출기준 도달 위험</span><b id="kRisk" style="font-size:17px">—</b><em id="kRiskSub"></em></div>
     </div>
     <div class="lbar">
       <div class="lbar-track">
@@ -4017,9 +4165,12 @@ function drawChart(){
   const t1 = (t1raw > t0) ? t1raw : t0 + Math.max(1, N);
   const cw = host.clientWidth || 360;
   const pres = document.body.classList.contains('present');
-  const W = Math.round(clamp(cw, 320, pres ? 1140 : 820));
-  const H = W < 480 ? 196 : (pres ? 320 : 244);
-  const L = 34, R = 30, T = 12, B = 26;
+  const W = Math.round(clamp(cw, 320, pres ? 1180 : 820));
+  const H = W < 480 ? (pres ? 224 : 196) : (pres ? 300 : 244);
+  const L = pres ? 40 : 34, R = pres ? 34 : 30, T = pres ? 14 : 12, B = pres ? 32 : 26;
+  const narrow = W < 520;
+  const FSY = pres ? (narrow ? 10 : 11.5) : 9, FSX = pres ? (narrow ? 10 : 11) : 9;
+  const FST = pres ? (narrow ? 9.5 : 11) : 9, FSL = pres ? (narrow ? 10.5 : 12.5) : 10.5;
   const X = t => L + (t - t0) / (t1 - t0) * (W - L - R);
 
   let yMin = 0, yMax;
@@ -4053,7 +4204,7 @@ function drawChart(){
   for (let v = startV; v <= yMax + 1e-9; v += tstep){
     const y = Y(v);
     grid += '<line x1="' + L + '" y1="' + y.toFixed(1) + '" x2="' + (W - R) + '" y2="' + y.toFixed(1) + '" stroke="var(--line)" stroke-width="1"/>' +
-      '<text x="' + (L - 6) + '" y="' + (y + 3).toFixed(1) + '" text-anchor="end" font-size="9" fill="var(--dim2)" font-family="JetBrains Mono,monospace">' + F(v, isEta ? 0 : (tstep < 1 ? 1 : 0)) + '</text>';
+      '<text x="' + (L - 6) + '" y="' + (y + 3).toFixed(1) + '" text-anchor="end" font-size="' + FSY + '" fill="var(--dim2)" font-family="JetBrains Mono,monospace">' + F(v, isEta ? 0 : (tstep < 1 ? 1 : 0)) + '</text>';
   }
 
   // 기준선 : 경고 50% · 관리목표 80% · 조치 70% · 법적 배출허용기준(빨간 점선 · 굵게)
@@ -4072,7 +4223,7 @@ function drawChart(){
       const dash = ln[3] === 'dot' ? '1 4' : ln[3] === 'dash' ? '4 4' : ln[3] === 'lever' ? '9 5' : 'none';
       th += '<line x1="' + L + '" y1="' + y.toFixed(1) + '" x2="' + (W - R) + '" y2="' + y.toFixed(1) + '" stroke="' + ln[2] +
         '" stroke-width="' + ln[4] + '" stroke-dasharray="' + dash + '" opacity="' + (ln[3] === 'lever' ? '1' : '.85') + '"/>' +
-        '<text x="' + (W - R - 3) + '" y="' + (y - 3.5).toFixed(1) + '" text-anchor="end" font-size="' + (ln[3] === 'lever' ? '10.5' : '9') + '" font-weight="' + (ln[3] === 'lever' ? '700' : '500') + '" fill="' + ln[2] + '" font-family="JetBrains Mono,monospace">' + ln[0] + ' ' + F(v, 1) + '</text>';
+        '<text x="' + (W - R - 3) + '" y="' + (y - 3.5).toFixed(1) + '" text-anchor="end" font-size="' + (ln[3] === 'lever' ? FSL : FST) + '" font-weight="' + (ln[3] === 'lever' ? '700' : '500') + '" fill="' + ln[2] + '" font-family="JetBrains Mono,monospace">' + ln[0] + ' ' + F(v, 1) + '</text>';
     });
   } else {
     const tocIn = (p && p.inputs && p.inputs.toc_in) || 20;
@@ -4080,7 +4231,7 @@ function drawChart(){
     if (e1 > yMin && e1 < yMax){
       const y = Y(e1);
       th += '<line x1="' + L + '" y1="' + y.toFixed(1) + '" x2="' + (W - R) + '" y2="' + y.toFixed(1) + '" stroke="var(--bad)" stroke-width="1" stroke-dasharray="4 4" opacity=".8"/>' +
-        '<text x="' + (W - R + 2) + '" y="' + (y + 3).toFixed(1) + '" font-size="8" fill="var(--bad)" font-family="JetBrains Mono,monospace">조치 ' + F(e1, 0) + '</text>';
+        '<text x="' + (W - R + 2) + '" y="' + (y + 3).toFixed(1) + '" font-size="' + (pres ? 10.5 : 8) + '" fill="var(--bad)" font-family="JetBrains Mono,monospace">조치 ' + F(e1, 0) + '</text>';
     }
   }
 
@@ -4109,7 +4260,7 @@ function drawChart(){
     const x = X(hist[sp].t);
     split = '<line x1="' + x.toFixed(1) + '" y1="' + T + '" x2="' + x.toFixed(1) + '" y2="' + (H - B).toFixed(1) +
       '" stroke="var(--line2)" stroke-width="1" stroke-dasharray="2 3"/>' +
-      '<text x="' + (x + 3).toFixed(1) + '" y="' + (T + 8) + '" font-size="8.5" fill="var(--dim2)">검증</text>';
+      '<text x="' + (x + 3).toFixed(1) + '" y="' + (T + 9) + '" font-size="' + (pres ? 11 : 8.5) + '" fill="var(--dim2)">검증</text>';
   }
   // 예측 구간 라벨
   let futMark = '';
@@ -4117,7 +4268,7 @@ function drawChart(){
     const x = X(hist[N - 1].t);
     futMark = '<line x1="' + x.toFixed(1) + '" y1="' + T + '" x2="' + x.toFixed(1) + '" y2="' + (H - B).toFixed(1) +
       '" stroke="var(--cyan)" stroke-width="1" stroke-dasharray="3 3" opacity=".7"/>' +
-      '<text x="' + (x + 3).toFixed(1) + '" y="' + (H - B - 4) + '" font-size="8.5" fill="var(--cyan)">예측</text>';
+      '<text x="' + (x + 3).toFixed(1) + '" y="' + (H - B - 4) + '" font-size="' + (pres ? 11 : 8.5) + '" fill="var(--cyan)">예측</text>';
   }
 
   const lineOf = function (arr, key){
@@ -4137,11 +4288,11 @@ function drawChart(){
   let dots = '';
   hist.forEach(function (pt, i){
     if (pt.act == null) return;
-    if (i % 2 === 0) dots += '<circle cx="' + X(pt.t).toFixed(1) + '" cy="' + Y(pt.act).toFixed(1) + '" r="2.4" fill="var(--' + lcol(pt.lvl) + ')"/>';
+    if (i % 2 === 0) dots += '<circle cx="' + X(pt.t).toFixed(1) + '" cy="' + Y(pt.act).toFixed(1) + '" r="' + (pres ? 3.2 : 2.4) + '" fill="var(--' + lcol(pt.lvl) + ')"/>';
     if (!isEta && pt.act != null && pt.pr != null && Math.abs(pt.act - pt.pr) > Math.max(rmse * 2, 0.6)){
       const x = X(pt.t), y = Y(pt.act);
-      outlrx += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="4.6" fill="none" stroke="var(--st-bad)" stroke-width="1.6"/>' +
-        '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="1.8" fill="var(--st-bad)"/>';
+      outlrx += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (pres ? 5.6 : 4.6) + '" fill="none" stroke="var(--st-bad)" stroke-width="' + (pres ? 2 : 1.6) + '"/>' +
+        '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (pres ? 2.2 : 1.8) + '" fill="var(--st-bad)"/>';
     }
   });
 
@@ -4159,26 +4310,26 @@ function drawChart(){
       const x = X(hist[i].t);
       const anchor = (k === 0) ? 'start' : (i === N - 1 ? 'end' : 'middle');
       xlab += '<line x1="' + x.toFixed(1) + '" y1="' + (H - B).toFixed(1) + '" x2="' + x.toFixed(1) + '" y2="' + (H - B + 3).toFixed(1) + '" stroke="var(--line2)" stroke-width="1"/>' +
-        '<text x="' + x.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="' + anchor + '" font-size="9" fill="var(--dim2)" font-family="JetBrains Mono,monospace">' + esc(dayLabel(ts[i])) + '</text>';
+        '<text x="' + x.toFixed(1) + '" y="' + (H - 9) + '" text-anchor="' + anchor + '" font-size="' + FSX + '" fill="var(--dim2)" font-family="JetBrains Mono,monospace">' + esc(dayLabel(ts[i])) + '</text>';
     });
   } else {
-    xlab = '<text x="' + L + '" y="' + (H - 8) + '" font-size="9" fill="var(--dim2)" font-family="JetBrains Mono,monospace">' + esc(shortTs(ts[0]).slice(0, 11)) + '</text>' +
-      '<text x="' + (X(lastH.t) - 2).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="end" font-size="9" fill="var(--dim2)" font-family="JetBrains Mono,monospace">' +
+    xlab = '<text x="' + L + '" y="' + (H - 9) + '" font-size="' + FSX + '" fill="var(--dim2)" font-family="JetBrains Mono,monospace">' + esc(shortTs(ts[0]).slice(0, 11)) + '</text>' +
+      '<text x="' + (X(lastH.t) - 2).toFixed(1) + '" y="' + (H - 9) + '" text-anchor="end" font-size="' + FSX + '" fill="var(--dim2)" font-family="JetBrains Mono,monospace">' +
         esc(shortTs(ts[N - 1]).slice(0, 11)) + '</text>';
   }
   /* 예측 +Nh 태그 — 날짜 눈금과 겹치지 않게 일별 차트에서는 위쪽에, 시간 단위 차트에서는 아래 오른쪽에 */
-  const futTag = fut.length ? '<text x="' + (W - R) + '" y="' + (spanDays >= 3 ? 9 : (H - 8)) + '" text-anchor="end" font-size="9" fill="var(--cyan)" font-family="JetBrains Mono,monospace">+' + fut[fut.length - 1].h + 'h</text>' : '';
+  const futTag = fut.length ? '<text x="' + (W - R) + '" y="' + (spanDays >= 3 ? (pres && !narrow ? 12 : 9) : (H - 9)) + '" text-anchor="end" font-size="' + (pres ? (narrow ? 10 : 11.5) : 9) + '" fill="var(--cyan)" font-family="JetBrains Mono,monospace">+' + fut[fut.length - 1].h + 'h</text>' : '';
   const svg =
     '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="실측과 예측 ' + (isEta ? '제거율' : '방류 TOC') + ' 추이">' +
       grid + th + split + futMark +
-      (bandActual ? '<path d="' + bandActual + '" fill="var(--band)" stroke="var(--band-line)" stroke-width=".8"/>' : '') +
-      (bandFut ? '<path d="' + bandFut + '" fill="var(--band)" stroke="var(--band-line)" stroke-width=".8"/>' : '') +
-      '<path d="' + lineOf(hist, 'pr') + '" fill="none" stroke="var(--cyan)" stroke-width="1.5" stroke-dasharray="5 3" stroke-linejoin="round"/>' +
-      (fut.length ? '<path d="' + lineOf(fut, 'pr') + '" fill="none" stroke="var(--cyan)" stroke-width="1.7" stroke-dasharray="2 3" stroke-linejoin="round"/>' : '') +
-      '<path d="' + lineOf(hist, 'act') + '" fill="none" stroke="var(--water)" stroke-width="2" stroke-linejoin="round"/>' +
+      (bandActual ? '<path d="' + bandActual + '" fill="var(--band)" stroke="var(--band-line)" stroke-width="' + (pres ? 1.2 : .8) + '"/>' : '') +
+      (bandFut ? '<path d="' + bandFut + '" fill="var(--band)" stroke="var(--band-line)" stroke-width="' + (pres ? 1.2 : .8) + '"/>' : '') +
+      '<path d="' + lineOf(hist, 'pr') + '" fill="none" stroke="var(--cyan)" stroke-width="' + (pres ? 2.2 : 1.5) + '" stroke-dasharray="5 3" stroke-linejoin="round"/>' +
+      (fut.length ? '<path d="' + lineOf(fut, 'pr') + '" fill="none" stroke="var(--cyan)" stroke-width="' + (pres ? 2.4 : 1.7) + '" stroke-dasharray="2 3" stroke-linejoin="round"/>' : '') +
+      '<path d="' + lineOf(hist, 'act') + '" fill="none" stroke="var(--water)" stroke-width="' + (pres ? 3 : 2) + '" stroke-linejoin="round"/>' +
       dots + outlrx +
-      (fut.length ? '<circle cx="' + X(fut[fut.length - 1].t).toFixed(1) + '" cy="' + Y(fut[fut.length - 1].pr).toFixed(1) + '" r="3" fill="var(--cyan)"/>' : '') +
-      (fut.length ? '<text x="' + (X(fut[fut.length - 1].t) - 4).toFixed(1) + '" y="' + (Y(fut[fut.length - 1].pr) - 7).toFixed(1) + '" text-anchor="end" font-size="10.5" font-weight="700" fill="var(--cyan)" font-family="JetBrains Mono,monospace">' + F(fut[fut.length - 1].pr, 2) + '</text>' : '') +
+      (fut.length ? '<circle cx="' + X(fut[fut.length - 1].t).toFixed(1) + '" cy="' + Y(fut[fut.length - 1].pr).toFixed(1) + '" r="' + (pres ? 4 : 3) + '" fill="var(--cyan)"/>' : '') +
+      (fut.length ? '<text x="' + (X(fut[fut.length - 1].t) - 4).toFixed(1) + '" y="' + (Y(fut[fut.length - 1].pr) - 8).toFixed(1) + '" text-anchor="end" font-size="' + (pres ? 13 : 10.5) + '" font-weight="700" fill="var(--cyan)" font-family="JetBrains Mono,monospace">' + F(fut[fut.length - 1].pr, 2) + '</text>' : '') +
       xlab + futTag +
     '</svg>';
   host.innerHTML = fixVars(svg);
@@ -5548,8 +5699,19 @@ function setPresent(on){
   try { drawChart(); } catch (e) {}
   try { renderContrib(); } catch (e) {}
   if (presentOn){ try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {} }
-  toast(presentOn ? '시연 모드를 켰습니다 — 입력 칸을 접고 핵심 KPI와 예측 그래프만 크게 보입니다' : '시연 모드를 종료했습니다');
+  toast(presentOn ? '시연 모드를 켰습니다 — 관제실 프레젠테이션 화면으로 핵심 KPI와 예측 그래프를 크게 봅니다' : '시연 모드를 종료했습니다');
 }
+/* ---- ITP 로고 클릭: 어느 탭·스크롤·시연 모드에서도 관제 화면(① 관제·운영) 맨 위로 ---- */
+function goHomeTop(){
+  try { setView('ops', true); } catch (e) {}
+  try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch (e) { try { window.scrollTo(0, 0); } catch (e2) {} }
+  const b = $('#brandHome');
+  if (b){
+    b.classList.remove('flash'); void b.offsetWidth; b.classList.add('flash');
+    setTimeout(function () { b.classList.remove('flash'); }, 650);
+  }
+}
+if ($('#brandHome')) $('#brandHome').addEventListener('click', goHomeTop);
 function syncHrt(){
   const v = numin('#inV'), q = numin('#inQ');
   if (v && q && state.hrtAuto) $('#inHrt').value = F(v / q * 24, 1);
