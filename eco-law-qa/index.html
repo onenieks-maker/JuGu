@@ -536,9 +536,13 @@ mark.hmark{background:linear-gradient(180deg, transparent 52%, color-mix(in srgb
       <label for="setModel">모델</label>
       <select id="setModel"></select>
     </div>
-    <p class="sethelp" id="setHelp">AI OFF 에서는 <b>law.go.kr 실시간 법령 조회 + 내장 1,070건 Q&amp;A 검색만</b> 동작하고 AI API는 호출하지 않습니다. 키가 없어도 조회는 그대로 됩니다. 등록한 키는 ‘키 삭제’로 언제든 지울 수 있습니다.</p>
+    <p class="sethelp" id="setHelp">AI OFF 에서는 <b>law.go.kr 실시간 법령 조회 + 내장 1,070건 Q&amp;A 검색만</b> 동작하고 AI API는 호출하지 않습니다. 키가 없어도 조회는 그대로 됩니다. 등록한 키는 ‘키 즉시 삭제’로 언제든 지울 수 있습니다.</p>
+    <label id="setPersistRow" style="display:none;gap:6px;align-items:flex-start;font-size:12px;margin:6px 0 2px">
+      <input type="checkbox" id="setPersist" style="margin-top:3px">
+      <span>이 브라우저에 계속 저장 (창을 닫아도 유지) — 체크하지 않으면 <b>이 창에서만(sessionStorage)</b> 보관되고 창을 닫으면 자동 삭제됩니다.</span>
+    </label>
     <div class="setsheet-actions">
-      <button id="setClear" class="btn danger" type="button">키 삭제</button>
+      <button id="setClear" class="btn danger" type="button">🗑 키 즉시 삭제</button>
       <button id="setSave" class="btn primary" type="button">저장</button>
     </div>
   </div>
@@ -557,6 +561,8 @@ mark.hmark{background:linear-gradient(180deg, transparent 52%, color-mix(in srgb
 </div>
 
 <div id="toast" role="status" aria-live="polite"></div>
+<a id="ghHome" href="../" title="ECO INTELLIGENCE 대문으로" hidden style="position:fixed;left:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:60;display:inline-flex;align-items:center;gap:4px;padding:9px 12px;border-radius:999px;background:var(--card,#fff);border:1px solid var(--line,#cbd5e1);color:var(--ink,#0f172a);font-size:12px;font-weight:700;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.14)">🏠 대문</a>
+<script>try{ if(/github\.io$/.test(location.hostname) || location.protocol === 'file:') document.getElementById('ghHome').hidden = false; }catch(e){}</script>
 <div id="printSheet" aria-hidden="true"></div>
 
 <script>
@@ -2510,6 +2516,111 @@ const LIVE = {
   savedHint: ''
 };
 const STATIC_HOSTS = /(^|\.)github\.io$|(^|\.)pages\.dev$|(^|\.)netlify\.app$|(^|\.)vercel\.app$|(^|\.)web\.app$/;
+
+/* ===== 정적 웹 전용: Gemini 키 저장(기본 sessionStorage) + 브라우저 직접 호출 ===== */
+const LS_AI_LOCAL = NS + 'ai:local';
+const LS_AI_SESS  = NS + 'ai:sess';
+function maskAiKey(k){ k = String(k||''); if(!k) return ''; return k.length <= 8 ? (k.slice(0,2)+'…') : (k.slice(0,6)+'…'+k.slice(-4)); }
+function aiStaticRead(){
+  try{ const s = sessionStorage.getItem(LS_AI_SESS); if(s){ const o = JSON.parse(s); if(o && typeof o === 'object'){ o._persist = false; return o; } } }catch(e){}
+  try{ const l = localStorage.getItem(LS_AI_LOCAL); if(l){ const o2 = JSON.parse(l); if(o2 && typeof o2 === 'object'){ o2._persist = true; return o2; } } }catch(e){}
+  return null;
+}
+function aiStaticWrite(o){
+  try{
+    const data = JSON.stringify({ provider:o.provider, model:o.model, key:o.key, mask:o.mask });
+    localStorage.removeItem(LS_AI_LOCAL); sessionStorage.removeItem(LS_AI_SESS);
+    (o._persist ? localStorage : sessionStorage).setItem(o._persist ? LS_AI_LOCAL : LS_AI_SESS, data);
+  }catch(e){}
+}
+function aiStaticWipe(){ try{ localStorage.removeItem(LS_AI_LOCAL); sessionStorage.removeItem(LS_AI_SESS); }catch(e){} }
+function staticSettingsFrom(o){
+  o = o || {};
+  const provider = (o.provider === 'openai' || o.provider === 'off' || o.provider === 'gemini') ? o.provider : 'gemini';
+  const key = String(o.key || '');
+  const aiOn = (provider !== 'off') && !!key;
+  const model = (o.model && /^[A-Za-z0-9._\-]+$/.test(o.model)) ? o.model : 'gemini-3.1-flash-lite';
+  return { provider:provider, aiOn:aiOn, masked:key ? maskAiKey(key) : '', model:model, models:AI_MODELS };
+}
+function applyStaticSettings(){
+  const o = aiStaticRead() || {};
+  LIVE.settings = staticSettingsFrom(o);
+  LIVE.staticKey = String(o.key || '');
+  LIVE.staticPersist = !!o._persist;
+}
+const LAW_AI_SYS = '당신은 한국 환경·안전 법규 실무 전문가다. 현장 관리자(환경 엔지니어)가 바로 쓸 수 있는 답을 만든다.\n'
+  + '규칙:\n'
+  + '1) 반드시 주어진 [내장 Q&A 근거]만을 바탕으로 하고, 근거에 없는 조문 번호·수치·처분기준을 지어내지 않는다. 근거가 부족하면 즉답에 "확인 필요"를 쓰고 무엇을 확인해야 하는지 적는다.\n'
+  + '2) 정적 페이지에서는 law.go.kr 원문을 실시간 조회하지 않으므로 조문을 인용할 때는 근거에 적힌 법령명·조문만 쓰고, 최종 확인은 국가법령정보센터 원문에서 하라고 한 줄 덧붙인다.\n'
+  + '3) 출력은 아래 키만 가진 JSON 하나. 설명 문장·코드블록 없이 JSON만.\n'
+  + '{"cat":"대기|폐수|UT|화학물질|가스|폐기물|공통","vt":"yes|no|cond|warn|info","answer":"1~2문장 즉답 결론","detail":["실무 해설 3~6개"],"law":{"name":"법령명","art":"조문","eff":"","quote":"조문 발췌·요지","penalty":""},"case":{"t":"사례 제목","b":"유형 사례 2~3문장","p":"대응 포인트 1~2문장"},"tags":["태그 3~6개"]}\n'
+  + '4) cat 은 질문의 주 분야, vt 는 즉답 성격(대상=yes, 비대상=no, 조건부=cond, 의무·주의=warn, 안내=info).\n'
+  + '5) 말투는 짧고 단정하게. "~합니다" 체.';
+function parseJsonLoose(text){
+  if(!text) return null;
+  let t = String(text).trim().replace(/^```(?:json)?/i,'').replace(/```$/,'').trim();
+  try{ return JSON.parse(t); }catch(e){}
+  const i = t.indexOf('{'), j = t.lastIndexOf('}');
+  if(i >= 0 && j > i){ try{ return JSON.parse(t.slice(i, j+1)); }catch(e2){} }
+  return null;
+}
+function staticContextEntries(q){
+  try{ ensureIndex(); }catch(e){}
+  const tokens = String(q||'').trim().split(/\s+/).map(norm).filter(Boolean);
+  let scored = [];
+  const all = BASE.concat(userEntries || []);
+  if(tokens.length){
+    all.forEach(function(e){ if(!e._hay) try{ buildHay(e); }catch(x){} const s = scoreEntry(e, tokens); if(s > 0) scored.push({ e:e, s:s }); });
+  }
+  if(!scored.length){
+    // 토큰 직접 일치가 없으면 일부 토큰(2자 이상)만 겹쳐도 후보로 올린다
+    all.forEach(function(e){ if(!e._hay) return; let s = 0; tokens.forEach(function(t){ if(t.length >= 2 && e._hay.indexOf(t) >= 0) s += 1; }); if(s > 0) scored.push({ e:e, s:s }); });
+  }
+  scored.sort(function(a,b){ return b.s - a.s; });
+  return scored.slice(0, 5).map(function(x){ return x.e; });
+}
+function staticEntryFromAi(obj, query, model){
+  const cat = (obj && obj.cat && ['대기','폐수','UT','화학물질','가스','폐기물','공통'].indexOf(obj.cat) >= 0) ? obj.cat : '공통';
+  const vt = (obj && obj.vt && VT[obj.vt]) ? obj.vt : 'info';
+  const law = (obj && obj.law && typeof obj.law === 'object') ? obj.law : {};
+  const cs = (obj && obj.case && typeof obj['case'] === 'object') ? obj['case'] : {};
+  let detail = (obj && obj.detail) || [];
+  if(typeof detail === 'string') detail = [detail];
+  detail = detail.map(function(s){ return String(s||'').trim(); }).filter(Boolean).slice(0, 8);
+  let tags = (obj && obj.tags) || [];
+  if(typeof tags === 'string') tags = [tags];
+  tags = tags.map(function(s){ return String(s||'').trim(); }).filter(Boolean).slice(0, 8);
+  if(!tags.length) tags = ['정적 웹', 'Gemini'];
+  let h = 0; const s = 'static|' + norm(query);
+  for(let i=0;i<s.length;i++){ h = ((h << 5) - h + s.charCodeAt(i)) | 0; }
+  const eid = 'L' + Math.abs(h).toString(36).toUpperCase().slice(0, 10);
+  return {
+    id: eid, cat: cat, cats: [cat], q: String(query||'').trim(), vt: vt, verdict: VT[vt], tags: tags,
+    answer: String((obj && obj.answer) || '').trim(), detail: detail,
+    law: { name: String(law.name||'').trim(), art: String(law.art||'').trim(), eff: String(law.eff||'').trim(), src:'요지', quote: String(law.quote||'').trim(), penalty: String(law.penalty||'').trim() },
+    'case': { t: String(cs.t||'').trim(), b: String(cs.b||'').trim(), p: String(cs.p||'').trim() },
+    rel: [], isUser: true, source: 'live',
+    live: { retrieved_at: new Date().toISOString().slice(0,10), via: '정적 웹 · 내장 ' + BASE.length + '건 검색 + Google Gemini ' + model, articles: [] }
+  };
+}
+async function geminiStaticCall(key, model, sys, userText, jsonMode){
+  const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model || 'gemini-3.1-flash-lite') + ':generateContent';
+  const body = { system_instruction: { parts: [{ text: sys }] }, contents: [{ role: 'user', parts: [{ text: userText }] }],
+    generationConfig: { temperature: 0.2, maxOutputTokens: 1400 } };
+  if(jsonMode) body.generationConfig.responseMimeType = 'application/json';
+  const ctl = new AbortController(); const tm = setTimeout(function(){ ctl.abort(); }, 20000);
+  let r;
+  try{
+    r = await fetch(url, { method:'POST', headers: { 'Content-Type':'application/json', 'x-goog-api-key': key }, body: JSON.stringify(body), signal: ctl.signal });
+  } finally { clearTimeout(tm); }
+  const d = await r.json().catch(function(){ return {}; });
+  if(!r.ok){ throw new Error(((d && d.error && d.error.message) || ('HTTP ' + r.status)).slice(0, 200)); }
+  const c = ((d.candidates || [])[0] || {});
+  const txt = (((c.content || {}).parts) || []).map(function(p){ return (p && p.text) || ''; }).join('');
+  if(!String(txt).trim()) throw new Error('AI 응답이 비어 있습니다 (안전 필터 가능)');
+  return { text: txt, model: model, usage: d.usageMetadata || null };
+}
+
 const LS_PROMPT = NS + 'prompt:last';
 const PROMPT_TEXT = 'ECO-LAW Q&A 미니앱에서 방금 찾은 법령 질문(저장된 ecoqa:prompt:last)을 law.go.kr 실시간 조회 + 실제 조문·사례까지 정리해줘';
 
@@ -2556,14 +2667,14 @@ function applyLoad(init){
   LIVE.settings = settingFromPub(init);
 }
 function detectMode(){
-  if(isStaticHost()){ LIVE.mode = 'static'; renderMode(); return; }
+  if(isStaticHost()){ LIVE.mode = 'static'; applyStaticSettings(); renderMode(); return; }
   if(window.initialData && window.initialData.backend){
     applyLoad(window.initialData); LIVE.mode = 'backend'; renderMode(); refreshStatus(); return;
   }
   apiCall('GET', 'api/status').then(function(st){
     if(st && st.backend){ LIVE.mode = 'backend'; LIVE.status = st; LIVE.settings = settingFromPub(st.ai || st); renderMode(); }
-    else { LIVE.mode = 'static'; renderMode(); }
-  }).catch(function(){ LIVE.mode = 'offline'; renderMode(); });
+    else { LIVE.mode = 'static'; applyStaticSettings(); renderMode(); }
+  }).catch(function(){ LIVE.mode = 'offline'; applyStaticSettings(); renderMode(); });
 }
 function refreshStatus(){
   apiCall('GET', 'api/status').then(function(st){
@@ -2587,10 +2698,12 @@ function renderMode(){
     b.innerHTML = '<i></i><span><b>LIVE</b> 백엔드 가동 · ' + esc(lawTxt) + ' · ' + aiTxt + ' · 누적 <b>' + liveEntries.length + '</b>건</span>';
   } else if(LIVE.mode === 'static'){
     b.className = 'mode static';
-    b.innerHTML = '<i></i><span>정적 웹 모드 · 내장 ' + BASE.length + '건 + 개인 메모 · 실시간 법령/AI(기본 Gemini)는 피클 미니앱에서 동작</span>';
+    const ss = LIVE.settings || {};
+    const aiBit = (ss.provider === 'off') ? 'Gemini AI OFF' : (ss.aiOn ? ('Gemini AI 사용 가능 · ' + esc(ss.model || '')) : 'Gemini AI 키 미입력(키 입력 시 즉시 동작)');
+    b.innerHTML = '<i></i><span>정적 웹 모드 · 내장 <b>' + BASE.length + '</b>건 검색 + ' + aiBit + ' · law.go.kr 원문 스크래핑은 피클 미니앱 전용</span>';
   } else if(LIVE.mode === 'offline'){
     b.className = 'mode offline';
-    b.innerHTML = '<i></i><span>백엔드에 연결되지 않아 정적 모드로 동작 중 — 내장 ' + BASE.length + '건 + 개인 메모 (실시간 법령/AI는 피클 미니앱에서 동작)</span>';
+    b.innerHTML = '<i></i><span>백엔드에 연결되지 않아 정적 모드로 동작 중 — 내장 ' + BASE.length + '건 + 개인 메모 · Gemini AI는 키 입력 시 동작 · law.go.kr 원문 스크래핑은 피클 미니앱 전용</span>';
   } else {
     b.className = 'mode';
     b.innerHTML = '<i></i><span>백엔드 확인 중…</span>';
@@ -2647,9 +2760,30 @@ function renderLive(){
   h += '<div class="live-body">';
 
   if(LIVE.mode === 'static' || LIVE.mode === 'offline'){
-    h += '<div class="live-note info">이 파일은 <b>정적 웹</b>으로 열려 있어 law.go.kr 실시간 조회·AI 백엔드를 부를 수 없습니다. 기본 ' + BASE.length + '건 검색·즐겨찾기·메모·아웃팅은 그대로 동작합니다. 실시간 확장은 <b>피클 앱의 ECO-LAW Q&A</b>에서, 또는 아래 버튼으로 뮤휴에게 바로 부탁하세요.</div>'
-      + '<div class="live-actions"><a class="lbtn light" href="prompt:' + esc(PROMPT_TEXT) + '">🤖 뮤휴에게 실시간 법령·사례 조회 시키기</a>'
-      + '<button class="lbtn light" type="button" data-act="set-open">⚙️ AI·실시간 설정</button></div>';
+    const q0 = LIVE.q || state.q || '';
+    const sd = LIVE.settings || {};
+    const hasKey = !!LIVE.staticKey && sd.provider !== 'off';
+    h += '<div class="live-note info">이 페이지는 <b>정적 웹(GitHub Pages)</b>입니다 — <b>내장 ' + BASE.length + '건 검색</b>은 키 없이 동작하고, <b>Gemini API 키를 ⚙️ AI·실시간 설정에 입력하면 Google Gemini AI 질의가 즉시 동작</b>합니다. <b>국가법령정보센터(law.go.kr) 원문 실시간 스크래핑</b>은 <b>피클 앱의 ECO-LAW Q&amp;A</b> 전용입니다.</div>';
+    if(q0){
+      h += '<div class="live-actions">'
+        + (hasKey ? ('<button class="lbtn light" type="button" data-act="live-run">🤖 Gemini AI에게 질문하기' + (LIVE.aiBusy ? ' (진행 중…)' : '') + '</button>')
+                  : '<button class="lbtn light" type="button" data-act="set-open">⚙️ Gemini API 키 넣기</button>')
+        + '<a class="lbtn light" href="prompt:' + esc(PROMPT_TEXT) + '">🤖 뮤휴에게 실시간 법령·사례 조회 시키기</a>'
+        + '<button class="lbtn light" type="button" data-act="set-open">⚙️ AI·실시간 설정</button></div>';
+    } else {
+      h += '<div class="live-actions"><button class="lbtn light" type="button" data-act="set-open">⚙️ AI·실시간 설정</button>'
+        + '<a class="lbtn light" href="prompt:' + esc(PROMPT_TEXT) + '">🤖 뮤휴에게 실시간 법령·사례 조회 시키기</a></div>';
+    }
+    if(LIVE.aiBusy) h += '<div class="live-note info"><span class="spin"></span> 내장 ' + BASE.length + '건에서 근거를 찾아 Gemini 가 답을 정리하는 중입니다…</div>';
+    if(LIVE.err) h += '<div class="live-note err">' + esc(LIVE.err) + '</div>';
+    if(LIVE.aiErr) h += '<div class="live-note err">' + esc(LIVE.aiErr) + '</div>';
+    if(LIVE.res) h += '<div class="live-note info" style="font-size:11.3px">근거: 내장 Q&amp;A ' + ((LIVE.res.evidence || []).length) + '건 · ' + esc(LIVE.res.ai_model || sd.model || '') + (LIVE.res.fetched_at ? ' · ' + esc(LIVE.res.fetched_at) : '') + '</div>';
+    if(LIVE.draft){
+      h += '<div class="live-draft-wrap">' + draftHTML(LIVE.draft) + '</div>';
+      const savedNow = liveEntries.some(function(x){ return x.id === LIVE.draft.id; });
+      h += '<div class="live-actions">' + (savedNow ? '<span class="live-note info" style="margin:0">✅ 이 앱에 저장됨 — 검색·아웃팅에 바로 포함됩니다</span>' : '<button class="lbtn light" type="button" data-act="live-save">이 결과를 Q&A에 저장</button>') + '</div>';
+    }
+    if(LIVE.savedHint) h += '<div class="live-note info">' + esc(LIVE.savedHint) + '</div>';
     h += '</div></div>';
     p.innerHTML = h;
     return;
@@ -2720,7 +2854,9 @@ function openLive(){
   LIVE.savedHint = '';
   const q = ((state.q || '') + '').trim();
   if(LIVE.mode === 'static' || LIVE.mode === 'offline'){
-    LIVE.q = q; renderLive(); scrollLive(); return;
+    LIVE.q = q; renderLive(); scrollLive();
+    if(q && LIVE.settings && LIVE.settings.provider !== 'off' && LIVE.staticKey && (!LIVE.res || LIVE.res.query !== q) && !LIVE.aiBusy) runLiveStatic(q);
+    return;
   }
   if(!q){ renderLive(); toast('먼저 검색창에 궁금한 말을 입력하세요 (예: 방류벽)'); try{ $('#q').focus(); }catch(e){} return; }
   LIVE.q = q;
@@ -2736,6 +2872,7 @@ function scrollLive(){
 async function runLive(q){
   q = (q || '').trim();
   if(!q){ toast('검색어를 입력하세요'); return; }
+  if(LIVE.mode === 'static' || LIVE.mode === 'offline'){ return runLiveStatic(q); }
   if(LIVE.mode !== 'backend'){ renderLive(); return; }
   const cat = state.cat === 'all' ? '' : state.cat;
   LIVE.busy = true; LIVE.aiBusy = false; LIVE.err = ''; LIVE.aiErr = ''; LIVE.q = q; LIVE.res = null; LIVE.draft = null; LIVE.savedHint = '';
@@ -2755,6 +2892,38 @@ async function runLive(q){
     LIVE.mode = 'offline'; renderMode(); renderLive();
   }
 }
+async function runLiveStatic(q){
+  /* 정적 웹(GitHub Pages): law.go.kr 스크래핑 대신 내장 Q&A 근거 + Google Gemini 직접 호출 */
+  q = String(q || '').trim();
+  if(!q){ toast('검색어를 입력하세요'); return; }
+  const sd = LIVE.settings || {};
+  LIVE.q = q; LIVE.err = ''; LIVE.aiErr = ''; LIVE.savedHint = '';
+  if(sd.provider === 'off'){ LIVE.err = 'AI OFF 상태입니다 — ⚙️ AI·실시간 설정에서 Google Gemini 를 켜고 키를 넣으면 AI 질의가 동작합니다.'; renderLive(); return; }
+  const key = LIVE.staticKey || '';
+  if(!key){ LIVE.err = 'Gemini API 키가 없습니다 — ⚙️ AI·실시간 설정에서 키를 입력하세요(기본 이 창에서만 보관 · 창을 닫으면 자동 삭제).'; renderLive(); return; }
+  const model = sd.model || 'gemini-3.1-flash-lite';
+  LIVE.aiBusy = true; LIVE.res = null; LIVE.draft = null;
+  renderLive();
+  try{
+    const ev = staticContextEntries(q);
+    const evTxt = ev.map(function(e, i){
+      return (i+1) + ') [' + (e.cat||'') + '] Q: ' + (e.q||'') + '\n   즉답: ' + (e.answer||'') + '\n   해설: ' + ((e.detail||[]).join(' / ')) + '\n   근거: ' + ((e.law && (e.law.name + ' ' + (e.law.art||''))) || '-') + ((e.law && e.law.quote) ? (' — ' + e.law.quote) : '');
+    }).join('\n');
+    const cat = state.cat === 'all' ? '' : state.cat;
+    const userText = '[질문]\n' + q + '\n\n[분야]\n' + (cat || '미지정') + '\n\n[내장 Q&A 근거 — ' + BASE.length + '건 중 관련 상위 ' + ev.length + '건 · ' + new Date().toISOString().slice(0,10) + ']\n' + (evTxt || '(관련 내장 Q&A 근거 없음)');
+    const got = await geminiStaticCall(key, model, LAW_AI_SYS, userText, true);
+    const obj = parseJsonLoose(got.text) || { answer: String(got.text||'').slice(0, 800), detail: [] };
+    const entry = staticEntryFromAi(obj, q, got.model || model);
+    LIVE.res = { query: q, category: cat, evidence: ev.map(function(e){ return e.id; }), ai_model: got.model || model, fetched_at: new Date().toISOString().slice(0,16).replace('T',' ') };
+    LIVE.draft = entry;
+    LIVE.aiBusy = false;
+    renderLive();
+  }catch(e){
+    LIVE.aiBusy = false;
+    LIVE.aiErr = 'AI 질의 실패: ' + ((e && e.message) ? e.message : e) + ' — 정적 웹에서는 Google Gemini 만 직접 호출합니다(키·모델·네트워크 확인).';
+    renderLive();
+  }
+}
 async function runAi(){
   if(!LIVE.res) return;
   LIVE.aiBusy = true; LIVE.aiErr = ''; renderLive();
@@ -2767,6 +2936,16 @@ async function runAi(){
 }
 async function saveDraft(){
   if(!LIVE.draft) return;
+  if(LIVE.mode !== 'backend'){
+    try{
+      const e = normalizeLive(LIVE.draft);
+      if(!e) return;
+      lsSet(LS_USER + e.id, JSON.stringify(e)); loadUser(); mergeLiveEntry(e);
+      LIVE.savedHint = '저장했습니다 — 이 브라우저(localStorage)에 쌓이고 검색·아웃팅에 포함됩니다';
+      toast('Q&A에 저장했습니다'); renderLive(); render();
+    }catch(err){ toast('저장 실패'); }
+    return;
+  }
   try{
     const r = await apiCall('POST', 'api/custom', { entry: LIVE.draft });
     if(r && r.ok && r.entry){ mergeLiveEntry(r.entry); LIVE.savedHint = '저장했습니다 — 이 앱에 계속 쌓이고 검색·아웃팅에 포함됩니다'; toast('Q&A에 저장했습니다'); renderLive(); render(); return; }
@@ -2799,6 +2978,21 @@ async function deleteLive(id){
 function renderSettingsState(){
   const el = $('#setState');
   if(!el) return;
+  if(LIVE.mode !== 'backend'){
+    const s = LIVE.settings || {};
+    const pv = s.provider || 'gemini';
+    let aiTxt;
+    if(pv === 'off') aiTxt = 'AI OFF (호출 안 함)';
+    else if(s.aiOn) aiTxt = 'Gemini ' + (s.masked || '키 등록됨') + (LIVE.staticPersist ? ' · 이 브라우저에 계속 저장' : ' · 이 창에서만(창 닫으면 삭제)');
+    else aiTxt = 'Gemini 키 없음';
+    let h2 = '';
+    h2 += '<span class="off">정적 웹 모드(서버 없음)</span>';
+    h2 += '<span class="off">law.go.kr 원문 스크래핑 — 피클 앱 전용</span>';
+    h2 += '<span class="' + (s.aiOn ? 'on' : 'off') + '">' + esc(aiTxt) + '</span>';
+    h2 += '<span>내장 ' + BASE.length + '건 검색 사용 가능</span>';
+    el.innerHTML = h2;
+    return;
+  }
   const st = LIVE.status || {};
   const lawOk = !!(st.law && st.law.connected);
   const lawTxt = st.law ? (lawOk ? 'law.go.kr 연결 정상' + (st.law.ms ? ' · ' + st.law.ms + 'ms' : '') : 'law.go.kr 응답 지연') : 'law.go.kr 확인 전';
@@ -2833,29 +3027,53 @@ function openSettings(){
   const pEl = $('#setProvider');
   if(pEl) pEl.value = pv;
   fillModelOptions(pv === 'off' ? 'gemini' : pv, LIVE.settings.model);
+  const isStatic = LIVE.mode !== 'backend';
   const help = $('#setHelp');
   if(help){
-    help.innerHTML = (LIVE.mode === 'backend')
+    help.innerHTML = (!isStatic)
       ? '키는 이 앱의 서버(내 PC 안 <code>data/settings.json</code>, 권한 0600)에만 저장되고 GitHub·외부로 나가지 않습니다. AI OFF 에서는 <b>law.go.kr 실시간 조회 + 내장 Q&amp;A 검색</b>만 동작합니다.'
-      : '지금은 <b>정적 웹 모드</b>라 설정을 저장할 서버가 없습니다. 실시간 조회·AI 설정은 <b>피클 앱의 ECO-LAW Q&A</b>에서 하세요.';
+      : '지금은 <b>정적 웹 모드(GitHub Pages)</b>입니다. <b>내장 ' + BASE.length + '건 검색</b>은 키 없이 동작하고, <b>Gemini API 키를 넣으면 브라우저가 Google Gemini 를 직접 호출</b>해 AI 질의가 즉시 동작합니다(Google Gemini 전용 · OpenAI 는 피클 앱). <b>law.go.kr 원문 실시간 스크래핑은 피클 앱 전용</b>입니다. 키는 서버로 나가지 않고 이 브라우저에만 보관됩니다.';
   }
+  const pr = $('#setPersistRow');
+  if(pr){ pr.style.display = isStatic ? 'flex' : 'none'; if(isStatic) pr.style.display = 'flex'; }
+  const pc = $('#setPersist'); if(pc) pc.checked = !!LIVE.staticPersist;
+  const openaiOpt = pEl ? pEl.querySelector('option[value="openai"]') : null;
+  if(openaiOpt) openaiOpt.disabled = isStatic;
   const saveBtn = $('#setSave'), clearBtn = $('#setClear');
-  const ro = LIVE.mode !== 'backend';
-  ['#setProvider','#setModel','#setKey'].forEach(function(sel){ const el = $(sel); if(el) el.disabled = ro; });
-  if(saveBtn) saveBtn.disabled = ro;
-  if(clearBtn) clearBtn.disabled = ro;
+  ['#setProvider','#setModel','#setKey'].forEach(function(sel){ const el = $(sel); if(el) el.disabled = false; });
+  if(saveBtn) saveBtn.disabled = false;
+  if(clearBtn) clearBtn.disabled = false;
   renderSettingsState();
   const ov = $('#setOverlay'); if(ov) ov.hidden = false;
 }
 function closeSettings(){ const ov = $('#setOverlay'); if(ov) ov.hidden = true; }
 async function saveSettings(){
-  if(LIVE.mode !== 'backend'){ toast('정적 웹 모드에서는 저장할 수 없습니다'); return; }
   let key = ($('#setKey') && $('#setKey').value || '').trim();
   let provider = ($('#setProvider') && $('#setProvider').value) || LIVE.settings.provider || 'gemini';
   const model = ($('#setModel') && $('#setModel').value) || LIVE.settings.model;
   // 키 접두사로 제공자 자동 보정: AIza…/AQ.… → Gemini, sk-… → OpenAI
   if(key.indexOf('AIza') === 0 || key.indexOf('AQ.') === 0) provider = 'gemini';
   else if(key.indexOf('sk-') === 0) provider = 'openai';
+  if(LIVE.mode !== 'backend'){
+    /* 정적 웹: 브라우저 저장(기본 sessionStorage) + Gemini 직접 호출 */
+    if(provider === 'openai'){ toast('정적 웹에서는 Google Gemini 만 동작합니다 — 제공자를 Gemini 로 바꾸세요'); return; }
+    if(key && !/^(AIza[A-Za-z0-9_\-]{20,}|AQ\.[A-Za-z0-9_.\-]{20,})$/.test(key)){ toast('Gemini 키는 AIza… 또는 AQ.… 로 시작합니다'); return; }
+    const cur = aiStaticRead() || {};
+    const useKey = key || cur.key || '';
+    if(provider !== 'off' && !useKey){ toast('API 키를 입력하거나 AI OFF 를 선택하세요'); return; }
+    const persist = !!($('#setPersist') && $('#setPersist').checked);
+    const out = { provider: provider, model: model || 'gemini-3.1-flash-lite', key: useKey, mask: maskAiKey(useKey), _persist: persist };
+    aiStaticWrite(out);
+    LIVE.settings = staticSettingsFrom(out);
+    LIVE.staticKey = useKey; LIVE.staticPersist = persist;
+    toast('저장했습니다 — ' + (provider === 'off' ? 'AI OFF' : ('Gemini ' + out.model + (useKey ? '' : ' · 키 없음') + ' · ' + (persist ? '이 브라우저에 계속 저장' : '이 창에서만(창 닫으면 삭제)'))));
+    $('#setKey').value = '';
+    if($('#setProvider')) $('#setProvider').value = provider;
+    fillModelOptions(provider === 'off' ? 'gemini' : 'gemini', out.model);
+    renderSettingsState(); renderMode();
+    if(LIVE.open) renderLive();
+    return;
+  }
   if(!key && provider !== 'off' && !LIVE.settings.aiOn){ toast('API 키를 입력하거나 AI OFF 를 선택하세요'); return; }
   const btn = $('#setSave'); if(btn){ btn.disabled = true; btn.textContent = '저장 중…'; }
   try{
@@ -2875,7 +3093,16 @@ async function saveSettings(){
   if(btn){ btn.disabled = false; btn.textContent = '저장'; }
 }
 async function clearSettings(){
-  if(LIVE.mode !== 'backend') return;
+  if(LIVE.mode !== 'backend'){
+    /* 키 즉시 삭제 — sessionStorage·localStorage 모두 지운다 */
+    aiStaticWipe();
+    LIVE.staticKey = ''; LIVE.staticPersist = false;
+    LIVE.settings = staticSettingsFrom({ provider: (LIVE.settings && LIVE.settings.provider === 'off') ? 'off' : 'gemini' });
+    toast('저장된 키를 즉시 삭제했습니다');
+    renderSettingsState(); renderMode();
+    if(LIVE.open) renderLive();
+    return;
+  }
   try{
     const r = await apiCall('POST', 'api/settings', { clear: true });
     if(r && r.ok){ LIVE.settings = settingFromPub(r.ai || r.openai || {}); toast('키를 삭제했습니다'); renderSettingsState(); renderMode(); }
