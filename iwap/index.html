@@ -1151,6 +1151,17 @@ function fmtN(v, dec, unit) {
   return s + (unit ? ' ' + unit : '');
 }
 function worse(a, b) { return (STATUS_ORDER[a] || 0) >= (STATUS_ORDER[b] || 0) ? a : b; }
+function rateSpanH(x) { var h = x && x.rate_span_h != null ? Number(x.rate_span_h) : null; return (h && isFinite(h) && h > 0) ? h : 1; }
+function rateSpanShort(x) { var h = rateSpanH(x); var r = Math.round(h * 10) / 10; return (Math.abs(r - Math.round(r)) < 0.05 ? String(Math.round(r)) : String(r)) + 'h'; }
+function rateSpanLabel(x) {
+  var h = rateSpanH(x);
+  if (Math.abs(h - 1) < 0.06) return '1시간';
+  if (Math.abs(h - 24) < 0.6) return '24시간';
+  if (h >= 48) return String(Math.round(h / 24)) + '일';
+  var r = Math.round(h * 10) / 10;
+  return (Math.abs(r - Math.round(r)) < 0.05 ? String(Math.round(r)) : String(r)) + '시간';
+}
+function limTxt(v) { if (v == null || isNaN(v)) return '—'; var n = Number(v); return (Math.round(n) === n) ? String(n) : String(Math.round(n * 10) / 10); }
 
 function classify(value, limits, kind) {
   if (value == null) return 'unknown';
@@ -1344,7 +1355,7 @@ function analyzeSensor(cfg, s, series, intervalMin, refDt, isoBase, nTotal) {
     tag: s.tag, name: s.name, unit: s.unit, module: s.module, kind: s.kind, tank: s.tank || null,
     chem: s.chem || null, decimals: s.decimals, limits: lim, n: vals.length, sufficiency: 'ok', note: null,
     value: null, ts: null, source: null, status: 'unknown', stats: null, slope_per_hour: null, slope_ci: null,
-    rate_1h: null, ewma: null, z: null, forecast: {}, eta: null, excursion_prob: null, flags: [], series: [],
+    rate_1h: null, rate_span_h: null, ewma: null, z: null, forecast: {}, eta: null, excursion_prob: null, flags: [], series: [],
     design: s.design == null ? null : s.design
   };
   out.seriesN = vals.length;
@@ -1387,13 +1398,16 @@ function analyzeSensor(cfg, s, series, intervalMin, refDt, isoBase, nTotal) {
     out.note = '데이터 부족(' + vals.length + '점 < ' + MIN_TREND + '점) — 규칙 기반(상하한·변화율)만 가동 / 예측 중단';
   }
 
-  // 1시간 변화율
+  // 직전 실측 대비 변화량 — 실제 경과 구간(시간)을 rate_span_h 에 기록해 라벨과 일치시킨다.
   var curDt = tsParse(series[series.length - 1][0]);
   if (curDt) {
     for (var i = series.length - 1; i >= 0; i--) {
       var d = tsParse(series[i][0]);
       if (d && (curDt.getTime() - d.getTime()) / 1000 >= 3300) {
-        if (series[i][1] != null) out.rate_1h = rd(last[1] - series[i][1], s.decimals + 1);
+        if (series[i][1] != null) {
+          out.rate_1h = rd(last[1] - series[i][1], s.decimals + 1);
+          out.rate_span_h = rd((curDt.getTime() - d.getTime()) / 3600000, 2);
+        }
         break;
       }
     }
@@ -1450,14 +1464,15 @@ function analyzeTanks(cfg, sensors) {
       source: null, ts: null, retention_h: null
     };
     if (sa) {
-      item.level = sa.value; item.pct = rd(tankPct(t, sa.value) || 0, 1);
-      item.volume_est_m3 = rd(tankVolumeAt(t, sa.value), 1);
+      var hasLv = sa.value != null;
+      item.level = sa.value; item.pct = hasLv ? rd(tankPct(t, sa.value), 1) : null;
+      item.volume_est_m3 = hasLv ? rd(tankVolumeAt(t, sa.value), 1) : null;
       item.status = sa.status; item.source = sa.source; item.ts = sa.ts; item.slope_per_hour = sa.slope_per_hour;
       var eta = sa.eta;
       if (eta && eta.direction === 'up') { if (eta.label === '수조 상한') item.eta_high_min = eta.minutes; else item.eta_alarm_min = eta.minutes; }
       if (eta && eta.direction === 'down') item.eta_low_min = eta.minutes;
       var qs = inTag ? sensors[inTag] : null, q = qs ? qs.value : null;
-      if (q && q > 0) item.retention_h = rd(tankVolumeAt(t, sa.value) / q, 2);
+      if (sa.value != null && q && q > 0) item.retention_h = rd(tankVolumeAt(t, sa.value) / q, 2);
     }
     out.push(item);
   });
@@ -1471,7 +1486,7 @@ function analyzeChemicals(cfg, sensors, intervalMin) {
     var item = {
       id: c.id, name: c.name, chem: c.chem, conc_pct: c.conc_pct, capacity_L: c.capacity_L,
       target_dose: c.target_dose, unit: c.unit, level_tag: tag, dose_tag: chemDoseTag(c),
-      targets: c.targets || [], note: c.note || '', level_pct: null, current_L: c.current_L,
+      targets: c.targets || [], note: c.note || '', level_pct: null, current_L: null,
       status: 'unknown', consume_L_per_h: null, eta_empty_min: null, dose_actual: null, dose_ratio: null,
       source: null, ts: null, method: null
     };
@@ -1622,7 +1637,7 @@ function diagnose(cfg, sensors, tanks, chems, balance, corr, intervalMin) {
     var chg = inq.rate_1h / Math.max(1e-6, Math.abs(inq.value)) * 100;
     if (Math.abs(chg) >= 25 && inq.status !== 'normal') {
       lvl = worse(lvl, 'caution');
-      ev.push('유입유량 1시간 변화 ' + (chg >= 0 ? '+' : '') + chg.toFixed(0) + '% (' + fmtN(inq.rate_1h, 1) + ' m³/h) — 급변');
+      ev.push('유입유량 ' + rateSpanLabel(inq) + ' 변화 ' + (chg >= 0 ? '+' : '') + chg.toFixed(0) + '% (' + fmtN(inq.rate_1h, 1) + ' m³/h) — 급변');
     }
   }
   if (lvl !== 'normal') {
@@ -1632,8 +1647,13 @@ function diagnose(cfg, sensors, tanks, chems, balance, corr, intervalMin) {
       ['유량조정조로 부하 분산(단시간 체류 확보)', '중화 약품 주입량을 수동으로 조정(운전원 판단)', '실험실 분석 결과 확인 전까지 방류수질 감시 강화'],
       null, '유입 pH·수질은 패턴만으로 원인 단정 불가 — 현장 시료 확인 필요'));
   } else {
-    var n1 = (!raw || raw.value == null) ? '유입 pH 데이터 없음 — 판정 불가' : null;
-    out.push(scn('ABNORMAL_INFLUENT', '비정상 유입', 'normal', false, ['유입 pH·유량이 정상 범위'], null, null, null, null, n1, !!(raw && raw.value != null)));
+    var evN1 = [], notes1 = [], ok1 = true;
+    if (raw && raw.value != null) evN1.push('유입 pH ' + fmtN(raw.value, 2) + ' — 정상 범위');
+    if (inq && inq.value != null) evN1.push('유입유량 ' + fmtN(inq.value, 1, 'm³/h') + ' — 정상 범위');
+    if (!raw || raw.value == null) { notes1.push('유입 pH 데이터 없음 — 판정 불가'); ok1 = false; }
+    if (!inq || inq.value == null) { notes1.push('유입유량 데이터 없음 — 판정 제한'); ok1 = false; }
+    if (!toc || toc.value == null) { notes1.push('TOC 데이터 없음 — 수질 기준 미확인'); ok1 = false; }
+    out.push(scn('ABNORMAL_INFLUENT', '비정상 유입', ok1 ? 'normal' : 'unknown', false, evN1.length ? evN1 : ['유입 수질·유량 데이터 없음'], null, null, null, null, notes1.length ? notes1.join(' · ') : null, ok1));
   }
 
   /* 2. 수리학적 과부하 — 간헐 운전 기준: 유입·방류 유량 정상 상한(0~40 m³/h의 상한 40) 초과 시에만 과부하 판정 */
@@ -1677,11 +1697,14 @@ function diagnose(cfg, sensors, tanks, chems, balance, corr, intervalMin) {
       ['유입 유량을 조정조로 우회·저류', '이송펌프 추가 가동(수동)', '방류 펌프 가동으로 방류조 수위 확보'],
       null, '간헐 운전 정상 상한(40 m³/h) 기준의 계산값이며, 실제 처리한계는 운전 조건에 따라 다름'));
   } else {
-    var evNorm = [];
+    var evNorm = [], notes2 = [];
     if (V('in_q') != null) evNorm.push('유입유량 ' + fmtN(V('in_q') || 0, 1, 'm³/h') + ' — 정상 상한 ' + fmtN(flowUpper, 1, 'm³/h') + ' 이내 (정상 10~40 m³/h, 대기 0 포함)');
     if (outFlowS && outFlowS.value != null) evNorm.push('방류유량 ' + fmtN(outFlowS.value, 1, 'm³/h') + ' — 정상 상한 ' + fmtN(outUpper, 1, 'm³/h') + ' 이내');
-    out.push(scn('HYDRAULIC_OVERLOAD', '수리학적 과부하', 'normal', false, evNorm,
-      null, null, null, null, V('in_q') == null ? '유입유량 데이터 없음' : null, V('in_q') != null));
+    if (V('in_q') == null) notes2.push('유입유량 데이터 없음');
+    if (!(outFlowS && outFlowS.value != null)) notes2.push('방류유량 데이터 없음');
+    var ok2 = V('in_q') != null && !!(outFlowS && outFlowS.value != null);
+    out.push(scn('HYDRAULIC_OVERLOAD', '수리학적 과부하', ok2 ? 'normal' : 'unknown', false, evNorm,
+      null, null, null, null, notes2.length ? notes2.join(' · ') : null, ok2));
   }
 
   /* 3. 월류/저수위 위험 */
@@ -1717,8 +1740,9 @@ function diagnose(cfg, sensors, tanks, chems, balance, corr, intervalMin) {
       ['방류펌프 가동 또는 이송펌프로 다음 공정 이송', '유입 조정조로 부하 분산', '약품·슬러지 인발로 수위 여유 확보'],
       tankHit, '도달 예상시간은 선형 추세 외삽값 — 유량 변동 시 달라질 수 있음'));
   } else {
-    out.push(scn('OVERFLOW_LOW_LEVEL', '월류/저수위 위험', 'normal', false, ['모든 수조 수위가 정상 범위'], null, null, null, null, null,
-      tanks.some(function (t) { return t.level != null; })));
+    var ok3 = tanks.some(function (t) { return t.level != null; });
+    out.push(scn('OVERFLOW_LOW_LEVEL', '월류/저수위 위험', ok3 ? 'normal' : 'unknown', false, ok3 ? ['모든 수조 수위가 정상 범위'] : ['수조 수위 데이터 없음'], null, null, null, null, ok3 ? null : '수조 수위 데이터 없음 — 판정 불가',
+      ok3));
   }
 
   /* 4. pH 조정공정 이상 */
@@ -1732,13 +1756,15 @@ function diagnose(cfg, sensors, tanks, chems, balance, corr, intervalMin) {
     conf = neu.status === 'warning' || neu.status === 'danger';
   }
   if (outph && outph.value != null) {
-    if (!(outph.value >= 5.8 && outph.value <= 8.6)) {
-      lvl = (outph.value < 5.5 || outph.value > 9.0) ? 'danger' : 'warning';
+    var wLim4 = (outph.limits && outph.limits.warning) || [5.8, 8.6];
+    var nLim4 = (outph.limits && outph.limits.normal) || [6.2, 8.4];
+    if (!(outph.value >= wLim4[0] && outph.value <= wLim4[1])) {
+      lvl = outph.status === 'danger' ? 'danger' : 'warning';
       conf = true;
-      ev.push('방류 pH ' + fmtN(outph.value, 2) + ' — 배출허용기준 5.8~8.6 초과 (' + outph.name + ')');
+      ev.push('방류 pH ' + fmtN(outph.value, 2) + ' — 배출허용기준 ' + fmtN(wLim4[0], 1) + '~' + fmtN(wLim4[1], 1) + ' 초과 (' + outph.name + ')');
     } else if (outph.status !== 'normal') {
       lvl = worse(lvl, outph.status);
-      ev.push('방류 pH ' + fmtN(outph.value, 2) + ' — 운전목표(6.2~8.4) 이탈(' + STATUS_KO[outph.status] + ')');
+      ev.push('방류 pH ' + fmtN(outph.value, 2) + ' — 운전목표(' + fmtN(nLim4[0], 1) + '~' + fmtN(nLim4[1], 1) + ') 이탈(' + STATUS_KO[outph.status] + ')');
     }
   }
   if (neu && neu.excursion_prob != null && neu.excursion_prob >= 0.3 && lvl === 'normal') {
@@ -1755,7 +1781,11 @@ function diagnose(cfg, sensors, tanks, chems, balance, corr, intervalMin) {
       ['pH 조정 약품 주입량 수동 조정(운전원 판단)', '교반기 재가동', '방류 전 pH 재측정 후 방류 여부 결정'],
       neu ? neu.tank : null, '방류 pH는 배출허용기준과 직접 연결 — 기준 초과 시 방류 중단 검토 필요'));
   } else {
-    out.push(scn('NEUTRALIZATION_FAILURE', 'pH 조정공정 이상', 'normal', false, ['pH 조정조·방류 pH가 목표 범위'], null, null, null, null, null, !!(neu && neu.value != null)));
+    var ok4 = !!(neu && neu.value != null && outph && outph.value != null);
+    var notes4 = [];
+    if (!(neu && neu.value != null)) notes4.push('2차 pH 조정조 데이터 없음');
+    if (!(outph && outph.value != null)) notes4.push('방류 pH 데이터 없음');
+    out.push(scn('NEUTRALIZATION_FAILURE', 'pH 조정공정 이상', ok4 ? 'normal' : 'unknown', false, ok4 ? ['pH 조정조·방류 pH가 목표 범위'] : [], null, null, null, null, notes4.length ? notes4.join(' · ') : null, ok4));
   }
 
   /* 5~7. 약품 과다소비 / 고갈 / 주입불량 */
@@ -1775,7 +1805,14 @@ function diagnose(cfg, sensors, tanks, chems, balance, corr, intervalMin) {
       }
     }
     if (c.level_pct <= 5) { lvDep = 'danger'; confDep = true; evDep.push(name + ' 잔량 ' + fmtN(c.level_pct, 1, '%') + ' (' + fmtN(c.current_L, 0, 'L') + ') — 즉시 보충 필요'); }
-    else if (c.level_pct <= 12) { lvDep = worse(lvDep, 'warning'); confDep = true; evDep.push(name + ' 잔량 ' + fmtN(c.level_pct, 1, '%') + ' (' + fmtN(c.current_L, 0, 'L') + ') — 보충 필요'); }
+    else if (c.status === 'danger') { lvDep = 'danger'; confDep = true; evDep.push(name + ' 잔량 ' + fmtN(c.level_pct, 1, '%') + ' (' + fmtN(c.current_L, 0, 'L') + ') — 고갈 위험 구간(7% 미만), 즉시 보충 필요'); }
+    else if (c.level_pct <= 12 || c.status === 'warning') { lvDep = worse(lvDep, 'warning'); confDep = true; evDep.push(name + ' 잔량 ' + fmtN(c.level_pct, 1, '%') + ' (' + fmtN(c.current_L, 0, 'L') + ') — 보충 필요'); }
+    else if (c.status === 'caution') {
+      // 센서 임계(정상 20~95% / 주의 12~98%)와 같은 경계를 사용해 잔량 상태와 진단 소견을 일치시킨다.
+      lvDep = worse(lvDep, 'caution');
+      if (c.level_pct < 20) evDep.push(name + ' 잔량 ' + fmtN(c.level_pct, 1, '%') + ' (' + fmtN(c.current_L, 0, 'L') + ') — 정상 하한(20%) 미만, 보충 준비');
+      else evDep.push(name + ' 잔량 ' + fmtN(c.level_pct, 1, '%') + ' (' + fmtN(c.current_L, 0, 'L') + ') — 정상 상한(95%) 초과, 수위계·과충전 확인');
+    }
     if (c.eta_empty_min != null) {
       if (c.eta_empty_min <= 120) { lvDep = worse(lvDep, 'danger'); evDep.push(name + ' 고갈(5%) 예상 ' + c.eta_empty_min.toFixed(0) + '분 후 (수위 하강 추세)'); }
       else if (c.eta_empty_min <= 360) { lvDep = worse(lvDep, 'warning'); evDep.push(name + ' 고갈(5%) 예상 ' + (c.eta_empty_min / 60).toFixed(1) + '시간 후'); }
@@ -1786,19 +1823,25 @@ function diagnose(cfg, sensors, tanks, chems, balance, corr, intervalMin) {
       else if (c.dose_ratio > 1.8) { lvDose = worse(lvDose, 'caution'); evDose.push(name + ' 주입 ' + fmtN(c.dose_actual, 2, 'L/h') + ' — 목표 대비 ' + (c.dose_ratio * 100).toFixed(0) + '% (과다)'); }
     } else if (!dosed) { doseNote = '약품 주입유량 모듈 미사용 — 주입량 기반 판정 불가(수위 하강률로만 추정)'; }
   });
-  out.push(scn('CHEM_OVERCONSUMPTION', '약품 과다소비', lvCons, confCons, evCons,
+  var chemOk = chems.some(function (c) { return c.level_pct != null; });
+  var targetOk = chems.some(function (c) { return (c.target_dose || 0) > 0; });
+  var consOk = chemOk && targetOk;
+  var doseOk = !!(dosed && chems.some(function (c) { return c.dose_ratio != null; }));
+  if (dosed && !doseOk) doseNote = '약품 주입유량 데이터 없음 — 주입량 기반 판정 불가';
+  if (!consOk && !consNote) consNote = '데이터 부족 — 소비량 판정 중단' + (chemOk && !targetOk ? ' (목표 주입량 미설정)' : '');
+  out.push(scn('CHEM_OVERCONSUMPTION', '약품 과다소비', consOk ? lvCons : 'unknown', confCons, evCons,
     ['중화 부하 증가로 주입량 자동 증가', '약품 희석·농도 저하', '주입펌프 과다 설정', '배관 누설로 실제 주입량 손실'],
     ['약품 희석조 농도(희석배수) 확인', '주입펌프 설정값·스트로크 확인', '주입 배관 누설 육안 확인'],
     ['약품 농도 재확인 후 주입량 재설정', '약품 재고·발주 일정 확인'],
-    null, consNote || (!evCons.length && lvCons === 'normal' ? '데이터 부족 — 소비량 판정 중단' : null)));
-  out.push(scn('CHEM_DEPLETION', '약품 고갈', lvDep, confDep, evDep,
+    null, !consOk ? consNote : (consNote || (!evCons.length && lvCons === 'normal' ? '데이터 부족 — 소비량 판정 중단' : null)), consOk));
+  out.push(scn('CHEM_DEPLETION', '약품 고갈', chemOk ? lvDep : 'unknown', confDep, evDep,
     ['주입량 증가', '보충 지연·발주 누락', '탱크 수위계 오차'],
     ['약품탱크 실제 액위(육안·줄자) 확인', '약품 입고 일정 확인', '수위계 영점 확인'],
-    ['약품 즉시 보충 또는 예비탱크 절체', '발주·입고 일정 확인'], null, depNote));
-  out.push(scn('CHEM_DOSING_FAILURE', '약품 주입불량', lvDose, confDose, evDose,
+    ['약품 즉시 보충 또는 예비탱크 절체', '발주·입고 일정 확인'], null, depNote, chemOk));
+  out.push(scn('CHEM_DOSING_FAILURE', '약품 주입불량', doseOk ? lvDose : 'unknown', confDose, evDose,
     ['주입펌프 고장·공회전', '주입 배관 막힘·에어록', '약품 부족으로 흡입 불가', '주입 신호(4~20mA) 단선'],
     ['주입펌프 토출측 압력·맥동 확인', '흡입 배관 에어 빼기', '제어신호(4~20mA) 실측', '펌프 스트로크 눈금 확인'],
-    ['주입펌프 예비기로 절체', '배관 플러싱', '수동 주입으로 중화 유지'], null, doseNote));
+    ['주입펌프 예비기로 절체', '배관 플러싱', '수동 주입으로 중화 유지'], null, doseNote, doseOk));
 
   /* 8. 배출펌프 이상 */
   ev = []; lvl = 'normal'; conf = false;
@@ -1826,10 +1869,11 @@ function diagnose(cfg, sensors, tanks, chems, balance, corr, intervalMin) {
         ['예비펌프로 절체', '토출 밸브·스트레이너 점검', '과부하 시 즉시 정지 후 정비'],
         null, '펌프 보호를 위한 자동 정지는 현장 보호계전기·운전원 판단에 따를 것'));
     } else {
-      out.push(scn('DISCHARGE_PUMP_FAULT', '배출펌프 이상', 'normal', false, cur ? ['펌프 전류·방류유량 정상 범위'] : [], null, null, null, null, null, !!(cur && cur.value != null)));
+      var ok8 = !!(cur && cur.value != null);
+      out.push(scn('DISCHARGE_PUMP_FAULT', '배출펌프 이상', ok8 ? 'normal' : 'unknown', false, ok8 ? ['펌프 전류·방류유량 정상 범위'] : [], null, null, null, null, ok8 ? null : '펌프 전류 데이터 없음 — 판정 불가', ok8));
     }
   } else {
-    out.push(scn('DISCHARGE_PUMP_FAULT', '배출펌프 이상', 'normal', false, [], null, null, null, null, '펌프 상태/전류 모듈 미사용 — 판정 제외', false));
+    out.push(scn('DISCHARGE_PUMP_FAULT', '배출펌프 이상', 'unknown', false, [], null, null, null, null, '펌프 상태/전류 모듈 미사용 — 판정 제외', false));
   }
 
   /* 9. 배관 막힘/누수 */
@@ -1856,9 +1900,10 @@ function diagnose(cfg, sensors, tanks, chems, balance, corr, intervalMin) {
       ['누설 부위 보수·밴딩', '여과기 역세척', '유량계 교정 또는 대체 계측'],
       null, '물질수지는 계측 오차를 포함 — 잔차만으로 누수 단정 금지, 현장 확인 필요'));
   } else {
-    out.push(scn('PIPE_BLOCK_LEAK', '배관 막힘/누수', 'normal', false,
-      balance && balance.available ? [balance.interpretation] : [], null, null, null, null,
-      balance && balance.available ? null : (balance ? balance.reason : null), !!(balance && balance.available)));
+    var ok9 = !!(balance && balance.available);
+    out.push(scn('PIPE_BLOCK_LEAK', '배관 막힘/누수', ok9 ? 'normal' : 'unknown', false,
+      ok9 ? [balance.interpretation] : [], null, null, null, null,
+      ok9 ? null : (balance ? balance.reason : null), ok9));
   }
 
   /* 10. 계측기/통신 이상 */
@@ -1889,7 +1934,7 @@ function diagnose(cfg, sensors, tanks, chems, balance, corr, intervalMin) {
       ['계측기 교체·교정 전까지 해당 태그 제외하고 판단', '현장 수동 측정값을 수기 입력', '통신 복구 후 누락 구간 재수집'],
       null, '계측 이상 시 다른 이상 판정의 신뢰도가 함께 낮아짐'));
   } else {
-    out.push(scn('INSTRUMENT_COMMS_FAULT', '계측기/통신 이상', 'normal', false,
+    out.push(scn('INSTRUMENT_COMMS_FAULT', '계측기/통신 이상', anyData ? 'normal' : 'unknown', false,
       anyData ? ['통신 지연·정체·급변 없음'] : [], null, null, null, null,
       anyData ? null : '수집된 데이터가 없어 계측 상태를 판정할 수 없습니다. [데이터] 화면에서 데이터를 넣어 주세요.', anyData));
   }
@@ -1918,7 +1963,7 @@ function tmsExceedFindings(cfg, sensors) {
     {role: 'toc', label: '방류 TOC', basis: 'TMS 법적기준(배출허용기준)'},
     {role: 'ss', label: '방류 SS', basis: 'TMS 법적기준(배출허용기준)'},
     {role: 'f', label: '방류 불소(F)', basis: 'TMS 법적기준(배출허용기준)'},
-    {role: 'out_ph', label: '방류 pH', basis: 'TMS 법적기준(pH 5.8~8.6)'}
+    {role: 'out_ph', label: '방류 pH', basis: 'TMS 법적기준(배출허용기준)'}
   ];
   var hit = [], worst = 'normal';
   defs.forEach(function (d) {
@@ -1928,7 +1973,8 @@ function tmsExceedFindings(cfg, sensors) {
     worst = worse(worst, s.status);
     var ev;
     if (d.role === 'out_ph') {
-      ev = s.name + ' ' + fmtN(s.value, 2) + ' — 배출허용기준 5.8~8.6 ' + ((s.value < 5.8 || s.value > 8.6) ? '이탈' : '범위 내') + ' (' + STATUS_KO[s.status] + ')';
+      var wLp = (s.limits && s.limits.warning) || [5.8, 8.6];
+      ev = s.name + ' ' + fmtN(s.value, 2) + ' — 배출허용기준 ' + fmtN(wLp[0], 1) + '~' + fmtN(wLp[1], 1) + ' ' + ((s.value < wLp[0] || s.value > wLp[1]) ? '이탈' : '범위 내') + ' (' + STATUS_KO[s.status] + ')';
     } else {
       var L = s.limits;
       ev = s.name + ' ' + fmtN(s.value, s.decimals, s.unit) + ' — ' + (s.status === 'danger'
@@ -1942,7 +1988,7 @@ function tmsExceedFindings(cfg, sensors) {
     ['고농도 유입 부하·처리 효율 저하', '응집·침전 불량(약품 주입·교반 상태)', '여과기(C-1401/1402) 파과·역세척 지연', '계측기 교정 오차(HACA-3000 등)'],
     ['실험실 시료 분석으로 교차 확인', '응집제(Polymer)·FeCl3 주입 상태 확인', '여과기 역세척·차압 확인', '계측기 표준액 교정 이력 확인'],
     ['방류 중단·저류 검토(운전원 판단)', '응집·여과 공정 점검', '배출허용기준 초과 시 관할기관 보고 기준 확인'],
-    'S-1401', 'TMS 기준선은 2026 배출허용기준 기반이며 실제 TMS 전송기 연동은 아닙니다. 측정값 확인 후 현장 조치하십시오.', true)];
+    'S-1401', 'TMS 기준선은 현재 설정 배출허용기준 기반이며 실제 TMS 전송기 연동은 아닙니다. 측정값 확인 후 현장 조치하십시오.', true)];
 }
 function _rebuildComposite(findings) {
   var composite = {active: findings.length >= 1, count: findings.length, multi: findings.length >= 2,
@@ -2027,6 +2073,7 @@ function computeAnalysis(state) {
   var count = 0; Object.keys(sources).forEach(function (k) { count += sources[k] || 0; });
   var mode = dataModeOf(sources);
   var completeness = state.completeness;
+  var completenessDetail = state.completenessDetail || null;
   var stale = Object.keys(sensors).filter(function (t) { return sensors[t].flags.indexOf('stale') >= 0; }).map(function (t) { return sensors[t].name; });
   var flat = Object.keys(sensors).filter(function (t) { return sensors[t].flags.indexOf('flatline') >= 0; }).map(function (t) { return sensors[t].name; });
   var missing = Object.keys(sensors).filter(function (t) { return sensors[t].seriesN === 0; }).map(function (t) { return sensors[t].name; });
@@ -2034,7 +2081,7 @@ function computeAnalysis(state) {
     count: count, tags: Object.keys(sensors).filter(function (t) { return sensors[t].seriesN > 0; }).length,
     first_ts: state.firstTs, last_ts: latestTs, sources: sources, data_mode: mode, mode_label: dataModeLabel(mode),
     interval_min: interval, interval_cfg_min: intervalCfg, interval_basis: intervalBasis,
-    completeness_pct: completeness,
+    completeness_pct: completeness, completeness_detail: completenessDetail,
     backend: !!state.backend,
     stale_tags: stale, flatline_tags: flat, missing_tags: missing,
     sufficiency: {points: nMax, trend_ok: nMax >= MIN_TREND, iso_ok: nMax >= MIN_ISO, balance_ok: nMax >= MIN_BALANCE,
@@ -3005,7 +3052,7 @@ function rebuildData() {
   var allTs = [];
   Object.keys(seriesMap).forEach(function (t) { var s = seriesMap[t]; if (s.length) { allTs.push(s[0][0]); allTs.push(s[s.length - 1][0]); } });
   allTs.sort();
-  var firstTs, latestTs, sources, completeness;
+  var firstTs, latestTs, sources, completeness, completenessDetail = null;
   if (backendUp) {
     firstTs = allTs.length ? allTs[0] : null;
     latestTs = allTs.length ? allTs[allTs.length - 1] : null;
@@ -3013,7 +3060,8 @@ function rebuildData() {
     sources = {sim: bs.sim || 0, upload: bs.upload || 0, manual: bs.manual || 0, api: bs.api || 0};
     ['upload', 'manual', 'api'].forEach(function (k) { if (extraCount[k]) sources[k] = (sources[k] || 0) + extraCount[k]; });
     completeness = BACKEND.data.completeness_pct;
-    if (!hasServerData && !extraCount.temp) { sources = {sim: 0, upload: 0, manual: 0, api: 0}; completeness = null; }
+    completenessDetail = BACKEND.data.completeness_detail || null;
+    if (!hasServerData && !extraCount.temp) { sources = {sim: 0, upload: 0, manual: 0, api: 0}; completeness = null; completenessDetail = null; }
   } else {
     // 정적 모드(기본 내장 실측 스냅샷 또는 삭제 후 로컬 업로드·수기): sources/tagMeta/기간/완전성은 시계열에서 직접 집계
     sources = {sim: 0, upload: 0, manual: 0, api: 0};
@@ -3026,11 +3074,12 @@ function rebuildData() {
     });
     firstTs = allTs.length ? allTs[0] : null;
     latestTs = allTs.length ? allTs[allTs.length - 1] : null;
-    completeness = null;
+    completeness = null; completenessDetail = null;
     if (allTs.length) {
       var best = null;
       Object.keys(seriesMap).forEach(function (t) { if (!best || seriesMap[t].length > best.length) best = seriesMap[t]; });
-      if (best && best.length > 1) {
+      var enTagsC = enabledSensors(CFG).map(function (x) { return x.tag; });
+      if (best && best.length > 1 && enTagsC.length) {
         var diffs = [];
         for (var bi = 1; bi < best.length; bi++) {
           var d0 = tsParse(best[bi - 1][0]), d1 = tsParse(best[bi][0]);
@@ -3040,7 +3089,15 @@ function rebuildData() {
         var iv = diffs.length ? Math.max(1, Math.round(diffs[Math.floor(diffs.length / 2)])) : (CFG.facility.collection_interval_min || 5);
         var span = (tsParse(latestTs).getTime() - tsParse(firstTs).getTime()) / 60000;
         var expected = Math.floor(span / iv) + 1;
-        if (expected > 0) completeness = Math.round(Math.min(100, best.length / expected * 100) * 10) / 10;
+        if (expected > 0) {
+          var actualC = 0;
+          enTagsC.forEach(function (t) { var ser = seriesMap[t]; if (ser) actualC += Math.min(ser.length, expected); });
+          var expTotalC = expected * enTagsC.length;
+          completeness = Math.round(Math.min(100, actualC / expTotalC * 100) * 10) / 10;
+          completenessDetail = {actual: actualC, expected_per_tag: expected, tags: enTagsC.length, expected_total: expTotalC, interval_min: iv,
+            span_min: Math.round(span * 10) / 10, missing_pct: Math.round((100 - completeness) * 10) / 10,
+            formula: '실제 수집값 수 ÷ (기대 표본 수 × 감시 태그 수) × 100, 기대 표본 수 = ⌊기간 ÷ 실수집 간격⌋ + 1'};
+        }
       }
     }
   }
@@ -3057,7 +3114,7 @@ function rebuildData() {
     cfg: CFG, app: EMBED.app, isoBase: (backendUp || SIM_CLEARED) ? {} : (EMBED.meta.orig_iso || {}), tagMeta: tagMeta,
     getSeries: function (tag) { return seriesMap[tag] || []; },
     latestTs: latestTs, firstTs: firstTs, sources: sources,
-    completeness: completeness,
+    completeness: completeness, completenessDetail: completenessDetail,
     backend: !!BACKEND.ok, backendInterval: backendUp ? BACKEND.data.interval_min : null,
     backendIntervalCfg: backendUp ? BACKEND.data.interval_cfg_min : null,
     backendIntervalBasis: backendUp ? BACKEND.data.interval_basis : null
@@ -3181,10 +3238,13 @@ function confirmModal(title, bodyHtml, yesLabel, fn) {
 function toggleNav(force) { S.navOpen = force == null ? !S.navOpen : !!force; renderNav(); }
 
 /* ---------------------------------------------------------------- AI 오프라인 진단 리포트 */
-function buildAiReport() {
-  var s = A.sensors, tanks = A.tanks, chems = A.chemicals, b = A.balance, f = A.findings, w = A.watch, c = A.counts;
+function buildAiReport(an) {
+  an = an || A;
+  var s = an.sensors, tanks = an.tanks, chems = an.chemicals, b = an.balance, f = an.findings, w = an.watch, c = an.counts;
+  var roles = an.roles || {};
   var tags = Object.keys(s), total = tags.length;
-  var out = {title: 'IWAP AI 수질 진단 리포트', at: A.latest_ts || nowStr(), sections: []};
+  var unkSc = (an.scenarios || []).filter(function (x) { return x.data_ok === false || x.level === 'unknown'; }).map(function (x) { return x.name; });
+  var out = {title: 'IWAP AI 수질 진단 리포트', at: an.latest_ts || nowStr(), sections: []};
 
   // 1. 종합 소견
   var head;
@@ -3192,32 +3252,41 @@ function buildAiReport() {
     head = '경고 수준 이상 ' + f.length + '건이 감지되었습니다: ' + f.map(function (x) { return x.name + '(' + STATUS_KO[x.level] + ')'; }).join(', ') + '. ' +
       (f.some(function (x) { return x.confirmed; }) ? '일부 항목은 측정값 임계 초과로 확인된 사실입니다. ' : '') +
       '원인은 패턴 기반 추정이므로 아래 현장 확인 항목을 먼저 점검하십시오.';
+    if (c.caution) head += ' 주의 단계 태그 ' + c.caution + '개가 있습니다.';
+    if (c.unknown) head += ' 미확인 태그 ' + c.unknown + '개(데이터 없음)는 판정하지 못했습니다.';
   } else if (w.length) {
     head = '경고 수준 이상은 없습니다. 주의 단계 ' + w.length + '건(' + w.map(function (x) { return x.name; }).join(', ') + ')이 관찰됩니다. 추세를 확인하십시오.';
   } else {
-    head = '감시 중인 ' + total + '개 태그(정상 ' + (c.normal || 0) + ' · 주의 ' + (c.caution || 0) + ' · 경고 ' + (c.warning || 0) + ' · 위험 ' + (c.danger || 0) + ') 모두 정상 범위입니다. 경고 수준 이상의 이상 징후가 감지되지 않았습니다.';
+    var cntTxt = '정상 ' + (c.normal || 0) + ' · 주의 ' + (c.caution || 0) + ' · 경고 ' + (c.warning || 0) + ' · 위험 ' + (c.danger || 0) + (c.unknown ? ' · 미확인 ' + c.unknown : '');
+    if (c.caution) head = '경고 수준 이상은 없습니다. 감시 중인 ' + total + '개 태그(' + cntTxt + ') 중 주의 단계 태그 ' + c.caution + '개가 있어 추세 확인이 필요합니다.';
+    else if (c.unknown) head = '경고 수준 이상은 없으나 감시 중인 ' + total + '개 태그 중 미확인 ' + c.unknown + '개(데이터 없음)가 있어 일부 항목은 판정할 수 없습니다.';
+    else head = '감시 중인 ' + total + '개 태그(' + cntTxt + ') 모두 정상 범위입니다. 경고 수준 이상의 이상 징후가 감지되지 않았습니다.';
   }
+  if (unkSc.length) head += ' 데이터가 없어 판정할 수 없는 시나리오: ' + unkSc.slice(0, 4).join(', ') + (unkSc.length > 4 ? ' 등 ' + unkSc.length + '건' : '') + '.';
   out.sections.push({t: '종합 소견', p: head});
 
   // 2. 방류 수질·TMS
   var qlist = [];
-  [['TOC', 'toc', 75], ['COD', 'cod', 130], ['불소(F)', 'f', 15], ['SS', 'ss', 120]].forEach(function (q) {
-    var tag = A.roles[q[1]], sen = tag ? s[tag] : null;
+  [['TOC', 'toc'], ['COD', 'cod'], ['불소(F)', 'f'], ['SS', 'ss']].forEach(function (q) {
+    var tag = roles[q[1]], sen = tag ? s[tag] : null;
     if (!sen || sen.value == null) { qlist.push(q[0] + ': 계측/사용 안 함(실험실 분석 항목 또는 미사용)'); return; }
     var legal = sen.limits.warning[1];
     var ratio = sen.value / legal * 100;
     qlist.push(q[0] + ' ' + fmt(sen.value, sen.decimals) + ' mg/L — 배출허용기준 ' + fmt(legal, 0) + '의 ' + fmt(ratio, 1) + '% (' + STATUS_KO[sen.status] + ')');
   });
-  var outph = A.roles && A.roles.out_ph ? s[A.roles.out_ph] : null;
-  if (outph && outph.value != null) qlist.push('방류 pH ' + fmt(outph.value, 2) + ' — 배출허용기준 5.8~8.6 ' + (outph.value >= 5.8 && outph.value <= 8.6 ? '범위 내' : '이탈!') + ' (' + STATUS_KO[outph.status] + ')');
+  var outph = roles.out_ph ? s[roles.out_ph] : null;
+  if (outph && outph.value != null) {
+    var wlpA = (outph.limits && outph.limits.warning) || [5.8, 8.6];
+    qlist.push('방류 pH ' + fmt(outph.value, 2) + ' — 배출허용기준 ' + fmt(wlpA[0], 1) + '~' + fmt(wlpA[1], 1) + ' ' + (outph.value >= wlpA[0] && outph.value <= wlpA[1] ? '범위 내' : '이탈!') + ' (' + STATUS_KO[outph.status] + ')');
+  }
   out.sections.push({t: '방류 수질 · TMS 법적기준', list: qlist});
 
   // 3. 유량·수리
-  var inq = A.roles && A.roles.in_q ? s[A.roles.in_q] : null, outq = A.roles && A.roles.out_q ? s[A.roles.out_q] : null;
+  var inq = roles.in_q ? s[roles.in_q] : null, outq = roles.out_q ? s[roles.out_q] : null;
   var hyd = [];
   var fh = (inq && inq.limits && inq.limits.normal && inq.limits.normal[1]) ? Number(inq.limits.normal[1]) : 40;
   var oh = (outq && outq.limits && outq.limits.normal && outq.limits.normal[1]) ? Number(outq.limits.normal[1]) : 40;
-  if (inq && inq.value != null) hyd.push('유입유량 ' + fmt(inq.value, 2) + ' m³/h — 정상 상한 ' + fmt(fh, 1) + ' m³/h 대비 ' + fmt(inq.value / fh * 100, 1) + '% (간헐 운전 정상 10~40 m³/h, 대기 0 포함)');
+  if (inq && inq.value != null) hyd.push('유입유량 ' + fmt(inq.value, 2) + ' m³/h — 정상 상한 ' + fmt(fh, 1) + ' m³/h 대비 ' + fmt(inq.value / fh * 100, 1) + '% (대기 0 포함)');
   if (outq && outq.value != null) hyd.push('방류유량 ' + fmt(outq.value, 2) + ' m³/h — 정상 상한 ' + fmt(oh, 1) + ' m³/h 대비 ' + fmt(outq.value / oh * 100, 1) + '%');
   if (b && b.available) hyd.push('최근 ' + b.span_h + '시간 물질수지: 유입 ' + fmt(b.vol_in_m3, 1) + ' m³, 방류 ' + fmt(b.vol_out_m3, 1) + ' m³, 저류변화 ' + fmt(b.d_store_m3, 1) + ' m³ → 잔차 ' + fmt(b.residual_m3, 1) + ' m³(' + (b.residual_pct >= 0 ? '+' : '') + fmt(b.residual_pct, 1) + '%) · ' + b.interpretation);
   var hl = tanks.filter(function (t) { return t.level != null; });
@@ -3259,15 +3328,18 @@ function buildAiReport() {
   var acts = [];
   f.forEach(function (x) { acts.push('[' + x.name + '] ' + (x.actions && x.actions.length ? x.actions[0] : '현장 확인 필요')); });
   var minChem = chems.slice().sort(function (a, b2) { return (a.level_pct == null ? 999 : a.level_pct) - (b2.level_pct == null ? 999 : b2.level_pct); })[0];
-  if (minChem && minChem.level_pct != null && minChem.level_pct <= 30) acts.push(minChem.name + ' 잔량 ' + fmt(minChem.level_pct, 1) + '% — 정상 범위이나 보충·발주 일정을 미리 확인 권고');
+  if (minChem && minChem.level_pct != null && minChem.level_pct <= 30) {
+    if (minChem.status === 'normal') acts.push(minChem.name + ' 잔량 ' + fmt(minChem.level_pct, 1) + '% — 정상 범위(20% 이상)이나 보충·발주 일정을 미리 확인 권고');
+    else acts.push(minChem.name + ' 잔량 ' + fmt(minChem.level_pct, 1) + '% — 상태 ' + (STATUS_KO[minChem.status] || minChem.status) + ' · 보충·발주 일정을 즉시 확인하고 필요 시 보충하십시오');
+  }
   if (outph && outph.status !== 'normal') acts.push('방류 pH 재측정 후 방류 여부 결정');
   if (!acts.length) acts.push('현재 즉시 조치 필요한 경고 이상은 없습니다. 주의 항목·트렌드 모니터링을 유지하십시오.');
   acts.push('본 리포트는 운전 의사결정 보조용입니다. 펌프·약품설비 자동 제어에 사용하지 마십시오.');
   out.sections.push({t: '실무 조치 가이드', list: acts});
 
   // 8. 데이터 한계
-  var ds = A.data_status;
-  out.sections.push({t: '데이터 근거 · 한계', p: '데이터 모드: ' + ds.mode_label + '. 표본 ' + fmtInt(ds.count) + '값 / ' + ds.tags + '태그 · 수집주기 ' + ds.interval_min + '분 · 스냅샷 ' + (ds.first_ts || '—') + ' ~ ' + (ds.last_ts || '—') + '. 차트·재계산에는 보존 시계열(태그별 최근 72점, 6시간)을 사용하며, 통계 요약은 최근 24점 창 기준입니다. 예측·도달시간은 선형회귀 외삽 참고값이며 표본이 적으면 오차가 커집니다. BOD·T-N·T-P·DO·MLSS·SVI는 계측 태그가 없어 값을 제시하지 않습니다.'});
+  var ds = an.data_status || {};
+  out.sections.push({t: '데이터 근거 · 한계', p: '데이터 모드: ' + (ds.mode_label || '—') + '. 표본 ' + fmtInt(ds.count) + '값 / ' + ds.tags + '태그 · 수집주기 ' + ds.interval_min + '분 · 스냅샷 ' + (ds.first_ts || '—') + ' ~ ' + (ds.last_ts || '—') + (ds.completeness_pct != null ? ' · 완전성 ' + ds.completeness_pct + '%' : '') + '. 차트·재계산에는 보존 시계열(태그별 최근 72점)을 사용하며, 통계 요약은 최근 24점 창 기준입니다. 예측·도달시간은 선형회귀 외삽 참고값이며 표본이 적으면 오차가 커집니다. BOD·T-N·T-P·DO·MLSS·SVI는 계측 태그가 없어 값을 제시하지 않습니다.'});
   return out;
 }
 
@@ -3391,7 +3463,7 @@ function buildAiContext() {
     facility: {name: A.facility.name, design_capacity_m3d: A.facility.design_capacity_m3d, discharge_permit: A.facility.discharge_permit || '', operator: A.facility.operator || ''},
     generated_at: nowStr(),
     data: {mode_label: ds.mode_label || '', count: ds.count, tags: ds.tags, interval_min: ds.interval_min, first_ts: ds.first_ts || '', last_ts: ds.last_ts || '', completeness_pct: ds.completeness_pct, sufficiency_note: (ds.sufficiency || {}).message || null},
-    counts: {normal: A.counts.normal || 0, caution: A.counts.caution || 0, warning: A.counts.warning || 0, danger: A.counts.danger || 0},
+    counts: {normal: A.counts.normal || 0, caution: A.counts.caution || 0, warning: A.counts.warning || 0, danger: A.counts.danger || 0, unknown: A.counts.unknown || 0},
     composite: {summary: A.composite.summary || '', count: A.composite.count || 0, multi: !!A.composite.multi},
     findings: fnd, watch: watch, scenarios: scn, sensors: sens, balance: bal, chemicals: chems, tanks: tanks, metrics: metrics
   };
@@ -3402,7 +3474,7 @@ function aiContextLines(ctx) {
   var lines = [];
   lines.push('[시설] ' + (fac.name || '-') + ' · 설계 ' + aiNum(fac.design_capacity_m3d, 0) + ' m³/d · 배출허용기준 ' + (fac.discharge_permit || '-') + ' · 작성기준시각 ' + (ctx.generated_at || '-'));
   lines.push('[데이터 출처] ' + (data.mode_label || '-') + ' · 표본 ' + aiNum(data.count, 0) + '값 / ' + aiNum(data.tags, 0) + '태그 · 수집주기 ' + aiNum(data.interval_min, 0) + '분 · 기간 ' + (data.first_ts || '-') + ' ~ ' + (data.last_ts || '-') + ' · 완전성 ' + (data.completeness_pct != null ? data.completeness_pct + '%' : '—'));
-  lines.push('[태그 상태] 정상 ' + aiNum(counts.normal, 0) + ' · 주의 ' + aiNum(counts.caution, 0) + ' · 경고 ' + aiNum(counts.warning, 0) + ' · 위험 ' + aiNum(counts.danger, 0));
+  lines.push('[태그 상태] 정상 ' + aiNum(counts.normal, 0) + ' · 주의 ' + aiNum(counts.caution, 0) + ' · 경고 ' + aiNum(counts.warning, 0) + ' · 위험 ' + aiNum(counts.danger, 0) + ' · 미확인 ' + aiNum(counts.unknown, 0));
   lines.push('[복합 이상 판정] ' + (comp.summary || '—'));
   if (data.sufficiency_note) lines.push('[데이터 한계] ' + data.sufficiency_note);
   var fs = ctx.findings || [];
@@ -3963,7 +4035,7 @@ function gatherReason(x) {
     else txt = '정상 범위(' + fmt(n[0], dec) + '~' + fmt(n[1], dec) + ') 내';
     if (w) txt += ' · 경고 ' + fmt(w[0], dec) + '~' + fmt(w[1], dec);
   }
-  if (x.rate_1h != null) txt += ' · 1h ' + (x.rate_1h >= 0 ? '+' : '') + fmt(x.rate_1h, Math.min(2, dec));
+  if (x.rate_1h != null) txt += ' · ' + rateSpanShort(x) + ' ' + (x.rate_1h >= 0 ? '+' : '') + fmt(x.rate_1h, Math.min(2, dec));
   if (x.eta && x.eta.minutes != null) txt += ' · ⏱ ' + esc(x.eta.label || '임계') + ' ' + (x.eta.passed ? '도달' : remain(x.eta.minutes) + ' 후');
   return txt;
 }
@@ -4114,7 +4186,7 @@ function renderPresent() {
   var lv = 'normal';
   if (c.danger) lv = 'danger'; else if (c.warning) lv = 'warning'; else if (c.caution) lv = 'caution';
   f.forEach(function (x) { lv = worse(lv, x.level); });
-  var head = f.length ? (f[0].name + (f.length > 1 ? ' 등 ' + f.length + '건 감지' : ' 감지')) : (w.length ? w[0].name + ' 주의 관찰' : '관제 정상 — 이상 징후 없음');
+  var head = f.length ? (f[0].name + (f.length > 1 ? ' 등 ' + f.length + '건 감지' : ' 감지')) : (w.length ? w[0].name + ' 주의 관찰' : ((c.unknown || 0) > 0 ? '일부 미확인 — 데이터 없음 ' + c.unknown + '태그' : '관제 정상 — 이상 징후 없음'));
   var um = null; try { if (window.TW && TW.model) um = TW.model(); } catch (e0) { um = null; }
 
   /* 상단 1줄 현황 바 */
@@ -4135,7 +4207,7 @@ function renderPresent() {
   /* 핵심 KPI 5종 */
   var kpis = '';
   kpis += presKpiHtml({lb: '유입유량', val: inq && inq.value != null ? fmt(inq.value, 2) : '—', unit: inq ? inq.unit : '', st: inq ? inq.status : 'unknown',
-    sub: inq ? srcBadge(inq.source) + '<span>정상 상한 대비 ' + fmt(inq.value / ((inq.limits && inq.limits.normal && inq.limits.normal[1]) || 40) * 100, 0) + '%</span>' : ''});
+    sub: inq && inq.value != null ? srcBadge(inq.source) + '<span>정상 상한 대비 ' + fmt(inq.value / ((inq.limits && inq.limits.normal && inq.limits.normal[1]) || 40) * 100, 0) + '%</span>' : (inq ? '<span>데이터 없음</span>' : '')});
   kpis += presKpiHtml({lb: '방류유량', val: outq && outq.value != null ? fmt(outq.value, 2) : '—', unit: outq ? outq.unit : '', st: outq ? outq.status : 'unknown',
     sub: outq ? srcBadge(outq.source) + '<span>정상 10~40 m³/h</span>' : ''});
   kpis += presKpiHtml({lb: '방류 pH', val: outph && outph.value != null ? fmt(outph.value, 2) : '—', unit: '', st: outph ? outph.status : 'unknown',
@@ -4207,6 +4279,8 @@ function renderDash() {
   var inq = A.roles.in_q ? s[A.roles.in_q] : null, outq = A.roles.out_q ? s[A.roles.out_q] : null;
   var outph = A.roles.out_ph ? s[A.roles.out_ph] : null, cod = A.roles.cod ? s[A.roles.cod] : null, toc = A.roles.toc ? s[A.roles.toc] : null;
   var rawph = A.roles.raw_ph ? s[A.roles.raw_ph] : null, neuph = A.roles.neu_ph ? s[A.roles.neu_ph] : null, secph = A.roles.sec_ph ? s[A.roles.sec_ph] : null;
+  var pvD = permitValues();
+  var codAllow = (cod && cod.limits && cod.limits.warning && cod.limits.warning[1] != null) ? cod.limits.warning[1] : pvD.cod;
   var lv = 'normal';
   if (c.danger) lv = 'danger'; else if (c.warning) lv = 'warning'; else if (c.caution) lv = 'caution';
   f.forEach(function (x) { lv = worse(lv, x.level); });
@@ -4233,7 +4307,7 @@ function renderDash() {
     '<div class="hero-meta" style="margin-top:8px">' +
       (LIVE.on ? '<span class="flowpill"><span style="width:6px;height:6px;border-radius:50%;background:var(--acc);display:inline-block"></span>LIVE 데모 ' + esc(SCEN_LABEL[LIVE.scen] || '') + '</span>' : '') +
       '<span class="chip">설계 ' + fmtInt(A.facility.design_capacity_m3d) + ' m³/d</span>' +
-      '<span class="chip">배출허용: pH 5.8~8.6 / COD 130 / TOC 75</span>' +
+      '<span class="chip">배출허용: pH ' + fmt(pvD.ph[0], 1) + '~' + fmt(pvD.ph[1], 1) + ' / COD ' + limTxt(pvD.cod) + ' / TOC ' + limTxt(pvD.toc) + '</span>' +
       '<span class="chip">표본 ' + fmtInt(ds.count) + '값 · ' + ds.tags + '태그</span>' +
       '<span class="chip">완전성 ' + pct(ds.completeness_pct, 0) + '</span></div>' +
     '</div>' +
@@ -4243,7 +4317,7 @@ function renderDash() {
       hmBtnHtml('warning', c.warning, '경고', '경고 태그 모아보기 — 누르면 해당 상태 태그·설비를 모아 표시') +
       hmBtnHtml('danger', c.danger, '위험', '위험 태그 모아보기 — 누르면 해당 상태 태그·설비를 모아 표시') +
     '</div>' +
-    '<div class="small" style="line-height:1.5">' + (f.length ? '경고 이상 <b class="s-danger" style="color:var(--dan)">' + f.length + '건</b> · ' : '경고 이상 <b style="color:var(--ok)">0건</b> · ') + '주의 ' + (c.caution || 0) + '개 태그 · 감시 ' + Object.keys(s).length + '개 태그 · <span class="hm-hint">상태 카드를 누르면 모아보기 ▸</span></div>' +
+    '<div class="small" style="line-height:1.5">' + (f.length ? '경고 이상 <b class="s-danger" style="color:var(--dan)">' + f.length + '건</b> · ' : '경고 이상 <b style="color:var(--ok)">0건</b> · ') + '주의 ' + (c.caution || 0) + '개 태그 · ' + ((c.unknown || 0) > 0 ? '미확인 ' + c.unknown + '개 태그 · ' : '') + '감시 ' + Object.keys(s).length + '개 태그 · <span class="hm-hint">상태 카드를 누르면 모아보기 ▸</span></div>' +
     '</div></div></section>';
   if (S.gatherStatus) h += statusGatherHtml(S.gatherStatus, false);
 
@@ -4261,18 +4335,28 @@ function renderDash() {
 
   // KPIs
   var kp = [];
-  if (inq) kp.push({label: '유입유량 · FT-1101', value: fmt(inq.value, 2), unit: inq.unit, status: inq.status,
-    sub: '정상 0~' + fmt(inq.limits.normal[1], 0) + ' m³/h(운전 10~40) · 상한 대비 <b>' + fmt(inq.value / (inq.limits.normal[1] || 40) * 100, 1) + '%</b> · 1h ' + (inq.rate_1h >= 0 ? '+' : '') + fmt(inq.rate_1h, 2),
-    spark: svgSpark(inq.series.map(function (p) { return p[1]; }), hexOf(inq.status === 'normal' ? 'normal' : inq.status)), act: 'pick-tag', arg: inq.tag});
-  if (outph) kp.push({label: '방류 수조 pH · ' + outph.tag, value: fmt(outph.value, 2), unit: 'pH', status: outph.status,
-    sub: 'TMS 법적기준 <b>5.8~8.6</b> ' + (outph.value >= 5.8 && outph.value <= 8.6 ? '범위 내' : '이탈') + ' · 1h ' + (outph.rate_1h >= 0 ? '+' : '') + fmt(outph.rate_1h, 2),
-    spark: svgSpark(outph.series.map(function (p) { return p[1]; }), hexOf(outph.status === 'normal' ? 'normal' : outph.status)), act: 'pick-tag', arg: outph.tag});
-  if (cod) kp.push({label: '방류 COD · ' + cod.tag, value: fmt(cod.value, 1), unit: cod.unit, status: cod.status,
-    sub: '허용 <b>130</b>의 ' + fmt(cod.value / 130 * 100, 1) + '% · 조치 91 · 관리 65 mg/L',
-    spark: svgSpark(cod.series.map(function (p) { return p[1]; }), hexOf(cod.status === 'normal' ? 'normal' : cod.status)), act: 'pick-tag', arg: cod.tag});
-  if (toc) kp.push({label: '방류 TOC · ' + toc.tag, value: fmt(toc.value, 1), unit: toc.unit, status: toc.status,
-    sub: '허용 <b>75</b>의 ' + fmt(toc.value / 75 * 100, 1) + '% · 조치 52.5 · 관리 37.5 mg/L',
-    spark: svgSpark(toc.series.map(function (p) { return p[1]; }), hexOf(toc.status === 'normal' ? 'normal' : toc.status)), act: 'pick-tag', arg: toc.tag});
+  if (inq) kp.push({label: '유입유량 · FT-1101', value: inq.value != null ? fmt(inq.value, 2) : '—', unit: inq.unit, status: inq.status,
+    sub: inq.value != null ? ('정상 0~' + fmt(inq.limits.normal[1], 0) + ' m³/h(운전 10~40) · 상한 대비 <b>' + fmt(inq.value / (inq.limits.normal[1] || 40) * 100, 1) + '%</b>' + (inq.rate_1h != null ? ' · ' + rateSpanShort(inq) + ' ' + (inq.rate_1h >= 0 ? '+' : '') + fmt(inq.rate_1h, 2) : '')) : '미계측 — 데이터 없음',
+    spark: svgSpark((inq.series || []).map(function (p) { return p[1]; }), hexOf(inq.status === 'normal' ? 'normal' : inq.status)), act: 'pick-tag', arg: inq.tag});
+  if (outph) kp.push({label: '방류 수조 pH · ' + outph.tag, value: outph.value != null ? fmt(outph.value, 2) : '—', unit: 'pH', status: outph.status,
+    sub: outph.value != null ? ('TMS 법적기준 <b>' + fmt((outph.limits && outph.limits.warning) ? outph.limits.warning[0] : 5.8, 1) + '~' + fmt((outph.limits && outph.limits.warning) ? outph.limits.warning[1] : 8.6, 1) + '</b> ' + (outph.value >= ((outph.limits && outph.limits.warning) ? outph.limits.warning[0] : 5.8) && outph.value <= ((outph.limits && outph.limits.warning) ? outph.limits.warning[1] : 8.6) ? '범위 내' : '이탈') + (outph.rate_1h != null ? ' · ' + rateSpanShort(outph) + ' ' + (outph.rate_1h >= 0 ? '+' : '') + fmt(outph.rate_1h, 2) : '')) : '미계측 — 데이터 없음',
+    spark: svgSpark((outph.series || []).map(function (p) { return p[1]; }), hexOf(outph.status === 'normal' ? 'normal' : outph.status)), act: 'pick-tag', arg: outph.tag});
+  if (cod) {
+    var cL = cod.limits || {};
+    kp.push({label: '방류 COD · ' + cod.tag, value: cod.value != null ? fmt(cod.value, 1) : '—', unit: cod.unit, status: cod.status,
+      sub: cod.value != null
+        ? ('허용 <b>' + limTxt(codAllow) + '</b>의 ' + fmt(cod.value / codAllow * 100, 1) + '%' + (cL.caution ? ' · 조치 ' + limTxt(cL.caution[1]) : '') + (cL.normal ? ' · 관리 ' + limTxt(cL.normal[1]) + ' mg/L' : ''))
+        : ('미계측 — 데이터 없음 (허용 ' + limTxt(codAllow) + ' mg/L)'),
+      spark: svgSpark((cod.series || []).map(function (p) { return p[1]; }), hexOf(cod.status === 'normal' ? 'normal' : cod.status)), act: 'pick-tag', arg: cod.tag});
+  }
+  if (toc) {
+    var tL = toc.limits || {}, tAllow = (tL.warning && tL.warning[1] != null) ? tL.warning[1] : pvD.toc;
+    kp.push({label: '방류 TOC · ' + toc.tag, value: toc.value != null ? fmt(toc.value, 1) : '—', unit: toc.unit, status: toc.status,
+      sub: toc.value != null
+        ? ('허용 <b>' + limTxt(tAllow) + '</b>의 ' + fmt(toc.value / tAllow * 100, 1) + '%' + (tL.caution ? ' · 조치 ' + limTxt(tL.caution[1]) : '') + (tL.normal ? ' · 관리 ' + limTxt(tL.normal[1]) + ' mg/L' : ''))
+        : ('미계측 — 데이터 없음 (허용 ' + limTxt(tAllow) + ' mg/L)'),
+      spark: svgSpark((toc.series || []).map(function (p) { return p[1]; }), hexOf(toc.status === 'normal' ? 'normal' : toc.status)), act: 'pick-tag', arg: toc.tag});
+  }
   kp.push({label: '이상징후 (경고 이상)', value: String(f.length), unit: '건', status: f.length ? f[0].level : (w.length ? 'caution' : 'normal'),
     sub: f.length ? esc(f.map(function (x) { return x.name; }).join(', ')) : ('경고·위험 0건 · 주의 시나리오 ' + w.length + '건'), act: 'go', arg: 'diag'});
   if (topTank) kp.push({label: '최고 수조 수위 · ' + topTank.level_tag, value: fmt(topTank.level, 1), unit: topTank.unit, status: topTank.status,
@@ -4282,11 +4366,11 @@ function renderDash() {
     sub: esc(minChem.name) + ' (' + esc(minChem.chem || '') + ') · ' + fmtInt(minChem.current_L) + ' L / ' + fmtInt(minChem.capacity_L) + ' L',
     spark: minChem.level_tag && s[minChem.level_tag] ? svgSpark(s[minChem.level_tag].series.map(function (p) { return p[1]; }), hexOf(minChem.status === 'normal' ? 'normal' : minChem.status)) : '', act: 'pick-tag', arg: minChem.level_tag});
   kp.push({label: '데이터 완성도 · 표본', value: pct(ds.completeness_pct, 0), unit: '', status: 'normal',
-    sub: fmtInt(ds.count) + '값 · ' + ds.tags + '태그 · ' + ds.interval_min + '분 주기 · <b>' + esc({sim: '시뮬레이션(가상)', measured: '실측', api: 'API', mixed: '혼재', empty: '없음'}[ds.data_mode] || ds.data_mode) + '</b>', act: 'go', arg: 'input'});
+    sub: fmtInt(ds.count) + '값 · ' + ds.tags + '태그 · ' + ds.interval_min + '분 주기 · <b>' + esc({sim: '시뮬레이션(가상)', measured: '실측', api: 'API', mixed: '혼재', empty: '없음'}[ds.data_mode] || ds.data_mode) + '</b>' + (ds.completeness_detail ? ' · 실제 ' + fmtInt(ds.completeness_detail.actual) + ' ÷ (기대 ' + fmtInt(ds.completeness_detail.expected_per_tag) + '×' + ds.completeness_detail.tags + '태그) · 결측 ' + pct(ds.completeness_detail.missing_pct, 1) : ''), act: 'go', arg: 'input'});
   h += '<section class="sec"><div class="kpis">' + kp.map(kpiCard).join('') + '</div></section>';
 
   // process strip
-  function worstOf(list) { var l = 'normal'; list.forEach(function (x) { if (x) l = worse(l, x.status); }); return l; }
+  function worstOf(list) { var l = 'normal', anyU = false; list.forEach(function (x) { if (!x) return; if (x.status === 'unknown') anyU = true; else l = worse(l, x.status); }); return (anyU && l === 'normal') ? 'unknown' : l; }
   var procStatus = {
     in: worstOf([inq, rawph]),
     ph: worstOf([rawph, secph, neuph]),
@@ -4308,8 +4392,9 @@ function renderDash() {
      pct: topTank ? topTank.pct : 0, hint: '최고 수위 수조 — 막대는 수위 %. 경고 80%·월류 94% 기준. 누르면 공정도로 이동'},
     {t: '5 여과·방류', v: outph ? fmt(outph.value, 2) + ' pH' : '—', u: outq ? '방류 ' + fmt(outq.value, 2) + ' m³/h' : '', st: procStatus.out,
      pct: outq && outqDesign ? outq.value / outqDesign * 100 : 0, hint: '방류 pH·방류 유량 — 막대는 정상 상한(40 m³/h) 대비 부하율. 누르면 공정도로 이동'},
-    {t: '6 TMS 방류수질', v: cod ? fmt(cod.value, 1) + ' mg/L' : '—', u: cod ? 'COD 허용 130의 ' + fmt(cod.value / 130 * 100, 0) + '%' : '', st: procStatus.tms,
-     pct: cod ? cod.value / 130 * 100 : 0, hint: '방류 COD — 막대는 배출허용기준 130 대비 %. 누르면 공정도로 이동'}
+    {t: '6 TMS 방류수질', v: cod && cod.value != null ? fmt(cod.value, 1) + ' mg/L' : '—',
+     u: cod && cod.value != null ? 'COD 허용 ' + limTxt(codAllow) + '의 ' + fmt(cod.value / codAllow * 100, 0) + '%' : '미계측(데이터 없음)', st: procStatus.tms,
+     pct: cod && cod.value != null ? cod.value / codAllow * 100 : 0, hint: '방류 COD — 막대는 배출허용기준 ' + limTxt(codAllow) + ' 대비 %. 누르면 공정도로 이동'}
   ];
   h += '<section class="sec"><div class="sec-h"><h3>공정별 상태 요약</h3><span class="cap">PROCESS STATUS</span><span class="sp tiny">유입 → pH 조정 → 반응·응집 → 침전 → 여과·방류 → TMS · 카드를 누르면 공정도</span></div>' +
     '<div class="proc-strip">' + procs.map(function (p) {
@@ -4350,7 +4435,7 @@ function renderDash() {
   Object.keys(s).forEach(function (t) { if (s[t].flags && s[t].flags.length) s[t].flags.forEach(function (fl) { flagList.push({name: s[t].name, tag: s[t].tag, fl: fl, val: s[t].iso && fl === 'iso_anomaly' ? 'ISO ' + fmt(s[t].iso.latest, 3) + ' ≥ ' + s[t].iso.threshold : (fl === 'jump' ? 'z=' + fmt(s[t].z, 2) : '')}); }); });
   if (w.length || flagList.length) {
     h += '<div class="card"><div class="ch"><span>관찰 항목 (주의 시나리오 · 통계 플래그)</span></div><div class="row wrap">';
-    w.forEach(function (x) { h += '<span class="chip" style="border-color:var(--cau-line);background:var(--cau-bg);color:var(--cau-tx)">주의 · ' + esc(x.name) + (x.evidence.length ? ' — ' + esc(x.evidence[0]) : '') + '</span>'; });
+    w.forEach(function (x) { h += '<span class="chip" style="border-color:var(--cau-line);background:var(--cau-bg);color:var(--cau-tx);max-width:100%;white-space:normal;word-break:keep-all;text-align:left">주의 · ' + esc(x.name) + (x.evidence.length ? ' — ' + esc(x.evidence[0]) : '') + '</span>'; });
     flagList.forEach(function (x) { h += '<span class="chip">⚑ ' + esc(x.name) + ' ' + ({iso_anomaly: 'ISO 이상값 후보', jump: '급변', flatline: '값 정체', stale: '지연', impossible: '불가능 값'}[x.fl] || x.fl) + (x.val ? ' (' + esc(x.val) + ')' : '') + '</span>'; });
     h += '</div></div>';
   }
@@ -4542,7 +4627,7 @@ function renderLive() {
     return '<div class="scard ' + x.status + '" data-lv-card="' + esc(t) + '" data-base="scard">' +
       '<div class="sh"><span class="sn">' + esc(x.name) + ' <span class="tag">' + esc(x.tag) + '</span></span><span class="row" style="gap:4px">' + srcBadge(x.source) + statusChipLive(t, x.status) + '</span></div>' +
       '<div class="sv"><b data-lv="' + esc(t) + '" data-lv-dec="' + x.decimals + '">' + fmt(x.value, x.decimals) + '</b><span>' + esc(x.unit || '') + '</span>' + (x.value != null ? ' ' + srcBadge(x.source) : '') + '</div>' +
-      '<div class="sm"><span>1h <b class="mono">' + (x.rate_1h == null ? '—' : (x.rate_1h >= 0 ? '+' : '') + fmt(x.rate_1h, x.decimals)) + '</b></span><span>z <b class="mono">' + fmt(x.z, 2) + '</b></span><span>EWMA <b class="mono">' + fmt(x.ewma, x.decimals) + '</b></span></div>' +
+      '<div class="sm"><span>' + rateSpanShort(x) + ' <b class="mono">' + (x.rate_1h == null ? '—' : (x.rate_1h >= 0 ? '+' : '') + fmt(x.rate_1h, x.decimals)) + '</b></span><span>z <b class="mono">' + fmt(x.z, 2) + '</b></span><span>EWMA <b class="mono">' + fmt(x.ewma, x.decimals) + '</b></span></div>' +
       '<div class="spark">' + svgSpark(x.series.map(function (p) { return p[1]; }), col, 200, 34) + '</div>' +
       '<div class="sm"><span>기울기 <b class="mono">' + (x.slope_per_hour == null ? '—' : (x.slope_per_hour >= 0 ? '+' : '') + fmt(x.slope_per_hour, 3)) + '/h</b></span><span>' + (x.eta ? '⏱ ' + esc(x.eta.label) + ' ' + remain(x.eta.minutes) : (f60 ? forecastBadge('1h ' + fmt(f60.pred, x.decimals)) : '—')) + (f60 && x.eta ? ' ' + forecastBadge('1h ' + fmt(f60.pred, x.decimals)) : '') + '</span></div>' +
       (x.flags.length ? '<div class="row wrap" style="margin-top:5px;gap:4px">' + x.flags.map(flagChip).join('') + '</div>' : '') +
@@ -4605,7 +4690,7 @@ function renderFore() {
     '<div class="kv"><span class="k">현재값</span><span class="v">' + fmt(x.value, x.decimals) + ' ' + esc(x.unit || '') + '</span></div>' +
     '<div class="kv"><span class="k">24점 평균 ± 표준편차</span><span class="v">' + (x.stats ? fmt(x.stats.mean, x.decimals) + ' ± ' + fmt(x.stats.std, x.decimals) : '—') + '</span></div>' +
     '<div class="kv"><span class="k">EWMA (α=0.3)</span><span class="v">' + fmt(x.ewma, x.decimals) + '</span></div>' +
-    '<div class="kv"><span class="k">1시간 변화량</span><span class="v">' + (x.rate_1h == null ? '—' : (x.rate_1h >= 0 ? '+' : '') + fmt(x.rate_1h, x.decimals)) + '</span></div>' +
+    '<div class="kv"><span class="k">' + (x.rate_1h == null ? '변화량' : rateSpanLabel(x) + ' 변화량') + '</span><span class="v">' + (x.rate_1h == null ? '—' : (x.rate_1h >= 0 ? '+' : '') + fmt(x.rate_1h, x.decimals)) + '</span></div>' +
     '<div class="kv"><span class="k">회귀 기울기 (95% CI)</span><span class="v">' + fmt(x.slope_per_hour, 3) + (x.slope_ci ? ' [' + fmt(x.slope_ci[0], 2) + ', ' + fmt(x.slope_ci[1], 2) + ']' : '') + '</span></div>' +
     '<div class="kv"><span class="k">z-score</span><span class="v">' + fmt(x.z, 2) + '</span></div>' +
     '<div class="kv"><span class="k">Isolation Forest</span><span class="v">' + (x.iso ? fmt(x.iso.latest, 3) + (x.iso.anomaly ? ' ⚠ 이상' : ' ✓ 정상') + ' (기준 ' + x.iso.threshold + ')' : '표본 부족') + '</span></div>' +
@@ -4674,7 +4759,10 @@ function renderDiag() {
     (f.length ? '<div class="tiny mt">“확인된 근거”는 측정값·임계 초과에 근거한 사실이고, “추정 원인”은 패턴 기반 가설입니다. 원인 단정은 현장 확인 후에 하십시오.</div>' : '') + '</div>';
 
   if (f.length) h += f.map(findingCard).join('');
-  else h += '<div class="card mb"><div class="ch"><span>경고 수준 이상 없음</span></div><div class="small">' + (w.length ? '주의 단계 ' + w.length + '건: ' + w.map(function (x) { return esc(x.name); }).join(', ') : '10개 시나리오 모두 정상 범위입니다.') + '</div></div>';
+  else {
+    var unkD = (sc || []).filter(function (x) { return x.data_ok === false || x.level === 'unknown'; });
+    h += '<div class="card mb"><div class="ch"><span>경고 수준 이상 없음</span></div><div class="small">' + (w.length ? '주의 단계 ' + w.length + '건: ' + w.map(function (x) { return esc(x.name); }).join(', ') + (unkD.length ? ' · 판정 불가 ' + unkD.length + '건: ' + unkD.map(function (x) { return esc(x.name); }).join(', ') : '') : (unkD.length ? '데이터가 없어 판정할 수 없는 시나리오 ' + unkD.length + '건: ' + unkD.map(function (x) { return esc(x.name); }).join(', ') : '10개 시나리오 모두 정상 범위입니다.')) + '</div></div>';
+  }
 
   h += '<div class="sec">' + aiReportHtml(buildAiReport()) + '</div>';
 
@@ -4998,50 +5086,123 @@ function renderInput() {
 }
 
 /* ---------------------------------------------------------------- 보고서 */
+function reportPeriodState(endTs) {
+  /* 보고서 기준 기간 말(endTs)까지의 시계열만으로 분석 상태를 재계산하기 위한 뷰 상태 */
+  var cache = {};
+  function getSeries(tag) {
+    if (!cache[tag]) cache[tag] = (ST_DATA.getSeries(tag) || []).filter(function (p) { return p[0] <= endTs; });
+    return cache[tag];
+  }
+  var en = enabledSensors(CFG);
+  var firstTs = null, latestTs = null, tagMeta = {}, sources = {sim: 0, upload: 0, manual: 0, api: 0};
+  en.forEach(function (x) {
+    var ser = getSeries(x.tag);
+    tagMeta[x.tag] = {n: ser.filter(function (p) { return p[1] != null; }).length};
+    if (!ser.length) return;
+    if (!firstTs || ser[0][0] < firstTs) firstTs = ser[0][0];
+    if (!latestTs || ser[ser.length - 1][0] > latestTs) latestTs = ser[ser.length - 1][0];
+    ser.forEach(function (p) { var k = p[2] || 'upload'; if (sources[k] != null) sources[k]++; });
+  });
+  return {cfg: CFG, app: EMBED.app, isoBase: {}, tagMeta: tagMeta, getSeries: getSeries,
+          latestTs: latestTs, firstTs: firstTs, sources: sources, completeness: null, completenessDetail: null,
+          backend: !!BACKEND.ok};
+}
+
 function buildReport() {
   var period = S.period, date = S.date || (A.latest_ts || '').slice(0, 10);
   var start, end = date + ' 23:59';
   if (period === 'daily') start = date + ' 00:00';
   else { var d = tsParse(date + ' 00:00'); d.setDate(d.getDate() - (period === 'weekly' ? 6 : 29)); start = tsFmt(d).slice(0, 10) + ' 00:00'; }
   var label = {daily: '일일', weekly: '주간(7일)', monthly: '월간(30일)'}[period] || period;
+  // 과거 날짜·기간 보고서: 기준 기간 말까지의 측정값만으로 분석 상태를 재계산(최신값 혼입 방지)
+  var ps = reportPeriodState(end);
+  var enTags = enabledSensors(CFG).map(function (x) { return x.tag; });
   var interval = A.data_status.interval_min || 5;
-  var sensors = [], stats = {};
-  Object.keys(A.sensors).forEach(function (tag) {
-    var s = A.sensors[tag], ser = (ST_DATA.getSeries(tag) || []).filter(function (p) { return p[0] >= start && p[0] <= end && p[1] != null; });
-    if (!ser.length) { stats[tag] = {n: 0}; return; }
-    var vals = ser.map(function (p) { return Number(p[1]); });
-    var sc = {normal: 0, caution: 0, warning: 0, danger: 0}, chain = 0;
-    ser.forEach(function (p) { var st = classify(p[1], s.limits, s.kind); sc[st] = (sc[st] || 0) + 1; if (st !== 'normal') chain++; });
-    stats[tag] = {n: vals.length};
-    sensors.push({tag: tag, name: s.name, unit: s.unit, n: vals.length, min: rd(Math.min.apply(null, vals), s.decimals), max: rd(Math.max.apply(null, vals), s.decimals),
-      avg: rd(vals.reduce(function (a, b) { return a + b; }, 0) / vals.length, s.decimals + 1), status_counts: sc, breach_min: chain * interval, last: rd(vals[vals.length - 1], s.decimals), last_status: s.status});
+  // 보고서 기간(조회 기간) 기준 — 기대 표본 수 = ⌊기간 ÷ 실수집 간격⌋ + 1
+  var spanP = Math.max(1, (tsParse(end).getTime() - tsParse(start).getTime()) / 60000);
+  var expPer = Math.floor(spanP / interval) + 1;
+  var actP = 0;
+  enTags.forEach(function (t) {
+    var serP = (ps.getSeries(t) || []).filter(function (p) { return p[0] >= start && p[0] <= end && p[1] != null; });
+    actP += Math.min(serP.length, expPer);
   });
-  // flow accumulation
-  function acc(role) { var tag = A.roles[role]; if (!tag) return null; var ser = (ST_DATA.getSeries(tag) || []).filter(function (p) { return p[0] >= start && p[0] <= end && p[1] != null; }); if (!ser.length) return null; var sum = 0; ser.forEach(function (p) { sum += Number(p[1]); }); return rd(sum * interval / 60, 1); }
-  var chems = A.chemicals.map(function (c) {
-    var ser = c.level_tag ? (ST_DATA.getSeries(c.level_tag) || []).filter(function (p) { return p[0] >= start && p[0] <= end && p[1] != null; }) : [];
+  var compPct = null, compDet = null;
+  if (expPer > 0 && enTags.length) {
+    var expTot = expPer * enTags.length;
+    compPct = Math.round(Math.min(100, actP / expTot * 100) * 10) / 10;
+    compDet = {actual: actP, expected_per_tag: expPer, tags: enTags.length, expected_total: expTot, interval_min: interval,
+      span_min: Math.round(spanP * 10) / 10, missing_pct: Math.round((100 - compPct) * 10) / 10,
+      formula: '실제 수집값 수 ÷ (기대 표본 수 × 감시 태그 수) × 100, 기대 표본 수 = ⌊기간 ÷ 실수집 간격⌋ + 1'};
+  }
+  ps.completeness = compPct; ps.completenessDetail = compDet;
+  var ap = computeAnalysis(ps);
+  var sensorStats = [], stats = {};
+  enTags.forEach(function (tag) {
+    var s = ap.sensors[tag]; if (!s) return;
+    var ser = (ps.getSeries(tag) || []).filter(function (p) { return p[0] >= start && p[0] <= end && p[1] != null; });
+    if (!ser.length) {
+      stats[tag] = {n: 0};
+      sensorStats.push({tag: tag, name: s.name, unit: s.unit, n: 0, min: null, max: null, avg: null,
+        status_counts: null, breach_min: null, last: null, last_status: 'unknown'});
+      return;
+    }
+    var vals = ser.map(function (p) { return Number(p[1]); });
+    var sc = {normal: 0, caution: 0, warning: 0, danger: 0}, breachN = 0;
+    ser.forEach(function (p) {
+      var st = classify(p[1], s.limits, s.kind); sc[st] = (sc[st] || 0) + 1;
+      // 경고 지속시간은 경고(warning)+위험(danger)만 집계 — 주의(caution)는 제외
+      if (st === 'warning' || st === 'danger') breachN++;
+    });
+    stats[tag] = {n: vals.length};
+    var lastV = vals[vals.length - 1];
+    sensorStats.push({tag: tag, name: s.name, unit: s.unit, n: vals.length,
+      min: rd(Math.min.apply(null, vals), s.decimals), max: rd(Math.max.apply(null, vals), s.decimals),
+      avg: rd(vals.reduce(function (a, b) { return a + b; }, 0) / vals.length, s.decimals + 1), status_counts: sc,
+      breach_min: breachN * interval, last: rd(lastV, s.decimals), last_status: classify(lastV, s.limits, s.kind)});
+  });
+  // 유량 적산 (해당 기간 측정값 × 실수집 간격)
+  function acc(role) {
+    var tag = ap.roles[role]; if (!tag) return null;
+    var ser = (ps.getSeries(tag) || []).filter(function (p) { return p[0] >= start && p[0] <= end && p[1] != null; });
+    if (!ser.length) return null;
+    var sum = 0; ser.forEach(function (p) { sum += Number(p[1]); });
+    return rd(sum * interval / 60, 1);
+  }
+  var chems = (ap.chemicals || []).map(function (c) {
+    var ser = c.level_tag ? (ps.getSeries(c.level_tag) || []).filter(function (p) { return p[0] >= start && p[0] <= end && p[1] != null; }) : [];
     var st = ser.length ? Number(ser[0][1]) : null, en = ser.length ? Number(ser[ser.length - 1][1]) : null;
     return {name: c.name, chem: c.chem, start_pct: st, end_pct: en, used_L: (st != null && en != null) ? rd((st - en) / 100 * c.capacity_L, 0) : null, capacity_L: c.capacity_L, status: c.status};
   });
   var alerts = ALERTS.filter(function (a) { return a.opened_ts >= start && a.opened_ts <= end + ':59'; });
+  // TMS 수질 표: 해당 기간 말 측정값(ap)과 현재 설정 임계(배출허용기준)를 사용
   var tms = [];
-  [['pH', 'out_ph', '5.8~8.6', null], ['COD', 'cod', '130', 130], ['TOC', 'toc', '75', 75], ['SS', 'ss', '120', 120], ['불소(F)', 'f', '15', 15]].forEach(function (q) {
-    var tag = A.roles[q[1]], s = tag ? A.sensors[tag] : null;
-    tms.push({item: q[0], tag: tag || '—', legal: q[2], value: s && s.value != null ? s.value : null, unit: s ? s.unit : '', status: s ? s.status : 'unknown', ratio: (s && s.value != null && q[3]) ? rd(s.value / q[3] * 100, 1) : null, enabled: !!(s && s.value != null)});
+  [['pH', 'out_ph'], ['COD', 'cod'], ['TOC', 'toc'], ['SS', 'ss'], ['불소(F)', 'f']].forEach(function (q) {
+    var tag = ap.roles[q[1]], s = tag ? ap.sensors[tag] : null;
+    var legal = null, ratio = null, val = null;
+    if (s && s.limits) {
+      if (q[1] === 'out_ph') legal = fmt(s.limits.warning[0], 1) + '~' + fmt(s.limits.warning[1], 1);
+      else legal = limTxt(s.limits.warning[1]);
+    }
+    if (s && s.value != null) {
+      val = s.value;
+      if (q[1] !== 'out_ph' && s.limits && s.limits.warning[1]) ratio = rd(s.value / s.limits.warning[1] * 100, 1);
+    }
+    tms.push({item: q[0], tag: tag || '—', legal: legal, value: val, unit: s ? s.unit : '', status: s ? s.status : 'unknown', ratio: ratio, enabled: val != null});
   });
-  var top = Object.keys(A.sensors).map(function (t) { return A.sensors[t]; }).filter(function (x) { return x.slope_per_hour != null; })
+  var top = Object.keys(ap.sensors).map(function (t) { return ap.sensors[t]; }).filter(function (x) { return x.slope_per_hour != null; })
     .sort(function (a, b) { return Math.abs(b.slope_per_hour) - Math.abs(a.slope_per_hour); }).slice(0, 6).map(function (x) {
       var f60 = x.forecast && x.forecast['60'];
       return {tag: x.tag, name: x.name, slope: x.slope_per_hour, unit: x.unit, fc60: f60 ? f60.pred : null, lo: f60 ? f60.lo : null, hi: f60 ? f60.hi : null, eta: x.eta ? x.eta.label + ' ' + remain(x.eta.minutes) : '—'};
     });
   return {
     period: period, label: label, date: date, from: start, to: end, generated_at: nowStr(),
-    facility: A.facility, mode_label: A.data_status.mode_label, data_mode: A.data_status.data_mode,
-    completeness_pct: A.data_status.completeness_pct, interval_min: interval,
-    flow: {in_q: acc('in_q'), out_q: acc('out_q'), hours: rd((tsParse(EMBED.meta.snapshot_ts) - tsParse(EMBED.meta.snapshot_ts.slice(0, 10) + ' 03:50')) / 3600000, 1)},
-    sensors: sensors, chems: chems, alerts: alerts, tms: tms, trends: top,
-    metrics: computeVerifyMetrics(), ai: buildAiReport(), composite: A.composite, counts: A.counts,
-    notices: A.composite.summary, notice: EMBED.app.notice,
+    facility: A.facility, mode_label: ap.data_status.mode_label, data_mode: ap.data_status.data_mode,
+    completeness_pct: compPct, completeness_detail: compDet, interval_min: interval,
+    flow: {in_q: acc('in_q'), out_q: acc('out_q'), hours: rd((tsParse(ps.latestTs || EMBED.meta.snapshot_ts) - tsParse(EMBED.meta.snapshot_ts.slice(0, 10) + ' 03:50')) / 3600000, 1)},
+    sensors: sensorStats, chems: chems, alerts: alerts, tms: tms, trends: top,
+    metrics: computeVerifyMetrics(), ai: buildAiReport(ap), composite: ap.composite, counts: ap.counts,
+    analysis_at: ap.latest_ts || null,
+    notices: ap.composite.summary, notice: EMBED.app.notice,
     limits_note: '임계·기준은 현장 SCADA 사진과 2026 배출허용기준에서 읽은 값이며 일부 운전 임계는 추정입니다. 최종 판단은 현장 실측·관계 법령으로 확인하십시오.',
     operator: CFG.facility.operator || ''
   };
@@ -5054,16 +5215,16 @@ function reportHtml(r) {
     '<div><span class="rp-meta">집계기간</span><b style="font-size:10.5px">' + esc(r.from) + ' ~ ' + esc(r.to) + '</b></div>' +
     '<div><span class="rp-meta">유입 적산</span><b>' + (r.flow.in_q == null ? '—' : fmt(r.flow.in_q, 1) + ' m³') + '</b></div>' +
     '<div><span class="rp-meta">방류 적산</span><b>' + (r.flow.out_q == null ? '—' : fmt(r.flow.out_q, 1) + ' m³') + '</b></div>' +
-    '<div><span class="rp-meta">데이터 완전성</span><b>' + (r.completeness_pct == null ? '—' : pct(r.completeness_pct, 0)) + '</b></div>' +
+    '<div><span class="rp-meta">데이터 완전성</span><b>' + (r.completeness_pct == null ? '—' : pct(r.completeness_pct, 0)) + (r.completeness_detail ? ' <span style="font-size:9px;font-weight:500">(' + fmtInt(r.completeness_detail.actual) + '/' + fmtInt(r.completeness_detail.expected_total) + ')</span>' : '') + '</b></div>' +
     '<div><span class="rp-meta">경보</span><b>' + fmtInt(r.alerts.length) + ' 건</b></div></div>';
   h += '<h2>2. 종합 판정</h2><div class="rp-block">' + esc(r.composite.summary || '') + '<br>태그 상태: 정상 ' + (r.counts.normal || 0) + ' · 주의 ' + (r.counts.caution || 0) + ' · 경고 ' + (r.counts.warning || 0) + ' · 위험 ' + (r.counts.danger || 0) + '</div>';
-  h += '<h2>3. 방류 수질 · TMS 법적기준 (2026 배출허용기준)</h2><table><thead><tr><th>항목</th><th>태그</th><th>법적기준</th><th class="num">현재값</th><th class="num">허용 대비</th><th>판정</th></tr></thead><tbody>';
+  h += '<h2>3. 방류 수질 · TMS 법적기준 (현재 설정 배출허용기준 · 기간 말 측정값)</h2><table><thead><tr><th>항목</th><th>태그</th><th>법적기준</th><th class="num">기간 말 값</th><th class="num">허용 대비</th><th>판정</th></tr></thead><tbody>';
   r.tms.forEach(function (t) {
-    h += '<tr><td>' + esc(t.item) + '</td><td>' + esc(t.tag) + '</td><td>' + esc(t.legal) + '</td><td class="num">' + (t.value == null ? '—' : fmt(t.value, 2) + ' ' + esc(t.unit)) + '</td>' +
-      '<td class="num">' + (t.ratio == null ? '—' : fmt(t.ratio, 1) + '%') + '</td><td>' + (t.enabled ? '<span class="st ' + t.status + '"><i></i>' + SK[t.status] + '</span>' : '미계측/미사용') + '</td></tr>';
+    h += '<tr><td>' + esc(t.item) + '</td><td>' + esc(t.tag) + '</td><td>' + esc(t.legal || '—') + '</td><td class="num">' + (t.value == null ? '—' : fmt(t.value, 2) + ' ' + esc(t.unit)) + '</td>' +
+      '<td class="num">' + (t.ratio == null ? '—' : fmt(t.ratio, 1) + '%') + '</td><td>' + (t.enabled ? '<span class="st ' + t.status + '"><i></i>' + SK[t.status] + '</span>' : '<span class="st unknown"><i></i>' + (t.tag === '—' ? '미사용' : '미계측') + '</span>') + '</td></tr>';
   });
   h += '</tbody></table>';
-  h += '<h2>4. AI 진단 리포트 (오프라인 내장 엔진)</h2>';
+  h += '<h2>4. AI 진단 리포트 (오프라인 내장 엔진 · 기준 시각 ' + esc((r.ai && r.ai.at) || r.to || '—') + ')</h2>';
   r.ai.sections.slice(0, 6).forEach(function (s) {
     h += '<div style="font-weight:800;font-size:10.5px;color:#0D7377;margin-top:5px">' + esc(s.t) + '</div>';
     if (s.p) h += '<div style="font-size:10.5px">' + esc(s.p) + '</div>';
@@ -5095,7 +5256,9 @@ function reportHtml(r) {
   }
   h += '<h2>9. 검증 지표</h2><table><tbody><tr><th>오경보율</th><td>' + (r.metrics.far == null ? '—' : pct(r.metrics.far, 1)) + '</td><th>미탐지율</th><td>' + (r.metrics.miss == null ? '—' : pct(r.metrics.miss, 1)) + '</td></tr>' +
     '<tr><th>평균 리드타임</th><td>' + (r.metrics.lead == null ? '—' : fmt(r.metrics.lead, 0) + '분') + '</td><th>백테스트 MAE / MAPE</th><td>' + (r.metrics.bt.mae == null ? '—' : fmt(r.metrics.bt.mae, 3) + ' / ' + fmt(r.metrics.bt.mape, 2) + '%') + '</td></tr></tbody></table>';
-  h += '<div class="rp-note">※ ' + esc(r.notice) + '<br>※ ' + esc(r.limits_note) + '<br>※ 데이터 출처: ' + esc(r.mode_label) + ' · 보존 시계열(태그별 최근 72점, 수집 간격 ' + fmt(r.interval_min, 0) + '분) 기준 집계 · 예측은 선형회귀 외삽 참고값.</div>';
+  h += '<div class="rp-note">※ ' + esc(r.notice) + '<br>※ ' + esc(r.limits_note) + '<br>※ 데이터 출처: ' + esc(r.mode_label) + ' · 보존 시계열(태그별 최근 72점, 수집 간격 ' + fmt(r.interval_min, 0) + '분) 기준 집계 · 예측은 선형회귀 외삽 참고값.' +
+    (r.completeness_detail ? '<br>※ 데이터 완전성: 실제 ' + fmtInt(r.completeness_detail.actual) + '값 ÷ (기대 ' + fmtInt(r.completeness_detail.expected_per_tag) + '×' + r.completeness_detail.tags + '태그 = ' + fmtInt(r.completeness_detail.expected_total) + ') = ' + pct(r.completeness_pct, 1) + ' · 결측률 ' + pct(r.completeness_detail.missing_pct, 1) + ' (기대 표본 = ⌊기간÷실수집 ' + r.completeness_detail.interval_min + '분⌋+1).' : '') +
+    '<br>※ 경고 지속시간은 warning·danger 상태 측정값만 집계하며 caution(주의)은 별도 컬럼입니다. TMS·진단·보고서는 모두 보고서 기간 말까지의 측정값 기준입니다.</div>';
   h += '<div class="sign">작성자(운전원): ' + (r.operator ? esc(r.operator) : '________________') + ' &nbsp;&nbsp; 확인자: ________________ &nbsp;&nbsp; 일자: ____________</div></div>';
   return h;
 }
@@ -5228,7 +5391,7 @@ function sensorEditor(tag) {
 
 /* ---------------------------------------------------------------- 안내 */
 function renderGuide() {
-  var qse = [['COD', 'cod', '130'], ['TOC', 'toc', '75'], ['SS', 'ss', '120'], ['불소(F)', 'f', '15']];
+  var qse = [['COD', 'cod'], ['TOC', 'toc'], ['SS', 'ss'], ['불소(F)', 'f']];
   var h = '<div class="card mb"><div class="ch"><span>이 시스템이 하는 일과 하지 않는 일</span></div>' +
     '<div class="small" style="line-height:1.7;color:var(--tx)">IWAP은 폐수처리장 계측값으로 <b>임계 초과·변화율·추세·수지 불균형</b>을 계산해 이상 징후와 근거를 제시합니다. 원인을 확정하지 않고 <b>확인된 사실(측정값·임계)</b>과 <b>추정 원인(패턴)</b>, <b>현장 확인 항목</b>, <b>실무 조치</b>를 구분해 보여줍니다. 어떤 출력도 펌프·약품설비를 자동으로 제어하지 않습니다.</div>' +
     '<div class="notice warn mt">⚠ ' + esc(EMBED.app.notice) + '</div></div>';
@@ -5240,15 +5403,18 @@ function renderGuide() {
     EMBED.chemicals.map(function (c) { return '<tr><td class="tiny">약품</td><td>' + esc(c.id) + ' ' + esc(c.name) + '</td><td class="tag">' + esc(c.level_tag || '') + '</td><td class="tiny">' + fmtInt(c.capacity_L) + ' L' + (c.note ? ' · ' + esc(c.note) : '') + '</td></tr>'; }).join('') +
     '</tbody></table></div><div class="tiny mt">공통 설비: 송풍기 BL-1601A/B 8 m³/min × 2 · 교반기 AG-1101~AG-1105 · Polymer 용해장치 AP-1701 · 탈수기 DH-1501(FILTER PRESS)</div></div>';
 
-  h += '<div class="card mb"><div class="ch"><span>방류수 수질기준 (2026 배출허용기준) · TMS 기준선</span></div><div class="tbl-wrap"><table><thead><tr><th>항목</th><th>태그</th><th class="num">관리 50%</th><th class="num">조치 70%</th><th class="num">법적 허용 100%</th><th class="num">현재값</th><th>상태</th></tr></thead><tbody>' +
+  h += '<div class="card mb"><div class="ch"><span>방류수 수질기준 (현재 설정 배출허용기준) · TMS 기준선</span></div><div class="tbl-wrap"><table><thead><tr><th>항목</th><th>태그</th><th class="num">관리 50%</th><th class="num">조치 70%</th><th class="num">법적 허용 100%</th><th class="num">현재값</th><th>상태</th></tr></thead><tbody>' +
     qse.map(function (q) {
       var tag = A.roles[q[1]], s = tag ? A.sensors[tag] : null, L = s ? s.limits : null;
       return '<tr><td>' + q[0] + '</td><td class="tag">' + esc(tag || '—') + (s && s.seriesN === 0 ? ' <span class="tiny">(데이터 없음·미사용)</span>' : '') + '</td>' +
-        '<td class="num">' + (L ? fmt(L.normal[1], 1) : '—') + '</td><td class="num">' + (L ? fmt(L.caution[1], 1) : '—') + '</td><td class="num"><b>' + q[2] + '</b></td>' +
+        '<td class="num">' + (L ? fmt(L.normal[1], 1) : '—') + '</td><td class="num">' + (L ? fmt(L.caution[1], 1) : '—') + '</td><td class="num"><b>' + (L ? limTxt(L.warning[1]) : '—') + '</b></td>' +
         '<td class="num">' + (s && s.value != null ? fmt(s.value, s.decimals) + ' ' + esc(s.unit) : '—') + '</td><td>' + (s && s.value != null ? statusChip(s.status) : statusChip('unknown')) + '</td></tr>';
     }).join('') +
-    '<tr><td>pH</td><td class="tag">' + esc(A.roles.out_ph || '—') + '</td><td class="num" colspan="2">운전목표 6.2~8.4</td><td class="num"><b>5.8 ~ 8.6</b></td><td class="num">' + (A.sensors[A.roles.out_ph] ? fmt(A.sensors[A.roles.out_ph].value, 2) : '—') + '</td><td>' + (A.sensors[A.roles.out_ph] ? statusChip(A.sensors[A.roles.out_ph].status) : '—') + '</td></tr>' +
-    '</tbody></table></div><div class="small mt">수질 항목은 경고기준(허용의 50%) 초과 → 주의, 조치기준(70%) 초과 → 경고, 배출허용기준(100%) 초과 → 위험으로 판정합니다. SS·불소는 실험실 분석 항목이라 기본은 미사용이며 데이터가 없습니다.</div></div>';
+    (function () {
+      var ophG = A.roles.out_ph ? A.sensors[A.roles.out_ph] : null, oLG = ophG ? ophG.limits : null;
+      return '<tr><td>pH</td><td class="tag">' + esc(A.roles.out_ph || '—') + '</td><td class="num" colspan="2">운전목표 ' + (oLG ? limTxt(oLG.normal[0]) + '~' + limTxt(oLG.normal[1]) : '—') + '</td><td class="num"><b>' + (oLG ? limTxt(oLG.warning[0]) + ' ~ ' + limTxt(oLG.warning[1]) : '—') + '</b></td><td class="num">' + (ophG && ophG.value != null ? fmt(ophG.value, 2) : '—') + '</td><td>' + (ophG && ophG.value != null ? statusChip(ophG.status) : statusChip('unknown')) + '</td></tr>';
+    })() +
+    '</tbody></table></div><div class="small mt">배출허용기준을 바꾸면 위 기준선·대시보드·진단·보고서가 함께 갱신됩니다. 수질 항목은 경고기준(정상 50%) 초과 → 주의, 조치기준(70%) 초과 → 경고, 배출허용기준(100%) 초과 → 위험으로 판정합니다. SS·불소는 실험실 분석 항목이라 기본은 미사용이며 데이터가 없습니다.</div></div>';
 
   h += '<div class="card mb"><div class="ch"><span>데이터 출처 구분</span></div><div class="tbl-wrap"><table><thead><tr><th>출처</th><th>표기</th><th>의미</th></tr></thead><tbody>' +
     '<tr><td>시뮬레이션</td><td><span class="badge sim">' + esc(EMBED.app.labels.sim) + '</span></td><td>테스트용 가상 데이터. 실제 계측값 아님.</td></tr>' +
@@ -5260,7 +5426,9 @@ function renderGuide() {
 
   h += '<div class="card mb"><div class="ch"><span>계산 방법 (산식)</span></div><div class="small" style="line-height:1.8">' +
     '<b>· 임계 판정</b> — 센서별 정상/주의/경고/위험 구간. 수위는 수조 설정, 약품은 고정 임계(20~95 / 12~98 / 7~100 / 3~100).<br>' +
-    '<b>· 변화율</b> — 1시간 전 실측 대비 변화량(≥55분 전 값), 시간당 회귀 기울기(최소제곱, 최근 24점).<br>' +
+    '<b>· 변화율</b> — 직전 실측 대비 변화량(≥55분 전 첫 이전 값). 변화 구간은 실측 수집 간격에 따라 1시간·12시간·24시간 등으로 표시하며, 시간당 회귀 기울기(최소제곱, 최근 24점)와 구분합니다.<br>' +
+    '<b>· 데이터 완전성</b> — 실제 수집값 수 ÷ (기대 표본 수 × 감시 태그 수) × 100. 기대 표본 수 = ⌊기간 ÷ 실수집 간격(분)⌋ + 1, 결측률 = 100 − 완전성. 데이터가 없는 태그(예: COD·TOC)도 감시 태그 수에 포함합니다.<br>' +
+    '<b>· 경고 지속시간</b> — 경고(warning)·위험(danger) 상태 측정값 수 × 실수집 간격(분). 주의(caution)는 별도 컬럼으로 분리합니다.<br>' +
     '<b>· 이동평균 ± 표준편차(24점), EWMA(α=0.3), z-score</b> — 단기 변동·이상 스파이크(|z|≥5 → 급변 플래그).<br>' +
     '<b>· 추세 외삽</b> — <span class="mono">ŷ = a(x_last+h)+b</span>, 95% 구간 <span class="mono">±1.96(rstd·√(1+1/n+(x−x̄)²/Sxx)+|a|·h·0.15)</span>, 도달시간 <span class="mono">gap/|a_hour|·60</span>.<br>' +
     '<b>· Isolation Forest</b> — 값·1차 차분·6점 이동평균편차 3특징, 40트리, 표본 64, 점수 ≥ 0.62 이상. 24점 이상일 때만 가동.<br>' +
@@ -5444,10 +5612,10 @@ function readDataSheets() {
   tags.forEach(function (t) { var m = {}; (ST_DATA.getSeries(t) || []).forEach(function (p) { m[p[0]] = p[1]; }); maps[t] = m; });
   var rows = [['시각'].concat(tags.map(function (t) { return t; }))];
   tsList.forEach(function (ts) { rows.push([ts].concat(tags.map(function (t) { return maps[t][ts] == null ? '' : maps[t][ts]; }))); });
-  var cur = [['태그', '센서명', '모듈', '단위', '현재값', '상태', '표본수', '24점평균', '24점표준편차', 'EWMA', 'z', '기울기/h', '1시간변화', '출처']];
+  var cur = [['태그', '센서명', '모듈', '단위', '현재값', '상태', '표본수', '24점평균', '24점표준편차', 'EWMA', 'z', '기울기/h', '변화(구간)', '변화구간(h)', '출처']];
   tags.forEach(function (t) {
     var s = A.sensors[t];
-    cur.push([t, s.name, moduleName(s.module), s.unit, s.value, SK[s.status], s.n, s.stats ? s.stats.mean : '', s.stats ? s.stats.std : '', s.ewma, s.z, s.slope_per_hour, s.rate_1h, s.source || '']);
+    cur.push([t, s.name, moduleName(s.module), s.unit, s.value, SK[s.status], s.n, s.stats ? s.stats.mean : '', s.stats ? s.stats.std : '', s.ewma, s.z, s.slope_per_hour, s.rate_1h, s.rate_span_h, s.source || '']);
   });
   var lim = [['태그', '센서명', '모듈', '단위', '정상하한', '정상상한', '주의하한', '주의상한', '경고하한', '경고상한', '위험하한', '위험상한', '사용']];
   CFG.sensors.forEach(function (s) {
@@ -5490,6 +5658,14 @@ ACTIONS['report-date'] = function (v) { S.date = v; };
 ACTIONS['alert-filter'] = function (f) { S.alertFilter = f; render(); };
 
 ACTIONS['edit-sensor'] = function (tag) { sensorEditor(tag); };
+function backendConfigSync() {
+  /* 로컬에서 바꾼 기준·임계를 미니앱 백엔드 config.json에도 반영(백엔드 진단·보고서·AI 연동). 정적 HTML에서는 아무 것도 하지 않는다. */
+  if (!BACKEND.ok) return;
+  try {
+    aiFetchJson('api/config', {method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({facility: CFG.facility, modules: CFG.modules, sensors: CFG.sensors})}, 6000).catch(function () {});
+  } catch (e) {}
+}
 ACTIONS['save-sensor'] = function (arg) {
   var isNew = arg === '__new__';
   var tag = (isNew ? document.getElementById('se-tag').value : arg).trim().toUpperCase().replace(/\s+/g, '_').slice(0, 32);
@@ -5516,6 +5692,7 @@ ACTIONS['save-sensor'] = function (arg) {
   }
   closeModal();
   commit((isNew ? '센서를 추가했습니다: ' : '센서를 저장했습니다: ') + tag, {saveCfg: true});
+  backendConfigSync();
 };
 ACTIONS['delete-sensor'] = function (tag) {
   closeModal();
@@ -5593,6 +5770,7 @@ ACTIONS['save-permit'] = function () {
   CFG.facility.discharge_permit = 'pH ' + ph0 + '~' + ph1 + ' / COD ' + cod + ' / TOC ' + toc + ' / SS ' + ss + ' / F ' + f + ' mg/L';
   CFG.facility.permit = {ph_low: ph0, ph_high: ph1, cod: cod, toc: toc, ss: ss, f: f};
   commit('배출허용기준을 저장했습니다 — 수질·pH 경보 기준이 재계산되었습니다', {saveCfg: true});
+  backendConfigSync();
 };
 ACTIONS['apply-preset'] = function () {
   confirmModal('현장 SCADA 기준 적용', 'HF 폐수처리장(200 m³/day) 설비·태그·임계를 <b>기본값으로 되돌립니다</b>. 직접 고친 수조·약품·임계는 사라지며, 업로드·수기 데이터와 경보 이력은 유지됩니다.', '적용', function () {
