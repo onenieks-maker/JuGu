@@ -5300,8 +5300,8 @@ function initV3() {
 
 /* ===== IWAP v3.2 — 🏭 3D 디지털 트윈 공정 관제 모듈 ===== */
 /* ============================================================================
-   IWAP v3.2 — 🏭 3D 디지털 트윈 공정 관제 (TW)
-   · 외부 라이브러리 0 — 경량 WebGL 1 3D 엔진 + Canvas2D 2.5D 등각(원근) 폴백
+   IWAP v3.2 — 🏭 3D 디지털 트윈 공정 관제 (TW) · HD 그래픽 엔진
+   · 외부 라이브러리 0 — 경량 WebGL 1 3D 엔진(PBR 풍 셰이더·절차적 재질·글로우) + Canvas2D 2.5D 폴백
    · IWAP 실시간 센서·EWMA 추세·10종 시나리오 진단과 즉시 연동
    ========================================================================== */
 function renderTwin() { return TW.viewHtml(); }
@@ -5314,31 +5314,50 @@ var TW = (function () {
   var SEV_KO = {normal: '정상', caution: '주의', warning: '경고', danger: '위험', unknown: '계측없음'};
   var ALERT_RGB = {caution: [234, 179, 8], warning: [239, 68, 68], danger: [220, 38, 38]};
 
+  /* 재질 ID (WebGL 셰이더 · Canvas2D 셰이딩 공용) */
+  var M_PLAIN = 0, M_CONC = 1, M_METAL = 2, M_WATER = 3, M_GLOW = 4, M_EMIS = 5,
+      M_GLASS = 6, M_SHADOW = 7, M_RING = 8, M_FLOOR = 9, M_LIQ = 10, M_BEAM = 11;
+
   var X = {
     active: false, sel: null, engine: 'iso', pref: 'auto', autoRot: false, dragging: false,
     W: 0, H: 0, dpr: 1, phase: 0, last: 0, raf: 0, fps: 0, frames: 0, fpsT: 0,
     fitDist: 80, fitT: 0, camInit: false, probed: undefined, base: {tx: 2.4, ty: 1.15, tz: 0.7},
     cam: {yaw: 0.72, pitch: 0.54, zoom: 1, tx: 2.4, ty: 1.15, tz: 0.7},
     model: null, scene: null, pal: null, lblEls: {}, glr: null, ctx2d: null, canvas: null, stage: null,
-    ev: [], ro: null, ptrs: {}, pinch0: 0, tap: null, selAt: 0, lastLblT: 0
+    ev: [], ro: null, ptrs: {}, pinch0: 0, tap: null, selAt: 0, lastLblT: 0,
+    sceneVer: 0, c2d: null, sprCache: {}
   };
 
   /* ------------------------------------------------------------ 스타일 팔레트 */
   function palette() {
     var dark = document.documentElement.getAttribute('data-theme') === 'dark';
     if (dark) return {
-      bg: [15, 24, 32], ground: [19, 31, 42], grid: [33, 55, 71], edge: 'rgba(150,200,225,.16)',
-      tank: [44, 64, 82], tankTop: [70, 96, 116], concrete: [62, 82, 98], metal: [88, 112, 130],
-      water: [26, 130, 164], waterTop: [56, 189, 248], pipe: [74, 112, 138],
-      chem: [150, 128, 82], chemLiq: [244, 168, 48], sludge: [104, 88, 70], sludgeLiq: [150, 120, 86],
-      air: [120, 186, 216], dark: [10, 18, 26]
+      dark: true,
+      bg: [9, 16, 24], bgTop: [14, 24, 35], ground: [17, 30, 42], pad: [24, 40, 56],
+      grid: [40, 76, 102], gridMinor: [22, 42, 60], edge: 'rgba(150,205,235,.18)',
+      tank: [72, 98, 118], tankIn: [42, 62, 80], tankTop: [104, 134, 156],
+      concrete: [80, 104, 122], concreteDark: [46, 64, 80], concreteMid: [62, 84, 102],
+      metal: [124, 156, 182], metalDark: [72, 96, 116], deck: [58, 80, 100],
+      pipe: [88, 130, 162], water: [18, 108, 152], waterTop: [70, 200, 252], waterDeep: [8, 48, 74],
+      chem: [132, 172, 194], chemLiq: [250, 168, 44], chemTop: [255, 212, 128],
+      sludge: [94, 78, 60], sludgeLiq: [162, 124, 82], air: [104, 186, 228], dark: [26, 44, 60],
+      sand: [140, 118, 82], carbon: [52, 58, 68],
+      shadow: [0, 0, 0], shadowA: 0.55,
+      ambSky: [0.36, 0.48, 0.63], ambGnd: [0.18, 0.24, 0.32], key: [0.58, 0.68, 0.84]
     };
     return {
-      bg: [233, 242, 248], ground: [223, 235, 243], grid: [196, 214, 228], edge: 'rgba(20,60,80,.20)',
-      tank: [200, 216, 229], tankTop: [226, 238, 246], concrete: [208, 221, 232], metal: [170, 192, 210],
-      water: [56, 170, 210], waterTop: [96, 206, 240], pipe: [112, 152, 180],
-      chem: [206, 186, 146], chemLiq: [234, 164, 52], sludge: [156, 138, 120], sludgeLiq: [126, 100, 72],
-      air: [120, 184, 214], dark: [40, 66, 84]
+      dark: false,
+      bg: [231, 241, 248], bgTop: [240, 248, 253], ground: [215, 230, 241], pad: [228, 238, 247],
+      grid: [180, 202, 221], gridMinor: [200, 218, 233], edge: 'rgba(20,60,80,.22)',
+      tank: [201, 218, 232], tankIn: [162, 184, 204], tankTop: [233, 243, 251],
+      concrete: [205, 219, 232], concreteDark: [166, 187, 204], concreteMid: [188, 208, 223],
+      metal: [176, 198, 216], metalDark: [116, 140, 160], deck: [102, 126, 146],
+      pipe: [124, 160, 188], water: [46, 162, 206], waterTop: [104, 210, 246], waterDeep: [22, 104, 146],
+      chem: [182, 210, 228], chemLiq: [240, 170, 50], chemTop: [255, 216, 144],
+      sludge: [152, 134, 114], sludgeLiq: [130, 100, 70], air: [122, 190, 224], dark: [44, 70, 92],
+      sand: [186, 164, 122], carbon: [70, 76, 86],
+      shadow: [22, 44, 66], shadowA: 0.22,
+      ambSky: [0.60, 0.66, 0.72], ambGnd: [0.42, 0.46, 0.52], key: [0.60, 0.56, 0.50]
     };
   }
   function sevRGB(sev) {
@@ -5348,8 +5367,6 @@ var TW = (function () {
     if (sev === 'unknown') return [100, 116, 139];
     return [13, 148, 136];
   }
-  function rgbStr(c, a) { return 'rgba(' + (c[0] | 0) + ',' + (c[1] | 0) + ',' + (c[2] | 0) + ',' + (a == null ? 1 : a) + ')'; }
-  function clampN(v, a, b) { return Math.max(a, Math.min(b, v)); }
 
   /* ------------------------------------------------------------ 공정 설비 정의 */
   function unitDefs() {
@@ -5487,105 +5504,476 @@ var TW = (function () {
     return out;
   }
 
-  /* ------------------------------------------------------------ 3D 기하 생성 */
-  function pushFace(sc, pts, rgb, alpha, uid, kind, ref) {
-    var n = pts.length;
-    var ax = pts[1][0] - pts[0][0], ay = pts[1][1] - pts[0][1], az = pts[1][2] - pts[0][2];
-    var bx = pts[2][0] - pts[0][0], by = pts[2][1] - pts[0][1], bz = pts[2][2] - pts[0][2];
-    var nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx;
-    var nl = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1; nx /= nl; ny /= nl; nz /= nl;
+  /* ------------------------------------------------------------ 3D 기하 유틸 */
+  function clampN(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function rgbStr(c, a) { return 'rgba(' + (c[0] | 0) + ',' + (c[1] | 0) + ',' + (c[2] | 0) + ',' + (a == null ? 1 : a) + ')'; }
+  function mulRGB(c, k) { return [Math.min(255, c[0] * k), Math.min(255, c[1] * k), Math.min(255, c[2] * k)]; }
+  function mixRGB(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
+
+  function pushFace(sc, pts, rgb, alpha, uid, kind, ref, mat, opt) {
+    opt = opt || {};
+    var n = pts.length, i;
+    var pv = pts, nv = opt.normals || null, nx, ny, nz;
+    if (nv && nv.length === n) {
+      nx = 0; ny = 0; nz = 0;
+      for (i = 0; i < n; i++) { nx += nv[i][0]; ny += nv[i][1]; nz += nv[i][2]; }
+      var l = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1; nx /= l; ny /= l; nz /= l;
+      // 권선(winding)을 법선 방향과 일치시켜 WebGL 백페이스 컬링이 안전하도록 보정
+      var cwx = (pts[1][1] - pts[0][1]) * (pts[2][2] - pts[0][2]) - (pts[1][2] - pts[0][2]) * (pts[2][1] - pts[0][1]);
+      var cwy = (pts[1][2] - pts[0][2]) * (pts[2][0] - pts[0][0]) - (pts[1][0] - pts[0][0]) * (pts[2][2] - pts[0][2]);
+      var cwz = (pts[1][0] - pts[0][0]) * (pts[2][1] - pts[0][1]) - (pts[1][1] - pts[0][1]) * (pts[2][0] - pts[0][0]);
+      if (cwx * nx + cwy * ny + cwz * nz < 0) {
+        var rp0 = [], rn0 = [];
+        for (i = n - 1; i >= 0; i--) { rp0.push(pts[i]); rn0.push(nv[i]); }
+        pts = rp0; nv = rn0;
+      }
+    } else {
+      var ax = pts[1][0] - pts[0][0], ay = pts[1][1] - pts[0][1], az = pts[1][2] - pts[0][2];
+      var bx = pts[2][0] - pts[0][0], by = pts[2][1] - pts[0][1], bz = pts[2][2] - pts[0][2];
+      nx = ay * bz - az * by; ny = az * bx - ax * bz; nz = ax * by - ay * bx;
+      var nl = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
+      nx /= nl; ny /= nl; nz /= nl;
+    }
     if (ref) {
       var cx = 0, cy = 0, cz = 0;
-      for (var i = 0; i < n; i++) { cx += pts[i][0]; cy += pts[i][1]; cz += pts[i][2]; }
+      for (i = 0; i < n; i++) { cx += pts[i][0]; cy += pts[i][1]; cz += pts[i][2]; }
       cx /= n; cy /= n; cz /= n;
-      var vx = cx - ref[0], vy = cy - ref[1], vz = cz - ref[2];
-      if (nx * vx + ny * vy + nz * vz < 0) {
-        var rp = []; for (var j = n - 1; j >= 0; j--) rp.push(pts[j]);
-        pts = rp; nx = -nx; ny = -ny; nz = -nz;
+      if (nx * (cx - ref[0]) + ny * (cy - ref[1]) + nz * (cz - ref[2]) < 0) {
+        var rp = [], rn = nv ? [] : null;
+        for (i = n - 1; i >= 0; i--) { rp.push(pts[i]); if (nv) rn.push([-nv[i][0], -nv[i][1], -nv[i][2]]); }
+        pv = rp; nv = rn; nx = -nx; ny = -ny; nz = -nz;
       }
     }
-    var sh = 0.70 + 0.36 * Math.max(0, nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2]);
-    var col = [Math.min(255, Math.round(rgb[0] * sh)), Math.min(255, Math.round(rgb[1] * sh)), Math.min(255, Math.round(rgb[2] * sh))];
-    sc.faces.push({pts: pts, rgb: col, a: alpha, uid: uid, k: kind || 'wall', px: new Float32Array(n), py: new Float32Array(n), d: 0});
+    var ccx = 0, ccy = 0, ccz = 0;
+    for (i = 0; i < pv.length; i++) { ccx += pv[i][0]; ccy += pv[i][1]; ccz += pv[i][2]; }
+    ccx /= pv.length; ccy /= pv.length; ccz /= pv.length;
+    sc.faces.push({pts: pv, ns: nv, n: [nx, ny, nz], rgb: rgb, a: alpha, uid: uid, k: kind || 'wall',
+      mat: mat == null ? 0 : mat, p: opt.param == null ? 0 : opt.param, uvs: opt.uvs || null,
+      cx: ccx, cy: ccy, cz: ccz});
+  }
+  function pushFlat(sc, pts, rgb, alpha, uid, kind, mat, opt) {
+    opt = opt || {};
+    var ref = opt.ref || [pts[0][0], pts[0][1] - 1, pts[0][2]];
+    pushFace(sc, pts, rgb, alpha, uid, kind || 'top', ref, mat, opt);
+  }
+  function pushDecal(sc, x, z, hw, hd, y, rgb, alpha, uid, mat, param) {
+    var pts = [[x - hw, y, z - hd], [x + hw, y, z - hd], [x + hw, y, z + hd], [x - hw, y, z + hd]];
+    pushFace(sc, pts, rgb, alpha, uid, 'decal', [x, y - 1, z], mat, {param: param || 0, uvs: [[0, 0], [1, 0], [1, 1], [0, 1]]});
   }
   function addBox(sc, x0, x1, y0, y1, z0, z1, rgb, alpha, uid, opt) {
     opt = opt || {};
+    var mat = opt.mat == null ? M_CONC : opt.mat;
+    var topM = opt.topMat == null ? mat : opt.topMat;
     var mid = [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2];
-    pushFace(sc, [[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], opt.top || rgb, alpha, uid, 'top', mid);
-    pushFace(sc, [[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], rgb, alpha, uid, 'wall', mid);
-    pushFace(sc, [[x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0]], rgb, alpha, uid, 'wall', mid);
-    pushFace(sc, [[x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0]], rgb, alpha, uid, 'wall', mid);
-    pushFace(sc, [[x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1]], rgb, alpha, uid, 'wall', mid);
+    var topC = opt.top || rgb;
+    if (!opt.noTop) pushFace(sc, [[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], topC, alpha, uid, opt.topKind || 'top', mid, topM, {param: opt.topParam});
+    pushFace(sc, [[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], rgb, alpha, uid, 'wall', mid, mat);
+    pushFace(sc, [[x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0]], rgb, alpha, uid, 'wall', mid, mat);
+    pushFace(sc, [[x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0]], rgb, alpha, uid, 'wall', mid, mat);
+    pushFace(sc, [[x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1]], rgb, alpha, uid, 'wall', mid, mat);
   }
   function addCyl(sc, cx, cz, r, y0, y1, seg, rgb, alpha, uid, opt) {
     opt = opt || {};
-    var mid = [cx, (y0 + y1) / 2, cz], i, ring = [];
-    for (i = 0; i < seg; i++) { var a = i / seg * Math.PI * 2; ring.push([cx + r * Math.cos(a), cz + r * Math.sin(a)]); }
+    var mat = opt.mat == null ? M_CONC : opt.mat;
+    var mid = [cx, (y0 + y1) / 2, cz];
+    var ring = [], i;
+    for (i = 0; i < seg; i++) { var a = i / seg * Math.PI * 2; ring.push([cx + r * Math.cos(a), cz + r * Math.sin(a), a]); }
     for (i = 0; i < seg; i++) {
       var p0 = ring[i], p1 = ring[(i + 1) % seg];
-      pushFace(sc, [[p0[0], y0, p0[1]], [p0[0], y1, p0[1]], [p1[0], y1, p1[1]], [p1[0], y0, p1[1]]], rgb, alpha, uid, 'wall', mid);
+      var n0 = [Math.cos(p0[2]), 0, Math.sin(p0[2])], n1 = [Math.cos(p1[2]), 0, Math.sin(p1[2])];
+      var pp = [[p0[0], y0, p0[1]], [p0[0], y1, p0[1]], [p1[0], y1, p1[1]], [p1[0], y0, p1[1]]];
+      var en0 = opt.inward ? [-n0[0], 0, -n0[2]] : n0, en1 = opt.inward ? [-n1[0], 0, -n1[2]] : n1;
+      pushFace(sc, pp, rgb, alpha, uid, opt.kind || 'wall', opt.inward ? null : mid, mat,
+        {normals: [en0, en0, en1, en1]});
     }
     if (!opt.noTop) {
-      var top = ring.map(function (q) { return [q[0], y1, q[1]]; });
-      pushFace(sc, top, opt.top || rgb, opt.topA == null ? alpha : opt.topA, uid, 'top', mid);
+      var top = [];
+      for (i = 0; i < seg; i++) top.push([ring[i][0], y1, ring[i][1]]);
+      pushFace(sc, top, opt.top || rgb, opt.topA == null ? alpha : opt.topA, uid, 'top', [cx, y1 - 1, cz],
+        opt.topMat == null ? mat : opt.topMat, {param: opt.topParam});
     }
-    return ring;
+    if (opt.bottom) {
+      var bot = [];
+      for (i = 0; i < seg; i++) bot.push([ring[i][0], y0, ring[i][1]]);
+      pushFace(sc, bot, rgb, alpha, uid, 'top', [cx, y0 + 1, cz], mat);
+    }
   }
-  function addRing(sc, cx, cz, rOut, rIn, y, rgb, alpha, uid, seg) {
-    var i;
+  function addCylAxis(sc, p0, p1, r, seg, rgb, alpha, uid, mat, opt) {
+    opt = opt || {};
+    var dx = p1[0] - p0[0], dy = p1[1] - p0[1], dz = p1[2] - p0[2];
+    var L = Math.sqrt(dx * dx + dy * dy + dz * dz); if (L < 1e-4) return;
+    dx /= L; dy /= L; dz /= L;
+    var up = Math.abs(dy) > 0.9 ? [1, 0, 0] : [0, 1, 0];
+    var ux = dy * up[2] - dz * up[1], uy = dz * up[0] - dx * up[2], uz = dx * up[1] - dy * up[0];
+    var ul = Math.sqrt(ux * ux + uy * uy + uz * uz) || 1; ux /= ul; uy /= ul; uz /= ul;
+    var vx = dy * uz - dz * uy, vy = dz * ux - dx * uz, vz = dx * uy - dy * ux;
+    var mid = [(p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, (p0[2] + p1[2]) / 2], i;
+    var ringA = [], ringB = [], norms = [];
+    for (i = 0; i <= seg; i++) {
+      var a = i / seg * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
+      var nx = ux * ca + vx * sa, ny = uy * ca + vy * sa, nz = uz * ca + vz * sa;
+      ringA.push([p0[0] + nx * r, p0[1] + ny * r, p0[2] + nz * r]);
+      ringB.push([p1[0] + nx * r, p1[1] + ny * r, p1[2] + nz * r]);
+      norms.push([nx, ny, nz]);
+    }
     for (i = 0; i < seg; i++) {
+      pushFace(sc, [ringA[i], ringB[i], ringB[i + 1], ringA[i + 1]], rgb, alpha, uid, opt.kind || 'pipe', mid, mat,
+        {normals: [norms[i], norms[i], norms[i + 1], norms[i + 1]]});
+    }
+    if (opt.caps) {
+      var cA = [], cB = [];
+      for (i = 0; i < seg; i++) { cA.push(ringA[i]); cB.push(ringB[i]); }
+      pushFace(sc, cA, rgb, alpha, uid, 'pipe', [mid[0] + dx * L * 2, mid[1] + dy * L * 2, mid[2] + dz * L * 2], mat);
+      pushFace(sc, cB, rgb, alpha, uid, 'pipe', [mid[0] - dx * L * 2, mid[1] - dy * L * 2, mid[2] - dz * L * 2], mat);
+    }
+  }
+  function addSphere(sc, cx, cy, cz, rx, ry, rz, segA, segB, rgb, alpha, uid, mat, opt) {
+    opt = opt || {};
+    var mid = [cx, cy, cz], i, k;
+    var rings = [];
+    for (k = 0; k <= segB; k++) {
+      var ph = -Math.PI / 2 + Math.PI * k / segB;
+      var y = Math.sin(ph), rr = Math.cos(ph), ring = [];
+      for (i = 0; i < segA; i++) {
+        var a = i / segA * Math.PI * 2, nx = rr * Math.cos(a), nz = rr * Math.sin(a), ny = y;
+        ring.push({p: [cx + nx * rx, cy + ny * ry, cz + nz * rz], n: [nx, ny, nz]});
+      }
+      rings.push(ring);
+    }
+    for (k = 0; k < segB; k++) {
+      for (i = 0; i < segA; i++) {
+        var i2 = (i + 1) % segA;
+        var A0 = rings[k][i], B0 = rings[k][i2], C0 = rings[k + 1][i2], D0 = rings[k + 1][i];
+        if (k === 0) {
+          pushFace(sc, [A0.p, C0.p, D0.p], rgb, alpha, uid, opt.kind || 'detail', mid, mat, {normals: [A0.n, C0.n, D0.n]});
+        } else if (k === segB - 1) {
+          pushFace(sc, [A0.p, B0.p, D0.p], rgb, alpha, uid, opt.kind || 'detail', mid, mat, {normals: [A0.n, B0.n, D0.n]});
+        } else {
+          pushFace(sc, [A0.p, B0.p, C0.p, D0.p], rgb, alpha, uid, opt.kind || 'detail', mid, mat, {normals: [A0.n, B0.n, C0.n, D0.n]});
+        }
+      }
+    }
+  }
+  function addAnnulus(sc, cx, cz, rOut, rIn, y, rgb, alpha, uid, seg, mat, opt) {
+    opt = opt || {};
+    for (var i = 0; i < seg; i++) {
       var a0 = i / seg * Math.PI * 2, a1 = (i + 1) / seg * Math.PI * 2;
       var o0 = [cx + rOut * Math.cos(a0), y, cz + rOut * Math.sin(a0)], o1 = [cx + rOut * Math.cos(a1), y, cz + rOut * Math.sin(a1)];
       var i0 = [cx + rIn * Math.cos(a0), y, cz + rIn * Math.sin(a0)], i1 = [cx + rIn * Math.cos(a1), y, cz + rIn * Math.sin(a1)];
-      pushFace(sc, [o0, o1, i1, i0], rgb, alpha, uid, 'top', [cx, y - 1, cz]);
+      pushFace(sc, [o0, o1, i1, i0], rgb, alpha, uid, opt.kind || 'top', [cx, y - 1, cz], mat, {param: opt.param});
     }
   }
-  function addPipe(sc, pts, rad, rgb, alpha, uid, kind) {
-    for (var i = 0; i < pts.length - 1; i++) {
-      var p0 = pts[i], p1 = pts[i + 1];
-      var dx = p1[0] - p0[0], dy = p1[1] - p0[1], dz = p1[2] - p0[2];
-      var L = Math.sqrt(dx * dx + dy * dy + dz * dz); if (L < 1e-4) continue;
-      dx /= L; dy /= L; dz /= L;
-      var sx = -dz, sz = dx, sl = Math.sqrt(sx * sx + sz * sz);
-      if (sl < 1e-4) { sx = 1; sz = 0; sl = 1; }
-      sx /= sl; sz /= sl;
-      var ux = dy * sz - dz * 0, uy = dz * sx - dx * sz, uz = dx * 0 - dy * sx;
-      var cs = [[1, 1], [-1, 1], [-1, -1], [1, -1]], qa = [], qb = [];
-      for (var c = 0; c < 4; c++) {
-        var ox = (sx * cs[c][0] + ux * cs[c][1]) * rad, oy = (0 * cs[c][0] + uy * cs[c][1]) * rad, oz = (sz * cs[c][0] + uz * cs[c][1]) * rad;
-        qa.push([p0[0] + ox, p0[1] + oy, p0[2] + oz]);
-        qb.push([p1[0] + ox, p1[1] + oy, p1[2] + oz]);
-      }
-      var mid = [(p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, (p0[2] + p1[2]) / 2];
-      for (var k = 0; k < 4; k++) {
-        var k2 = (k + 1) % 4;
-        pushFace(sc, [qa[k], qb[k], qb[k2], qa[k2]], rgb, alpha, uid, kind || 'pipe', mid);
-      }
+  function addFlange(sc, p, q, rad, rgb, uid, mat) {
+    var dx = q[0] - p[0], dy = q[1] - p[1], dz = q[2] - p[2], L = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1;
+    dx /= L; dy /= L; dz /= L;
+    var f = 0.13, a = [p[0] - dx * f, p[1] - dy * f, p[2] - dz * f], b = [p[0] + dx * f, p[1] + dy * f, p[2] + dz * f];
+    addCylAxis(sc, a, b, rad * 1.55, 8, mulRGB(rgb, 1.16), 1, uid, mat, {caps: true});
+  }
+  function addPipe(sc, pts, rad, rgb, alpha, uid, opt) {
+    opt = opt || {};
+    var mat = opt.mat == null ? M_METAL : opt.mat, i;
+    for (i = 0; i < pts.length - 1; i++) addCylAxis(sc, pts[i], pts[i + 1], rad, opt.seg || 8, rgb, alpha, uid, mat, {});
+    for (i = 1; i < pts.length - 1; i++) addSphere(sc, pts[i][0], pts[i][1], pts[i][2], rad * 1.22, rad * 1.22, rad * 1.22, 8, 5, mulRGB(rgb, 1.08), alpha, uid, mat, {kind: 'pipe'});
+    if (opt.flange !== false) {
+      addFlange(sc, pts[0], pts[1], rad, rgb, uid, mat);
+      addFlange(sc, pts[pts.length - 1], pts[pts.length - 2], rad, rgb, uid, mat);
     }
+  }
+  function addValve(sc, x, y, z, wheelRgb, uid, pal) {
+    var s = 0.28;
+    addBox(sc, x - s, x + s, y - s * 0.75, y + s * 0.75, z - s, z + s, pal.metalDark, 1, uid, {mat: M_METAL, top: pal.metal});
+    addCyl(sc, x, z, 0.055, y + s * 0.75, y + s * 0.75 + 0.42, 6, pal.metal, 1, uid, {mat: M_METAL, noTop: true});
+    addCyl(sc, x, z, 0.28, y + s * 0.75 + 0.42, y + s * 0.75 + 0.47, 12, wheelRgb, 1, uid, {mat: M_METAL, top: wheelRgb});
+  }
+  function addRail(sc, x, z, len, yBase, pal, uid, alongX, h, opt) {
+    opt = opt || {};
+    h = h || 0.72;
+    var t = 0.045, mat = M_METAL, col = opt.col || pal.metal;
+    var n = Math.max(2, Math.round(len / 0.95) + 1), i;
+    if (alongX) {
+      addBox(sc, x, x + len, yBase + h - t, yBase + h, z - t / 2, z + t / 2, col, 1, uid, {mat: mat});
+      addBox(sc, x, x + len, yBase + h * 0.5, yBase + h * 0.5 + t, z - t / 2, z + t / 2, col, 1, uid, {mat: mat});
+      for (i = 0; i < n; i++) { var px = x + len * i / (n - 1); addBox(sc, px - t, px + t, yBase, yBase + h, z - t, z + t, col, 1, uid, {mat: mat}); }
+    } else {
+      addBox(sc, x - t / 2, x + t / 2, yBase + h - t, yBase + h, z, z + len, col, 1, uid, {mat: mat});
+      addBox(sc, x - t / 2, x + t / 2, yBase + h * 0.5, yBase + h * 0.5 + t, z, z + len, col, 1, uid, {mat: mat});
+      for (i = 0; i < n; i++) { var pz = z + len * i / (n - 1); addBox(sc, x - t, x + t, yBase, yBase + h, pz - t, pz + t, col, 1, uid, {mat: mat}); }
+    }
+  }
+  function addCatwalk(sc, cx, cz, len, wid, y, alongX, uid, pal) {
+    var t = 0.07, x0, x1, z0, z1;
+    if (alongX) { x0 = cx - len / 2; x1 = cx + len / 2; z0 = cz - wid / 2; z1 = cz + wid / 2; }
+    else { x0 = cx - wid / 2; x1 = cx + wid / 2; z0 = cz - len / 2; z1 = cz + len / 2; }
+    addBox(sc, x0, x1, y, y + t, z0, z1, pal.deck, 1, uid, {mat: M_METAL, top: mulRGB(pal.deck, 1.16)});
+    if (alongX) {
+      addRail(sc, x0, z0 + 0.03, len, y + t, pal, uid, true, 0.72);
+      addRail(sc, x0, z1 - 0.03, len, y + t, pal, uid, true, 0.72);
+      addBox(sc, x0 + 0.15, x0 + 0.27, y - 0.26, y, z0 + 0.08, z1 - 0.08, pal.metalDark, 1, uid, {mat: M_METAL});
+      addBox(sc, x1 - 0.27, x1 - 0.15, y - 0.26, y, z0 + 0.08, z1 - 0.08, pal.metalDark, 1, uid, {mat: M_METAL});
+    } else {
+      addRail(sc, x0 + 0.03, z0, len, y + t, pal, uid, false, 0.72);
+      addRail(sc, x1 - 0.03, z0, len, y + t, pal, uid, false, 0.72);
+      addBox(sc, x0 + 0.08, x1 - 0.08, y - 0.26, y, z0 + 0.15, z0 + 0.27, pal.metalDark, 1, uid, {mat: M_METAL});
+      addBox(sc, x0 + 0.08, x1 - 0.08, y - 0.26, y, z1 - 0.27, z1 - 0.15, pal.metalDark, 1, uid, {mat: M_METAL});
+    }
+  }
+  function addLadder(sc, x, zFace, y0, yTop, uid, pal) {
+    var col = pal.metal, t = 0.035;
+    addBox(sc, x - 0.22, x - 0.22 + t, y0, yTop, zFace, zFace + t, col, 1, uid, {mat: M_METAL});
+    addBox(sc, x + 0.22 - t, x + 0.22, y0, yTop, zFace, zFace + t, col, 1, uid, {mat: M_METAL});
+    var n = Math.max(2, Math.round((yTop - y0) / 0.4)), i;
+    for (i = 1; i < n; i++) { var yy = y0 + (yTop - y0) * i / n; addBox(sc, x - 0.22, x + 0.22, yy - 0.02, yy + 0.02, zFace, zFace + t, col, 1, uid, {mat: M_METAL}); }
+  }
+  function addSensorBox(sc, d, pal, uid, sc0) {
+    var bx = d.x - d.w / 2 + 0.62, bz = d.z - d.d / 2 + 0.2;
+    addBox(sc, bx - 0.16, bx + 0.16, d.h + 0.14, d.h + 0.48, bz - 0.12, bz + 0.12, pal.metalDark, 1, uid, {mat: M_METAL, top: pal.metal});
+    addBox(sc, bx - 0.05, bx + 0.05, d.h + 0.48, d.h + 0.62, bz - 0.05, bz + 0.05, sc0, 1, uid, {mat: M_EMIS, noTop: false, topKind: 'emissive'});
+  }
+  function addMixer(sc, d, uid, pal, waterY) {
+    var cx = d.x, cz = d.z, h = d.h, i;
+    addBox(sc, cx - 0.62, cx + 0.62, h, h + 0.12, cz - 0.62, cz + 0.62, pal.metalDark, 1, uid, {mat: M_METAL});
+    addBox(sc, cx - 0.36, cx + 0.36, h + 0.12, h + 0.62, cz - 0.36, cz + 0.36, pal.metal, 1, uid, {mat: M_METAL, top: mulRGB(pal.metal, 1.14)});
+    addCyl(sc, cx, cz, 0.27, h + 0.62, h + 1.10, 12, pal.metalDark, 1, uid, {mat: M_METAL, top: pal.metal, topMat: M_METAL});
+    for (i = 0; i < 3; i++) { var yy = h + 0.74 + i * 0.12; addCyl(sc, cx, cz, 0.30, yy, yy + 0.045, 12, pal.metal, 1, uid, {mat: M_METAL, noTop: true}); }
+    addCyl(sc, cx, cz, 0.10, h + 1.10, h + 1.22, 8, pal.metalDark, 1, uid, {mat: M_METAL, top: pal.metalDark});
+    addCyl(sc, cx, cz, 0.055, waterY, h + 0.12, 8, pal.metal, 1, uid, {mat: M_METAL, noTop: true});
+    addCyl(sc, cx, cz, 0.14, h + 0.13, h + 0.18, 10, pal.metal, 1, uid, {mat: M_METAL, noTop: true});
   }
 
-  function flowPath(sc, pts, color, rad, alpha, kind) {
-    var cum = [0], total = 0, i;
-    for (i = 0; i < pts.length - 1; i++) {
-      var dx = pts[i + 1][0] - pts[i][0], dy = pts[i + 1][1] - pts[i][1], dz = pts[i + 1][2] - pts[i][2];
-      total += Math.sqrt(dx * dx + dy * dy + dz * dz); cum.push(total);
+  /* ------------------------------------------------------------ 설비별 모델 */
+  function addBoxUnit(sc, m, u, d, pal, lvl, sc0) {
+    var id = d.id;
+    var x0 = d.x - d.w / 2, x1 = d.x + d.w / 2, z0 = d.z - d.d / 2, z1 = d.z + d.d / 2, h = d.h;
+    var isFilter = d.kind === 'filter', isGate = d.kind === 'gate';
+    var isInlet = d.kind === 'inlet', isOutlet = d.kind === 'outlet';
+    var isSludge = d.kind === 'sludge', isReact = d.kind === 'react';
+
+    // 기초 플린스
+    addBox(sc, x0 - 0.12, x1 + 0.12, 0, 0.2, z0 - 0.12, z1 + 0.12, pal.concreteDark, 1, id, {mat: M_CONC, top: pal.concreteMid, topMat: M_CONC});
+    // 본체 벽 (상단 개방)
+    addBox(sc, x0, x1, 0.2, h, z0, z1, pal.tank, 1, id, {mat: M_CONC, noTop: true});
+    // 모서리 기둥(필라스터)
+    addBox(sc, x0 - 0.06, x0 + 0.18, 0.2, h, z0 - 0.06, z0 + 0.18, pal.concreteMid, 1, id, {mat: M_CONC});
+    addBox(sc, x1 - 0.18, x1 + 0.06, 0.2, h, z0 - 0.06, z0 + 0.18, pal.concreteMid, 1, id, {mat: M_CONC});
+    addBox(sc, x0 - 0.06, x0 + 0.18, 0.2, h, z1 - 0.18, z1 + 0.06, pal.concreteMid, 1, id, {mat: M_CONC});
+    addBox(sc, x1 - 0.18, x1 + 0.06, 0.2, h, z1 - 0.18, z1 + 0.06, pal.concreteMid, 1, id, {mat: M_CONC});
+    // 상단 림 (베벨 캡)
+    addBox(sc, x0 - 0.05, x1 + 0.05, h, h + 0.14, z1 - 0.26, z1 + 0.05, pal.tankTop, 1, id, {mat: M_CONC, top: mulRGB(pal.tankTop, 1.06)});
+    addBox(sc, x0 - 0.05, x1 + 0.05, h, h + 0.14, z0 - 0.05, z0 + 0.26, pal.tankTop, 1, id, {mat: M_CONC});
+    addBox(sc, x0 - 0.05, x0 + 0.26, h, h + 0.14, z0 + 0.26, z1 - 0.26, pal.tankTop, 1, id, {mat: M_CONC});
+    addBox(sc, x1 - 0.26, x1 + 0.05, h, h + 0.14, z0 + 0.26, z1 - 0.26, pal.tankTop, 1, id, {mat: M_CONC});
+    // 상태 LED 스트립 (발광)
+    var ly0 = h + 0.145, ly1 = h + 0.18, lw = 0.07;
+    addBox(sc, x0 + 0.26, x1 - 0.26, ly0, ly1, z1 - 0.24, z1 - 0.24 + lw, sc0, 1, id, {mat: M_EMIS});
+    addBox(sc, x0 + 0.26, x1 - 0.26, ly0, ly1, z0 + 0.24 - lw, z0 + 0.24, sc0, 1, id, {mat: M_EMIS});
+    addBox(sc, x0 + 0.24, x0 + 0.24 + lw, ly0, ly1, z0 + 0.26, z1 - 0.26, sc0, 1, id, {mat: M_EMIS});
+    addBox(sc, x1 - 0.24 - lw, x1 - 0.24, ly0, ly1, z0 + 0.26, z1 - 0.26, sc0, 1, id, {mat: M_EMIS});
+
+    // 내부 수면 높이
+    var inset = 0.26, waterY;
+    if (isFilter) waterY = h * 0.66;
+    else if (lvl != null) waterY = 0.26 + (h - 0.68) * clampN(lvl / 100, 0, 1);
+    else waterY = h * 0.56;
+
+    // 내벽 (안쪽 면)
+    var iy0 = waterY, iy1 = h - 0.01;
+    var xi0 = x0 + inset, xi1 = x1 - inset, zi0 = z0 + inset, zi1 = z1 - inset;
+    pushFace(sc, [[xi0, iy0, zi0], [xi1, iy0, zi0], [xi1, iy1, zi0], [xi0, iy1, zi0]], pal.tankIn, 1, id, 'wall', null, M_CONC, {normals: [[0, 0, 1], [0, 0, 1], [0, 0, 1], [0, 0, 1]]});
+    pushFace(sc, [[xi1, iy0, zi1], [xi0, iy0, zi1], [xi0, iy1, zi1], [xi1, iy1, zi1]], pal.tankIn, 1, id, 'wall', null, M_CONC, {normals: [[0, 0, -1], [0, 0, -1], [0, 0, -1], [0, 0, -1]]});
+    pushFace(sc, [[xi0, iy0, zi1], [xi0, iy0, zi0], [xi0, iy1, zi0], [xi0, iy1, zi1]], pal.tankIn, 1, id, 'wall', null, M_CONC, {normals: [[1, 0, 0], [1, 0, 0], [1, 0, 0], [1, 0, 0]]});
+    pushFace(sc, [[xi1, iy0, zi0], [xi1, iy0, zi1], [xi1, iy1, zi1], [xi1, iy1, zi0]], pal.tankIn, 1, id, 'wall', null, M_CONC, {normals: [[-1, 0, 0], [-1, 0, 0], [-1, 0, 0], [-1, 0, 0]]});
+
+    // 여과재 층
+    if (isFilter) {
+      var bedCol = d.id === 'C-1401' ? pal.sand : pal.carbon;
+      var bedTop = waterY - 0.07;
+      addBox(sc, xi0 + 0.02, xi1 - 0.02, 0.3, bedTop, zi0 + 0.02, zi1 - 0.02, bedCol, 1, id, {mat: M_CONC, top: mulRGB(bedCol, 1.12)});
     }
-    return {pts: pts, cum: cum, len: total || 1, rad: rad, color: color, alpha: alpha, kind: kind, n: Math.max(2, Math.round(total / 1.6)), speed: 2};
-  }
-  function pointAt(fl, d) {
-    var i = 1;
-    while (i < fl.cum.length - 1 && fl.cum[i] < d) i++;
-    var a = fl.pts[i - 1], b = fl.pts[i];
-    var seg = (fl.cum[i] - fl.cum[i - 1]) || 1, t = clampN((d - fl.cum[i - 1]) / seg, 0, 1);
-    return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+    // 수면
+    var wcol = isSludge ? pal.sludgeLiq : (lvl != null ? pal.waterTop : pal.water);
+    var wA = lvl != null ? 0.88 : 0.66;
+    var wParam = d.aer ? 2 : (d.mix ? 1 : 0.3);
+    pushFlat(sc, [[xi0, waterY, zi0], [xi1, waterY, zi0], [xi1, waterY, zi1], [xi0, waterY, zi1]], wcol, wA, id, 'water', M_WATER,
+      {param: wParam, ref: [d.x, waterY - 1, d.z]});
+    sc.glints.push({x: d.x, z: d.z, w: d.w - 1.5, d: d.d - 1.5, y: waterY + 0.035, n: 3, seed: (id.charCodeAt(id.length - 1) * 13 + 5) % 97});
+
+    // 종류별 디테일
+    if (isInlet) {
+      for (var b = 0; b < 5; b++) { var bz = z0 + 0.55 + b * (d.d - 1.1) / 4; addBox(sc, x0 + 0.35, x0 + 0.43, 0.4, h - 0.2, bz - 0.04, bz + 0.04, pal.metal, 1, id, {mat: M_METAL}); }
+      addBox(sc, x0 + 0.75, x0 + 1.5, 0.2, 0.85, d.z - 0.42, d.z + 0.42, pal.metal, 1, id, {mat: M_METAL, top: mulRGB(pal.metal, 1.1)});
+      addCylAxis(sc, [x0 + 1.5, 0.62, d.z], [x0 + 2.05, 0.62, d.z], 0.24, 10, pal.metalDark, 1, id, M_METAL, {caps: true});
+    }
+    if (isOutlet) {
+      for (var q = 0; q < 2; q++) {
+        var px0 = x0 + 0.55 + q * 0.95;
+        addBox(sc, px0, px0 + 0.7, 0.2, 0.95, z1, z1 + 0.62, pal.metal, 1, id, {mat: M_METAL, top: mulRGB(pal.metal, 1.08)});
+        addCyl(sc, px0 + 0.35, z1 + 0.3, 0.2, 0.95, 1.25, 10, pal.metalDark, 1, id, {mat: M_METAL, top: sc0});
+        addCyl(sc, px0 + 0.35, z1 + 0.3, 0.075, 1.25, 1.95, 8, pal.pipe, 1, id, {mat: M_METAL, top: pal.metalDark});
+      }
+    }
+    if (isGate) {
+      addBox(sc, x0 + 0.2, x1 - 0.2, 0.2, h * 0.78, d.z - 0.05, d.z + 0.05, pal.metal, 1, id, {mat: M_METAL, top: mulRGB(pal.metal, 1.1)});
+      addCyl(sc, d.x, d.z, 0.09, h * 0.78, h + 0.45, 8, pal.metalDark, 1, id, {mat: M_METAL, top: pal.metalDark});
+      addCyl(sc, d.x, d.z, 0.34, h + 0.45, h + 0.52, 12, sc0, 1, id, {mat: M_METAL, top: sc0});
+      addBox(sc, x0 + 0.12, x0 + 0.26, 0.2, h + 0.2, d.z - 0.22, d.z + 0.22, pal.concreteMid, 1, id, {mat: M_CONC});
+      addBox(sc, x1 - 0.26, x1 - 0.12, 0.2, h + 0.2, d.z - 0.22, d.z + 0.22, pal.concreteMid, 1, id, {mat: M_CONC});
+    }
+    if (d.mix) addMixer(sc, d, id, pal, waterY);
+    if (d.aer) sc.bubbles.push({x: d.x, z: d.z, w: d.w - 1.25, d: d.d - 1.25, y0: 0.42, waterY: waterY, n: 26, seed: (id.charCodeAt(id.length - 1) * 7) % 97, uid: id, rate: sc._bubbleRate || 1});
+    // 캣워크 · 난간 · 사다리
+    var cwX, cwLen, alongX = false;
+    if (isReact) {
+      cwX = d.x - 0.92; cwLen = d.d + 0.55;
+      addCatwalk(sc, cwX, d.z, cwLen, 0.52, h + 0.16, false, id, pal);
+      addLadder(sc, cwX, z1 + 0.07, 0.2, h + 0.24, id, pal);
+      addRail(sc, x1 - 0.14, z0 + 0.1, d.d - 0.2, h + 0.16, pal, id, false, 0.72);
+    } else if (d.major && (d.kind === 'tank' || d.kind === 'outlet' || d.kind === 'sludge')) {
+      cwX = d.mix ? d.x + d.w * 0.31 : d.x + d.w * 0.2; cwLen = d.d + 0.4;
+      addCatwalk(sc, cwX, d.z, cwLen, 0.5, h + 0.16, false, id, pal);
+      addLadder(sc, cwX, z1 + 0.07, 0.2, h + 0.24, id, pal);
+    } else if (isInlet) {
+      addRail(sc, x0 + 0.1, z0 + 0.1, d.w - 0.2, h + 0.16, pal, id, true, 0.7);
+      addRail(sc, x0 + 0.1, z1 - 0.1, d.w - 0.2, h + 0.16, pal, id, true, 0.7);
+    }
+    if (!isGate) addSensorBox(sc, d, pal, id, sc0);
   }
 
+  function addBlower(sc, u, d, pal, sc0) {
+    var id = d.id, x0 = d.x - d.w / 2, x1 = d.x + d.w / 2, z0 = d.z - d.d / 2, z1 = d.z + d.d / 2, h = d.h;
+    addBox(sc, x0, x1, 0, 0.22, z0, z1, pal.concreteDark, 1, id, {mat: M_CONC, top: pal.concreteMid, topMat: M_CONC});
+    var n = 2, gap = 0.34, wmod = (d.w - gap * (n - 1) - 0.3) / n;
+    for (var i = 0; i < n; i++) {
+      var mx0 = x0 + 0.15 + i * (wmod + gap), mx1 = mx0 + wmod;
+      addBox(sc, mx0, mx1, 0.22, 0.42, z0 + 0.2, z1 - 0.2, pal.metalDark, 1, id, {mat: M_METAL});
+      var cxc = mx1 - 0.66;
+      addCyl(sc, cxc, d.z + 0.1, 0.56, 0.42, 1.36, 16, pal.metal, 1, id, {mat: M_METAL, top: pal.metalDark, topMat: M_METAL});
+      addCylAxis(sc, [mx0 + 0.12, 0.85, d.z + 0.1], [mx0 + 0.85, 0.85, d.z + 0.1], 0.28, 10, pal.metal, 1, id, M_METAL, {caps: true});
+      addBox(sc, mx0 + 0.85, cxc - 0.45, 0.55, 1.15, d.z - 0.05, d.z + 0.25, pal.metalDark, 1, id, {mat: M_METAL});
+      addCyl(sc, cxc, d.z + 0.1, 0.11, 1.36, h, 8, pal.air, 1, id, {mat: M_METAL, top: pal.air});
+      addCylAxis(sc, [cxc, 1.0, d.z + 0.1 - 0.5], [cxc, 1.0, d.z + 0.1 - 0.95], 0.2, 8, pal.metalDark, 1, id, M_METAL, {caps: true});
+      sc.spinners.push({type: 'fan', x: cxc, z: d.z + 0.1, y: 1.4, r: 0.42, speed: 9.5, w: 0.16, col: pal.dark, uid: id});
+    }
+    addBox(sc, x0 + 0.1, x1 - 0.1, h - 0.04, h + 0.04, z1 - 0.16, z1 - 0.08, sc0, 1, id, {mat: M_EMIS});
+  }
+
+  function addDehyd(sc, u, d, pal, sc0) {
+    var id = d.id, x0 = d.x - d.w / 2, x1 = d.x + d.w / 2, z0 = d.z - d.d / 2, z1 = d.z + d.d / 2, h = d.h;
+    addBox(sc, x0, x1, 0, 0.2, z0, z1, pal.concreteDark, 1, id, {mat: M_CONC, top: pal.concreteMid, topMat: M_CONC});
+    var legs = [[x0 + 0.32, z0 + 0.32], [x1 - 0.32, z0 + 0.32], [x0 + 0.32, z1 - 0.32], [x1 - 0.32, z1 - 0.32]];
+    legs.forEach(function (c) { addBox(sc, c[0] - 0.1, c[0] + 0.1, 0.2, 0.62, c[1] - 0.1, c[1] + 0.1, pal.metalDark, 1, id, {mat: M_METAL}); });
+    for (var s = 0; s < 2; s++) {
+      var zz = s ? z1 - 0.2 : z0 + 0.2;
+      addBox(sc, x0 + 0.25, x1 - 0.55, h - 0.5, h - 0.36, zz - 0.07, zz + 0.07, pal.metalDark, 1, id, {mat: M_METAL});
+      addBox(sc, x0 + 0.25, x1 - 0.55, 0.62, 0.76, zz - 0.07, zz + 0.07, pal.metalDark, 1, id, {mat: M_METAL});
+    }
+    for (var p = 0; p < 6; p++) {
+      var px = x0 + 0.6 + p * (d.w - 1.45) / 5;
+      addBox(sc, px - 0.055, px + 0.055, 0.5, h - 0.22, z0 + 0.36, z1 - 0.36, p % 2 ? pal.metal : mulRGB(pal.metal, 0.9), 1, id, {mat: M_METAL, top: mulRGB(pal.metal, 1.12)});
+    }
+    addCylAxis(sc, [x0 + 0.22, h * 0.55, d.z], [x0 + 0.68, h * 0.55, d.z], 0.22, 12, pal.metalDark, 1, id, M_METAL, {caps: true});
+    addCyl(sc, x0 + 0.3, d.z, 0.11, h * 0.55, h * 0.55 + 0.34, 8, pal.metal, 1, id, {mat: M_METAL, top: sc0});
+    addBox(sc, d.x - 0.6, d.x + 0.6, 0.35, 0.9, z1 - 0.25, z1 + 0.4, pal.metalDark, 1, id, {mat: M_METAL, top: mulRGB(pal.metalDark, 1.12)});
+  }
+
+  function addChemTank(sc, u, d, pal, cpct, sc0) {
+    var id = d.id, R = d.r, h = d.h, cx = d.x, cz = d.z, seg = 20, k;
+    var lh = 0.18 + (h - 0.36) * clampN((cpct == null ? 30 : cpct) / 100, 0, 1);
+    addCyl(sc, cx, cz, R + 0.22, 0, 0.16, seg, pal.concreteDark, 1, id, {mat: M_CONC, top: pal.concreteMid, topMat: M_CONC});
+    // 내부 액체 (반투명, 굴절감)
+    addCyl(sc, cx, cz, R * 0.82, 0.2, lh, 16, pal.chemLiq, 0.80, id, {mat: M_LIQ, noTop: true});
+    // 액체 표면
+    var surf = [];
+    for (k = 0; k < 16; k++) { var a = k / 16 * Math.PI * 2; surf.push([cx + R * 0.82 * Math.cos(a), lh, cz + R * 0.82 * Math.sin(a)]); }
+    pushFace(sc, surf, pal.chemTop, 0.92, id, 'water', [cx, lh - 1, cz], M_WATER, {param: 0.5});
+    addAnnulus(sc, cx, cz, R * 0.82, R * 0.74, lh + 0.012, pal.chemTop, 0.85, id, 16, M_LIQ);
+    // 외부 유리/아크릴 셸
+    addCyl(sc, cx, cz, R, 0.16, h, seg, pal.chem, 0.32, id, {mat: M_GLASS, noTop: true});
+    // 보강 후프
+    [0.28, 0.60, 0.94].forEach(function (f) { var y = 0.16 + (h - 0.16) * f; addCyl(sc, cx, cz, R + 0.035, y, y + 0.10, seg, pal.metal, 1, id, {mat: M_METAL, noTop: true}); });
+    // 상단 림 + 상태 링
+    addAnnulus(sc, cx, cz, R + 0.04, R - 0.16, h + 0.01, pal.metal, 1, id, seg, M_METAL);
+    addAnnulus(sc, cx, cz, R - 0.02, R - 0.09, h + 0.045, sc0, 1, id, seg, M_EMIS, {kind: 'emissive'});
+    // 상부 피팅
+    addCyl(sc, cx + R * 0.3, cz - R * 0.25, 0.26, h, h + 0.14, 10, pal.metalDark, 1, id, {mat: M_METAL, top: pal.metal, topMat: M_METAL});
+    addCyl(sc, cx - R * 0.35, cz - R * 0.3, 0.055, h, h + 0.55, 6, pal.metal, 1, id, {mat: M_METAL, top: pal.metalDark});
+    // 레벨 게이지 보드 (전면 +z)
+    var gz = cz + R + 0.10, gx0 = cx - 0.17, gx1 = cx + 0.17;
+    addBox(sc, gx0, gx1, 0.12, h - 0.02, gz, gz + 0.07, pal.metalDark, 1, id, {mat: M_METAL, top: pal.metal});
+    addBox(sc, gx0 + 0.055, gx1 - 0.055, 0.2, Math.max(0.24, lh), gz + 0.075, gz + 0.095, mulRGB(pal.chemLiq, 1.12), 1, id, {mat: M_EMIS});
+    for (k = 1; k <= 4; k++) {
+      var ty = 0.2 + (h - 0.36) * k / 4;
+      addBox(sc, gx0 + 0.02, gx1 - 0.02, ty - 0.013, ty + 0.013, gz + 0.07, gz + 0.105, [246, 250, 255], 1, id, {mat: M_PLAIN});
+    }
+    // 주입펌프
+    var px = cx - R - 0.58, pz = cz + R * 0.25;
+    addBox(sc, px - 0.45, px + 0.45, 0, 0.16, pz - 0.3, pz + 0.3, pal.concreteDark, 1, id, {mat: M_CONC, top: pal.concreteMid});
+    addBox(sc, px - 0.34, px + 0.3, 0.16, 0.64, pz - 0.22, pz + 0.22, pal.metal, 1, id, {mat: M_METAL, top: sc0});
+    addBox(sc, px + 0.3, px + 0.62, 0.28, 0.56, pz - 0.14, pz + 0.14, pal.metalDark, 1, id, {mat: M_METAL});
+  }
+
+  function addClarifier(sc, u, d, pal, lvl, sc0) {
+    var id = d.id, R = d.r, h = d.h, cx = d.x, cz = d.z, seg = 28, i;
+    var wy = lvl != null ? 0.24 + (h - 0.7) * clampN(lvl / 100, 0, 1) : h - 0.62;
+    addCyl(sc, cx, cz, R + 0.16, 0, 0.2, seg, pal.concreteDark, 1, id, {mat: M_CONC, noTop: true});
+    addAnnulus(sc, cx, cz, R + 0.16, R, 0.2, pal.concreteMid, 1, id, seg, M_CONC);
+    // 외벽
+    addCyl(sc, cx, cz, R, 0.2, h, seg, pal.tank, 1, id, {mat: M_CONC, noTop: true});
+    // 벽 두께 상단 림 + 상태 링
+    addAnnulus(sc, cx, cz, R + 0.04, R - 0.34, h + 0.02, pal.tankTop, 1, id, seg, M_CONC);
+    addAnnulus(sc, cx, cz, R - 0.05, R - 0.16, h + 0.05, sc0, 1, id, seg, M_EMIS, {kind: 'emissive'});
+    // 내벽
+    addCyl(sc, cx, cz, R - 0.34, wy, h - 0.02, seg, pal.tankIn, 1, id, {mat: M_CONC, noTop: true, inward: true});
+    // 월류 위어 링 (V-notch)
+    var wR = R - 0.62, wY = h - 0.24;
+    addCyl(sc, cx, cz, wR, wy, wY, seg, pal.concreteMid, 1, id, {mat: M_CONC, noTop: true});
+    addCyl(sc, cx, cz, wR - 0.07, wy, wY, seg, pal.tankIn, 1, id, {mat: M_CONC, noTop: true, inward: true});
+    addAnnulus(sc, cx, cz, wR, wR - 0.07, wY + 0.005, pal.tankTop, 1, id, seg, M_CONC);
+    // V-notch 절결 (어두운 삼각형)
+    var nn = 24;
+    for (i = 0; i < nn; i++) {
+      var a0 = i / nn * Math.PI * 2, a1 = (i + 0.36) / nn * Math.PI * 2, am = (a0 + a1) / 2, ah = (i + 0.72) / nn * Math.PI * 2;
+      var vt = [1, 4, 4], vb = 4;
+      var t0 = [cx + (wR - 0.015) * Math.cos(ah), wY + 0.01, cz + (wR - 0.015) * Math.sin(ah)];
+      var t1 = [cx + (wR - 0.015) * Math.cos(a0), wY + 0.01, cz + (wR - 0.015) * Math.sin(a0)];
+      var tb = [cx + (wR - 0.015) * Math.cos(am), wY - 0.17, cz + (wR - 0.015) * Math.sin(am)];
+      pushFace(sc, [t0, t1, tb], pal.dark, 0.9, id, 'detail', null, M_PLAIN, {normals: [[-Math.cos(am), 0, -Math.sin(am)], [-Math.cos(am), 0, -Math.sin(am)], [-Math.cos(am), 0, -Math.sin(am)]]});
+    }
+    // 침전조 내부 수면
+    var sring = [];
+    for (i = 0; i < 24; i++) { var sa = i / 24 * Math.PI * 2; sring.push([cx + (wR - 0.08) * Math.cos(sa), wy, cz + (wR - 0.08) * Math.sin(sa)]); }
+    pushFace(sc, sring, pal.waterTop, 0.88, id, 'water', [cx, wy - 1, cz], M_WATER, {param: 3});
+    sc.glints.push({x: cx, z: cz, w: (wR - 0.3) * 1.5, d: (wR - 0.3) * 1.5, y: wy + 0.035, n: 5, seed: 41});
+    // 월류집수 수로 (외곽 링 수면)
+    addAnnulus(sc, cx, cz, R - 0.36, wR, h - 0.34, pal.waterTop, 0.72, id, seg, M_WATER, {kind: 'water', param: 2});
+    // 중심 기둥 + 구동부
+    addCyl(sc, cx, cz, 0.42, 0, h + 0.9, 14, pal.metal, 1, id, {mat: M_METAL, noTop: true});
+    addCyl(sc, cx, cz, 0.64, h + 0.05, h + 0.5, 14, pal.metalDark, 1, id, {mat: M_METAL, top: pal.metal, topMat: M_METAL});
+    addCyl(sc, cx, cz, 0.27, h + 0.5, h + 0.95, 12, pal.metal, 1, id, {mat: M_METAL, top: pal.metalDark});
+    for (i = 0; i < 3; i++) { var fy = h + 0.58 + i * 0.11; addCyl(sc, cx, cz, 0.30, fy, fy + 0.04, 12, pal.metal, 1, id, {mat: M_METAL, noTop: true}); }
+    addCyl(sc, cx, cz, 0.1, h + 0.95, h + 1.08, 8, pal.metalDark, 1, id, {mat: M_METAL, top: sc0});
+    // 브릿지 (동적 회전)
+    sc.spinners.push({type: 'bridge', x: cx, z: cz, y: h + 0.42, r: R - 0.42, speed: 0.5, uid: id});
+  }
+
+  /* ------------------------------------------------------------ 씬 생성 */
   function buildScene(m, pal) {
-    var sc = {faces: [], groundPoly: [[-29.5, 0, -12.4], [34.5, 0, -12.4], [34.5, 0, 13.4], [-29.5, 0, 13.4]], gridLines: [],
-      flows: [], bubbles: [], spinners: [], halos: []};
-    var gx, gz;
-    for (gx = -28; gx <= 34; gx += 4) sc.gridLines.push([[gx, 0.01, -12.4], [gx, 0.01, 13.4]]);
-    for (gz = -12; gz <= 13; gz += 4) sc.gridLines.push([[-29.5, 0.01, gz], [34.5, 0.01, gz]]);
+    var sc = {faces: [], gridLines: [], flows: [], bubbles: [], spinners: [], halos: [], beacons: [], glints: [],
+      groundPoly: [[-29.5, 0, -12.4], [34.5, 0, -12.4], [34.5, 0, 13.4], [-29.5, 0, 13.4]]};
+    sc._bubbleRate = 1;
+    var bl = m.units['BL-1601'];
+    if (bl) { if (bl.sev === 'warning' || bl.sev === 'danger') sc._bubbleRate = 1.55; else if (bl.sev === 'caution') sc._bubbleRate = 0.7; else if (bl.sev === 'unknown') sc._bubbleRate = 0.9; }
+
+    var gx, gz, i;
+    for (gx = -28; gx <= 34; gx += 1) {
+      if (gx % 4 === 0) continue;
+      sc.gridLines.push([[gx, 0.02, -12.4], [gx, 0.02, 13.4], false]);
+    }
+    for (gz = -12; gz <= 13; gz += 1) {
+      if (gz % 4 === 0) continue;
+      sc.gridLines.push([[-29.5, 0.02, gz], [34.5, 0.02, gz], false]);
+    }
+    for (gx = -28; gx <= 34; gx += 4) sc.gridLines.push([[gx, 0.02, -12.4], [gx, 0.02, 13.4], true]);
+    for (gz = -12; gz <= 13; gz += 4) sc.gridLines.push([[-29.5, 0.02, gz], [34.5, 0.02, gz], true]);
 
     var inQ = A.roles.in_q ? LV(A.roles.in_q) : null;
     var outQ = A.roles.out_q ? LV(A.roles.out_q) : null;
@@ -5594,99 +5982,42 @@ var TW = (function () {
 
     m.order.forEach(function (id) {
       var u = m.units[id], d = u.def, sev = u.sev, sc0 = sevRGB(sev);
-      var lvl = null;
+      var lvl = null, cpct = null;
       if (d.tank) {
         var t = (A.tanks || []).filter(function (x) { return x.id === d.tank; })[0];
         if (t && t.pct != null) lvl = t.pct;
       }
-      var cpct = null;
       if (d.chem) {
         var c = (A.chemicals || []).filter(function (x) { return x.id === d.chem; })[0];
         if (c && c.level_pct != null) cpct = c.level_pct;
       }
+      var isRound = (d.kind === 'clarifier' || d.kind === 'chem');
+      var hw = isRound ? d.r : d.w / 2, hd = isRound ? d.r : d.d / 2;
+      // 바닥 패드
+      var pm = 0.45;
+      pushFlat(sc, [[d.x - hw - pm, 0.015, d.z - hd - pm], [d.x + hw + pm, 0.015, d.z - hd - pm], [d.x + hw + pm, 0.015, d.z + hd + pm], [d.x - hw - pm, 0.015, d.z + hd + pm]],
+        pal.pad, 0.95, 'GROUND', 'pad', M_PLAIN, {ref: [d.x, -1, d.z]});
+      // 접지 그림자 (라이트 방향 반대쪽으로 살짝 오프셋)
+      var offx = 0.32 + d.h * 0.06, offz = -0.26 - d.h * 0.04;
+      pushDecal(sc, d.x + offx, d.z + offz, hw + 0.55, hd + 0.55, 0.05, pal.shadow, pal.shadowA, 'GROUND', M_SHADOW, 0);
 
-      if (d.kind === 'clarifier') {
-        addCyl(sc, d.x, d.z, d.r, 0, d.h, 22, pal.tank, 1, id, {noTop: true});
-        addRing(sc, d.x, d.z, d.r, d.r - 0.34, d.h, sc0, 1, id, 22);
-        addCyl(sc, d.x, d.z, d.r - 0.36, 0.12, d.h - 0.16, 20, pal.dark, 1, id, {noTop: true, top: pal.dark});
-        var wy = d.h - 0.55; // 직접 수위계 없음 — 명목 수면(계측값 아님)
-        var wc = lvl != null ? pal.waterTop : [pal.water[0], pal.water[1], pal.water[2]];
-        var wAlpha = lvl != null ? 0.78 : 0.30;
-        var ring = [];
-        for (var i = 0; i < 20; i++) { var a = i / 20 * Math.PI * 2; ring.push([d.x + (d.r - 0.42) * Math.cos(a), wy, d.z + (d.r - 0.42) * Math.sin(a)]); }
-        pushFace(sc, ring, wc, wAlpha, id, 'water', [d.x, wy - 2, d.z]);
-        addCyl(sc, d.x, d.z, 0.34, 0, d.h + 0.35, 10, pal.metal, 1, id, {top: pal.metal});
-        sc.spinners.push({type: 'arm', x: d.x, z: d.z, y: wy + 0.22, r: d.r - 0.62, speed: 0.55, w: 0.30, col: pal.metal, uid: id});
-        sc.spinners.push({type: 'arm', x: d.x, z: d.z, y: wy + 0.22, r: d.r - 0.62, speed: 0.55, w: 0.30, col: pal.metal, uid: id, phase: Math.PI});
-        sc.halos.push({x: d.x, z: d.z, r: d.r + 0.5, uid: id, shape: 'c'});
-      } else if (d.kind === 'chem') {
-        addCyl(sc, d.x, d.z, d.r, 0, d.h, 18, pal.chem, 0.52, id, {noTop: true});
-        addRing(sc, d.x, d.z, d.r, d.r - 0.2, d.h, sc0, 1, id, 18);
-        var lh = 0.18 + (d.h - 0.36) * clampN((cpct == null ? 30 : cpct) / 100, 0, 1);
-        addCyl(sc, d.x, d.z, d.r * 0.78, 0.1, lh, 14, pal.chemLiq, cpct == null ? 0.35 : 0.9, id, {top: pal.chemLiq, topA: cpct == null ? 0.4 : 0.95});
-        // 주입펌프 (작은 박스)
-        addBox(sc, d.x - 0.55, d.x + 0.55, 0, 0.85, d.z - d.r - 1.15, d.z - d.r - 0.25, pal.metal, 1, id, {top: sc0});
-        var yc = 1.7 + d.h * 0.35;
-        sc.halos.push({x: d.x, z: d.z, r: d.r + 0.55, uid: id, shape: 'c'});
-      } else {
-        var x0 = d.x - d.w / 2, x1 = d.x + d.w / 2, z0 = d.z - d.d / 2, z1 = d.z + d.d / 2, h = d.h;
-        if (d.kind === 'blower') {
-          addBox(sc, x0, d.x - 0.15, 0, h, z0, z1, pal.concrete, 1, id, {top: pal.tankTop});
-          addBox(sc, d.x + 0.15, x1, 0, h, z0, z1, pal.concrete, 1, id, {top: pal.tankTop});
-          addBox(sc, x0, d.x - 0.15, h, h + 0.08, z0, z1, sc0, 1, id, {top: sc0});
-          addBox(sc, d.x + 0.15, x1, h, h + 0.08, z0, z1, sc0, 1, id, {top: sc0});
-          sc.spinners.push({type: 'fan', x: x0 + (d.w / 2 - 0.15) / 2, z: d.z, y: h + 0.12, r: 0.62, speed: 8, w: 0.2, col: pal.dark, uid: id});
-          sc.spinners.push({type: 'fan', x: x1 - (d.w / 2 - 0.15) / 2, z: d.z, y: h + 0.12, r: 0.62, speed: 8, w: 0.2, col: pal.dark, uid: id});
-          sc.halos.push({x: d.x, z: d.z, r: d.w / 2 + 0.5, uid: id, shape: 'r', w: d.w, dd: d.d});
-        } else {
-          addBox(sc, x0, x1, 0, h, z0, z1, pal.tank, 1, id, {top: pal.tankTop});
-          // 상단 상태 림 (테두리)
-          var rw = 0.24;
-          pushFace(sc, [[x0, h + 0.02, z1 - rw], [x1, h + 0.02, z1 - rw], [x1, h + 0.02, z1], [x0, h + 0.02, z1]], sc0, 1, id, 'top', [d.x, h - 2, d.z]);
-          pushFace(sc, [[x0, h + 0.02, z0], [x1, h + 0.02, z0], [x1, h + 0.02, z0 + rw], [x0, h + 0.02, z0 + rw]], sc0, 1, id, 'top', [d.x, h - 2, d.z]);
-          pushFace(sc, [[x0, h + 0.02, z0 + rw], [x0 + rw, h + 0.02, z0 + rw], [x0 + rw, h + 0.02, z1 - rw], [x0, h + 0.02, z1 - rw]], sc0, 1, id, 'top', [d.x, h - 2, d.z]);
-          pushFace(sc, [[x1 - rw, h + 0.02, z0 + rw], [x1, h + 0.02, z0 + rw], [x1, h + 0.02, z1 - rw], [x1 - rw, h + 0.02, z1 - rw]], sc0, 1, id, 'top', [d.x, h - 2, d.z]);
-          // 내부 물 표면
-          var inset = 0.26, wTop;
-          if (lvl != null) wTop = 0.28 + (h - 0.6) * clampN(lvl / 100, 0, 1);
-          else wTop = h * 0.60;
-          var wAlpha2 = lvl != null ? 0.80 : 0.26;
-          var wcol = lvl != null ? pal.waterTop : pal.water;
-          pushFace(sc, [[x0 + inset, wTop, z0 + inset], [x1 - inset, wTop, z0 + inset], [x1 - inset, wTop, z1 - inset], [x0 + inset, wTop, z1 - inset]], wcol, wAlpha2, id, 'water', [d.x, wTop - 2, d.z]);
-          if (d.kind === 'filter') {
-            addBox(sc, x0 + 0.5, x1 - 0.5, wTop + 0.05, wTop + 0.55, z0 + 0.5, z1 - 0.5, d.id === 'C-1401' ? [170, 150, 110] : [70, 70, 76], 0.95, id, {top: d.id === 'C-1401' ? [190, 170, 130] : [90, 90, 98]});
-          }
-          if (d.kind === 'inlet') {
-            addBox(sc, x0 + 0.4, x0 + 0.62, 0.2, h - 0.15, z0 + 0.3, z1 - 0.3, pal.metal, 1, id, {});
-            addBox(sc, x1 - 0.9, x1 - 0.25, 0.0, 1.0, z0 + 0.55, z1 - 0.55, pal.metal, 1, id, {top: sc0});
-          }
-          if (d.kind === 'outlet') {
-            addBox(sc, x0 + 0.45, x0 + 1.15, 0.0, 0.9, z1 - 0.05, z1 + 0.62, pal.metal, 1, id, {top: sc0});
-            addBox(sc, x0 + 1.35, x0 + 2.05, 0.0, 0.9, z1 - 0.05, z1 + 0.62, pal.metal, 1, id, {top: sc0});
-          }
-          if (d.kind === 'gate') {
-            addBox(sc, x0 + 0.3, x0 + 0.95, 0, 1.05, z0 + 0.5, z0 + 1.35, pal.metal, 1, id, {top: sc0});
-            addBox(sc, x1 - 0.95, x1 - 0.3, 0, 1.05, z0 + 0.5, z0 + 1.35, pal.metal, 1, id, {top: sc0});
-          }
-          if (d.kind === 'dehyd') {
-            for (var pz = 0; pz < 4; pz++) addBox(sc, x0 + 0.35, x1 - 0.35, 0.35, h - 0.45, z0 + 0.35 + pz * 0.45, z0 + 0.62 + pz * 0.45, pal.metal, 1, id, {});
-          }
-          if (d.mix) {
-            addBox(sc, d.x - 0.08, d.x + 0.08, h - 0.2, h + 0.75, d.z - 0.08, d.z + 0.08, pal.metal, 1, id, {});
-            sc.spinners.push({type: 'cross', x: d.x, z: d.z, y: h + 0.62, r: 0.72, speed: 2.2, w: 0.16, col: pal.dark, uid: id});
-          }
-          sc.halos.push({x: d.x, z: d.z, r: 0, uid: id, shape: 'r', w: d.w + 0.5, dd: d.d + 0.5});
-        }
-        // 폭기조 기포
-        if (d.aer) sc.bubbles.push({x: d.x, z: d.z, w: d.w - 1.1, d: d.d - 1.1, h: h, n: 16, seed: (id.charCodeAt(id.length - 1) * 7) % 97});
+      if (d.kind === 'clarifier') addClarifier(sc, u, d, pal, lvl, sc0);
+      else if (d.kind === 'chem') addChemTank(sc, u, d, pal, cpct, sc0);
+      else if (d.kind === 'blower') addBlower(sc, u, d, pal, sc0);
+      else if (d.kind === 'dehyd') addDehyd(sc, u, d, pal, sc0);
+      else addBoxUnit(sc, m, u, d, pal, lvl, sc0);
+
+      if (sev === 'warning' || sev === 'danger' || sev === 'caution') {
+        sc.halos.push({x: d.x, z: d.z, r: isRound ? d.r + 0.5 : 0, w: d.w + 0.7, dd: d.d + 0.7, shape: isRound ? 'c' : 'r', uid: id});
+        sc.beacons.push({uid: id, sev: sev, x: d.x - hw * 0.7, z: d.z - hd * 0.7, y: d.h + (d.kind === 'chem' ? 0.06 : 0.16)});
       }
     });
 
     /* ---- 배관 & 유체 흐름 ---- */
     var yP = 1.12, R = 0.19;
     function mainPipe(pts, speed) {
-      addPipe(sc, pts, R, pal.pipe, 1, 'PIPE');
-      var f = flowPath(sc, pts, [56, 200, 240], 0.2, 0.95, 'water'); f.speed = speed; sc.flows.push(f);
+      addPipe(sc, pts, R, pal.pipe, 1, 'PIPE', {mat: M_METAL, seg: 8});
+      var f = flowPath(pts, [70, 210, 246], 0.25, 0.95, 'water'); f.speed = speed; sc.flows.push(f);
     }
     mainPipe([[-29.2, yP, 0], [-26.9, yP, 0]], 1.2 + 2.2 * ratioIn);
     mainPipe([[-23.5, yP, 0], [-21.8, yP, 0]], 1.2 + 2.2 * ratioIn);
@@ -5702,38 +6033,61 @@ var TW = (function () {
     mainPipe([[20.0, yP, 2.4], [21.4, yP, 2.4], [21.4, yP, 0]], 1.1 + 2.0 * ratioIn);
     mainPipe([[26.7, yP, 0], [28.1, yP, 0]], 1.2 + 2.2 * ratioOut);
     mainPipe([[30.5, yP, 0], [33.4, yP, 0]], 1.2 + 2.2 * ratioOut);
+    addValve(sc, -22.65, yP, 0, [13, 148, 136], 'PIPE', pal);
+    addValve(sc, 8.6, yP, 0, [13, 148, 136], 'PIPE', pal);
+    addValve(sc, 27.4, yP, 0, [13, 148, 136], 'PIPE', pal);
+
     // 약품 주입 라인 (호박색)
     var yC = 2.55, RC = 0.1;
-    function chemPipe(pts, chemId, targetId) {
+    function chemPipe(pts, chemId, targetId, valveAt) {
       var st = m.units[chemId] ? m.units[chemId].sev : 'normal';
-      var col = st === 'normal' || st === 'unknown' ? [217, 119, 6] : [234, 88, 12];
-      addPipe(sc, pts, RC, col, 0.95, 'PIPE');
-      var f = flowPath(sc, pts, col, 0.15, 0.9, 'chem'); f.speed = st === 'normal' ? 1.4 : 0.7; sc.flows.push(f);
+      var col = st === 'normal' || st === 'unknown' ? [224, 128, 18] : [244, 110, 22];
+      addPipe(sc, pts, RC, col, 0.95, 'PIPE', {mat: M_METAL, seg: 6});
+      var f = flowPath(pts, col, 0.17, 0.9, 'chem'); f.speed = st === 'normal' ? 1.4 : 0.7; sc.flows.push(f);
+      if (valveAt) addValve(sc, valveAt[0], valveAt[1], valveAt[2], [236, 150, 30], 'PIPE', pal);
     }
-    chemPipe([[-12.5, yC, 7.2], [-12.5, yC, 3.0], [-13.2, yC, 1.7]], 'D-1701', 'S-1102');
-    chemPipe([[-12.5, yC + 0.35, 7.2], [-12.5, yC + 0.35, 4.3], [1.2, yC + 0.35, 4.3], [1.2, yC + 0.35, 1.7]], 'D-1701', 'S-1105');
-    chemPipe([[-7.4, yC, 6.8], [-7.4, yC, 3.6], [1.2, yC, 3.6], [1.2, yC, 1.7]], 'D-1702', 'S-1105');
-    chemPipe([[-2.2, yC, 7.2], [-2.2, yC, 5.1], [-8.4, yC, 5.1], [-8.4, yC, 1.7]], 'D-1703', 'S-1103');
-    chemPipe([[2.9, yC, 7.05], [2.9, yC, 5.7], [-3.6, yC, 5.7], [-3.6, yC, 1.7]], 'D-1704', 'S-1104');
+    chemPipe([[-12.5, yC, 7.2], [-12.5, yC, 3.0], [-13.2, yC, 1.7]], 'D-1701', 'S-1102', [-12.5, yC, 6.4]);
+    chemPipe([[-12.5, yC + 0.35, 7.2], [-12.5, yC + 0.35, 4.3], [1.2, yC + 0.35, 4.3], [1.2, yC + 0.35, 1.7]], 'D-1701', 'S-1105', null);
+    chemPipe([[-7.4, yC, 6.8], [-7.4, yC, 3.6], [1.2, yC, 3.6], [1.2, yC, 1.7]], 'D-1702', 'S-1105', [-7.4, yC, 6.0]);
+    chemPipe([[-2.2, yC, 7.2], [-2.2, yC, 5.1], [-8.4, yC, 5.1], [-8.4, yC, 1.7]], 'D-1703', 'S-1103', [-2.2, yC, 6.4]);
+    chemPipe([[2.9, yC, 7.05], [2.9, yC, 5.7], [-3.6, yC, 5.7], [-3.6, yC, 1.7]], 'D-1704', 'S-1104', [2.9, yC, 6.3]);
+
     // 슬러지 라인
     var yS = 0.72, RS = 0.14;
     function sludgePipe(pts) {
-      addPipe(sc, pts, RS, pal.sludge, 1, 'PIPE');
-      var f = flowPath(sc, pts, pal.sludgeLiq, 0.16, 0.95, 'sludge'); f.speed = 0.9; sc.flows.push(f);
+      addPipe(sc, pts, RS, pal.sludge, 1, 'PIPE', {mat: M_METAL, seg: 6});
+      var f = flowPath(pts, [196, 158, 108], 0.18, 0.92, 'sludge'); f.speed = 0.9; sc.flows.push(f);
     }
     sludgePipe([[12.8, yS, 3.1], [12.8, yS, 6.9]]);
     sludgePipe([[14.7, yS, 8.8], [16.9, yS, 8.8]]);
     sludgePipe([[20.3, yS, 8.8], [22.5, yS, 8.8]]);
+
     // 공기 라인 (블로워 → 폭기조)
     var yA = 0.95, RA = 0.11;
     function airPipe(pts) {
-      addPipe(sc, pts, RA, pal.air, 0.95, 'PIPE');
-      var f = flowPath(sc, pts, [130, 210, 240], 0.15, 0.9, 'air'); f.speed = 3.6; sc.flows.push(f);
+      addPipe(sc, pts, RA, pal.air, 0.95, 'PIPE', {mat: M_METAL, seg: 6});
+      var f = flowPath(pts, [150, 224, 250], 0.18, 0.9, 'air'); f.speed = 3.6; sc.flows.push(f);
     }
     airPipe([[-6.4, yA, -7.05], [-6.4, yA, -4.4], [-8.4, yA, -4.4], [-8.4, yA, -1.7]]);
     airPipe([[-6.4, yA, -4.4], [-3.6, yA, -4.4], [-3.6, yA, -1.7]]);
 
     return sc;
+  }
+
+  function flowPath(pts, color, rad, alpha, kind) {
+    var cum = [0], total = 0, i;
+    for (i = 0; i < pts.length - 1; i++) {
+      var dx = pts[i + 1][0] - pts[i][0], dy = pts[i + 1][1] - pts[i][1], dz = pts[i + 1][2] - pts[i][2];
+      total += Math.sqrt(dx * dx + dy * dy + dz * dz); cum.push(total);
+    }
+    return {pts: pts, cum: cum, len: total || 1, rad: rad, color: color, alpha: alpha, kind: kind, n: Math.max(2, Math.round(total / 1.7)), speed: 2};
+  }
+  function pointAt(fl, d) {
+    var i = 1;
+    while (i < fl.cum.length - 1 && fl.cum[i] < d) i++;
+    var a = fl.pts[i - 1], b = fl.pts[i];
+    var seg = (fl.cum[i] - fl.cum[i - 1]) || 1, t = clampN((d - fl.cum[i - 1]) / seg, 0, 1);
+    return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
   }
 
   /* ------------------------------------------------------------ 카메라 */
@@ -5759,7 +6113,7 @@ var TW = (function () {
       }};
   }
   var FIT_CORNERS = (function () {
-    var xs = [-27.6, 33.8], ys = [-0.4, 4.5], zs = [-11.8, 12.6], out = [];
+    var xs = [-27.6, 33.8], ys = [-0.4, 5.6], zs = [-11.8, 12.6], out = [];
     xs.forEach(function (x) { ys.forEach(function (y) { zs.forEach(function (z) { out.push([x, y, z]); }); }); });
     return out;
   })();
@@ -5770,7 +6124,7 @@ var TW = (function () {
       var d = m.units[m.order[i]].def;
       var hw = (d.kind === 'clarifier' || d.kind === 'chem') ? d.r : d.w / 2;
       var hd = (d.kind === 'clarifier' || d.kind === 'chem') ? d.r : d.d / 2;
-      var yT = d.h + (d.major ? 1.35 : 0.55);
+      var yT = d.h + (d.major ? 1.9 : 0.85);
       var cs = [[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]];
       for (var c = 0; c < 4; c++) { pts.push([d.x + cs[c][0], -0.2, d.z + cs[c][1]]); pts.push([d.x + cs[c][0], yT, d.z + cs[c][1]]); }
     }
@@ -5810,7 +6164,6 @@ var TW = (function () {
     c.tx = X.base.tx; c.ty = X.base.ty; c.tz = X.base.tz;
     var res = computeFit();
     X.fitDist = res.dist;
-    // 화면 중앙으로 정렬: 대상점을 카메라 right/up 방향으로 이동
     var focal = 0.5 * X.H / Math.tan(FOV / 2);
     var k = focal / Math.max(1, res.dist / Math.max(0.35, c.zoom));
     var cy = Math.cos(c.yaw), sy = Math.sin(c.yaw), cp = Math.cos(c.pitch), sp = Math.sin(c.pitch);
@@ -5821,11 +6174,230 @@ var TW = (function () {
     c.tx += dx; c.ty += dy; c.tz += dz;
   }
 
-  /* ------------------------------------------------------------ WebGL */
-  var VSH = 'attribute vec3 aP; attribute vec4 aC; uniform mat4 uM; varying vec4 vC; uniform vec3 uAlert; uniform float uMix;' +
-    'void main(){ vC = vec4(mix(aC.rgb, uAlert, uMix), aC.a); gl_Position = uM * vec4(aP, 1.0); }';
-  var FSH = 'precision mediump float; varying vec4 vC; void main(){ gl_FragColor = vC; }';
+  /* ------------------------------------------------------------ WebGL 셰이더 */
+  var VSH = [
+    'attribute vec3 aP; attribute vec3 aN; attribute vec4 aC; attribute vec4 aM;',
+    'uniform mat4 uM;',
+    'varying vec3 vP; varying vec3 vN; varying vec4 vC; varying vec4 vM;',
+    'void main(){ vP = aP; vN = aN; vC = aC; vM = aM; gl_Position = uM * vec4(aP, 1.0); }'
+  ].join('\n');
+  var FSH = [
+    '#ifdef GL_FRAGMENT_PRECISION_HIGH',
+    'precision highp float;',
+    '#else',
+    'precision mediump float;',
+    '#endif',
+    'varying vec3 vP; varying vec3 vN; varying vec4 vC; varying vec4 vM;',
+    'uniform vec3 uEye; uniform vec3 uAlert; uniform float uMix; uniform float uTime; uniform float uDark;',
+    'uniform vec3 uAmbSky; uniform vec3 uAmbGnd; uniform vec3 uKey; uniform vec3 uKeyDir; uniform vec3 uFogCol; uniform float uFog;',
+    'uniform sampler2D uNoise;',
+    'void main(){',
+    '  float mat = floor(vM.z + 0.5);',
+    '  vec4 base = vC;',
+    '  if (mat > 3.5 && mat < 4.5) {',
+    '    vec2 q = vM.xy * 2.0 - 1.0; float d = length(q);',
+    '    float t = max(0.0, 1.0 - d); t = t * t * (1.0 + 0.35 * uDark);',
+    '    gl_FragColor = vec4(base.rgb * (0.95 + 0.30 * t), min(1.0, base.a * t));',
+    '    return;',
+    '  }',
+    '  if (mat > 6.5 && mat < 7.5) {',
+    '    vec2 q = vM.xy * 2.0 - 1.0; float d = length(q);',
+    '    float a = base.a * (1.0 - smoothstep(0.18, 1.0, d));',
+    '    gl_FragColor = vec4(base.rgb, a);',
+    '    return;',
+    '  }',
+    '  if (mat > 7.5 && mat < 8.5) {',
+    '    vec2 q = vM.xy * 2.0 - 1.0; float d = length(q);',
+    '    float a = base.a * (1.0 - smoothstep(0.0, 0.11, abs(d - vM.w)));',
+    '    gl_FragColor = vec4(base.rgb, a);',
+    '    return;',
+    '  }',
+    '  if (mat > 10.5 && mat < 11.5) {',
+    '    float prof = 1.0 - abs(vM.x * 2.0 - 1.0);',
+    '    float a = base.a * (1.0 - vM.y) * prof;',
+    '    gl_FragColor = vec4(base.rgb, a);',
+    '    return;',
+    '  }',
+    '  vec3 N = vN;',
+    '  vec3 V = normalize(uEye - vP);',
+    '  vec3 col = base.rgb;',
+    '  float alpha = base.a;',
+    '  float specAmt = 0.22; float spMode = 1.0; float ao = 1.0;',
+    '  if (mat > 0.5 && mat < 1.5) {',
+    '    vec2 nuv = abs(N.y) > 0.5 ? vP.xz : vec2(vP.x + vP.z, vP.y);',
+    '    vec4 n1 = texture2D(uNoise, nuv * 0.17);',
+    '    col *= 0.82 + 0.22 * n1.g + 0.10 * n1.r;',
+    '    ao = 0.70 + 0.30 * smoothstep(0.0, 2.6, vP.y);',
+    '    specAmt = 0.10; spMode = 0.0;',
+    '  } else if (mat > 1.5 && mat < 2.5) {',
+    '    vec4 m1 = texture2D(uNoise, vec2((vP.x + vP.z) * 0.9, vP.y * 3.0));',
+    '    col *= 0.84 + 0.20 * m1.b + 0.08 * m1.r;',
+    '    ao = 0.80 + 0.20 * smoothstep(0.0, 1.6, vP.y);',
+    '    specAmt = 0.85; spMode = 3.0;',
+    '  } else if (mat > 2.5 && mat < 3.5) {',
+    '    float t = uTime; float ph = vM.w;',
+    '    vec4 wt = texture2D(uNoise, vP.xz * 0.11 + vec2(t * 0.03, t * 0.02));',
+    '    float w1 = (wt.a - 0.5) * 2.0;',
+    '    float w2 = (wt.g - 0.5) * 2.0;',
+    '    float churn = 0.20 + 0.14 * ph;',
+    '    N = normalize(N + vec3(w1 * churn, 0.0, w2 * churn));',
+    '    float om = 1.0 - max(dot(N, V), 0.0);',
+    '    float fres = om * om * om;',
+    '    col = mix(col * 0.90, vec3(0.58, 0.82, 0.96), 0.16 + 0.30 * fres);',
+    '    col += vec3(0.10, 0.15, 0.18) * (0.5 + 0.5 * w1) * (0.35 + 0.3 * ph);',
+    '    specAmt = 1.05; spMode = 3.0; ao = 1.0;',
+    '  } else if (mat > 5.5 && mat < 6.5) {',
+    '    float om = 1.0 - abs(dot(N, V));',
+    '    float fres = om * om;',
+    '    col = col * 0.85 + vec3(0.55, 0.74, 0.88) * (0.20 + 0.55 * fres);',
+    '    alpha = clamp(base.a + fres * 0.34, 0.0, 0.92);',
+    '    specAmt = 0.95; spMode = 3.0; ao = 1.0;',
+    '  } else if (mat > 9.5 && mat < 10.5) {',
+    '    vec4 lq = texture2D(uNoise, vec2(vP.x * 0.12 + uTime * 0.02, vP.z * 0.12 - uTime * 0.015));',
+    '    col = col * (0.88 + 0.22 * lq.a);',
+    '    float om = 1.0 - abs(dot(N, V));',
+    '    col += vec3(0.55, 0.42, 0.20) * (om * om) * 0.32;',
+    '    specAmt = 0.7; spMode = 2.0;',
+    '  } else if (mat > 4.5 && mat < 5.5) {',
+    '    vec3 ec = mix(base.rgb, uAlert, uMix);',
+    '    float pulse = 0.88 + 0.12 * sin(uTime * 3.2 + (vP.x + vP.z) * 0.4);',
+    '    gl_FragColor = vec4(ec * pulse, base.a);',
+    '    return;',
+    '  } else if (mat > 8.5 && mat < 9.5) {',
+    '    vec4 f1 = texture2D(uNoise, vP.xz * 0.05);',
+    '    col *= 0.80 + 0.22 * f1.g + 0.10 * f1.r;',
+    '    float edge = smoothstep(16.0, 34.0, length(vP.xz * vec2(0.72, 1.05)));',
+    '    col *= 1.0 - 0.26 * edge;',
+    '    ao = 1.0; specAmt = 0.06; spMode = 0.0;',
+    '  }',
+    '  col = mix(col, uAlert, uMix * 0.78);',
+    '  float hemi = 0.5 + 0.5 * N.y;',
+    '  vec3 amb = mix(uAmbGnd, uAmbSky, hemi) * ao;',
+    '  float ndl = max(dot(N, uKeyDir), 0.0);',
+    '  float ndl2 = max(dot(N, vec3(0.541, 0.344, -0.738)), 0.0) * 0.22;',
+    '  vec3 lit = col * (amb + uKey * (ndl + ndl2));',
+    '  vec3 Hv = normalize(uKeyDir + V);',
+    '  float ndh = max(dot(N, Hv), 0.0);',
+    '  float s2 = ndh * ndh; float s4 = s2 * s2; float s8 = s4 * s4; float s16 = s8 * s8;',
+    '  float sp = spMode < 0.5 ? s2 : (spMode < 1.5 ? s4 : (spMode < 2.5 ? s8 : s16));',
+    '  sp *= specAmt * (0.55 + 0.45 * uDark);',
+    '  lit += uKey * sp;',
+    '  float omv = 1.0 - max(dot(N, V), 0.0);',
+    '  float rim = omv * omv * omv * (0.14 + 0.30 * uDark) * (0.4 + 0.6 * smoothstep(0.0, 2.0, vP.y));',
+    '  lit += vec3(0.36, 0.62, 0.80) * rim;',
+    '  float fg = smoothstep(70.0, 165.0, length(uEye - vP)) * uFog;',
+    '  lit = mix(lit, uFogCol, fg);',
+    '  gl_FragColor = vec4(clamp(lit, 0.0, 1.0), alpha);',
+    '}'
+  ].join('\n');
 
+  var VSH_LITE = [
+    'attribute vec3 aP; attribute vec3 aN; attribute vec4 aC; attribute vec4 aM;',
+    'uniform mat4 uM; uniform vec3 uEye; uniform vec3 uAlert; uniform float uMix; uniform float uTime; uniform float uDark;',
+    'uniform vec3 uAmbSky; uniform vec3 uAmbGnd; uniform vec3 uKey; uniform vec3 uKeyDir; uniform vec3 uFogCol; uniform float uFog;',
+    'varying vec4 vLit; varying vec4 vM; varying vec4 vTx; varying vec4 vTw;',
+    'void main(){',
+    '  vec4 base = aC; float mat = floor(aM.z + 0.5);',
+    '  vec3 P = aP; vec3 N = normalize(aN); vec3 V = normalize(uEye - P);',
+    '  vec3 col = base.rgb; float alpha = base.a;',
+    '  vec2 tuv = vec2(0.0); vec4 tw = vec4(0.0); float bias = 1.0;',
+    '  float specAmt = 0.22; float spMode = 1.0; float ao = 1.0;',
+    '  if ((mat > 3.5 && mat < 4.5) || (mat > 6.5 && mat < 8.5) || (mat > 10.5 && mat < 11.5)) {',
+    '    vLit = base; vM = aM; vTx = vec4(0.0, 0.0, 1.0, 0.0); vTw = tw;',
+    '    gl_Position = uM * vec4(aP, 1.0); return;',
+    '  }',
+    '  if (mat > 0.5 && mat < 1.5) {',
+    '    vec2 nuv = abs(N.y) > 0.5 ? P.xz : vec2(P.x + P.z, P.y);',
+    '    tuv = nuv * 0.17; tw = vec4(0.10, 0.22, 0.0, 0.0); bias = 0.82;',
+    '    ao = 0.70 + 0.30 * smoothstep(0.0, 2.6, P.y); specAmt = 0.10; spMode = 0.0;',
+    '  } else if (mat > 1.5 && mat < 2.5) {',
+    '    tuv = vec2((P.x + P.z) * 0.9, P.y * 3.0); tw = vec4(0.08, 0.0, 0.20, 0.0); bias = 0.84;',
+    '    ao = 0.80 + 0.20 * smoothstep(0.0, 1.6, P.y); specAmt = 0.85; spMode = 3.0;',
+    '  } else if (mat > 2.5 && mat < 3.5) {',
+    '    float ph = aM.w;',
+    '    float w1 = sin(P.x * 2.2 + uTime * 1.7) * sin(P.z * 2.7 - uTime * 1.3);',
+    '    float w2 = sin((P.x + P.z) * 3.4 - uTime * 2.3 + ph * 1.7);',
+    '    float churn = 0.16 + 0.12 * ph;',
+    '    N = normalize(N + vec3(w1 * churn, 0.0, w2 * churn));',
+    '    float om = 1.0 - max(dot(N, V), 0.0); float fres = om * om * om;',
+    '    col = mix(col * 0.90, vec3(0.58, 0.82, 0.96), 0.16 + 0.30 * fres);',
+    '    tuv = P.xz * 0.11 + vec2(uTime * 0.03, uTime * 0.02);',
+    '    tw = vec4(0.0, 0.16, 0.0, 0.16); bias = 0.80; specAmt = 1.05; spMode = 3.0; ao = 1.0;',
+    '  } else if (mat > 5.5 && mat < 6.5) {',
+    '    float om = 1.0 - abs(dot(N, V)); float fres = om * om;',
+    '    col = col * 0.85 + vec3(0.55, 0.74, 0.88) * (0.20 + 0.55 * fres);',
+    '    alpha = clamp(base.a + fres * 0.34, 0.0, 0.92); specAmt = 0.95; spMode = 3.0; ao = 1.0;',
+    '  } else if (mat > 9.5 && mat < 10.5) {',
+    '    tuv = vec2(P.x * 0.12 + uTime * 0.02, P.z * 0.12 - uTime * 0.015);',
+    '    tw = vec4(0.0, 0.0, 0.0, 0.22); bias = 0.88;',
+    '    float om = 1.0 - abs(dot(N, V)); col += vec3(0.55, 0.42, 0.20) * (om * om) * 0.32;',
+    '    specAmt = 0.7; spMode = 2.0;',
+    '  } else if (mat > 4.5 && mat < 5.5) {',
+    '    col = mix(base.rgb, uAlert, uMix);',
+    '    float pulse = 0.88 + 0.12 * sin(uTime * 3.2 + (P.x + P.z) * 0.4);',
+    '    vLit = vec4(col * pulse, base.a); vM = aM; vTx = vec4(0.0, 0.0, 1.0, 0.0); vTw = tw;',
+    '    gl_Position = uM * vec4(aP, 1.0); return;',
+    '  } else if (mat > 8.5 && mat < 9.5) {',
+    '    tuv = P.xz * 0.05; tw = vec4(0.10, 0.22, 0.0, 0.0); bias = 0.80;',
+    '    col *= 1.0 - 0.26 * smoothstep(16.0, 34.0, length(P.xz * vec2(0.72, 1.05)));',
+    '    ao = 1.0; specAmt = 0.06; spMode = 0.0;',
+    '  }',
+    '  col = mix(col, uAlert, uMix * 0.78);',
+    '  float hemi = 0.5 + 0.5 * N.y;',
+    '  vec3 amb = mix(uAmbGnd, uAmbSky, hemi) * ao;',
+    '  float ndl = max(dot(N, uKeyDir), 0.0);',
+    '  float ndl2 = max(dot(N, vec3(0.541, 0.344, -0.738)), 0.0) * 0.22;',
+    '  vec3 lit = col * (amb + uKey * (ndl + ndl2));',
+    '  vec3 Hv = normalize(uKeyDir + V);',
+    '  float ndh = max(dot(N, Hv), 0.0);',
+    '  float s2 = ndh * ndh; float s4 = s2 * s2; float s8 = s4 * s4; float s16 = s8 * s8;',
+    '  float sp = spMode < 0.5 ? s2 : (spMode < 1.5 ? s4 : (spMode < 2.5 ? s8 : s16));',
+    '  lit += uKey * sp * specAmt * (0.55 + 0.45 * uDark);',
+    '  float omv = 1.0 - max(dot(N, V), 0.0);',
+    '  lit += vec3(0.36, 0.62, 0.80) * (omv * omv * omv) * (0.14 + 0.30 * uDark) * (0.4 + 0.6 * smoothstep(0.0, 2.0, P.y));',
+    '  float fg = smoothstep(70.0, 165.0, length(uEye - P)) * uFog;',
+    '  lit = mix(lit, uFogCol, fg);',
+    '  vLit = vec4(clamp(lit, 0.0, 1.0), alpha); vM = aM; vTx = vec4(tuv, bias, 0.0); vTw = tw;',
+    '  gl_Position = uM * vec4(aP, 1.0);',
+    '}'
+  ].join('\n');
+  var FSH_LITE = [
+    'precision mediump float;',
+    'varying vec4 vLit; varying vec4 vM; varying vec4 vTx; varying vec4 vTw;',
+    'uniform sampler2D uNoise;',
+    'void main(){',
+    '  float mat = floor(vM.z + 0.5);',
+    '  if (mat > 3.5 && mat < 4.5) {',
+    '    vec2 q = vM.xy * 2.0 - 1.0; float d = length(q);',
+    '    float t = max(0.0, 1.0 - d); t = t * t;',
+    '    gl_FragColor = vec4(vLit.rgb * (0.95 + 0.30 * t), min(1.0, vLit.a * t));',
+    '    return;',
+    '  }',
+    '  if (mat > 6.5 && mat < 7.5) {',
+    '    vec2 q = vM.xy * 2.0 - 1.0; float d = length(q);',
+    '    gl_FragColor = vec4(vLit.rgb, vLit.a * (1.0 - smoothstep(0.18, 1.0, d)));',
+    '    return;',
+    '  }',
+    '  if (mat > 7.5 && mat < 8.5) {',
+    '    vec2 q = vM.xy * 2.0 - 1.0; float d = length(q);',
+    '    gl_FragColor = vec4(vLit.rgb, vLit.a * (1.0 - smoothstep(0.0, 0.11, abs(d - vM.w))));',
+    '    return;',
+    '  }',
+    '  if (mat > 10.5 && mat < 11.5) {',
+    '    gl_FragColor = vec4(vLit.rgb, vLit.a * (1.0 - vM.y) * (1.0 - abs(vM.x * 2.0 - 1.0)));',
+    '    return;',
+    '  }',
+    '  vec4 t = texture2D(uNoise, vTx.xy);',
+    '  gl_FragColor = vec4(vLit.rgb * (vTx.z + dot(vTw, t)), vLit.a);',
+    '}'
+  ].join('\n');
+  function isSoftwareGL(gl) {
+    try {
+      var ext = gl.getExtension('WEBGL_debug_renderer_info');
+      var r = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) || '') : '';
+      return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(r);
+    } catch (e) { return false; }
+  }
   function m4Perspective(fovy, aspect, near, far) {
     var f = 1 / Math.tan(fovy / 2), nf = 1 / (near - far);
     return [f / aspect, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) * nf, -1, 0, 0, 2 * far * near * nf, 0];
@@ -5860,136 +6432,295 @@ var TW = (function () {
   function initGL(canvas) {
     var gl = null;
     try {
-      gl = canvas.getContext('webgl', {alpha: false, antialias: true}) || canvas.getContext('experimental-webgl', {alpha: false, antialias: true});
+      var opts = {alpha: false, antialias: true, depth: true, stencil: false, powerPreference: 'high-performance'};
+      gl = canvas.getContext('webgl', opts) || canvas.getContext('experimental-webgl', opts);
     } catch (e) { gl = null; }
     if (!gl) return null;
     function sh(type, src) {
       var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
-      return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null;
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+        if (window.console && console.warn) console.warn('TW shader', gl.getShaderInfoLog(s));
+        return null;
+      }
+      return s;
     }
-    var vs = sh(gl.VERTEX_SHADER, VSH), fs = sh(gl.FRAGMENT_SHADER, FSH);
+    var soft = isSoftwareGL(gl);
+    var vs = sh(gl.VERTEX_SHADER, soft ? VSH_LITE : VSH), fs = sh(gl.FRAGMENT_SHADER, soft ? FSH_LITE : FSH);
     if (!vs || !fs) return null;
     var pr = gl.createProgram(); gl.attachShader(pr, vs); gl.attachShader(pr, fs); gl.linkProgram(pr);
-    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null;
-    return {gl: gl, prog: pr, aP: gl.getAttribLocation(pr, 'aP'), aC: gl.getAttribLocation(pr, 'aC'),
-      uM: gl.getUniformLocation(pr, 'uM'), uAlert: gl.getUniformLocation(pr, 'uAlert'), uMix: gl.getUniformLocation(pr, 'uMix'),
-      buf: gl.createBuffer(), dbuf: gl.createBuffer(), groups: []};
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) {
+      if (window.console && console.warn) console.warn('TW link', gl.getProgramInfoLog(pr));
+      return null;
+    }
+    var U = {};
+    ['uM', 'uEye', 'uAlert', 'uMix', 'uTime', 'uDark', 'uAmbSky', 'uAmbGnd', 'uKey', 'uKeyDir', 'uFogCol', 'uFog', 'uNoise'].forEach(function (nm) {
+      U[nm] = gl.getUniformLocation(pr, nm);
+    });
+    return {gl: gl, prog: pr,
+      aP: gl.getAttribLocation(pr, 'aP'), aN: gl.getAttribLocation(pr, 'aN'),
+      aC: gl.getAttribLocation(pr, 'aC'), aM: gl.getAttribLocation(pr, 'aM'),
+      uM: U.uM, uEye: U.uEye, uAlert: U.uAlert, uMix: U.uMix, uTime: U.uTime, uDark: U.uDark,
+      uAmbSky: U.uAmbSky, uAmbGnd: U.uAmbGnd, uKey: U.uKey, uKeyDir: U.uKeyDir, uFogCol: U.uFogCol, uFog: U.uFog, uNoise: U.uNoise,
+      tex: makeNoiseTex(gl), lite: soft, dbuf: gl.createBuffer(), gbuf: gl.createBuffer(), groups: [], tgroups: []};
   }
-  function glVertsFromFace(arr, f, alertMix) {
-    var pts = f.pts, i;
-    for (i = 1; i < pts.length - 1; i++) {
-      arr.push(pts[0][0], pts[0][1], pts[0][2], f.rgb[0] / 255, f.rgb[1] / 255, f.rgb[2] / 255, f.a);
-      arr.push(pts[i][0], pts[i][1], pts[i][2], f.rgb[0] / 255, f.rgb[1] / 255, f.rgb[2] / 255, f.a);
-      arr.push(pts[i + 1][0], pts[i + 1][1], pts[i + 1][2], f.rgb[0] / 255, f.rgb[1] / 255, f.rgb[2] / 255, f.a);
+  function makeNoiseTex(gl) {
+    var S = 128, data = new Uint8Array(S * S * 4), seed = 12345, i;
+    function rnd() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
+    function makeField(cells) {
+      var g = [];
+      for (i = 0; i < cells * cells; i++) g.push(rnd());
+      return function (x, y) {
+        x = x - Math.floor(x); y = y - Math.floor(y);
+        var fx = x * cells, fy = y * cells;
+        var x0 = Math.floor(fx) % cells, y0 = Math.floor(fy) % cells;
+        var tx = fx - Math.floor(fx), ty = fy - Math.floor(fy);
+        tx = tx * tx * (3 - 2 * tx); ty = ty * ty * (3 - 2 * ty);
+        var x1 = (x0 + 1) % cells, y1 = (y0 + 1) % cells;
+        var a = g[y0 * cells + x0], b = g[y0 * cells + x1], c = g[y1 * cells + x0], d = g[y1 * cells + x1];
+        return a + (b - a) * tx + (c - a) * ty + (a - b - c + d) * tx * ty;
+      };
+    }
+    var f1 = makeField(8), f2 = makeField(32), f4 = makeField(16);
+    for (var y = 0; y < S; y++) for (var x = 0; x < S; x++) {
+      var u = x / S, v = y / S, idx = (y * S + x) * 4;
+      data[idx] = Math.round(255 * f2(u, v));
+      data[idx + 1] = Math.round(255 * (0.6 * f1(u, v) + 0.4 * f4(u * 2, v * 2)));
+      data[idx + 2] = Math.round(255 * Math.min(1, Math.max(0, 0.55 * f2(u * 0.25, v) + 0.45 * f1(0.31, v * 2))));
+      data[idx + 3] = Math.round(255 * (0.5 * f4(u, v) + 0.5 * f2(u * 2, v * 2)));
+    }
+    var tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, S, S, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    return tex;
+  }
+
+  /* 정점 14 floats: pos3 · normal3 · rgba4 · (u, v, mat, param)4 */
+  function glPushFace(arr, f) {
+    var pts = f.pts, n = pts.length, i, k;
+    var nx = f.n ? f.n[0] : 0, ny = f.n ? f.n[1] : 1, nz = f.n ? f.n[2] : 0;
+    if (!f.n) {
+      var ax = pts[1][0] - pts[0][0], ay = pts[1][1] - pts[0][1], az = pts[1][2] - pts[0][2];
+      var bx = pts[2][0] - pts[0][0], by = pts[2][1] - pts[0][1], bz = pts[2][2] - pts[0][2];
+      nx = ay * bz - az * by; ny = az * bx - ax * bz; nz = ax * by - ay * bx;
+      var nl = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1; nx /= nl; ny /= nl; nz /= nl;
+    }
+    var r = f.rgb[0] / 255, g = f.rgb[1] / 255, b = f.rgb[2] / 255, a = f.a;
+    var mat = f.mat == null ? 0 : f.mat, pp = f.p || 0;
+    for (i = 1; i < n - 1; i++) {
+      for (k = 0; k < 3; k++) {
+        var j = k === 0 ? 0 : (k === 1 ? i : i + 1);
+        var p = pts[j];
+        var nn = (f.ns && f.ns[j]) ? f.ns[j] : null;
+        var uvv = f.uvs ? f.uvs[j] : null;
+        arr.push(p[0], p[1], p[2],
+          nn ? nn[0] : nx, nn ? nn[1] : ny, nn ? nn[2] : nz,
+          r, g, b, a,
+          uvv ? uvv[0] : 0, uvv ? uvv[1] : 0, mat, pp);
+      }
     }
   }
+  function glPushSprite(arr, pr, cb) {
+    var p = pr.p, r = pr.r, R = cb.r, U = cb.u;
+    var pts = [
+      [p[0] - R[0] * r - U[0] * r, p[1] - R[1] * r - U[1] * r, p[2] - R[2] * r - U[2] * r],
+      [p[0] + R[0] * r - U[0] * r, p[1] + R[1] * r - U[1] * r, p[2] + R[2] * r - U[2] * r],
+      [p[0] + R[0] * r + U[0] * r, p[1] + R[1] * r + U[1] * r, p[2] + R[2] * r + U[2] * r],
+      [p[0] - R[0] * r + U[0] * r, p[1] - R[1] * r + U[1] * r, p[2] - R[2] * r + U[2] * r]
+    ];
+    glPushFace(arr, {pts: pts, n: [0, 1, 0], rgb: pr.rgb, a: pr.a, mat: M_GLOW, p: 0,
+      uvs: [[0, 0], [1, 0], [1, 1], [0, 1]]});
+  }
+  function glPushRing(arr, pr) {
+    var r = pr.r / 0.85, y = pr.y || 0.07;
+    var pts = [[pr.x - r, y, pr.z - r], [pr.x + r, y, pr.z - r], [pr.x + r, y, pr.z + r], [pr.x - r, y, pr.z + r]];
+    glPushFace(arr, {pts: pts, n: [0, 1, 0], rgb: pr.rgb, a: pr.a, mat: M_RING, p: 0.85,
+      uvs: [[0, 0], [1, 0], [1, 1], [0, 1]]});
+  }
+  function glPushDecalQuad(arr, pr) {
+    var y = pr.y || 0.06;
+    var pts = [[pr.x - pr.hw, y, pr.z - pr.hd], [pr.x + pr.hw, y, pr.z - pr.hd], [pr.x + pr.hw, y, pr.z + pr.hd], [pr.x - pr.hw, y, pr.z + pr.hd]];
+    glPushFace(arr, {pts: pts, n: [0, 1, 0], rgb: pr.rgb, a: pr.a, mat: M_SHADOW, p: 0,
+      uvs: [[0, 0], [1, 0], [1, 1], [0, 1]]});
+  }
+
   function buildGLMeshes() {
     var R = X.glr; if (!R) return;
-    var gl = R.gl, sc = X.scene, m = X.model;
+    var gl = R.gl, sc = X.scene, m = X.model, pal = X.pal;
     var byUid = {};
     function bucket(uid) { return byUid[uid] || (byUid[uid] = {op: [], tr: []}); }
-    // ground + grid
     var gb = bucket('GROUND');
-    glVertsFromFace(gb.op, {pts: sc.groundPoly, rgb: X.pal.ground, a: 1}, 0);
+    glPushFace(gb.op, {pts: sc.groundPoly, n: [0, 1, 0], rgb: pal.ground, a: 1, mat: M_FLOOR, p: 0});
     sc.gridLines.forEach(function (ln) {
-      var a = ln[0], b = ln[1], w = 0.055, q;
-      if (a[2] === b[2]) q = [[a[0], 0.02, a[2] - w], [b[0], 0.02, b[2] - w], [b[0], 0.02, b[2] + w], [a[0], 0.02, a[2] + w]];
-      else q = [[a[0] - w, 0.02, a[2]], [a[0] - w, 0.02, b[2]], [b[0] + w, 0.02, b[2]], [b[0] + w, 0.02, a[2]]];
-      glVertsFromFace(gb.tr, {pts: q, rgb: X.pal.grid, a: 0.9}, 0);
+      var a = ln[0], b = ln[1], maj = !!ln[2], w = maj ? 0.05 : 0.024, q;
+      if (a[2] === b[2]) q = [[a[0], 0.03, a[2] - w], [b[0], 0.03, b[2] - w], [b[0], 0.03, b[2] + w], [a[0], 0.03, a[2] + w]];
+      else q = [[a[0] - w, 0.03, a[2]], [a[0] - w, 0.03, b[2]], [b[0] + w, 0.03, b[2]], [b[0] + w, 0.03, a[2]]];
+      glPushFace(gb.op, {pts: q, n: [0, 1, 0], rgb: maj ? pal.grid : pal.gridMinor, a: 1, mat: M_PLAIN, p: 0});
     });
     sc.faces.forEach(function (f) {
       var b = bucket(f.uid);
-      if (f.a >= 0.999) glVertsFromFace(b.op, f, 0); else glVertsFromFace(b.tr, f, 0);
+      var translucent = f.a < 0.999 || f.mat === M_GLASS || f.mat === M_WATER || f.mat === M_LIQ || f.mat === M_SHADOW;
+      glPushFace(translucent ? b.tr : b.op, f);
     });
+    (R.groups || []).forEach(function (g) { try { if (g.buf) gl.deleteBuffer(g.buf); } catch (e) {} });
+    (R.tgroups || []).forEach(function (g) { try { gl.deleteBuffer(g.buf); } catch (e) {} });
+    R.groups = []; R.tgroups = [];
     var order = ['GROUND', 'PIPE'].concat(m.order);
-    (R.groups || []).forEach(function (g) { try { gl.deleteBuffer(g.buf); } catch (e) {} });
-    R.groups = [];
-    order.forEach(function (uid) {
-      var b = byUid[uid]; if (!b) return;
-      var arr = b.op.concat(b.tr);
-      if (!arr.length) return;
-      var nOpaque = b.op.length / 7, nTotal = arr.length / 7;
+    function makeBuf(arr) {
+      if (!arr.length) return null;
       var buf = gl.createBuffer();
       gl.bindBuffer(gl.ARRAY_BUFFER, buf);
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW);
+      return buf;
+    }
+    order.forEach(function (uid) {
+      var b = byUid[uid]; if (!b) return;
       var u = m.units[uid];
-      var alert = u && (u.sev === 'warning' || u.sev === 'danger');
-      var alCol = u ? (ALERT_RGB[u.sev] || ALERT_RGB.warning) : ALERT_RGB.warning;
-      R.groups.push({uid: uid, buf: buf, count: arr.length, nOpaque: nOpaque, nTotal: nTotal, alert: !!alert, al: alCol});
+      var alert = !!(u && (u.sev === 'warning' || u.sev === 'danger' || u.sev === 'caution'));
+      var sev = u ? u.sev : 'normal';
+      var al = u ? (ALERT_RGB[sev] || ALERT_RGB.warning) : ALERT_RGB.warning;
+      var center = u ? [u.def.x, u.def.h * 0.5, u.def.z] : [0, 1, 0];
+      if (b.op.length) R.groups.push({uid: uid, buf: makeBuf(b.op), count: b.op.length / 14, alert: alert, al: al, sev: sev});
+      if (b.tr.length) R.tgroups.push({uid: uid, buf: makeBuf(b.tr), count: b.tr.length / 14, alert: alert, al: al, sev: sev, center: center, dist: 0});
     });
   }
 
-  /* ------------------------------------------------------------ 동적 요소 (입자·회전·기포) */
+  /* ------------------------------------------------------------ 동적 프리미티브 */
+  function dynQuad(out, pts, n, rgb, a, mat, p, uvs) {
+    out.push({t: 'F', pts: pts, n: n, rgb: rgb, a: a, mat: mat, p: p || 0, uvs: uvs || null});
+  }
+  function pushDynBox(out, x, z, hw, hd, y0, y1, rgb, mat, a) {
+    var x0 = x - hw, x1 = x + hw, z0 = z - hd, z1 = z + hd;
+    dynQuad(out, [[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], [0, 1, 0], rgb, a, mat);
+    dynQuad(out, [[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], [0, 0, 1], mulRGB(rgb, 0.9), a, mat);
+    dynQuad(out, [[x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0]], [0, 0, -1], mulRGB(rgb, 0.85), a, mat);
+    dynQuad(out, [[x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0]], [-1, 0, 0], mulRGB(rgb, 0.85), a, mat);
+    dynQuad(out, [[x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1]], [1, 0, 0], mulRGB(rgb, 0.9), a, mat);
+  }
+  function rotBox(out, cx, cz, ux, uz, hl, hw, y0, y1, rgb, mat, a) {
+    var vx = -uz, vz = ux;
+    function P(s, t, y) { return [cx + ux * s * hl + vx * t * hw, y, cz + uz * s * hl + vz * t * hw]; }
+    dynQuad(out, [P(-1, -1, y1), P(1, -1, y1), P(1, 1, y1), P(-1, 1, y1)], [0, 1, 0], rgb, a, mat);
+    dynQuad(out, [P(-1, 1, y0), P(1, 1, y0), P(1, 1, y1), P(-1, 1, y1)], [vx, 0, vz], mulRGB(rgb, 0.88), a, mat);
+    dynQuad(out, [P(1, -1, y0), P(-1, -1, y0), P(-1, -1, y1), P(1, -1, y1)], [-vx, 0, -vz], mulRGB(rgb, 0.88), a, mat);
+    dynQuad(out, [P(1, 1, y0), P(1, -1, y0), P(1, -1, y1), P(1, 1, y1)], [ux, 0, uz], mulRGB(rgb, 0.92), a, mat);
+    dynQuad(out, [P(-1, -1, y0), P(-1, 1, y0), P(-1, 1, y1), P(-1, -1, y1)], [-ux, 0, -uz], mulRGB(rgb, 0.92), a, mat);
+  }
+  function rotBar(out, cx, cz, ux, uz, hl, tv, y, th, tw, rgb, mat, a) {
+    var vx = -uz, vz = ux;
+    var ox = cx + vx * tv, oz = cz + vz * tv;
+    function P(s, t, yy) { return [ox + ux * s * hl + vx * t * tw, yy, oz + uz * s * hl + vz * t * tw]; }
+    dynQuad(out, [P(-1, -1, y + th), P(1, -1, y + th), P(1, 1, y + th), P(-1, 1, y + th)], [0, 1, 0], rgb, a, mat);
+    dynQuad(out, [P(-1, 1, y), P(1, 1, y), P(1, 1, y + th), P(-1, 1, y + th)], [vx, 0, vz], mulRGB(rgb, 0.85), a, mat);
+    dynQuad(out, [P(1, -1, y), P(-1, -1, y), P(-1, -1, y + th), P(1, -1, y + th)], [-vx, 0, -vz], mulRGB(rgb, 0.85), a, mat);
+  }
+
   function buildDyn(cb) {
-    var sc = X.scene, m = X.model, ph = X.phase, out = [], tmp;
-    var r = cb.r, u = cb.u;
-    function billboard(p, rad, rgb, a) {
-      var q = [
-        [p[0] - r[0] * rad - u[0] * rad, p[1] - r[1] * rad - u[1] * rad, p[2] - r[2] * rad - u[2] * rad],
-        [p[0] + r[0] * rad - u[0] * rad, p[1] + r[1] * rad - u[1] * rad, p[2] + r[2] * rad - u[2] * rad],
-        [p[0] + r[0] * rad + u[0] * rad, p[1] + r[1] * rad + u[1] * rad, p[2] + r[2] * rad + u[2] * rad],
-        [p[0] - r[0] * rad + u[0] * rad, p[1] - r[1] * rad + u[1] * rad, p[2] - r[2] * rad + u[2] * rad]
-      ];
-      out.push({pts: q, rgb: rgb, a: a, k: 'dot', ctr: p, rad: rad});
-    }
-    // 유체 흐름 입자
+    var sc = X.scene, m = X.model, ph = X.phase, out = [], pal = X.pal, i, k;
+    // 1) 유체 흐름 발광 트레일
     sc.flows.forEach(function (fl) {
-      for (var i = 0; i < fl.n; i++) {
-        var d = (ph * fl.speed + i * (fl.len / fl.n)) % fl.len;
-        billboard(pointAt(fl, d), fl.rad, fl.color, fl.alpha);
+      var n = fl.n;
+      for (i = 0; i < n; i++) {
+        var d0 = (ph * fl.speed + i * (fl.len / n)) % fl.len;
+        out.push({t: 'S', p: pointAt(fl, d0), r: fl.rad, rgb: fl.color, a: fl.alpha});
+        for (k = 1; k <= 3; k++) {
+          var dk = d0 - k * 0.5;
+          if (dk < 0) dk += fl.len;
+          out.push({t: 'S', p: pointAt(fl, dk), r: fl.rad * (1 - 0.16 * k), rgb: fl.color, a: fl.alpha * (0.50 - 0.12 * k)});
+        }
       }
     });
-    // 폭기조 기포
+    // 2) 폭기조 기포 (BL-1601 송풍 상태 연동)
     sc.bubbles.forEach(function (b) {
-      for (var i = 0; i < b.n; i++) {
+      for (i = 0; i < b.n; i++) {
         var s1 = ((b.seed + i * 37) % 97) / 97, s2 = ((b.seed * 3 + i * 53) % 89) / 89;
-        var sp = 0.55 + s1 * 0.6;
-        var yy = 0.35 + ((ph * sp + s2 * 3) % 1) * (b.h * 0.62);
-        var bx = b.x + (s1 - 0.5) * b.w + Math.sin(ph * 2.2 + i) * 0.12;
-        var bz = b.z + (s2 - 0.5) * b.d + Math.cos(ph * 1.8 + i * 1.3) * 0.12;
-        billboard([bx, yy, bz], 0.11 + s1 * 0.09, [180, 235, 250], 0.80);
+        var sp = (0.45 + s1 * 0.55) * b.rate;
+        var life = (ph * sp * 0.85 + s2 * 3.7) % 1;
+        var yy = b.y0 + life * (b.waterY - b.y0);
+        var bx = b.x + (s1 - 0.5) * b.w + Math.sin(ph * 2.4 + i * 1.7) * 0.12 * (1 - life * 0.5);
+        var bz = b.z + (s2 - 0.5) * b.d + Math.cos(ph * 2.0 + i * 1.1) * 0.1;
+        var br = 0.07 + s1 * 0.09 + life * 0.05;
+        if (Math.abs(bx - b.x) + br > b.w / 2 + 0.4) bx = b.x + (s1 - 0.5) * b.w;
+        out.push({t: 'S', p: [bx, yy, bz], r: br, rgb: [196, 240, 255], a: (0.20 + 0.66 * (1 - life)) * 0.85, clip: b.uid});
       }
     });
-    // 회전 부품 (스크레이퍼 · 교반기 · 송풍기 팬)
+    // 2b) 수면 반짝임(반사광 글린트)
+    if (sc.glints) sc.glints.forEach(function (g) {
+      for (var gi = 0; gi < g.n; gi++) {
+        var q1 = ((g.seed + gi * 29) % 97) / 97, q2 = ((g.seed * 5 + gi * 43) % 89) / 89;
+        var gx = g.x + Math.sin(ph * 0.5 + q1 * 6.28) * g.w * 0.32 * (0.4 + 0.6 * q2);
+        var gz = g.z + Math.cos(ph * 0.42 + q2 * 6.28) * g.d * 0.32 * (0.4 + 0.6 * q1);
+        var fl = 0.5 + 0.5 * Math.sin(ph * 1.8 + gi * 2.1 + q1 * 10);
+        out.push({t: 'S', p: [gx, g.y, gz], r: 0.10 + 0.08 * q2, rgb: [226, 248, 255], a: 0.16 + 0.42 * fl * fl});
+      }
+    });
+    // 3) 회전 부품
     sc.spinners.forEach(function (sp) {
-      var a = ph * sp.speed + (sp.phase || 0);
-      var dx = Math.cos(a), dz = Math.sin(a), px = -dz, pz = dx, w = sp.w / 2;
-      var pts = [
-        [sp.x - dx * sp.r - px * w, sp.y, sp.z - dz * sp.r - pz * w],
-        [sp.x + dx * sp.r - px * w, sp.y, sp.z + dz * sp.r - pz * w],
-        [sp.x + dx * sp.r + px * w, sp.y, sp.z + dz * sp.r + pz * w],
-        [sp.x - dx * sp.r + px * w, sp.y, sp.z - dz * sp.r + pz * w]
-      ];
-      out.push({pts: pts, rgb: sp.col, a: 0.95, k: 'dyn'});
-      if (sp.type !== 'arm') {
-        var a2 = a + Math.PI / 2, dx2 = Math.cos(a2), dz2 = Math.sin(a2), px2 = -dz2, pz2 = dx2;
-        out.push({pts: [
-          [sp.x - dx2 * sp.r - px2 * w, sp.y + 0.01, sp.z - dz2 * sp.r - pz2 * w],
-          [sp.x + dx2 * sp.r - px2 * w, sp.y + 0.01, sp.z + dz2 * sp.r - pz2 * w],
-          [sp.x + dx2 * sp.r + px2 * w, sp.y + 0.01, sp.z + dz2 * sp.r + pz2 * w],
-          [sp.x - dx2 * sp.r + px2 * w, sp.y + 0.01, sp.z - dz2 * sp.r + pz2 * w]
-        ], rgb: sp.col, a: 0.95, k: 'dyn'});
+      if (sp.type === 'fan') {
+        var a = ph * sp.speed + (sp.phase || 0), w = sp.w / 2;
+        for (var b2 = 0; b2 < 2; b2++) {
+          var ux = b2 ? -Math.sin(a) : Math.cos(a), uz = b2 ? Math.cos(a) : Math.sin(a);
+          var vx = -uz, vz = ux;
+          out.push({t: 'F', n: [0, 1, 0], rgb: sp.col, a: 0.95, mat: M_METAL, pts: [
+            [sp.x - ux * sp.r - vx * w, sp.y, sp.z - uz * sp.r - vz * w],
+            [sp.x + ux * sp.r - vx * w, sp.y, sp.z + uz * sp.r - vz * w],
+            [sp.x + ux * sp.r + vx * w, sp.y, sp.z + uz * sp.r + vz * w],
+            [sp.x - ux * sp.r + vx * w, sp.y, sp.z - uz * sp.r + vz * w]
+          ]});
+        }
+      } else if (sp.type === 'bridge') {
+        var ad = ph * sp.speed, dxb = Math.cos(ad), dzb = Math.sin(ad);
+        rotBox(out, sp.x, sp.z, dxb, dzb, sp.r, 0.30, sp.y, sp.y + 0.07, pal.deck, M_METAL, 1);
+        for (var side = -1; side <= 1; side += 2) {
+          rotBar(out, sp.x, sp.z, dxb, dzb, sp.r * 0.96, side * 0.27, sp.y + 0.07 + 0.55, 0.05, 0.05, pal.metal, M_METAL, 1);
+          rotBar(out, sp.x, sp.z, dxb, dzb, sp.r * 0.96, side * 0.27, sp.y + 0.07 + 0.30, 0.04, 0.04, pal.metal, M_METAL, 1);
+          for (var q = -1; q <= 1; q++) {
+            var s = q * 0.86;
+            var pxp = sp.x + dxb * sp.r * s - dzb * side * 0.27;
+            var pzp = sp.z + dzb * sp.r * s + dxb * side * 0.27;
+            pushDynBox(out, pxp, pzp, 0.035, 0.035, sp.y + 0.07, sp.y + 0.07 + 0.55, pal.metal, M_METAL, 1);
+          }
+        }
       }
     });
-    // 이상 설비 경보 할로
+    // 4) 이상 설비 경보: 바닥 글로우 · 스캔 링 · 회전 경광등
     m.order.forEach(function (id) {
-      var u2 = m.units[id];
-      if (u2.sev !== 'warning' && u2.sev !== 'danger' && u2.sev !== 'caution') return;
-      var h = null;
-      sc.halos.forEach(function (x) { if (x.uid === id) h = x; });
-      if (!h) return;
+      var u = m.units[id];
+      if (u.sev !== 'warning' && u.sev !== 'danger' && u.sev !== 'caution') return;
+      var d = u.def, isRound = (d.kind === 'clarifier' || d.kind === 'chem');
+      var hw = isRound ? d.r : d.w / 2, hd = isRound ? d.r : d.d / 2;
+      var col = u.sev === 'caution' ? [245, 190, 24] : [244, 66, 58];
       var pulse = 0.5 + 0.5 * Math.sin(ph * 6.2);
-      var al = u2.sev === 'caution' ? [234, 179, 8] : [239, 68, 68];
-      var a = u2.sev === 'caution' ? 0.10 + 0.14 * pulse : 0.14 + 0.46 * pulse;
-      var pts = [];
-      if (h.shape === 'c') {
-        for (var i = 0; i < 18; i++) { var ag = i / 18 * Math.PI * 2; pts.push([h.x + h.r * Math.cos(ag), 0.05, h.z + h.r * Math.sin(ag)]); }
-      } else {
-        var x0 = h.x - h.w / 2, x1 = h.x + h.w / 2, z0 = h.z - h.dd / 2, z1 = h.z + h.dd / 2;
-        pts = [[x0, 0.05, z0], [x1, 0.05, z0], [x1, 0.05, z1], [x0, 0.05, z1]];
+      out.push({t: 'D', x: d.x, z: d.z, hw: hw + 0.9, hd: hd + 0.9, rgb: col, a: (u.sev === 'caution' ? 0.16 : 0.26) + 0.20 * pulse});
+      for (var r2 = 0; r2 < 2; r2++) {
+        var ph2 = (ph * 0.55 + r2 * 0.5) % 1;
+        var rr = (isRound ? d.r : Math.max(d.w, d.d) * 0.58) + ph2 * (Math.max(d.w, d.d) * 0.7 + 0.6);
+        out.push({t: 'R', x: d.x, z: d.z, r: rr, rgb: col, a: (1 - ph2) * (0.40 + 0.25 * pulse), y: 0.07});
       }
-      out.push({pts: pts, rgb: al, a: a, k: 'halo'});
+      var bx = d.x - hw * 0.7, bz = d.z - hd * 0.7, by = d.h + (d.kind === 'chem' ? 0.06 : 0.16);
+      pushDynBox(out, bx, bz, 0.07, 0.07, by, by + 0.95, pal.metalDark, M_METAL, 1);
+      pushDynBox(out, bx, bz, 0.17, 0.17, by + 0.95, by + 1.15, col, M_EMIS, 1);
+      out.push({t: 'S', p: [bx, by + 1.05, bz], r: 0.45 + 0.12 * pulse, rgb: col, a: 0.85});
+      var ba = ph * 2.6;
+      for (var b3 = 0; b3 < 2; b3++) {
+        var a3 = ba + b3 * Math.PI, ux3 = Math.cos(a3), uz3 = Math.sin(a3), vx3 = -uz3, vz3 = ux3;
+        var L = 1.7, w0 = 0.05, w1 = 0.42, y0 = by + 1.05, yh = 0.16;
+        out.push({t: 'F', n: [0, 1, 0], rgb: col, a: 0.55, mat: M_BEAM,
+          pts: [[bx + vx3 * w0, y0 + yh, bz + vz3 * w0], [bx - vx3 * w0, y0 + yh, bz - vz3 * w0],
+                [bx + ux3 * L - vx3 * w1, y0 + yh * 1.8, bz + uz3 * L - vz3 * w1], [bx + ux3 * L + vx3 * w1, y0 + yh * 1.8, bz + uz3 * L + vz3 * w1]],
+          uvs: [[0.5, 0], [0.5, 0], [0, 1], [1, 1]]});
+      }
     });
+    // 5) 선택 설비 표시 링
+    if (X.sel && m.units[X.sel]) {
+      var sd = m.units[X.sel].def, isR = (sd.kind === 'clarifier' || sd.kind === 'chem');
+      var rrS = Math.max(isR ? sd.r : sd.w / 2, isR ? sd.r : sd.d / 2) + 0.55;
+      out.push({t: 'R', x: sd.x, z: sd.z, r: rrS, rgb: [13, 172, 196], a: 0.85, y: 0.08, thick: true});
+    }
     return out;
   }
 
@@ -6006,140 +6737,438 @@ var TW = (function () {
     var view = m4LookAt(cb.eye, [X.cam.tx, X.cam.ty, X.cam.tz], [0, 1, 0]);
     var mvp = m4Mul(proj, view);
     gl.useProgram(R.prog);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, R.tex);
+    gl.uniform1i(R.uNoise, 0);
     gl.uniformMatrix4fv(R.uM, false, new Float32Array(mvp));
-    gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-    gl.disable(gl.CULL_FACE);
-    var pulse = 0.5 + 0.5 * Math.sin(X.phase * 6.4);
-    var STRIDE = 7 * 4;
-    for (var gi = 0; gi < R.groups.length; gi++) {
-      var g = R.groups[gi];
-      gl.bindBuffer(gl.ARRAY_BUFFER, g.buf);
+    gl.uniform3f(R.uEye, cb.eye[0], cb.eye[1], cb.eye[2]);
+    gl.uniform1f(R.uTime, X.phase);
+    gl.uniform1f(R.uDark, pal.dark ? 1 : 0);
+    gl.uniform3f(R.uAmbSky, pal.ambSky[0], pal.ambSky[1], pal.ambSky[2]);
+    gl.uniform3f(R.uAmbGnd, pal.ambGnd[0], pal.ambGnd[1], pal.ambGnd[2]);
+    gl.uniform3f(R.uKey, pal.key[0], pal.key[1], pal.key[2]);
+    gl.uniform3f(R.uKeyDir, LIGHT[0], LIGHT[1], LIGHT[2]);
+    gl.uniform3f(R.uFogCol, pal.bg[0] / 255, pal.bg[1] / 255, pal.bg[2] / 255);
+    gl.uniform1f(R.uFog, pal.dark ? 0.45 : 0.30);
+    gl.enable(gl.DEPTH_TEST);
+    gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.depthMask(true);
+    var STRIDE = 14 * 4;
+    function bindAndAttrib(buf) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
       gl.enableVertexAttribArray(R.aP); gl.vertexAttribPointer(R.aP, 3, gl.FLOAT, false, STRIDE, 0);
-      gl.enableVertexAttribArray(R.aC); gl.vertexAttribPointer(R.aC, 4, gl.FLOAT, false, STRIDE, 12);
+      gl.enableVertexAttribArray(R.aN); gl.vertexAttribPointer(R.aN, 3, gl.FLOAT, false, STRIDE, 12);
+      gl.enableVertexAttribArray(R.aC); gl.vertexAttribPointer(R.aC, 4, gl.FLOAT, false, STRIDE, 24);
+      gl.enableVertexAttribArray(R.aM); gl.vertexAttribPointer(R.aM, 4, gl.FLOAT, false, STRIDE, 40);
+    }
+    var pulse = 0.5 + 0.5 * Math.sin(X.phase * 6.4), gi, j;
+    for (gi = 0; gi < R.groups.length; gi++) {
+      var g = R.groups[gi]; if (!g.buf) continue;
+      bindAndAttrib(g.buf);
       var mix = 0;
-      if (g.alert) mix = 0.16 + 0.62 * pulse;
+      if (g.alert) mix = g.sev === 'caution' ? 0.06 + 0.16 * pulse : 0.10 + 0.42 * pulse;
       gl.uniform3f(R.uAlert, g.al[0] / 255, g.al[1] / 255, g.al[2] / 255);
       gl.uniform1f(R.uMix, mix);
+      gl.drawArrays(gl.TRIANGLES, 0, g.count);
+    }
+    // 반투명 정적 레이어 (먼 것부터)
+    for (j = 0; j < R.tgroups.length; j++) {
+      var tgc = R.tgroups[j];
+      var dx = tgc.center[0] - cb.eye[0], dy = tgc.center[1] - cb.eye[1], dz = tgc.center[2] - cb.eye[2];
+      tgc.dist = dx * dx + dy * dy + dz * dz;
+    }
+    gl.depthMask(false);
+    var tlist = R.tgroups.slice().sort(function (a, b) { return b.dist - a.dist; });
+    for (gi = 0; gi < tlist.length; gi++) {
+      var tg = tlist[gi];
+      bindAndAttrib(tg.buf);
+      var mix2 = tg.alert ? (tg.sev === 'caution' ? 0.05 + 0.12 * pulse : 0.08 + 0.34 * pulse) : 0;
+      gl.uniform3f(R.uAlert, tg.al[0] / 255, tg.al[1] / 255, tg.al[2] / 255);
+      gl.uniform1f(R.uMix, mix2);
+      gl.drawArrays(gl.TRIANGLES, 0, tg.count);
+    }
+    gl.uniform1f(R.uMix, 0);
+    gl.uniform3f(R.uAlert, 1, 0.3, 0.25);
+    // 동적 프리미티브
+    var prims = buildDyn(cb), solid = [], glow = [], pi;
+    for (pi = 0; pi < prims.length; pi++) {
+      var pr = prims[pi];
+      if (pr.t === 'F') glPushFace(pr.mat === M_BEAM ? glow : solid, pr);
+      else if (pr.t === 'S') glPushSprite(glow, pr, cb);
+      else if (pr.t === 'R') glPushRing(glow, pr);
+      else if (pr.t === 'D') glPushDecalQuad(glow, pr);
+    }
+    gl.disable(gl.CULL_FACE);
+    if (solid.length) {
       gl.depthMask(true);
-      gl.drawArrays(gl.TRIANGLES, 0, g.nOpaque);
-      if (g.nTotal > g.nOpaque) {
-        gl.depthMask(false);
-        gl.drawArrays(gl.TRIANGLES, g.nOpaque, g.nTotal - g.nOpaque);
-        gl.depthMask(true);
+      gl.bindBuffer(gl.ARRAY_BUFFER, R.dbuf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(solid), gl.DYNAMIC_DRAW);
+      bindAndAttrib(R.dbuf);
+      gl.drawArrays(gl.TRIANGLES, 0, solid.length / 14);
+    }
+    if (glow.length) {
+      if (pal.dark) gl.blendFunc(gl.SRC_ALPHA, gl.ONE); else gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.depthMask(false);
+      gl.bindBuffer(gl.ARRAY_BUFFER, R.gbuf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(glow), gl.DYNAMIC_DRAW);
+      bindAndAttrib(R.gbuf);
+      gl.drawArrays(gl.TRIANGLES, 0, glow.length / 14);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    }
+    gl.depthMask(true);
+  }
+
+  /* ------------------------------------------------------------ Canvas2D 셰이딩 · 스프라이트 */
+  function shadeCol(rgb, n, mat, y, eye, cx, cz, pal) {
+    if (mat === M_EMIS) return rgb;
+    var dark = !!pal.dark;
+    var hemi = 0.5 + 0.5 * n[1];
+    var ar = pal.ambGnd[0] * (1 - hemi) + pal.ambSky[0] * hemi;
+    var ag = pal.ambGnd[1] * (1 - hemi) + pal.ambSky[1] * hemi;
+    var ab = pal.ambGnd[2] * (1 - hemi) + pal.ambSky[2] * hemi;
+    var ao = 1;
+    if (mat === M_CONC) ao = 0.74 + 0.26 * clampN(y / 2.6, 0, 1);
+    else if (mat === M_METAL) ao = 0.82 + 0.18 * clampN(y / 1.6, 0, 1);
+    var ndl = Math.max(0, n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2]);
+    var ndl2 = Math.max(0, n[0] * 0.55 + n[1] * 0.35 + n[2] * -0.75) * 0.22;
+    var lr = (ar + pal.key[0] * (ndl + ndl2)) * ao;
+    var lg = (ag + pal.key[1] * (ndl + ndl2)) * ao;
+    var lb = (ab + pal.key[2] * (ndl + ndl2)) * ao;
+    var vx = eye[0] - cx, vy = eye[1] - y, vz = eye[2] - cz;
+    var vl = Math.sqrt(vx * vx + vy * vy + vz * vz) || 1; vx /= vl; vy /= vl; vz /= vl;
+    var hx = LIGHT[0] + vx, hy = LIGHT[1] + vy, hz = LIGHT[2] + vz;
+    var hl = Math.sqrt(hx * hx + hy * hy + hz * hz) || 1; hx /= hl; hy /= hl; hz /= hl;
+    var ndh = Math.max(0, n[0] * hx + n[1] * hy + n[2] * hz);
+    var specAmt = 0.25, shin = 36;
+    if (mat === M_CONC) { specAmt = 0.10; shin = 18; }
+    else if (mat === M_METAL) { specAmt = 0.85; shin = 78; }
+    else if (mat === M_WATER) { specAmt = 1.05; shin = 90; }
+    else if (mat === M_GLASS) { specAmt = 0.95; shin = 70; }
+    else if (mat === M_LIQ) { specAmt = 0.7; shin = 60; }
+    else if (mat === M_FLOOR) { specAmt = 0.06; shin = 14; }
+    var spec = Math.pow(ndh, shin) * specAmt * (dark ? 1.0 : 0.8);
+    var ndv = Math.max(0, n[0] * vx + n[1] * vy + n[2] * vz);
+    var rim = Math.pow(1 - ndv, 3) * (dark ? 0.44 : 0.14);
+    var r = rgb[0] * lr + 255 * pal.key[0] * spec + 92 * rim;
+    var g2 = rgb[1] * lg + 255 * pal.key[1] * spec + 158 * rim;
+    var b = rgb[2] * lb + 255 * pal.key[2] * spec + 204 * rim;
+    if (mat === M_GLASS) {
+      var fres = Math.pow(1 - Math.abs(ndv), 2.2);
+      var fk = dark ? 0.62 : 1.0;
+      r = r * 0.85 + 140 * (0.20 + 0.55 * fres) * fk;
+      g2 = g2 * 0.85 + 188 * (0.20 + 0.55 * fres) * fk;
+      b = b * 0.85 + 224 * (0.20 + 0.55 * fres) * fk;
+    }
+    return [clampN(r, 0, 255), clampN(g2, 0, 255), clampN(b, 0, 255)];
+  }
+  function spriteFor(rgb) {
+    var key = (rgb[0] | 0) + ',' + (rgb[1] | 0) + ',' + (rgb[2] | 0);
+    var c = X.sprCache[key];
+    if (c) return c;
+    var cv = document.createElement('canvas'); cv.width = 64; cv.height = 64;
+    var g = cv.getContext('2d');
+    var gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, 'rgba(255,255,255,0.95)');
+    gr.addColorStop(0.22, rgbStr(rgb, 0.90));
+    gr.addColorStop(0.55, rgbStr(rgb, 0.30));
+    gr.addColorStop(1, rgbStr(rgb, 0));
+    g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+    X.sprCache[key] = cv;
+    return cv;
+  }
+  function drawSprite(ctx, rgb, x, y, rad, a) {
+    ctx.globalAlpha = a;
+    ctx.drawImage(spriteFor(rgb), x - rad, y - rad, rad * 2, rad * 2);
+    ctx.globalAlpha = 1;
+  }
+
+  /* ------------------------------------------------------------ Canvas2D 정적 레이어 캐시 */
+  function build2DCache(cb) {
+    var pal = X.pal, sc = X.scene;
+    var key = [X.cam.yaw.toFixed(3), X.cam.pitch.toFixed(3), X.cam.zoom.toFixed(3), X.fitDist.toFixed(2),
+      X.cam.tx.toFixed(2), X.cam.ty.toFixed(2), X.cam.tz.toFixed(2), X.W, X.H, X.dpr, pal.dark ? 'd' : 'l', X.sceneVer].join('|');
+    if (X.c2d && X.c2d.key === key && X.c2d.bg) return;
+    if (!X.c2d) X.c2d = {key: '', bg: null, waters: []};
+    var cw = Math.round(X.W * X.dpr), ch = Math.round(X.H * X.dpr);
+    var bg = X.c2d.bg;
+    if (!bg) { bg = document.createElement('canvas'); X.c2d.bg = bg; }
+    if (bg.width !== cw || bg.height !== ch) { bg.width = cw; bg.height = ch; }
+    var g = bg.getContext('2d');
+    g.setTransform(X.dpr, 0, 0, X.dpr, 0, 0);
+    g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+    var p = cb.proj, eye = cb.eye, i, k;
+    // 배경
+    var bgr = g.createLinearGradient(0, 0, 0, X.H);
+    bgr.addColorStop(0, rgbStr(pal.bgTop)); bgr.addColorStop(1, rgbStr(pal.bg));
+    g.fillStyle = bgr; g.fillRect(0, 0, X.W, X.H);
+    // 바닥
+    var gp = sc.groundPoly, gpx = [], gpy = [], okG = true;
+    for (i = 0; i < 4; i++) { var q = p(gp[i][0], gp[i][1], gp[i][2]); if (q[2] < 0.2) okG = false; gpx.push(q[0]); gpy.push(q[1]); }
+    if (okG) {
+      g.beginPath(); g.moveTo(gpx[0], gpy[0]); for (i = 1; i < 4; i++) g.lineTo(gpx[i], gpy[i]); g.closePath();
+      var gg = g.createLinearGradient(0, Math.min.apply(null, gpy), 0, Math.max.apply(null, gpy));
+      gg.addColorStop(0, rgbStr(mulRGB(pal.ground, 1.05)));
+      gg.addColorStop(1, rgbStr(mulRGB(pal.ground, 0.92)));
+      g.fillStyle = gg; g.fill();
+    }
+    // 그리드 (보조 → 주)
+    var gl = sc.gridLines;
+    g.lineCap = 'round';
+    for (var pass = 0; pass < 2; pass++) {
+      g.beginPath();
+      for (i = 0; i < gl.length; i++) {
+        var ln = gl[i], maj = !!ln[2]; if ((pass === 1) !== maj) continue;
+        var a = p(ln[0][0], ln[0][1], ln[0][2]), b = p(ln[1][0], ln[1][1], ln[1][2]);
+        if (a[2] < 0.2 || b[2] < 0.2) continue;
+        g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]);
+      }
+      g.strokeStyle = pass === 1 ? rgbStr(pal.grid, 0.95) : rgbStr(pal.gridMinor, 0.72);
+      g.lineWidth = pass === 1 ? 1.0 : 0.7;
+      g.stroke();
+    }
+    // 패드 · 그림자 · 면 분류
+    var pads = [], shadows = [], items = [], waters = [];
+    var faces = sc.faces;
+    for (i = 0; i < faces.length; i++) {
+      var f = faces[i];
+      if (f.k === 'pad') { pads.push(f); continue; }
+      if (f.k === 'decal') { shadows.push(f); continue; }
+      var n = f.pts.length, xs = [], ys = [], dsum = 0, oks = true;
+      for (k = 0; k < n; k++) {
+        var qq = p(f.pts[k][0], f.pts[k][1], f.pts[k][2]);
+        if (qq[2] < 0.3) { oks = false; break; }
+        xs.push(qq[0]); ys.push(qq[1]); dsum += qq[2];
+      }
+      if (!oks) continue;
+      var doubleSided = (f.a < 0.995 || f.mat === M_WATER || f.mat === M_GLASS || f.mat === M_LIQ || f.mat === M_EMIS);
+      if (!doubleSided) {
+        if (f.n[0] * (eye[0] - f.cx) + f.n[1] * (eye[1] - f.cy) + f.n[2] * (eye[2] - f.cz) <= 0) continue;
+      }
+      items.push({f: f, x: xs, y: ys, d: dsum / n});
+    }
+    // 패드
+    for (i = 0; i < pads.length; i++) {
+      var pf = pads[i], px = [], py = [], okp = true;
+      for (k = 0; k < pf.pts.length; k++) { var q4 = p(pf.pts[k][0], pf.pts[k][1], pf.pts[k][2]); if (q4[2] < 0.2) okp = false; px.push(q4[0]); py.push(q4[1]); }
+      if (!okp) continue;
+      g.beginPath(); g.moveTo(px[0], py[0]); for (k = 1; k < px.length; k++) g.lineTo(px[k], py[k]); g.closePath();
+      g.fillStyle = rgbStr(mixRGB(pal.pad, pal.ground, 0.45), 0.9); g.fill();
+      g.strokeStyle = pal.edge; g.lineWidth = 0.6; g.stroke();
+    }
+    // 접지 그림자 (변환 공간의 방사형 그라디언트)
+    for (i = 0; i < shadows.length; i++) {
+      var sf = shadows[i], sx = [], sy = [], oks2 = true;
+      for (k = 0; k < sf.pts.length; k++) { var q5 = p(sf.pts[k][0], sf.pts[k][1], sf.pts[k][2]); if (q5[2] < 0.2) oks2 = false; sx.push(q5[0]); sy.push(q5[1]); }
+      if (!oks2) continue;
+      var cxs = (sx[0] + sx[1] + sx[2] + sx[3]) / 4, cys = (sy[0] + sy[1] + sy[2] + sy[3]) / 4;
+      var ux2 = ((sx[1] + sx[2]) / 2 - (sx[0] + sx[3]) / 2) / 2, uy2 = ((sy[1] + sy[2]) / 2 - (sy[0] + sy[3]) / 2) / 2;
+      var vx2 = ((sx[3] + sx[2]) / 2 - (sx[0] + sx[1]) / 2) / 2, vy2 = ((sy[3] + sy[2]) / 2 - (sy[0] + sy[1]) / 2) / 2;
+      g.save();
+      g.transform(ux2, uy2, vx2, vy2, cxs, cys);
+      var rg = g.createRadialGradient(0, 0, 0.1, 0, 0, 1);
+      rg.addColorStop(0, rgbStr(pal.shadow, sf.a));
+      rg.addColorStop(0.58, rgbStr(pal.shadow, sf.a * 0.6));
+      rg.addColorStop(1, rgbStr(pal.shadow, 0));
+      g.fillStyle = rg; g.beginPath(); g.arc(0, 0, 1, 0, 6.2832); g.fill();
+      g.restore();
+    }
+    // 설비 면 (먼 것부터)
+    items.sort(function (a, b) { return b.d - a.d; });
+    for (i = 0; i < items.length; i++) {
+      var it = items[i], f2 = it.f, xs2 = it.x, ys2 = it.y;
+      var minx = 1e9, maxx = -1e9, miny = 1e9, maxy = -1e9;
+      for (k = 0; k < xs2.length; k++) {
+        if (xs2[k] < minx) minx = xs2[k]; if (xs2[k] > maxx) maxx = xs2[k];
+        if (ys2[k] < miny) miny = ys2[k]; if (ys2[k] > maxy) maxy = ys2[k];
+      }
+      var area = (maxx - minx) * (maxy - miny);
+      var col;
+      if (f2.mat === M_EMIS) col = f2.rgb;
+      else if (f2.mat === M_PLAIN) col = mixRGB(f2.rgb, shadeCol(f2.rgb, f2.n, M_CONC, f2.cy, eye, f2.cx, f2.cz, pal), 0.35);
+      else col = shadeCol(f2.rgb, f2.n, f2.mat, f2.cy, eye, f2.cx, f2.cz, pal);
+      if (f2.mat === M_WATER) waters.push({uid: f2.uid, px: xs2, py: ys2, param: f2.p, cx: f2.cx, y: f2.cy, cz: f2.cz});
+      var a = f2.a;
+      if (area > 520 && xs2.length >= 4 && f2.mat !== M_EMIS) {
+        var grad;
+        if (f2.k === 'top' || f2.mat === M_WATER) {
+          grad = g.createLinearGradient(minx, miny, maxx, maxy);
+          grad.addColorStop(0, rgbStr(mulRGB(col, 1.10), a));
+          grad.addColorStop(1, rgbStr(mulRGB(col, 0.90), a));
+        } else {
+          grad = g.createLinearGradient(0, miny, 0, maxy);
+          grad.addColorStop(0, rgbStr(mulRGB(col, 1.13), a));
+          grad.addColorStop(0.55, rgbStr(col, a));
+          grad.addColorStop(1, rgbStr(mulRGB(col, 0.80), a));
+        }
+        g.fillStyle = grad;
+      } else {
+        g.fillStyle = rgbStr(col, a);
+      }
+      g.beginPath(); g.moveTo(xs2[0], ys2[0]);
+      for (k = 1; k < xs2.length; k++) g.lineTo(xs2[k], ys2[k]);
+      g.closePath();
+      g.fill();
+      if ((f2.k === 'wall' || f2.k === 'top') && f2.mat !== M_WATER && f2.mat !== M_GLASS && f2.mat !== M_LIQ && a > 0.9) {
+        g.strokeStyle = pal.edge; g.lineWidth = 0.6; g.stroke();
+      } else if (f2.mat === M_GLASS) {
+        g.strokeStyle = rgbStr([216, 238, 250], 0.42); g.lineWidth = 0.8; g.stroke();
       }
     }
-    // 동적 지오메트리
-    var dyn = buildDyn(cb), arr = [];
-    for (var i = 0; i < dyn.length; i++) glVertsFromFace(arr, dyn[i], 0);
-    if (arr.length) {
-      gl.bindBuffer(gl.ARRAY_BUFFER, R.dbuf);
-      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.DYNAMIC_DRAW);
-      gl.enableVertexAttribArray(R.aP); gl.vertexAttribPointer(R.aP, 3, gl.FLOAT, false, STRIDE, 0);
-      gl.enableVertexAttribArray(R.aC); gl.vertexAttribPointer(R.aC, 4, gl.FLOAT, false, STRIDE, 12);
-      gl.uniform1f(R.uMix, 0);
-      gl.depthMask(false);
-      gl.drawArrays(gl.TRIANGLES, 0, arr.length / 7);
-      gl.depthMask(true);
+    X.c2d.waters = waters;
+    X.c2d.key = key;
+  }
+
+  /* ------------------------------------------------------------ Canvas2D 수면 · 동적 레이어 */
+  function drawWaterFX(ctx, cb) {
+    var pal = X.pal, dark = !!pal.dark, ws = X.c2d.waters;
+    if (!ws || !ws.length) return;
+    ctx.save();
+    if (dark) ctx.globalCompositeOperation = 'lighter';
+    for (var i = 0; i < ws.length; i++) {
+      var w = ws[i], px = w.px, py = w.py, n = px.length, k;
+      var minx = 1e9, maxx = -1e9, miny = 1e9, maxy = -1e9;
+      for (k = 0; k < n; k++) { if (px[k] < minx) minx = px[k]; if (px[k] > maxx) maxx = px[k]; if (py[k] < miny) miny = py[k]; if (py[k] > maxy) maxy = py[k]; }
+      var bw = maxx - minx, bh = maxy - miny;
+      if (bw < 4 || bh < 3) continue;
+      ctx.save();
+      ctx.beginPath(); ctx.moveTo(px[0], py[0]); for (k = 1; k < n; k++) ctx.lineTo(px[k], py[k]); ctx.closePath(); ctx.clip();
+      var churn = w.param || 0;
+      var bands = churn >= 1 ? 4 : 2;
+      for (var b = 0; b < bands; b++) {
+        var t = ((X.phase * (0.22 + 0.08 * Math.min(2, churn)) + b / bands) % 1);
+        var yy0 = miny + t * bh;
+        ctx.beginPath();
+        var step = Math.max(4, bw / 14);
+        for (var sx = minx - 4; sx <= maxx + 4; sx += step) {
+          var wy2 = yy0 + Math.sin(sx * 0.08 + X.phase * (1.4 + churn * 0.5) + b * 1.7) * (1.5 + churn * 1.2);
+          if (sx === minx - 4) ctx.moveTo(sx, wy2); else ctx.lineTo(sx, wy2);
+        }
+        ctx.strokeStyle = 'rgba(255,255,255,' + (dark ? (0.10 + 0.06 * Math.min(2, churn)) : 0.24) + ')';
+        ctx.lineWidth = 1.1; ctx.stroke();
+      }
+      if (churn >= 1 && w.cx != null) {
+        var cq = cb.proj(w.cx, w.y, w.cz);
+        var rx = bw * 0.26, ry = Math.max(2, bh * 0.26 * 0.55);
+        if (cq[2] > 0.5) {
+          for (var s = 0; s < 4; s++) {
+            var a0 = X.phase * (0.9 + churn * 0.5) + s * Math.PI * 0.5;
+            ctx.beginPath();
+            ctx.ellipse(cq[0], cq[1], rx * (0.5 + (s % 2) * 0.38), ry * (0.5 + (s % 2) * 0.38), 0, a0, a0 + 1.15);
+            ctx.strokeStyle = 'rgba(255,255,255,' + (dark ? 0.24 : 0.36) + ')'; ctx.lineWidth = 1.5; ctx.stroke();
+          }
+        }
+      }
+      ctx.restore();
     }
+    ctx.restore();
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  function drawDyn2D(ctx, cb) {
+    var prims = buildDyn(cb);
+    var p = cb.proj, focal = cb.focal, pal = X.pal, dark = !!pal.dark;
+    var i, k, pr;
+    // 동적 솔리드 (브릿지 · 팬 · 경광등 기둥·빔)
+    for (i = 0; i < prims.length; i++) {
+      pr = prims[i]; if (pr.t !== 'F') continue;
+      var pts = pr.pts, xs = [], ys = [], ok = true;
+      for (k = 0; k < pts.length; k++) {
+        var q = p(pts[k][0], pts[k][1], pts[k][2]);
+        if (q[2] < 0.3) { ok = false; break; }
+        xs.push(q[0]); ys.push(q[1]);
+      }
+      if (!ok) continue;
+      var nx = pr.n ? pr.n[0] : 0, ny = pr.n ? pr.n[1] : 1, nz = pr.n ? pr.n[2] : 0;
+      var ccx = 0, ccy = 0, ccz = 0;
+      for (k = 0; k < pts.length; k++) { ccx += pts[k][0]; ccy += pts[k][1]; ccz += pts[k][2]; }
+      ccx /= pts.length; ccy /= pts.length; ccz /= pts.length;
+      if (pr.mat !== M_BEAM && nx * (cb.eye[0] - ccx) + ny * (cb.eye[1] - ccy) + nz * (cb.eye[2] - ccz) < 0) continue;
+      var col = pr.mat === M_EMIS ? pr.rgb : shadeCol(pr.rgb, [nx, ny, nz], pr.mat, ccy, cb.eye, ccx, ccz, pal);
+      ctx.beginPath(); ctx.moveTo(xs[0], ys[0]);
+      for (k = 1; k < xs.length; k++) ctx.lineTo(xs[k], ys[k]);
+      ctx.closePath();
+      ctx.fillStyle = rgbStr(col, pr.a == null ? 1 : pr.a);
+      if (pr.mat === M_BEAM) { ctx.save(); if (dark) ctx.globalCompositeOperation = 'lighter'; ctx.fill(); ctx.restore(); }
+      else ctx.fill();
+    }
+    // 글로우 패스 (디칼 · 링 · 스프라이트)
+    var clips = {}, waters = X.c2d.waters || [];
+    for (i = 0; i < waters.length; i++) { if (!clips[waters[i].uid]) clips[waters[i].uid] = waters[i]; }
+    function glowPass(clipUid) {
+      ctx.save();
+      if (dark) ctx.globalCompositeOperation = 'lighter';
+      for (var ii = 0; ii < prims.length; ii++) {
+        var pr2 = prims[ii];
+        if (clipUid === null) { if (pr2.t === 'S' && pr2.clip) continue; }
+        else { if (pr2.t !== 'S' || pr2.clip !== clipUid) continue; }
+        if (pr2.t === 'S') {
+          var q2 = p(pr2.p[0], pr2.p[1], pr2.p[2]); if (q2[2] < 0.4) continue;
+          var rad = pr2.r * focal / Math.max(0.5, q2[2]);
+          if (rad < 0.5) continue;
+          drawSprite(ctx, pr2.rgb, q2[0], q2[1], rad, clampN(pr2.a, 0, 1));
+        } else if (pr2.t === 'D') {
+          var c0 = p(pr2.x, 0.05, pr2.z);
+          var c1 = p(pr2.x + pr2.hw, 0.05, pr2.z), c2 = p(pr2.x, 0.05, pr2.z + pr2.hd);
+          if (c0[2] < 0.4) continue;
+          ctx.save();
+          ctx.transform(c1[0] - c0[0], c1[1] - c0[1], c2[0] - c0[0], c2[1] - c0[1], c0[0], c0[1]);
+          ctx.globalAlpha = clampN(pr2.a * (dark ? 1 : 0.8), 0, 1);
+          ctx.drawImage(spriteFor(pr2.rgb), -1, -1, 2, 2);
+          ctx.restore();
+        } else if (pr2.t === 'R') {
+          var n = 28, yy = pr2.y || 0.07;
+          ctx.beginPath();
+          for (var kk = 0; kk <= n; kk++) {
+            var aa = kk / n * Math.PI * 2;
+            var q3 = p(pr2.x + pr2.r * Math.cos(aa), yy, pr2.z + pr2.r * Math.sin(aa));
+            if (kk === 0) ctx.moveTo(q3[0], q3[1]); else ctx.lineTo(q3[0], q3[1]);
+          }
+          ctx.closePath();
+          var a2 = clampN(pr2.a, 0, 1);
+          if (dark) {
+            ctx.strokeStyle = rgbStr(pr2.rgb, a2 * 0.32); ctx.lineWidth = pr2.thick ? 9 : 7; ctx.stroke();
+            ctx.strokeStyle = rgbStr(pr2.rgb, a2); ctx.lineWidth = pr2.thick ? 2.6 : 1.8; ctx.stroke();
+          } else {
+            ctx.strokeStyle = rgbStr(pr2.rgb, a2 * 0.22); ctx.lineWidth = pr2.thick ? 8 : 6; ctx.stroke();
+            ctx.strokeStyle = rgbStr(pr2.rgb, Math.min(1, a2)); ctx.lineWidth = pr2.thick ? 2.8 : 2.2; ctx.stroke();
+          }
+        }
+      }
+      ctx.restore();
+    }
+    glowPass(null);
+    // 기포: 수면 폴리곤 안쪽으로 클리핑
+    for (var uid in clips) {
+      if (!Object.prototype.hasOwnProperty.call(clips, uid)) continue;
+      var has = false;
+      for (i = 0; i < prims.length; i++) { if (prims[i].t === 'S' && prims[i].clip === uid) { has = true; break; } }
+      if (!has) continue;
+      var w = clips[uid], px = w.px, py = w.py;
+      ctx.save();
+      ctx.beginPath(); ctx.moveTo(px[0], py[0]);
+      for (k = 1; k < px.length; k++) ctx.lineTo(px[k], py[k]);
+      ctx.closePath(); ctx.clip();
+      glowPass(uid);
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
   }
 
   /* ------------------------------------------------------------ 렌더 (Canvas2D 2.5D 등각) */
   function draw2D(cb) {
-    var ctx = X.ctx2d, sc = X.scene, pal = X.pal, m = X.model;
+    var ctx = X.ctx2d;
     var cw = Math.round(X.W * X.dpr), ch = Math.round(X.H * X.dpr);
     if (X.canvas.width !== cw || X.canvas.height !== ch) { X.canvas.width = cw; X.canvas.height = ch; }
+    build2DCache(cb);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    ctx.drawImage(X.c2d.bg, 0, 0);
     ctx.setTransform(X.dpr, 0, 0, X.dpr, 0, 0);
-    ctx.fillStyle = rgbStr(pal.bg); ctx.fillRect(0, 0, X.W, X.H);
-    var p = cb.proj, i, n;
-
-    // 바닥
-    var gp = sc.groundPoly;
-    ctx.beginPath();
-    for (i = 0; i < gp.length; i++) { var q0 = p(gp[i][0], gp[i][1], gp[i][2]); if (i) ctx.lineTo(q0[0], q0[1]); else ctx.moveTo(q0[0], q0[1]); }
-    ctx.closePath(); ctx.fillStyle = rgbStr(pal.ground); ctx.fill();
-    // 그리드
-    ctx.strokeStyle = rgbStr(pal.grid); ctx.lineWidth = 1; ctx.beginPath();
-    for (i = 0; i < sc.gridLines.length; i++) {
-      var ln = sc.gridLines[i];
-      var qa = p(ln[0][0], ln[0][1], ln[0][2]); ctx.moveTo(qa[0], qa[1]);
-      var qb = p(ln[1][0], ln[1][1], ln[1][2]); ctx.lineTo(qb[0], qb[1]);
-    }
-    ctx.stroke();
-
-    var pulse = 0.5 + 0.5 * Math.sin(X.phase * 6.2);
-    var list = [];
-    // 정적 면 투영
-    for (i = 0; i < sc.faces.length; i++) {
-      var f = sc.faces[i], pts = f.pts, dsum = 0, ok = false;
-      for (var j = 0; j < pts.length; j++) {
-        var q1 = p(pts[j][0], pts[j][1], pts[j][2]);
-        f.px[j] = q1[0]; f.py[j] = q1[1]; dsum += q1[2];
-        if (q1[2] > 0.4) ok = true;
-      }
-      if (!ok) continue;
-      f.d = dsum / pts.length; f.n = pts.length;
-      list.push(f);
-    }
-    // 동적 면
-    var dyn = buildDyn(cb);
-    for (i = 0; i < dyn.length; i++) {
-      var q = dyn[i], qp = q.pts, dq = 0, ok2 = false, px2 = [], py2 = [];
-      for (var k = 0; k < qp.length; k++) {
-        var q2 = p(qp[k][0], qp[k][1], qp[k][2]);
-        px2.push(q2[0]); py2.push(q2[1]); dq += q2[2];
-        if (q2[2] > 0.4) ok2 = true;
-      }
-      if (!ok2) continue;
-      list.push({px: px2, py: py2, n: qp.length, d: dq / qp.length, rgb: q.rgb, a: q.a, k: q.k, dyn: q, uid: null});
-    }
-    list.sort(function (a, b) { return b.d - a.d; });
-
-    // 이상 설비 알파(깜빡임) — 유닛별
-    var alertA = {};
-    for (i = 0; i < m.order.length; i++) {
-      var uid = m.order[i], uu = m.units[uid];
-      if (uu.sev === 'warning' || uu.sev === 'danger') alertA[uid] = 0.12 + 0.46 * pulse;
-      else if (uu.sev === 'caution') alertA[uid] = 0.06 + 0.10 * pulse;
-    }
-
-    for (i = 0; i < list.length; i++) {
-      var it = list[i];
-      if (it.k === 'dot') {
-        var ct = it.dyn.ctr;
-        var q3 = p(ct[0], ct[1], ct[2]);
-        var rad = Math.max(0.9, it.dyn.rad * cb.focal / Math.max(0.1, q3[2]));
-        ctx.beginPath(); ctx.arc(q3[0], q3[1], Math.min(rad, 7), 0, 6.2832);
-        ctx.fillStyle = rgbStr(it.rgb, it.a); ctx.fill();
-        continue;
-      }
-      ctx.beginPath(); ctx.moveTo(it.px[0], it.py[0]);
-      for (var k2 = 1; k2 < it.n; k2++) ctx.lineTo(it.px[k2], it.py[k2]);
-      ctx.closePath();
-      ctx.fillStyle = rgbStr(it.rgb, it.a); ctx.fill();
-      if (it.uid && alertA[it.uid]) {
-        ctx.fillStyle = it.uid && m.units[it.uid] && m.units[it.uid].sev === 'caution' ? 'rgba(234,179,8,' + alertA[it.uid].toFixed(2) + ')' : 'rgba(239,68,68,' + alertA[it.uid].toFixed(2) + ')';
-        ctx.fill();
-      }
-      if (it.k === 'wall' || it.k === 'top') {
-        ctx.strokeStyle = pal.edge; ctx.lineWidth = 0.7; ctx.stroke();
-      }
-    }
-    // 선택 설비 강조 링
-    if (X.sel && m.units[X.sel]) {
-      var sd = m.units[X.sel].def, h = null;
-      for (i = 0; i < sc.halos.length; i++) if (sc.halos[i].uid === X.sel) h = sc.halos[i];
-      if (h) {
-        ctx.beginPath();
-        if (h.shape === 'c') {
-          for (i = 0; i < 18; i++) { var ag = i / 18 * Math.PI * 2; var q4 = p(h.x + (h.r + 0.25) * Math.cos(ag), 0.08, h.z + (h.r + 0.25) * Math.sin(ag)); if (i) ctx.lineTo(q4[0], q4[1]); else ctx.moveTo(q4[0], q4[1]); }
-        } else {
-          var ex = h.w / 2 + 0.28, ez = h.dd / 2 + 0.28;
-          var cs2 = [[h.x - ex, h.z - ez], [h.x + ex, h.z - ez], [h.x + ex, h.z + ez], [h.x - ex, h.z + ez]];
-          for (i = 0; i < 4; i++) { var q5 = p(cs2[i][0], 0.08, cs2[i][1]); if (i) ctx.lineTo(q5[0], q5[1]); else ctx.moveTo(q5[0], q5[1]); }
-        }
-        ctx.closePath(); ctx.strokeStyle = '#0891B2'; ctx.lineWidth = 2; ctx.stroke();
-      }
-    }
+    drawWaterFX(ctx, cb);
+    drawDyn2D(ctx, cb);
   }
 
   /* ------------------------------------------------------------ 라벨·배지 */
@@ -6204,7 +7233,7 @@ var TW = (function () {
     var st = document.getElementById('tw-stage'); if (!st) return;
     var e = X.engine;
     st.setAttribute('data-engine', e);
-    b.innerHTML = '<b>' + (e === 'webgl' ? 'WebGL 3D' : '2.5D 등각') + '</b><span>' + (e === 'webgl' ? '경량 3D 엔진' : 'Canvas2D 폴백 엔진') + '</span><span style="font-family:var(--mono)">· ' + X.fps + ' fps</span>';
+    b.innerHTML = '<b>' + (e === 'webgl' ? 'WebGL 3D' : '2.5D 등각') + '</b><span>' + (e === 'webgl' ? 'HD 셰이더' : 'HD 폴백') + '</span><span style="font-family:var(--mono)">· ' + X.fps + ' fps</span>';
   }
 
   /* ------------------------------------------------------------ 칩 · HUD · 뷰 */
@@ -6372,6 +7401,7 @@ var TW = (function () {
     var m = model(); X.model = m;
     X.pal = palette();
     X.scene = buildScene(m, X.pal);
+    X.sceneVer++;
     if (X.engine === 'webgl' && X.glr) { try { buildGLMeshes(); } catch (e) { fallbackIso(); return; } }
     ensureLabels(); updateLabelTexts();
     refreshChips();
@@ -6469,7 +7499,7 @@ var TW = (function () {
   function pick(sx, sy) {
     if (!X.model) return null;
     var cb = camBasis(), m = X.model, best = null, bestD = 1e9, p = cb.proj;
-    var bx = [], by = [], pbx = [], pby = [];
+    var bx = [], by = [];
     for (var i = 0; i < m.order.length; i++) {
       var id = m.order[i], d = m.units[id].def, x0, x1, z0, z1, poly = [];
       if (d.kind === 'clarifier' || d.kind === 'chem') {
@@ -6518,10 +7548,15 @@ var TW = (function () {
     X.ev = [];
     if (X.ro) { try { X.ro.disconnect(); } catch (e) {} X.ro = null; }
     if (X.glr) {
-      try { var lose = X.glr.gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext(); } catch (e) {}
+      try {
+        (X.glr.groups || []).forEach(function (g) { if (g.buf) X.glr.gl.deleteBuffer(g.buf); });
+        (X.glr.tgroups || []).forEach(function (g) { if (g.buf) X.glr.gl.deleteBuffer(g.buf); });
+        var lose = X.glr.gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext();
+      } catch (e) {}
       X.glr = null;
     }
     X.active = false; X.ctx2d = null; X.stage = null; X.canvas = null; X.ptrs = {}; X.dragging = false; X.tap = null; X.lblEls = {};
+    X.c2d = null;
   }
   function fallbackIso() {
     X.pref = 'iso';
