@@ -3750,7 +3750,7 @@ function buildPfdSvgLegacy() {
   var lastX = PL + (n - 1) * (bw + gap) + bw;
   var outq = A.roles.out_q ? s[A.roles.out_q] : null;
   g.push('<path d="M' + (lastX + 2) + ',' + (by + 78) + ' L' + (W - 8) + ',' + (by + 78) + '" stroke="#0891B2" stroke-width="3.2" fill="none" marker-end="url(#ar)"/>');
-  g.push('<text x="' + (lastX + 10) + '" y="' + (by + 34) + '" font-size="10.5" font-weight="800" fill="#0891B2">방류 TMS</text>');
+  g.push('<text x="' + (lastX + 10) + '" y="' + (by + 34) + '" font-size="10.5" font-weight="800" fill="#0891B2">재이용수(중수도)</text>');
   if (outq) {
     g.push('<text x="' + (lastX + 10) + '" y="' + (by + 52) + '" font-size="9.5" font-weight="700" font-family="JetBrains Mono,monospace" style="fill:var(--tx2)">FT-1401</text>');
     g.push('<text x="' + (lastX + 10) + '" y="' + (by + 68) + '" font-size="13" font-weight="800" font-family="JetBrains Mono,monospace" fill="' + col(outq.status) + '">' + fmt(outq.value, 2) + ' m³/h</text>');
@@ -5766,7 +5766,7 @@ function buildPfdSvg() {
   var lastX = PL + (n - 1) * (bw + gap) + bw;
   g.push('<path d="M' + (lastX + 2) + ',' + py0 + ' L' + (W - 12) + ',' + py0 + '" stroke="#0891B2" stroke-width="3.2" fill="none" class="flowline" style="--fdur:' + flowDur(outq) + '" marker-end="url(#ar)"/>');
   g.push('<circle r="2.8" fill="#06B6D4"><animateMotion dur="' + flowDur(outq).replace('s', '') + 's" repeatCount="indefinite" path="M' + (lastX + 2) + ',' + py0 + ' L' + (W - 20) + ',' + py0 + '"/></circle>');
-  g.push('<text x="' + (lastX + 14) + '" y="' + (py0 - 42) + '" font-size="10.6" font-weight="800" fill="#0891B2">방류 TMS</text>');
+  g.push('<text x="' + (lastX + 14) + '" y="' + (py0 - 42) + '" font-size="10.6" font-weight="800" fill="#0891B2">재이용수(중수도)</text>');
   if (outq) {
     g.push('<text x="' + (lastX + 14) + '" y="' + (py0 - 28) + '" font-size="8.6" font-weight="700" style="fill:var(--tx3)" font-family="JetBrains Mono,monospace">FT-1401</text>');
     g.push('<text x="' + (lastX + 14) + '" y="' + (py0 - 12) + '" font-size="13.5" font-weight="800" font-family="JetBrains Mono,monospace" fill="' + col(outq.status) + '"><tspan data-lv="' + esc(outq.tag) + '" data-lv-dec="2">' + num(outq.value, 2) + '</tspan> m³/h</text>');
@@ -6442,8 +6442,8 @@ var TW = (function () {
        indirect: ['@out_ph', '@cod', '@toc'], scn: ['TMS_QUALITY'], desc: '여과 12 m³/hr · 활성탄층 (직접 계측 태그 없음)'},
       {id: 'S-1401', kind: 'outlet', nm: '방류수조 (TMS · G-1401A/B)', sh: 'S-1401', x: 24.4, z: 0, w: 4.6, d: 4.6, h: 3.4, tank: 'S-1401', tags: ['@out_q'], major: true,
        scn: ['TMS_QUALITY', 'OVERFLOW_LOW_LEVEL', 'DISCHARGE_PUMP_FAULT', 'PIPE_BLOCK_LEAK'], desc: '방류 pH AT-1402 · COD/TOC AT-1401 · 유량 FT-1401 · 방류펌프 G-1401A/B'},
-      {id: 'OUTLET', kind: 'gate', nm: '방류 TMS · 배출펌프 G-1401A/B', sh: '방류 TMS', x: 29.3, z: 0, w: 2.4, d: 2.8, h: 1.6, major: true,
-       tags: ['@pump_run', '@out_q'], scn: ['DISCHARGE_PUMP_FAULT', 'TMS_QUALITY', 'PIPE_BLOCK_LEAK'], desc: '배출펌프 G-1401A/B → 방류 TMS (FT-1401 · AT-1402)'},
+      {id: 'OUTLET', kind: 'gate', nm: '재이용수(중수도) · 배출펌프 G-1401A/B', sh: '재이용수(중수도)', x: 29.3, z: 0, w: 2.4, d: 2.8, h: 1.6, major: true,
+       tags: ['@pump_run', '@out_q'], scn: ['DISCHARGE_PUMP_FAULT', 'TMS_QUALITY', 'PIPE_BLOCK_LEAK'], desc: '배출펌프 G-1401A/B → 재이용수(중수도) (FT-1401 · AT-1402)'},
 
       {id: 'D-1701', kind: 'chem', nm: '황산 탱크 (H₂SO₄)', sh: 'D-1701', x: -12.5, z: 8.8, r: 1.5, h: 3.8, chem: 'D-1701', major: true,
        scn: ['CHEM_DEPLETION', 'CHEM_OVERCONSUMPTION', 'CHEM_DOSING_FAILURE', 'NEUTRALIZATION_FAILURE'], desc: '5,530 L · 주입펌프 PU-1701A/B/C → S-1102 · S-1105'},
