@@ -5634,6 +5634,8 @@ async function _download(data, name) { downloadBlob(data instanceof Blob ? data 
 
 ACTIONS['go'] = function (k) { S.tab = k; S.navOpen = false; S.gatherStatus = null; render(); try { window.scrollTo({top: 0, behavior: 'auto'}); } catch (e) {} };
 ACTIONS['go-dash-top'] = function () {
+  // 정적 웹(GitHub Pages·file://): 상단 왼쪽 IWAP 로고·제목 클릭 → 웹 초기화면(../) (미니앱에서는 기존 종합 관제 최상단 이동 유지)
+  try { if (backendLikelyStatic() || (BACKEND.checked && !BACKEND.ok)) { location.href = '../'; return; } } catch (eS) {}
   // 상단 IWAP 로고·제목 클릭: 어느 탭·스크롤 위치에서든 종합 관제 탭 최상단으로 즉시 이동 (시연 모드 중이면 시연 모드 유지)
   S.tab = 'dash'; S.navOpen = false; S.gatherStatus = null;
   try { if (document.getElementById('overlay').classList.contains('on')) closeModal(); } catch (e0) {}

@@ -1208,6 +1208,14 @@ const APP = { version:'1.7', build:'2026-12-19', brand:'SAFETY ENV' };
 
 /* =============== 단일 파일(file://) 모드 지원 =============== */
 const STANDALONE = !!(typeof window!=='undefined' && (window.__STANDALONE__===true || window.__NO_BACKEND__===true));
+/* 정적 웹(GitHub Pages·file://)에서는 상단 왼쪽 IRP 로고·브랜드 클릭 시 웹 초기화면(../)으로 이동한다 */
+function juguBrandGoPortal(){
+  try{
+    var st = STANDALONE || (typeof window!=='undefined' && window.__NO_BACKEND__===true) || location.protocol==='file:' || /\.github\.io$/i.test(location.hostname||'');
+    if(st){ location.href = '../'; return true; }
+  }catch(e){}
+  return false;
+}
 function soloBanner(){
   if(!STANDALONE) return '';
   return '<div class="solo">'+ico('alert',15)+'<div><b>단일 HTML 파일 모드</b> — 서버 없이 <b>이 브라우저에만</b> 저장됩니다(IndexedDB·localStorage). '
@@ -12906,7 +12914,7 @@ function bindEvents(){
   document.getElementById('btnMenu')&&document.getElementById('btnMenu').addEventListener('click',openDrawer);
   document.getElementById('btnBell')&&document.getElementById('btnBell').addEventListener('click',bellSheet);
   document.getElementById('btnTheme')&&document.getElementById('btnTheme').addEventListener('click',()=>CLICK_ACTS.themeToggle());
-  document.getElementById('brandHome')&&document.getElementById('brandHome').addEventListener('click',()=>go(homeView()));
+  document.getElementById('brandHome')&&document.getElementById('brandHome').addEventListener('click',()=>{ if(juguBrandGoPortal()) return; go(homeView()); });
   document.getElementById('scrim')&&document.getElementById('scrim').addEventListener('click',closeDrawer);
   document.addEventListener('keydown',(e)=>{ if((e.ctrlKey||e.metaKey)&&String(e.key||'').toLowerCase()==='s'){ e.preventDefault(); saveNow(); return; } if(e.key==='Escape'){ if(S.sheet){ closeSheet(); } else if(S.dashMode){ closeDashMode(); } closeDrawer(); } });
   const rs=document.getElementById('roleSel');

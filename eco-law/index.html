@@ -3388,5 +3388,25 @@ $('#memoForm').addEventListener('submit', saveMemo);
   if(h){ const e = byId(h); if(e){ if(!openIds.has(h)) toggleCard(h); const c = document.getElementById('card-'+h); if(c) c.scrollIntoView(); } }
 })();
 </script>
+<script>
+/* 정적 웹(GitHub Pages·file://): 상단 왼쪽 ECO-LAW Q&A 브랜드(영역) 클릭 → 웹 초기화면(../) (미니앱에서는 기존 동작 유지) */
+(function(){
+  try {
+    var isStatic = location.protocol === 'file:' || /\.github\.io$/i.test(location.hostname || '');
+    if (!isStatic) return;
+    var css = document.createElement('style');
+    css.textContent = 'header.hero .hero-top, header.hero h1 { cursor: pointer; }';
+    document.head.appendChild(css);
+    document.addEventListener('click', function(ev){
+      var t = ev.target; if (!t || !t.closest) return;
+      if (t.closest('button, a, input, select, textarea, label')) return;
+      var el = t.closest('header.hero .hero-top, header.hero h1');
+      if (!el) return;
+      ev.preventDefault();
+      location.href = '../';
+    }, true);
+  } catch (e) {}
+})();
+</script>
 </body>
 </html>

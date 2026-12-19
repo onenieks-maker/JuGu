@@ -477,6 +477,24 @@ const Zr="본 계산 결과는 표준 환경공학 공식 기반 실무 참고�
       var no = document.getElementById('ecRestoreNo');
       if (no) no.addEventListener('click', function(){ pending=null; this.hidden=true; var g=document.getElementById('ecRestoreGo'); if (g) g.hidden=true; msg(''); });
       if (/github\.io$/.test(location.hostname) || location.protocol === 'file:'){ var hm=document.getElementById('ecHome'); if (hm) hm.hidden=false; }
+      /* 정적 웹(GitHub Pages·file://): 상단 왼쪽 로고·브랜드(ECO-CALC PRO)를 누르면 웹 초기화면(../)으로 이동 — 미니앱에서는 기존 동작 유지 */
+      (function(){
+        var staticWeb = false;
+        try { staticWeb = window.__NO_BACKEND__ === true || /\.github\.io$/i.test(location.hostname || '') || location.protocol === 'file:'; } catch (e) {}
+        if (!staticWeb) return;
+        try {
+          var st = document.createElement('style');
+          st.textContent = 'header.hdr .order-1, header.hdr .order-2 { cursor: pointer; }';
+          document.head.appendChild(st);
+        } catch (e) {}
+        document.addEventListener('click', function(ev){
+          var t = ev.target; if (!t || !t.closest) return;
+          var hdr = t.closest('header.hdr'); if (!hdr) return;
+          var brand = t.closest('.order-1, .order-2'); if (!brand || !hdr.contains(brand)) return;
+          ev.preventDefault();
+          location.href = '../';
+        }, true);
+      })();
     })();
     </script>
   </body>

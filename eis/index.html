@@ -4514,5 +4514,25 @@ else boot();
 
 })();
 </script>
+<script>
+/* 정적 웹(GitHub Pages·file://): 상단 왼쪽 EIS 로고·브랜드 클릭 → 웹 초기화면(../) (미니앱에서는 기존 동작 유지) */
+(function(){
+  try {
+    var isStatic = window.__EIS_STATIC__ === true || window.__NO_BACKEND__ === true || location.protocol === 'file:' || /\.github\.io$/i.test(location.hostname || '');
+    if (!isStatic) return;
+    var css = document.createElement('style');
+    css.textContent = '.sidebar .brand, .topbar .ttl { cursor: pointer; }';
+    document.head.appendChild(css);
+    document.addEventListener('click', function(ev){
+      var t = ev.target; if (!t || !t.closest) return;
+      var el = t.closest('.sidebar .brand, .topbar .ttl');
+      if (!el) return;
+      if (t.closest('button, a, input, select, textarea, label')) return;
+      ev.preventDefault();
+      location.href = '../';
+    }, true);
+  } catch (e) {}
+})();
+</script>
 </body>
 </html>
