@@ -1,0 +1,2682 @@
+<!doctype html>
+<html lang="ko" data-wide data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#081231">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%98%3C/text%3E%3C/svg%3E">
+<title>SUVIOL AI RULES – 사내 규정 검색 시스템</title>
+<style>
+/* ============================================================
+   SUVIOL AI RULES — Dark Navy + Vivid Green / Yellow / Red
+   초록 = 시행중·최신본·근거 일치 / 노랑 = 개정 이력·주의·부분 일치 / 빨강 = 폐지·충돌·권한 제한·경고
+   ============================================================ */
+:root{
+  --navy-950:#050b1f; --navy-900:#081231; --navy-850:#0a1739; --navy-800:#0c1a44; --navy-700:#12265c;
+  --panel:#0d1a40; --panel-2:#112255; --panel-3:#16296a;
+  --line:rgba(125,155,255,.18); --line-2:rgba(125,155,255,.34);
+  --ink:#eef3ff; --dim:#a9b8dd; --dim2:#8092bd;
+  --green:#22e58a; --green-2:#12c273; --green-bg:rgba(34,229,138,.14); --green-line:rgba(34,229,138,.55);
+  --yellow:#ffd23f; --yellow-2:#f5b800; --yellow-bg:rgba(255,210,63,.14); --yellow-line:rgba(255,210,63,.6);
+  --red:#ff4a5c; --red-2:#e82c40; --red-bg:rgba(255,74,92,.15); --red-line:rgba(255,74,92,.62);
+  --blue:#6cabff; --blue-2:#3d86f7; --blue-bg:rgba(108,171,255,.14); --blue-line:rgba(108,171,255,.5);
+  --suviol:#282d65;
+  --sans:"Pretendard",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+  --r:16px; --r-s:11px; --r-xs:8px;
+  --shadow:0 14px 34px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{
+  margin:0;background:var(--navy-950);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55;
+  -webkit-tap-highlight-color:transparent;
+  background-image:radial-gradient(1100px 520px at 12% -8%, rgba(61,134,247,.16), transparent 65%), radial-gradient(900px 480px at 105% 8%, rgba(255,74,92,.08), transparent 60%);
+  background-attachment:fixed;
+  overflow-x:hidden;
+}
+a{color:var(--blue);text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3,h4{margin:0;font-weight:800;letter-spacing:-.02em}
+p{margin:0}
+::selection{background:rgba(108,171,255,.35)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:8px}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ---------------- shell ---------------- */
+.app{display:grid;grid-template-columns:minmax(0,1fr);min-height:100dvh}
+@media(min-width:1024px){ .app{grid-template-columns:232px minmax(0,1fr)} }
+@media(min-width:1180px){ .app{grid-template-columns:232px minmax(0,1fr) 344px} }
+.sidebar{display:none}
+@media(min-width:1024px){
+  .sidebar{display:flex;flex-direction:column;position:sticky;top:0;height:100dvh;border-right:1px solid var(--line);
+    background:linear-gradient(180deg,#081431 0%,#061027 100%);overflow-y:auto}
+}
+.brand{display:flex;flex-direction:column;align-items:flex-start;gap:11px;padding:18px 16px 15px;border-bottom:1px solid var(--line)}
+.logo-capsule{display:inline-flex;align-items:center;justify-content:center;background:#ffffff;border-radius:12px;padding:10px 14px;box-shadow:0 6px 18px rgba(0,0,0,.4);line-height:0;max-width:100%}
+.logo-capsule svg{display:block;height:27px;width:auto;max-width:100%}
+.logo-capsule.sm{padding:5px 8px;border-radius:9px}
+.logo-capsule.sm svg{height:16px}
+.brand-sub{font-size:11.5px;color:var(--dim);line-height:1.5;letter-spacing:.01em}
+.side-nav{display:flex;flex-direction:column;gap:4px;padding:12px 10px;flex:1 1 auto;min-height:0}
+.nav-item{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid transparent;
+  background:transparent;color:var(--dim);font-weight:650;font-size:14px;text-align:left;transition:background .12s,color .12s,border-color .12s}
+.nav-item svg{width:19px;height:19px;flex:none}
+.nav-item .nav-sub{margin-left:auto;font-size:10.5px;font-weight:700;color:var(--dim2)}
+.nav-item:hover{background:var(--blue-bg);color:var(--ink)}
+.nav-item.active{background:linear-gradient(90deg,rgba(108,171,255,.26),rgba(108,171,255,.07));border-color:rgba(108,171,255,.48);color:#fff}
+.nav-item:active{transform:scale(.99)}
+.side-foot{padding:12px 14px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line);font-size:11.5px;color:var(--dim2);line-height:1.6}
+.side-foot .role-line{display:flex;align-items:center;gap:8px;color:var(--dim);font-size:12.5px;margin-bottom:6px}
+
+.main-col{min-width:0;display:flex;flex-direction:column;min-height:100dvh;padding-bottom:calc(66px + env(safe-area-inset-bottom))}
+@media(min-width:1024px){ .main-col{padding-bottom:0} }
+.topbar{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;
+  padding:calc(9px + env(safe-area-inset-top)) 14px 9px;background:rgba(6,14,38,.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+@media(min-width:1024px){ .topbar{padding:13px 24px;flex-wrap:nowrap} }
+.tb-brand{display:inline-flex}
+@media(min-width:1024px){ .tb-brand{display:none} }
+.tb-title{order:3;flex:1 1 100%;font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.01em}
+@media(min-width:1024px){ .tb-title{order:0;flex:1 1 auto;font-size:19px} }
+.tb-right{display:flex;align-items:center;gap:7px;margin-left:auto;min-width:0;flex-wrap:wrap;justify-content:flex-end}
+.role-chip{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 9px;border-radius:999px;border:1px solid var(--blue-line);background:var(--blue-bg);color:#cfe2ff;font-size:11.5px;font-weight:800;white-space:nowrap}
+.sync-dot{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(34,229,138,.18);flex:none}
+.sync-dot.off{background:var(--yellow);box-shadow:0 0 0 3px rgba(255,210,63,.18)}
+.sync-dot.err{background:var(--red);box-shadow:0 0 0 3px rgba(255,74,92,.2)}
+
+.views{flex:1 1 auto;min-width:0}
+.view{display:none;padding:16px 14px 26px;max-width:1100px;margin:0 auto;width:100%}
+@media(min-width:1024px){ .view{padding:22px 24px 40px} }
+.view.active{display:block}
+
+/* ---------------- atoms ---------------- */
+.card{background:linear-gradient(180deg,rgba(19,36,86,.78),rgba(13,26,64,.9));border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--shadow);min-width:0}
+@media(min-width:640px){ .card{padding:18px 20px} }
+.card + .card, .card + div, div + .card{margin-top:14px}
+.muted{color:var(--dim);font-size:13px}
+.tiny{font-size:11.5px;color:var(--dim2)}
+.card-title{font-size:16px;margin-bottom:6px}
+.sub-title{font-size:13.5px;margin:18px 0 8px;color:var(--dim)}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.spacer{flex:1 1 auto}
+
+.badge{display:inline-flex;align-items:center;gap:4px;min-height:22px;padding:1px 8px;border-radius:999px;border:1px solid transparent;font-size:11.5px;font-weight:800;line-height:1.45;white-space:nowrap;letter-spacing:.01em}
+.b-green{color:#8df7c3;background:var(--green-bg);border-color:var(--green-line)}
+.b-yellow{color:#ffe28a;background:var(--yellow-bg);border-color:var(--yellow-line)}
+.b-red{color:#ffb3bc;background:var(--red-bg);border-color:var(--red-line)}
+.b-blue{color:#bcd9ff;background:var(--blue-bg);border-color:var(--blue-line)}
+.b-gray{color:#b9c5e3;background:rgba(160,175,215,.12);border-color:rgba(160,175,215,.32)}
+.b-virt{color:#ffe28a;background:rgba(255,210,63,.1);border-color:rgba(255,210,63,.62);letter-spacing:.02em}
+.b-solid-green{color:#052015;background:var(--green);border-color:var(--green)}
+.b-solid-yellow{color:#2b1f00;background:var(--yellow);border-color:var(--yellow)}
+.b-solid-red{color:#fff;background:var(--red);border-color:var(--red)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line-2);
+  background:var(--panel-2);color:var(--ink);font-weight:700;font-size:13.5px;white-space:nowrap;transition:transform .1s,background .12s,border-color .12s}
+.btn:hover{background:var(--panel-3);border-color:var(--blue-line)}
+.btn:active{transform:scale(.98)}
+.btn.sm{min-height:32px;padding:0 10px;font-size:12.5px;border-radius:8px}
+.btn.primary{background:linear-gradient(135deg,#3d86f7,#2a63d6);border-color:#5a9bff;color:#fff;box-shadow:0 6px 18px rgba(61,134,247,.35)}
+.btn.green{background:var(--green);border-color:var(--green);color:#04241a}
+.btn.green:hover{background:#3af09b}
+.btn.yellow{background:var(--yellow);border-color:var(--yellow);color:#2b1f00}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn.ghost{background:transparent}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.btn.icon{padding:0;width:40px}
+
+.field{width:100%;min-width:0;min-height:42px;padding:8px 11px;border-radius:10px;border:1px solid var(--line-2);background:rgba(4,10,30,.65);color:var(--ink);font-size:14px;outline:none}
+.field::placeholder{color:var(--dim2)}
+.field:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(108,171,255,.18)}
+select.field{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23a9b8dd' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center;padding-right:30px}
+textarea.field{resize:vertical;line-height:1.55}
+label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--dim);font-weight:650;min-width:0}
+
+.chip{display:inline-flex;align-items:center;min-height:34px;padding:0 11px;border-radius:999px;border:1px solid var(--line-2);background:rgba(10,22,58,.7);color:var(--dim);font-size:12.5px;font-weight:650;white-space:nowrap}
+.chip:hover{color:var(--ink);border-color:var(--blue-line)}
+.chip.active{background:var(--blue-bg);border-color:var(--blue);color:#fff}
+.chips-row{display:flex;gap:7px;overflow-x:auto;padding-bottom:4px;min-width:0;scrollbar-width:thin}
+.quick-chips{display:flex;gap:7px;overflow-x:auto;padding:10px 0 2px;min-width:0}
+.quick-chip{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line-2);background:rgba(10,22,58,.55);color:var(--dim);font-size:12.5px;font-weight:650;white-space:nowrap}
+.quick-chip:hover{border-color:var(--blue);color:#fff;background:var(--blue-bg)}
+
+/* ---------------- dashboard ---------------- */
+.hero-card{position:relative;overflow:hidden;border-color:var(--blue-line);background:linear-gradient(135deg,#0f2258 0%,#0b1a44 55%,#1a1440 100%)}
+.hero-card .hero-kicker{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:#bcd9ff;margin-bottom:6px}
+.hero-card h2{font-size:21px;line-height:1.3}
+@media(min-width:640px){ .hero-card h2{font-size:25px} }
+.hero-card p{margin-top:6px;color:var(--dim);font-size:13.5px;max-width:70ch}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+@media(min-width:720px){ .kpis{grid-template-columns:repeat(4,minmax(0,1fr))} }
+.kpi{border-radius:14px;border:1px solid var(--line);background:rgba(6,14,38,.6);padding:12px 13px;min-width:0}
+.kpi .k-num{font-family:var(--mono);font-size:28px;font-weight:800;line-height:1.1}
+.kpi .k-lbl{font-size:12px;color:var(--dim);font-weight:700;margin-top:3px}
+.kpi.k-total{border-color:var(--line-2)} .kpi.k-total .k-num{color:#fff}
+.kpi.k-green{border-color:var(--green-line);background:linear-gradient(180deg,rgba(34,229,138,.12),rgba(6,14,38,.5))} .kpi.k-green .k-num{color:var(--green)}
+.kpi.k-yellow{border-color:var(--yellow-line);background:linear-gradient(180deg,rgba(255,210,63,.11),rgba(6,14,38,.5))} .kpi.k-yellow .k-num{color:var(--yellow)}
+.kpi.k-red{border-color:var(--red-line);background:linear-gradient(180deg,rgba(255,74,92,.12),rgba(6,14,38,.5))} .kpi.k-red .k-num{color:var(--red)}
+.stack-bar{display:flex;height:14px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.07);margin:12px 0 8px;border:1px solid var(--line)}
+.stack-bar i{display:block;height:100%}
+.stack-bar .s-green{background:linear-gradient(90deg,var(--green-2),var(--green))}
+.stack-bar .s-yellow{background:linear-gradient(90deg,var(--yellow-2),var(--yellow))}
+.stack-bar .s-red{background:linear-gradient(90deg,var(--red-2),var(--red))}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--dim)}
+.legend b{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:0}
+.alert{display:flex;gap:10px;border-radius:12px;padding:11px 13px;border:1px solid;min-width:0}
+.alert + .alert{margin-top:8px}
+.alert .a-ico{flex:none;width:20px;height:20px;margin-top:1px}
+.alert .a-body{min-width:0;flex:1 1 auto}
+.alert .a-title{font-weight:800;font-size:13.5px;line-height:1.4}
+.alert .a-desc{font-size:12.5px;color:var(--dim);margin-top:2px;overflow-wrap:anywhere}
+.alert.red{background:var(--red-bg);border-color:var(--red-line)} .alert.red .a-title{color:#ffc0c7} .alert.red .a-ico{color:var(--red)}
+.alert.yellow{background:var(--yellow-bg);border-color:var(--yellow-line)} .alert.yellow .a-title{color:#ffe28a} .alert.yellow .a-ico{color:var(--yellow)}
+.alert.green{background:var(--green-bg);border-color:var(--green-line)} .alert.green .a-title{color:#9af8c9} .alert.green .a-ico{color:var(--green)}
+.alert.blue{background:var(--blue-bg);border-color:var(--blue-line)} .alert.blue .a-title{color:#cfe2ff} .alert.blue .a-ico{color:var(--blue)}
+.alert.clickable{cursor:pointer;width:100%;text-align:left;font:inherit;color:inherit}
+.alert.clickable:hover{filter:brightness(1.12)}
+.dash-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:14px}
+@media(min-width:860px){ .dash-grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
+.mini-list{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.mini-item{display:flex;align-items:center;gap:8px;width:100%;min-height:42px;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(6,14,38,.5);text-align:left;color:var(--ink);font-size:13px}
+.mini-item:hover{border-color:var(--blue-line);background:var(--blue-bg)}
+.mini-item .rank{font-family:var(--mono);font-weight:800;color:var(--yellow);font-size:12px;flex:none;width:20px}
+.mini-item .mi-q{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mini-item .mi-c{flex:none;font-size:11.5px;color:var(--dim);font-family:var(--mono)}
+.mt8{margin-top:8px} .mt12{margin-top:12px} .mt16{margin-top:16px} .mt20{margin-top:20px}
+
+/* ---------------- search ---------------- */
+.search-hero{padding:16px}
+@media(min-width:640px){ .search-hero{padding:20px 22px} }
+.search-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.search-head h2{font-size:18px}
+.search-row{display:flex;gap:8px;min-width:0}
+.search-row input{flex:1 1 auto;min-width:0;min-height:50px;padding:10px 15px;border-radius:13px;border:1.5px solid var(--blue-line);background:rgba(3,8,24,.72);font-size:15.5px;color:#fff;outline:none;font-weight:600}
+.search-row input:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(108,171,255,.2)}
+.search-row input::placeholder{color:var(--dim2);font-weight:500}
+.search-row .btn{min-height:50px;padding:0 18px;border-radius:13px;font-size:15px;font-weight:800}
+.recent-line{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:9px;font-size:12px;color:var(--dim2)}
+.recent-line button{display:inline-flex;align-items:center;min-height:28px;padding:0 9px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--dim);font-size:11.5px}
+.recent-line button:hover{border-color:var(--blue-line);color:#fff}
+
+.answer-card{border-color:var(--blue-line);background:linear-gradient(160deg,rgba(20,42,100,.88),rgba(13,26,64,.94))}
+.answer-head{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.answer-head h3{font-size:15px;margin-left:2px}
+.conf-wrap{display:flex;align-items:center;gap:7px;margin-left:auto;font-size:11.5px;color:var(--dim);white-space:nowrap}
+.conf-bar{width:88px;height:7px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden}
+.conf-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--green-2),var(--green))}
+.conf-bar.warn i{background:linear-gradient(90deg,var(--yellow-2),var(--yellow))}
+.conf-bar.bad i{background:linear-gradient(90deg,var(--red-2),var(--red))}
+.answer-text{margin-top:10px;font-size:14.5px;line-height:1.7;color:#eaf1ff;overflow-wrap:anywhere;white-space:pre-wrap}
+.answer-text b{color:#fff}
+.answer-text .cite{display:inline;padding:1px 6px;border-radius:6px;background:var(--blue-bg);border:1px solid var(--blue-line);font-size:12px;font-weight:750;color:#cfe2ff;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.6}
+.answer-note{margin-top:10px;font-size:11.5px;color:var(--dim2);border-top:1px dashed var(--line);padding-top:8px}
+.answer-loading{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--dim);margin-top:8px}
+.spinner{width:13px;height:13px;border:2px solid var(--line-2);border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ai-fail{margin-top:8px;font-size:12px;color:#ffe28a}
+
+.conflict-box{margin-top:14px;border:1.5px solid var(--red-line);background:linear-gradient(180deg,rgba(255,74,92,.16),rgba(60,10,24,.35));border-radius:var(--r);padding:14px 16px}
+.conflict-box h3{display:flex;align-items:center;gap:8px;color:#ffd0d5;font-size:15px}
+.conflict-box h3 svg{width:19px;height:19px;color:var(--red);flex:none}
+.conflict-topic{font-size:12.5px;color:#ffb3bc;font-weight:800;margin-top:4px}
+.conflict-sides{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:10px}
+@media(min-width:760px){ .conflict-sides{grid-template-columns:repeat(2,minmax(0,1fr))} }
+.conflict-side{background:rgba(4,8,24,.55);border:1px solid rgba(255,74,92,.35);border-radius:11px;padding:10px 12px;min-width:0}
+.conflict-side .cs-title{font-weight:800;font-size:13px;color:#fff;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.conflict-side .cs-text{font-size:12.5px;color:#e8d7da;margin-top:5px;overflow-wrap:anywhere}
+.conflict-side .cs-meta{font-size:11px;color:var(--dim);margin-top:5px}
+.conflict-box .cf-foot{margin-top:10px;font-size:12.5px;color:#ffd0d5;font-weight:650}
+
+.result-group-title{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;margin:16px 2px 8px;color:var(--dim)}
+.result-group-title.red{color:#ffb3bc}
+.result-group-title.yellow{color:#ffe28a}
+.result-card{display:block;width:100%;text-align:left;background:linear-gradient(180deg,rgba(19,36,86,.75),rgba(12,25,62,.92));border:1px solid var(--line);border-radius:14px;padding:13px 15px;color:inherit;font:inherit;transition:border-color .12s,background .12s;overflow-wrap:anywhere;min-width:0}
+.result-card + .result-card{margin-top:9px}
+.result-card:hover{border-color:var(--blue-line)}
+.result-card.selected{border-color:var(--blue);background:linear-gradient(180deg,rgba(31,62,132,.82),rgba(15,31,76,.94));box-shadow:0 0 0 1px rgba(108,171,255,.35) inset}
+.result-card.is-old{border-style:dashed;border-color:var(--yellow-line);background:rgba(40,32,8,.28)}
+.result-card.is-repealed{border-color:var(--red-line);background:rgba(52,12,22,.34)}
+.result-card.is-locked{border-color:var(--red-line);background:rgba(52,12,22,.34)}
+.rc-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.rc-doc{font-weight:800;font-size:15px;color:#fff}
+.rc-art{font-weight:750;font-size:13.5px;color:#cfe2ff;margin-top:1px}
+.rc-excerpt{font-size:13px;color:var(--dim);line-height:1.6;margin-top:5px}
+.rc-excerpt mark{background:rgba(255,210,63,.28);color:#fff4c9;border-radius:3px;padding:0 2px}
+.rc-foot{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:9px;font-size:11.5px;color:var(--dim2)}
+.rc-foot .rc-more{margin-left:auto;color:var(--blue);font-weight:750}
+.rc-score{display:inline-flex;align-items:center;gap:5px}
+.rc-score i{display:block;width:46px;height:5px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden}
+.rc-score i b{display:block;height:100%;background:var(--blue)}
+.locked-msg{display:flex;align-items:center;gap:8px;font-size:13px;color:#ffb3bc;font-weight:700;margin-top:6px}
+.locked-msg svg{width:17px;height:17px;flex:none;color:var(--red)}
+.insufficient-box{margin-top:14px;border:1.5px solid var(--yellow-line);background:linear-gradient(180deg,rgba(255,210,63,.13),rgba(30,24,4,.32));border-radius:var(--r);padding:14px 16px}
+.insufficient-box h3{display:flex;align-items:center;gap:8px;color:#ffe28a;font-size:15px}
+.insufficient-box h3 svg{width:19px;height:19px;color:var(--yellow);flex:none}
+.insufficient-box p{font-size:13px;color:#e9dfbf;margin-top:6px;line-height:1.65}
+.contact-grid{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.contact-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:9px;border:1px solid rgba(255,210,63,.4);background:rgba(4,8,24,.5);font-size:12px;font-weight:700;color:#ffe9a8}
+.contact-chip span{font-family:var(--mono);color:var(--dim);font-weight:600}
+.search-idle{margin-top:14px}
+.guide-steps{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:10px}
+@media(min-width:760px){ .guide-steps{grid-template-columns:repeat(3,minmax(0,1fr))} }
+.guide-step{border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:rgba(6,14,38,.5);font-size:12.5px;color:var(--dim);line-height:1.55}
+.guide-step b{display:block;color:#fff;font-size:13px;margin-bottom:2px}
+.old-notice{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:#ffe28a}
+
+/* ---------------- library ---------------- */
+.filter-card{padding:13px 14px}
+.filter-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:9px}
+@media(min-width:720px){ .filter-row{grid-template-columns:170px 170px minmax(0,1fr)} }
+.lib-doc{margin-top:10px}
+.lib-head{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.lib-title{font-size:16px;font-weight:800;color:#fff;line-height:1.35}
+.lib-meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.lib-summary{margin-top:8px;font-size:13px;color:var(--dim);line-height:1.6}
+.lib-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+.tag{display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:7px;border:1px solid var(--line);background:rgba(6,14,38,.5);font-size:11px;color:var(--dim);font-weight:650}
+.lib-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.art-list{display:flex;flex-direction:column;gap:6px;margin-top:11px;border-top:1px dashed var(--line);padding-top:11px}
+.art-item{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:7px 11px;border-radius:10px;border:1px solid var(--line);background:rgba(6,14,38,.5);text-align:left;color:var(--ink);font-size:13px}
+.art-item:hover{border-color:var(--blue-line);background:var(--blue-bg)}
+.art-item .ai-no{font-weight:800;color:#cfe2ff;flex:none}
+.art-item .ai-t{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.art-item .ai-p{flex:none;font-size:11px;color:var(--dim2);font-family:var(--mono)}
+.lib-locked{border:1px solid var(--red-line);background:rgba(52,12,22,.3);border-radius:14px;padding:14px 15px;margin-top:10px}
+.lib-locked .lk-title{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;color:#ffd0d5}
+.lib-locked .lk-title svg{width:18px;height:18px;color:var(--red);flex:none}
+.lib-locked p{font-size:12.5px;color:#e8c4c9;margin-top:5px}
+.lib-none{padding:26px 12px;text-align:center;color:var(--dim);font-size:13px;border:1px dashed var(--line-2);border-radius:14px;margin-top:10px}
+
+/* ---------------- upload / manage ---------------- */
+.dropzone{display:flex;align-items:center;gap:12px;margin-top:12px;padding:18px 16px;border-radius:14px;border:1.5px dashed var(--blue-line);background:rgba(6,14,38,.5);cursor:pointer;transition:border-color .12s,background .12s}
+.dropzone:hover,.dropzone.over{border-color:var(--blue);background:var(--blue-bg)}
+.dropzone svg{width:30px;height:30px;color:var(--blue);flex:none}
+.dropzone b{display:block;font-size:14px}
+.dropzone span{display:block;font-size:12px;color:var(--dim);margin-top:2px}
+.file-status{margin-top:10px}
+.file-err{border:1px solid var(--red-line);background:var(--red-bg);border-radius:11px;padding:10px 12px;font-size:13px;color:#ffc0c7}
+.file-ok{border:1px solid var(--green-line);background:var(--green-bg);border-radius:11px;padding:10px 12px;font-size:13px;color:#9af8c9}
+.upload-form{margin-top:14px;border-top:1px dashed var(--line);padding-top:14px}
+.form-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+@media(min-width:640px){ .form-grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media(min-width:960px){ .form-grid{grid-template-columns:repeat(3,minmax(0,1fr))} }
+.upload-form > label{margin-top:10px}
+.preview-box{margin-top:11px;border:1px solid var(--line);border-radius:11px;background:rgba(3,8,24,.6);overflow:hidden}
+.preview-head{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--line);font-size:12px;font-weight:750;color:var(--dim)}
+.preview-box pre{margin:0;padding:11px 12px;max-height:180px;overflow:auto;font-family:var(--sans);font-size:12.5px;line-height:1.65;color:#d5e0fb;white-space:pre-wrap;overflow-wrap:anywhere}
+.form-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+.manage-row{display:flex;flex-direction:column;gap:8px;padding:12px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(6,14,38,.5);margin-top:8px;min-width:0}
+@media(min-width:760px){ .manage-row{flex-direction:row;align-items:center;flex-wrap:wrap} }
+.manage-row .mr-main{flex:1 1 240px;min-width:0}
+.manage-row .mr-title{font-weight:800;font-size:14px;color:#fff;overflow-wrap:anywhere}
+.manage-row .mr-sub{font-size:11.5px;color:var(--dim2);margin-top:2px}
+.manage-row .mr-ctrl{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.manage-row select.field{min-height:34px;padding:4px 28px 4px 9px;font-size:12px;width:auto}
+.manage-row .btn.sm{min-height:34px}
+.inline-confirm{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:#ffc0c7;font-weight:700}
+.del-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:rgba(6,14,38,.4);margin-top:7px;font-size:12.5px}
+.del-row .dr-title{font-weight:700;flex:1 1 160px;min-width:0;overflow-wrap:anywhere}
+.del-row .dr-when{font-size:11px;color:var(--dim2);font-family:var(--mono)}
+.empty-note{font-size:12.5px;color:var(--dim2);padding:10px 2px}
+
+/* ---------------- history ---------------- */
+.hist-top{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}
+.hist-sel-label{flex:1 1 220px;max-width:360px}
+.hist-head{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.hist-head h2{font-size:19px}
+.hist-manage{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+@media(min-width:720px){ .hist-manage{grid-template-columns:minmax(0,1fr) auto} .hist-manage .hm-btns{justify-content:flex-end} }
+.hist-manage .hm-date{display:flex;align-items:flex-end;gap:7px;flex-wrap:wrap}
+.hist-manage .hm-date label{flex:1 1 150px;max-width:220px}
+.hm-btns{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.ver-card{border:1px solid var(--line);border-radius:13px;background:rgba(6,14,38,.5);padding:12px 13px;margin-top:9px;min-width:0}
+.ver-card.current{border-color:var(--green-line);background:linear-gradient(180deg,rgba(34,229,138,.08),rgba(6,14,38,.5))}
+.ver-card.old{border-color:var(--yellow-line);background:rgba(40,32,8,.22)}
+.ver-card.repealed{border-color:var(--red-line);background:rgba(52,12,22,.28)}
+.ver-head{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.ver-head b{font-family:var(--mono);font-size:15px;color:#fff}
+.ver-meta{font-size:12px;color:var(--dim);margin-top:4px}
+.ver-note{font-size:12.5px;color:#d5e0fb;margin-top:4px}
+.diff-block{margin-top:11px;border-top:1px dashed var(--line);padding-top:10px}
+.diff-block-title{font-size:12.5px;font-weight:800;color:var(--dim);margin-bottom:7px;display:flex;align-items:center;gap:7px}
+.diff-art{border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin-top:7px;background:rgba(3,8,24,.5)}
+.diff-art .da-head{font-weight:800;font-size:12.5px;color:#cfe2ff;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.diff-line{font-size:12.5px;line-height:1.65;padding:4px 8px;border-radius:6px;margin-top:4px;white-space:pre-wrap;overflow-wrap:anywhere}
+.diff-line.del{background:rgba(255,74,92,.16);border:1px solid rgba(255,74,92,.35);color:#ffc9cf}
+.diff-line.del::before{content:"− ";font-weight:800;color:var(--red)}
+.diff-line.add{background:rgba(34,229,138,.13);border:1px solid rgba(34,229,138,.35);color:#b7f9d6}
+.diff-line.add::before{content:"+ ";font-weight:800;color:var(--green)}
+.diff-line.note{background:var(--yellow-bg);border:1px solid var(--yellow-line);color:#ffe28a}
+.diff-none{font-size:12.5px;color:var(--dim2);margin-top:6px}
+
+/* ---------------- faq ---------------- */
+.faq-stat-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:14px}
+@media(min-width:880px){ .faq-stat-grid{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)} }
+.bar-row{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;gap:9px;margin-top:9px}
+.bar-track{height:18px;border-radius:6px;background:rgba(255,255,255,.07);overflow:hidden;border:1px solid var(--line)}
+.bar-track i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#2a63d6,#6cabff)}
+.bar-lbl{font-size:12px;color:var(--dim);margin-bottom:3px;display:flex;justify-content:space-between;gap:8px}
+.bar-val{font-family:var(--mono);font-size:12.5px;color:#fff;text-align:right}
+.faq-item{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(6,14,38,.5);text-align:left;color:var(--ink);font-size:13.5px;margin-top:7px}
+.faq-item:hover{border-color:var(--blue-line);background:var(--blue-bg)}
+.faq-item .f-rank{font-family:var(--mono);font-weight:800;color:var(--blue);font-size:13px;flex:none;width:22px}
+.faq-item .f-q{flex:1 1 auto;min-width:0;font-weight:650;line-height:1.45;overflow-wrap:anywhere}
+.faq-item .f-c{flex:none;font-family:var(--mono);font-size:12px;color:var(--yellow);font-weight:700}
+.faq-item .f-go{flex:none;color:var(--blue);font-size:12px;font-weight:750}
+
+/* ---------------- admin ---------------- */
+.role-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:10px}
+@media(min-width:720px){ .role-grid{grid-template-columns:repeat(3,minmax(0,1fr))} }
+.role-btn{display:flex;flex-direction:column;gap:3px;align-items:flex-start;width:100%;min-height:52px;padding:10px 12px;border-radius:12px;border:1px solid var(--line-2);background:rgba(6,14,38,.5);text-align:left;color:var(--ink)}
+.role-btn:hover{border-color:var(--blue-line)}
+.role-btn.active{border-color:var(--green);background:var(--green-bg);box-shadow:0 0 0 1px var(--green) inset}
+.role-btn b{font-size:14px}
+.role-btn span{font-size:11.5px;color:var(--dim)}
+.perm-table{display:flex;flex-direction:column;gap:5px;margin-top:10px}
+.perm-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:rgba(6,14,38,.4);font-size:12.5px}
+.perm-row .pr-title{flex:1 1 150px;min-width:0;font-weight:700;overflow-wrap:anywhere}
+.storage-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:10px}
+@media(min-width:720px){ .storage-grid{grid-template-columns:repeat(3,minmax(0,1fr))} }
+.storage-cell{border:1px solid var(--line);border-radius:11px;padding:10px 11px;background:rgba(6,14,38,.5);min-width:0}
+.storage-cell .sc-lbl{font-size:11.5px;color:var(--dim2);font-weight:700}
+.storage-cell .sc-val{font-size:13px;font-weight:800;margin-top:3px;color:#fff;display:flex;align-items:center;gap:6px;overflow-wrap:anywhere}
+.ai-form{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;margin-top:10px}
+@media(min-width:720px){ .ai-form{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)} }
+.ai-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.ai-msg{margin-top:10px;font-size:12.5px;border-radius:10px;padding:9px 11px;border:1px solid var(--line);background:rgba(6,14,38,.5);color:var(--dim)}
+.ai-msg.ok{border-color:var(--green-line);background:var(--green-bg);color:#9af8c9}
+.ai-msg.err{border-color:var(--red-line);background:var(--red-bg);color:#ffc0c7}
+.ai-msg.warn{border-color:var(--yellow-line);background:var(--yellow-bg);color:#ffe28a}
+.backup-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}
+.import-box{margin-top:10px;border:1px solid var(--yellow-line);background:var(--yellow-bg);border-radius:11px;padding:11px 12px;font-size:12.5px;color:#ffe28a}
+.import-box .row{margin-top:8px}
+.sec-list{margin:8px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:5px}
+
+
+
+
+/* ---------------- evidence panel ---------------- */
+.evidence{display:none}
+@media(min-width:1180px){
+  .evidence{display:flex;flex-direction:column;position:sticky;top:0;height:100dvh;border-left:1px solid var(--line);
+    background:linear-gradient(180deg,#071129 0%,#050c20 100%);min-width:0}
+}
+.ev-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:15px 16px 12px;border-bottom:1px solid var(--line)}
+.ev-title{font-size:13px;font-weight:800;color:#cfe2ff;letter-spacing:.01em}
+.ev-inner{flex:1 1 auto;overflow-y:auto;padding:14px 16px calc(20px + env(safe-area-inset-bottom));min-width:0}
+.ev-empty{font-size:12.5px;color:var(--dim);line-height:1.7;border:1px dashed var(--line-2);border-radius:12px;padding:14px}
+.ev-empty b{display:block;color:#fff;font-size:13px;margin-bottom:4px}
+.ev-doc-head{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.ev-doc-title{font-size:17px;line-height:1.35;color:#fff;overflow-wrap:anywhere}
+.ev-doc-meta{font-size:11.5px;color:var(--dim);margin-top:5px;display:flex;gap:6px;flex-wrap:wrap}
+.ev-notice{margin-top:10px;border-radius:10px;padding:9px 11px;font-size:12px;line-height:1.6;border:1px solid}
+.ev-notice.old{border-color:var(--yellow-line);background:var(--yellow-bg);color:#ffe28a}
+.ev-notice.repealed{border-color:var(--red-line);background:var(--red-bg);color:#ffc0c7}
+.ev-notice.locked{border-color:var(--red-line);background:var(--red-bg);color:#ffc0c7}
+.ev-art-no{margin-top:14px;font-size:14px;font-weight:800;color:#cfe2ff;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.ev-text{margin-top:8px;font-size:13.5px;line-height:1.8;color:#e8efff;background:rgba(4,10,30,.55);border:1px solid var(--line);border-radius:12px;padding:12px 13px;overflow-wrap:anywhere;white-space:pre-wrap}
+.ev-text mark{background:rgba(255,210,63,.24);color:#fff4c9;border-radius:3px;padding:0 2px}
+.ev-text mark.sent{background:rgba(255,210,63,.38);color:#fff;box-shadow:0 0 0 1px rgba(255,210,63,.55)}
+.ev-source{margin-top:9px;font-size:11px;color:var(--dim2);display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.ev-section{margin-top:16px;border-top:1px dashed var(--line);padding-top:12px}
+.ev-section h4{font-size:12px;color:var(--dim);margin-bottom:8px;font-weight:800}
+.rel-chip{display:inline-flex;align-items:center;min-height:32px;padding:0 10px;border-radius:9px;border:1px solid var(--line-2);background:rgba(6,14,38,.5);color:var(--ink);font-size:12px;font-weight:650;margin:0 6px 6px 0}
+.rel-chip:hover{border-color:var(--blue-line);background:var(--blue-bg)}
+.ev-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+
+/* ---------------- mobile sheet ---------------- */
+.sheet-backdrop{position:fixed;inset:0;z-index:90;background:rgba(2,6,18,.66);backdrop-filter:blur(2px)}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:95;max-height:86dvh;display:flex;flex-direction:column;background:#0a1739;border:1px solid var(--blue-line);border-bottom:0;border-radius:18px 18px 0 0;box-shadow:0 -18px 50px rgba(0,0,0,.55);transform:translateY(105%);transition:transform .22s ease}
+.sheet.open{transform:translateY(0)}
+.sheet[hidden],.sheet-backdrop[hidden]{display:none}
+.sheet-bar{display:flex;align-items:center;gap:8px;padding:12px 16px 10px;border-bottom:1px solid var(--line)}
+.sheet-bar .ev-title{flex:1 1 auto}
+.sheet .ev-inner{padding-bottom:calc(22px + env(safe-area-inset-bottom))}
+
+/* ---------------- modal / toast ---------------- */
+.modal-backdrop{position:fixed;inset:0;z-index:120;background:rgba(2,6,18,.7);display:flex;align-items:center;justify-content:center;padding:16px}
+.modal-backdrop[hidden]{display:none}
+.modal{width:100%;max-width:520px;max-height:88dvh;display:flex;flex-direction:column;background:#0b1a44;border:1px solid var(--blue-line);border-radius:16px;box-shadow:var(--shadow)}
+.modal-head{display:flex;align-items:center;gap:8px;padding:13px 15px;border-bottom:1px solid var(--line)}
+.modal-head h3{flex:1 1 auto;font-size:15px}
+.modal-body{padding:14px 15px calc(16px + env(safe-area-inset-bottom));overflow-y:auto;min-width:0}
+.modal-body label{margin-top:9px}
+.modal-body .form-actions{justify-content:flex-end}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:140;max-width:min(92vw,460px);
+  padding:11px 15px;border-radius:12px;border:1px solid var(--line-2);background:#12265c;color:#fff;font-size:13px;font-weight:650;box-shadow:var(--shadow);line-height:1.5;overflow-wrap:anywhere}
+@media(min-width:1024px){ .toast{bottom:26px} }
+.toast[hidden]{display:none}
+.toast.green{border-color:var(--green-line);background:#0c3a2b;color:#c7fbe0}
+.toast.yellow{border-color:var(--yellow-line);background:#3a3008;color:#ffeeb0}
+.toast.red{border-color:var(--red-line);background:#421018;color:#ffd0d5}
+
+/* ---------------- mobile nav ---------------- */
+.mobnav{position:fixed;left:0;right:0;bottom:0;z-index:80;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));
+  padding:4px 2px calc(4px + env(safe-area-inset-bottom));background:rgba(6,13,36,.97);border-top:1px solid var(--line);backdrop-filter:blur(14px)}
+.mobnav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:50px;padding:2px 0;border:0;border-radius:9px;background:transparent;color:var(--dim2);font-size:10.5px;font-weight:700;line-height:1.2;white-space:nowrap}
+.mobnav button svg{width:19px;height:19px}
+.mobnav button.active{color:#fff;background:var(--blue-bg)}
+@media(min-width:1024px){ .mobnav{display:none} }
+
+@media(prefers-reduced-motion:reduce){ *{transition:none!important;animation:none!important} }
+
+/* ---------------- injected details ---------------- */
+.logo-capsule svg{color:var(--suviol)}
+.alert .a-title,.alert .a-desc{display:block}
+.alert .a-ico svg{width:20px;height:20px;display:block}
+.alert .a-ico{display:inline-flex}
+.result-card{cursor:pointer}
+.result-group-title svg{width:16px;height:16px;flex:none}
+.btn > svg{width:16px;height:16px;flex:none}
+.mini-item svg{width:15px;height:15px;color:var(--blue);flex:none}
+.quick-chip svg{width:13px;height:13px;flex:none;color:var(--blue)}
+.ev-notice svg{width:16px;height:16px;vertical-align:-3px;flex:none}
+.lib-locked .lk-title svg{width:18px;height:18px;flex:none}
+.lib-actions .btn svg,.hm-btns .btn svg{width:15px;height:15px;flex:none}
+.rel-chip svg{width:13px;height:13px;vertical-align:-2px;color:var(--red)}
+.locked-msg svg{width:17px;height:17px;flex:none;color:var(--red)}
+.diff-block-title svg{width:15px;height:15px;flex:none}
+.hist-head .btn svg{width:15px;height:15px;flex:none}
+.faq-item .f-q{word-break:keep-all}
+.result-card .rc-excerpt,.ev-text,.diff-line,.ver-note{word-break:keep-all;overflow-wrap:anywhere}
+.hero-kicker svg{width:16px;height:16px;flex:none}
+
+.sec-item{display:flex;align-items:flex-start;gap:8px}
+.sec-item svg{width:16px;height:16px;flex:none;color:var(--green);margin-top:2px}
+.conflict-side .cs-text svg{width:15px;height:15px;vertical-align:-2px}
+.lib-locked p svg{width:14px;height:14px;vertical-align:-2px}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <span class="logo-capsule" data-logo></span>
+      <div class="brand-sub">사내 규정 검색 시스템<br><span class="badge b-virt mt8" style="margin-top:6px">[가상 테스트 규정]</span></div>
+    </div>
+    <nav class="side-nav" id="sideNav" aria-label="주요 화면"></nav>
+    <div class="side-foot" id="sideFoot"></div>
+  </aside>
+  <div class="main-col">
+    <header class="topbar">
+      <span class="logo-capsule sm tb-brand" data-logo></span>
+      <div class="tb-title" id="topTitle">대시보드</div>
+      <div class="tb-right">
+        <span class="badge b-virt">[가상 테스트 규정]</span>
+        <span class="role-chip" id="roleChip">일반직원</span>
+        <span class="sync-dot" id="syncDot" title="저장됨"></span>
+      </div>
+    </header>
+    <main class="views" id="views">
+      <section class="view active" id="view-dash" aria-label="메인 대시보드"><div id="dashBody"></div></section>
+
+      <section class="view" id="view-search" aria-label="AI 규정 검색">
+        <div class="card search-hero">
+          <div class="search-head">
+            <h2>AI 규정 검색</h2>
+            <span class="badge b-virt">[가상 테스트 규정]</span>
+            <span class="muted">자연어로 질문하면 근거 조항·원문·충돌 여부를 함께 보여줍니다.</span>
+          </div>
+          <form id="searchForm" class="search-row" role="search">
+            <input id="q" type="search" autocomplete="off" placeholder="예: 국내 출장 숙박비 한도는?" aria-label="규정 검색어">
+            <button class="btn primary" id="btn-search" type="submit">검색</button>
+          </form>
+          <div class="quick-chips" id="quickChips"></div>
+          <div class="recent-line" id="recentLine"></div>
+        </div>
+        <div id="searchOut" aria-live="polite"></div>
+      </section>
+
+      <section class="view" id="view-library" aria-label="규정 자료실">
+        <div class="card filter-card">
+          <div class="chips-row" id="libCats"></div>
+          <div class="filter-row">
+            <select id="libStatus" class="field" aria-label="상태 필터">
+              <option value="all">상태: 전체</option>
+              <option value="current">상태: 시행중</option>
+              <option value="repealed">상태: 폐지</option>
+            </select>
+            <select id="libPerm" class="field" aria-label="권한 필터">
+              <option value="all">권한: 전체</option>
+              <option value="public">권한: 전체 열람</option>
+              <option value="manager">권한: 부서장 이상</option>
+              <option value="admin">권한: 관리자 전용</option>
+            </select>
+            <input id="libSearch" class="field" type="search" placeholder="규정명·조항·태그 검색" aria-label="규정 자료실 검색">
+          </div>
+        </div>
+        <div id="libList"></div>
+      </section>
+
+      <section class="view" id="view-upload" aria-label="문서 업로드 및 관리">
+        <div class="card">
+          <h3 class="card-title">문서 업로드</h3>
+          <p class="muted">PDF · DOCX · XLSX · TXT · MD 파일을 브라우저에서 바로 읽어 규정으로 등록합니다. 파일은 외부로 전송되지 않습니다.</p>
+          <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="규정 파일 선택">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></svg>
+            <div><b>파일을 여기로 끌어다 놓거나 클릭하세요</b><span>PDF · DOCX · XLSX · TXT · MD (최대 5MB) — 브라우저 단독 파싱</span></div>
+            <input type="file" id="fileInput" accept=".pdf,.docx,.xlsx,.txt,.md" hidden>
+          </div>
+          <div id="fileStatus" class="file-status" aria-live="polite"></div>
+          <div id="uploadForm" class="upload-form" hidden>
+            <div class="form-grid">
+              <label>제목<input id="upTitle" class="field" type="text"></label>
+              <label>카테고리<select id="upCat" class="field">
+                <option value="인사">인사</option><option value="복리후생">복리후생</option><option value="출장">출장</option>
+                <option value="정보보안">정보보안</option><option value="환경안전">환경안전</option><option value="결재">결재</option>
+                <option value="구매">구매</option><option value="문서관리">문서관리</option><option value="기타">기타</option>
+              </select></label>
+              <label>접근권한<select id="upAccess" class="field">
+                <option value="public">전체 열람</option><option value="manager">부서장 이상</option><option value="admin">관리자 전용</option>
+              </select></label>
+              <label>버전<input id="upVersion" class="field" type="text" value="1.0"></label>
+              <label>시행일<input id="upEffective" class="field" type="date"></label>
+              <label>담당 부서<input id="upDept" class="field" type="text" value="총무팀"></label>
+            </div>
+            <label class="mt8">요약<textarea id="upSummary" class="field" rows="2"></textarea></label>
+            <div class="preview-box">
+              <div class="preview-head"><span>추출 텍스트 미리보기</span><span id="upChars" class="muted"></span></div>
+              <pre id="upPreview"></pre>
+            </div>
+            <div class="form-actions">
+              <button class="btn green" id="upRegister" type="button" data-act="up-register">문서 등록</button>
+              <button class="btn" type="button" data-act="up-cancel">취소</button>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <h3 class="card-title">문서 관리</h3>
+          <p class="muted">권한 변경 · 버전 갱신 · 삭제를 관리합니다. 삭제한 문서는 아래 삭제 이력에서 복원할 수 있습니다.</p>
+          <div id="manageList"></div>
+          <h4 class="sub-title">버전·삭제 이력</h4>
+          <div id="deletedLog"></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-history" aria-label="규정 개정 이력">
+        <div class="card">
+          <div class="hist-top">
+            <label class="hist-sel-label">규정 선택<select id="histSel" class="field"></select></label>
+          </div>
+        </div>
+        <div id="histBody"></div>
+      </section>
+
+      <section class="view" id="view-faq" aria-label="자주 묻는 질문"><div id="faqBody"></div></section>
+
+      <section class="view" id="view-admin" aria-label="관리자 설정"><div id="adminBody"></div></section>
+    </main>
+  </div>
+  <aside class="evidence" id="evDesktop" aria-label="원문 근거 패널">
+    <div class="ev-head"><span class="ev-title">원문 근거 · 조항</span></div>
+    <div class="ev-inner" id="evDesktopInner"></div>
+  </aside>
+</div>
+
+<nav class="mobnav" id="mobnav" aria-label="모바일 메뉴"></nav>
+
+<div class="sheet-backdrop" id="sheetBackdrop" hidden></div>
+<section class="sheet" id="evSheet" hidden role="dialog" aria-modal="true" aria-label="원문 근거">
+  <div class="sheet-bar"><span class="ev-title">원문 근거 · 조항</span><button class="btn sm" id="sheetClose" type="button">닫기</button></div>
+  <div class="ev-inner" id="evSheetInner"></div>
+</section>
+
+<div class="modal-backdrop" id="modalBackdrop" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head"><h3 id="modalTitle">제목</h3><button class="btn sm" type="button" data-act="modal-close">닫기</button></div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
+<script>
+/* 단일 파일(정적 호스팅) 모드 — 서버·백엔드 없이 동작 */
+window.__STANDALONE__=true; window.__NO_BACKEND__=true;
+</script>
+<script>
+'use strict';
+/* ============================================================
+   SUVIOL AI RULES — page script
+   가상 테스트 규정 기반 사내 규정 검색 시스템 (실제 사내 규정 아님)
+   ============================================================ */
+const STANDALONE = (typeof window !== 'undefined') && (window.__STANDALONE__ === true || window.__NO_BACKEND__ === true);
+const APP_ID = 'suviol-ai-rules';
+const LS_KEY = 'suviol_ai_rules_store_v2';
+const LS_AI_KEY = 'suviol_ai_rules_gemini_key_v1';
+const LS_AI_MODEL = 'suviol_ai_rules_gemini_model_v1';
+const STORE_VER = 2;
+const AI_MODELS = ['gemini-3.1-flash-lite', 'gemini-flash-lite-latest', 'gemini-3.5-flash-lite', 'gemini-3.8-flash'];
+const ROLE_RANK = { user: 0, manager: 1, admin: 2 };
+const ROLE_LABEL = { user: '일반직원', manager: '부서장', admin: '관리자' };
+const ROLE_DESC = { user: '전체 열람 문서만 검색·열람', manager: '전체 열람 + 부서장 이상 문서', admin: '모든 문서(관리자 전용 포함) 검색·열람' };
+const ACCESS_RANK = { public: 0, manager: 1, admin: 2 };
+const ACCESS_LABEL = { public: '전체 열람', manager: '부서장 이상', admin: '관리자 전용' };
+const VIRTUAL_TAG = '[가상 테스트 규정]';
+
+const ICONS = {
+  dash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.6"/></svg>',
+  search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.2-4.2"/></svg>',
+  library: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 016.5 3H11v18H6.5A2.5 2.5 0 014 18.5z"/><path d="M11 3h6.5A2.5 2.5 0 0120 5.5v13a2.5 2.5 0 01-2.5 2.5H11"/><path d="M14.5 8h2.5M14.5 12h2.5"/></svg>',
+  upload: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></svg>',
+  history: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 108.5-8.5c-2.6 0-4.9 1.1-6.5 3"/><path d="M3.5 3.5v3.6h3.6"/><path d="M12 7.5V12l3 2"/></svg>',
+  faq: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 016.5 3h11A2.5 2.5 0 0120 5.5v8a2.5 2.5 0 01-2.5 2.5H10l-4.5 4v-4A2.5 2.5 0 013 13.5z"/><path d="M9.6 8.2a2.5 2.5 0 114 1.9c-.9.7-1.6 1.1-1.6 2.1"/><circle cx="12" cy="14.4" r=".6" fill="currentColor"/></svg>',
+  admin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19 12a7 7 0 00-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 00-2-1.2L14.2 3H9.8l-.4 2.7a7 7 0 00-2 1.2l-2.3-1-2 3.4 2 1.5a7 7 0 000 2.4l-2 1.5 2 3.4 2.3-1a7 7 0 002 1.2l.4 2.7h4.4l.4-2.7a7 7 0 002-1.2l2.3 1 2-3.4-2-1.5c.06-.4.1-.8.1-1.2z"/></svg>',
+  lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.2"/><path d="M8 10.5V7.8a4 4 0 018 0v2.7"/></svg>',
+  warn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.8l9.5 16.2h-19z"/><path d="M12 9.5v4.6"/><circle cx="12" cy="17" r=".7" fill="currentColor"/></svg>',
+  info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".7" fill="currentColor"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>',
+  file: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>'
+};
+
+const SCREENS = [
+  { id: 'dash', label: '메인 대시보드', short: '대시보드', nav: '대시보드', icon: ICONS.dash },
+  { id: 'search', label: 'AI 규정 검색', short: '검색', nav: 'AI 검색', icon: ICONS.search },
+  { id: 'library', label: '규정 자료실', short: '자료실', nav: '자료실', icon: ICONS.library },
+  { id: 'upload', label: '문서 업로드 및 관리', short: '업로드', nav: '업로드', icon: ICONS.upload },
+  { id: 'history', label: '규정 개정 이력', short: '이력', nav: '개정 이력', icon: ICONS.history },
+  { id: 'faq', label: '자주 묻는 질문', short: 'FAQ', nav: 'FAQ', icon: ICONS.faq },
+  { id: 'admin', label: '관리자 설정', short: '설정', nav: '설정', icon: ICONS.admin }
+];
+
+/* SUVIOL 영문 시그니처 — 브랜드 가이드 원본(둥근 사각 S 심볼 + 워드마크, #282D65) 추적 벡터 */
+function suviolLogoSvg() {
+  return '<svg class="suviol-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 793 138" role="img" aria-label="SUVIOL"><title>SUVIOL</title><g fill="currentColor" fill-rule="evenodd"><path d="M20.0,13.3L13.3,20.0 12.7,21.8 11.3,23.0 8.7,28.8 7.0,30.5 7.0,32.2 5.0,36.6 5.0,39.2 4.0,40.6 4.0,54.2 5.0,55.6 5.0,59.2 7.0,62.5 7.0,65.2 8.7,67.0 10.3,70.7 11.7,72.0 12.3,73.7 13.7,75.0 15.1,77.6 20.0,82.5 21.8,83.0 24.8,85.7 23.2,87.0 4.6,87.0 4.0,87.5 4.1,133.3 4.6,133.8 94.2,133.8 97.5,131.8 101.2,131.7 106.5,128.8 108.2,128.7 110.0,127.0 111.7,126.5 113.0,125.0 114.7,124.5 122.5,116.7 123.0,115.0 126.5,110.7 127.0,108.0 128.7,106.2 128.8,103.6 130.7,99.2 130.8,95.6 131.8,94.2 131.8,85.6 130.8,84.2 130.8,80.6 129.8,79.2 129.8,76.6 128.8,75.2 128.7,72.5 127.0,70.8 126.5,68.0 125.0,66.8 122.5,62.0 115.7,55.3 113.9,54.7 111.0,51.3 111.6,50.8 129.2,50.8 131.7,49.2 131.7,4.4 131.2,4.0 39.6,4.0 38.2,5.0 35.5,5.0 32.2,7.0 30.5,7.0 26.0,9.3 21.8,12.7Z M29.8,64.6L31.7,61.2 32.1,58.9 37.9,53.1 42.6,50.8 93.2,50.8 97.8,53.1 102.7,58.0 105.0,62.5 105.0,65.2 106.0,66.6 106.0,70.2 105.0,71.5 105.0,74.2 104.0,75.5 104.0,77.2 102.3,79.0 101.7,80.8 99.8,82.7 98.0,83.3 96.8,84.7 94.2,86.0 91.6,86.0 90.2,87.0 44.6,87.0 43.2,86.0 41.5,86.0 39.0,84.7 37.7,83.3 36.0,82.7 34.0,80.8 33.5,79.0 32.0,77.8 30.8,75.2 30.7,73.5 29.8,72.2Z"/><path d="M200.0,29.3L194.3,35.0 192.0,39.5 192.0,41.2 191.0,42.6 191.0,56.2 193.0,59.5 193.0,61.2 194.3,63.7 198.2,67.7 202.8,70.0 204.5,71.7 206.2,71.8 210.6,73.8 213.2,73.8 214.6,74.8 221.2,74.8 222.5,75.7 226.2,75.8 227.6,76.8 232.2,76.8 233.6,77.8 240.2,77.8 241.6,78.8 245.2,78.8 246.6,79.8 251.2,79.8 252.5,80.7 255.2,80.8 257.8,82.1 260.7,85.0 261.0,90.2 259.7,92.8 256.8,95.7 254.5,96.0 251.2,98.0 237.6,98.0 236.2,97.0 233.6,97.0 232.2,96.0 230.5,96.0 228.7,94.3 226.9,93.7 226.0,92.8 223.5,87.0 222.2,86.0 220.7,86.8 219.2,86.0 195.6,86.0 194.7,86.8 193.2,86.0 190.5,86.0 189.0,87.5 189.0,89.2 190.0,90.5 190.0,93.2 191.0,94.5 191.0,96.2 194.3,102.7 199.0,107.5 208.5,112.7 211.2,112.8 215.5,114.7 219.2,114.8 220.6,115.8 230.2,115.8 231.6,116.8 255.2,116.8 256.6,115.8 264.2,115.8 265.6,114.8 269.2,114.8 273.5,112.8 275.2,112.7 283.7,108.5 288.5,104.7 289.0,103.0 291.5,100.7 293.7,96.2 293.8,94.5 294.8,93.2 294.8,90.5 295.8,89.2 295.8,83.6 294.8,82.2 294.8,78.6 293.8,77.2 293.7,75.5 292.0,73.8 290.5,70.0 288.7,68.3 287.0,67.7 282.7,64.3 280.5,64.0 277.2,62.0 274.6,62.0 273.2,61.0 269.6,61.0 268.2,60.0 264.6,60.0 263.2,59.0 257.6,59.0 256.2,58.0 250.6,58.0 249.2,57.0 245.6,57.0 244.2,56.0 238.6,56.0 237.2,55.0 231.6,55.0 230.2,54.0 227.6,54.0 226.2,53.0 224.5,53.0 221.8,50.2 221.8,45.6 223.1,42.9 225.0,41.0 227.5,39.8 229.2,39.7 230.6,38.8 246.2,38.8 247.5,39.7 250.2,39.8 252.8,41.1 256.7,44.9 258.6,48.8 290.2,48.7 290.8,48.2 290.8,43.6 288.8,40.2 288.7,38.5 287.0,36.8 286.5,35.0 280.7,29.3 274.2,26.0 272.5,26.0 269.2,24.0 267.5,24.0 266.2,23.0 262.6,23.0 261.2,22.0 257.6,22.0 256.2,21.0 242.6,21.0 241.2,20.0 234.6,20.0 233.2,21.0 220.6,21.0 216.2,23.0 213.6,23.0 212.2,24.0 209.5,24.0Z"/><path d="M305.3,24.0L305.0,87.2 306.0,88.5 306.0,91.2 307.0,92.5 307.0,95.2 308.7,97.0 309.3,99.7 310.7,101.0 311.3,102.7 316.0,107.5 325.5,112.7 328.2,112.8 332.5,114.7 336.2,114.8 337.6,115.8 345.2,115.8 346.6,116.8 366.2,116.8 367.6,115.8 374.2,115.8 375.6,114.8 380.2,114.8 383.5,112.8 386.2,112.7 392.7,109.5 394.0,108.0 395.7,107.5 398.5,104.7 399.0,103.0 401.5,100.7 404.7,94.2 404.8,91.6 405.7,90.2 405.8,87.6 406.8,86.2 406.8,24.6 405.7,23.3 377.6,23.0 377.0,23.5 377.0,81.2 376.0,82.5 376.0,84.2 373.7,88.8 369.8,92.7 367.5,93.0 366.2,94.0 363.5,94.0 362.2,95.0 349.6,95.0 348.2,94.0 345.6,94.0 344.2,93.0 342.5,93.0 337.0,87.8 336.7,85.5 334.8,82.2 334.7,23.4 334.2,23.0 306.6,23.0Z"/><path d="M414.9,23.3L414.3,24.7 418.0,31.5 418.0,33.2 423.0,42.5 423.0,44.2 428.0,53.5 428.0,55.2 429.3,57.7 431.0,59.5 432.0,64.2 434.0,66.5 434.0,68.2 439.0,77.5 439.0,79.2 443.0,86.5 443.0,88.2 448.0,97.5 448.0,99.2 453.0,108.5 453.0,110.2 454.7,112.0 455.1,113.3 455.6,113.8 483.7,113.5 485.7,110.2 485.8,108.5 490.7,99.2 490.8,97.5 492.0,95.0 493.7,93.2 493.8,91.5 497.7,84.2 497.8,82.5 501.7,75.2 501.8,73.5 506.7,64.2 506.8,62.5 512.7,51.2 512.8,49.5 515.7,44.2 515.8,42.5 517.5,40.7 517.8,38.5 522.7,29.2 522.8,27.5 524.7,24.2 524.7,23.4 524.2,23.0 494.6,23.0 491.0,29.5 491.0,31.2 488.0,36.5 488.0,38.2 486.0,41.5 485.0,46.2 482.0,51.5 482.0,53.2 480.0,56.5 480.0,58.2 477.0,63.5 477.0,66.2 475.0,68.5 474.0,73.2 470.7,79.8 469.1,80.8 468.0,79.8 466.8,77.2 466.7,75.5 463.8,70.2 463.7,67.5 461.8,65.2 460.7,60.5 458.8,57.2 458.7,55.5 455.8,50.2 455.7,48.5 452.8,43.2 452.7,41.5 450.8,38.2 449.7,33.5 447.8,30.2 447.5,28.0 445.8,26.2 445.5,24.0 444.2,23.0Z"/><path d="M533.5,23.0L533.0,23.6 533.0,113.2 533.6,113.8 561.2,113.7 561.8,113.2 561.7,23.5 561.2,23.0Z"/><path d="M582.3,40.0L578.0,48.5 578.0,51.2 577.0,52.6 577.0,56.2 576.0,57.6 576.0,62.2 575.0,63.6 575.0,72.2 576.0,73.6 576.0,78.2 577.0,79.6 577.0,84.2 578.0,85.5 578.0,87.2 580.0,90.5 580.0,92.3 581.7,94.0 582.3,95.7 583.7,97.0 584.3,98.7 590.0,104.5 591.8,105.0 594.0,107.5 600.5,110.7 602.2,110.8 605.5,112.7 608.2,112.8 612.5,114.7 618.2,114.8 619.6,115.8 648.2,115.8 649.6,114.8 655.2,114.8 659.5,112.8 663.2,112.7 675.7,106.5 678.9,103.1 680.7,102.5 682.5,100.7 683.1,98.9 685.5,96.7 689.7,88.2 689.8,86.5 690.8,85.2 690.8,82.5 691.8,81.2 691.8,77.6 692.8,76.2 692.8,60.6 691.8,59.2 691.8,54.6 690.8,53.2 690.8,50.6 689.8,49.2 689.7,47.5 686.5,41.0 685.0,39.8 683.7,37.2 676.7,30.3 667.2,25.0 665.5,25.0 662.2,23.0 658.5,23.0 654.2,21.0 647.6,21.0 646.2,20.0 622.6,20.0 621.2,21.0 613.6,21.0 609.2,23.0 606.6,23.0 605.2,24.0 603.5,24.0 600.2,26.0 598.5,26.0 596.8,27.7 593.0,29.3 590.8,31.7 588.2,33.1 586.3,35.0 585.7,36.8Z M625.5,39.8L642.2,39.8 643.5,40.7 645.2,40.8 651.8,44.0 656.7,49.0 660.0,55.5 660.0,57.2 661.0,58.5 661.0,64.2 662.0,65.6 662.0,72.2 661.0,73.6 661.0,78.2 658.0,83.5 658.0,85.2 650.8,92.7 648.2,94.0 646.5,94.0 643.2,96.0 625.6,96.0 624.2,95.0 622.5,95.0 618.0,92.7 616.7,91.3 615.0,90.7 612.1,87.8 611.5,86.0 610.0,84.8 609.7,82.5 607.8,79.2 607.8,76.6 606.8,75.2 606.8,60.6 607.7,59.2 607.8,56.5 609.7,53.2 609.8,51.5 612.5,48.7 613.0,47.0 615.0,45.0 616.7,44.5 618.0,43.0 620.5,41.8 622.2,41.7Z"/><path d="M705.0,23.3L704.0,24.6 704.1,113.3 704.6,113.8 788.3,113.7 788.8,113.2 788.8,91.6 788.2,91.0 734.6,91.0 733.8,90.3 733.7,24.5 732.2,23.0Z"/></g></svg>';
+}
+
+/* ============================================================
+   가상 테스트 규정 (SEED) — 실제 회사 규정이 아닙니다
+   ============================================================ */
+function mkDoc(def) {
+  const base = def.articles;
+  const versions = (def.versions || []).map(vd => {
+    const arts = base.map(a => {
+      const ov = (vd.overrides || {})[a.no];
+      if (!ov) return Object.assign({}, a);
+      return Object.assign({}, a, {
+        title: ov.title || a.title,
+        text: ov.text || a.text,
+        page: ov.page || a.page
+      });
+    });
+    return { v: vd.v, effective: vd.effective, end: vd.end || '', note: vd.note || '', repealed: !!vd.repealed, articles: arts };
+  });
+  return {
+    id: def.id, title: def.title, code: def.code, category: def.category, dept: def.dept,
+    access: def.access || 'public', tags: def.tags || [], summary: def.summary,
+    pages: def.pages || Math.max(1, ...versions[versions.length - 1].articles.map(a => a.page || 1)),
+    repealed: !!def.repealed, review: def.review || '', virtual: true, uploaded: false,
+    versions: versions
+  };
+}
+
+const SEED_DOCS = [
+  mkDoc({
+    id: 'hr', code: 'HR-001', title: '인사관리규정', category: '인사', dept: '인사팀',
+    tags: ['연차', '휴가', '근로시간', '시차출퇴근', '징계', '퇴직', '인수인계'],
+    summary: '근로시간·연차유급휴가·휴가 종류·징계·퇴직 인수인계 등 인사 운영 전반을 정한 규정',
+    review: '', pages: 4,
+    articles: [
+      { no: '제1조', title: '목적', page: 1, text: '이 규정은 회사 직원의 인사관리 원칙과 절차를 정하여 공정한 인사 운영에 이바지함을 목적으로 한다.' },
+      { no: '제2조', title: '적용범위', page: 1, text: '이 규정은 정규직·계약직 등 모든 임직원에게 적용한다. 다만 임원의 보상에 관한 사항은 별도 규정에 따른다.' },
+      { no: '제3조', title: '근로시간 및 출퇴근', page: 2, text: '1주 소정근로시간은 40시간, 1일 소정근로시간은 8시간으로 한다. 시차출퇴근제는 오전 8시부터 오전 10시 사이에 출근하여 1일 8시간을 근무한다.' },
+      { no: '제4조', title: '연차유급휴가', page: 2, text: '입사 1년 미만인 직원에게는 매월 1일, 1년 이상 근무한 직원에게는 15일의 연차유급휴가를 부여한다. 연차유급휴가는 발생일로부터 1년 이내에 사용하여야 하며, 미사용 연차유급휴가는 다음 연도로 이월하지 않는다.' },
+      { no: '제5조', title: '휴가의 종류', page: 3, text: '휴가는 연차유급휴가, 경조휴가, 병가, 출산전후휴가, 육아휴직으로 구분한다.' },
+      { no: '제6조', title: '징계', page: 3, text: '징계는 견책, 감봉, 정직, 해고로 구분하며, 징계위원회의 의결을 거쳐 시행한다.' },
+      { no: '제7조', title: '퇴직 및 인수인계', page: 4, text: '퇴직자는 퇴직일 전일까지 업무 인수인계서를 작성하여 부서장에게 제출하여야 한다.' }
+    ],
+    versions: [
+      { v: '2.0', effective: '2023-01-01', end: '2024-12-31', note: '최초 제정 후 1차 개정 — 고정 출퇴근시간, 연차 소멸 규정', overrides: {
+        '제3조': { text: '1주 소정근로시간은 40시간, 1일 소정근로시간은 8시간으로 한다. 출근시간은 오전 9시, 퇴근시간은 오후 6시로 한다.' },
+        '제4조': { text: '입사 1년 미만인 직원에게는 매월 1일, 1년 이상 근무한 직원에게는 15일의 연차유급휴가를 부여한다. 미사용 연차유급휴가는 회계연도 종료 시 소멸한다.' },
+        '제5조': { text: '휴가는 연차유급휴가, 경조휴가, 병가, 출산전후휴가로 구분한다.' }
+      } },
+      { v: '3.0', effective: '2025-01-01', end: '2025-12-31', note: '시차출퇴근제 도입, 연차 이월 금지 명문화, 인수인계 예외 추가', overrides: {
+        '제3조': { text: '1주 소정근로시간은 40시간, 1일 소정근로시간은 8시간으로 한다. 시차출퇴근제는 오전 8시 30분부터 9시 30분 사이에 출근하여 1일 8시간을 근무한다.' },
+        '제4조': { text: '입사 1년 미만인 직원에게는 매월 1일, 1년 이상 근무한 직원에게는 15일의 연차유급휴가를 부여한다. 연차유급휴가는 발생일로부터 1년 이내에 사용하여야 하며, 미사용 연차유급휴가는 다음 연도로 이월하지 않는다.' },
+        '제5조': { text: '휴가는 연차유급휴가, 경조휴가, 병가, 출산전후휴가, 육아휴직으로 구분한다.' },
+        '제7조': { text: '퇴직자는 퇴직일 전일까지 업무 인수인계서를 작성하여 부서장에게 제출하여야 한다. 다만 부득이한 사유가 있는 경우 퇴직 후 3일 이내 제출할 수 있다.' }
+      } },
+      { v: '3.2', effective: '2026-01-01', end: '', note: '시차출퇴근 시간대 확대, 인수인계 예외 조항 정비' }
+    ]
+  }),
+  mkDoc({
+    id: 'wel', code: 'WEL-002', title: '복리후생규정', category: '복리후생', dept: '총무팀',
+    tags: ['식대', '자기개발비', '심리상담', '연차 이월', '경조사', '출장 숙박비', '건강검진'],
+    summary: '식대·자기개발비·심리상담·경조사·건강검진 등 복리후생 지원 기준과 연차 사용 장려 조항',
+    review: '2027-01-15', pages: 5,
+    articles: [
+      { no: '제1조', title: '목적', page: 1, text: '이 규정은 직원의 복리후생 지원 기준을 정하여 삶의 질 향상과 근로 의욕 고취를 목적으로 한다.' },
+      { no: '제3조', title: '식대 지원', page: 2, text: '사내 구내식당을 이용하는 직원에게는 1식 4,000원을 지원하고, 구내식당 미운영 시 월 10만 원 한도의 식대지원금을 지급한다.' },
+      { no: '제5조', title: '자기개발비', page: 2, text: '직무 관련 교육·도서 구입비를 연간 100만 원 한도로 지원한다. 지원을 받으려면 교육 시작 전에 부서장의 승인을 받아야 한다.' },
+      { no: '제7조', title: '심리상담 지원', page: 3, text: '직원과 그 가족은 외부 전문기관의 심리상담을 연 4회까지 무료로 이용할 수 있다.' },
+      { no: '제12조', title: '연차 사용 장려', page: 3, text: '미사용 연차유급휴가 중 5일은 예산 범위에서 다음 연도 3월 31일까지 이월하여 사용할 수 있다.' },
+      { no: '제14조', title: '경조사비 및 경조휴가', page: 4, text: '본인 결혼 100만 원, 직계 가족 사망 100만 원, 자녀 출생 50만 원을 지원한다. 경조휴가는 결혼 5일, 사망 5일, 출생 3일로 한다.' },
+      { no: '제15조', title: '출장 지원', page: 4, text: '국내 출장 시 숙박비는 1박 15만 원까지 지원한다. 해외 출장은 지역별 물가를 반영하여 별도로 정한다.' },
+      { no: '제18조', title: '건강검진', page: 5, text: '만 35세 이상 직원에게는 2년마다 30만 원 한도의 종합건강검진을 지원한다.' }
+    ],
+    versions: [
+      { v: '2.0', effective: '2024-01-01', end: '2025-08-31', note: '식대·연차 이월·숙박비·건강검진 기준 변경 전', overrides: {
+        '제3조': { text: '사내 구내식당을 이용하는 직원에게는 1식 3,000원을 지원하고, 구내식당 미운영 시 월 8만 원 한도의 식대지원금을 지급한다.' },
+        '제12조': { text: '미사용 연차유급휴가 중 3일은 다음 연도 2월 말까지 이월하여 사용할 수 있다.' },
+        '제15조': { text: '국내 출장 시 숙박비는 1박 12만 원까지 지원한다. 해외 출장은 지역별 물가를 반영하여 별도로 정한다.' },
+        '제18조': { text: '만 40세 이상 직원에게는 2년마다 25만 원 한도의 종합건강검진을 지원한다.' }
+      } },
+      { v: '2.1', effective: '2025-09-01', end: '', note: '식대·자기개발비·연차 이월 한도 상향, 건강검진 대상 확대' }
+    ]
+  }),
+  mkDoc({
+    id: 'trv', code: 'TRV-003', title: '출장여비규정', category: '출장', dept: '재무팀',
+    tags: ['출장', '숙박비', '일비', '식비', '교통비', '해외출장', '정산'],
+    summary: '국내외 출장 교통비·일비·식비·숙박비 지급 기준과 출장비 정산 절차',
+    review: '2026-12-31', pages: 6,
+    articles: [
+      { no: '제1조', title: '목적', page: 1, text: '이 규정은 직원의 국내외 출장에 필요한 여비 지급 기준을 정하는 것을 목적으로 한다.' },
+      { no: '제4조', title: '국내 출장 교통비', page: 2, text: '국내 출장에는 KTX·고속버스 등 대중교통 이용 실비를 지급한다. 자가용을 이용하는 경우 1km당 500원을 지급하고 통행료·주차비는 별도로 정산한다.' },
+      { no: '제6조', title: '국내 출장 일비', page: 3, text: '국내 출장 일비는 1일당 3만 원으로 하며, 4시간 이상 8시간 미만의 반일 출장은 1만 5천 원을 지급한다.' },
+      { no: '제8조', title: '국내 출장 식비', page: 3, text: '출장 중 식비는 1일 5만 원 한도로 지급하며, 접대성 경비는 별도 품의를 거쳐야 한다.' },
+      { no: '제12조', title: '국내 출장 숙박비', page: 4, text: '국내 출장 숙박비는 1박 10만 원 한도로 실비 정산한다. 한도 초과액은 출장 전에 부서장의 사전 승인을 받은 경우에만 지급한다.' },
+      { no: '제15조', title: '해외 출장 여비', page: 5, text: '해외 출장 일비와 숙박비 한도는 별표 1의 지역별 기준에 따른다. 해외 출장 여비는 미달러화 기준으로 산정하되 지급일의 환율을 적용한다.' },
+      { no: '제18조', title: '출장비 정산', page: 6, text: '출장자는 귀임 후 7일 이내에 출장비 정산서를 제출하여야 한다. 귀임 후 30일이 지난 정산서는 지급하지 아니한다.' }
+    ],
+    versions: [
+      { v: '1.0', effective: '2023-03-01', end: '2025-06-30', note: '제정 — 숙박비 8만 원·일비 2만 5천 원·정산 10일 기준', overrides: {
+        '제6조': { text: '국내 출장 일비는 1일당 2만 5천 원으로 하며, 4시간 이상 8시간 미만의 반일 출장은 1만 원을 지급한다.' },
+        '제8조': { text: '출장 중 식비는 1일 4만 원 한도로 지급하며, 접대성 경비는 별도 품의를 거쳐야 한다.' },
+        '제12조': { text: '국내 출장 숙박비는 1박 8만 원 한도로 실비 정산한다. 한도 초과액은 출장 전에 부서장의 사전 승인을 받은 경우에만 지급한다.' },
+        '제15조': { text: '해외 출장 일비와 숙박비 한도는 별표 1의 지역별 기준에 따른다.' },
+        '제18조': { text: '출장자는 귀임 후 10일 이내에 출장비 정산서를 제출하여야 한다. 귀임 후 30일이 지난 정산서는 지급하지 아니한다.' }
+      } },
+      { v: '2.0', effective: '2025-07-01', end: '', note: '일비·식비·숙박비 한도 상향, 정산 기한 7일로 단축' }
+    ]
+  }),
+  mkDoc({
+    id: 'sec', code: 'SEC-004', title: '정보보안규정', category: '정보보안', dept: '정보보안팀',
+    tags: ['비밀번호', '계정', 'USB', '저장매체', '자료 반출', '대외비', '위반'],
+    summary: '계정·비밀번호 관리, 저장매체(USB) 사용 제한, 대외비 자료 반출 절차와 위반자 처리',
+    review: '2026-12-31', pages: 5,
+    articles: [
+      { no: '제1조', title: '목적', page: 1, text: '이 규정은 회사의 정보자산을 안전하게 보호하고 업무상 비밀 유지를 위하여 필요한 사항을 정한다.' },
+      { no: '제5조', title: '계정 및 비밀번호 관리', page: 2, text: '업무용 계정의 비밀번호는 8자 이상으로 설정하고 90일마다 변경하여야 한다. 비밀번호를 5회 연속 잘못 입력한 경우 계정이 잠기며, 잠금 해제는 정보보안팀에 요청한다.' },
+      { no: '제9조', title: '저장매체 사용', page: 3, text: '업무용 USB 메모리와 외장하드의 사용은 원칙적으로 금지한다. 사용이 꼭 필요한 경우 정보보안팀의 사전 승인을 받아야 하며, 승인받은 저장매체는 암호화하여 사용하여야 한다.' },
+      { no: '제12조', title: '자료의 반출', page: 4, text: '대외비 이상 등급의 자료를 사외로 반출하려면 부서장의 승인을 받은 후 정보보안팀에 반출 내역을 신고하여야 한다.' },
+      { no: '제17조', title: '위반자 처리', page: 5, text: '이 규정을 위반한 직원에게는 경고, 네트워크 이용 제한, 징계 요구 등의 조치를 할 수 있다.' }
+    ],
+    versions: [
+      { v: '3.0', effective: '2024-01-01', end: '2026-03-31', note: '비밀번호 6자·180일, USB 등록 후 사용 기준', overrides: {
+        '제5조': { text: '업무용 계정의 비밀번호는 6자 이상으로 설정하고 180일마다 변경하여야 한다. 비밀번호를 5회 연속 잘못 입력한 경우 계정이 잠긴다.' },
+        '제9조': { text: '업무용 USB 메모리는 정보보안팀에 등록한 뒤 사용할 수 있다.' }
+      } },
+      { v: '4.0', effective: '2026-04-01', end: '', note: '비밀번호 강화(8자·90일), USB 원칙 금지·사전 승인제 전환' }
+    ]
+  }),
+  mkDoc({
+    id: 'ehs', code: 'EHS-005', title: '환경안전보건규정', category: '환경안전', dept: '안전보건팀',
+    tags: ['안전보건교육', '위험성평가', 'MSDS', '유해화학물질', '아차사고', '소방훈련'],
+    summary: '안전보건교육 시간, 정기 위험성평가, 유해화학물질(MSDS), 아차사고 포상, 비상대응 훈련',
+    review: '', pages: 6,
+    articles: [
+      { no: '제1조', title: '목적', page: 1, text: '이 규정은 사업장의 안전보건을 확보하고 환경오염을 예방하여 직원과 지역사회의 안전을 도모하기 위하여 필요한 사항을 정한다.' },
+      { no: '제6조', title: '안전보건교육', page: 2, text: '전 직원은 연간 8시간 이상, 관리감독자는 연간 16시간 이상 정기 안전보건교육을 이수하여야 한다. 신규 채용자는 채용 후 1개월 이내에 8시간의 신규 교육을 받아야 한다.' },
+      { no: '제10조', title: '위험성평가', page: 3, text: '사업장은 연 1회 이상 정기 위험성평가를 실시하고, 공정 변경이나 신설 설비가 있는 경우 수시로 위험성평가를 실시한다. 평가에서 도출된 개선대책은 30일 이내에 수립하여야 한다.' },
+      { no: '제14조', title: '유해화학물질 관리', page: 4, text: '유해화학물질을 취급하는 작업장에는 물질안전보건자료(MSDS)를 게시하고, 작업자는 지정된 보호구를 착용하여야 한다. 화학물질 취급자는 매년 2시간 이상의 특별교육을 받는다.' },
+      { no: '제19조', title: '아차사고 보고', page: 5, text: '아차사고를 24시간 이내에 보고한 직원에게는 5만 원의 포상금을 지급한다.' },
+      { no: '제22조', title: '비상대응', page: 6, text: '사업장은 연 2회 이상 소방·대피 훈련을 실시하고, 비상연락망을 매 반기 갱신하여야 한다.' }
+    ],
+    versions: [
+      { v: '2.0', effective: '2024-01-01', end: '2026-05-31', note: '교육시간 4시간·아차사고 포상금 3만 원 기준', overrides: {
+        '제6조': { text: '전 직원은 연간 4시간 이상 정기 안전보건교육을 이수하여야 한다.' },
+        '제19조': { text: '아차사고를 보고한 직원에게는 3만 원의 포상금을 지급한다.' }
+      } },
+      { v: '3.1', effective: '2026-06-01', end: '', note: '안전보건교육 시간 상향(연 8시간), 아차사고 보고 기한·포상금 상향' }
+    ]
+  }),
+  mkDoc({
+    id: 'apr', code: 'APR-006', title: '결재전결규정', category: '결재', dept: '재무팀',
+    tags: ['전결', '결재', '지출', '품의', '휴가 결재', '기안'],
+    summary: '문서 기안·결재·전결 권한 — 지출 결재 전결 한도와 휴가·근태 결재 기준',
+    review: '', pages: 4,
+    articles: [
+      { no: '제1조', title: '목적', page: 1, text: '이 규정은 회사의 의사결정을 신속하고 책임 있게 하기 위하여 문서의 기안·결재·전결 권한을 정한다.' },
+      { no: '제4조', title: '전결의 원칙', page: 2, text: '전결권자는 자기 소관 업무에 대하여 전결할 수 있으며, 전결권을 위임받은 자는 그 책임을 진다. 전결 사항은 월 1회 대표이사에게 보고하여야 한다.' },
+      { no: '제7조', title: '지출 결재', page: 3, text: '지출 품의 및 계약은 금액에 관계없이 300만 원 이상은 대표이사 전결, 300만 원 미만은 본부장 전결로 한다.' },
+      { no: '제9조', title: '휴가 및 근태 결재', page: 4, text: '휴가는 3일 이하 부서장 전결, 4일 이상은 본부장 승인으로 한다. 연속 5일 초과 휴가는 대표이사에게 보고한다.' },
+      { no: '제12조', title: '문서 기안 및 등록', page: 4, text: '모든 기안문은 결재시스템에 등록하여야 하며, 결재 완료 전에는 시행할 수 없다.' }
+    ],
+    versions: [
+      { v: '1.0', effective: '2023-06-01', end: '2025-10-31', note: '지출 전결 500만 원·휴가 5일 이하 부서장 전결 기준', overrides: {
+        '제7조': { text: '지출 품의 및 계약은 금액에 관계없이 500만 원 이상은 대표이사 전결, 500만 원 미만은 본부장 전결로 한다.' },
+        '제9조': { text: '휴가는 5일 이하 부서장 전결, 6일 이상은 본부장 승인으로 한다.' }
+      } },
+      { v: '2.0', effective: '2025-11-01', end: '', note: '지출 전결 한도 300만 원으로 강화, 휴가 전결 기준 조정' }
+    ]
+  }),
+  mkDoc({
+    id: 'pur', code: 'PUR-007', title: '구매관리규정', category: '구매', dept: '구매팀',
+    tags: ['구매', '자재', '계약', '전결', '납품', '검수', '공급업체', '긴급구매'],
+    summary: '자재·용역 구매 요청, 계약 전결 한도, 납품 검수, 공급업체 등록 및 긴급 구매 절차',
+    review: '', pages: 6,
+    articles: [
+      { no: '제1조', title: '목적', page: 1, text: '이 규정은 회사의 자재·용역 구매 업무의 절차와 기준을 정하여 투명하고 효율적인 구매를 도모한다.' },
+      { no: '제5조', title: '구매 요청', page: 2, text: '구매 요청 부서는 물품 도착 희망일 10일 전까지 구매 요청서를 구매팀에 제출하여야 한다.' },
+      { no: '제11조', title: '구매 계약 전결', page: 3, text: '자재 구매 계약은 500만 원 이하 부서장 전결, 500만 원 초과 1,000만 원 이하 본부장 전결, 1,000만 원 초과 대표이사 결재로 한다.' },
+      { no: '제14조', title: '납품 검수', page: 4, text: '납품된 물품의 검수는 요청 부서와 구매팀이 공동으로 실시하며, 납품일부터 7일 이내에 완료하여야 한다.' },
+      { no: '제17조', title: '공급업체 등록', page: 5, text: '공급업체는 사업자등록증, 재무제표 등 구매팀이 정한 서류를 제출하여 등록하여야 한다.' },
+      { no: '제20조', title: '긴급 구매', page: 6, text: '긴급 구매는 300만 원 이하에 한하여 사후 품의할 수 있다.' }
+    ],
+    versions: [
+      { v: '1.2', effective: '2023-01-01', end: '2025-03-31', note: '계약 전결 300만 원 기준, 검수 단독 실시', overrides: {
+        '제11조': { text: '자재 구매 계약은 300만 원 이하 부서장 전결, 300만 원 초과 1,000만 원 이하 본부장 전결, 1,000만 원 초과 대표이사 결재로 한다.' },
+        '제14조': { text: '납품된 물품의 검수는 요청 부서가 실시하고 구매팀에 통보한다.' }
+      } },
+      { v: '1.3', effective: '2025-04-01', end: '', note: '계약 전결 한도 500만 원으로 상향, 공동 검수 의무화' }
+    ]
+  }),
+  mkDoc({
+    id: 'doc', code: 'DOC-008', title: '문서관리규정', category: '문서관리', dept: '총무팀',
+    tags: ['문서 분류', '보존 기간', '문서 배포', '배부대장'],
+    summary: '문서 구분·보존 기간·배포 절차 — 2024-12-31 폐지(정보보안규정·전자문서관리지침으로 대체)',
+    repealed: true, pages: 2,
+    articles: [
+      { no: '제3조', title: '문서의 구분', page: 1, text: '문서는 시행문, 내부문서, 대외문서로 구분한다.' },
+      { no: '제8조', title: '문서 보존 기간', page: 2, text: '일반 문서는 3년, 계약 관련 문서는 5년, 준영구 문서는 10년간 보존한다. 보존 기간이 끝난 문서는 폐기한다.' },
+      { no: '제10조', title: '문서 배포', page: 2, text: '확정된 문서는 문서관리 담당자를 통해 부서별로 배포하며, 수신 부서는 배부대장을 관리한다.' }
+    ],
+    versions: [
+      { v: '1.0', effective: '2019-01-01', end: '2024-12-31', repealed: true, note: '폐지 — 정보보안규정 및 전자문서관리지침으로 대체' }
+    ]
+  }),
+  mkDoc({
+    id: 'tsec', code: 'SEC-009', title: '대외비 기술보안 지침', category: '정보보안', dept: '정보보안팀',
+    access: 'manager',
+    tags: ['대외비', '반출', '기술자료', '저장매체', '클라우드'],
+    summary: '핵심기술자료(대외비 1급) 등급 분류, 사내 반입·반출 공동 승인, 외부 저장매체 보관 기준 [부서장 이상]',
+    review: '', pages: 3,
+    articles: [
+      { no: '제3조', title: '기술자료 등급', page: 1, text: '설계도면, 공정 자료, 원가 자료 등 핵심기술자료는 대외비 1급으로 분류한다.' },
+      { no: '제6조', title: '대외비 자료 반출 승인', page: 2, text: '대외비 1급 자료의 사내 반입·반출은 정보보안팀장과 해당 부서장의 공동 승인을 받아야 한다.' },
+      { no: '제9조', title: '외부 저장매체', page: 3, text: '대외비 자료는 승인된 암호화 저장매체에만 저장할 수 있으며, 개인 클라우드에 업로드하는 것을 금지한다.' }
+    ],
+    versions: [
+      { v: '1.1', effective: '2024-05-01', end: '2026-01-31', note: '부서장 단독 승인 기준', overrides: {
+        '제6조': { text: '대외비 1급 자료의 반출은 해당 부서장의 승인만으로 가능하다.' }
+      } },
+      { v: '1.2', effective: '2026-02-01', end: '', note: '정보보안팀장·부서장 공동 승인으로 강화' }
+    ]
+  }),
+  mkDoc({
+    id: 'exec', code: 'HR-010', title: '임원 보상 규정', category: '인사', dept: '인사팀',
+    access: 'admin',
+    tags: ['임원', '성과급', '보상', '퇴직금'],
+    summary: '등기·비등기 임원의 성과급 지급 범위와 퇴직금 기준 [관리자 전용]',
+    review: '', pages: 3,
+    articles: [
+      { no: '제2조', title: '적용대상', page: 1, text: '이 규정은 등기·비등기 임원의 보상에 적용한다.' },
+      { no: '제5조', title: '성과급', page: 2, text: '임원 성과급은 연간 영업이익 목표 달성률에 따라 기본급의 0~100% 범위에서 지급한다.' },
+      { no: '제8조', title: '퇴직금', page: 3, text: '임원의 퇴직금은 임원 취임 시 체결한 계약에 따른다.' }
+    ],
+    versions: [
+      { v: '1.0', effective: '2026-01-01', end: '', note: '제정' }
+    ]
+  })
+];
+
+/* 가상 규정 충돌 사례 (대시보드 경고 + 검색 결과 충돌 경고에 사용) */
+const CONFLICTS = [
+  { id: 'c1', topic: '미사용 연차 이월', a: { doc: 'hr', no: '제4조' }, b: { doc: 'wel', no: '제12조' },
+    detail: '인사관리규정은 미사용 연차유급휴가의 이월을 금지하나, 복리후생규정은 연 5일을 다음 연도 3월 31일까지 이월할 수 있다고 정하고 있습니다.',
+    depts: '인사팀 · 총무팀', query: '미사용 연차 이월', keys: ['연차', '이월'] },
+  { id: 'c2', topic: '국내 출장 숙박비 한도', a: { doc: 'trv', no: '제12조' }, b: { doc: 'wel', no: '제15조' },
+    detail: '출장여비규정은 1박 10만 원 한도, 복리후생규정은 1박 15만 원까지 지원으로 서로 다릅니다.',
+    depts: '재무팀 · 총무팀', query: '국내 출장 숙박비 한도', keys: ['숙박비', '숙박'] },
+  { id: 'c3', topic: '지출 결재 전결 한도', a: { doc: 'apr', no: '제7조' }, b: { doc: 'pur', no: '제11조' },
+    detail: '결재전결규정은 300만 원 이상을 대표이사 전결로, 구매관리규정은 500만 원 이하를 부서장 전결로 정하여 300만 원 초과~500만 원 구간의 전결권이 충돌합니다.',
+    depts: '재무팀 · 구매팀', query: '지출 결재 대표이사 전결', keys: ['전결', '결재', '지출'] }
+];
+
+const FAQS = [
+  { id: 'f1', q: '국내 출장 숙박비 한도는 얼마인가요?', count: 48, cat: '출장' },
+  { id: 'f2', q: '연차휴가는 다음 해로 이월할 수 있나요?', count: 41, cat: '인사' },
+  { id: 'f3', q: '업무용 USB 메모리 사용이 가능한가요?', count: 36, cat: '보안' },
+  { id: 'f4', q: '지출 결재는 얼마부터 대표이사 전결인가요?', count: 29, cat: '결재' },
+  { id: 'f5', q: '신입사원 안전보건교육은 몇 시간 받아야 하나요?', count: 25, cat: '안전' },
+  { id: 'f6', q: '자기개발비는 연간 얼마까지 지원되나요?', count: 21, cat: '복리후생' },
+  { id: 'f7', q: '경조휴가는 며칠인가요?', count: 18, cat: '복리후생' },
+  { id: 'f8', q: '비밀번호는 얼마나 자주 변경해야 하나요?', count: 15, cat: '보안' },
+  { id: 'f9', q: '아차사고 보고 포상금은 얼마인가요?', count: 12, cat: '안전' },
+  { id: 'f10', q: '출장비 정산은 언제까지 제출해야 하나요?', count: 9, cat: '출장' }
+];
+
+const QUICK_QUERIES = [
+  '국내 출장 숙박비 한도는?',
+  '미사용 연차 이월 되나요?',
+  '업무용 USB 사용 규정',
+  '지출 결재 대표이사 전결 기준',
+  '비밀번호 변경 주기',
+  '신입사원 안전보건교육 시간'
+];
+
+const DEPT_CONTACTS = [
+  { dept: '인사팀', ext: '1001' }, { dept: '총무팀', ext: '1102' }, { dept: '재무팀', ext: '1203' },
+  { dept: '정보보안팀', ext: '1304' }, { dept: '안전보건팀', ext: '1405' }, { dept: '구매팀', ext: '1506' }
+];
+const DEPT_HINTS = [
+  { keys: ['출장', '여비', '숙박비', '일비', '식비', '정산'], depts: ['재무팀', '인사팀'] },
+  { keys: ['연차', '휴가', '인사', '징계', '근로', '출근', '퇴직', '임원', '성과급'], depts: ['인사팀'] },
+  { keys: ['식대', '복리', '자기개발', '경조', '건강검진', '심리상담'], depts: ['총무팀'] },
+  { keys: ['보안', 'usb', '비밀번호', '계정', '대외비', '반출', '저장매체', '기술자료'], depts: ['정보보안팀'] },
+  { keys: ['안전', '환경', '위험성평가', 'msds', '화학', '소방', '대피', '아차사고'], depts: ['안전보건팀'] },
+  { keys: ['구매', '자재', '계약', '공급업체', '납품', '검수', '긴급'], depts: ['구매팀'] },
+  { keys: ['결재', '전결', '품의', '기안', '예산'], depts: ['재무팀'] },
+  { keys: ['문서', '보존', '기록'], depts: ['총무팀', '정보보안팀'] }
+];
+
+/* 한국어 검색 보조 — 동의어 확장 */
+const SYN = {
+  '연차': ['연차유급휴가', '유급휴가', '연차휴가'], '연차휴가': ['연차', '연차유급휴가'], '연차유급휴가': ['연차', '연차휴가'],
+  '휴가': ['연차', '연차유급휴가', '경조휴가', '병가'], '병가': ['병가', '휴가'], '휴직': ['휴직', '육아휴직'],
+  '숙박비': ['숙박'], '숙박': ['숙박비', '호텔'], '출장': ['여비', '출장비'], '출장비': ['출장', '여비', '일비', '정산서'],
+  '여비': ['출장', '출장비', '일비'], '일비': ['일비', '출장'], '식비': ['식비', '식대'], '식대': ['식대', '식비', '구내식당'],
+  'usb': ['저장매체', '외장하드'], '저장매체': ['usb', '외장하드'], '외장하드': ['usb', '저장매체'],
+  '비밀번호': ['패스워드', '계정'], '패스워드': ['비밀번호'], '계정': ['비밀번호', '계정'],
+  '결재': ['결재', '전결', '승인', '품의'], '전결': ['전결', '결재'], '품의': ['품의', '결재', '지출'],
+  '지출': ['지출', '품의', '결재'], '계약': ['계약', '구매', '전결'], '구매': ['구매', '자재', '계약', '공급업체'],
+  '자재': ['자재', '구매'], '교육': ['교육', '안전보건교육'], '안전교육': ['안전보건교육', '교육'], '안전보건교육': ['안전보건교육', '교육'],
+  '위험성평가': ['위험성평가'], 'msds': ['물질안전보건자료'], '물질안전보건자료': ['msds'],
+  '경조사': ['경조사', '경조휴가', '경조사비'], '경조휴가': ['경조휴가', '경조사'], '경조사비': ['경조사비', '경조사'],
+  '자기개발비': ['자기개발비', '교육', '도서'], '자기개발': ['자기개발비'], '건강검진': ['종합건강검진', '건강검진'],
+  '아차사고': ['아차사고', '포상금'], '보존': ['보존', '보관', '보존기간'], '보관': ['보존', '보관'], '문서': ['문서', '기안', '문서관리'],
+  '반출': ['대외비', '반출'], '대외비': ['대외비', '반출'], '기술자료': ['기술자료', '대외비'],
+  '임원': ['임원', '성과급', '보상'], '성과급': ['성과급', '임원'], '보상': ['보상', '성과급', '임원'],
+  '출퇴근': ['출근', '시차출퇴근', '근로시간'], '근로시간': ['근로시간', '소정근로시간', '출근'], '시차출퇴근': ['시차출퇴근', '출근'],
+  '징계': ['징계', '징계위원회'], '퇴직': ['퇴직', '인수인계'], '인수인계': ['인수인계', '퇴직'],
+  '검수': ['검수', '납품'], '납품': ['납품', '검수'], '공급업체': ['공급업체', '벤더'], '벤더': ['공급업체'],
+  '정산': ['정산', '정산서'], '교통비': ['교통비', 'ktx', '대중교통', '자가용'], '자가용': ['자가용', '교통비'],
+  '포상금': ['포상금', '포상'], '비상': ['비상', '소방', '대피', '비상대응'], '소방': ['소방', '대피', '훈련'],
+  '이월': ['이월', '연차'], '출산': ['출산', '출산전후휴가'], '육아': ['육아휴직', '휴직'],
+  '보안': ['정보보안'], '환경': ['환경안전', '안전'], '안전': ['안전보건', '환경안전보건'], '문서관리': ['문서'],
+  '위반': ['위반', '징계', '경고'], '교육시간': ['교육', '안전보건교육'], '시간': ['시간'],
+  '신입사원': ['신규', '채용', '신규채용자'], '신규': ['신입사원', '신규 채용'], '변경': ['변경하여야', '변경'], '제출': ['제출하여야', '제출'], '받아야': ['받아야', '이수'], '주기': ['마다', '변경'], '며칠': ['일', '일간'], '기간': ['기간', '이내'], '종류': ['구분', '종류'], '자주': ['주기', '마다']
+};
+
+const STOP = new Set(['은', '는', '이', '가', '을', '를', '의', '에', '에서', '으로', '로', '와', '과', '도', '만', '까지', '부터', '에게', '한테', '보다', '처럼', '같이', '및', '그리고', '또는', '어떻게', '얼마', '얼마나', '얼마부터', '얼마까지', '며칠', '언제', '언제까지', '어디', '무엇', '뭐', '뭐야', '하나요', '인가요', '되나요', '인지', '인가', '알려줘', '알려주세요', '있나요', '있어요', '할까요', '한가요', '까요', '경우', '대하여', '관련', '관한', '때', '수', '것', '등', '좀', '가능', '있습니다', '합니다', '요', '며', '고', '나', '다', '자주', '그리고', '그', '저', '이런', '어떤', '얼마정도']);
+const SUFFIX_RE = /(에서는|에서도|으로는|으로도|까지는|부터는|에게는|한테는|이라는|이라고|인가요|하나요|되나요|인지요|할까요|한가요|있나요|있어요|알려줘|알려주세요|입니다|입니까|하는지|은지|는지|하는|된다|한다|인가|이랑|해야|하여야|하여|까요|나요|어요|아요|은|는|이|가|을|를|의|에|로|도|만|와|과)$/;
+/* 형태소처럼 끝나지만 통째로 써야 하는 규정 용어(불필요한 조사 제거 방지) */
+const PROTECT = new Set(['휴가', '경조휴가', '연차휴가', '연차유급휴가', '출산전후휴가', '위험성평가', '한도', '품의', '병가', '기준', '기간']);
+
+/* ============================================================
+   utilities
+   ============================================================ */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function todayStr() { const d = new Date(); const p = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); }
+function fmtDateTime(ts) { if (!ts) return ''; const d = new Date(ts); const p = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); }
+function daysUntil(dateStr) { if (!dateStr) return null; const t = new Date(dateStr + 'T00:00:00'); const n = new Date(); const a = new Date(n.getFullYear(), n.getMonth(), n.getDate()); return Math.round((t - a) / 86400000); }
+function uid(pfx) { return (pfx || 'id') + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function deep(o) { return JSON.parse(JSON.stringify(o)); }
+function decodeXml(s) { return String(s || '').replace(/&#x([0-9a-fA-F]+);/g, (m, h) => String.fromCharCode(parseInt(h, 16))).replace(/&#(\d+);/g, (m, d) => String.fromCharCode(parseInt(d, 10))).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&'); }
+function fmtBytes(n) { n = Number(n) || 0; if (n < 1024) return n + 'B'; if (n < 1024 * 1024) return (n / 1024).toFixed(1) + 'KB'; return (n / 1024 / 1024).toFixed(1) + 'MB'; }
+
+let toastTimer = null;
+function toast(msg, kind) {
+  const el = $('#toast'); if (!el) return;
+  el.textContent = msg; el.className = 'toast' + (kind ? ' ' + kind : ''); el.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.hidden = true; }, 3200);
+}
+
+/* ============================================================
+   state + persistence
+   ============================================================ */
+let S = null;
+let BACKEND = false, SERVER_OK = false, _saveTimer = null, _lastServerSave = '';
+let AI = { configured: false, masked: '', model: AI_MODELS[0], models: AI_MODELS.slice(), source: 'none' };
+let ui = {
+  screen: 'dash',
+  evidence: null,
+  search: null, searchAi: null, aiBusy: false, aiToken: 0,
+  lib: { cat: 'all', status: 'all', perm: 'all', q: '', open: null },
+  hist: { docId: 'hr' },
+  upload: null,
+  pendingImport: null,
+  pendingDelete: null,
+  pendingReset: false
+};
+
+function seedStore() {
+  const faqStats = {}; FAQS.forEach(f => { faqStats[f.id] = f.count; });
+  return { v: STORE_VER, docs: deep(SEED_DOCS), deletedLog: [], faqStats, recentSearches: [], role: 'user', updatedAt: 0 };
+}
+function normalizeStore(raw) {
+  if (!raw || !Array.isArray(raw.docs)) return null;
+  const s = raw;
+  s.v = STORE_VER;
+  if (!Array.isArray(s.deletedLog)) s.deletedLog = [];
+  if (!s.faqStats || typeof s.faqStats !== 'object') s.faqStats = {};
+  if (!Array.isArray(s.recentSearches)) s.recentSearches = [];
+  if (!s.role || !(s.role in ROLE_RANK)) s.role = 'user';
+  if (!s.updatedAt) s.updatedAt = Date.now();
+  s.docs.forEach(d => {
+    if (!d.access || !(d.access in ACCESS_RANK)) d.access = 'public';
+    if (!Array.isArray(d.versions)) d.versions = [];
+    if (typeof d.repealed !== 'boolean') d.repealed = false;
+    if (!Array.isArray(d.tags)) d.tags = [];
+    d.versions.forEach(v => { if (!Array.isArray(v.articles)) v.articles = []; });
+  });
+  return s;
+}
+function loadLocalStore() {
+  try { const raw = localStorage.getItem(LS_KEY); if (!raw) return null; return normalizeStore(JSON.parse(raw)); } catch (e) { return null; }
+}
+
+let _dbp = null;
+function idbOpen() {
+  if (_dbp) return _dbp;
+  _dbp = new Promise((res, rej) => {
+    if (typeof indexedDB === 'undefined') { rej(new Error('no indexedDB')); return; }
+    const r = indexedDB.open('suviol-ai-rules', 1);
+    r.onupgradeneeded = () => { try { r.result.createObjectStore('kv'); } catch (e) {} };
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error || new Error('idb error'));
+  });
+  return _dbp;
+}
+async function idbSet(k, v) {
+  try {
+    const db = await idbOpen();
+    await new Promise((res, rej) => {
+      const tx = db.transaction('kv', 'readwrite');
+      tx.objectStore('kv').put(v, k);
+      tx.oncomplete = () => res(true);
+      tx.onerror = () => rej(tx.error);
+    });
+    return true;
+  } catch (e) { return false; }
+}
+async function idbGet(k) {
+  try {
+    const db = await idbOpen();
+    return await new Promise((res, rej) => {
+      const tx = db.transaction('kv', 'readonly');
+      const rq = tx.objectStore('kv').get(k);
+      rq.onsuccess = () => res(rq.result || null);
+      rq.onerror = () => rej(rq.error);
+    });
+  } catch (e) { return null; }
+}
+
+function persist(reason) {
+  if (!S) return;
+  S.updatedAt = Date.now();
+  try { localStorage.setItem(LS_KEY, JSON.stringify(S)); }
+  catch (e) { toast('브라우저 저장 공간이 부족합니다. 큰 문서는 본문을 줄여 주세요.', 'red'); }
+  idbSet(LS_KEY, S);
+  if (BACKEND) { clearTimeout(_saveTimer); _saveTimer = setTimeout(pushServerState, 450); }
+  updateSyncUI();
+}
+async function pushServerState() {
+  if (!BACKEND || !S) return;
+  try {
+    const r = await fetch('api/state', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ state: S }) });
+    const j = await r.json().catch(() => ({}));
+    if (j && j.ok) { SERVER_OK = true; _lastServerSave = j.saved_at || ''; }
+    else { SERVER_OK = false; if (j && j.code === 'too_large') toast(j.message || '데이터가 너무 큽니다.', 'red'); }
+  } catch (e) { SERVER_OK = false; }
+  updateSyncUI();
+}
+function updateSyncUI() {
+  const dot = $('#syncDot');
+  if (dot) {
+    dot.className = 'sync-dot' + (BACKEND ? (SERVER_OK ? '' : ' off') : ' off');
+    dot.title = BACKEND ? (SERVER_OK ? '미니앱 백엔드에 저장됨' : '백엔드 동기화 대기') : '브라우저에 저장됨 (단독 모드)';
+  }
+  updateAdminStorage();
+}
+
+/* ============================================================
+   backend + AI
+   ============================================================ */
+async function initServer() {
+  if (STANDALONE) return null;
+  if (typeof window !== 'undefined' && window.initialData && window.initialData.ok && window.initialData.app === APP_ID) return window.initialData;
+  try {
+    const r = await fetch('api/load', { cache: 'no-store' });
+    if (!r.ok) return null;
+    const j = await r.json();
+    if (j && j.ok && j.app === APP_ID) return j;
+  } catch (e) {}
+  return null;
+}
+function adoptAi(serverAi) {
+  if (serverAi && typeof serverAi === 'object') {
+    AI = { configured: !!serverAi.configured, masked: serverAi.masked || '', model: AI_MODELS.includes(serverAi.model) ? serverAi.model : AI_MODELS[0], models: (serverAi.models && serverAi.models.length ? serverAi.models : AI_MODELS.slice()), source: 'backend' };
+  }
+}
+function loadAiStandalone() {
+  let k = '', m = '';
+  try { k = localStorage.getItem(LS_AI_KEY) || ''; m = localStorage.getItem(LS_AI_MODEL) || ''; } catch (e) {}
+  AI = { configured: !!k, masked: maskKey(k), model: AI_MODELS.includes(m) ? m : AI_MODELS[0], models: AI_MODELS.slice(), source: 'browser' };
+}
+function maskKey(k) { k = String(k || ''); if (!k) return ''; if (k.length <= 8) return '•'.repeat(k.length); return k.slice(0, 4) + '•'.repeat(8) + k.slice(-4); }
+function keyProblem(key) {
+  if (!key || /\s/.test(key)) return 'API 키가 비어 있거나 공백이 포함되어 있습니다.';
+  if (!/^(AIza|AQ\.)/.test(key)) return 'Google Gemini API 키는 AIza 또는 AQ. 로 시작합니다. aistudio.google.com/apikey 에서 발급한 키를 복사하세요.';
+  if (key.length < 20 || key.length > 120) return 'Gemini API 키 길이가 올바르지 않습니다.';
+  return '';
+}
+async function apiPost(path, body) {
+  const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  let j = {}; try { j = await r.json(); } catch (e) {}
+  if (!j || typeof j !== 'object') j = { ok: false, message: '서버 응답을 해석하지 못했습니다.' };
+  j._status = r.status;
+  return j;
+}
+
+const SYSTEM_PROMPT_CLIENT = '당신은 SUVIOL AI RULES의 사내 규정 검색 도우미입니다.\n규칙:\n1. 아래에 제공된 [근거 조항]만 사용하여 한국어로 3~6문장으로 간결하게 답하세요.\n2. 답변 첫머리에 \'[가상 테스트 규정]\' 배지를 붙이세요. 이 규정들은 실제 사내 규정이 아닌 가상 테스트 데이터입니다.\n3. 근거에 나온 규정명·조항 번호·시행일을 반드시 함께 밝히세요.\n4. 근거 조항에 없는 내용은 추측하지 말고 \'제공된 근거만으로는 확인할 수 없습니다. 담당 부서에 확인이 필요합니다.\'라고 답하세요.\n5. 두 규정의 내용이 서로 다르면(충돌) 그 사실을 명확히 경고하세요.\n6. 구버전·폐지된 규정을 인용할 때는 \'구버전\' 또는 \'폐지\'임을 반드시 표시하세요.';
+function buildPromptClient(query, evidence) {
+  const lines = ['[질문]', String(query || '').slice(0, 400), '', '[근거 조항]'];
+  evidence.slice(0, 10).forEach((ev, i) => {
+    lines.push((i + 1) + ') ' + String(ev.title || '').slice(0, 80) + ' ' + String(ev.article || '').slice(0, 80) + ' | 상태: ' + String(ev.status || '').slice(0, 40) + ' | 시행일: ' + String(ev.effective || '').slice(0, 20) + ' | 페이지: ' + String(ev.page || ''));
+    lines.push('   ' + String(ev.text || '').slice(0, 700));
+  });
+  lines.push('', '위 근거 조항만 사용하여 답하세요. 근거가 부족하면 부족하다고 말하세요.');
+  return lines.join('\n');
+}
+async function aiCall(query, evidence) {
+  if (BACKEND) return await apiPost('api/ai/ask', { query, evidence });
+  const key = (() => { try { return localStorage.getItem(LS_AI_KEY) || ''; } catch (e) { return ''; } })();
+  if (!key) return { ok: false, code: 'no_key', message: 'Gemini API 키가 연결되지 않았습니다. 관리자 설정에서 키를 저장하세요.' };
+  const model = AI.model || AI_MODELS[0];
+  const url = ('https://' + 'generativelanguage.googleapis.com/v1beta/models/') + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(key);
+  const gen = { temperature: 0.2, maxOutputTokens: 900 };
+  if (model.indexOf('flash') >= 0 && model.indexOf('lite') < 0) gen.thinkingConfig = { thinkingBudget: 0 };
+  const payload = { contents: [{ role: 'user', parts: [{ text: buildPromptClient(query, evidence) }] }], generationConfig: gen, systemInstruction: { parts: [{ text: SYSTEM_PROMPT_CLIENT }] } };
+  const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 9000);
+  try {
+    const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), signal: ctl.signal });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      const msg = (j && j.error && j.error.message) || ('Gemini 오류 ' + r.status);
+      return { ok: false, code: r.status === 429 ? 'quota' : (r.status === 400 || r.status === 403 ? 'auth' : 'api'), message: 'Gemini 호출 실패(' + r.status + '): ' + String(msg).slice(0, 160) };
+    }
+    const cand = (j.candidates || [{}])[0];
+    const text = (((cand.content || {}).parts) || []).map(p => p.text || '').join('').trim();
+    if (!text) return { ok: false, code: 'empty', message: 'Gemini가 빈 응답을 보냈습니다.' };
+    return { ok: true, text, model, ms: 0 };
+  } catch (e) {
+    return { ok: false, code: 'network', message: 'Gemini 호출 실패: ' + String((e && e.message) || e).slice(0, 160) };
+  } finally { clearTimeout(tm); }
+}
+
+/* ============================================================
+   access control / status helpers
+   ============================================================ */
+function canAccess(doc) { return ROLE_RANK[S.role] >= ACCESS_RANK[doc.access || 'public']; }
+function curIdx(doc) { return doc.versions.length - 1; }
+function curVer(doc) { return doc.versions[curIdx(doc)]; }
+function docStatus(doc) { if (doc.repealed) return 'repealed'; return doc.versions.length > 1 ? 'amended' : 'active'; }
+function statusText(doc) { const st = docStatus(doc); return st === 'repealed' ? '폐지' : (st === 'amended' ? '개정' : '시행중'); }
+function statusBadge(doc) {
+  const st = docStatus(doc);
+  if (st === 'repealed') return '<span class="badge b-red">폐지</span>';
+  if (st === 'amended') return '<span class="badge b-green">시행중</span><span class="badge b-yellow">개정 이력 ' + doc.versions.length + '건</span>';
+  return '<span class="badge b-green">시행중</span>';
+}
+function sourceBadge(doc) {
+  return doc.virtual ? '<span class="badge b-virt">[가상 테스트 규정]</span>' : '<span class="badge b-blue">[업로드 문서]</span>';
+}
+function accessBadge(doc) {
+  const a = doc.access || 'public';
+  if (a === 'admin') return '<span class="badge b-red">관리자 전용</span>';
+  if (a === 'manager') return '<span class="badge b-yellow">부서장 이상</span>';
+  return '<span class="badge b-gray">전체 열람</span>';
+}
+function findDoc(id) { return S.docs.find(d => d.id === id) || null; }
+function findArt(doc, vi, no) { const v = doc.versions[vi]; if (!v) return null; return v.articles.find(a => a.no === no) || null; }
+
+/* ============================================================
+   search engine (built-in, 100% browser)
+   ============================================================ */
+function tokenize(q) {
+  const s = String(q || '').toLowerCase().replace(/[?？!！.,~"'“”‘’()\[\]{}:;·…\/\\]/g, ' ').replace(/\s+/g, ' ').trim();
+  const raw = s.split(' ').filter(Boolean);
+  const orig = new Set();
+  const groups = {};
+  raw.forEach(w => {
+    let st = w;
+    if (!PROTECT.has(w)) {
+      st = w.replace(SUFFIX_RE, '');
+      if (st.length < 2) st = w;
+    }
+    if (st.length < 2 && !/[a-z0-9]/.test(st)) return;
+    if (STOP.has(st)) return;
+    orig.add(st);
+  });
+  orig.forEach(t => {
+    const g = new Set([t]);
+    (SYN[t] || []).forEach(x => { if (!STOP.has(x) && x.length >= 2) g.add(x); });
+    groups[t] = Array.from(g);
+  });
+  const terms = new Set();
+  Object.values(groups).forEach(g => g.forEach(x => terms.add(x)));
+  return { raw, orig: Array.from(orig), terms: Array.from(terms), groups };
+}
+function termHit(term, text) {
+  if (!text) return 0;
+  const t = String(text).toLowerCase();
+  if (t.indexOf(term) >= 0) return 1;
+  if (term.length >= 3 && /[가-힣]/.test(term)) {
+    let hit = 0, n = 0;
+    for (let i = 0; i < term.length - 1; i++) { n++; if (t.indexOf(term.slice(i, i + 2)) >= 0) hit++; }
+    const ratio = n ? hit / n : 0;
+    if (ratio >= 0.66) return 0.65 * ratio;
+  }
+  return 0;
+}
+function guessDepts(q) {
+  const t = String(q || '').toLowerCase(); const out = [];
+  DEPT_HINTS.forEach(h => { if (h.keys.some(k => t.indexOf(k) >= 0)) h.depts.forEach(d => { if (out.indexOf(d) < 0) out.push(d); }); });
+  return out.length ? out : ['인사팀', '총무팀'];
+}
+function conflictSide(ref) {
+  const doc = findDoc(ref.doc);
+  if (!doc) return null;
+  const vi = curIdx(doc); const ver = doc.versions[vi]; const art = ver.articles.find(a => a.no === ref.no) || null;
+  const ok = canAccess(doc);
+  return {
+    docId: doc.id, docTitle: doc.title, artNo: ref.no, artTitle: art ? art.title : '', ver: ver.v, effective: ver.effective,
+    status: doc.repealed ? '폐지' : (docStatus(doc) === 'amended' ? '개정' : '시행중'), page: art ? art.page : 1,
+    accessible: ok, text: ok && art ? art.text : ''
+  };
+}
+function searchStore(query) {
+  const tk = tokenize(query);
+  const entries = [];
+  S.docs.forEach(doc => { doc.versions.forEach((ver, vi) => { ver.articles.forEach(art => { entries.push({ doc, vi, ver, art, cur: vi === doc.versions.length - 1 }); }); }); });
+  const curEntries = entries.filter(e => e.cur && !e.doc.repealed);
+  const N = Math.max(1, curEntries.length);
+  const idfs = {};
+  tk.terms.forEach(t => {
+    let df = 0;
+    curEntries.forEach(e => {
+      const hay = e.art.title + ' ' + e.art.text + ' ' + e.doc.title + ' ' + (e.doc.tags || []).join(' ');
+      if (termHit(t, hay) > 0) df++;
+    });
+    idfs[t] = Math.log(1 + N / (1 + df)) + 0.35;
+  });
+  const MIN = 2.0;
+  const scored = [];
+  entries.forEach(e => {
+    const access = canAccess(e.doc);
+    let sc = 0, artSc = 0, matchedOrig = 0;
+    const docMeta = e.doc.title + ' ' + (e.doc.tags || []).join(' ') + ' ' + e.doc.category;
+    if (access) {
+      tk.terms.forEach(t => {
+        const idf = idfs[t] || 1.5;
+        const ht = termHit(t, e.art.title);
+        const hx = termHit(t, e.art.text);
+        const artLocal = ht * 2.4 + hx * 3.2;
+        if (artLocal > 0) {
+          sc += artLocal * idf; artSc += artLocal * idf;
+          const hd = termHit(t, docMeta);
+          if (hd > 0) sc += 1.5 * hd * idf;   /* 문서명·태그 보너스는 조항 자체가 일치할 때만 */
+        }
+      });
+      tk.orig.forEach(t => {
+        const g = tk.groups[t] || [t];
+        const hay = e.art.title + ' ' + e.art.text + ' ' + docMeta;
+        if (g.some(x => termHit(x, hay) > 0)) matchedOrig++;
+      });
+    } else {
+      tk.terms.forEach(t => { const hd = termHit(t, docMeta); if (hd > 0) sc += (2.4 * hd) * (idfs[t] || 1.5); });
+      tk.orig.forEach(t => { const g = tk.groups[t] || [t]; if (g.some(x => termHit(x, docMeta) > 0)) matchedOrig++; });
+    }
+    if (sc > 0) scored.push({ doc: e.doc, vi: e.vi, ver: e.ver, art: e.art, cur: e.cur, score: sc, artScore: artSc, coverage: tk.orig.length ? matchedOrig / tk.orig.length : 1, access });
+  });
+  const accessible = scored.filter(x => x.access && x.score >= MIN);
+  /* 접근권한 제한 문서: 현행 버전 + 문서 단위로 묶어서 표시(내용은 노출하지 않음) */
+  const resMap = {};
+  scored.filter(x => !x.access && x.cur && x.score >= MIN).sort((a, b) => b.score - a.score).forEach(x => { if (!resMap[x.doc.id]) resMap[x.doc.id] = x; });
+  const restricted = Object.values(resMap).sort((a, b) => b.score - a.score);
+  const current = accessible.filter(x => x.cur && !x.doc.repealed).sort((a, b) => b.score - a.score).slice(0, 6);
+  const old = accessible.filter(x => !x.cur && !x.doc.repealed).sort((a, b) => b.score - a.score).slice(0, 3);
+  const repealed = accessible.filter(x => x.doc.repealed && x.score >= 8).sort((a, b) => b.score - a.score).slice(0, 3);
+  const topPool = current.concat(old, repealed).sort((a, b) => b.score - a.score);
+  let top = current[0] || topPool[0] || null;
+  let repealedTop = false;
+  if (top && repealed[0] && !top.doc.repealed && repealed[0].score > top.score * 2.5) { top = repealed[0]; repealedTop = true; }
+  let confidence = 'none';
+  if (top) {
+    if (top.doc.repealed) confidence = 'repealed';
+    else {
+      const maxScore = scored.reduce((m, x) => Math.max(m, x.score), 0) || 1;
+      const ratio = top.score / maxScore;
+      if (top.score >= 9 && top.coverage >= 0.5 && ratio >= 0.7) confidence = 'strong';
+      else if (top.score >= MIN) confidence = 'partial';
+    }
+  }
+  if (!top && restricted.length) confidence = 'restricted';
+  const conflicts = [];
+  const qLow = String(query || '').toLowerCase();
+  const qTokens = tk.orig.concat(tk.terms);
+  CONFLICTS.forEach(c => {
+    const keyHit = (c.keys || []).some(k => qLow.indexOf(k) >= 0 || qTokens.indexOf(k) >= 0);
+    if (!keyHit) return;
+    const hitSide = ref => accessible.some(x => x.cur && !x.doc.repealed && x.doc.id === ref.doc && x.art.no === ref.no && x.artScore >= 3.5 && (x.score >= 9) && (top && x.artScore >= top.artScore * 0.35));
+    if (hitSide(c.a) || hitSide(c.b)) {
+      const a = conflictSide(c.a), b = conflictSide(c.b);
+      if (a && b) conflicts.push({ id: c.id, topic: c.topic, detail: c.detail, depts: c.depts, a, b });
+    }
+  });
+  return { query, tk, current, old, repealed, restricted: restricted.slice(0, 3), top, repealedTop, confidence, conflicts, deptHint: guessDepts(query), maxScore: scored.reduce((m, x) => Math.max(m, x.score), 0) || 1 };
+}
+function splitSentences(t) { return String(t || '').split(/(?<=[.!?。])\s+|\n+/).map(s => s.trim()).filter(Boolean); }
+function pickSentence(text, terms) {
+  const sents = splitSentences(text);
+  if (!sents.length) return String(text || '');
+  let best = sents[0], bs = -1;
+  sents.forEach(s => { let sc = 0; terms.forEach(t => { sc += termHit(t, s); }); if (sc > bs) { bs = sc; best = s; } });
+  return best;
+}
+function highlightTerms(text, terms) {
+  let out = esc(text);
+  const list = (terms || []).filter(t => t && t.length >= 2).slice().sort((a, b) => b.length - a.length);
+  if (!list.length) return out;
+  const re = new RegExp('(' + list.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'gi');
+  return out.replace(re, '<mark>$1</mark>');
+}
+function highlightWithSentence(text, terms) {
+  const sent = pickSentence(text, terms);
+  const parts = String(text || '').split(sent);
+  if (parts.length < 2) return highlightTerms(text, terms);
+  return highlightTerms(parts[0], terms) + '<mark class="sent">' + highlightTerms(sent, terms) + '</mark>' + parts.slice(1).map(p => highlightTerms(p, terms)).join(esc(sent));
+}
+
+/* ============================================================
+   evidence panel
+   ============================================================ */
+function setEvidence(docId, vi, no, terms, opts) {
+  ui.evidence = { docId, vi, no, terms: terms || [], query: (opts && opts.query) || '' };
+  renderEvidence();
+}
+function clearEvidence() { ui.evidence = null; renderEvidence(); }
+function evidenceHtml() {
+  const ev = ui.evidence;
+  if (!ev) {
+    return '<div class="ev-empty"><b>원문 근거 · 조항</b>검색 결과 카드나 규정 자료실에서 조항을 선택하면 원문이 여기에 표시되고, 질문과 일치하는 문장이 노란색으로 강조됩니다.<br><br>모든 규정은 실제 사내 규정이 아닌 <b style="display:inline;color:#ffe28a">[가상 테스트 규정]</b>입니다.</div>';
+  }
+  const doc = findDoc(ev.docId);
+  if (!doc) return '<div class="ev-empty">선택한 문서를 찾을 수 없습니다.</div>';
+  if (!canAccess(doc)) {
+    return '<div class="ev-notice locked">' + ICONS.lock + ' 이 문서는 <b>' + esc(ACCESS_LABEL[doc.access]) + '</b> 권한이 필요합니다. 현재 권한: ' + esc(ROLE_LABEL[S.role]) + '. 관리자 설정에서 권한을 전환해 확인할 수 있습니다.</div>';
+  }
+  const vi = Math.max(0, Math.min(doc.versions.length - 1, ev.vi == null ? curIdx(doc) : ev.vi));
+  const ver = doc.versions[vi];
+  const art = ver.articles.find(a => a.no === ev.no) || ver.articles[0];
+  if (!art) return '<div class="ev-empty">조항을 찾을 수 없습니다.</div>';
+  const isCur = vi === doc.versions.length - 1;
+  const latest = doc.versions[curIdx(doc)];
+  let html = '';
+  html += '<div class="ev-doc-head">' + sourceBadge(doc) + (doc.uploaded ? '<span class="badge b-blue">업로드</span>' : '') + statusBadge(doc) + (isCur ? '' : '<span class="badge b-yellow">구버전 v' + esc(ver.v) + '</span>') + '<span class="badge b-gray">v' + esc(ver.v) + '</span>' + accessBadge(doc) + '</div>';
+  html += '<div class="ev-doc-title">' + esc(doc.title) + '</div>';
+  html += '<div class="ev-doc-meta"><span>시행일 ' + esc(ver.effective) + (ver.end ? ' ~ ' + esc(ver.end) : ' ~') + '</span><span>·</span><span>담당 ' + esc(doc.dept || '-') + '</span><span>·</span><span>p.' + esc(art.page) + '</span><span>·</span><span>' + esc(doc.code || '') + '</span></div>';
+  if (doc.repealed) html += '<div class="ev-notice repealed">' + ICONS.warn + ' <b>폐지된 규정</b>입니다 — ' + esc(ver.end || '') + ' 폐지. 현행 규정이 아닙니다. (' + esc(ver.note || '') + ')</div>';
+  else if (!isCur) html += '<div class="ev-notice old">' + ICONS.warn + ' <b>구버전 v' + esc(ver.v) + '</b> (' + esc(ver.effective) + ' ~ ' + esc(ver.end || '') + ') — 현행은 v' + esc(latest.v) + ' (' + esc(latest.effective) + ' 시행)입니다. <button type="button" class="btn sm yellow" data-act="ev-latest" data-doc="' + esc(doc.id) + '" data-no="' + esc(art.no) + '" style="margin-left:6px">현행 조항 보기</button></div>';
+  html += '<div class="ev-art-no">' + esc(art.no) + ' <span>' + esc(art.title) + '</span></div>';
+  html += '<div class="ev-text">' + highlightWithSentence(art.text, ev.terms) + '</div>';
+  html += '<div class="ev-source">' + sourceBadge(doc) + '<span>' + esc(doc.title) + ' v' + esc(ver.v) + ' · p.' + esc(art.page) + ' · 원문 근거</span></div>';
+  const rel = relatedDocs(doc, 3);
+  if (rel.length) {
+    html += '<div class="ev-section"><h4>관련 규정</h4>';
+    rel.forEach(r => {
+      const ok = canAccess(r);
+      html += '<button type="button" class="rel-chip" data-act="ev-doc" data-doc="' + esc(r.id) + '">' + (ok ? '' : ICONS.lock + ' ') + esc(r.title) + ' <span class="tiny">' + (ok ? (r.versions.length > 1 ? r.versions.length + '개 버전' : 'v' + r.versions[0].v) : esc(ACCESS_LABEL[r.access])) + '</span></button>';
+    });
+    html += '</div>';
+  }
+  if (!isCur) html += '<div class="ev-actions"><button type="button" class="btn sm" data-act="ev-latest" data-doc="' + esc(doc.id) + '" data-no="' + esc(art.no) + '">현행 v' + esc(latest.v) + ' 조항 보기</button></div>';
+  return html;
+}
+function relatedDocs(doc, n) {
+  const out = [];
+  S.docs.forEach(d => {
+    if (d.id === doc.id) return;
+    let sc = 0;
+    if (d.category === doc.category) sc += 2;
+    (d.tags || []).forEach(t => { if ((doc.tags || []).indexOf(t) >= 0) sc += 2; if ((doc.tags || []).indexOf(t) >= 0 && doc.title.indexOf(t) >= 0) sc += 1; });
+    if (sc > 0) out.push({ d, sc });
+  });
+  out.sort((a, b) => b.sc - a.sc);
+  return out.slice(0, n).map(x => x.d);
+}
+function renderEvidence() {
+  const html = evidenceHtml();
+  const a = $('#evDesktopInner'); if (a) a.innerHTML = html;
+  const b = $('#evSheetInner'); if (b) b.innerHTML = html;
+  document.querySelectorAll('.result-card').forEach(c => {
+    const on = ui.evidence && c.dataset.doc === ui.evidence.docId && c.dataset.no === ui.evidence.no && String(ui.evidence.vi) === String(c.dataset.vi);
+    c.classList.toggle('selected', !!on);
+  });
+}
+function openSheet() {
+  const sh = $('#evSheet'), bd = $('#sheetBackdrop');
+  if (!sh) return;
+  sh.hidden = false; bd.hidden = false;
+  requestAnimationFrame(() => sh.classList.add('open'));
+}
+function closeSheet() {
+  const sh = $('#evSheet'), bd = $('#sheetBackdrop');
+  if (!sh || sh.hidden) return;
+  sh.classList.remove('open');
+  setTimeout(() => { sh.hidden = true; bd.hidden = true; }, 200);
+}
+
+/* ============================================================
+   navigation + shared render
+   ============================================================ */
+function injectLogo() { $$('[data-logo]').forEach(el => { el.innerHTML = suviolLogoSvg(); }); }
+function buildNav() {
+  const side = $('#sideNav');
+  if (side) side.innerHTML = SCREENS.map(s => `<button type="button" class="nav-item" data-nav="${s.id}" data-testid="nav-${s.id}">${s.icon}<span>${esc(s.label)}</span></button>`).join('');
+  const mob = $('#mobnav');
+  if (mob) mob.innerHTML = SCREENS.map(s => `<button type="button" data-nav="${s.id}" data-testid="mnav-${s.id}" aria-label="${esc(s.label)}">${s.icon}<span>${esc(s.nav)}</span></button>`).join('');
+  renderSideFoot();
+}
+function renderSideFoot() {
+  const el = $('#sideFoot'); if (!el || !S) return;
+  el.innerHTML = '<div class="role-line"><span class="sync-dot ' + (BACKEND ? '' : 'off') + '" style="width:8px;height:8px"></span>현재 권한 · <b>' + esc(ROLE_LABEL[S.role]) + '</b></div>가상 테스트 규정 ' + SEED_DOCS.length + '종 기반<br>실제 사내 규정·개인정보 없음';
+}
+function renderTopbar() {
+  const rc = $('#roleChip'); if (rc) rc.textContent = ROLE_LABEL[S.role];
+  const tt = $('#topTitle'); if (tt) { const s = SCREENS.find(x => x.id === ui.screen) || SCREENS[0]; tt.textContent = s.label; }
+}
+function renderAll() { renderTopbar(); renderSideFoot(); renderScreen(ui.screen); renderEvidence(); updateSyncUI(); }
+function navigate(id) {
+  if (!SCREENS.some(s => s.id === id)) id = 'dash';
+  ui.screen = id;
+  $$('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + id));
+  $$('[data-nav]').forEach(b => { const on = b.dataset.nav === id; b.classList.toggle('active', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  renderTopbar();
+  renderScreen(id);
+  if (id !== 'search') closeSheet();
+  try { history.replaceState(null, '', '#' + id); } catch (e) {}
+  window.scrollTo(0, 0);
+}
+function renderScreen(id) {
+  switch (id) {
+    case 'dash': renderDash(); break;
+    case 'search': renderSearchChrome(); if (ui.search) renderSearchResults(ui.search); else renderSearchIdle(); break;
+    case 'library': renderLibraryCats(); { const inp = $('#libSearch'); if (inp && inp.value !== ui.lib.q) inp.value = ui.lib.q; } renderLibList(); break;
+    case 'upload': renderUploadStatus(); renderManage(); break;
+    case 'history': renderHistory(); break;
+    case 'faq': renderFaq(); break;
+    case 'admin': renderAdmin(); break;
+  }
+}
+
+/* ============================================================
+   dashboard
+   ============================================================ */
+function docCounts() {
+  const c = { active: 0, amended: 0, repealed: 0, total: S.docs.length };
+  S.docs.forEach(d => { c[docStatus(d)]++; });
+  return c;
+}
+function faqList() {
+  return FAQS.map(f => ({ id: f.id, q: f.q, cat: f.cat, count: (S.faqStats && S.faqStats[f.id] != null) ? Number(S.faqStats[f.id]) : f.count })).sort((a, b) => b.count - a.count);
+}
+function renderDash() {
+  const c = docCounts();
+  const faqs = faqList().slice(0, 5);
+  const recent = (S.recentSearches || []).slice(0, 6);
+  const dueSoon = S.docs.filter(d => !d.repealed && d.review).map(d => ({ d, days: daysUntil(d.review) })).filter(x => x.days != null && x.days <= 45).sort((a, b) => a.days - b.days);
+  const totalBar = Math.max(1, c.active + c.amended + c.repealed);
+  let html = '';
+  html += `<div class="card hero-card">
+    <div class="hero-kicker">${ICONS.search} SUVIOL AI RULES · 기준일 ${esc(todayStr())}</div>
+    <h2>사내 규정을 자연어로 찾고, 근거 조항과 충돌까지 한눈에</h2>
+    <p>모든 문서는 실제 회사 규정이 아닌 <b>[가상 테스트 규정]</b>입니다. 검색·요약·원문 열람 모두 현재 권한(${esc(ROLE_LABEL[S.role])})에 맞게 필터링됩니다.</p>
+    <div class="kpis">
+      <div class="kpi k-total"><div class="k-num" data-testid="kpi-total">${c.total}</div><div class="k-lbl">전체 규정</div></div>
+      <div class="kpi k-green"><div class="k-num" data-testid="kpi-active">${c.active}</div><div class="k-lbl">시행중 (단일 버전)</div></div>
+      <div class="kpi k-yellow"><div class="k-num" data-testid="kpi-amended">${c.amended}</div><div class="k-lbl">개정 이력 있음</div></div>
+      <div class="kpi k-red"><div class="k-num" data-testid="kpi-repealed">${c.repealed}</div><div class="k-lbl">폐지</div></div>
+    </div>
+    <div class="stack-bar" aria-label="규정 상태 분포"><i class="s-green" style="width:${(c.active / totalBar * 100).toFixed(1)}%"></i><i class="s-yellow" style="width:${(c.amended / totalBar * 100).toFixed(1)}%"></i><i class="s-red" style="width:${(c.repealed / totalBar * 100).toFixed(1)}%"></i></div>
+    <div class="legend"><span><b style="background:var(--green)"></b>시행중 ${c.active}건</span><span><b style="background:var(--yellow)"></b>개정 ${c.amended}건</span><span><b style="background:var(--red)"></b>폐지 ${c.repealed}건</span></div>
+    <div class="row mt12"><button type="button" class="btn primary" data-act="go" data-to="search">${ICONS.search} AI 규정 검색</button><button type="button" class="btn" data-act="go" data-to="library">${ICONS.library} 규정 자료실</button></div>
+  </div>`;
+  html += `<div class="mt16"><div class="result-group-title red">${ICONS.warn} 규정 충돌 · 검토 기한 알림</div>`;
+  CONFLICTS.forEach(cf => {
+    html += `<button type="button" class="alert red clickable" data-testid="dash-conflict" data-act="ask" data-q="${esc(cf.query)}"><span class="a-ico">${ICONS.warn}</span><span class="a-body"><span class="a-title">규정 충돌 · ${esc(cf.topic)}</span><span class="a-desc">${esc(cf.detail)} 담당: ${esc(cf.depts)}</span></span></button>`;
+  });
+  dueSoon.forEach(x => {
+    html += `<div class="alert yellow" data-testid="dash-review"><span class="a-ico">${ICONS.info}</span><div class="a-body"><div class="a-title">검토 기한 임박 · ${esc(x.d.title)} v${esc(curVer(x.d).v)}</div><div class="a-desc">차기 검토일 ${esc(x.d.review)} (D-${x.days}) — 담당 ${esc(x.d.dept)}. 개정 필요 여부를 확인하세요.</div></div></div>`;
+  });
+  html += `</div>`;
+  html += `<div class="dash-grid">
+    <div class="card"><div class="row"><h3 class="card-title">자주 묻는 질문 TOP 5</h3><span class="spacer"></span><button type="button" class="btn sm ghost" data-act="go" data-to="faq">전체 보기 →</button></div>
+      <div class="mini-list">` + faqs.map((f, i) => `<button type="button" class="mini-item" data-act="faq-ask" data-fid="${esc(f.id)}" data-q="${esc(f.q)}"><span class="rank">${i + 1}</span><span class="mi-q">${esc(f.q)}</span><span class="mi-c">${f.count}회</span></button>`).join('') + `</div></div>`;
+  html += `<div class="card"><div class="row"><h3 class="card-title">최근 검색</h3><span class="spacer"></span><span class="tiny">${recent.length}건</span></div>`;
+  html += recent.length ? `<div class="mini-list" data-testid="recent-list">` + recent.map(q => `<button type="button" class="mini-item" data-act="ask" data-q="${esc(q)}">${ICONS.search}<span class="mi-q">${esc(q)}</span></button>`).join('') + `</div>` : `<div class="empty-note">아직 검색 기록이 없습니다. AI 규정 검색에서 질문을 시작해 보세요.</div>`;
+  html += `<div class="tiny mt12">접근권한 제한 문서 ${S.docs.filter(d => !canAccess(d)).length}건 · 현재 권한 ${esc(ROLE_LABEL[S.role])}</div></div></div>`;
+  $('#dashBody').innerHTML = html;
+}
+
+/* ============================================================
+   search screen
+   ============================================================ */
+function renderSearchChrome() {
+  const qc = $('#quickChips');
+  if (qc) qc.innerHTML = QUICK_QUERIES.map(q => `<button type="button" class="quick-chip" data-act="ask" data-q="${esc(q)}">${ICONS.search} ${esc(q)}</button>`).join('');
+  const rl = $('#recentLine');
+  if (rl) {
+    const rec = (S.recentSearches || []).slice(0, 5);
+    rl.innerHTML = rec.length ? '<span>최근 검색</span>' + rec.map(q => `<button type="button" data-act="ask" data-q="${esc(q)}">${esc(q)}</button>`).join('') + '<button type="button" data-act="clear-recent">지우기</button>' : '';
+  }
+}
+function renderSearchIdle() {
+  $('#searchOut').innerHTML = `<div class="card search-idle">
+    <h3 class="card-title">이렇게 물어보세요</h3>
+    <div class="guide-steps">
+      <div class="guide-step"><b>1. 자연어로 질문</b>“국내 출장 숙박비 한도는?”처럼 평소 말투로 입력하면 내장 근거 엔진이 규정 조항을 찾습니다.</div>
+      <div class="guide-step"><b>2. 근거·충돌 확인</b>결과 카드에서 규정명·조항·시행일·페이지를 확인하고, 규정이 서로 다르면 빨간 충돌 경고를 확인합니다.</div>
+      <div class="guide-step"><b>3. 원문 대조</b>결과를 누르면 우측(모바일은 하단 시트)에 원문과 하이라이트 문장이 표시됩니다.</div>
+    </div>
+    <div class="alert yellow mt12"><span class="a-ico">${ICONS.info}</span><div class="a-body"><div class="a-title">[가상 테스트 규정] 안내</div><div class="a-desc">이 시스템의 규정은 실제 회사 규정이 아닌 테스트용 가상 데이터입니다. 실제 규정으로 판단하거나 보고서에 인용하지 마세요.</div></div></div>
+  </div>`;
+}
+function contactChip(dept) {
+  const c = DEPT_CONTACTS.find(x => x.dept === dept) || { dept, ext: '-' };
+  return `<span class="contact-chip">${esc(c.dept)} <span>내선 ${esc(c.ext)}</span></span>`;
+}
+function conflictSideHtml(s) {
+  if (!s.accessible) {
+    return `<div class="conflict-side"><div class="cs-title">${esc(s.docTitle)} ${esc(s.artNo)} <span class="badge b-red">접근권한 제한</span></div><div class="cs-text">${ICONS.lock} 현재 권한(${esc(ROLE_LABEL[S.role])})으로는 상대 조항 원문을 열람할 수 없습니다.</div></div>`;
+  }
+  return `<div class="conflict-side"><div class="cs-title">${esc(s.docTitle)} ${esc(s.artNo)} (${esc(s.artTitle)}) <span class="badge b-gray">v${esc(s.ver)}</span><span class="badge ${s.status === '폐지' ? 'b-red' : 'b-green'}">${esc(s.status)}</span></div><div class="cs-text">“${esc(s.text)}”</div><div class="cs-meta">시행일 ${esc(s.effective)} · p.${esc(s.page)}</div></div>`;
+}
+function resultCardHtml(x, res) {
+  const isOld = !x.cur;
+  const cls = x.doc.repealed ? 'is-repealed' : (isOld ? 'is-old' : '');
+  const sent = pickSentence(x.art.text, res.tk.terms);
+  const excerpt = highlightTerms(sent, res.tk.terms);
+  const statusHtml = x.doc.repealed ? '<span class="badge b-red">폐지</span>' : (x.cur ? '<span class="badge b-green">최신본</span><span class="badge b-green">시행중</span>' : '<span class="badge b-yellow">구버전 v' + esc(x.ver.v) + '</span>');
+  const scorePct = Math.max(4, Math.min(100, Math.round(x.score / (res.maxScore || 1) * 100)));
+  const vb = x.doc.repealed ? 'repealed' : (x.cur ? 'current' : 'old');
+  return `<div role="button" tabindex="0" class="result-card ${cls}" data-testid="result-card" data-act="open-ev" data-doc="${esc(x.doc.id)}" data-vi="${x.vi}" data-no="${esc(x.art.no)}" data-status="${vb}" data-version="${esc(x.ver.v)}">
+    <div class="rc-top">${sourceBadge(x.doc)}${statusHtml}<span class="badge b-gray">v${esc(x.ver.v)}</span><span class="badge b-gray">p.${esc(x.art.page)}</span>${(x.doc.access || 'public') !== 'public' ? accessBadge(x.doc) : ''}${isOld && !x.doc.repealed ? '<span class="badge b-yellow">현행 v' + esc(curVer(x.doc).v) + ' 있음</span>' : ''}</div>
+    <div class="rc-doc">${esc(x.doc.title)}</div>
+    <div class="rc-art">${esc(x.art.no)} (${esc(x.art.title)})</div>
+    <div class="rc-excerpt">${excerpt}</div>
+    <div class="rc-foot"><span>시행일 ${esc(x.ver.effective)}${x.ver.end ? ' ~ ' + esc(x.ver.end) : ''}</span><span>·</span><span>${esc(x.doc.dept)}</span><span>·</span><span class="rc-score">적합도 <i><b style="width:${scorePct}%"></b></i></span>${x.doc.repealed ? '<span>·</span><span style="color:#ffb3bc">폐지된 규정 — 현행 아님</span>' : ''}${isOld ? '<span>·</span><span style="color:#ffe28a">구버전 — 현행 v' + esc(curVer(x.doc).v) + ' 있음</span>' : ''}<span class="rc-more">원문 보기 →</span></div>
+  </div>`;
+}
+function restrictedCardHtml(x) {
+  return `<div class="result-card is-locked" data-testid="restricted-card" data-doc="${esc(x.doc.id)}">
+    <div class="rc-top"><span class="badge b-red">접근권한 제한</span>${accessBadge(x.doc)}<span class="badge b-red">열람 불가</span></div>
+    <div class="rc-doc">${esc(x.doc.title)}</div>
+    <div class="locked-msg">${ICONS.lock} 이 문서는 ${esc(ACCESS_LABEL[x.doc.access])} 권한이 필요합니다. 현재 권한: ${esc(ROLE_LABEL[S.role])}</div>
+    <div class="rc-foot"><span>문의: ${esc(x.doc.dept)}</span><button type="button" class="btn sm" data-act="go" data-to="admin" style="margin-left:auto">관리자 설정에서 권한 전환 →</button></div>
+  </div>`;
+}
+function builtinAnswerHtml(res) {
+  if (res.confidence === 'none' || res.confidence === 'restricted') {
+    if (res.confidence === 'restricted') return `<b>접근권한 제한</b> — ‘${esc(res.query)}’와(과) 일치하는 문서가 있으나 현재 권한(${esc(ROLE_LABEL[S.role])})으로는 원문을 열람할 수 없습니다. 관리자 설정에서 권한을 전환해 확인하거나 담당 부서에 문의하세요.`;
+    return `<b>근거 불충분</b> — ‘${esc(res.query)}’와(과) 일치하는 조항을 찾지 못했습니다. 추정으로 답하지 않으며 담당 부서(${esc(res.deptHint.join('·'))})에 확인해 주세요.`;
+  }
+  const t = res.top; const doc = t.doc, art = t.art, ver = t.ver;
+  const sent = pickSentence(art.text, res.tk.terms);
+  let html = '';
+  if (res.confidence === 'repealed') {
+    html += `<b>폐지된 규정</b> — <b>${esc(doc.title)}</b> ${esc(art.no)}(${esc(art.title)})은 ${esc(ver.end || '')} 폐지되어 현행 규정이 아닙니다. 폐지 당시 내용은 “${esc(sent)}”이었습니다. <span class="cite">${esc(doc.title)} ${esc(art.no)} · v${esc(ver.v)} · 폐지 · p.${esc(art.page)}${doc.virtual ? ' · 가상 테스트 규정' : ''}</span> 현행 규정(정보보안규정·전자문서관리지침 등)을 확인하거나 담당 부서(${esc(doc.dept)}${doc.virtual ? '·정보보안팀' : ''})에 문의하세요.`;
+    if (res.current.length) html += ` 참고로 검색어와 부분 일치하는 현행 조항이 ${res.current.length}건 있습니다.`;
+    return html;
+  }
+  if (res.confidence === 'partial') html += '<b>부분 일치(확인 필요)</b> — ';
+  html += `<b>${esc(doc.title)}</b> ${esc(art.no)}(${esc(art.title)})에 따르면, “${esc(sent)}”`;
+  html += ` <span class="cite">${esc(doc.title)} ${esc(art.no)} · v${esc(ver.v)} · 시행일 ${esc(ver.effective)} · p.${esc(art.page)}${doc.virtual ? ' · 가상 테스트 규정' : ''}</span>`;
+  if (res.current.length > 1) html += ` 관련 조항 ${res.current.length - 1}건이 함께 검색되었습니다.`;
+  if (res.old.length) html += ` 구버전 v${esc(res.old[0].ver.v)}에는 “${esc(pickSentence(res.old[0].art.text, res.tk.terms))}”(으)로 기재되어 있어 현행과 다릅니다.`;
+  if (res.conflicts.length) html += ` ⚠ 다만 ${res.conflicts.map(c => '「' + esc(c.topic) + '」').join(', ')}에 대해 규정이 서로 다릅니다(충돌). 담당 부서(${esc(res.conflicts[0].depts)}) 확인이 필요합니다.`;
+  if (doc.repealed) html += ` 이 규정은 폐지된 규정으로 현행 규정이 아닙니다.`;
+  html += ` 담당 부서: ${esc(doc.dept)}.`;
+  return html;
+}
+function renderSearchResults(res) {
+  const out = $('#searchOut'); if (!out) return;
+  const conf = res.confidence;
+  const confBadge = conf === 'strong' ? '<span class="badge b-solid-green" data-testid="confidence">근거 일치</span>' : conf === 'partial' ? '<span class="badge b-solid-yellow" data-testid="confidence">부분 일치 · 확인 필요</span>' : conf === 'repealed' ? '<span class="badge b-solid-red" data-testid="confidence">폐지된 규정 — 현행 아님</span>' : conf === 'restricted' ? '<span class="badge b-solid-red" data-testid="confidence">접근권한 제한</span>' : '<span class="badge b-solid-yellow" data-testid="confidence">근거 불충분</span>';
+  const pct = conf === 'strong' ? Math.min(98, Math.max(60, Math.round((res.top ? res.top.score / (res.maxScore || 1) : 0.9) * 100))) : conf === 'partial' ? Math.max(28, Math.min(70, Math.round((res.top ? res.top.score / (res.maxScore || 1) : 0.4) * 100))) : conf === 'repealed' ? 0 : 40;
+  const engBadge = (ui.searchAi && ui.searchAi.ok) ? `<span class="badge b-yellow">Gemini · ${esc(ui.searchAi.model || AI.model)}</span>` : `<span class="badge b-blue">내장 근거 엔진</span>`;
+  let html = '';
+  html += `<div class="card answer-card mt12" id="answerCard" data-testid="answer-card">
+    <div class="answer-head"><span class="badge b-virt">[가상 테스트 규정]</span>${confBadge}${engBadge}<h3>AI 종합 답변</h3><span class="conf-wrap">신뢰도 <span class="conf-bar ${conf === 'strong' ? '' : (conf === 'partial' ? 'warn' : 'bad')}"><i style="width:${pct}%"></i></span> ${pct}%</span></div>`;
+  if (ui.aiBusy) html += `<div class="answer-loading"><span class="spinner"></span>Gemini가 근거 조항만으로 답변을 생성하고 있습니다…</div>`;
+  if (ui.searchAi && ui.searchAi.ok) {
+    html += `<div class="answer-text" data-testid="ai-text">${esc(ui.searchAi.text)}</div>`;
+    if (!ui.aiBusy) html += `<div class="answer-note">Gemini(${esc(ui.searchAi.model || AI.model)})가 위 근거 조항만 사용해 작성 · [가상 테스트 규정] · 외부 AI 호출 (키는 저장되지 않음)</div>`;
+  } else {
+    if (ui.searchAi && !ui.searchAi.ok && ui.searchAi.message) html += `<div class="ai-fail">⚠ Gemini 호출 실패 — ${esc(ui.searchAi.message)} 내장 근거 엔진 답변을 표시합니다.</div>`;
+    html += `<div class="answer-text" data-testid="builtin-answer">${builtinAnswerHtml(res)}</div>`;
+    html += `<div class="answer-note">내장 근거 엔진이 가상 테스트 규정만으로 작성 · 실제 사내 규정으로 사용하지 마세요.${AI.configured && !ui.aiBusy ? ' Gemini 연결됨 — AI 종합 답변이 함께 표시됩니다.' : ''}</div>`;
+  }
+  html += `</div>`;
+  res.conflicts.forEach(c => {
+    html += `<div class="conflict-box" id="conflictBox" data-testid="conflict-box" data-conflict="${esc(c.id)}">
+      <h3>${ICONS.warn} 규정 충돌 감지 <span class="badge b-solid-red">빨강 경고</span></h3>
+      <div class="conflict-topic">주제 · ${esc(c.topic)}</div>
+      <div class="conflict-sides">${conflictSideHtml(c.a)}${conflictSideHtml(c.b)}</div>
+      <div class="cf-foot">${esc(c.detail)} → 담당 부서(${esc(c.depts)}) 확인이 필요합니다.</div>
+    </div>`;
+  });
+  if (conf === 'none' || conf === 'restricted') {
+    html += `<div class="insufficient-box" id="insufficientBox" data-testid="insufficient-box">
+      <h3>${ICONS.warn} ${conf === 'restricted' ? '접근권한 제한 — 근거 열람 불가' : '근거 불충분 — 담당 부서 확인 필요'}</h3>
+      <p>${conf === 'restricted' ? `‘${esc(res.query)}’와(과) 일치하는 문서가 있으나 현재 권한(${esc(ROLE_LABEL[S.role])})으로는 열람할 수 없습니다. 관리자 설정에서 권한을 전환해 확인하거나 담당 부서에 문의하세요.` : `‘${esc(res.query)}’와(과) 일치하는 조항을 찾지 못했습니다. 추정으로 답하지 않으며 담당 부서에 확인해 주세요.`}</p>
+      <div class="contact-grid">${res.deptHint.map(d => contactChip(d)).join('')}</div>
+    </div>`;
+  }
+  if (conf !== 'restricted' && res.restricted.length) {
+    html += `<div class="result-group-title red">${ICONS.lock} 접근권한 제한 문서 <span class="badge b-red">${res.restricted.length}건</span></div>` + res.restricted.map(x => restrictedCardHtml(x)).join('');
+  }
+  const secRepealed = res.repealed.length ? `<div class="result-group-title red">${ICONS.warn} 폐지된 규정 (현행 아님) <span class="badge b-red">${res.repealed.length}건</span></div><div id="repealedResults">` + res.repealed.map(x => resultCardHtml(x, res)).join('') + `</div>` : '';
+  const secCurrent = res.current.length ? `<div class="result-group-title">${ICONS.check} 검색 결과 · 현행 규정 <span class="badge b-blue">${res.current.length}건</span></div><div id="currentResults">` + res.current.map(x => resultCardHtml(x, res)).join('') + `</div>` : '';
+  const secOld = res.old.length ? `<div class="result-group-title yellow">${ICONS.history} 구버전 문서 (참고용 — 현행 아님) <span class="badge b-yellow">${res.old.length}건</span></div><div id="oldResults">` + res.old.map(x => resultCardHtml(x, res)).join('') + `</div>` : '';
+  if (res.top && res.top.doc.repealed) html += secRepealed + secCurrent + secOld;
+  else html += secCurrent + secOld + secRepealed;
+  if (res.confidence !== 'none' && res.confidence !== 'restricted' && res.confidence !== 'repealed' && !res.current.length && !res.old.length && res.repealed.length) {
+    html += `<div class="alert red mt12"><span class="a-ico">${ICONS.warn}</span><div class="a-body"><div class="a-title">폐지된 규정만 검색되었습니다 — 현행 규정이 아닙니다</div><div class="a-desc">담당 부서(${esc(res.deptHint.join('·'))})에 현행 규정을 확인해 주세요.</div></div></div>`;
+  }
+  out.innerHTML = html;
+  renderEvidence();
+}
+
+/* ============================================================
+   library
+   ============================================================ */
+const CATS = ['전체', '인사', '복리후생', '출장', '정보보안', '환경안전', '결재', '구매', '문서관리', '기타'];
+function renderLibraryCats() {
+  const el = $('#libCats'); if (!el) return;
+  const cur = ui.lib.cat;
+  const countOf = c => c === '전체' ? S.docs.length : S.docs.filter(d => d.category === c).length;
+  const cats = CATS.filter(c => c === '전체' || countOf(c) > 0);
+  if (cats.indexOf(cur) < 0) ui.lib.cat = 'all';
+  el.innerHTML = cats.map(c => {
+    const val = c === '전체' ? 'all' : c;
+    return `<button type="button" class="chip ${val === ui.lib.cat ? 'active' : ''}" data-act="lib-cat" data-cat="${esc(val)}">${esc(c)} <b style="font-weight:800;color:var(--dim2);margin-left:3px">${countOf(c)}</b></button>`;
+  }).join('');
+  const st = $('#libStatus'); if (st) st.value = ui.lib.status;
+  const pm = $('#libPerm'); if (pm) pm.value = ui.lib.perm;
+}
+function libFiltered() {
+  const f = ui.lib; const q = (f.q || '').trim().toLowerCase();
+  return S.docs.filter(d => {
+    if (f.cat !== 'all' && d.category !== f.cat) return false;
+    if (f.status === 'current' && d.repealed) return false;
+    if (f.status === 'repealed' && !d.repealed) return false;
+    if (f.perm !== 'all' && (d.access || 'public') !== f.perm) return false;
+    if (q) {
+      const okMeta = (d.title + ' ' + (d.tags || []).join(' ') + ' ' + d.category + ' ' + (d.summary || '')).toLowerCase().indexOf(q) >= 0;
+      const okArt = canAccess(d) && d.versions.some(v => v.articles.some(a => (a.no + ' ' + a.title + ' ' + a.text).toLowerCase().indexOf(q) >= 0));
+      if (!okMeta && !okArt) return false;
+    }
+    return true;
+  }).sort((a, b) => {
+    const ar = a.repealed ? 1 : 0, br = b.repealed ? 1 : 0; if (ar !== br) return ar - br;
+    const ac = canAccess(a) ? 0 : 1, bc = canAccess(b) ? 0 : 1; if (ac !== bc) return ac - bc;
+    return String(a.title).localeCompare(String(b.title), 'ko');
+  });
+}
+function renderLibList() {
+  const el = $('#libList'); if (!el) return;
+  const list = libFiltered();
+  if (!list.length) { el.innerHTML = '<div class="lib-none">조건에 맞는 규정이 없습니다. 필터를 바꾸거나 다른 검색어를 입력해 보세요.</div>'; return; }
+  el.innerHTML = list.map(d => {
+    if (!canAccess(d)) {
+      return `<div class="lib-locked" data-testid="lib-locked" data-doc="${esc(d.id)}">
+        <div class="lk-title">${ICONS.lock} ${esc(d.title)} <span class="badge b-red">접근권한 제한</span>${accessBadge(d)}</div>
+        <p>이 문서는 <b>${esc(ACCESS_LABEL[d.access])}</b> 권한이 필요합니다. 현재 권한(${esc(ROLE_LABEL[S.role])})으로는 원문 조항을 열람할 수 없습니다. 담당 부서: ${esc(d.dept)}</p>
+        <div class="lib-actions"><button type="button" class="btn sm" data-act="go" data-to="admin">관리자 설정에서 권한 전환 테스트</button></div>
+      </div>`;
+    }
+    const open = ui.lib.open === d.id;
+    const ver = curVer(d);
+    let h = `<div class="card lib-doc ${open ? 'open' : ''}" data-testid="lib-doc" data-doc="${esc(d.id)}">
+      <div class="lib-head"><div style="min-width:0;flex:1 1 220px"><div class="lib-title">${esc(d.title)} <span class="tiny" style="font-weight:600">${esc(d.code || '')}</span></div>
+      <div class="lib-meta">${sourceBadge(d)}${statusBadge(d)}${accessBadge(d)}<span class="badge b-gray">v${esc(ver.v)}</span><span class="badge b-gray">p.${esc(d.pages)}</span>${d.uploaded ? '<span class="badge b-blue">업로드</span>' : ''}</div></div></div>
+      <div class="lib-summary">${esc(d.summary || '')}</div>
+      <div class="lib-meta"><span class="tiny">시행일 ${esc(ver.effective)}${ver.end ? ' ~ ' + esc(ver.end) : ''} · 담당 ${esc(d.dept)} · 버전 ${d.versions.length}개</span></div>
+      ${(d.tags || []).length ? `<div class="lib-tags">${d.tags.map(t => `<span class="tag">#${esc(t)}</span>`).join('')}</div>` : ''}
+      <div class="lib-actions"><button type="button" class="btn sm" data-act="lib-toggle" data-doc="${esc(d.id)}">${open ? '조항 접기 ▲' : '조항 ' + ver.articles.length + '개 보기 ▼'}</button>${d.versions.length > 1 ? `<button type="button" class="btn sm" data-act="hist-open" data-doc="${esc(d.id)}">${ICONS.history} 개정 이력 · 비교</button>` : ''}</div>`;
+    if (open) {
+      h += `<div class="art-list">` + ver.articles.map(a => `<button type="button" class="art-item" data-act="open-ev" data-doc="${esc(d.id)}" data-vi="${curIdx(d)}" data-no="${esc(a.no)}"><span class="ai-no">${esc(a.no)}</span><span class="ai-t">${esc(a.title)}</span><span class="ai-p">p.${esc(a.page)}</span></button>`).join('') + `</div>`;
+    }
+    h += `</div>`;
+    return h;
+  }).join('');
+}
+
+/* ============================================================
+   history + diff
+   ============================================================ */
+function diffSentences(a, b) {
+  const A = splitSentences(a), B = splitSentences(b);
+  const n = A.length, m = B.length;
+  const dp = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) dp[i][j] = A[i] === B[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+  const out = []; let i = 0, j = 0;
+  while (i < n && j < m) {
+    if (A[i] === B[j]) { out.push({ t: 'same', s: A[i] }); i++; j++; }
+    else if (dp[i + 1][j] >= dp[i][j + 1]) { out.push({ t: 'del', s: A[i] }); i++; }
+    else { out.push({ t: 'add', s: B[j] }); j++; }
+  }
+  while (i < n) out.push({ t: 'del', s: A[i++] });
+  while (j < m) out.push({ t: 'add', s: B[j++] });
+  return out;
+}
+function diffArticles(oldArts, newArts) {
+  const mapOld = new Map((oldArts || []).map(a => [a.no, a]));
+  const mapNew = new Map((newArts || []).map(a => [a.no, a]));
+  const nos = [];
+  (newArts || []).forEach(a => { if (nos.indexOf(a.no) < 0) nos.push(a.no); });
+  (oldArts || []).forEach(a => { if (nos.indexOf(a.no) < 0) nos.push(a.no); });
+  const changes = [];
+  nos.forEach(no => {
+    const o = mapOld.get(no), n = mapNew.get(no);
+    if (!o && n) changes.push({ no, title: n.title, type: 'add', ops: [{ t: 'add', s: n.text }] });
+    else if (o && !n) changes.push({ no, title: o.title, type: 'del', ops: [{ t: 'del', s: o.text }] });
+    else if (o && n && (o.text !== n.text || o.title !== n.title)) {
+      const ops = [];
+      if (o.title !== n.title) ops.push({ t: 'note', s: '조항 제목: "' + o.title + '" → "' + n.title + '"' });
+      diffSentences(o.text, n.text).forEach(op => { if (op.t !== 'same') ops.push(op); });
+      changes.push({ no, title: n.title, type: 'mod', ops });
+    }
+  });
+  return changes;
+}
+function renderHistory() {
+  const sel = $('#histSel'); if (!sel) return;
+  sel.innerHTML = S.docs.map(d => `<option value="${esc(d.id)}">${esc(d.title)} (${esc(statusText(d))}, v${esc(curVer(d).v)})</option>`).join('');
+  if (!findDoc(ui.hist.docId)) ui.hist.docId = S.docs[0] ? S.docs[0].id : '';
+  sel.value = ui.hist.docId;
+  const body = $('#histBody'); const doc = findDoc(ui.hist.docId);
+  if (!doc) { body.innerHTML = ''; return; }
+  if (!canAccess(doc)) {
+    body.innerHTML = `<div class="lib-locked"><div class="lk-title">${ICONS.lock} ${esc(doc.title)} <span class="badge b-red">접근권한 제한</span></div><p>${esc(ACCESS_LABEL[doc.access])} 권한이 필요합니다. 현재 권한(${esc(ROLE_LABEL[S.role])}).</p></div>`;
+    return;
+  }
+  const ci = curIdx(doc); const cv = doc.versions[ci];
+  let html = `<div class="card mt12"><div class="hist-head"><div style="min-width:0;flex:1 1 240px"><h2>${esc(doc.title)}</h2><div class="lib-meta">${sourceBadge(doc)}${statusBadge(doc)}${accessBadge(doc)}<span class="badge b-gray">현행 v${esc(cv.v)}</span><span class="badge b-gray">담당 ${esc(doc.dept)}</span></div><p class="lib-summary">${esc(doc.summary || '')}</p></div></div>
+  <div class="hist-manage">
+    <div class="hm-date"><label>현행 버전 시행일<input type="date" id="histEffDate" class="field" value="${esc(cv.effective)}"></label><button type="button" class="btn sm" data-act="hist-date" data-doc="${esc(doc.id)}">시행일 저장</button></div>
+    <div class="hm-btns"><button type="button" class="btn sm primary" data-act="hist-rev" data-doc="${esc(doc.id)}">＋ 새 개정 등록</button>${doc.repealed ? `<button type="button" class="btn sm green" data-act="hist-repeal" data-doc="${esc(doc.id)}">폐지 해제 · 시행중 복원</button>` : `<button type="button" class="btn sm red" data-act="hist-repeal" data-doc="${esc(doc.id)}">폐지 처리</button>`}</div>
+  </div>
+  <div class="result-group-title">${ICONS.history} 버전 타임라인 <span class="badge b-blue">${doc.versions.length}개 버전</span></div>`;
+  doc.versions.forEach((v, i) => {
+    const isCur = i === ci; const cls = (doc.repealed && isCur) ? 'repealed' : isCur ? 'current' : 'old';
+    const badge = (doc.repealed && isCur) ? '<span class="badge b-red">폐지</span>' : isCur ? '<span class="badge b-green">현행 · 최신본</span>' : '<span class="badge b-yellow">구버전</span>';
+    html += `<div class="ver-card ${cls}" data-testid="ver-card"><div class="ver-head"><b>v${esc(v.v)}</b>${badge}<span class="badge b-gray">시행일 ${esc(v.effective)}</span>${v.end ? `<span class="badge b-gray">종료 ${esc(v.end)}</span>` : ''}</div><div class="ver-meta">조항 ${v.articles.length}개</div><div class="ver-note">${esc(v.note || '개정 사유 미기재')}</div></div>`;
+  });
+  if (doc.versions.length > 1) {
+    html += `<div class="sub-title">개정 전후 조항 비교 (diff)</div>`;
+    for (let i = 1; i < doc.versions.length; i++) {
+      const prev = doc.versions[i - 1], nxt = doc.versions[i];
+      const changes = diffArticles(prev.articles, nxt.articles);
+      html += `<div class="diff-block" data-testid="diff-block"><div class="diff-block-title">${ICONS.history} v${esc(prev.v)} → v${esc(nxt.v)} <span class="badge ${changes.length ? 'b-yellow' : 'b-gray'}">${changes.length ? changes.length + '개 조항 변경' : '변경 없음'}</span><span class="tiny">시행일 ${esc(nxt.effective)}</span></div>`;
+      if (!changes.length) html += `<div class="diff-none">두 버전 사이에 변경된 조항이 없습니다.</div>`;
+      changes.forEach(ch => {
+        html += `<div class="diff-art"><div class="da-head">${esc(ch.no)} (${esc(ch.title)}) <span class="badge ${ch.type === 'add' ? 'b-green' : ch.type === 'del' ? 'b-red' : 'b-yellow'}">${ch.type === 'add' ? '조항 추가' : ch.type === 'del' ? '조항 삭제' : '내용 변경'}</span></div>`;
+        ch.ops.forEach(op => { const cls = op.t === 'add' ? 'add' : op.t === 'del' ? 'del' : 'note'; html += `<div class="diff-line ${cls}">${esc(op.s)}</div>`; });
+        html += `</div>`;
+      });
+      html += `</div>`;
+    }
+  } else {
+    html += `<div class="diff-none mt12">단일 버전 문서입니다 — 최초 제정 v${esc(doc.versions[0].v)} (${esc(doc.versions[0].effective)} 시행). '＋ 새 개정 등록'으로 개정 이력을 만들 수 있습니다.</div>`;
+  }
+  html += `</div>`;
+  body.innerHTML = html;
+}
+
+/* ============================================================
+   FAQ
+   ============================================================ */
+function renderFaq() {
+  const list = faqList(); const total = list.reduce((m, f) => m + f.count, 0); const max = Math.max(1, ...list.map(f => f.count));
+  const cats = {}; list.forEach(f => { cats[f.cat] = (cats[f.cat] || 0) + f.count; });
+  const catList = Object.entries(cats).sort((a, b) => b[1] - a[1]);
+  let html = `<div class="card"><div class="row"><div><h2 style="font-size:19px">자주 묻는 질문</h2><p class="muted">질문을 누르면 원클릭으로 AI 규정 검색이 실행되고 조회수가 1 증가합니다.</p></div><span class="spacer"></span><span class="badge b-virt">[가상 테스트 규정]</span></div>
+  <div class="kpis" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="kpi k-total"><div class="k-num" data-testid="faq-total">${total}</div><div class="k-lbl">누적 질문 조회</div></div><div class="kpi k-total"><div class="k-num">${list.length}</div><div class="k-lbl">등록된 FAQ</div></div></div></div>`;
+  html += `<div class="faq-stat-grid"><div class="card"><h3 class="card-title">질문 통계 TOP</h3>`;
+  list.slice(0, 8).forEach(f => { html += `<div class="bar-row"><div><div class="bar-lbl"><span>${esc(f.q)}</span><span class="badge b-gray">${esc(f.cat)}</span></div><div class="bar-track"><i style="width:${Math.round(f.count / max * 100)}%"></i></div></div><div class="bar-val">${f.count}회</div></div>`; });
+  html += `</div><div class="card"><h3 class="card-title">카테고리별 질문 비중</h3>`;
+  const cmax = Math.max(1, ...catList.map(x => x[1]));
+  catList.forEach(([c, n]) => { html += `<div class="bar-row"><div><div class="bar-lbl"><span>${esc(c)}</span></div><div class="bar-track"><i style="width:${Math.round(n / cmax * 100)}%"></i></div></div><div class="bar-val">${n}회</div></div>`; });
+  html += `</div></div>`;
+  html += `<div class="card mt12"><div class="row"><h3 class="card-title">질문 목록</h3><span class="spacer"></span><span class="tiny">클릭 시 원클릭 검색 실행</span></div>`;
+  list.forEach((f, i) => { html += `<button type="button" class="faq-item" data-testid="faq-item" data-act="faq-ask" data-fid="${esc(f.id)}" data-q="${esc(f.q)}"><span class="f-rank">${String(i + 1).padStart(2, '0')}</span><span class="f-q">${esc(f.q)}</span><span class="badge b-gray">${esc(f.cat)}</span><span class="f-c">${f.count}회</span><span class="f-go">검색 →</span></button>`; });
+  html += `</div>`;
+  $('#faqBody').innerHTML = html;
+}
+
+/* ============================================================
+   admin
+   ============================================================ */
+function adminStorageHtml() {
+  const syncVal = BACKEND ? (SERVER_OK ? '연결됨 · 동기화 완료' : '연결됨 · 저장 대기') : '단독 모드 (브라우저 저장만)';
+  return `<div class="storage-grid">
+    <div class="storage-cell"><div class="sc-lbl">localStorage</div><div class="sc-val" data-sync-cell="ls"><span class="sync-dot"></span>저장됨 · ${esc(fmtDateTime(S.updatedAt))}</div></div>
+    <div class="storage-cell"><div class="sc-lbl">IndexedDB</div><div class="sc-val" data-sync-cell="idb"><span class="sync-dot"></span>미러 저장 지원</div></div>
+    <div class="storage-cell"><div class="sc-lbl">미니앱 백엔드</div><div class="sc-val" data-sync-cell="srv"><span class="sync-dot ${BACKEND && SERVER_OK ? '' : 'off'}"></span>${esc(syncVal)}</div></div>
+  </div>`;
+}
+function updateAdminStorage() {
+  if (!S) return;
+  const ls = document.querySelector('[data-sync-cell="ls"]');
+  if (ls) ls.innerHTML = '<span class="sync-dot"></span>저장됨 · ' + esc(fmtDateTime(S.updatedAt));
+  const srv = document.querySelector('[data-sync-cell="srv"]');
+  if (srv) { const v = BACKEND ? (SERVER_OK ? '연결됨 · 동기화 완료' : '연결됨 · 저장 대기') : '단독 모드 (브라우저 저장만)'; srv.innerHTML = '<span class="sync-dot ' + (BACKEND && SERVER_OK ? '' : 'off') + '"></span>' + esc(v); }
+}
+function renderAdmin() {
+  if (!S) return;
+  const roleNow = S.role;
+  const accessible = S.docs.filter(d => canAccess(d)).length;
+  let html = '';
+  html += `<div class="card"><div class="row"><h3 class="card-title">사용자 권한 전환 테스트</h3><span class="spacer"></span><span class="badge b-blue" id="roleNow">현재 권한 · ${esc(ROLE_LABEL[roleNow])}</span></div>
+    <p class="muted">AI 검색 결과 · 원문 근거 패널 · 규정 자료실에 같은 권한 필터가 적용됩니다.</p>
+    <div class="role-grid">${['user', 'manager', 'admin'].map(r => `<button type="button" class="role-btn ${r === roleNow ? 'active' : ''}" data-act="role-set" data-role="${r}" data-testid="role-${r}"><b>${esc(ROLE_LABEL[r])}</b><span>${esc(ROLE_DESC[r])}</span></button>`).join('')}</div>
+    <div class="alert blue mt12"><span class="a-ico">${ICONS.info}</span><div class="a-body"><div class="a-title">현재 권한: ${esc(ROLE_LABEL[roleNow])} — ${accessible}/${S.docs.length}개 문서 열람 가능</div><div class="a-desc">권한을 바꾸면 검색 결과·자료실·근거 패널이 즉시 다시 필터링됩니다.</div></div></div>
+    <div class="perm-table">${S.docs.map(d => `<div class="perm-row" data-testid="perm-row" data-doc="${esc(d.id)}"><span class="pr-title">${esc(d.title)}</span>${accessBadge(d)}${canAccess(d) ? '<span class="badge b-green">열람 가능</span>' : '<span class="badge b-red">열람 제한</span>'}</div>`).join('')}</div>
+  </div>`;
+  html += `<div class="card"><h3 class="card-title">데이터 영구 저장 · 백업 · 복원</h3>
+    <p class="muted">변경 사항은 localStorage 와 IndexedDB 에 즉시 저장되고, 미니앱에서는 백엔드 DATA_DIR/state.json 에도 동기화됩니다. JSON 백업에는 API 키가 포함되지 않습니다.</p>
+    ${adminStorageHtml()}
+    <div class="backup-actions">
+      <button type="button" class="btn primary" data-act="export-json" data-testid="export-btn">JSON 백업 내보내기</button>
+      <label class="btn" for="importInput" data-testid="import-label" style="display:inline-flex;flex-direction:row;align-items:center;font-size:13.5px;color:var(--ink);cursor:pointer">JSON 백업 복원<input type="file" id="importInput" accept=".json,application/json,text/plain" hidden></label>
+      <button type="button" class="btn red" data-act="reset-ask" data-testid="reset-ask">초기 데이터로 복원</button>
+    </div>
+    <div id="importBox"></div><div id="resetBox"></div>
+    <div class="tiny mt8">마지막 저장: ${esc(fmtDateTime(S.updatedAt))} · 규정 ${S.docs.length}건 · 삭제 이력 ${S.deletedLog.length}건${BACKEND ? ' · 백엔드 마지막 저장 ' + esc(_lastServerSave || '-') : ''}</div>
+  </div>`;
+  html += `<div class="card"><div class="row"><h3 class="card-title">Gemini API 설정</h3><span class="spacer"></span>${AI.configured ? `<span class="badge b-green" data-testid="ai-status">연결됨 · ${esc(AI.masked)}</span>` : '<span class="badge b-yellow" data-testid="ai-status">미설정 — 내장 근거 엔진만 사용</span>'}</div>
+    <p class="muted">키를 연결하면 검색 결과의 근거 조항만 사용해 Gemini가 종합 답변을 생성합니다. 키가 없어도 검색·요약·원문 열람은 100% 동작합니다.</p>
+    <div class="ai-form">
+      <label>Gemini API 키${AI.configured ? ' (저장됨: ' + esc(AI.masked) + ')' : ''}<input id="aiKey" class="field" type="password" autocomplete="off" spellcheck="false" placeholder="AIza... (키를 바꿀 때만 입력)" aria-label="Gemini API 키"></label>
+      <label>모델<select id="aiModel" class="field" aria-label="Gemini 모델">${(AI.models || AI_MODELS).map(m => `<option value="${esc(m)}" ${m === AI.model ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select></label>
+    </div>
+    <div class="ai-actions"><button type="button" class="btn green" data-act="ai-save" data-testid="ai-save">저장</button><button type="button" class="btn" data-act="ai-test" data-testid="ai-test">연결 테스트</button><button type="button" class="btn red ghost" data-act="ai-delete" data-testid="ai-delete">키 삭제</button></div>
+    <div id="aiMsg" class="ai-msg">${BACKEND ? '저장 위치: 미니앱 백엔드 settings.json (0600) — 화면에는 마스킹 값만 표시됩니다.' : '저장 위치: 이 브라우저 localStorage — HTML·백업 JSON에는 포함되지 않습니다.'}</div>
+  </div>`;
+  html += `<div class="card"><h3 class="card-title">보안 · 데이터 원칙</h3><div style="font-size:12.5px;color:var(--dim);margin-top:8px;display:flex;flex-direction:column;gap:7px">
+    <div class="sec-item">${ICONS.check}<span>HTML 소스·공개 저장소에 API 키·실제 회사 기밀·개인정보 0건 (스캔 완료)<br></span></div>
+    <div class="sec-item">${ICONS.check}<span>모든 기본 규정은 [가상 테스트 규정] 배지가 붙은 테스트 데이터</span></div>
+    <div class="sec-item">${ICONS.check}<span>업로드 파일은 브라우저에서만 파싱되며 외부로 전송되지 않음</span></div>
+    <div class="sec-item">${ICONS.check}<span>AI 답변은 현재 권한으로 열람 가능한 조항만 근거로 전달</span></div>
+  </div></div>`;
+  $('#adminBody').innerHTML = html;
+  updateAdminStorage();
+  renderImportBox(); renderResetBox();
+}
+function setAiMsg(text, kind) { const el = $('#aiMsg'); if (!el) return; el.className = 'ai-msg' + (kind ? ' ' + kind : ''); el.textContent = text; }
+function renderImportBox() {
+  const el = $('#importBox'); if (!el) return;
+  if (!ui.pendingImport) { el.innerHTML = ''; return; }
+  const st = ui.pendingImport;
+  el.innerHTML = `<div class="import-box"><b>백업 확인</b> — 규정 ${st.docs.length}건 · 삭제 이력 ${st.deletedLog.length}건 · 권한 ${esc(ROLE_LABEL[st.role] || '-')} · 저장 시각 ${esc(fmtDateTime(st.updatedAt))}<br>복원하면 현재 데이터가 이 백업으로 바뀝니다.<div class="row"><button type="button" class="btn sm yellow" data-act="import-ask">복원 실행</button><button type="button" class="btn sm" data-act="import-cancel">취소</button></div></div>`;
+}
+function renderResetBox() {
+  const el = $('#resetBox'); if (!el) return;
+  el.innerHTML = ui.pendingReset ? `<div class="import-box"><b>초기 데이터로 복원?</b> 업로드 문서·개정 이력·FAQ 통계·최근 검색이 모두 지워지고 가상 테스트 규정 기본 상태로 돌아갑니다.<div class="row"><button type="button" class="btn sm red" data-act="reset-yes">초기화 실행</button><button type="button" class="btn sm" data-act="reset-no">취소</button></div></div>` : '';
+}
+
+/* ============================================================
+   upload + manage
+   ============================================================ */
+function renderUploadStatus() {
+  const st = $('#fileStatus'), form = $('#uploadForm'); if (!st || !form) return;
+  const u = ui.upload;
+  if (!u) { st.innerHTML = ''; form.hidden = true; return; }
+  if (u.loading) { st.innerHTML = '<div class="file-ok"><span class="spinner" style="display:inline-block;vertical-align:-2px;margin-right:6px"></span>파일을 브라우저에서 읽는 중입니다…</div>'; form.hidden = true; return; }
+  if (u.error) { st.innerHTML = `<div class="file-err">⚠ ${esc(u.error)}</div>`; form.hidden = true; return; }
+  st.innerHTML = `<div class="file-ok" data-testid="file-ok">✓ 파싱 완료 — ${esc(u.file.name)} · ${fmtBytes(u.file.size)} · 텍스트 ${u.text.length.toLocaleString()}자 · 자동 분류: ${esc(autoCategory(u.text, u.file.name))}</div>`;
+  form.hidden = false;
+  $('#upPreview').textContent = u.text.slice(0, 1500) + (u.text.length > 1500 ? '\n… (이하 생략)' : '');
+  $('#upChars').textContent = u.text.length.toLocaleString() + '자';
+}
+function fillUploadForm(file, text) {
+  $('#upTitle').value = String(file.name || '').replace(/\.[^.]+$/, '');
+  $('#upCat').value = autoCategory(text, file.name);
+  $('#upAccess').value = 'public';
+  $('#upVersion').value = '1.0';
+  $('#upEffective').value = todayStr();
+  $('#upDept').value = '총무팀';
+  $('#upSummary').value = text.replace(/\s+/g, ' ').slice(0, 120);
+}
+function renderManage() {
+  const el = $('#manageList'); if (!el) return;
+  if (!S.docs.length) el.innerHTML = '<div class="empty-note">등록된 문서가 없습니다.</div>';
+  else el.innerHTML = S.docs.map(d => {
+    const v = curVer(d); const pending = ui.pendingDelete === d.id;
+    return `<div class="manage-row" data-testid="manage-row" data-doc="${esc(d.id)}">
+      <div class="mr-main"><div class="mr-title">${esc(d.title)} <span class="tiny">${esc(d.code || '')}</span></div>
+        <div class="mr-sub">${esc(d.category)} · ${esc(d.dept)} · v${esc(v.v)} · 시행일 ${esc(v.effective)} · ${d.versions.length}개 버전${d.uploaded ? ' · 업로드 ' + esc(d.filename || '') + ' (' + fmtBytes(d.filesize) + ')' : ''}</div>
+        <div class="lib-meta" style="margin-top:5px">${sourceBadge(d)}${statusBadge(d)}${accessBadge(d)}</div></div>
+      <div class="mr-ctrl">
+        <select class="field" data-act="doc-access" data-doc="${esc(d.id)}" aria-label="${esc(d.title)} 접근권한">${Object.keys(ACCESS_LABEL).map(a => `<option value="${a}" ${a === (d.access || 'public') ? 'selected' : ''}>${esc(ACCESS_LABEL[a])}</option>`).join('')}</select>
+        <button type="button" class="btn sm" data-act="doc-version" data-doc="${esc(d.id)}">버전 갱신</button>
+        <button type="button" class="btn sm" data-act="doc-hist" data-doc="${esc(d.id)}">${ICONS.history} 이력</button>
+        ${pending ? `<span class="inline-confirm">삭제할까요? <button type="button" class="btn sm red" data-act="doc-del-yes" data-doc="${esc(d.id)}">삭제 확정</button><button type="button" class="btn sm" data-act="doc-del-no">취소</button></span>` : `<button type="button" class="btn sm red ghost" data-act="doc-del-ask" data-doc="${esc(d.id)}">삭제</button>`}
+      </div>
+    </div>`;
+  }).join('');
+  const dl = $('#deletedLog');
+  if (dl) dl.innerHTML = !S.deletedLog.length ? '<div class="empty-note">삭제 이력이 없습니다.</div>' : S.deletedLog.map(x => `<div class="del-row" data-testid="del-row"><span class="dr-title">${esc(x.title)} <span class="tiny">v${esc(x.version || '')} · ${esc(x.category || '')}</span></span><span class="dr-when">${esc(x.deletedAt || '')}</span><button type="button" class="btn sm green" data-act="doc-restore" data-log="${esc(x.logId)}">복원</button></div>`).join('');
+}
+
+/* modal */
+function openModal(title, html) { $('#modalTitle').textContent = title; $('#modalBody').innerHTML = html; $('#modalBackdrop').hidden = false; }
+function closeModal() { $('#modalBackdrop').hidden = true; $('#modalBody').innerHTML = ''; ui.modal = null; }
+function shiftDate(d, delta) { const dt = new Date(d + 'T00:00:00'); if (isNaN(dt.getTime())) return ''; dt.setDate(dt.getDate() + delta); const p = n => String(n).padStart(2, '0'); return dt.getFullYear() + '-' + p(dt.getMonth() + 1) + '-' + p(dt.getDate()); }
+function openRevisionModal(docId) {
+  const doc = findDoc(docId); if (!doc) return;
+  if (!canAccess(doc)) { toast('이 문서의 개정 이력은 ' + ACCESS_LABEL[doc.access] + ' 권한이 필요합니다.', 'yellow'); return; }
+  const cv = curVer(doc);
+  const p = String(cv.v).split('.'); const nextMinor = (parseInt(p[0] || '1', 10)) + '.' + (parseInt(p[1] || '0', 10) + 1);
+  ui.modal = { type: 'rev', docId };
+  openModal('새 개정 등록 · ' + doc.title, `<p class="muted">현행 v${esc(cv.v)} 조항을 바탕으로 새 버전을 만듭니다. 바뀐 문장은 개정 이력에서 빨강(삭제)/초록(추가)으로 비교됩니다.</p>
+    <div class="form-grid" style="margin-top:6px">
+      <label>새 버전<input id="revVer" class="field" type="text" value="${esc(nextMinor)}"></label>
+      <label>시행일<input id="revEff" class="field" type="date" value="${esc(todayStr())}"></label>
+    </div>
+    <label>개정 사유<input id="revNote" class="field" type="text" placeholder="예: 숙박비 한도 상향"></label>
+    <label>변경할 조항<select id="revArt" class="field">${cv.articles.map(a => `<option value="${esc(a.no)}">${esc(a.no)} (${esc(a.title)})</option>`).join('')}<option value="__new__">＋ 새 조항 추가</option></select></label>
+    <label>조항 제목<input id="revArtTitle" class="field" type="text" value="${esc(cv.articles[0] ? cv.articles[0].title : '')}"></label>
+    <label>새 본문<textarea id="revText" class="field" rows="4">${esc(cv.articles[0] ? cv.articles[0].text : '')}</textarea></label>
+    <div class="form-actions"><button type="button" class="btn" data-act="modal-close">취소</button><button type="button" class="btn green" data-act="rev-save" data-doc="${esc(docId)}">개정 등록</button></div>`);
+  const sel = $('#revArt');
+  if (sel) sel.addEventListener('change', () => {
+    const cdoc = findDoc(docId); if (!cdoc) return; const ccur = curVer(cdoc); const tEl = $('#revArtTitle'), xEl = $('#revText');
+    if (sel.value === '__new__') { if (tEl) tEl.value = ''; if (xEl) xEl.value = ''; }
+    else { const a = ccur.articles.find(x => x.no === sel.value); if (a) { if (tEl) tEl.value = a.title; if (xEl) xEl.value = a.text; } }
+  });
+}
+
+/* ============================================================
+   browser-only file parsing: TXT/MD, DOCX, XLSX, PDF
+   ============================================================ */
+async function inflateBytes(u8, raw) {
+  const ds = new DecompressionStream(raw ? 'deflate-raw' : 'deflate');
+  const stream = new Blob([u8]).stream().pipeThrough(ds);
+  const buf = await new Response(stream).arrayBuffer();
+  return new Uint8Array(buf);
+}
+async function unzip(buf) {
+  const u8 = new Uint8Array(buf); const dv = new DataView(buf);
+  let eocd = -1;
+  for (let i = u8.length - 22; i >= Math.max(0, u8.length - 65558); i--) { if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; } }
+  if (eocd < 0) throw new Error('ZIP 계열 파일 구조를 찾을 수 없습니다.');
+  const count = dv.getUint16(eocd + 10, true); let off = dv.getUint32(eocd + 16, true);
+  const files = {};
+  for (let n = 0; n < count; n++) {
+    if (off + 46 > u8.length || dv.getUint32(off, true) !== 0x02014b50) break;
+    const method = dv.getUint16(off + 10, true);
+    const compSize = dv.getUint32(off + 20, true);
+    const nameLen = dv.getUint16(off + 28, true), extraLen = dv.getUint16(off + 30, true), cmtLen = dv.getUint16(off + 32, true);
+    const lho = dv.getUint32(off + 42, true);
+    const name = new TextDecoder('utf-8').decode(u8.subarray(off + 46, off + 46 + nameLen));
+    const lnameLen = dv.getUint16(lho + 26, true), lextraLen = dv.getUint16(lho + 28, true);
+    const dataStart = lho + 30 + lnameLen + lextraLen;
+    files[name] = { method, comp: u8.subarray(dataStart, dataStart + compSize) };
+    off += 46 + nameLen + extraLen + cmtLen;
+  }
+  return files;
+}
+async function readZipText(files, name) {
+  const f = files[name]; if (!f) return null;
+  if (/\.(png|jpg|jpeg|gif|bmp|emf|wmf|zip)$/i.test(name)) return null;
+  if (f.method === 0) return new TextDecoder('utf-8').decode(f.comp);
+  if (f.method === 8) { const out = await inflateBytes(f.comp, true); return new TextDecoder('utf-8').decode(out); }
+  throw new Error('지원하지 않는 ZIP 압축 방식입니다 (' + f.method + ').');
+}
+async function parseDocx(buf) {
+  const files = await unzip(buf);
+  const entry = files['word/document.xml'] ? 'word/document.xml' : Object.keys(files).find(k => /^word\/document.*\.xml$/.test(k));
+  if (!entry) throw new Error('DOCX 본문(word/document.xml)을 찾지 못했습니다.');
+  let xml = await readZipText(files, entry);
+  xml = xml.replace(/<w:tab[^>]*\/>/g, '\t').replace(/<w:br[^>]*\/>/g, '\n').replace(/<\/w:p>/g, '\n');
+  let out = '';
+  const re = /<w:t(?:\s[^>]*)?>([\s\S]*?)<\/w:t>|\n|\t/g; let m;
+  while ((m = re.exec(xml))) { if (m[0] === '\n' || m[0] === '\t') out += m[0]; else out += decodeXml(m[1]); }
+  return out.replace(/\n{3,}/g, '\n\n').trim();
+}
+async function parseXlsx(buf) {
+  const files = await unzip(buf);
+  let shared = [];
+  if (files['xl/sharedStrings.xml']) {
+    const sx = await readZipText(files, 'xl/sharedStrings.xml');
+    shared = (sx.match(/<si>[\s\S]*?<\/si>/g) || []).map(si => decodeXml((si.match(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g) || []).map(t => (t.match(/>([\s\S]*?)<\/t>/) || ['', ''])[1]).join('')));
+  }
+  let wbNames = [];
+  if (files['xl/workbook.xml']) {
+    const wx = await readZipText(files, 'xl/workbook.xml');
+    wbNames = (wx.match(/<sheet[^>]*name="([^"]+)"/g) || []).map(s => decodeXml((s.match(/name="([^"]+)"/) || ['', ''])[1]));
+  }
+  const sheetNames = Object.keys(files).filter(k => /^xl\/worksheets\/sheet\d+\.xml$/.test(k)).sort((a, b) => { const na = parseInt((a.match(/\d+/) || ['0'])[0], 10), nb = parseInt((b.match(/\d+/) || ['0'])[0], 10); return na - nb; });
+  const lines = [];
+  for (let si = 0; si < sheetNames.length; si++) {
+    const x = await readZipText(files, sheetNames[si]); if (!x) continue;
+    lines.push('[' + (wbNames[si] || ('시트' + (si + 1))) + ']');
+    const rows = x.match(/<row[^>]*>[\s\S]*?<\/row>/g) || [];
+    rows.forEach(row => {
+      const vals = []; const cellRe = /<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g; let cm;
+      while ((cm = cellRe.exec(row))) {
+        const attrs = cm[1] || '', inner = cm[2] || '';
+        const t = (attrs.match(/\bt="([^"]+)"/) || ['', ''])[1];
+        const vm = inner.match(/<v>([\s\S]*?)<\/v>/); const tm = inner.match(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/);
+        let v = '';
+        if (t === 's' && vm) v = shared[parseInt(vm[1], 10)] || '';
+        else if (t === 'inlineStr') v = tm ? decodeXml(tm[1]) : '';
+        else if (t === 'str' && vm) v = decodeXml(vm[1]);
+        else if (vm) v = decodeXml(vm[1]);
+        else if (tm) v = decodeXml(tm[1]);
+        v = v.replace(/\s+/g, ' ').trim();
+        if (v !== '') vals.push(v);
+      }
+      if (vals.length) lines.push(vals.join(' | '));
+    });
+  }
+  return lines.join('\n').trim();
+}
+
+/* ---------- PDF (FlateDecode 스트림 + ToUnicode CMap + Tj/TJ 추출) ---------- */
+function bytesToLatin1(u8) { let s = ''; const CH = 0x8000; for (let i = 0; i < u8.length; i += CH) s += String.fromCharCode.apply(null, u8.subarray(i, i + CH)); return s; }
+function hexToUnicodeStr(h) {
+  h = String(h || '').replace(/[^0-9A-Fa-f]/g, ''); let out = '';
+  if (h.length % 4 === 0) { for (let i = 0; i < h.length; i += 4) out += String.fromCharCode(parseInt(h.slice(i, i + 4), 16)); }
+  else { for (let i = 0; i + 1 < h.length; i += 2) out += String.fromCharCode(parseInt(h.slice(i, i + 2), 16)); }
+  return out;
+}
+function parseCMap(txt, cm) {
+  let m; const reChar = /beginbfchar([\s\S]*?)endbfchar/g;
+  while ((m = reChar.exec(txt))) {
+    const pairs = m[1].match(/<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>/g) || [];
+    pairs.forEach(p => {
+      const mm = p.match(/<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>/); if (!mm) return;
+      cm.map[parseInt(mm[1], 16)] = hexToUnicodeStr(mm[2]); cm.mapSize++; cm.srcLen = Math.max(cm.srcLen, mm[1].length);
+    });
+  }
+  const reRange = /beginbfrange([\s\S]*?)endbfrange/g;
+  while ((m = reRange.exec(txt))) {
+    const re = /<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>\s*(<[0-9A-Fa-f]+>|\[[^\]]*\])/g; let mm;
+    while ((mm = re.exec(m[1]))) {
+      const lo = parseInt(mm[1], 16), hi = parseInt(mm[2], 16); const tgt = mm[3]; cm.srcLen = Math.max(cm.srcLen, mm[1].length);
+      if (tgt[0] === '<') {
+        const base = tgt.slice(1, -1); const baseLen = base.length; const baseNum = parseInt(base, 16);
+        for (let c = lo; c <= hi && c - lo < 4096; c++) { cm.map[c] = hexToUnicodeStr((baseNum + (c - lo)).toString(16).padStart(baseLen, '0')); cm.mapSize++; }
+      } else {
+        (tgt.match(/<([0-9A-Fa-f]+)>/g) || []).forEach((h, i) => { cm.map[lo + i] = hexToUnicodeStr(h.slice(1, -1)); cm.mapSize++; });
+      }
+    }
+  }
+  cm.bytes = cm.srcLen <= 2 ? 1 : (cm.srcLen <= 4 ? 2 : 3);
+}
+function decodeBytesCm(bytes, cm) {
+  if (cm.mapSize > 0) {
+    const step = cm.bytes || 2;
+    let out = '', hits = 0;
+    if (step === 2) {
+      for (let i = 0; i + 1 < bytes.length; i += 2) { const code = (bytes[i] << 8) | bytes[i + 1]; if (cm.map[code] !== undefined) { out += cm.map[code]; hits++; } else out += String.fromCharCode(code); }
+      if (hits > 0) return out;
+    }
+    out = ''; hits = 0;
+    for (let i = 0; i < bytes.length; i++) { if (cm.map[bytes[i]] !== undefined) { out += cm.map[bytes[i]]; hits++; } else out += String.fromCharCode(bytes[i]); }
+    if (hits > 0) return out;
+  }
+  if (bytes[0] === 0xFE && bytes[1] === 0xFF) { let out = ''; for (let i = 2; i + 1 < bytes.length; i += 2) out += String.fromCharCode((bytes[i] << 8) | bytes[i + 1]); return out; }
+  try { return new TextDecoder('windows-1252').decode(new Uint8Array(bytes)); } catch (e) { return bytes.map(b => String.fromCharCode(b)).join(''); }
+}
+function decodePdfLiteral(raw, cm) {
+  const bytes = [];
+  for (let i = 0; i < raw.length; i++) {
+    const ch = raw[i];
+    if (ch === '\\') {
+      const nx = raw[++i];
+      if (nx === 'n') bytes.push(10); else if (nx === 'r') bytes.push(13); else if (nx === 't') bytes.push(9); else if (nx === 'b') bytes.push(8); else if (nx === 'f') bytes.push(12);
+      else if (nx === '(' || nx === ')' || nx === '\\') bytes.push(nx.charCodeAt(0));
+      else if (nx >= '0' && nx <= '7') { let oct = nx; for (let k = 0; k < 2 && raw[i + 1] >= '0' && raw[i + 1] <= '7'; k++) oct += raw[++i]; bytes.push(parseInt(oct, 8) & 255); }
+      else if (nx === '\n') { /* line continuation */ }
+      else if (nx === '\r') { if (raw[i + 1] === '\n') i++; }
+      else if (nx !== undefined) bytes.push(nx.charCodeAt(0));
+    } else bytes.push(ch.charCodeAt(0) & 255);
+  }
+  return decodeBytesWithCm(bytes, cm);
+}
+function decodePdfHex(raw, cm) {
+  let h = String(raw || '').replace(/[^0-9A-Fa-f]/g, ''); if (h.length % 2) h += '0'; if (!h.length) return '';
+  const bytes = []; for (let i = 0; i < h.length; i += 2) bytes.push(parseInt(h.slice(i, i + 2), 16));
+  return decodeBytesWithCm(bytes, cm);
+}
+function decodeBytesWithCm(bytes, cm) { return decodeBytesCm(bytes, cm); }
+function extractPdfText(s, cm) {
+  let out = ''; let stack = []; let i = 0; const n = s.length;
+  while (i < n) {
+    const ch = s[i];
+    if (ch === '(') {
+      let j = i + 1, depth = 1, raw = '';
+      while (j < n) { const c = s[j]; if (c === '\\') { raw += c + (s[j + 1] || ''); j += 2; continue; } if (c === '(') depth++; else if (c === ')') { depth--; if (depth === 0) break; } raw += c; j++; }
+      stack.push({ str: decodePdfLiteral(raw, cm) }); i = j + 1; continue;
+    }
+    if (ch === '<') {
+      if (s[i + 1] === '<') { i += 2; continue; }
+      const j = s.indexOf('>', i); if (j < 0) break;
+      stack.push({ str: decodePdfHex(s.slice(i + 1, j), cm) }); i = j + 1; continue;
+    }
+    if (ch === '[') { stack.push('['); i++; continue; }
+    if (ch === ']') { const arr = []; while (stack.length && stack[stack.length - 1] !== '[') arr.unshift(stack.pop()); if (stack.length) stack.pop(); stack.push({ arr }); i++; continue; }
+    if (ch === '/') { let j = i + 1; while (j < n && !/[\s\[\]<>()\/]/.test(s[j])) j++; i = j; continue; }
+    if (/[0-9.+\-]/.test(ch)) { let j = i + 1; while (j < n && /[0-9.]/.test(s[j])) j++; const num = parseFloat(s.slice(i, j)); stack.push(isNaN(num) ? 0 : num); i = j; continue; }
+    if (/[A-Za-z'"]/.test(ch)) {
+      let j = i + 1; while (j < n && /[A-Za-z0-9*'"]/.test(s[j])) j++;
+      const op = s.slice(i, j); i = j;
+      if (op === 'BT') { stack.length = 0; }
+      else if (op === 'Tj' || op === "'" || op === '"') { const last = stack.pop(); const t = (last && last.str !== undefined) ? last.str : ''; out += t; if (op !== 'Tj') out += '\n'; }
+      else if (op === 'TJ') { const last = stack.pop(); if (last && last.arr) { let t = ''; last.arr.forEach(it => { if (it && it.str !== undefined) t += it.str; else if (typeof it === 'number' && it < -150) t += ' '; }); out += t; } }
+      else if (op === 'Td' || op === 'TD') { const ty = stack.pop(); stack.pop(); if (typeof ty === 'number' && Math.abs(ty) > 0.5) out += '\n'; else out += ' '; }
+      else if (op === 'T*') out += '\n';
+      else if (op === 'ET') out += '\n';
+      continue;
+    }
+    i++;
+  }
+  return out;
+}
+function ascii85Decode(str) {
+  let s = String(str || '').replace(/\s/g, '');
+  if (s.slice(0, 2) === '<~') s = s.slice(2);
+  const e = s.indexOf('~>'); if (e >= 0) s = s.slice(0, e);
+  const out = []; let tuple = 0, count = 0;
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i);
+    if (c === 122 && count === 0) { out.push(0, 0, 0, 0); continue; }
+    if (c < 33 || c > 117) continue;
+    tuple = tuple * 85 + (c - 33); count++;
+    if (count === 5) { out.push((tuple >>> 24) & 255, (tuple >>> 16) & 255, (tuple >>> 8) & 255, tuple & 255); tuple = 0; count = 0; }
+  }
+  if (count > 0) { for (let k = count; k < 5; k++) tuple = tuple * 85 + 84; out.push((tuple >>> 24) & 255, (tuple >>> 16) & 255, (tuple >>> 8) & 255, tuple & 255); out.length -= (4 - (count - 1)); }
+  return new Uint8Array(out);
+}
+function asciiHexDecode(str) {
+  let h = String(str || '').replace(/>.*$/, '').replace(/[^0-9A-Fa-f]/g, ''); if (h.length % 2) h += '0';
+  const out = new Uint8Array(h.length / 2); for (let i = 0; i < out.length; i++) out[i] = parseInt(h.slice(i * 2, i * 2 + 2), 16);
+  return out;
+}
+function runLengthDecode(u8) {
+  const out = []; let i = 0;
+  while (i < u8.length) { const len = u8[i++]; if (len === 128) break; if (len < 128) { i += len; } else { const n = 257 - len; const b = u8[i++]; for (let k = 0; k < n; k++) out.push(b); } }
+  return new Uint8Array(out);
+}
+async function decodePdfStream(dict, bytes) {
+  const fm = dict.match(/\/Filter\s*(\[[^\]]*\]|\/[A-Za-z0-9]+)/);
+  const filters = fm ? (fm[1].match(/\/[A-Za-z0-9]+/g) || []).map(x => x.slice(1)) : [];
+  if (!filters.length && /\/FlateDecode/.test(dict)) filters.push('FlateDecode');
+  let data = bytes;
+  for (const f of filters) {
+    if (f === 'ASCII85Decode' || f === 'A85') data = ascii85Decode(bytesToLatin1(data));
+    else if (f === 'ASCIIHexDecode' || f === 'AHx') data = asciiHexDecode(bytesToLatin1(data));
+    else if (f === 'FlateDecode' || f === 'Fl') {
+      try { data = await inflateBytes(data, false); }
+      catch (e) { try { data = await inflateBytes(data, true); } catch (e2) { return null; } }
+    }
+    else if (f === 'RunLengthDecode' || f === 'RL') data = runLengthDecode(data);
+    else return null; /* 이미지·기타 필터는 건너뜀 */
+  }
+  return data;
+}
+async function parsePdf(buf) {
+  const u8 = new Uint8Array(buf); const latin = bytesToLatin1(u8);
+  const streams = [];
+  const re = /stream\r?\n/g; let m;
+  while ((m = re.exec(latin))) {
+    const sIdx = m.index;
+    if (latin.slice(Math.max(0, sIdx - 3), sIdx) === 'end') continue;   /* endstream 제외 */
+    const start = sIdx + m[0].length;
+    const end = latin.indexOf('endstream', start); if (end < 0) break;
+    const lb = latin.lastIndexOf('<<', sIdx);
+    if (lb < 0 || sIdx - lb > 8000) { re.lastIndex = end; continue; }
+    const dict = latin.slice(lb, sIdx);
+    if (dict.indexOf('>>') < 0) { re.lastIndex = end; continue; }       /* 스트림 직전 사전 없음 */
+    streams.push({ dict, bytes: u8.subarray(start, Math.min(end, u8.length)) });
+    re.lastIndex = end;
+  }
+  const cm = { map: {}, bytes: 0, mapSize: 0, srcLen: 0 };
+  const decoded = [];
+  for (const s of streams) {
+    if (/DCTDecode|JPXDecode|CCITTFaxDecode|JBIG2Decode/.test(s.dict)) continue;
+    const isFontOrMeta = /\/Length[123]\b|FontFile|\/Subtype\s*\/(Type1C|CIDFontType|TrueType)|\/Type\s*\/(Metadata|EmbeddedFile|XRef|ObjStm)/.test(s.dict);
+    const data = await decodePdfStream(s.dict, s.bytes); if (!data) continue;
+    const txt = bytesToLatin1(data);
+    if (txt.indexOf('beginbfchar') >= 0 || txt.indexOf('beginbfrange') >= 0) { parseCMap(txt, cm); continue; }
+    if (isFontOrMeta) continue;
+    if (txt.indexOf('begincmap') >= 0) continue;
+    /* 이진 데이터가 본문으로 오인되지 않도록 제어문자 비율로 거른다 */
+    let ctrl = 0; const sample = txt.slice(0, 4000);
+    for (let i = 0; i < sample.length; i++) { const c = sample.charCodeAt(i); if (c < 9 || (c > 13 && c < 32)) ctrl++; }
+    if (sample.length && ctrl / sample.length > 0.08) continue;
+    decoded.push(txt);
+  }
+  const chunks = [];
+  for (const txt of decoded) {
+    if (!/(Tj|TJ|'|")/.test(txt)) continue;
+    const t = extractPdfText(txt, cm);
+    if (t && t.replace(/\s/g, '').length) chunks.push(t);
+  }
+  let text = chunks.join('\n').replace(/\u0000/g, '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+  text = text.replace(/[\u0001-\u0008\u000B\u000C\u000E-\u001F]/g, '');
+  return text;
+}
+async function parseUploadFile(file) {
+  const name = String(file.name || ''); const ext = (name.split('.').pop() || '').toLowerCase();
+  const buf = await file.arrayBuffer();
+  if (ext === 'txt' || ext === 'md' || ext === 'markdown') return new TextDecoder('utf-8').decode(buf);
+  if (ext === 'docx') return await parseDocx(buf);
+  if (ext === 'xlsx') return await parseXlsx(buf);
+  if (ext === 'pdf') return await parsePdf(buf);
+  if (ext === 'doc' || ext === 'xls' || ext === 'hwp' || ext === 'hwpx' || ext === 'ppt' || ext === 'pptx') throw new Error('지원하지 않는 형식입니다(. ' + ext + '). PDF·DOCX·XLSX·TXT·MD 파일을 올려 주세요.');
+  throw new Error('지원하지 않는 파일 형식입니다: .' + ext);
+}
+
+/* ---------- category auto classification ---------- */
+const CAT_RULES = [
+  ['출장', ['출장', '여비', '숙박비', '일비', '교통비', '정산서', '해외출장']],
+  ['정보보안', ['보안', '비밀번호', 'usb', '저장매체', '대외비', '반출', '계정', '암호화', '접근제어', '패스워드']],
+  ['환경안전', ['안전', '환경', '위험성평가', 'msds', '물질안전', '화학물질', '소방', '대피', '보호구', '아차사고']],
+  ['결재', ['결재', '전결', '품의', '기안']],
+  ['구매', ['구매', '자재', '공급업체', '납품', '검수', '벤더', '긴급구매']],
+  ['복리후생', ['복리후생', '식대', '자기개발', '경조사', '경조휴가', '건강검진', '심리상담', '구내식당']],
+  ['문서관리', ['문서관리', '보존기간', '보존 기간', '문서 분류', '배포', '배부대장']],
+  ['인사', ['인사', '근로시간', '연차', '휴가', '징계', '채용', '퇴직', '급여']]
+];
+function autoCategory(text, filename) {
+  const t = (String(text || '') + ' ' + String(filename || '')).toLowerCase();
+  let best = '기타', bs = 0;
+  CAT_RULES.forEach(([cat, kws]) => {
+    let s = 0;
+    kws.forEach(k => { const kl = k.toLowerCase(); let idx = 0, n = 0; while ((idx = t.indexOf(kl, idx)) >= 0 && n < 40) { n++; idx += kl.length; } if (n) s += Math.min(n, 12) * (k.length >= 3 ? 2 : 1); });
+    if (s > bs) { bs = s; best = cat; }
+  });
+  return bs > 0 ? best : '기타';
+}
+
+/* ---------- uploaded text → articles ---------- */
+function splitUploadedArticles(text) {
+  const clean = String(text || '').replace(/\r/g, '').trim();
+  let arts = [];
+  const norm = clean.replace(/제\s*(\d+)\s*조/g, '제$1조');
+  const hasArticles = (norm.match(/제\d+조/g) || []).length >= 1;
+  if (hasArticles) {
+    const parts = norm.split(/(?=제\d+조)/).map(s => s.trim()).filter(Boolean);
+    parts.forEach((p, i) => {
+      const m = p.match(/^제(\d+)조\s*(?:\(([^)]{1,40})\))?\s*([\s\S]*)$/);
+      if (!m) { if (p.length > 4) arts.push({ no: '제' + (arts.length + 1) + '조', title: '본문', page: Math.floor(arts.length / 3) + 1, text: p.slice(0, 4000) }); return; }
+      let body = (m[3] || '').trim();
+      arts.push({ no: '제' + m[1] + '조', title: (m[2] || '본문').trim(), page: Math.floor(i / 3) + 1, text: (body || p).slice(0, 4000) });
+    });
+  }
+  if (!arts.length) {
+    const paras = clean.split(/\n\s*\n|\n/).map(s => s.trim()).filter(Boolean);
+    let cur = '', idx = 1;
+    paras.forEach(p => {
+      if ((cur + '\n' + p).length > 600 && cur) { arts.push({ no: '제' + idx + '조', title: '본문', page: idx, text: cur }); cur = p; idx++; }
+      else cur = cur ? cur + '\n' + p : p;
+    });
+    if (cur) arts.push({ no: '제' + idx + '조', title: '본문', page: idx, text: cur });
+    if (!arts.length) arts.push({ no: '제1조', title: '본문', page: 1, text: clean.slice(0, 4000) });
+  }
+  return arts.slice(0, 80).map((a, i) => Object.assign(a, { page: a.page || Math.floor(i / 3) + 1 }));
+}
+
+/* ============================================================
+   actions
+   ============================================================ */
+async function handleUploadFile(file) {
+  const ext = (String(file.name || '').split('.').pop() || '').toLowerCase();
+  if (file.size > 5 * 1024 * 1024) { ui.upload = { file, error: '파일이 너무 큽니다 (' + fmtBytes(file.size) + '). 5MB 이하 파일을 올려 주세요.' }; renderUploadStatus(); return; }
+  ui.upload = { file, loading: true }; renderUploadStatus();
+  try {
+    const text = await parseUploadFile(file);
+    const clean = String(text || '').replace(/\u0000/g, '').replace(/\r/g, '').trim();
+    if (clean.length < 5) throw new Error('파일에서 텍스트를 추출하지 못했습니다. 스캔 이미지 PDF라면 OCR이 필요합니다.');
+    if (clean.length > 60000) throw new Error('추출된 텍스트가 너무 깁니다(' + clean.length.toLocaleString() + '자). 60,000자 이하 문서를 올려 주세요.');
+    ui.upload = { file, text: clean }; renderUploadStatus(); fillUploadForm(file, clean);
+  } catch (err) {
+    ui.upload = { file, error: String((err && err.message) || err) }; renderUploadStatus();
+  }
+}
+function registerUpload() {
+  const u = ui.upload; if (!u || !u.text || u.loading || u.error) { toast('먼저 파일을 올려 텍스트를 추출해 주세요.', 'yellow'); return; }
+  const title = ($('#upTitle').value || '').trim() || String(u.file.name || '').replace(/\.[^.]+$/, '');
+  if (!title) { toast('문서 제목을 입력해 주세요.', 'yellow'); return; }
+  const cat = $('#upCat').value || '기타';
+  const access = $('#upAccess').value || 'public';
+  const verNo = ($('#upVersion').value || '').trim() || '1.0';
+  const eff = $('#upEffective').value || todayStr();
+  const dept = ($('#upDept').value || '').trim() || '총무팀';
+  const summary = ($('#upSummary').value || '').trim() || u.text.replace(/\s+/g, ' ').slice(0, 120);
+  const arts = splitUploadedArticles(u.text);
+  const doc = {
+    id: uid('up'), code: 'UP-' + String(S.docs.length + 1).padStart(3, '0'), title, category: cat, dept, access,
+    tags: [], summary, pages: Math.max(1, ...arts.map(a => a.page || 1)), repealed: false, review: '',
+    virtual: false, uploaded: true, createdAt: todayStr(), filename: u.file.name, filetype: (String(u.file.name).split('.').pop() || '').toLowerCase(), filesize: u.file.size,
+    versions: [{ v: verNo, effective: eff, end: '', note: '업로드 문서 (' + u.file.name + ')', repealed: false, articles: arts }]
+  };
+  S.docs.push(doc); persist('upload');
+  ui.upload = null; renderUploadStatus(); renderManage();
+  toast('문서가 등록되었습니다: ' + title + ' (' + arts.length + '개 조항 · ' + ACCESS_LABEL[access] + ')', 'green');
+}
+function deleteDoc(id) {
+  const i = S.docs.findIndex(d => d.id === id); if (i < 0) return;
+  const doc = S.docs[i];
+  S.deletedLog.unshift({ logId: uid('del'), docId: doc.id, title: doc.title, category: doc.category, version: curVer(doc).v, deletedAt: fmtDateTime(Date.now()), doc: deep(doc) });
+  S.deletedLog = S.deletedLog.slice(0, 50);
+  S.docs.splice(i, 1); ui.pendingDelete = null;
+  if (ui.lib.open === id) ui.lib.open = null;
+  if (ui.hist.docId === id) ui.hist.docId = S.docs[0] ? S.docs[0].id : '';
+  if (ui.evidence && ui.evidence.docId === id) ui.evidence = null;
+  persist('delete'); renderManage(); renderEvidence(); renderSideFoot();
+  toast('삭제됨 — 삭제 이력에서 복원할 수 있습니다: ' + doc.title, 'yellow');
+}
+function restoreDoc(logId) {
+  const i = S.deletedLog.findIndex(x => x.logId === logId); if (i < 0) return;
+  const e = S.deletedLog[i]; if (!e.doc) return;
+  if (S.docs.some(d => d.id === e.doc.id)) e.doc.id = uid(e.doc.id);
+  S.docs.push(e.doc); S.deletedLog.splice(i, 1);
+  persist('restore'); renderManage(); renderSideFoot(); toast('복원됨: ' + e.title, 'green');
+}
+function saveRevision(docId) {
+  const doc = findDoc(docId); if (!doc) return;
+  const vno = ($('#revVer').value || '').trim(); const eff = $('#revEff').value; const note = ($('#revNote').value || '').trim();
+  const artNo = $('#revArt').value; const artTitle = ($('#revArtTitle').value || '').trim(); const text = ($('#revText').value || '').trim();
+  if (!vno || !eff) { toast('새 버전과 시행일을 입력해 주세요.', 'yellow'); return; }
+  if (doc.versions.some(v => v.v === vno)) { toast('이미 있는 버전 번호입니다: v' + vno, 'red'); return; }
+  if (!text) { toast('새 본문을 입력해 주세요.', 'yellow'); return; }
+  const prev = curVer(doc);
+  const arts = deep(prev.articles);
+  if (artNo === '__new__') {
+    const nums = arts.map(a => parseInt((a.no.match(/\d+/) || ['0'])[0], 10) || 0); const nxt = Math.max(0, ...nums) + 1;
+    arts.push({ no: '제' + nxt + '조', title: artTitle || '신설', page: Math.max(1, ...arts.map(a => a.page || 1)), text });
+  } else {
+    const a = arts.find(x => x.no === artNo); if (!a) { toast('조항을 찾을 수 없습니다.', 'red'); return; }
+    a.text = text; if (artTitle) a.title = artTitle;
+  }
+  prev.end = shiftDate(eff, -1);
+  doc.versions.push({ v: vno, effective: eff, end: '', note: note || '개정', repealed: false, articles: arts });
+  doc.repealed = false;
+  persist('revision'); closeModal(); renderHistory(); renderManage(); renderSideFoot();
+  toast('새 버전 v' + vno + '을 등록했습니다.', 'green');
+}
+function handleRepeal(docId) {
+  const doc = findDoc(docId); if (!doc) return;
+  if (doc.repealed) {
+    doc.repealed = false; const cv = curVer(doc); cv.repealed = false; cv.end = '';
+    persist('repeal'); renderHistory(); renderManage(); renderSideFoot(); toast('폐지를 해제하고 시행중으로 복원했습니다: ' + doc.title, 'green');
+  } else {
+    ui.modal = { type: 'repeal', docId };
+    openModal('폐지 처리 · ' + doc.title, `<p class="muted">폐지 처리하면 이 규정은 검색 결과와 자료실에서 붉은 <b>폐지</b> 배지로만 표시되며, 현행 규정이 아닌 것으로 안내됩니다. 종료일은 오늘(${esc(todayStr())})로 기록됩니다.</p><div class="form-actions"><button type="button" class="btn" data-act="modal-close">취소</button><button type="button" class="btn red" data-act="hist-repeal-yes" data-doc="${esc(docId)}">폐지 확정</button></div>`);
+  }
+}
+function confirmRepeal(docId) {
+  const doc = findDoc(docId); if (!doc) return;
+  doc.repealed = true; const cv = curVer(doc); cv.repealed = true; cv.end = todayStr();
+  persist('repeal'); closeModal(); renderHistory(); renderManage(); renderSideFoot();
+  toast('폐지 처리되었습니다: ' + doc.title, 'red');
+}
+function incrementFaq(fid) {
+  if (!fid) return;
+  const base = (FAQS.find(f => f.id === fid) || { count: 0 }).count;
+  S.faqStats[fid] = (S.faqStats[fid] != null ? Number(S.faqStats[fid]) : base) + 1;
+  persist('faq');
+}
+function exportJson() {
+  const data = { app: APP_ID, kind: 'backup', exportedAt: new Date().toISOString(), note: 'API 키는 포함되지 않습니다. [가상 테스트 규정] 포함.', store: { v: S.v, docs: S.docs, deletedLog: S.deletedLog, faqStats: S.faqStats, recentSearches: S.recentSearches, role: S.role, updatedAt: S.updatedAt } };
+  const blob = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = 'suviol-ai-rules-backup-' + todayStr().replace(/-/g, '') + '.json';
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { try { a.remove(); URL.revokeObjectURL(url); } catch (e) {} }, 1200);
+  toast('JSON 백업을 내보냈습니다 (규정 ' + S.docs.length + '건 · API 키 미포함)', 'green');
+}
+function handleImportFile(file) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const j = JSON.parse(String(reader.result || ''));
+      const raw = j && (j.store || j.data || j);
+      const st = normalizeStore(raw && raw.docs ? deep(raw) : null);
+      if (!st) throw new Error('백업 파일에 규정 목록(docs)이 없습니다.');
+      ui.pendingImport = st; renderImportBox();
+    } catch (e) { ui.pendingImport = null; renderImportBox(); toast('백업 파일을 읽지 못했습니다: ' + String((e && e.message) || e), 'red'); }
+    const inp = $('#importInput'); if (inp) inp.value = '';
+  };
+  reader.readAsText(file);
+}
+function applyImport() {
+  if (!ui.pendingImport) return;
+  S = normalizeStore(ui.pendingImport); ui.pendingImport = null;
+  ui.search = null; ui.evidence = null; ui.lib.open = null; ui.hist.docId = (S.docs[0] && S.docs[0].id) || '';
+  persist('import'); renderAll(); navigate('admin');
+  toast('백업에서 복원했습니다 (규정 ' + S.docs.length + '건)', 'green');
+}
+function resetStore() {
+  const role = S.role; S = seedStore(); S.role = role;
+  ui.pendingReset = false; ui.search = null; ui.evidence = null; ui.lib.open = null; ui.hist.docId = 'hr'; ui.upload = null;
+  persist('reset'); renderAll(); navigate('admin');
+  toast('초기 가상 테스트 규정 상태로 되돌렸습니다.', 'green');
+}
+async function aiSave() {
+  const keyEl = $('#aiKey'); const modelEl = $('#aiModel');
+  const key = keyEl ? keyEl.value.trim() : ''; const model = modelEl ? modelEl.value : AI.model;
+  if (BACKEND) {
+    const j = await apiPost('api/settings', { action: 'save', key, model });
+    if (j.ok) { adoptAi(j.ai); renderAdmin(); setAiMsg('✓ ' + (j.message || '저장했습니다.'), 'ok'); toast('Gemini API 설정을 저장했습니다.', 'green'); }
+    else setAiMsg('⚠ ' + (j.message || '저장 실패'), 'err');
+  } else {
+    let saved = ''; try { saved = localStorage.getItem(LS_AI_KEY) || ''; } catch (e) {}
+    const k = key || saved;
+    if (!k) { setAiMsg('⚠ 저장할 Gemini API 키를 입력해 주세요.', 'err'); return; }
+    const prob = keyProblem(k);
+    if (prob) { setAiMsg('⚠ ' + prob, 'err'); return; }
+    try { localStorage.setItem(LS_AI_KEY, k); localStorage.setItem(LS_AI_MODEL, model); } catch (e) { setAiMsg('⚠ 브라우저 저장에 실패했습니다.', 'err'); return; }
+    loadAiStandalone(); renderAdmin(); setAiMsg('✓ Gemini API 설정을 이 브라우저에 저장했습니다. 키는 HTML·백업 JSON에 포함되지 않습니다.', 'ok');
+    toast('Gemini API 설정을 저장했습니다.', 'green');
+  }
+}
+async function aiDelete() {
+  if (BACKEND) { const j = await apiPost('api/settings', { action: 'delete' }); adoptAi((j && j.ai) || { configured: false }); renderAdmin(); setAiMsg('✓ ' + ((j && j.message) || '삭제했습니다.'), 'ok'); }
+  else { try { localStorage.removeItem(LS_AI_KEY); localStorage.removeItem(LS_AI_MODEL); } catch (e) {} loadAiStandalone(); renderAdmin(); setAiMsg('✓ 저장된 Gemini API 키를 삭제했습니다.', 'ok'); }
+  toast('Gemini API 키를 삭제했습니다.', 'yellow');
+}
+async function aiTest() {
+  setAiMsg('연결 테스트 중…', '');
+  if (BACKEND) {
+    const j = await apiPost('api/settings', { action: 'test' });
+    if (j && j.ai) adoptAi(j.ai);
+    if (j && j.ok) setAiMsg('✓ ' + (j.message || '연결 정상'), 'ok');
+    else setAiMsg('⚠ ' + ((j && j.message) || '연결 실패'), 'err');
+    return;
+  }
+  const key = (() => { try { return localStorage.getItem(LS_AI_KEY) || ''; } catch (e) { return ''; } })();
+  if (!key) { setAiMsg('⚠ 저장된 Gemini API 키가 없습니다. 키를 먼저 저장해 주세요.', 'err'); return; }
+  try {
+    const r = await fetch(('https://' + 'generativelanguage.googleapis.com/v1beta/models/') + encodeURIComponent(AI.model) + '?key=' + encodeURIComponent(key));
+    if (r.ok) setAiMsg('✓ 연결 정상 · ' + AI.model + ' 모델을 사용할 수 있습니다.', 'ok');
+    else { const j = await r.json().catch(() => ({})); setAiMsg('⚠ Gemini 오류 ' + r.status + ' — ' + String((j.error && j.error.message) || '').slice(0, 160), 'err'); }
+  } catch (e) { setAiMsg('⚠ Gemini 서버에 연결하지 못했습니다: ' + String((e && e.message) || e).slice(0, 120), 'err'); }
+}
+
+function handleAction(act, ds, el, ev) {
+  switch (act) {
+    case 'go': navigate(ds.to); break;
+    case 'ask': runSearch(ds.q); break;
+    case 'faq-ask': incrementFaq(ds.fid); runSearch(ds.q); break;
+    case 'clear-recent': S.recentSearches = []; persist('recent'); renderSearchChrome(); toast('최근 검색을 지웠습니다.', 'yellow'); break;
+    case 'open-ev':
+      setEvidence(ds.doc, Number(ds.vi), ds.no, ui.search ? ui.search.tk.terms : [], { query: ui.search ? ui.search.query : '' });
+      if (window.innerWidth < 1180) openSheet();
+      break;
+    case 'ev-latest': { const d = findDoc(ds.doc); if (d) setEvidence(ds.doc, curIdx(d), ds.no, ui.evidence ? ui.evidence.terms : [], {}); break; }
+    case 'ev-doc': { const d = findDoc(ds.doc); if (d && canAccess(d)) { setEvidence(d.id, curIdx(d), curVer(d).articles[0].no, [], {}); } else if (d) { setEvidence(d.id, 0, '', [], {}); } break; }
+    case 'lib-cat': ui.lib.cat = ds.cat; renderLibraryCats(); renderLibList(); break;
+    case 'lib-toggle': ui.lib.open = ui.lib.open === ds.doc ? null : ds.doc; renderLibList(); break;
+    case 'hist-open': case 'doc-hist': ui.hist.docId = ds.doc; navigate('history'); break;
+    case 'hist-date': {
+      const doc = findDoc(ds.doc); const inp = $('#histEffDate'); if (!doc || !inp) break;
+      const val = inp.value; if (!/^\d{4}-\d{2}-\d{2}$/.test(val)) { toast('시행일 형식이 올바르지 않습니다.', 'red'); break; }
+      curVer(doc).effective = val; persist('effective'); renderHistory(); renderManage(); toast('현행 v' + curVer(doc).v + ' 시행일을 ' + val + '로 저장했습니다.', 'green'); break;
+    }
+    case 'hist-rev': case 'doc-version': openRevisionModal(ds.doc); break;
+    case 'rev-save': saveRevision(ds.doc); break;
+    case 'hist-repeal': handleRepeal(ds.doc); break;
+    case 'hist-repeal-yes': confirmRepeal(ds.doc); break;
+    case 'role-set': {
+      if (!(ds.role in ROLE_RANK)) break;
+      S.role = ds.role; persist('role'); renderAdmin(); renderTopbar(); renderSideFoot(); renderEvidence();
+      if (ui.search) renderSearchResults(ui.search);
+      toast('권한 전환: ' + ROLE_LABEL[ds.role] + ' — 검색·자료실·근거 패널에 즉시 적용', 'green'); break;
+    }
+    case 'modal-close': closeModal(); break;
+    case 'up-register': registerUpload(); break;
+    case 'up-cancel': ui.upload = null; renderUploadStatus(); break;
+    case 'doc-del-ask': ui.pendingDelete = ds.doc; renderManage(); break;
+    case 'doc-del-no': ui.pendingDelete = null; renderManage(); break;
+    case 'doc-del-yes': deleteDoc(ds.doc); break;
+    case 'doc-restore': restoreDoc(ds.log); break;
+    case 'export-json': exportJson(); break;
+    case 'import-ask': applyImport(); break;
+    case 'import-cancel': ui.pendingImport = null; renderImportBox(); break;
+    case 'reset-ask': ui.pendingReset = true; renderResetBox(); break;
+    case 'reset-yes': resetStore(); break;
+    case 'reset-no': ui.pendingReset = false; renderResetBox(); break;
+    case 'ai-save': aiSave(); break;
+    case 'ai-delete': aiDelete(); break;
+    case 'ai-test': aiTest(); break;
+  }
+}
+
+function runSearch(q, opts) {
+  q = String(q || '').trim();
+  if (!q) { toast('검색어를 입력해 주세요.', 'yellow'); const el = $('#q'); if (el) el.focus(); return; }
+  const res = searchStore(q);
+  ui.search = res; ui.searchAi = null; ui.aiBusy = false; ui.aiToken++;
+  S.recentSearches = (S.recentSearches || []).filter(x => x !== q); S.recentSearches.unshift(q); S.recentSearches = S.recentSearches.slice(0, 8);
+  persist('search');
+  const qi = $('#q'); if (qi) qi.value = q;
+  if (ui.screen !== 'search') navigate('search'); else { renderSearchChrome(); renderSearchResults(res); }
+  if (res.top) setEvidence(res.top.doc.id, res.top.vi, res.top.art.no, res.tk.terms, { query: q });
+  else if (res.restricted.length) { ui.evidence = { docId: res.restricted[0].doc.id, vi: 0, no: '', terms: [] }; renderEvidence(); }
+  else { ui.evidence = null; renderEvidence(); }
+  if (AI.configured && res.top && !(opts && opts.noAi)) askAi(q, res);
+}
+async function askAi(q, res) {
+  if (!AI.configured) return;
+  const evidence = [];
+  res.current.slice(0, 5).forEach(x => evidence.push({ title: x.doc.title, article: x.art.no + ' (' + x.art.title + ')', status: x.doc.repealed ? '폐지' : '시행중 v' + x.ver.v, effective: x.ver.effective, page: x.art.page, text: x.art.text }));
+  res.old.slice(0, 1).forEach(x => evidence.push({ title: x.doc.title, article: x.art.no + ' (' + x.art.title + ')', status: '구버전 v' + x.ver.v, effective: x.ver.effective, page: x.art.page, text: x.art.text }));
+  res.repealed.slice(0, 1).forEach(x => evidence.push({ title: x.doc.title, article: x.art.no + ' (' + x.art.title + ')', status: '폐지', effective: x.ver.effective, page: x.art.page, text: x.art.text }));
+  res.conflicts.forEach(c => { [c.a, c.b].forEach(s => { if (s.accessible && !evidence.some(e => e.title === s.docTitle && e.article.indexOf(s.artNo) === 0)) evidence.push({ title: s.docTitle, article: s.artNo + ' (' + s.artTitle + ')', status: s.status, effective: s.effective, page: s.page, text: s.text }); }); });
+  if (!evidence.length) return;
+  const token = ++ui.aiToken;
+  ui.aiBusy = true; ui.searchAi = null; renderSearchResults(res);
+  let out;
+  try { out = await aiCall(q, evidence); } catch (e) { out = { ok: false, message: 'AI 호출 중 오류: ' + String((e && e.message) || e) }; }
+  if (token !== ui.aiToken || ui.search !== res) return;
+  ui.aiBusy = false;
+  if (out && out.ok) ui.searchAi = { ok: true, text: String(out.text || '').slice(0, 4000), model: out.model || AI.model };
+  else ui.searchAi = { ok: false, code: (out && out.code) || 'err', message: (out && out.message) || 'Gemini 호출 실패' };
+  if (ui.screen === 'search') renderSearchResults(res);
+}
+
+/* ============================================================
+   listeners + boot
+   ============================================================ */
+function buildStaticListeners() {
+  document.addEventListener('submit', e => { if (e.target && e.target.id === 'searchForm') { e.preventDefault(); runSearch($('#q').value); } });
+  document.addEventListener('click', e => {
+    const navEl = e.target.closest('[data-nav]');
+    if (navEl) { navigate(navEl.dataset.nav); return; }
+    const sheetClose = e.target.closest('#sheetClose');
+    if (sheetClose) { closeSheet(); return; }
+    if (e.target.closest('#sheetBackdrop')) { closeSheet(); return; }
+    if (e.target.id === 'modalBackdrop') { closeModal(); return; }
+    const actEl = e.target.closest('[data-act]');
+    if (actEl) {
+      if (actEl.tagName === 'SELECT') return;
+      if (actEl.tagName !== 'A' && !(actEl.tagName === 'INPUT')) e.preventDefault();
+      handleAction(actEl.dataset.act, actEl.dataset, actEl, e);
+      return;
+    }
+    const dz = e.target.closest('#dropzone');
+    if (dz) { const fi = $('#fileInput'); if (fi) fi.click(); }
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { const sh = $('#evSheet'); if (sh && !sh.hidden) closeSheet(); const mb = $('#modalBackdrop'); if (mb && !mb.hidden) closeModal(); }
+    if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.matches && e.target.matches('.result-card[data-act]')) { e.preventDefault(); handleAction(e.target.dataset.act, e.target.dataset, e.target, e); }
+  });
+  document.addEventListener('change', e => {
+    const t = e.target; if (!t) return;
+    if (t.id === 'libStatus') { ui.lib.status = t.value; renderLibList(); }
+    else if (t.id === 'libPerm') { ui.lib.perm = t.value; renderLibList(); }
+    else if (t.id === 'histSel') { ui.hist.docId = t.value; renderHistory(); }
+    else if (t.id === 'fileInput') { const f = t.files && t.files[0]; if (f) handleUploadFile(f); t.value = ''; }
+    else if (t.id === 'importInput') { const f = t.files && t.files[0]; if (f) handleImportFile(f); }
+    else if (t.dataset && t.dataset.act === 'doc-access') { const d = findDoc(t.dataset.doc); if (d) { d.access = t.value; persist('access'); renderManage(); toast('접근권한 변경: ' + d.title + ' → ' + ACCESS_LABEL[d.access], 'green'); } }
+  });
+  document.addEventListener('input', e => { const t = e.target; if (t && t.id === 'libSearch') { ui.lib.q = t.value; renderLibList(); } });
+  const dz = $('#dropzone'), fi = $('#fileInput');
+  if (dz && fi) {
+    dz.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fi.click(); } });
+    ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('over'); }));
+    ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('over'); }));
+    dz.addEventListener('drop', e => { const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (f) handleUploadFile(f); });
+  }
+}
+
+async function boot() {
+  injectLogo();
+  buildStaticListeners();
+  const local = loadLocalStore();
+  const server = await initServer();
+  if (server) { BACKEND = true; adoptAi(server.ai); } else { loadAiStandalone(); }
+  let store = local;
+  if (server && server.state) {
+    const st = normalizeStore(server.state);
+    if (st && (!store || (st.updatedAt || 0) > (store.updatedAt || 0))) store = st;
+  }
+  S = store || seedStore();
+  if (!local && !server) { try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) {} idbSet(LS_KEY, S); }
+  buildNav();
+  renderAll();
+  SERVER_OK = BACKEND; // 첫 조회는 성공한 상태
+  const h = (location.hash || '').replace('#', '');
+  navigate(SCREENS.some(s => s.id === h) ? h : 'dash');
+  if (BACKEND && (!server || !server.state)) pushServerState();
+  window.addEventListener('hashchange', () => { const hh = (location.hash || '').replace('#', ''); if (SCREENS.some(s => s.id === hh) && hh !== ui.screen) navigate(hh); });
+  // 동기화 상태 표시 갱신
+  updateSyncUI();
+  if (ui.screen === 'admin') renderAdmin();
+  // QA·디버그용 읽기 전용 핸들 (API 키는 노출하지 않음)
+  window.SUVIOL_APP = { getState: () => S, getScreen: () => ui.screen, runSearch, searchStore, navigate, parseUploadFile, autoCategory, tokenize, version: '1.0' };
+}
+
+boot().catch(err => {
+  console.error('boot error', err);
+  const el = document.getElementById('toast'); if (el) { el.textContent = '초기화 오류: ' + String((err && err.message) || err); el.className = 'toast red'; el.hidden = false; }
+});
+
+</script>
+</body>
+</html>
