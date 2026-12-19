@@ -99,7 +99,7 @@
     blackpantherman: { id: 'blackpantherman', num: 4, name: '블랙 팬서맨', role: '근접', tags: ['근접', '기계'], element: '물리', rarity: '영웅', desc: '초고속 연속 격투로 적의 빈틈을 찢는다.' },
     wolfman:  { id: 'wolfman',  num: 5,  name: '울프맨',          role: '근접',   tags: ['근접', '야수'],       element: '물리', rarity: '희귀', desc: '발톱 연속 공격으로 적을 갈기갈기 찢는다.' },
     deadpoolman: { id: 'deadpoolman', num: 6, name: '데드풀맨',   role: '근접',   tags: ['근접', '쌍검'],       element: '물리', rarity: '영웅', desc: '쌍검과 재생 능력으로 쓰러져도 다시 일어난다.' },
-    blackhawk: { id: 'blackhawk', num: 7, name: '블랙 호크',      role: '원거리', tags: ['원거리', '정밀'],     element: '물리', rarity: '희귀', desc: '정밀 활 공격으로 약점만을 노린다.' },
+    doctorstrange: { id: 'doctorstrange', num: 7, name: '닥터 스트레인지', role: '마법사', tags: ['원거리', '마법', '공간'], element: '마법', rarity: '희귀', desc: '붉은 망토의 차원 마법사. 비전 마법과 공간 이동으로 전장을 지배한다.' },
     spiderboy: { id: 'spiderboy', num: 8, name: '스파이더 보이',  role: '원거리', tags: ['원거리', '기동'],     element: '물리', rarity: '영웅', desc: '거미줄과 공중 이동으로 적진을 자유롭게 누빈다.' },
     windranger: { id: 'windranger', num: 9, name: '윈드 레인저',  role: '원거리', tags: ['원거리', '바람'],     element: '바람', rarity: '희귀', desc: '바람을 실은 화살로 먼 거리의 적을 꿰뚫는다.' },
     laserman:  { id: 'laserman',  num: 10, name: '레이저맨',     role: '원거리', tags: ['원거리', '기계'],     element: '빛',   rarity: '영웅', desc: '광선 공격으로 전장을 가로지르는 레이저를 쏜다.' },
@@ -204,13 +204,14 @@
     .sort(function (a, b) { return a.order - b.order; });
 
   /* ---------------- 챕터 / 스테이지 100 ---------------- */
+  // locked:false = 플레이 가능(순번 해금), locked:true = 추후 업데이트에서 개방 예정
   const CHAPTERS_DB = [
-    { id: 1,  name: '도시 침공',    desc: '정체불명의 로봇 군단이 도심을 침공했다.',           bossId: 'destroyer',     locked: false },
-    { id: 2,  name: '지하 연구소',  desc: '버려진 연구소에서 기계 병기가 잠을 깨어난다.',       bossId: 'mechaX',        locked: true },
-    { id: 3,  name: '기계 군단',    desc: '강철 군단이 세계를 집어삼키려 한다.',               bossId: 'voidEmperor',   locked: true },
-    { id: 4,  name: '사막의 요새',  desc: '모래 속에 숨겨진 거대 요새를 공략하라.',             bossId: 'titanBeast',    locked: true },
-    { id: 5,  name: '얼어붙은 왕국', desc: '영원한 겨울에 갇힌 왕국을 해방하라.',               bossId: 'frostQueen',    locked: true },
-    { id: 6,  name: '암흑 차원',    desc: '어둠의 차원으로 이어진 균열을 봉인하라.',           bossId: 'chaosMaster',   locked: true },
+    { id: 1,  name: '도시 침공',    desc: '정체불명의 로봇 군단이 도심을 침공했다.',                 bossId: 'destroyer',   locked: false },
+    { id: 2,  name: '지하 연구소',  desc: '버려진 연구소에서 기계 병기 MECHA X가 잠을 깨어난다.',     bossId: 'mechaX',      locked: false },
+    { id: 3,  name: '그림자 군단',  desc: '암흑 마법 군주 SHADOW KING이 그림자 군단을 이끌고 세계를 노린다.', bossId: 'shadowKing',  locked: false },
+    { id: 4,  name: '사막의 요새',  desc: '모래 속에 숨겨진 거대 요새에서 혼돈의 마법사 CHAOS MASTER가 기다린다.', bossId: 'chaosMaster', locked: false },
+    { id: 5,  name: '얼어붙은 왕국', desc: '영원한 겨울에 갇힌 왕국을 해방하라. 절대 군주 FROST QUEEN이 버티고 있다.', bossId: 'frostQueen',  locked: false },
+    { id: 6,  name: '암흑 차원',    desc: '어둠의 차원으로 이어진 균열을 봉인하라.',           bossId: 'darkKnight',    locked: true },
     { id: 7,  name: '괴수의 행성',  desc: '괴수들이 지배하는 미지의 행성에 착륙하라.',         bossId: 'deathMachine',  locked: true },
     { id: 8,  name: '우주 전쟁',    desc: '은하계를 건 전쟁의 최전선으로 간다.',               bossId: 'plasmaGiant',   locked: true },
     { id: 9,  name: '혼돈의 세계',  desc: '법칙이 무너진 혼돈의 세계에서 싸워라.',             bossId: 'galaxyDevouter', locked: true },
@@ -218,6 +219,7 @@
   ];
   // 오타 보정(확장 데이터 일관성)
   CHAPTERS_DB[8].bossId = 'galaxyDevourer';
+  const PLAYABLE_CHAPTER_MAX = 5; // 챕터 1~5 (총 50 스테이지) 플레이 가능 — 6~10은 추후 개방 예정
 
   const CHAPTER1_STAGE_NAMES = [
     '도심 진입', '붕괴한 도로', '네온 거리', '지하철 입구', '광장 방어선',
@@ -248,6 +250,210 @@
     ['trooper', 'gunner', 'bulwark', 'drone', 'sorcerer']
   ];
 
+  /* ---------------- 챕터 2~5 스테이지 메타 (각 10스테이지) ---------------- */
+  const CHAPTER_STAGE_META = {
+    1: { names: CHAPTER1_STAGE_NAMES, descs: CHAPTER1_STAGE_DESC, pools: CHAPTER1_STAGE_POOL },
+    2: {
+      names: ['연구소 진입', '폐쇄 구역', '냉각 터널', '기계실', '중앙 제어실', '실험동', '격리실 B-7', '데이터 코어', '최후의 격벽', 'MECHA X 격파'],
+      descs: [
+        '지하로 이어지는 비밀 통로를 뚫고 연구소 안으로 들어간다.',
+        '봉쇄된 격리 구역에서 경비 병력이 깨어난다.',
+        '증기를 내뿜는 냉각 터널의 드론 순찰대를 돌파한다.',
+        '거대한 톱니가 돌아가는 기계실에서 방패병이 길을 막는다.',
+        '정예 병기가 집결한 중앙 제어실을 점령하라.',
+        '시험장으로 변한 실험동에서 암흑 술사가 마법진을 펼친다.',
+        '격리된 실험체들이 탈출해 연구소를 뒤덮는다.',
+        '데이터 코어를 지키는 정예 부대를 처치하라.',
+        '최후의 격벽 앞에서 정예 중간 보스가 버틴다.',
+        '미사일 전투 로봇 MECHA X를 파괴하라.'
+      ],
+      pools: [
+        ['trooper', 'gunner'],
+        ['trooper', 'gunner', 'drone'],
+        ['gunner', 'drone', 'drone'],
+        ['trooper', 'bulwark', 'gunner'],
+        ['trooper', 'gunner', 'bulwark', 'sorcerer'],
+        ['drone', 'gunner', 'sorcerer'],
+        ['trooper', 'gunner', 'drone', 'sorcerer'],
+        ['sorcerer', 'bulwark', 'drone', 'gunner'],
+        ['trooper', 'bulwark', 'gunner', 'drone', 'sorcerer'],
+        ['gunner', 'bulwark', 'drone', 'sorcerer', 'trooper']
+      ]
+    },
+    3: {
+      names: ['그림자 관문', '뒤틀린 회랑', '암흑 성채', '그늘 시장', '그림자 제단', '저주받은 다리', '어둠의 탑', '공허의 회랑', '심연의 문', 'SHADOW KING 강림'],
+      descs: [
+        '그림자가 스며 나오는 관문을 지나 군단의 영역으로 들어간다.',
+        '공간이 뒤틀린 회랑에서 암흑 술사들이 길을 막는다.',
+        '그림자로 지어진 성채의 외벽을 돌파한다.',
+        '어둠에 잠긴 시장에서 그림자 병사들이 매복해 있다.',
+        '그림자 제단에서 정예 부대가 의식을 치르고 있다.',
+        '저주받은 다리를 건너며 드론의 추격을 뿌리친다.',
+        '어둠의 탑을 오르며 연속으로 밀려오는 적을 막아라.',
+        '공허의 회랑에서 방패 중장갑병과 술사가 협공한다.',
+        '심연의 문 앞에서 정예 중간 보스가 최후를 건다.',
+        '암흑 마법 군주 SHADOW KING을 쓰러뜨려라.'
+      ],
+      pools: [
+        ['trooper', 'sorcerer'],
+        ['sorcerer', 'gunner', 'drone'],
+        ['bulwark', 'sorcerer', 'trooper'],
+        ['drone', 'sorcerer', 'gunner', 'trooper'],
+        ['bulwark', 'sorcerer', 'sorcerer', 'gunner'],
+        ['trooper', 'gunner', 'drone', 'bulwark'],
+        ['sorcerer', 'gunner', 'drone', 'trooper'],
+        ['bulwark', 'bulwark', 'sorcerer', 'gunner', 'drone'],
+        ['trooper', 'gunner', 'bulwark', 'drone', 'sorcerer'],
+        ['sorcerer', 'bulwark', 'gunner', 'drone', 'trooper']
+      ]
+    },
+    4: {
+      names: ['사막 외곽', '모래 폭풍', '요새 성문', '불타는 참호', '요새 광장', '기계 격납고', '모래 지하도', '화염의 탑', '최후의 성벽', 'CHAOS MASTER 최후'],
+      descs: [
+        '뜨거운 모래바람이 부는 사막 외곽에 상륙한다.',
+        '모래 폭풍 속에서 드론 편대가 시야를 가린다.',
+        '철갑으로 굳힌 요새 성문을 공략하라.',
+        '불길이 치솟는 참호에서 중장갑병이 엄폐 중이다.',
+        '요새 광장에 정예 부대가 집결했다.',
+        '기계 격납고에서 가동을 시작한 병기들을 파괴하라.',
+        '모래 지하도에는 암흑 술사들의 매복이 깔려 있다.',
+        '화염의 탑 꼭대기에서 적의 포격이 쏟아진다.',
+        '최후의 성벽 앞에서 정예 중간 보스가 지휘한다.',
+        '혼돈의 마법사 CHAOS MASTER와 최후의 결전을 벌여라.'
+      ],
+      pools: [
+        ['trooper', 'gunner'],
+        ['drone', 'gunner', 'trooper'],
+        ['bulwark', 'gunner', 'drone'],
+        ['trooper', 'sorcerer', 'gunner'],
+        ['bulwark', 'gunner', 'drone', 'trooper'],
+        ['drone', 'drone', 'gunner', 'sorcerer'],
+        ['sorcerer', 'bulwark', 'trooper', 'gunner'],
+        ['gunner', 'sorcerer', 'drone', 'bulwark'],
+        ['trooper', 'bulwark', 'drone', 'sorcerer', 'gunner'],
+        ['bulwark', 'sorcerer', 'drone', 'gunner', 'trooper']
+      ]
+    },
+    5: {
+      names: ['빙하 입구', '얼어붙은 다리', '서리 마을', '동결된 성문', '눈보라 광장', '얼음 감옥', '혹한의 회랑', '빙결의 제단', '여왕의 성벽', 'FROST QUEEN 결전'],
+      descs: [
+        '끝없이 펼쳐진 빙하의 입구에 발을 디딘다.',
+        '살얼음이 덮인 다리에서 적의 습격을 막아낸다.',
+        '모든 것이 얼어붙은 마을에서 술사들이 서리를 부린다.',
+        '두꺼운 얼음으로 봉쇄된 성문을 부순다.',
+        '눈보라가 몰아치는 광장에서 정예 부대와 맞선다.',
+        '얼음 감옥에 갇힌 병기들이 깨어난다.',
+        '혹한의 회랑에서 드론과 중장갑병이 연합한다.',
+        '빙결의 제단에서 냉기 마법이 쏟아진다.',
+        '여왕의 성벽 앞에서 정예 중간 보스가 최후의 방어선을 편다.',
+        '얼음 여왕 FROST QUEEN과 마지막 결전을 벌여라.'
+      ],
+      pools: [
+        ['trooper', 'sorcerer'],
+        ['gunner', 'drone', 'sorcerer'],
+        ['sorcerer', 'bulwark', 'gunner'],
+        ['drone', 'sorcerer', 'drone'],
+        ['bulwark', 'gunner', 'sorcerer', 'trooper'],
+        ['trooper', 'gunner', 'drone', 'bulwark'],
+        ['sorcerer', 'drone', 'gunner', 'bulwark'],
+        ['bulwark', 'sorcerer', 'sorcerer', 'gunner'],
+        ['trooper', 'gunner', 'bulwark', 'drone', 'sorcerer'],
+        ['bulwark', 'sorcerer', 'drone', 'gunner', 'trooper']
+      ]
+    }
+  };
+
+  /* ---------------- 챕터별 난이도 · 보상 스케일 ---------------- */
+  const CHAPTER_SCALE = {
+    1: { hpBase: 1.00, hpStep: 0.17, atkBase: 1.00, atkStep: 0.085, goldMul: 1.00, expMul: 1.00, evo: 2, coreAdd: 0, shardAdd: 0, worldBase: 3400, worldStep: 80 },
+    2: { hpBase: 2.75, hpStep: 0.19, atkBase: 1.90, atkStep: 0.095, goldMul: 1.85, expMul: 1.55, evo: 3, coreAdd: 1, shardAdd: 1, worldBase: 3600, worldStep: 90 },
+    3: { hpBase: 4.80, hpStep: 0.21, atkBase: 2.95, atkStep: 0.105, goldMul: 2.80, expMul: 2.15, evo: 4, coreAdd: 1, shardAdd: 2, worldBase: 3800, worldStep: 100 },
+    4: { hpBase: 7.10, hpStep: 0.24, atkBase: 4.15, atkStep: 0.115, goldMul: 3.95, expMul: 2.85, evo: 5, coreAdd: 2, shardAdd: 3, worldBase: 4000, worldStep: 110 },
+    5: { hpBase: 9.80, hpStep: 0.27, atkBase: 5.50, atkStep: 0.125, goldMul: 5.40, expMul: 3.70, evo: 6, coreAdd: 2, shardAdd: 4, worldBase: 4200, worldStep: 120 }
+  };
+  // 챕터 최종 보스(10스테이지) 체력 · 공격력 배율
+  const CHAPTER_BOSS_MUL = {
+    1: { hp: 1.00, atk: 1.00 },
+    2: { hp: 1.90, atk: 1.30 },
+    3: { hp: 2.60, atk: 1.55 },
+    4: { hp: 3.20, atk: 1.85 },
+    5: { hp: 3.80, atk: 2.15 }
+  };
+
+  /* ---------------- 챕터별 배경 분위기 / 조명 테마 (2D + 3D) ---------------- */
+  const CHAPTER_THEMES = {
+    1: {
+      name: '도시 침공', accent: '#ff5c7a',
+      sky: ['#050916', '#141a38', '#3d1f3a', '#6a2f2a'],
+      moonRGB: '255,90,60', moonSolid: 'rgba(255,150,120,0.5)',
+      skyFar: '#0b1228', winFar: 'rgba(255,190,120,0.35)',
+      skyMid: '#111a30', winMid: 'rgba(255,210,120,0.55)',
+      skyNear: '#0a0f1d', winNear: 'rgba(120,200,255,0.45)',
+      floor: ['#232b3d', '#151b2b', '#070a12'],
+      horizonRGB: '255,90,70', grid: 'rgba(110,190,255,0.10)',
+      refl: ['rgba(90,160,255,0.10)', 'rgba(255,120,80,0.05)'],
+      beamRGB: '255,130,90', beamA: 0.10, fg: '#03060d', fgWin: 'rgba(255,170,90,0.22)',
+      bgTint: 'rgba(5,9,18,0.34)', bgFadeRGB: '6,10,20',
+      d3: { bg: '#070b18', fog: '#0a1226', near: 30, far: 80, hemiSky: '#9fc0ff', hemiGround: '#32202c', hemiInt: 0.82, key: '#fff1dc', keyInt: 2.45, rim: '#ff6a4a', rimInt: 1.0, moon: '#ff8a6a', ground: '#ffffff', win: ['#ffc080', '#ffb070', '#88c8ff'], exposure: 1.12 }
+    },
+    2: {
+      name: '지하 연구소', accent: '#2ee6d6',
+      sky: ['#020a10', '#062a33', '#0b4450', '#12707a'],
+      moonRGB: '80,240,225', moonSolid: 'rgba(150,255,245,0.5)',
+      skyFar: '#071c24', winFar: 'rgba(110,240,230,0.35)',
+      skyMid: '#0b2a33', winMid: 'rgba(140,250,255,0.55)',
+      skyNear: '#07141c', winNear: 'rgba(255,210,120,0.45)',
+      floor: ['#1b2c33', '#0e1a20', '#04090c'],
+      horizonRGB: '60,230,215', grid: 'rgba(90,240,225,0.11)',
+      refl: ['rgba(60,230,215,0.10)', 'rgba(255,200,120,0.04)'],
+      beamRGB: '80,240,225', beamA: 0.10, fg: '#02080c', fgWin: 'rgba(110,240,230,0.22)',
+      bgTint: 'rgba(3,32,40,0.58)', bgFadeRGB: '4,14,18',
+      d3: { bg: '#041014', fog: '#062228', near: 28, far: 78, hemiSky: '#8de8ff', hemiGround: '#12303a', hemiInt: 0.86, key: '#dffcff', keyInt: 2.25, rim: '#2ee6d6', rimInt: 1.15, moon: '#4cf0e0', ground: '#d8f4ff', win: ['#7ff0ff', '#5ce0d0', '#ffe08a'], exposure: 1.08 }
+    },
+    3: {
+      name: '그림자 군단', accent: '#b878ff',
+      sky: ['#070310', '#190a30', '#2c1048', '#4a1a66'],
+      moonRGB: '190,120,255', moonSolid: 'rgba(225,190,255,0.5)',
+      skyFar: '#120a24', winFar: 'rgba(190,120,255,0.35)',
+      skyMid: '#1b1034', winMid: 'rgba(200,150,255,0.55)',
+      skyNear: '#0c0718', winNear: 'rgba(255,150,220,0.45)',
+      floor: ['#1d1530', '#120c20', '#06040c'],
+      horizonRGB: '170,100,255', grid: 'rgba(190,150,255,0.11)',
+      refl: ['rgba(170,110,255,0.10)', 'rgba(255,100,190,0.05)'],
+      beamRGB: '190,120,255', beamA: 0.12, fg: '#050210', fgWin: 'rgba(200,140,255,0.22)',
+      bgTint: 'rgba(24,8,44,0.62)', bgFadeRGB: '8,4,18',
+      d3: { bg: '#0a0414', fog: '#150a26', near: 28, far: 78, hemiSky: '#c9a8ff', hemiGround: '#24103a', hemiInt: 0.80, key: '#efe0ff', keyInt: 2.15, rim: '#a855f7', rimInt: 1.30, moon: '#b878ff', ground: '#e6d8ff', win: ['#c084fc', '#a855f7', '#ffd166'], exposure: 1.05 }
+    },
+    4: {
+      name: '사막의 요새', accent: '#ff9c50',
+      sky: ['#170c04', '#3a1c08', '#6b3410', '#b3641c'],
+      moonRGB: '255,170,60', moonSolid: 'rgba(255,215,140,0.55)',
+      skyFar: '#2a1708', winFar: 'rgba(255,200,110,0.35)',
+      skyMid: '#3a2410', winMid: 'rgba(255,210,120,0.6)',
+      skyNear: '#1c1108', winNear: 'rgba(255,150,90,0.5)',
+      floor: ['#33261a', '#21170e', '#0c0804'],
+      horizonRGB: '255,150,60', grid: 'rgba(255,200,130,0.10)',
+      refl: ['rgba(255,170,80,0.10)', 'rgba(255,110,60,0.05)'],
+      beamRGB: '255,175,80', beamA: 0.14, fg: '#0e0703', fgWin: 'rgba(255,190,100,0.25)',
+      bgTint: 'rgba(64,30,8,0.5)', bgFadeRGB: '20,10,4',
+      d3: { bg: '#1a0e05', fog: '#2a1708', near: 26, far: 76, hemiSky: '#ffd9a0', hemiGround: '#3a2412', hemiInt: 0.92, key: '#fff0d0', keyInt: 2.65, rim: '#ff8a3d', rimInt: 1.20, moon: '#ffb347', ground: '#ffe8c8', win: ['#ffc080', '#ff9c50', '#ffe066'], exposure: 1.18 }
+    },
+    5: {
+      name: '얼어붙은 왕국', accent: '#7dd3fc',
+      sky: ['#060b18', '#12294a', '#23527e', '#7fc4e8'],
+      moonRGB: '200,235,255', moonSolid: 'rgba(235,248,255,0.65)',
+      skyFar: '#12283f', winFar: 'rgba(170,230,255,0.4)',
+      skyMid: '#1b3a58', winMid: 'rgba(200,240,255,0.6)',
+      skyNear: '#0c1c2c', winNear: 'rgba(220,245,255,0.55)',
+      floor: ['#2b3d50', '#1a2a3a', '#0a121c'],
+      horizonRGB: '150,220,255', grid: 'rgba(180,230,255,0.14)',
+      refl: ['rgba(190,235,255,0.14)', 'rgba(120,190,255,0.06)'],
+      beamRGB: '200,235,255', beamA: 0.16, fg: '#04101c', fgWin: 'rgba(200,235,255,0.28)',
+      bgTint: 'rgba(150,205,235,0.36)', bgFadeRGB: '10,24,38',
+      d3: { bg: '#081525', fog: '#16324a', near: 26, far: 78, hemiSky: '#d6f2ff', hemiGround: '#26404f', hemiInt: 1.02, key: '#ffffff', keyInt: 2.75, rim: '#7dd3fc', rimInt: 1.35, moon: '#dff4ff', ground: '#f2fbff', win: ['#bae6fd', '#7dd3fc', '#e0f2fe'], exposure: 1.22 }
+    }
+  };
+
   // 시드 기반 결정적 난수 (스테이지 구성을 항상 동일하게)
   function seeded(seed) {
     let s = seed >>> 0;
@@ -259,20 +465,28 @@
 
   function buildStage(chapterId, stageNum) {
     const id = chapterId + '-' + stageNum;
-    const isCh1 = chapterId === 1;
-    const base = 130 + stageNum * 16 + (chapterId - 1) * 55;
-    if (!isCh1) {
-      return { id: id, chapter: chapterId, num: stageNum, name: '스테이지 ' + chapterId + '-' + stageNum, desc: 'Phase 2~3에서 개방되는 챕터입니다.', worldLen: 4200, scale: 1 + (chapterId - 1) * 0.35 + stageNum * 0.1, waves: [], locked: true };
+    const ch = CHAPTERS_DB[chapterId - 1];
+    if (!ch || ch.locked || chapterId > PLAYABLE_CHAPTER_MAX) {
+      // 챕터 6~10: 추후 업데이트에서 개방 예정 (데이터 스키마만 유지)
+      return {
+        id: id, chapter: chapterId, num: stageNum, name: '스테이지 ' + chapterId + '-' + stageNum,
+        desc: '추후 업데이트에서 개방되는 챕터입니다.', worldLen: 4200,
+        scale: 1 + (chapterId - 1) * 0.35 + stageNum * 0.1, atkScale: 1, waves: [], locked: true,
+        boss: null, rewards: { gold: 0, exp: 0, evo: 0, core: 0, shards: 0 }, bestTime: null
+      };
     }
-    const rnd = seeded(1000 + stageNum * 37);
-    const worldLen = 3400 + stageNum * 80;
-    const pool = CHAPTER1_STAGE_POOL[stageNum - 1];
+    const meta = CHAPTER_STAGE_META[chapterId];
+    const sc = CHAPTER_SCALE[chapterId];
+    const bm = CHAPTER_BOSS_MUL[chapterId] || { hp: 1, atk: 1 };
+    const rnd = seeded(1000 + chapterId * 7919 + stageNum * 37);
+    const worldLen = sc.worldBase + stageNum * sc.worldStep;
+    const pool = meta.pools[stageNum - 1];
     const waves = [];
     const gateCount = stageNum === 10 ? 4 : 3;
     const gates = gateCount === 4 ? [0.10, 0.28, 0.46, 0.64] : [0.12, 0.38, 0.66];
     for (let g = 0; g < gateCount; g++) {
       const enemies = [];
-      const n = 3 + Math.floor((stageNum + g) / 3);
+      const n = 3 + Math.floor((stageNum + g) / 3) + Math.min(2, chapterId - 1);
       const elite = (g === gateCount - 1) && stageNum !== 10;
       for (let i = 0; i < n; i++) {
         const type = pool[Math.floor(rnd() * pool.length)];
@@ -284,22 +498,29 @@
       }
       waves.push({ at: gates[g], enemies: enemies });
     }
+    const rewards = {
+      gold: Math.round((170 + stageNum * 55) * sc.goldMul),
+      exp: Math.round((95 + stageNum * 30) * sc.expMul),
+      evo: sc.evo,
+      core: chapterId === 1 ? (stageNum >= 3 ? 1 : 0) : Math.min(4, sc.coreAdd + (stageNum >= 6 ? 1 : 0) + (stageNum === 10 ? 1 : 0)),
+      shards: 2 + Math.floor(stageNum / 3) + sc.shardAdd
+    };
     return {
       id: id, chapter: chapterId, num: stageNum,
-      name: CHAPTER1_STAGE_NAMES[stageNum - 1],
-      desc: CHAPTER1_STAGE_DESC[stageNum - 1],
+      name: meta.names[stageNum - 1],
+      desc: meta.descs[stageNum - 1],
       worldLen: worldLen,
-      scale: 1 + (stageNum - 1) * 0.17,
-      atkScale: 1 + (stageNum - 1) * 0.085,
+      scale: Math.round((sc.hpBase + (stageNum - 1) * sc.hpStep) * 1000) / 1000,
+      atkScale: Math.round((sc.atkBase + (stageNum - 1) * sc.atkStep) * 1000) / 1000,
       waves: waves,
-      boss: stageNum === 10 ? { type: 'destroyer', at: 0.84 } : null,
+      boss: stageNum === 10 ? { type: ch.bossId, at: 0.84, hpMul: bm.hp, atkMul: bm.atk } : null,
       locked: false,
-      rewards: { gold: 170 + stageNum * 55, exp: 95 + stageNum * 30, evo: 2, core: stageNum >= 3 ? 1 : 0, shards: 2 + Math.floor(stageNum / 3) },
+      rewards: rewards,
       bestTime: null
     };
   }
 
-  // 10챕터 × 10스테이지 = 100 스테이지 스키마
+  // 10챕터 × 10스테이지 = 100 스테이지 스키마 (챕터 1~5 = 50 스테이지 플레이 가능)
   const STAGES_DB = {};
   CHAPTERS_DB.forEach(function (ch) {
     ch.stages = [];
@@ -377,7 +598,8 @@
     HEROES_DB: HEROES_DB, HERO_LIST: HERO_LIST, PLAYABLE_HERO_IDS: PLAYABLE_HERO_IDS,
     ENEMIES_DB: ENEMIES_DB, ENEMY_LIST: ENEMY_LIST,
     BOSSES_DB: BOSSES_DB, BOSS_LIST: BOSS_LIST,
-    CHAPTERS_DB: CHAPTERS_DB, STAGES_DB: STAGES_DB,
+    CHAPTERS_DB: CHAPTERS_DB, STAGES_DB: STAGES_DB, PLAYABLE_CHAPTER_MAX: PLAYABLE_CHAPTER_MAX,
+    CHAPTER_THEMES: CHAPTER_THEMES, CHAPTER_SCALE: CHAPTER_SCALE, CHAPTER_BOSS_MUL: CHAPTER_BOSS_MUL,
     SYNERGIES: SYNERGIES, EVOLUTION_NAMES: EVOLUTION_NAMES, EVOLUTION_COST: EVOLUTION_COST,
     SKILL_MAX_LV: SKILL_MAX_LV, LEVEL_MAX: LEVEL_MAX, MODES: MODES
   };

@@ -7,8 +7,22 @@
   'use strict';
 
   const D = global.GAME_DATA;
+  // [v3] 3-프로필 저장 슬롯: 지후 = 기존 키(heroes_rise_save_v1, 100% 그대로 승계) / 아빠·게스트 = 독립 슬롯
   const SAVE_KEY = 'heroes_rise_save_v1';
   const CORRUPT_KEY = 'heroes_rise_corrupt_backup';
+  const ACTIVE_PROFILE_KEY = 'heroes_rise_active_profile';
+  const PROFILES = [
+    { id: 'jihu',  name: '지후',   badge: '👤 지후',   avatar: '지', color: '#ff3b5c', key: SAVE_KEY },
+    { id: 'dad',   name: '아빠',   badge: '👤 아빠',   avatar: '아', color: '#38bdf8', key: 'heroes_rise_profile_dad_v1' },
+    { id: 'guest', name: '게스트', badge: '👤 게스트', avatar: '게', color: '#4ade80', key: 'heroes_rise_profile_guest_v1' }
+  ];
+  let activeProfileId = null;
+  function findProfile(id) {
+    for (let i = 0; i < PROFILES.length; i++) if (PROFILES[i].id === id) return PROFILES[i];
+    return PROFILES[0];
+  }
+  function currentProfile() { return findProfile(activeProfileId); }
+  function currentKey() { return currentProfile().key; }
 
   function V2() { return D.V2 || { WEAPONS_DB: {}, WEAPON_CRAFT_COST: [{ gold: 0, core: 0 }, { gold: 1500, core: 2 }, { gold: 4500, core: 5 }, { gold: 12000, core: 10 }], WEAPON_ENH_MAX: 20, TALENTS_DB: {}, MISSION_POOL: [], ACHIEVEMENTS: [], RANDOM_BOSSES: {} }; }
 
@@ -379,6 +393,33 @@
     if (raw.game && raw.game !== 'HEROES_ROL') return null;
     if (!raw.heroes || typeof raw.heroes !== 'object') return null;
     if (!raw.currencies && !raw.team) return null;
+
+    // [v3] BLACK HAWK → DOCTOR STRANGE 저장 데이터 자동 마이그레이션
+    // 레벨·경험치·진화·스킬·조각·전용무기·특성·장비 장착·팀 편성·선택 영웅을 그대로 승계한다.
+    if (raw.heroes.blackhawk) {
+      if (!raw.heroes.doctorstrange) raw.heroes.doctorstrange = raw.heroes.blackhawk;
+      delete raw.heroes.blackhawk;
+    }
+    if (raw.shards && typeof raw.shards === 'object' && raw.shards.blackhawk != null) {
+      raw.shards.doctorstrange = Math.max(num(raw.shards.doctorstrange, 0), num(raw.shards.blackhawk, 0));
+      delete raw.shards.blackhawk;
+    }
+    if (Array.isArray(raw.team)) raw.team = raw.team.map(function (id) { return id === 'blackhawk' ? 'doctorstrange' : id; });
+    if (raw.weapons && typeof raw.weapons === 'object' && raw.weapons.blackhawk) {
+      if (!raw.weapons.doctorstrange) raw.weapons.doctorstrange = raw.weapons.blackhawk;
+      delete raw.weapons.blackhawk;
+    }
+    if (raw.talents && typeof raw.talents === 'object' && raw.talents.blackhawk) {
+      if (!raw.talents.doctorstrange) raw.talents.doctorstrange = raw.talents.blackhawk;
+      delete raw.talents.blackhawk;
+    }
+    if (Array.isArray(raw.items)) raw.items.forEach(function (it) { if (it && it.equippedBy === 'blackhawk') it.equippedBy = 'doctorstrange'; });
+    if (raw.selectedHero === 'blackhawk') raw.selectedHero = 'doctorstrange';
+    if (raw.codex && typeof raw.codex === 'object') {
+      if (raw.codex.blackhawk && !raw.codex.doctorstrange) raw.codex.doctorstrange = raw.codex.blackhawk;
+      delete raw.codex.blackhawk;
+    }
+
     const s = defaults();
     s.createdAt = num(raw.createdAt, s.createdAt);
     s.updatedAt = Date.now();
@@ -465,17 +506,19 @@
       s.progress.randomBossKills = clamp(int(p.randomBossKills, 0), 0, 99999);
       s.progress.totalDodges = clamp(int(p.totalDodges, 0), 0, 999999);
       if (p.cleared && typeof p.cleared === 'object') {
-        for (let i = 1; i <= 10; i++) {
-          const id = '1-' + i;
-          const c = p.cleared[id];
+        // 챕터 1~5 전체 50스테이지(추가 챕터 포함 스키마 전역) 클리어 기록 보존
+        Object.keys(D.STAGES_DB).forEach(function (sid) {
+          const c = p.cleared[sid];
           if (c && typeof c === 'object') {
-            s.progress.cleared[id] = {
+            s.progress.cleared[sid] = {
               count: clamp(int(c.count, 1), 1, 99999),
               bestTime: (typeof c.bestTime === 'number' && isFinite(c.bestTime)) ? c.bestTime : null
             };
           }
-        }
+        });
       }
+      // 챕터 1 해금 스테이지(레거시 필드) — 클리어 기록 기준으로도 보정
+      s.progress.unlockedStage = Math.max(clamp(int(p.unlockedStage, 1), 1, 10), ch1UnlockedFromCleared(s.progress.cleared));
     }
     // 전용 무기
     if (raw.weapons && typeof raw.weapons === 'object') {
@@ -560,8 +603,14 @@
 
   function load() {
     let info = { fresh: true, recovered: false, migrated: false, message: '' };
+    // 활성 프로필 결정 (최초 1회: 저장된 활성 프로필, 없으면 '지후' → 기존 heroes_rise_save_v1 그대로 승계)
+    if (!activeProfileId) {
+      let savedId = null;
+      try { savedId = global.localStorage.getItem(ACTIVE_PROFILE_KEY); } catch (e) {}
+      activeProfileId = findProfile(savedId).id;
+    }
     try {
-      const raw = global.localStorage.getItem(SAVE_KEY);
+      const raw = global.localStorage.getItem(currentKey());
       if (raw) {
         let parsed = null;
         try { parsed = JSON.parse(raw); } catch (e) { parsed = null; }
@@ -585,6 +634,7 @@
       freshDefault();
       info = { fresh: true, recovered: true, message: '저장소에 접근할 수 없어 임시 데이터로 시작합니다.' };
     }
+    info.profile = currentProfile();
     lastLoadInfo = info;
     return info;
   }
@@ -593,7 +643,7 @@
     if (!state) return false;
     state.updatedAt = Date.now();
     try {
-      global.localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+      global.localStorage.setItem(currentKey(), JSON.stringify(state));
       return true;
     } catch (e) {
       if (global.UI && global.UI.toast) global.UI.toast('저장 실패: 저장 공간이 부족합니다.', 'error');
@@ -602,6 +652,101 @@
   }
 
   function commit() { return save(); }
+
+  /* ---------------- 프로필 (지후 · 아빠 · 게스트) ---------------- */
+  function switchProfile(id) {
+    const target = PROFILES.find(function (p) { return p.id === id; });
+    if (!target) return { ok: false, msg: '프로필을 찾을 수 없습니다.' };
+    if (target.id === activeProfileId) return { ok: true, changed: false, profile: target, info: lastLoadInfo };
+    save(); // 현재 프로필 저장 후 전환
+    activeProfileId = target.id;
+    try { global.localStorage.setItem(ACTIVE_PROFILE_KEY, target.id); } catch (e) {}
+    const info = load();
+    return { ok: true, changed: true, profile: target, info: info };
+  }
+
+  function summarizeState(st) {
+    if (!st || !st.progress) return { exists: false, gold: 0, cleared: 0, chapters: 0, levelSum: 0 };
+    const cleared = st.progress.cleared || {};
+    let n = 0;
+    Object.keys(D.STAGES_DB).forEach(function (id) { if (cleared[id]) n++; });
+    let chapters = 1;
+    for (let ch = 2; ch <= (D.PLAYABLE_CHAPTER_MAX || 5); ch++) {
+      const prev = D.CHAPTERS_DB[ch - 2];
+      const ok = prev && prev.stages && prev.stages.every(function (s) { return !!cleared[s.id]; });
+      if (ok) chapters = ch; else break;
+    }
+    let lv = 0;
+    D.PLAYABLE_HERO_IDS.forEach(function (id) { lv += (st.heroes[id] && st.heroes[id].level) || 1; });
+    return { exists: true, gold: st.currencies ? st.currencies.gold : 0, cleared: n, chapters: chapters, levelSum: lv };
+  }
+
+  function profileSummaries() {
+    return PROFILES.map(function (p) {
+      let st = null;
+      if (p.id === activeProfileId && state) st = state;
+      else {
+        try {
+          const raw = global.localStorage.getItem(p.key);
+          if (raw) st = sanitize(JSON.parse(raw));
+        } catch (e) { st = null; }
+      }
+      const sum = summarizeState(st);
+      return {
+        id: p.id, name: p.name, badge: p.badge, avatar: p.avatar, color: p.color, key: p.key,
+        active: p.id === activeProfileId, hasData: sum.exists,
+        gold: sum.gold, cleared: sum.cleared, chapters: sum.chapters, levelSum: sum.levelSum
+      };
+    });
+  }
+
+  /* ---------------- 순번 해금 규칙 ----------------
+   * · 챕터 1은 처음부터 개방. 스테이지는 앞 번호 클리어 시 다음 번호 개방.
+   * · 챕터 N(2~5)은 이전 챕터의 보스전(N-1-10)을 포함한 1~10 스테이지를 모두 클리어해야 개방.
+   * ----------------------------------------------------------------- */
+  function ch1UnlockedFromCleared(cleared) {
+    let u = 1;
+    for (let i = 1; i <= 9; i++) if (cleared && cleared['1-' + i]) u = Math.max(u, i + 1);
+    return clamp(u, 1, 10);
+  }
+  function isChapterUnlocked(chId) {
+    chId = parseInt(chId, 10);
+    if (!state || !chId || chId < 1) return false;
+    if (chId <= 1) return true;
+    const ch = D.CHAPTERS_DB[chId - 1];
+    if (!ch || ch.locked || chId > (D.PLAYABLE_CHAPTER_MAX || 5)) return false;
+    const prev = D.CHAPTERS_DB[chId - 2];
+    if (!prev || !Array.isArray(prev.stages) || !prev.stages.length) return false;
+    return prev.stages.every(function (st) { return !!state.progress.cleared[st.id]; });
+  }
+  function isStageUnlocked(stageId) {
+    const stg = D.STAGES_DB[stageId];
+    if (!stg || !state) return false;
+    if (!isChapterUnlocked(stg.chapter)) return false;
+    if (stg.num <= 1) return true;
+    return !!state.progress.cleared[stg.chapter + '-' + (stg.num - 1)];
+  }
+  function chapterClearedCount(chId) {
+    const ch = D.CHAPTERS_DB[chId - 1];
+    if (!ch || !state) return 0;
+    let n = 0;
+    ch.stages.forEach(function (st) { if (state.progress.cleared[st.id]) n++; });
+    return n;
+  }
+  function totalCleared() {
+    if (!state) return 0;
+    let n = 0;
+    Object.keys(D.STAGES_DB).forEach(function (id) { if (state.progress.cleared[id]) n++; });
+    return n;
+  }
+  function nextStageId(stageId) {
+    const stg = D.STAGES_DB[stageId];
+    if (!stg) return null;
+    if (stg.num < 10) return stg.chapter + '-' + (stg.num + 1);
+    const nxt = stg.chapter + 1;
+    if (nxt > (D.PLAYABLE_CHAPTER_MAX || 5)) return null;
+    return nxt + '-1';
+  }
 
   /* ---------------- 스탯 계산 ---------------- */
   function heroCfg(id) { return D.HEROES_DB[id]; }
@@ -685,7 +830,7 @@
     const crit = clamp(base.crit + eq.crit / 100 + critAdd, 0, 0.9);
     const atkSpd = base.atkSpd * (1 + atkSpdPct / 100) * wpn.atkSpdMul;
     const spd = base.spd + eq.spd;
-    const defRange = { mymanman: 520, captain: 178, thor: 205, hulkman: 195, blackhawk: 560, visionx: 520, irondoom: 480 }[heroId] || (h.base.range || 240);
+    const defRange = { mymanman: 520, captain: 178, thor: 205, hulkman: 195, doctorstrange: 560, visionx: 520, irondoom: 480 }[heroId] || (h.base.range || 240);
     const range = Math.round(defRange * wpn.rangeMul);
     const skillMults = [0, 1, 2, 3, 4].map(function (i) { return Math.round(skillMult(heroId, i) * 100) / 100; });
     const power = Math.round(atk * 2.4 + hp * 0.32 + def * 3.2 + crit * 500 + atkSpd * 120);
@@ -821,7 +966,7 @@
   function applyBattleRewards(rw) {
     const out = {
       gold: rw.gold || 0, exp: rw.exp || 0, evo: rw.evo || 0, core: rw.core || 0, shards: rw.shards || 0,
-      items: [], levelUps: [], unlockedStage: null, firstClear: false, newBest: null, message: '',
+      items: [], levelUps: [], unlockedStageId: null, unlockedChapter: null, firstClear: false, newBest: null, message: '',
       achievements: [], missionsDone: [], rareDrop: !!rw.rareDrop
     };
     const p = state.progress;
@@ -832,16 +977,30 @@
     if (rw.randomBossKills) p.randomBossKills = (p.randomBossKills || 0) + rw.randomBossKills;
 
     if (rw.mode === 'stage' && rw.victory) {
-      const num = parseInt(String(rw.stageId).split('-')[1], 10) || 1;
+      const parts = String(rw.stageId).split('-');
+      const chNum = parseInt(parts[0], 10) || 1;
+      const num = parseInt(parts[1], 10) || 1;
+      // 순번 해금 알림 판정 — 클리어 기록 반영 직전 상태 기준
+      const nextSame = num < 10 ? (chNum + '-' + (num + 1)) : ((chNum + 1) + '-1');
+      const nextSameStage = D.STAGES_DB[nextSame];
+      const nextPlayable = !!nextSameStage && !nextSameStage.locked && nextSameStage.chapter <= (D.PLAYABLE_CHAPTER_MAX || 5);
+      const wasNextUnlocked = nextPlayable ? isStageUnlocked(nextSame) : false;
+      const wasNextChapterOpen = (num === 10) ? isChapterUnlocked(chNum + 1) : true;
+
       const prevRec = p.cleared[rw.stageId];
       out.firstClear = !prevRec;
       p.cleared[rw.stageId] = {
         count: (prevRec ? prevRec.count : 0) + 1,
         bestTime: prevRec && prevRec.bestTime != null ? Math.min(prevRec.bestTime, rw.time || 999) : (rw.time || null)
       };
-      if (out.firstClear && num + 1 <= 10 && p.unlockedStage < num + 1) {
-        p.unlockedStage = num + 1;
-        out.unlockedStage = num + 1;
+      p.unlockedStage = Math.max(clamp(int(p.unlockedStage, 1), 1, 10), ch1UnlockedFromCleared(p.cleared));
+      if (nextPlayable && !wasNextUnlocked && isStageUnlocked(nextSame)) {
+        out.unlockedStageId = nextSame;
+        if (nextSameStage.num === 1) out.unlockedChapter = nextSameStage.chapter;
+      }
+      if (num === 10) {
+        const nxtCh = chNum + 1;
+        if (nxtCh <= (D.PLAYABLE_CHAPTER_MAX || 5) && !wasNextChapterOpen && isChapterUnlocked(nxtCh)) out.unlockedChapter = nxtCh;
       }
     }
     if (rw.mode === 'boss' && rw.victory) {
@@ -917,7 +1076,7 @@
     state = clean;
     state.nextUid = Math.max(state.nextUid, 1 + state.items.reduce(function (m, it) { return Math.max(m, it.uid); }, 0));
     save();
-    return { ok: true, msg: '백업 데이터 복원 완료! (영웅 ' + state.items.length + '개 장비 · 스테이지 1-' + state.progress.unlockedStage + ')', state: state };
+    return { ok: true, msg: '백업 데이터 복원 완료! (장비 ' + state.items.length + '개 · 클리어 스테이지 ' + totalCleared() + '/' + ((D.PLAYABLE_CHAPTER_MAX || 5) * 10) + ')', state: state };
   }
 
   function resetAll() {
@@ -930,6 +1089,15 @@
     SAVE_KEY: SAVE_KEY,
     get state() { return state; },
     get loadInfo() { return lastLoadInfo; },
+    get profile() { return currentProfile(); },
+    profiles: PROFILES,
+    profileSummaries: profileSummaries,
+    switchProfile: switchProfile,
+    isChapterUnlocked: isChapterUnlocked,
+    isStageUnlocked: isStageUnlocked,
+    chapterClearedCount: chapterClearedCount,
+    totalCleared: totalCleared,
+    nextStageId: nextStageId,
     defaults: defaults, load: load, save: save, commit: commit, sanitize: sanitize,
     rarityInfo: rarityInfo, itemBaseValue: itemBaseValue, itemStatValue: itemStatValue,
     itemDisplayName: itemDisplayName, itemStatText: itemStatText, makeItem: makeItem,

@@ -1,6 +1,6 @@
 /* =====================================================================
  * HEROES: RISE OF LEGENDS — v2.0 DATA EXTENSION
- * 신규 영웅 4종(헐크맨 · 블랙 호크 · 비전 X · 아이언 둠) + 기존 3종 확장
+ * 신규 영웅 4종(헐크맨 · 닥터 스트레인지 · 비전 X · 아이언 둠) + 기존 3종 확장
  * 패시브 / 액티브 3종+ / 궁극기 / 특성 트리 / 전용 무기 / 일일 미션 / 업적 / 랜덤 보스
  * ===================================================================== */
 (function (global) {
@@ -76,28 +76,28 @@
     support: { name: '분노의 착지', desc: '교체 등장 시 착지 충격파로 주변 적을 타격하고 띄운다.' }
   };
 
-  const blackhawk = {
-    id: 'blackhawk', num: 7, name: '블랙 호크', title: '천리의 매', role: '원거리',
-    tags: ['원거리', '정밀', '화살'], element: '물리', rarity: 'epic', playable: true, art: 'assets/hero_blackhawk.jpg',
-    color: '#2b2140', color2: '#f43f5e', glow: '#ffd166', eye: '#ffe9a8',
-    desc: '정밀 활로 약점만을 노리는 사수. 화살 탄종(일반·폭발·전기·다중)을 전환하고, 연속 명중할수록 위력이 커진다.',
+  const doctorstrange = {
+    id: 'doctorstrange', num: 7, name: '닥터 스트레인지', title: '타임 소서러', role: '마법사',
+    tags: ['원거리', '마법', '공간'], element: '마법', rarity: 'epic', playable: true, art: 'assets/hero_doctorstrange.jpg',
+    color: '#1d3f73', color2: '#b71c1c', glow: '#ff9a3d', eye: '#ffd166',
+    desc: '붉은 마법 망토를 두른 차원 마법사. 양손의 오렌지색 비전 마법진으로 마법탄과 폭발을 퍼붓고, 미스틱 실드와 포탈로 전장을 지배하며, 아가모토의 눈으로 시간을 멈춘다.',
     base: { hp: 980, atk: 136, def: 52, spd: 258, atkSpd: 1.85, crit: 0.18, range: 560 },
     growth: { hp: 60, atk: 10.5, def: 3.0 },
-    gaugeType: 'arrow',
-    shortLabels: ['정밀 사격', '폭발 화살', '전기 화살', '다중 화살', '호크 레인'],
+    gaugeType: 'mystic',
+    shortLabels: ['비전탄', '블래스트', '실드', '포탈', '아가모토'],
     skills: [
-      { id: 'basic', key: 'J', name: '정밀 사격', type: '기본 공격', cd: 0.36, mult: 0.95, desc: '현재 탄종에 따라 화살을 발사한다. 탄종: 일반 / 폭발(소형 광역) / 전기(연쇄 감전) / 다중(3발 부채꼴).' },
-      { id: 'active', key: 'K', name: '폭발 화살', type: '액티브', cd: 4.5, mult: 2.6, desc: '폭발 화살을 발사해 착탄 지점에 큰 폭발을 일으킨다.' },
-      { id: 'special', key: 'L', name: '전기 화살', type: '특수', cd: 6.0, mult: 2.4, desc: '전기 화살이 적중하면 최대 3명의 적에게 연쇄 번개가 튀고 감전시킨다.' },
-      { id: 'ultimate', key: 'R', name: '호크 레인', type: '궁극기', cd: 0, mult: 12.0, desc: '하늘에서 12연속 화살 폭우를 퍼부어 적들을 초토화한다. 방패 무시.' },
-      { id: 'skill3', key: 'U', name: '다중 화살', type: '액티브', cd: 7.5, mult: 3.0, desc: '5발의 화살을 부채꼴로 동시에 발사해 전방을 쓸어버린다.' }
+      { id: 'basic', key: 'J', name: '비전 볼트', type: '기본 공격', cd: 0.40, mult: 1.00, desc: '양손의 오렌지색 마법진에서 비전 에너지탄을 발사한다. 최대 2명의 적을 관통한다.' },
+      { id: 'active', key: 'K', name: 'MYSTIC BLAST', type: '액티브', cd: 4.6, mult: 3.2, desc: '양손을 모아 강력한 오렌지색 마법 에너지를 발사한다. 적중 시 폭발·충격파·넉백을 일으킨다.' },
+      { id: 'special', key: 'L', name: 'MYSTIC SHIELD', type: '특수', cd: 8.6, mult: 1.8, desc: '원형 3D 마법진 방어막을 생성해 일정 시간 적 공격을 막는다. 보호막이 파괴되거나 종료되면 마법 파편이 폭발한다.' },
+      { id: 'ultimate', key: 'R', name: 'EYE OF AGAMOTTO', type: '궁극기', cd: 0, mult: 13.0, desc: '화면이 순간 암전되고 거대한 다중 마법진이 펼쳐진다. 초록색 시간 에너지와 오렌지색 마법진이 결합해 광역 폭발을 일으킨다. 방패 무시.' },
+      { id: 'skill3', key: 'U', name: 'PORTAL STRIKE', type: '액티브', cd: 6.2, mult: 2.8, desc: '공간에 원형 포털을 열고 적의 측면·후방으로 순간이동해 공간 왜곡 폭발을 일으킨다.' }
     ],
     passives: [
-      { name: '매의 눈', desc: '250 거리 밖 적에게 치명타 확률 +10%', effect: {} },
-      { name: '연속 명중', desc: '연속 명중 시 최대 +30% 추가 피해 (1.5초 내 유지)', effect: {} },
-      { name: '민첩', desc: '회피 쿨다운 -20%', effect: { dodgeCd: -0.20 } }
+      { name: '비전의 눈', desc: '250 거리 밖 적에게 치명타 확률 +10%', effect: {} },
+      { name: '비전 집중', desc: '연속 명중 시 최대 +30% 추가 피해 (1.5초 내 유지)', effect: {} },
+      { name: '차원 보행', desc: '회피 쿨다운 -20%', effect: { dodgeCd: -0.20 } }
     ],
-    support: { name: '매의 일격', desc: '교체 등장 시 최대 3명의 적에게 정밀 화살을 꽂는다.' }
+    support: { name: '아가모토 레이', desc: '교체 등장 시 전방에 비전 마법진을 터뜨려 적을 타격한다.' }
   };
 
   const visionx = {
@@ -154,13 +154,13 @@
     else { D.HEROES_DB[def.id] = def; }
   }
   applyHero(hulkman);
-  applyHero(blackhawk);
+  applyHero(doctorstrange);
   applyHero(visionx);
   applyHero(irondoom);
 
   // 새 영웅의 등급 문자열 정규화(기존 정규화 단계 이후 로드되므로 키로 직접 지정됨)
   D.PLAYABLE_HERO_IDS.length = 0;
-  ['mymanman', 'captain', 'thor', 'hulkman', 'blackhawk', 'visionx', 'irondoom'].forEach(function (id) { D.PLAYABLE_HERO_IDS.push(id); });
+  ['mymanman', 'captain', 'thor', 'hulkman', 'doctorstrange', 'visionx', 'irondoom'].forEach(function (id) { D.PLAYABLE_HERO_IDS.push(id); });
   D.HERO_LIST = Object.keys(D.HEROES_DB).map(function (k) { return D.HEROES_DB[k]; })
     .sort(function (a, b) { return a.num - b.num; });
 
@@ -192,11 +192,11 @@
       { name: '타이탄 너클',     rarity: 'legendary', dmgMul: 1.34, atkSpdMul: 1.04, rangeMul: 1.08, desc: '거인의 너클. 피해 +34%.' },
       { name: '월드브레이커',    rarity: 'mythic',    dmgMul: 1.50, atkSpdMul: 1.08, rangeMul: 1.12, desc: '대지를 부수는 신의 주먹.' }
     ],
-    blackhawk: [
-      { name: '단련된 장궁',         rarity: 'rare',      dmgMul: 1.08, atkSpdMul: 1.00, rangeMul: 1.00, desc: '숙련된 활잡이의 장궁.' },
-      { name: '컴포짓 보우',         rarity: 'epic',      dmgMul: 1.16, atkSpdMul: 1.08, rangeMul: 1.06, desc: '경량 컴포짓 활. 공격속도 +8%.' },
-      { name: '스톰 애로우',         rarity: 'legendary', dmgMul: 1.28, atkSpdMul: 1.14, rangeMul: 1.10, desc: '바람을 가르는 화살. 사거리 +10%.' },
-      { name: '호크 아이 크로스보우', rarity: 'mythic',   dmgMul: 1.44, atkSpdMul: 1.20, rangeMul: 1.18, desc: '천리안의 매가 쓰는 신궁.' }
+    doctorstrange: [
+      { name: '비전 서클 스태프',   rarity: 'rare',      dmgMul: 1.08, atkSpdMul: 1.00, rangeMul: 1.00, desc: '기본형 비전 지팡이. 손끝에 작은 마법진을 띄운다.' },
+      { name: '미스틱 아츠 셉터',   rarity: 'epic',      dmgMul: 1.16, atkSpdMul: 1.08, rangeMul: 1.06, desc: '미스틱 아츠를 증폭하는 홀. 공격속도 +8%.' },
+      { name: '아가모토의 성물',    rarity: 'legendary', dmgMul: 1.28, atkSpdMul: 1.14, rangeMul: 1.10, desc: '시간의 성물. 피해 +28%, 사거리 +10%.' },
+      { name: '타임 스톤 크라운',   rarity: 'mythic',    dmgMul: 1.44, atkSpdMul: 1.20, rangeMul: 1.18, desc: '시간을 다스리는 지팡이. 모든 성능이 크게 상승.' }
     ],
     visionx: [
       { name: '에너지 코어',   rarity: 'rare',      dmgMul: 1.08, atkSpdMul: 1.00, rangeMul: 1.00, desc: '솔라 에너지 저장 코어.' },
@@ -271,6 +271,7 @@
     mechaX: {
       id: 'mechaX', name: 'MECHA X', kor: '미사일 전투 로봇', random: true,
       hp: 5200, atk: 27, def: 20, scale: 0.82, coreCol: '#38bdf8', bodyCol: '#2b3448',
+      patternPools: { 1: ['missiles', 'laser'], 2: ['missiles', 'charge', 'laser'], 3: ['missiles', 'missiles', 'laser', 'slam'], 4: ['missiles', 'laser', 'charge', 'slam', 'fist'] },
       desc: '미사일 세례를 퍼붓는 중형 전투 로봇.',
       phases: [
         { name: 'PHASE 1 — 미사일', desc: '미사일 연사', color: '#38bdf8' },
@@ -282,6 +283,7 @@
     shadowKing: {
       id: 'shadowKing', name: 'SHADOW KING', kor: '암흑 마법 군주', random: true,
       hp: 4800, atk: 30, def: 16, scale: 0.86, coreCol: '#a855f7', bodyCol: '#241436',
+      patternPools: { 1: ['laser', 'fist'], 2: ['missiles', 'laser', 'fist'], 3: ['slam', 'laser', 'missiles'], 4: ['slam', 'laser', 'missiles', 'charge', 'fist'] },
       desc: '그림자 마법으로 공간을 지배하는 군주.',
       phases: [
         { name: 'PHASE 1 — 암흑 파동', desc: '광역 마법', color: '#a855f7' },
@@ -293,6 +295,7 @@
     chaosMaster: {
       id: 'chaosMaster', name: 'CHAOS MASTER', kor: '혼돈의 마법사', random: true,
       hp: 5600, atk: 29, def: 18, scale: 0.84, coreCol: '#f43f5e', bodyCol: '#3b1220',
+      patternPools: { 1: ['fist', 'laser'], 2: ['missiles', 'charge', 'laser'], 3: ['slam', 'missiles', 'laser'], 4: ['laser', 'missiles', 'slam', 'charge', 'fist'] },
       desc: '혼돈의 마법으로 차원을 뒤트는 술사.',
       phases: [
         { name: 'PHASE 1 — 혼돈탄', desc: '원거리 폭격', color: '#f43f5e' },
@@ -304,6 +307,7 @@
     frostQueen: {
       id: 'frostQueen', name: 'FROST QUEEN', kor: '얼음 여왕', random: true,
       hp: 5000, atk: 28, def: 22, scale: 0.84, coreCol: '#7dd3fc', bodyCol: '#16324a',
+      patternPools: { 1: ['laser', 'fist'], 2: ['missiles', 'slam'], 3: ['slam', 'laser', 'charge'], 4: ['laser', 'missiles', 'slam', 'charge', 'fist'] },
       desc: '얼어붙은 왕국의 절대 군주.',
       phases: [
         { name: 'PHASE 1 — 빙결 창', desc: '직선 빙결', color: '#7dd3fc' },
@@ -314,6 +318,24 @@
     }
   };
 
+  /* -----------------------------------------------------------------
+   * 챕터 2~5 최종 보스: RANDOM_BOSSES 4종의 전투 스펙을 BOSSES_DB 도감에도 반영
+   *   ch2 MECHA X · ch3 SHADOW KING · ch4 CHAOS MASTER · ch5 FROST QUEEN
+   * ----------------------------------------------------------------- */
+  Object.keys(RANDOM_BOSSES).forEach(function (id) {
+    const rb = RANDOM_BOSSES[id];
+    const b = D.BOSSES_DB[id];
+    if (!b) return;
+    b.playable = true; delete b.locked;
+    b.hp = rb.hp; b.atk = rb.atk; b.def = rb.def; b.scale = rb.scale;
+    b.coreCol = rb.coreCol; b.bodyCol = rb.bodyCol; b.phases = rb.phases;
+    b.patternPools = rb.patternPools || null;
+  });
+  if (D.BOSSES_DB.mechaX) D.BOSSES_DB.mechaX.chapter = 2;
+  if (D.BOSSES_DB.shadowKing) D.BOSSES_DB.shadowKing.chapter = 3;
+  if (D.BOSSES_DB.chaosMaster) D.BOSSES_DB.chaosMaster.chapter = 4;
+  if (D.BOSSES_DB.frostQueen) D.BOSSES_DB.frostQueen.chapter = 5;
+
   const V2 = {
     VERSION: 2,
     WEAPONS_DB: WEAPONS_DB, WEAPON_TIERS: WEAPON_TIERS, WEAPON_CRAFT_COST: WEAPON_CRAFT_COST,
@@ -321,10 +343,10 @@
     TALENTS_DB: TALENTS_DB,
     MISSION_POOL: MISSION_POOL, ACHIEVEMENTS: ACHIEVEMENTS,
     RANDOM_BOSSES: RANDOM_BOSSES,
-    NEW_HEROES: ['hulkman', 'blackhawk', 'visionx', 'irondoom'],
+    NEW_HEROES: ['hulkman', 'doctorstrange', 'visionx', 'irondoom'],
     HERO_UNLOCK_INFO: {
       hulkman: { en: 'HULKMAN', tag: '분노의 타이탄 — 분노 게이지 · 지면 강타', color: '#2e9e4f' },
-      blackhawk: { en: 'BLACK HAWK', tag: '천리의 매 — 화살 탄종 전환 · 연속 명중', color: '#f43f5e' },
+      doctorstrange: { en: 'DOCTOR STRANGE', tag: '타임 소서러 — 비전 폭발 · 미스틱 실드 · 포탈 스트라이크 · 아가모토의 눈', color: '#ff9a3d' },
       visionx: { en: 'VISION X', tag: '위상의 존재 — 관통 빔 · 보호막 · 위상 전환', color: '#0ea5a5' },
       irondoom: { en: 'IRON DOOM', tag: '마력 기계 군주 — 마법진 · 둠 봇 · 둠스데이', color: '#7dffb0' }
     }

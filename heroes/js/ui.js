@@ -90,6 +90,11 @@
   /* ===================== 메인 메뉴 ===================== */
   function renderMenu() {
     const st = Save.state;
+    const prof = Save.profile;
+    const pn = $('menu-profile-name'); if (pn) pn.textContent = prof.badge;
+    const pa = $('menu-profile-avatar'); if (pa) { pa.textContent = prof.avatar; pa.style.background = 'linear-gradient(135deg,' + prof.color + ',#1e293b)'; }
+    const pbtn = $('btn-profile-switch'); if (pbtn) pbtn.setAttribute('aria-label', '사용자 프로필 전환 (현재 ' + prof.name + ')');
+    const psub = $('menu-stages-sub'); if (psub) psub.textContent = '챕터 1~' + (D.PLAYABLE_CHAPTER_MAX || 5) + ' · ' + Save.totalCleared() + '/' + ((D.PLAYABLE_CHAPTER_MAX || 5) * 10) + ' 클리어';
     $('menu-power').textContent = '전투력 ' + fmt(Save.teamPower());
     $('menu-gold').textContent = fmt(st.currencies.gold);
     $('menu-evo').textContent = fmt(st.currencies.evoStone);
@@ -115,6 +120,20 @@
   }
 
   /* ===================== 작전 선택 ===================== */
+  function chapterLockReason(chId) {
+    const maxCh = D.PLAYABLE_CHAPTER_MAX || 5;
+    if (chId >= 2 && chId <= maxCh) {
+      const prev = chId - 1;
+      return '🔒 챕터 ' + prev + ' 보스(' + prev + '-10) 클리어 시 개방';
+    }
+    return '🔒 추후 업데이트에서 개방 예정';
+  }
+  function stageLockReason(stage) {
+    if (!Save.isChapterUnlocked(stage.chapter)) return chapterLockReason(stage.chapter);
+    if (stage.num > 1) return '🔒 ' + stage.chapter + '-' + (stage.num - 1) + ' 클리어 시 개방';
+    return '🔒 잠김';
+  }
+
   function stageEnemySummary(stage) {
     const set = [];
     stage.waves.forEach(function (w) { w.enemies.forEach(function (e) { if (set.indexOf(e.type) < 0) set.push(e.type); }); });
@@ -124,46 +143,61 @@
   function renderStages() {
     const st = Save.state;
     const body = $('stages-body');
+    const maxCh = D.PLAYABLE_CHAPTER_MAX || 5;
     let html = '';
     // 챕터 로드맵
-    html += '<div class="panel"><div class="panel-title"><span>10챕터 로드맵</span><small>챕터 1 플레이 가능 · 챕터 2~10 PHASE 2~3</small></div><div class="roadmap-scroll">';
+    html += '<div class="panel"><div class="panel-title"><span>10챕터 로드맵</span><small>챕터 1~' + maxCh + ' 순번 해금 · 챕터 ' + (maxCh + 1) + '~10 추후 개방</small></div><div class="roadmap-scroll">';
     D.CHAPTERS_DB.forEach(function (ch) {
-      const unlocked = ch.id === 1;
-      let clearedN = 0;
-      ch.stages.forEach(function (s) { if (st.progress.cleared[s.id]) clearedN++; });
+      const unlocked = Save.isChapterUnlocked(ch.id);
+      const clearedN = Save.chapterClearedCount(ch.id);
+      const playable = ch.id <= maxCh;
       html += '<button class="chapter-card ' + (unlocked ? 'active' : 'locked') + '" data-ch="' + ch.id + '">' +
         (unlocked ? '' : '<span class="ch-lock">🔒</span>') +
         '<div class="ch-num">CHAPTER ' + ch.id + '</div>' +
         '<div class="ch-name">' + esc(ch.name) + '</div>' +
         '<div class="ch-boss">BOSS · ' + esc(D.BOSSES_DB[ch.bossId].name) + '</div>' +
-        '<div class="ch-bar">' + ch.stages.map(function (s, i) { return '<i class="' + (st.progress.cleared[s.id] ? 'done' : '') + '"></i>'; }).join('') + '</div>' +
+        '<div class="ch-bar">' + ch.stages.map(function (s) { return '<i class="' + (st.progress.cleared[s.id] ? 'done' : '') + '"></i>'; }).join('') + '</div>' +
+        '<div class="ch-state">' + (unlocked ? (playable ? '클리어 ' + clearedN + '/10' : '개방됨') : (playable ? '🔒 챕터 ' + (ch.id - 1) + ' 보스(' + (ch.id - 1) + '-10) 클리어 시 개방' : '추후 개방 예정')) + '</div>' +
         '</button>';
     });
     html += '</div></div>';
 
-    // CH.1 스테이지
-    const ch1 = D.CHAPTERS_DB[0];
-    let clearedCount = 0;
-    ch1.stages.forEach(function (s) { if (st.progress.cleared[s.id]) clearedCount++; });
-    html += '<div class="panel"><div class="panel-title"><span>CH.1 도시 침공 — 스테이지</span><small>클리어 ' + clearedCount + ' / 10</small></div><div class="stage-grid">';
-    ch1.stages.forEach(function (stage) {
-      const num = stage.num;
-      const unlocked = num <= st.progress.unlockedStage;
-      const rec = st.progress.cleared[stage.id];
-      const isNext = unlocked && !rec && num === st.progress.unlockedStage;
-      const cls = ['stage-card'];
-      if (!unlocked) cls.push('locked');
-      if (rec) cls.push('cleared');
-      if (isNext) cls.push('next');
-      if (num === 10) cls.push('boss-stage');
-      html += '<button class="' + cls.join(' ') + '" data-stage="' + stage.id + '">' +
-        '<span class="st-num">' + stage.id + '</span>' +
-        '<span class="st-name">' + esc(stage.name) + '</span>' +
-        '<span class="st-meta">' + (num === 10 ? 'FINAL BOSS · DESTROYER' : (rec ? '클리어 ×' + rec.count + (rec.bestTime ? ' · ' + rec.bestTime + '초' : '') : (unlocked ? '도전 가능' : '🔒 잠김'))) + '</span>' +
-        (rec ? '<span class="st-stars">★ 클리어</span>' : '') +
-        '</button>';
+    // 챕터 1~5 스테이지 패널
+    D.CHAPTERS_DB.slice(0, maxCh).forEach(function (ch) {
+      const chUnlocked = Save.isChapterUnlocked(ch.id);
+      const clearedCount = Save.chapterClearedCount(ch.id);
+      const boss = D.BOSSES_DB[ch.bossId];
+      html += '<div class="panel chapter-panel" id="chapter-panel-' + ch.id + '" data-chapter-panel="' + ch.id + '">' +
+        '<div class="panel-title"><span>CH.' + ch.id + ' ' + esc(ch.name) + ' — 스테이지</span><small>' + (chUnlocked ? '클리어 ' + clearedCount + ' / 10' : chapterLockReason(ch.id)) + '</small></div>';
+      if (!chUnlocked) {
+        const prev = ch.id - 1;
+        html += '<div class="chapter-lock-note"><b>' + chapterLockReason(ch.id) + '</b><span>진행: 챕터 ' + prev + ' 클리어 ' + Save.chapterClearedCount(prev) + ' / 10 — 보스 ' + prev + '-10까지 깨면 개방</span></div>';
+      }
+      html += '<div class="stage-grid">';
+      ch.stages.forEach(function (stage) {
+        const num = stage.num;
+        const unlocked = Save.isStageUnlocked(stage.id);
+        const rec = st.progress.cleared[stage.id];
+        const isNext = unlocked && !rec;
+        const cls = ['stage-card'];
+        if (!unlocked) cls.push('locked');
+        if (rec) cls.push('cleared');
+        if (isNext) cls.push('next');
+        if (num === 10) cls.push('boss-stage');
+        let meta;
+        if (num === 10) meta = (unlocked ? 'FINAL BOSS · ' : '🔒 FINAL BOSS · ') + (boss ? boss.name : 'BOSS') + (rec ? ' · 클리어 ×' + rec.count : '');
+        else if (rec) meta = '클리어 ×' + rec.count + (rec.bestTime ? ' · ' + rec.bestTime + '초' : '');
+        else if (unlocked) meta = '도전 가능';
+        else meta = stageLockReason(stage);
+        html += '<button class="' + cls.join(' ') + '" data-stage="' + stage.id + '"' + (unlocked ? '' : ' aria-disabled="true"') + '>' +
+          '<span class="st-num">' + stage.id + '</span>' +
+          '<span class="st-name">' + esc(stage.name) + '</span>' +
+          '<span class="st-meta">' + esc(meta) + '</span>' +
+          (rec ? '<span class="st-stars">★ 클리어</span>' : '') +
+          '</button>';
+      });
+      html += '</div></div>';
     });
-    html += '</div></div>';
 
     // 추가 콘텐츠
     html += '<div class="panel"><div class="panel-title"><span>추가 콘텐츠</span><small>보스 도전 · 무한 웨이브</small></div><div class="mode-cards">' +
@@ -175,26 +209,41 @@
     body.querySelectorAll('[data-ch]').forEach(function (b) {
       b.addEventListener('click', function () {
         sfx('click');
-        const ch = D.CHAPTERS_DB[parseInt(b.dataset.ch, 10) - 1];
+        const chId = parseInt(b.dataset.ch, 10);
+        const ch = D.CHAPTERS_DB[chId - 1];
         const boss = D.BOSSES_DB[ch.bossId];
-        const unlocked = ch.id === 1;
+        const unlocked = Save.isChapterUnlocked(ch.id);
+        const playable = ch.id <= maxCh;
+        let stateTxt;
+        if (unlocked) stateTxt = '🔓 플레이 가능';
+        else if (playable) stateTxt = chapterLockReason(ch.id);
+        else stateTxt = '🔒 추후 업데이트에서 개방 예정';
         let inner = '<h3>CHAPTER ' + ch.id + ' — ' + esc(ch.name) + '</h3>' +
           '<p>' + esc(ch.desc) + '</p>' +
           '<div class="modal-list">' +
-          '<div class="modal-list-item"><div class="mli-main"><div class="mli-name">' + (unlocked ? '🔓 플레이 가능' : '🔒 PHASE 2~3에서 개방 예정') + '</div><div class="mli-sub">스테이지 ' + ch.stages.length + '개 · BOSS ' + esc(boss.name) + ' (' + esc(boss.kor) + ')</div></div></div>' +
+          '<div class="modal-list-item"><div class="mli-main"><div class="mli-name">' + stateTxt + '</div><div class="mli-sub">스테이지 ' + ch.stages.length + '개 · BOSS ' + esc(boss.name) + ' (' + esc(boss.kor) + ')</div></div></div>' +
           '<div class="modal-list-item"><div class="mli-main"><div class="mli-name">' + esc(boss.name) + ' — ' + esc(boss.kor) + '</div><div class="mli-sub">' + esc(boss.desc) + '</div></div></div>' +
+          (playable && !unlocked ? '<div class="modal-list-item"><div class="mli-main"><div class="mli-name">개방 조건</div><div class="mli-sub">챕터 ' + (ch.id - 1) + ' 보스(' + (ch.id - 1) + '-10) 포함 스테이지 1~10 모두 클리어 (현재 ' + Save.chapterClearedCount(ch.id - 1) + '/10)</div></div></div>' : '') +
           '</div>' +
-          '<div class="modal-actions"><button class="btn ghost" data-modal-close>닫기</button></div>';
-        UI.openModal(inner);
+          '<div class="modal-actions">' + (playable ? '<button class="btn primary" id="modal-goto-chapter">' + ch.id + '챕터 스테이지 보기</button>' : '') + '<button class="btn ghost" data-modal-close>닫기</button></div>';
+        UI.openModal(inner, function (box) {
+          const go = box.querySelector('#modal-goto-chapter');
+          if (go) go.addEventListener('click', function () {
+            UI.closeModal();
+            const elp = document.getElementById('chapter-panel-' + ch.id);
+            if (elp && elp.scrollIntoView) elp.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+        });
       });
     });
 
     body.querySelectorAll('[data-stage]').forEach(function (b) {
       b.addEventListener('click', function () {
         const stage = D.STAGES_DB[b.dataset.stage];
-        if (stage.num > st.progress.unlockedStage) {
+        if (!stage) return;
+        if (!Save.isStageUnlocked(stage.id)) {
           sfx('error');
-          UI.toast('이전 스테이지를 먼저 클리어하세요.', 'error');
+          UI.toast(Save.isChapterUnlocked(stage.chapter) ? ('이전 스테이지를 먼저 클리어하세요. (' + stageLockReason(stage) + ')') : ('챕터 ' + (stage.chapter - 1) + ' 보스(' + (stage.chapter - 1) + '-10) 클리어 시 개방됩니다.'), 'error');
           return;
         }
         sfx('click');
@@ -213,10 +262,12 @@
   function openStageModal(stage) {
     const rec = Save.state.progress.cleared[stage.id];
     const enemies = stageEnemySummary(stage);
+    const bossCfg = stage.boss ? D.BOSSES_DB[stage.boss.type] : null;
+    const chCfg = D.CHAPTERS_DB[stage.chapter - 1];
     let inner = '<h3>STAGE ' + stage.id + ' — ' + esc(stage.name) + '</h3>' +
       '<p>' + esc(stage.desc) + '</p>' +
       '<div class="modal-list">' +
-      '<div class="modal-list-item"><div class="mli-main"><div class="mli-name">등장 적</div><div class="mli-sub">' + esc(enemies) + (stage.num === 10 ? ' · FINAL BOSS DESTROYER' : ' · 정예 중간 보스') + '</div></div></div>' +
+      '<div class="modal-list-item"><div class="mli-main"><div class="mli-name">' + (chCfg ? 'CHAPTER ' + chCfg.id + ' · ' + esc(chCfg.name) : 'STAGE') + '</div><div class="mli-sub">' + esc(enemies) + (stage.num === 10 && bossCfg ? ' · FINAL BOSS ' + esc(bossCfg.name) + ' (' + esc(bossCfg.kor || '') + ')' : ' · 정예 중간 보스') + '</div></div></div>' +
       '<div class="modal-list-item"><div class="mli-main"><div class="mli-name">클리어 보상</div><div class="mli-sub">🪙 ' + fmt(stage.rewards.gold) + ' (+첫 클리어 보너스) · ✨ 경험치 ' + stage.rewards.exp + ' · 🔮 진화석 ' + stage.rewards.evo + ' · ⬡ 스킬 코어 ' + stage.rewards.core + ' · 🧩 조각 ' + stage.rewards.shards + ' · 장비 1종' + (rec ? ' · 클리어 ' + rec.count + '회' : '') + '</div></div></div>' +
       '</div>' +
       '<div class="modal-actions"><button class="btn ghost" data-modal-close>닫기</button><button class="btn primary" id="modal-start-stage">도전 시작 ▶</button></div>';
@@ -678,13 +729,14 @@
       html += '</div>';
       html += '<p class="small mt10">보유 영웅 7인(기존 3인 + v2 신규 4인)은 즉시 전투 가능합니다. 나머지 ' + (D.HERO_LIST.length - owned) + '명은 확장 데이터 구조에 등록되어 있습니다.</p>';
     } else if (tab === 'bosses') {
-      html += '<div class="codex-progress"><span>보스 도감</span><span><b>1</b> / 15</span></div>';
+      const playN = D.BOSS_LIST.filter(function (b) { return b.playable; }).length;
+      html += '<div class="codex-progress"><span>보스 도감</span><span><b>' + playN + '</b> / 15</span></div>';
       html += '<div class="codex-grid">';
       D.BOSS_LIST.forEach(function (b) {
         if (b.playable) {
           html += '<button class="codex-card owned" data-codex-boss="' + b.id + '">' +
             '<span class="cc-own">격파 가능</span>' +
-            '<span class="cc-art"><img src="' + b.art + '" alt="" loading="lazy"></span>' +
+            '<span class="cc-art">' + (b.art ? '<img src="' + b.art + '" alt="" loading="lazy">' : '<span style="display:grid;place-items:center;width:100%;height:100%;background:linear-gradient(160deg,' + (b.bodyCol || '#3b1220') + ',' + (b.coreCol || '#ff9a3d') + ');font-family:\'Black Han Sans\',sans-serif;font-size:20px;color:#fff">' + esc(String(b.name).replace(/[^A-Z]/g, '').slice(0, 2)) + '</span>') + '</span>' +
             '<span class="cc-body"><span class="cc-name">' + esc(b.name) + '</span><span class="cc-sub">' + esc(b.kor) + ' · CH.' + b.chapter + '</span></span></button>';
         } else {
           html += '<button class="codex-card locked" data-codex-boss="' + b.id + '">' +
@@ -693,20 +745,22 @@
         }
       });
       html += '</div>';
-      html += '<p class="small mt10">DESTROYER는 4단계 체력 패턴(레이저/피스트 → 미사일/돌진 → 광역 강타 → 광폭화)으로 싸웁니다. 나머지 14종 보스는 데이터 구조에 등록되어 PHASE 3에서 구현됩니다.</p>';
+      html += '<p class="small mt10">DESTROYER · MECHA X · SHADOW KING · CHAOS MASTER · FROST QUEEN 5종 보스가 4단계 패턴으로 싸웁니다. 각 챕터 10스테이지의 최종 보스로 등장하며, 나머지 보스는 추후 업데이트에서 개방됩니다.</p>';
     } else {
       html += '<div class="chapter-list">';
       D.CHAPTERS_DB.forEach(function (ch) {
         const boss = D.BOSSES_DB[ch.bossId];
-        let clearedN = 0;
-        ch.stages.forEach(function (s) { if (st.progress.cleared[s.id]) clearedN++; });
-        html += '<div class="chapter-row ' + (ch.locked ? 'locked' : '') + '">' +
+        const clearedN = Save.chapterClearedCount(ch.id);
+        const playable = ch.id <= (D.PLAYABLE_CHAPTER_MAX || 5);
+        const unlocked = Save.isChapterUnlocked(ch.id);
+        const rowState = unlocked ? (' · 클리어 ' + clearedN + '/10') : (playable ? ' · ' + chapterLockReason(ch.id) : ' · 🔒 추후 개방');
+        html += '<div class="chapter-row ' + (unlocked ? '' : 'locked') + '">' +
           '<span class="cr-num">' + ch.id + '</span>' +
-          '<div><div class="cr-name">' + esc(ch.name) + (ch.locked ? ' 🔒' : ' · 클리어 ' + clearedN + '/10') + '</div><div class="cr-desc">' + esc(ch.desc) + '</div></div>' +
+          '<div><div class="cr-name">' + esc(ch.name) + rowState + '</div><div class="cr-desc">' + esc(ch.desc) + '</div></div>' +
           '<div class="cr-boss">' + esc(boss.name) + '<br>' + esc(boss.kor) + '</div></div>';
       });
       html += '</div>';
-      html += '<p class="small mt10">총 10챕터 × 10스테이지 = 100스테이지 데이터가 STAGES_DB에 구성되어 있습니다. PHASE 1에서는 챕터 1(도시 침공)을 플레이할 수 있습니다.</p>';
+      html += '<p class="small mt10">총 10챕터 × 10스테이지 = 100스테이지. 챕터 1~' + (D.PLAYABLE_CHAPTER_MAX || 5) + '(50스테이지)는 순번 해금으로 플레이 가능하며, 이전 챕터 보스(N-10)를 포함한 1~10 스테이지를 모두 클리어하면 다음 챕터가 개방됩니다.</p>';
     }
     body.innerHTML = html;
 
@@ -738,14 +792,61 @@
         if (boss.art) inner += '<img src="' + boss.art + '" alt="" style="width:100%;height:150px;object-fit:cover;border-radius:12px;margin-bottom:8px">';
         inner += '<p>' + esc(boss.desc) + '</p>';
         if (boss.playable) {
-          inner += '<div class="modal-list">' + boss.phases.map(function (p) { return '<div class="modal-list-item"><div class="mli-main"><div class="mli-name" style="color:' + p.color + '">' + esc(p.name) + '</div><div class="mli-sub">' + esc(p.desc) + '</div></div></div>'; }).join('') + '</div>' +
-            '<div class="modal-actions"><button class="btn ghost" data-modal-close>닫기</button><button class="btn primary" id="codex-to-boss">보스 도전 →</button></div>';
+          inner += '<div class="modal-list">' + (boss.phases || []).map(function (p) { return '<div class="modal-list-item"><div class="mli-main"><div class="mli-name" style="color:' + (p.color || '#ffd166') + '">' + esc(p.name) + '</div><div class="mli-sub">' + esc(p.desc) + '</div></div></div>'; }).join('') + '</div>';
+          if (boss.id === 'destroyer') {
+            inner += '<div class="modal-actions"><button class="btn ghost" data-modal-close>닫기</button><button class="btn primary" id="codex-to-boss">보스 도전 →</button></div>';
+          } else {
+            inner += '<p class="small mt6">CHAPTER ' + boss.chapter + ' 스테이지 ' + boss.chapter + '-10 최종 보스 — 챕터 ' + (boss.chapter - 1) + ' 보스(' + (boss.chapter - 1) + '-10) 클리어 시 개방</p>' +
+              '<div class="modal-actions"><button class="btn ghost" data-modal-close>닫기</button></div>';
+          }
         } else {
-          inner += '<p class="small mt6">CHAPTER ' + boss.chapter + ' · PHASE 3에서 구현 예정</p><div class="modal-actions"><button class="btn ghost" data-modal-close>닫기</button></div>';
+          inner += '<p class="small mt6">CHAPTER ' + boss.chapter + ' · 추후 업데이트에서 구현 예정</p><div class="modal-actions"><button class="btn ghost" data-modal-close>닫기</button></div>';
         }
         UI.openModal(inner, function (box) {
           const go = box.querySelector('#codex-to-boss');
           if (go) go.addEventListener('click', function () { UI.closeModal(); openBossModal(); });
+        });
+      });
+    });
+  }
+
+  /* ===================== 프로필 전환 모달 ===================== */
+  function profileRowHTML(p) {
+    const maxCh = D.PLAYABLE_CHAPTER_MAX || 5;
+    const sub = p.hasData
+      ? '클리어 ' + p.cleared + '/' + (maxCh * 10) + ' · 개방 챕터 ' + p.chapters + ' · 🪙 ' + fmt(p.gold) + ' · Lv합 ' + p.levelSum
+      : '새 프로필 — 전환하면 새 저장 슬롯이 만들어집니다';
+    return '<button class="profile-row' + (p.active ? ' active' : '') + '" data-profile="' + p.id + '"' + (p.active ? ' aria-current="true"' : '') + '>' +
+      '<span class="pr-avatar" style="background:linear-gradient(135deg,' + p.color + ',#1e293b)">' + p.avatar + '</span>' +
+      '<span class="pr-main"><b class="pr-name">' + p.badge + '</b><small>' + esc(sub) + '</small></span>' +
+      (p.active ? '<span class="pr-now">현재</span>' : '<span class="pr-go">전환</span>') +
+      '</button>';
+  }
+
+  function switchToProfile(id) {
+    if (!id || id === Save.profile.id) return false;
+    const r = Save.switchProfile(id);
+    if (!r.ok) { sfx('error'); UI.toast(r.msg || '프로필을 전환할 수 없습니다.', 'error'); return false; }
+    UI.currentHero = 'mymanman'; UI.equipFilter = 'all'; UI.codexTab = 'heroes';
+    if (A) { try { A.applySettings(Save.state.settings); } catch (e) {} }
+    sfx('confirm');
+    UI.closeModal();
+    UI.refresh();
+    UI.toast(Save.profile.badge + ' 프로필로 전환했습니다. 진행도는 프로필별로 따로 저장됩니다.', 'ok');
+    return true;
+  }
+
+  function openProfileModal() {
+    const list = Save.profileSummaries();
+    let inner = '<h3>👤 사용자 프로필</h3>' +
+      '<p class="muted">지후 · 아빠 · 게스트는 각각 독립된 저장 슬롯을 사용합니다. 전환해도 다른 프로필의 진행도·골드·영웅은 그대로 유지됩니다.</p>' +
+      '<div class="profile-list">' + list.map(profileRowHTML).join('') + '</div>' +
+      '<div class="modal-actions"><button class="btn ghost" data-modal-close>닫기</button></div>';
+    UI.openModal(inner, function (box) {
+      box.querySelectorAll('[data-profile]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (b.dataset.profile === Save.profile.id) { UI.closeModal(); return; }
+          switchToProfile(b.dataset.profile);
         });
       });
     });
@@ -756,7 +857,12 @@
     const st = Save.state, s = st.settings;
     const body = $('settings-body');
     const backup = Save.state.items.length;
+    const prof = Save.profile;
+    const maxCh = D.PLAYABLE_CHAPTER_MAX || 5;
     let html = '';
+    html += '<div class="panel profile-panel"><div class="panel-title"><span>👤 사용자 프로필</span><small>현재: ' + prof.badge + ' · 프로필별 독립 저장</small></div>' +
+      '<div class="profile-list">' + Save.profileSummaries().map(profileRowHTML).join('') + '</div>' +
+      '<p class="small mt6">지후 · 아빠 · 게스트를 눌러 바로 전환할 수 있습니다. 전환해도 다른 프로필의 데이터는 유지됩니다.</p></div>';
     html += '<div class="panel"><div class="panel-title"><span>그래픽</span><small>다음 전투부터 적용</small></div>' +
       '<div class="set-row"><div class="sr-label"><b>그래픽 품질</b><small>파티클 · 해상도 · 이펙트 밀도 조절</small></div>' +
       '<div class="seg" id="seg-quality">' +
@@ -776,7 +882,7 @@
     const vibSupported = (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function');
     html += '<div class="panel"><div class="panel-title"><span>진동 · 조작</span><small>5단계 차등 진동 (일반/강공격/크리티컬/궁극기/보스 처치)</small></div>' +
       '<div class="set-row"><div class="sr-label"><b>진동 (Vibration)</b><small>' + (vibSupported ? '이 기기는 진동을 지원합니다 (navigator.vibrate)' : '이 기기는 진동 미지원 — 화면 흔들림·플래시로 대체됩니다') + '</small></div><button class="switch ' + (s.vibrate !== false ? 'on' : '') + '" id="sw-vib" aria-label="진동"><i></i></button></div>' +
-      '<div class="set-row"><div class="sr-label"><b>블랙 호크 자동 조준</b><small>ON: 자동으로 적을 조준 · OFF: 바라보는 방향으로 수동 사격 (전투 중 T키)</small></div><button class="switch ' + (s.autoAim !== false ? 'on' : '') + '" id="sw-aim" aria-label="자동 조준"><i></i></button></div>' +
+      '<div class="set-row"><div class="sr-label"><b>닥터 스트레인지 자동 조준</b><small>ON: 자동으로 적을 조준 · OFF: 바라보는 방향으로 수동 사격</small></div><button class="switch ' + (s.autoAim !== false ? 'on' : '') + '" id="sw-aim" aria-label="자동 조준"><i></i></button></div>' +
       '</div>';
 
     html += '<div class="panel"><div class="panel-title"><span>전투 기본값</span><small>전투 중에도 토글 가능</small></div>' +
@@ -786,7 +892,7 @@
 
     html += '<div class="panel"><div class="panel-title"><span>데이터 백업 / 복원</span><small>JSON · 보유 영웅/레벨/장비/재화/스테이지/설정</small></div>' +
       '<div class="backup-box">' +
-      '<div class="backup-info">현재 데이터: 영웅 Lv. ' + D.PLAYABLE_HERO_IDS.map(function (id) { return st.heroes[id].level; }).join(' / ') + ' · 장비 ' + backup + '개 · 스테이지 1-' + st.progress.unlockedStage + ' 해금 · 🪙 ' + fmt(st.currencies.gold) + '</div>' +
+      '<div class="backup-info">[' + prof.badge + '] 영웅 Lv. ' + D.PLAYABLE_HERO_IDS.map(function (id) { return st.heroes[id].level; }).join(' / ') + ' · 장비 ' + backup + '개 · 클리어 ' + Save.totalCleared() + '/' + (maxCh * 10) + ' · 🪙 ' + fmt(st.currencies.gold) + '</div>' +
       '<div class="btn-row">' +
       '<button class="btn cyan" id="btn-export">⬇ JSON 내보내기</button>' +
       '<label class="btn ghost file-btn">⬆ JSON 파일 선택<input type="file" id="file-import" accept=".json,application/json"></label>' +
@@ -796,13 +902,20 @@
       '<div class="backup-info">손상된 JSON · 다른 게임의 백업 · 형식 오류는 자동으로 차단됩니다. 중복 uid와 잘못된 값은 정리해 복원합니다.</div>' +
       '</div></div>';
 
-    html += '<div class="panel"><div class="panel-title"><span>데이터 초기화</span><small>되돌릴 수 없음</small></div>' +
-      '<div class="btn-row"><button class="btn danger" id="btn-reset">전체 데이터 초기화</button></div>' +
-      '<p class="small mt6">보유 영웅, 레벨, 장비, 재화, 스테이지 진행, 설정이 모두 처음 상태로 돌아갑니다.</p></div>';
+    html += '<div class="panel"><div class="panel-title"><span>데이터 초기화</span><small>' + prof.badge + ' 프로필만 초기화 · 되돌릴 수 없음</small></div>' +
+      '<div class="btn-row"><button class="btn danger" id="btn-reset">' + prof.badge + ' 데이터 초기화</button></div>' +
+      '<p class="small mt6">현재 프로필(' + prof.name + ')의 보유 영웅, 레벨, 장비, 재화, 스테이지 진행, 설정만 처음 상태로 돌아갑니다. 다른 프로필의 데이터는 그대로 유지됩니다.</p></div>';
 
     html += '<div class="panel"><div class="panel-title"><span>정보</span></div>' +
       '<p class="small">HEROES: RISE OF LEGENDS — v2.0 PREMIUM · 데이터 v' + D.GAME_VERSION + '<br>Three.js 3D 전투(WebGL, 2D 폴백) · 오케스트라 BGM 10종 + Web Audio · localStorage·IndexedDB 저장 · JSON 백업<br>총 진행: 전투 ' + st.progress.totalBattles + '회 · 처치 ' + st.progress.totalKills + ' · 궁극기 ' + st.progress.totalUltimates + '회 · 보스 클리어 ' + st.progress.bossClears + '회</p></div>';
     body.innerHTML = html;
+
+    body.querySelectorAll('[data-profile]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (b.dataset.profile === Save.profile.id) { sfx('click'); UI.toast('이미 ' + Save.profile.badge + ' 프로필입니다.', 'ok'); return; }
+        switchToProfile(b.dataset.profile);
+      });
+    });
 
     const sw3d = body.querySelector('#sw-3d');
     if (sw3d) sw3d.addEventListener('click', function () {
@@ -863,7 +976,7 @@
         const url = URL.createObjectURL(blob);
         const d = new Date();
         const pad = function (n) { return n < 10 ? '0' + n : '' + n; };
-        const fname = 'heroes-rise-save-' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '-' + pad(d.getHours()) + pad(d.getMinutes()) + '.json';
+        const fname = 'heroes-rise-' + prof.id + '-save-' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '-' + pad(d.getHours()) + pad(d.getMinutes()) + '.json';
         const a = document.createElement('a');
         a.href = url; a.download = fname;
         document.body.appendChild(a);
@@ -906,7 +1019,7 @@
     // 초기화
     body.querySelector('#btn-reset').addEventListener('click', function () {
       sfx('click');
-      let inner = '<h3>전체 데이터 초기화</h3><p>모든 영웅 성장, 장비, 재화, 스테이지 진행이 삭제되고 처음 상태로 돌아갑니다. 이 작업은 되돌릴 수 없습니다.</p>' +
+      let inner = '<h3>' + prof.badge + ' 프로필 데이터 초기화</h3><p>이 프로필의 모든 영웅 성장, 장비, 재화, 스테이지 진행이 삭제되고 처음 상태로 돌아갑니다. 이 작업은 되돌릴 수 없습니다. (다른 프로필은 유지)</p>' +
         '<div class="modal-actions"><button class="btn ghost" data-modal-close>취소</button><button class="btn danger" id="modal-reset-yes">초기화 진행</button></div>';
       UI.openModal(inner, function (box) {
         box.querySelector('#modal-reset-yes').addEventListener('click', function () {
@@ -936,6 +1049,7 @@
     on('btn-go-music', function () { UI.showScreen('music'); });
     on('btn-boss', function () { openBossModal(); });
     on('btn-wave', function () { openWaveModal(); });
+    on('btn-profile-switch', function () { openProfileModal(); });
 
     // 뒤로 버튼
     document.querySelectorAll('[data-back]').forEach(function (b) {
@@ -967,6 +1081,8 @@
     if (info && info.recovered && info.message) setTimeout(function () { UI.toast(info.message, 'error'); }, 600);
   }
 
+  UI.openProfileModal = openProfileModal;
+  UI.switchToProfile = switchToProfile;
   global.UI = UI;
   global.UI.init = init;
 })(window);

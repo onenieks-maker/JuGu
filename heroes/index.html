@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#05080f" />
-  <meta name="description" content="HEROES: RISE OF LEGENDS — 횡스크롤 2.5D 하이브리드 액션 RPG Phase 1 프로토타입" />
+  <meta name="description" content="HEROES: RISE OF LEGENDS — 2.5D 하이브리드 액션 RPG · 챕터 1~5 (50 스테이지) · 7 영웅 · 3 프로필" />
   <title>HEROES: RISE OF LEGENDS</title>
   <link rel="stylesheet" href="./css/style.css" />
   <style>
@@ -39,13 +39,14 @@
     <div class="menu-embers" id="menu-embers" aria-hidden="true"></div>
     <div class="menu-wrap">
       <header class="menu-top">
-        <div class="profile-chip">
-          <div class="profile-avatar">J</div>
-          <div>
-            <div class="profile-name">JuGu</div>
+        <button class="profile-chip profile-btn" id="btn-profile-switch" type="button" aria-label="사용자 프로필 전환 (현재 지후)" title="사용자 프로필 전환 (지후 · 아빠 · 게스트)">
+          <div class="profile-avatar" id="menu-profile-avatar">지</div>
+          <div class="profile-txt">
+            <div class="profile-name" id="menu-profile-name">👤 지후</div>
             <div class="profile-sub" id="menu-power">전투력 0</div>
           </div>
-        </div>
+          <span class="profile-switch-ico" aria-hidden="true">⇄</span>
+        </button>
         <div class="currency-strip">
           <span class="cur gold"><i>🪙</i><b id="menu-gold">0</b></span>
           <span class="cur evo"><i>🔮</i><b id="menu-evo">0</b></span>
@@ -54,19 +55,19 @@
       </header>
 
       <div class="menu-hero">
-        <a class="gh-home menu-home" id="portalHome" href="../" title="ECO INTELLIGENCE 대문으로" hidden>🏠 대문</a>
         <span class="logo-badge">v2.0 PREMIUM · 7 HEROES · 3D</span>
         <h1 class="logo">
           <span class="logo-heroes">HEROES</span>
           <span class="logo-rise">RISE OF LEGENDS</span>
         </h1>
         <p class="logo-sub">3D 프리미엄 2.5D 하이브리드 액션 RPG</p>
+        <a class="gh-home menu-home" id="portalHome" href="../" title="ECO INTELLIGENCE 대문으로" hidden>🏠 대문</a>
       </div>
 
       <nav class="menu-grid" aria-label="메인 메뉴">
         <button class="menu-btn primary" id="btn-go-stages">
           <span class="mb-ico">⚔</span>
-          <span class="mb-txt"><b>전투 시작</b><small>챕터 1 · 도시 침공 10개 스테이지</small></span>
+          <span class="mb-txt"><b>전투 시작</b><small id="menu-stages-sub">챕터 1~5 · 총 50 스테이지</small></span>
         </button>
         <button class="menu-btn" id="btn-go-heroes">
           <span class="mb-ico">🦸</span>

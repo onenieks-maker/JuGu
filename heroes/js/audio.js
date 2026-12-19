@@ -18,7 +18,7 @@
     victory:   { file: 'assets/music/victory.mp3',       title: 'TRACK 05 – VICTORY' },
     select:    { file: 'assets/music/select.mp3',        title: 'TRACK 06 – HERO SELECT' },
     hulkman:   { file: 'assets/music/char_hulkman.mp3',  title: 'CHARACTER – HULKMAN' },
-    blackhawk: { file: 'assets/music/char_blackhawk.mp3',title: 'CHARACTER – BLACK HAWK' },
+    doctorstrange: { file: 'assets/music/char_doctorstrange.mp3', title: 'CHARACTER – DOCTOR STRANGE' },
     visionx:   { file: 'assets/music/char_visionx.mp3',  title: 'CHARACTER – VISION X' },
     irondoom:  { file: 'assets/music/char_irondoom.mp3', title: 'CHARACTER – IRON DOOM' }
   };
@@ -29,7 +29,7 @@
   function defaultPrefs() {
     return {
       map: { main: 'main', battle: 'battle', boss: 'boss', ultimate: 'ultimate', victory: 'victory', select: 'select' },
-      characters: { hulkman: 'hulkman', blackhawk: 'blackhawk', visionx: 'visionx', irondoom: 'irondoom' }
+      characters: { hulkman: 'hulkman', doctorstrange: 'doctorstrange', visionx: 'visionx', irondoom: 'irondoom' }
     };
   }
 
@@ -85,7 +85,11 @@
         const d = defaultPrefs();
         if (raw && typeof raw === 'object') {
           if (raw.map && typeof raw.map === 'object') Object.keys(d.map).forEach(function (k) { if (typeof raw.map[k] === 'string' && raw.map[k]) d.map[k] = raw.map[k]; });
-          if (raw.characters && typeof raw.characters === 'object') Object.keys(d.characters).forEach(function (k) { if (typeof raw.characters[k] === 'string') d.characters[k] = raw.characters[k]; });
+          if (raw.characters && typeof raw.characters === 'object') {
+            Object.keys(d.characters).forEach(function (k) { if (typeof raw.characters[k] === 'string') d.characters[k] = raw.characters[k]; });
+            // [v3] 이전 캐릭터 테마 설정(blackhawk) → doctorstrange 승계
+            if (typeof raw.characters.blackhawk === 'string' && !raw.characters.doctorstrange) d.characters.doctorstrange = raw.characters.blackhawk;
+          }
         }
         this.prefs = d;
       } catch (e) { this.prefs = defaultPrefs(); }
@@ -425,9 +429,17 @@
         case 'hulkSlam':   S10.groundBreak(this); break;
         case 'hulkRoar':   this.tone(130, 0.5, 'sawtooth', 0.16, 62); this.tone(96, 0.55, 'square', 0.08, 44, 0.04); this.noise(0.45, 0.18, 700, 0, 'lowpass'); break;
         case 'ultHulk':    S10.ultCast(this); break;
-        case 'hawkShoot':  this.tone(1480, 0.06, 'triangle', 0.07, 520); this.noise(0.06, 0.08, 5200, 0, 'highpass'); break;
-        case 'hawkExplode': S10.explode(this); break;
-        case 'hawkUlt':    for (let i = 0; i < 6; i++) { this.noise(0.07, 0.09, 4600, i * 0.06, 'highpass'); this.tone(1500 - i * 120, 0.06, 'triangle', 0.05, 600, i * 0.06); } break;
+        case 'dsBolt':     this.tone(760, 0.1, 'sine', 0.06, 420); this.noise(0.07, 0.05, 3200, 0, 'bandpass', 2.2); break;
+        case 'dsCharge':   this.tone(180, 0.32, 'sine', 0.1, 720); this.noise(0.3, 0.07, 2600, 0, 'bandpass', 2.4); this.tone(360, 0.28, 'triangle', 0.05, 1080, 0.04); break;
+        case 'dsBlast':    this.tone(520, 0.24, 'sawtooth', 0.08, 140); this.noise(0.2, 0.1, 1800, 0, 'bandpass', 1.2); this.tone(960, 0.14, 'triangle', 0.06, 320, 0.02); break;
+        case 'dsBlastHit': this.tone(110, 0.3, 'sine', 0.2, 46); this.noise(0.24, 0.16, 900, 0, 'lowpass'); this.tone(420, 0.1, 'square', 0.05, 120, 0.02); break;
+        case 'dsPortal':   this.tone(660, 0.26, 'sine', 0.08, 220); this.tone(330, 0.26, 'triangle', 0.07, 990, 0.04); this.noise(0.26, 0.07, 3600, 0, 'bandpass', 1.8); break;
+        case 'dsPortalMove': this.tone(990, 0.14, 'triangle', 0.07, 440); this.noise(0.14, 0.1, 4200, 0, 'highpass'); this.tone(220, 0.2, 'sine', 0.08, 110, 0.03); break;
+        case 'dsShield':   this.tone(392, 0.36, 'sine', 0.1, 588); this.tone(784, 0.3, 'triangle', 0.05, 1175, 0.06); this.noise(0.2, 0.06, 3200, 0, 'bandpass', 2.5); break;
+        case 'dsShieldBreak': this.noise(0.26, 0.17, 5200, 0, 'highpass'); this.tone(1320, 0.12, 'triangle', 0.06, 640); this.tone(880, 0.1, 'triangle', 0.05, 440, 0.04); break;
+        case 'dsHit':      this.tone(100, 0.2, 'sine', 0.16, 42); this.noise(0.12, 0.1, 700, 0, 'lowpass'); break;
+        case 'dsUlt':      S10.ultCast(this); this.tone(196, 1.0, 'sine', 0.14, 246); this.tone(294, 1.0, 'triangle', 0.1, 392, 0.12); this.tone(392, 1.2, 'sine', 0.09, 587, 0.25); this.noise(0.9, 0.18, 2400, 0.1, 'bandpass', 0.7); this.tone(70, 0.9, 'sawtooth', 0.16, 34, 0.3); break;
+        case 'dsUltPulse': this.tone(90, 0.36, 'sine', 0.17, 40); this.noise(0.3, 0.14, 500, 0, 'lowpass'); this.tone(880, 0.2, 'triangle', 0.05, 1320, 0.03); break;
         case 'visionShot': this.tone(1320, 0.09, 'sine', 0.07, 660); this.tone(2640, 0.06, 'triangle', 0.03, 1320); break;
         case 'visionBeam': S10.laser(this); break;
         case 'visionUlt':  S10.charge(this); this.tone(400, 0.8, 'sine', 0.12, 2400); this.noise(0.7, 0.18, 3600, 0.1, 'bandpass', 0.7); this.tone(90, 0.7, 'sawtooth', 0.16, 40, 0.2); break;
@@ -442,7 +454,7 @@
         case 'mission':    this.tone(880, 0.1, 'triangle', 0.08); this.tone(1175, 0.18, 'triangle', 0.08, 0, 0.08); break;
         case 'achievement': this.tone(523, 0.12, 'triangle', 0.09); this.tone(784, 0.12, 'triangle', 0.09, 0, 0.1); this.tone(1046, 0.12, 'triangle', 0.09, 0, 0.2); this.tone(1568, 0.4, 'triangle', 0.1, 0, 0.3); break;
         case 'hurtHulk':   this.tone(120, 0.18, 'sawtooth', 0.14, 60); this.noise(0.14, 0.16, 600, 0, 'lowpass'); break;
-        case 'hurtHawk':   this.tone(420, 0.1, 'triangle', 0.09, 240); this.noise(0.08, 0.09, 2200, 0, 'bandpass', 1.4); break;
+        case 'hurtStrange': this.tone(300, 0.12, 'triangle', 0.09, 150); this.noise(0.1, 0.08, 1400, 0, 'bandpass', 1.4); break;
         case 'hurtVision': this.tone(760, 0.14, 'sine', 0.08, 320); this.noise(0.12, 0.08, 3600, 0, 'highpass'); break;
         case 'hurtDoom':   this.tone(240, 0.16, 'square', 0.09, 110); this.noise(0.12, 0.1, 1100, 0, 'bandpass', 1.2); break;
         /* 이벤트 전용 */

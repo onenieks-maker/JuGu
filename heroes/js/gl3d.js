@@ -306,18 +306,27 @@
       parts.push(P('sph', [0.20, 0.13, 0.20], [0, 1.90, -0.01], '#16181d', { metal: 0.1, rough: 0.9 }));
       // 분노 오라용 눈썹
       parts.push(P('box', [0.22, 0.03, 0.03], [0, 1.82, 0.17], '#16181d', { r: [0, 0, 0] }));
-    } else if (heroId === 'blackhawk') {
-      parts.push.apply(parts, humanoidBase({ body: '#2b2140', accent: '#f43f5e', dark: '#141024', glow: '#ffe9a8', head: '#2b2140', bodyMetal: 0.4, bodyRough: 0.55, glove: '#141024' }));
-      // 후드/마스크
-      parts.push(P('box', [0.28, 0.08, 0.24], [0, 1.88, -0.02], '#3a2a5c', { metal: 0.2 }));
-      parts.push(P('box', [0.18, 0.10, 0.05], [0, 1.72, 0.16], '#f43f5e', { metal: 0.4 }));
-      // 화살통
-      parts.push(P('cyl', [0.07, 0.42, 0.07], [-0.16, 1.34, -0.19], '#5b3a1e', { r: [0.35, 0, 0.25], metal: 0.2, rough: 0.8 }));
-      parts.push(P('cone', [0.03, 0.12, 0.03], [-0.22, 1.60, -0.26], '#ffd166', { r: [0.35, 0, 0.25], metal: 0.9 }));
-      // 활
-      parts.push(P('tor', [0.36, 0.36, 0.36], [0.56, 1.06, 0.12], '#3a2a5c', { r: [Math.PI / 2, 0, 0], metal: 0.6, rough: 0.3 }));
-      parts.push(P('box', [0.018, 0.70, 0.018], [0.56, 1.06, 0.12], '#e6eefb', { metal: 0.8 }));
-      parts.push(P('box', [0.02, 0.60, 0.02], [0.56, 1.06, 0.22], '#ffd166', { e: 0.8, em: '#ffd166', metal: 0.9 }));
+    } else if (heroId === 'doctorstrange') {
+      parts.push.apply(parts, humanoidBase({ body: '#1e3a66', accent: '#c9a227', dark: '#101c33', glow: '#ffd166', head: '#1e3a66', bodyMetal: 0.32, bodyRough: 0.55, glove: '#c9a227' }));
+      // 붉은 마법 망토 + 높은 깃
+      parts.push(P('box', [0.62, 1.06, 0.045], [0, 1.04, -0.19], '#b71c1c', { r: [0.14, 0, 0], metal: 0.2, rough: 0.72 }));
+      parts.push(P('box', [0.70, 0.42, 0.05], [0, 0.66, -0.26], '#8f1414', { r: [0.3, 0, 0], metal: 0.2, rough: 0.75 }));
+      parts.push(P('cone', [0.14, 0.30, 0.09], [-0.2, 1.80, -0.04], '#b71c1c', { r: [0, 0, 0.38], metal: 0.2, rough: 0.7 }));
+      parts.push(P('cone', [0.14, 0.30, 0.09], [0.2, 1.80, -0.04], '#b71c1c', { r: [0, 0, -0.38], metal: 0.2, rough: 0.7 }));
+      // 벨트 + 아가모토의 눈
+      parts.push(P('box', [0.44, 0.08, 0.06], [0, 1.10, 0.15], '#c9a227', { metal: 0.65 }));
+      parts.push(P('tor', [0.2, 0.2, 0.2], [0, 1.34, 0.17], '#ff9a3d', { r: [Math.PI / 2, 0, 0], e: 0.9, em: '#ff9a3d' }));
+      parts.push(P('sph', [0.08, 0.08, 0.04], [0, 1.34, 0.19], '#3dff9a', { e: 1, em: '#3dff9a' }));
+      // 머리카락 + 백발 관자 + 염소 수염
+      parts.push(P('sph', [0.2, 0.13, 0.19], [0, 1.92, -0.01], '#1d1612', { metal: 0.1, rough: 0.9 }));
+      parts.push(P('box', [0.04, 0.12, 0.14], [-0.17, 1.76, 0.05], '#c9c9c9', { metal: 0.1, rough: 0.8 }));
+      parts.push(P('box', [0.04, 0.12, 0.14], [0.17, 1.76, 0.05], '#c9c9c9', { metal: 0.1, rough: 0.8 }));
+      parts.push(P('cone', [0.07, 0.12, 0.05], [0, 1.58, 0.14], '#1d1612', { r: [Math.PI, 0, 0], metal: 0.1, rough: 0.9 }));
+      // 양손 오렌지색 회전 마법진 예고 링
+      parts.push(P('tor', [0.3, 0.3, 0.3], [-0.42, 1.16, 0.2], '#ff9a3d', { r: [Math.PI / 2, 0, 0], e: 0.9, em: '#ff9a3d' }));
+      parts.push(P('tor', [0.3, 0.3, 0.3], [0.42, 1.16, 0.2], '#ff9a3d', { r: [Math.PI / 2, 0, 0], e: 0.9, em: '#ff9a3d' }));
+      // 발밑 부양 마법진 링
+      parts.push(P('tor', [0.5, 0.5, 0.5], [0, 0.46, 0], '#ff9a3d', { r: [Math.PI / 2, 0, 0], e: 0.7, em: '#ff9a3d', a: 0.75 }));
     } else if (heroId === 'visionx') {
       parts.push.apply(parts, humanoidBase({ body: '#0e8f8f', accent: '#b91c5c', dark: '#0a3b3f', glow: '#eaffff', head: '#10a3a3', bodyMetal: 0.65, bodyRough: 0.3, glove: '#eaffff' }));
       // 망토
@@ -496,7 +505,7 @@
         const W = canvas.clientWidth || 320, H = canvas.clientHeight || 320;
         canvas.width = W; canvas.height = H;
         const g = ctx.createRadialGradient(W / 2, H * 0.45, 10, W / 2, H * 0.45, W * 0.6);
-        const col = ({ mymanman: '#e53935', captain: '#1e56d6', thor: '#8fa6c4', hulkman: '#2e9e4f', blackhawk: '#f43f5e', visionx: '#0ea5a5', irondoom: '#1f6f4a' })[ctl.heroId] || '#3b82f6';
+        const col = ({ mymanman: '#e53935', captain: '#1e56d6', thor: '#8fa6c4', hulkman: '#2e9e4f', doctorstrange: '#ff9a3d', visionx: '#0ea5a5', irondoom: '#1f6f4a' })[ctl.heroId] || '#3b82f6';
         g.addColorStop(0, col); g.addColorStop(1, 'rgba(5,8,15,0)');
         ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
         ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.font = '700 16px Pretendard, sans-serif'; ctx.textAlign = 'center';

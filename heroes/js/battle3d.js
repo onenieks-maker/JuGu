@@ -17,7 +17,7 @@
     canvas: null, dmgLayer: null, dmgPool: [], dmgIdx: 0,
     heroRig: null, heroId: null, enemyRigs: new Map(), botRigs: new Map(),
     projMeshes: new Map(), areaMeshes: new Map(), fxObjs: new Map(), fxSeq: 0,
-    keyLight: null, rimLight: null, heroLight: null, ground: null, skyline: null, moon: null,
+    keyLight: null, rimLight: null, heroLight: null, hemi: null, skyMats: null, themeId: 0, ground: null, skyline: null, moon: null,
     particles: null, pGeo: null, pPos: null, pCol: null, pMax: 500,
     cam: { x: 0, y: 4.2, z: 8, lx: 2, ly: 1.3, lz: 0, fov: 48, mode: 'normal', init: false },
     W: 1, H: 1, dpr: 1, quality: 'high', time: 0, lastInfo: {},
@@ -159,7 +159,7 @@
       S.camera.position.set(0, 4.2, 8);
 
       // 조명
-      const hemi = new T.HemisphereLight(0x9fc0ff, 0x32202c, 0.82); S.scene.add(hemi);
+      const hemi = new T.HemisphereLight(0x9fc0ff, 0x32202c, 0.82); S.scene.add(hemi); S.hemi = hemi;
       const key = new T.DirectionalLight(0xfff1dc, 2.45); key.position.set(-4, 15, 8); key.castShadow = true;
       key.shadow.mapSize.set(1024, 1024);
       key.shadow.camera.left = -13; key.shadow.camera.right = 13; key.shadow.camera.top = 10; key.shadow.camera.bottom = -10;
@@ -184,6 +184,7 @@
         new T.MeshStandardMaterial({ map: windowTex(1), emissiveMap: windowTex(1), emissive: new T.Color(0xffb070), emissiveIntensity: 0.9, roughness: 0.8, metalness: 0.2 }),
         new T.MeshStandardMaterial({ map: windowTex(2), emissiveMap: windowTex(2), emissive: new T.Color(0x88c8ff), emissiveIntensity: 0.8, roughness: 0.8, metalness: 0.2 })
       ];
+      S.skyMats = mats;
       for (let i = 0; i < 60; i++) {
         const hgt = 2.2 + Math.random() * 4.6 + (i % 6 === 0 ? 2.4 : 0);
         const bw = 1.2 + Math.random() * 1.6;
@@ -292,6 +293,13 @@
     } else if (p.kind === 'vision' || p.kind === 'doomorb') {
       const s = new T.Mesh(new T.SphereGeometry(p.kind === 'vision' ? 0.13 : 0.16, 10, 8), fm); g.add(s);
       const t = new T.Mesh(new T.CylinderGeometry(0.05, 0.02, 0.6, 8), fxMat(c, 0.5, true)); t.material.__fx = true; t.rotation.z = Math.PI / 2; t.position.x = -0.32; g.add(t);
+    } else if (p.kind === 'mystic') {
+      // 닥터 스트레인지: 오렌지 비전 에너지탄 + 회전 마법진 링 (3D)
+      const big = (p.radius || 22) > 26;
+      const s = new T.Mesh(new T.SphereGeometry(big ? 0.24 : 0.16, 12, 10), fm); g.add(s);
+      const core = new T.Mesh(new T.SphereGeometry(big ? 0.12 : 0.08, 8, 6), fxMat('#fff3c4', 1, true)); core.material.__fx = true; g.add(core);
+      const ring = new T.Mesh(new T.TorusGeometry(big ? 0.36 : 0.26, 0.035, 6, 20), fxMat('#ffd166', 0.95, true)); ring.material.__fx = true; ring.rotation.y = Math.PI / 2; g.add(ring);
+      const trail = new T.Mesh(new T.ConeGeometry(big ? 0.16 : 0.1, 0.7, 8), fxMat(c, 0.55, true)); trail.material.__fx = true; trail.rotation.z = Math.PI / 2; trail.position.x = -0.42; g.add(trail);
     } else {
       const s = new T.Mesh(new T.SphereGeometry(Math.max(0.1, (p.radius || 18) / 160), 10, 8), fm); g.add(s);
     }
@@ -352,6 +360,19 @@
       const m = new T.Mesh(new T.CylinderGeometry(rad * 0.4, rad, hgt, 8, 1, true), fxMat(c, 0.95, true)); m.material.__fx = true; m.position.set(X, hgt / 2, Z); g.add(m);
       const fl = flatDisc('#ffffff', 0.95, true); fl.material.__fx = true; fl.position.y = 0.07; g.add(fl);
       update = function (p) { m.scale.set(1 + Math.sin(p * 40) * 0.3, 1, 1); m.material.opacity = (1 - p) * 0.95; const s = R * 2 * (0.6 + p * 0.8); fl.scale.set(s, s, 1); fl.material.opacity = (1 - p) * 0.9; };
+    } else if (kind === 'portal') {
+      // 공간 포탈 (원형 3D): 오렌지 마법진 + 보랏빛 공간 왜곡
+      const pr = Math.min(1.6, Math.max(0.35, (fx.r || 46) / UNIT * 1.4));
+      const disc = new T.Mesh(new T.CircleGeometry(pr, 24), fxMat(c, 0.55, true)); disc.material.__fx = true; disc.position.y = Math.max(0.5, Y); g.add(disc);
+      const ring = new T.Mesh(new T.TorusGeometry(pr, 0.07, 8, 28), fxMat(c, 0.95, true)); ring.material.__fx = true; ring.position.y = Math.max(0.5, Y); g.add(ring);
+      const ring2 = new T.Mesh(new T.TorusGeometry(pr * 0.72, 0.045, 6, 24), fxMat('#b06cff', 0.9, true)); ring2.material.__fx = true; ring2.position.y = Math.max(0.5, Y); g.add(ring2);
+      update = function (p) {
+        const sc = 0.55 + 0.55 * Math.min(1, p * 1.6);
+        disc.scale.setScalar(sc); ring.scale.setScalar(sc); ring2.scale.setScalar(sc);
+        ring.rotation.y += 0.12; ring2.rotation.y -= 0.1; disc.rotation.z += 0.05;
+        const op = p > 0.7 ? Math.max(0, (1 - p) / 0.3) : 1;
+        disc.material.opacity = 0.55 * op; ring.material.opacity = 0.95 * op; ring2.material.opacity = 0.9 * op;
+      };
     } else if (kind === 'arrowRain') {
       const arrows = [];
       for (let i = 0; i < 9; i++) {
@@ -434,6 +455,28 @@
     return { obj: g, update: update };
   }
 
+  /* ---------------- 챕터별 배경 분위기 / 조명 테마 ---------------- */
+  function applyTheme(chapterId) {
+    if (!S.supported || !S.scene) return;
+    const D = global.GAME_DATA || {};
+    const th = (D.CHAPTER_THEMES && (D.CHAPTER_THEMES[chapterId] || D.CHAPTER_THEMES[1])) || null;
+    S.themeId = chapterId;
+    if (!th || !th.d3) return;
+    const t3 = th.d3;
+    S.theme = th;
+    try {
+      S.scene.background = new T.Color(t3.bg);
+      if (S.scene.fog) { S.scene.fog.color.set(t3.fog); if (t3.near != null) S.scene.fog.near = t3.near; if (t3.far != null) S.scene.fog.far = t3.far; }
+      if (S.hemi) { S.hemi.color.set(t3.hemiSky); S.hemi.groundColor.set(t3.hemiGround); S.hemi.intensity = t3.hemiInt; }
+      if (S.keyLight) { S.keyLight.color.set(t3.key); S.keyLight.intensity = t3.keyInt; }
+      if (S.rimLight) { S.rimLight.color.set(t3.rim); S.rimLight.intensity = t3.rimInt; }
+      if (S.moon && S.moon.material) S.moon.material.color.set(t3.moon);
+      if (S.ground && S.ground.material && S.ground.material.color) S.ground.material.color.set(t3.ground);
+      if (S.skyMats) S.skyMats.forEach(function (m, i) { if (m && m.emissive) m.emissive.set(t3.win[i] || t3.win[0]); });
+      if (S.renderer) S.renderer.toneMappingExposure = t3.exposure != null ? t3.exposure : 1.12;
+    } catch (e) {}
+  }
+
   /* ---------------- 메인 렌더 ---------------- */
   function render(B, realDt) {
     if (!S.supported) { return false; }
@@ -441,6 +484,9 @@
     const dt = Math.min(0.05, realDt || 0.016);
     S.time = B.time;
     S.stats.frames++;
+    // 챕터별 배경·조명 테마 적용 (챕터 1~5)
+    const chap = B.chapter || 1;
+    if (S.themeId !== chap) applyTheme(chap);
     // 품질 설정 반영
     const q = (B.quality || 'high');
     if (q !== S.quality) {

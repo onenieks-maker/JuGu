@@ -82,7 +82,7 @@
     captain:  { body: '#1e56d6', accent: '#e53935', dark: '#0f2350', glow: '#9fd0ff', eye: '#dbe9ff', metal: 0.55, rough: 0.45, bodyMetal: 0.5, bodyRough: 0.42 },
     thor:     { body: '#8a97ab', accent: '#c9d6e6', dark: '#2b3446', glow: '#7fdcff', eye: '#bfefff', metal: 0.88, rough: 0.22, bodyMetal: 0.9, bodyRough: 0.22 },
     hulkman:  { body: '#2e9e4f', accent: '#5c2e91', dark: '#2f7d3f', glow: '#9dff7a', eye: '#d9ff9c', skin: '#34b45a', metal: 0.14, rough: 0.68, bodyMetal: 0.12, bodyRough: 0.7 },
-    blackhawk:{ body: '#2b2140', accent: '#f43f5e', dark: '#141024', glow: '#ffd166', eye: '#ffe9a8', metal: 0.38, rough: 0.55, bodyMetal: 0.35, bodyRough: 0.55 },
+    doctorstrange:{ body: '#1e3a66', accent: '#c9a227', dark: '#101c33', glow: '#ff9a3d', eye: '#ffd166', metal: 0.38, rough: 0.52, bodyMetal: 0.32, bodyRough: 0.55 },
     visionx:  { body: '#0e8f8f', accent: '#b91c5c', dark: '#0a3b3f', glow: '#7df9ff', eye: '#eaffff', metal: 0.6, rough: 0.3, bodyMetal: 0.6, bodyRough: 0.28 },
     irondoom: { body: '#1f6f4a', accent: '#6d28d9', dark: '#0d2c22', glow: '#7dffb0', eye: '#b8ffd6', metal: 0.85, rough: 0.22, bodyMetal: 0.86, bodyRough: 0.22 }
   };
@@ -251,24 +251,47 @@
       add(J.head, 'box', '#16181d', { metal: 0.1, rough: 0.9 }, [0, 0.24, 0.15], [0.3, 0.05, 0.06], [0, 0, 0]);
       rig.isHulk = true;
       rig.root.scale.setScalar(1.56); // 다른 영웅 대비 약 1.47배 (체형 포함 1.4~1.6배)
-    } else if (heroId === 'blackhawk') {
-      rig = buildHumanoid({ body: P.body, accent: '#3a2a5c', dark: P.dark, glow: P.glow, eye: P.eye, bulk: 0.86,
-        bodyMetal: 0.32, bodyRough: 0.6, metal: 0.42, rough: 0.45, arm: '#33264d', fore: '#f43f5e', hand: '#1a132a', leg: '#1c1630', shin: '#33264d', boots: '#0f0b1a' });
+    } else if (heroId === 'doctorstrange') {
+      rig = buildHumanoid({ body: P.body, accent: P.accent, dark: P.dark, glow: P.glow, eye: P.eye, bulk: 0.92,
+        bodyMetal: 0.32, bodyRough: 0.56, metal: 0.45, rough: 0.42, arm: '#1e3a66', fore: '#c9a227', hand: '#c9a227', leg: '#101c33', shin: '#1e3a66', boots: '#c9a227' });
       const J = rig.joints;
-      // 후드 & 마스크
-      add(J.head, 'sph', '#3a2a5c', { metal: 0.2, rough: 0.7 }, [0, 0.27, -0.04], [0.42, 0.36, 0.4]);
-      add(J.head, 'box', '#f43f5e', { metal: 0.4, rough: 0.4 }, [0, 0.18, 0.15], [0.24, 0.1, 0.06]);
-      add(J.head, 'box', '#141024', { metal: 0.3, rough: 0.6 }, [0, 0.1, 0.15], [0.22, 0.1, 0.05]);
-      // 화살통
-      add(J.torso, 'cyl', '#5b3a1e', { metal: 0.2, rough: 0.85 }, [-0.18, 0.44, -0.22], [0.13, 0.5, 0.13], [0.35, 0, 0.3]);
-      add(J.torso, 'cone', '#ffd166', { metal: 0.9, rough: 0.25 }, [-0.28, 0.78, -0.32], [0.07, 0.16, 0.07], [0.35, 0, 0.3]);
-      add(J.torso, 'cone', '#ffd166', { metal: 0.9, rough: 0.25 }, [-0.22, 0.8, -0.3], [0.07, 0.16, 0.07], [0.35, 0, 0.3]);
-      // 활 (왼손)
-      const bw = pivot(J.handL, 0, -0.05, 0.06);
-      add(bw, 'bow', '#3a2a5c', { metal: 0.65, rough: 0.3 }, [0, 0, 0], [1, 1, 1], [0, Math.PI / 2, 0]);
-      add(bw, 'cyl', '#e6eefb', { metal: 0.7, rough: 0.3 }, [0, 0, -0.19], [0.02, 0.78, 0.02]);
-      add(bw, 'sph', '#ffd166', { em: '#ffd166', ei: 1.6, noShadow: true }, [0, 0, 0.36], [0.09, 0.09, 0.09]);
-      rig.bow = bw;
+      // 붉은색 입체 망토 (Cloak of Levitation) — 3단 레이어 + 높은 깃
+      add(J.torso, 'box', '#b71c1c', { metal: 0.2, rough: 0.72 }, [0, -0.05, -0.21], [0.74, 1.12, 0.06], [0.14, 0, 0]);
+      add(J.torso, 'box', '#8f1414', { metal: 0.2, rough: 0.75 }, [0, -0.58, -0.31], [0.84, 0.52, 0.06], [0.3, 0, 0]);
+      add(J.torso, 'box', '#d32f2f', { metal: 0.25, rough: 0.68 }, [0, 0.46, -0.18], [0.62, 0.26, 0.08]);
+      add(J.torso, 'cone', '#b71c1c', { metal: 0.2, rough: 0.7 }, [-0.2, 0.8, -0.08], [0.2, 0.36, 0.12], [0, 0, 0.38]);
+      add(J.torso, 'cone', '#b71c1c', { metal: 0.2, rough: 0.7 }, [0.2, 0.8, -0.08], [0.2, 0.36, 0.12], [0, 0, -0.38]);
+      // 마법사 로브 벨트 + 아가모토의 눈 (가슴 오렌지 링 + 초록 보석)
+      add(J.torso, 'box', '#c9a227', { metal: 0.65, rough: 0.32 }, [0, 0.04, 0.135], [0.46, 0.09, 0.07]);
+      add(J.torso, 'tor', '#ff9a3d', { em: '#ff9a3d', ei: 2.0, noShadow: true }, [0, 0.42, 0.17], [0.24, 0.24, 0.24], [Math.PI / 2, 0, 0]);
+      add(J.torso, 'sph', '#3dff9a', { em: '#3dff9a', ei: 2.3, noShadow: true }, [0, 0.42, 0.2], [0.1, 0.1, 0.05]);
+      // 머리: 검은 머리 + 백발 관자 + 콧수염·염소 수염
+      add(J.head, 'sph', '#1d1612', { metal: 0.1, rough: 0.9 }, [0, 0.32, -0.03], [0.38, 0.24, 0.36]);
+      add(J.head, 'box', '#c9c9c9', { metal: 0.1, rough: 0.8 }, [-0.165, 0.25, 0.06], [0.05, 0.13, 0.16]);
+      add(J.head, 'box', '#c9c9c9', { metal: 0.1, rough: 0.8 }, [0.165, 0.25, 0.06], [0.05, 0.13, 0.16]);
+      add(J.head, 'box', '#1d1612', { metal: 0.1, rough: 0.9 }, [0, 0.07, 0.155], [0.17, 0.035, 0.05]);
+      add(J.head, 'cone', '#1d1612', { metal: 0.1, rough: 0.9 }, [0, 0.0, 0.13], [0.09, 0.14, 0.07], [Math.PI, 0, 0]);
+      // 양손 끝 오렌지색 3D 회전 마법진 (2중 링 + 발광 코어)
+      function handCircle(parent, scale) {
+        const g = pivot(parent, 0, -0.07, 0.16);
+        add(g, 'tor', '#ff9a3d', { em: '#ff9a3d', ei: 2.4, noShadow: true }, [0, 0, 0], [1.0 * scale, 1.0 * scale, 1.0 * scale], [Math.PI / 2, 0, 0]);
+        add(g, 'torThin', '#ffd166', { em: '#ffd166', ei: 2.2, noShadow: true }, [0, 0, 0.02], [1.32 * scale, 1.32 * scale, 1.32 * scale], [Math.PI / 2, 0, 0]);
+        add(g, 'sph', '#fff3c4', { em: '#ffb347', ei: 2.6, noShadow: true }, [0, 0, 0.03], [0.24 * scale, 0.24 * scale, 0.12 * scale]);
+        return g;
+      }
+      rig.magicRings = [handCircle(J.handL, 0.52), handCircle(J.handR, 0.52)];
+      // 공중 부양 마법 에너지: 발밑 마법진 링 + 주위를 도는 부유 입자(구체 3개)
+      const halo = pivot(rig.root, 0, 0.08, 0);
+      add(halo, 'torThin', '#ff9a3d', { em: '#ff9a3d', ei: 1.8, op: 0.85, noShadow: true }, [0, 0, 0], [1.25, 1.25, 1.25], [Math.PI / 2, 0, 0]);
+      add(halo, 'torThin', '#3dff9a', { em: '#3dff9a', ei: 1.6, op: 0.7, noShadow: true }, [0, 0, 0], [0.85, 0.85, 0.85], [Math.PI / 2, 0, 0]);
+      rig.mysticHalo = halo;
+      const orbs = new T.Group(); orbs.position.set(0, 1.15, 0); rig.root.add(orbs);
+      for (let i = 0; i < 3; i++) {
+        const o = add(orbs, 'sph', i % 2 ? '#3dff9a' : '#ffb347', { em: i % 2 ? '#3dff9a' : '#ff9a3d', ei: 2.2, noShadow: true }, [0, 0, 0], [0.085, 0.085, 0.085]);
+        o.userData.a = i / 3 * Math.PI * 2;
+      }
+      rig.mysticOrbs = orbs;
+      rig.hover = 0.1;
     } else if (heroId === 'visionx') {
       rig = buildHumanoid({ body: P.body, accent: '#eab308', dark: P.dark, glow: P.glow, eye: P.eye, bulk: 0.95, head: '#10a3a3',
         bodyMetal: 0.62, bodyRough: 0.28, metal: 0.68, rough: 0.26, arm: '#0e8f8f', fore: '#b91c5c', hand: '#eaffff', leg: '#0a5f63', shin: '#b91c5c', boots: '#eab308' });
@@ -540,8 +563,8 @@
           headX = 0.04 + br * 0.03; lean = 0.08 + br * 0.025;
         } else if (rig.heroId === 'thor') {
           armRx = -0.35 + br * 0.04; armRz = -0.24; elbR = -0.9; headX = 0.02;
-        } else if (rig.heroId === 'blackhawk') {
-          armLx = -0.5; armLz = 0.4; elbL = -0.9; armRx = -0.15; twist = 0.12; headY = -0.15;
+        } else if (rig.heroId === 'doctorstrange') {
+          armLx = -0.95 + br * 0.03; armLz = 0.32; elbL = -0.5; armRx = -0.95 + br * 0.03; armRz = -0.32; elbR = -0.5; headX = 0.03;
         } else if (rig.heroId === 'irondoom') {
           armRx = -0.22; armRz = -0.3; elbR = -0.7; headX = 0.06 + br * 0.03; armLz = 0.2;
         } else if (rig.heroId === 'visionx') {
@@ -570,13 +593,14 @@
         lean = 0.08 + (p > 0.32 ? 0.42 : -0.12);
         hipsY = rig.baseHipsY - (p > 0.32 ? 0.2 : 0.02) + Math.max(0, (p - 0.32)) * 0.2;
         legLx = -0.35; legRx = 0.3; knL = 0.55; knR = 0.5;
-      } else if (rig.heroId === 'blackhawk') {
-        // 활시위 당김 → 발사
-        const draw = p < 0.45 ? p / 0.45 : Math.max(0, 1 - (p - 0.45) / 0.2);
-        armLx = -1.5; armLz = 0.1; elbL = -0.08;
-        armRx = -1.35 - draw * 0.35; armRz = 0.28; elbR = -1.5 * draw - 0.15;
-        twist = 0.3 * draw; headY = -0.12; lean = 0.04;
-        legLx = -0.2; legRx = 0.2;
+      } else if (rig.heroId === 'doctorstrange') {
+        // 양손 모션(모았다가) → 오렌지 마법 에너지 발사
+        const wind = p < 0.3 ? p / 0.3 : p < 0.6 ? 1 : Math.max(0, 1 - (p - 0.6) / 0.25);
+        const thrust = p >= 0.3 ? Math.min(1, (p - 0.3) / 0.25) : 0;
+        armLx = -1.15 - thrust * 0.55; armLz = 0.42 - thrust * 0.32; elbL = -0.9 * wind - 0.1;
+        armRx = -1.15 - thrust * 0.55; armRz = -0.42 + thrust * 0.32; elbR = -0.9 * wind - 0.1;
+        twist = -0.12 * wind + 0.2 * thrust; lean = 0.05 + 0.08 * thrust; headX = 0.02;
+        legLx = -0.22; legRx = 0.22; bobY = big ? 0.05 * Math.sin(p * Math.PI) : 0;
       } else if (rig.heroId === 'visionx' || rig.heroId === 'irondoom' || rig.heroId === 'mymanman' || rig.heroId === 'thor' || rig.heroId === 'captain') {
         const strike = p < 0.3 ? -0.7 * (p / 0.3) : p < 0.65 ? -1.65 : -1.65 + (p - 0.65) / 0.35 * 1.65;
         if (rig.heroId === 'thor') {
@@ -620,10 +644,10 @@
         else if (ut < 1.0) { armLx = -2.8; armRx = -2.8; armLz = 0.12; armRz = -0.12; elbL = -0.3; elbR = -0.3; lean = -0.15; legLx = -0.5; legRx = -0.4; knL = 1.0; knR = 0.9; }
         else if (ut < 1.45) { const q = (ut - 1.0) / 0.45; armLx = 0.35; armRx = 0.35; armLz = 0.1; armRz = -0.1; elbL = -0.1; elbR = -0.1; lean = 0.55 * (1 - q * 0.3); hipsY = rig.baseHipsY - 0.24; legLx = -0.45; legRx = 0.35; knL = 0.85; knR = 0.75; }
         else { const q = (ut - 1.45) / Math.max(0.2, dur - 1.45); armLx = -0.3 - q * 0.9; armRx = -0.3 - q * 0.9; armLz = 0.5 + q * 0.4; armRz = -0.5 - q * 0.4; elbL = -0.2; elbR = -0.2; lean = -0.18 * q; headX = -0.25 * q; twist = Math.sin(ut * 26) * 0.04; }
-      } else if (rig.heroId === 'blackhawk') {
-        // 활시위 에너지 집속 → 공중 연사 → 낙하 폭격
-        if (ut < 0.34) { armLx = -1.55; armLz = 0.1; elbL = -0.05; armRx = -1.3; armRz = 0.3; elbR = -1.1 - charge * 0.8; twist = 0.32; legLx = -0.25; legRx = 0.25; }
-        else { const q = (after % 0.3) / 0.3; armLx = -1.6 - q * 0.1; armLz = 0.05; elbL = -0.05; armRx = -0.6 - q * 0.7; armRz = 0.1; elbR = -0.9; lean = -0.1 + q * 0.18; twist = 0.15 - q * 0.3; legLx = -0.2; legRx = 0.25; bobY = 0.05 + 0.08 * Math.abs(Math.sin(ut * 6)); }
+      } else if (rig.heroId === 'doctorstrange') {
+        // 아가모토의 눈: 양손을 모아 충전 → 양팔을 크게 벌려 시간 마법진 전개
+        if (ut < 0.34) { armLx = -1.2 - charge * 0.3; armRx = -1.2 - charge * 0.3; armLz = 0.34; armRz = -0.34; elbL = -0.7; elbR = -0.7; headX = -0.18 * charge; lean = -0.08 * charge; legLx = -0.2; legRx = 0.2; }
+        else { const q = Math.min(1, after / 0.5); armLx = -2.55; armRx = -2.55; armLz = 0.55 + Math.sin(ut * 5) * 0.08; armRz = -0.55 - Math.sin(ut * 5) * 0.08; elbL = -0.12; elbR = -0.12; headX = -0.26; lean = -0.12; bobY = 0.16 * q; twist = Math.sin(ut * 3) * 0.1; legLx = -0.15; legRx = 0.15; }
       } else if (rig.heroId === 'visionx') {
         // 이마 코어 / 양손 에너지 충전 → 거대 레이저 빔
         if (ut < 0.34) { armLx = -1.1 - charge * 0.3; armRx = -1.1 - charge * 0.3; armLz = 0.5 - charge * 0.35; armRz = -0.5 + charge * 0.35; elbL = -0.5; elbR = -0.5; headX = -0.22 * charge; lean = -0.12 * charge; }
@@ -650,6 +674,12 @@
 
     // 부가 파츠 애니메이션
     if (rig.halo) { rig.halo.rotation.y = t * 1.2; rig.halo.position.y = 0.16 + Math.sin(t * 2) * 0.04; }
+    if (rig.magicRings) {
+      const actingRing = (anim === 'ATTACK' || anim === 'SKILL' || anim === 'ULTIMATE') ? 0.28 : 0;
+      rig.magicRings.forEach(function (r, i) { r.rotation.z = t * (i ? -2.8 : 2.8); r.scale.setScalar(1 + Math.sin(t * 5 + i) * 0.07 + actingRing); });
+    }
+    if (rig.mysticHalo) { rig.mysticHalo.rotation.y = t * 1.4; rig.mysticHalo.position.y = 0.08 + Math.sin(t * 2.2) * 0.03; }
+    if (rig.mysticOrbs) { rig.mysticOrbs.children.forEach(function (o, i) { const a = o.userData.a + t * 1.2; o.position.set(Math.cos(a) * 0.62, Math.sin(a * 2 + i) * 0.12, Math.sin(a) * 0.62); }); }
     if (rig.rotors) rig.rotors.forEach(function (r, i) { r.rotation.y = t * (40 + i * 3); });
     if (rig.flames) {
       const fl = 0.85 + Math.sin(t * 31) * 0.12;

@@ -1206,3 +1206,39 @@ input[type="range"].rng { width: 130px; accent-color: #22d3ee; }
 /* 궁극기 게이지 충전 애니메이션 (흐르는 광택 + 100% 펄스) */
 .cb-gauge i { background-size: 200% 100%; animation: ultGaugeFlow 1.3s linear infinite; }
 @keyframes ultGaugeFlow { from { background-position: 0% 0; } to { background-position: -200% 0; } }
+
+/* ===================== v3: 프로필 전환 · 챕터 순번 해금 ===================== */
+.chapter-card { flex: 0 0 158px; min-height: 118px; }
+.chapter-card .ch-state { font-size: 9.5px; color: #ffd166; margin-top: 5px; line-height: 1.3; word-break: keep-all; }
+.chapter-card.active .ch-state { color: var(--cyan); }
+.chapter-lock-note { display: flex; flex-direction: column; gap: 2px; margin: 0 0 10px; padding: 9px 11px; border-radius: 10px; border: 1px dashed rgba(255, 209, 102, 0.45); background: rgba(255, 209, 102, 0.07); font-size: 12px; }
+.chapter-lock-note b { color: #ffd166; font-size: 12.5px; }
+.chapter-lock-note span { color: var(--muted); font-size: 11px; }
+.chapter-panel { scroll-margin-top: 12px; }
+.chapter-panel .panel-title { flex-wrap: wrap; row-gap: 2px; }
+.chapter-panel .panel-title > span { white-space: nowrap; }
+.chapter-panel .panel-title > small { text-align: right; }
+.stage-card .st-meta { word-break: keep-all; }
+
+.profile-btn { cursor: pointer; color: var(--text); font: inherit; text-align: left; transition: transform 0.1s, border-color 0.15s, box-shadow 0.15s; }
+.profile-btn:hover { border-color: var(--line-strong); box-shadow: 0 0 0 1px rgba(69, 227, 255, 0.18), 0 6px 16px rgba(0, 0, 0, 0.3); }
+.profile-btn:active { transform: scale(0.97); }
+.profile-btn:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.profile-btn .profile-txt { min-width: 0; display: flex; flex-direction: column; }
+.profile-btn .profile-name { white-space: nowrap; }
+.profile-switch-ico { font-size: 13px; color: var(--cyan); margin-left: 2px; line-height: 1; }
+
+.profile-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.profile-row { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; min-height: 58px; padding: 9px 11px; border-radius: 12px; border: 1px solid var(--line); background: linear-gradient(160deg, rgba(22, 34, 60, 0.88), rgba(9, 15, 28, 0.9)); color: var(--text); cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s, transform 0.1s; }
+.profile-row:hover { border-color: var(--line-strong); }
+.profile-row:active { transform: scale(0.985); }
+.profile-row:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.profile-row.active { border-color: rgba(69, 227, 255, 0.7); box-shadow: 0 0 0 1px rgba(69, 227, 255, 0.25), 0 6px 18px rgba(0, 0, 0, 0.35); }
+.profile-row .pr-avatar { width: 38px; height: 38px; flex: 0 0 38px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 17px; color: #fff; }
+.profile-row .pr-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.profile-row .pr-name { font-size: 14.5px; font-weight: 800; }
+.profile-row .pr-main small { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.profile-row .pr-now { font-size: 11px; font-weight: 800; color: #04101c; background: var(--cyan); border-radius: 999px; padding: 4px 9px; flex: none; }
+.profile-row .pr-go { font-size: 12px; font-weight: 700; color: #d7e8ff; border: 1px solid rgba(120, 190, 255, 0.4); border-radius: 999px; padding: 4px 10px; flex: none; }
+@media (max-width: 360px) { .profile-btn .profile-switch-ico { display: none; } }
+@media (max-width: 420px) { .profile-btn { padding: 4px 10px 4px 5px; gap: 7px; } .profile-btn .profile-avatar { width: 30px; height: 30px; font-size: 16px; } .profile-btn .profile-name { font-size: 13px; } }

@@ -135,6 +135,7 @@
     B.mode = opts.mode || 'stage';
     B.stageId = opts.stageId || null;
     B.stage = B.mode === 'stage' ? DATA.STAGES_DB[B.stageId] : null;
+    B.chapter = (B.mode === 'stage' && B.stage) ? B.stage.chapter : 1;
     B.active = true; B.paused = false; B.resultShown = false;
     B.time = 0; B.hitstop = 0; B.timeScale = 1; B.timeScaleT = 0;
     B.enemies = []; B.boss = null; B.projectiles = []; B.areas = []; B.particles = []; B.dmgTexts = []; B.effects = []; B.queue = [];
@@ -204,7 +205,7 @@
 
     // HUD 타이틀
     if (B.mode === 'stage') {
-      el['hud-mode-tag'].textContent = 'CH.1';
+      el['hud-mode-tag'].textContent = 'CH.' + (B.stage ? B.stage.chapter : 1);
       el['hud-stage-name'].textContent = B.stageId + ' ' + B.stage.name;
       el['hud-gold-val'].textContent = '0';
     } else if (B.mode === 'boss') {
@@ -321,7 +322,7 @@
       captain: ['공격', '부메랑', '반격', '쉴드 러시', '실드스톰'],
       thor: ['공격', '해머', '낙뢰', '회오리', '썬더폴'],
       hulkman: ['분노 주먹', '지면 강타', '광역 충격파', '분노 폭발', '타이탄 스매시'],
-      blackhawk: ['정밀 사격', '폭발 화살', '전기 화살', '다중 화살', '호크 레인'],
+      doctorstrange: ['비전탄', '블래스트', '실드', '포탈', '아가모토'],
       visionx: ['빔탄', '관통 빔', '보호막', '위상 전환', '오비탈 노바'],
       irondoom: ['에너지탄', '둠 마법진', '둠 봇', '마력 보호막', '둠스데이']
     }[h.id] || ['공격', '액티브', '특수', '스킬3', '궁극기'];
@@ -331,19 +332,6 @@
     if (el['lbl-skill3']) el['lbl-skill3'].textContent = short[3];
     // 궁극기 버튼 이름도 영웅별로
     const ultBtn = el['btn-ult']; if (ultBtn) { const nm = ultBtn.querySelector('.cb-name'); if (nm) nm.textContent = short[4] || '궁극기'; }
-    // 블랙 호크 화살 모드 버튼(스킬3 버튼) 라벨은 탄종에 따라 바뀜
-    applyArrowLabel(h);
-  }
-
-  function arrowModeName(m) { return ['일반', '폭발', '전기', '다중'][m] || '일반'; }
-  function applyArrowLabel(h) {
-    if (!el['lbl-skill3']) return;
-    if (h && h.id === 'blackhawk') {
-      el['lbl-skill3'].textContent = '다중 화살';
-    } else if (el['lbl-skill3']) {
-      const s = (h && h.cfg.shortLabels) || null;
-      if (s) el['lbl-skill3'].textContent = s[3];
-    }
   }
 
   /* ===================== 입력 ===================== */
@@ -359,7 +347,6 @@
       if (code === 'KeyK') { tryActive(); return; }
       if (code === 'KeyL') { trySpecial(); return; }
       if (code === 'KeyU') { trySkill3(); return; }
-      if (code === 'KeyT') { cycleArrow(); return; }
       if (code === 'KeyR') { tryUlt(); return; }
       if (code === 'Space') { tryDodge(); return; }
       if (code === 'KeyQ' || code === 'Digit1') { trySwap(0); return; }
@@ -432,8 +419,6 @@
     if (el['hud-hero-gauge']) {
       el['hud-hero-gauge'].addEventListener('pointerdown', function (ev) {
         ev.preventDefault();
-        const h = activeHero();
-        if (h && h.id === 'blackhawk') cycleArrow();
       });
     }
     el['btn-pause'].addEventListener('click', function () { pause(false); });
@@ -571,8 +556,8 @@
     const range = s.range || 220;
     const autoAim = !Save.state || Save.state.settings.autoAim !== false;
     const tgt = aimAtEnemy(range);
-    if (tgt && (autoAim || h.id !== 'blackhawk')) h.facing = sgn(tgt.x - h.x);
-    h.anim = 'ATTACK'; h.animT = 0; h.animDur = h.id === 'thor' ? 0.44 : (h.id === 'blackhawk' ? 0.22 : 0.3);
+    if (tgt && (autoAim || h.id !== 'doctorstrange')) h.facing = sgn(tgt.x - h.x);
+    h.anim = 'ATTACK'; h.animT = 0; h.animDur = h.id === 'thor' ? 0.44 : (h.id === 'doctorstrange' ? 0.25 : 0.3);
     B.stats.basics++;
     const dir = h.facing;
     if (h.id === 'mymanman') {
@@ -656,24 +641,16 @@
         addDmgText(ix, h.depth, 120, '양손 강타!', '#b9ff9a', false, 15);
       }
       if (hitAny) playSfx('hulkSlam', 90);
-    } else if (h.id === 'blackhawk') {
-      // 블랙 호크: 화살 모드별 사격
-      const mode = h.arrowMode || 0;
-      const spd = 1160;
-      const fire = function (vd, dmg, opts) {
-        B.projectiles.push(Object.assign({
-          kind: 'arrow', x: h.x + 46 * dir, depth: h.depth, y: 66, vx: spd * dir, vd: vd || 0, radius: 20,
-          dmg: dmg, life: 0.72, pierce: 1, hitSet: {}, owner: 'player', src: 'basic',
-          color: '#ffe9a8', kb: 70, stun: 0, hitstop: 0.02, shake: 2
-        }, opts || {}));
-      };
-      if (mode === 1) fire(0, s.atk * mult * 0.9, { explode: true, aoe: 92, explosionColor: '#ff8a3d', color: '#ffb347', radius: 24, kb: 110 });
-      else if (mode === 2) fire(0, s.atk * mult * 0.9, { chainN: 2, chainMul: 0.45, stun: 0.25, lightning: true, color: '#9fe8ff', radius: 24, kb: 60 });
-      else if (mode === 3) { fire(-0.13, s.atk * mult * 0.55, {}); fire(0, s.atk * mult * 0.55, {}); fire(0.13, s.atk * mult * 0.55, {}); }
-      else fire(0, s.atk * mult, { pierce: 2, color: '#ffe9a8' });
-      addEffect({ kind: 'muzzle', x: h.x + 48 * dir, depth: h.depth, z: 64, dir: dir, life: 0.1, color: '#ffd166' });
-      addEffect({ kind: 'slash', x: h.x + 38 * dir, depth: h.depth, z: 64, dir: dir, r: 44, life: 0.14, color: '#ffd166' });
-      playSfx('hawkShoot', 35);
+    } else if (h.id === 'doctorstrange') {
+      // 닥터 스트레인지: 양손 마법진에서 비전 에너지탄 발사 (최대 2명 관통)
+      B.projectiles.push({
+        kind: 'mystic', x: h.x + 46 * dir, depth: h.depth, y: 66, vx: 1140 * dir, vd: 0, radius: 22,
+        dmg: s.atk * mult, life: 0.6, pierce: 2, hitSet: {}, owner: 'player', src: 'basic',
+        color: '#ff9a3d', kb: 70, stun: 0, hitstop: 0.022, shake: 2
+      });
+      addEffect({ kind: 'muzzle', x: h.x + 50 * dir, depth: h.depth, z: 64, dir: dir, life: 0.12, color: '#ffb347' });
+      addEffect({ kind: 'magicCircle', x: h.x + 52 * dir, depth: h.depth, z: 64, r: 34, life: 0.16, color: '#ff9a3d' });
+      playSfx('dsBolt', 35);
     } else if (h.id === 'visionx') {
       const emp = h.phaseEmp > 0;
       B.projectiles.push({
@@ -756,15 +733,18 @@
       spawnSmoke(cx, h.depth, 'rgba(120,140,110,0.5)', 6);
       flashScreen('#d9ffb0', 0.14); addShake(14); vibrate(2); playSfx('hulkSlam');
       h.rage = Math.min(100, h.rage + 14);
-    } else if (h.id === 'blackhawk') {
-      // 폭발 화살
+    } else if (h.id === 'doctorstrange') {
+      // MYSTIC BLAST: 양손 모션 후 강력한 오렌지색 마법 에너지 발사 → 적중 시 폭발·충격파·넉백
       B.projectiles.push({
-        kind: 'arrow', x: h.x + 46 * dir, depth: h.depth, y: 66, vx: 980 * dir, vd: 0, radius: 26,
-        dmg: s.atk * mult, life: 0.9, pierce: 1, hitSet: {}, owner: 'player', src: 'skill',
-        color: '#ffb347', explode: true, aoe: 155, explosionColor: '#ff7a3d', kb: 160, stun: 0.2, hitstop: 0.05, shake: 8
+        kind: 'mystic', x: h.x + 48 * dir, depth: h.depth, y: 66, vx: 1000 * dir, vd: 0, radius: 32,
+        dmg: s.atk * mult, life: 0.95, pierce: 1, hitSet: {}, owner: 'player', src: 'skill',
+        color: '#ff9a3d', explode: true, aoe: 160, explosionColor: '#ff8a3d', kb: 240, stun: 0.25, hitstop: 0.06, shake: 10
       });
-      addEffect({ kind: 'muzzle', x: h.x + 50 * dir, depth: h.depth, z: 64, dir: dir, life: 0.14, color: '#ffb347' });
-      playSfx('hawkExplode', 70); vibrate(2);
+      addEffect({ kind: 'charge', x: h.x + 30 * dir, depth: h.depth, z: 64, life: 0.22, color: '#ffb347' });
+      addEffect({ kind: 'muzzle', x: h.x + 54 * dir, depth: h.depth, z: 64, dir: dir, life: 0.16, color: '#ffb347' });
+      addEffect({ kind: 'magicCircle', x: h.x + 56 * dir, depth: h.depth, z: 64, r: 58, life: 0.26, color: '#ff9a3d' });
+      spawnSparks(h.x + 56 * dir, h.depth, 64, '#ffb347', 12, 260);
+      playSfx('dsCharge', 60); playSfx('dsBlast', 70); vibrate(2);
     } else if (h.id === 'visionx') {
       // 관통 에너지 빔
       const range2 = 780;
@@ -868,15 +848,17 @@
       addShake(16); flashScreen('#d9ffb0', 0.2); vibrate(2);
       playSfx('hulkRoar'); playSfx('hulkSlam', 120);
       h.rage = Math.min(100, h.rage + 18);
-    } else if (h.id === 'blackhawk') {
-      // 전기 화살 (연쇄 감전)
-      B.projectiles.push({
-        kind: 'arrow', x: h.x + 46 * h.facing, depth: h.depth, y: 66, vx: 1040 * h.facing, vd: 0, radius: 24,
-        dmg: s.atk * mult, life: 0.9, pierce: 1, hitSet: {}, owner: 'player', src: 'skill',
-        color: '#9fe8ff', chainN: 3, chainMul: 0.5, stun: 0.4, lightning: true, kb: 70, hitstop: 0.04, shake: 6
-      });
-      addEffect({ kind: 'muzzle', x: h.x + 50 * h.facing, depth: h.depth, z: 64, dir: h.facing, life: 0.14, color: '#9fe8ff' });
-      playSfx('lightning', 70); vibrate(2);
+    } else if (h.id === 'doctorstrange') {
+      // MYSTIC SHIELD: 원형 3D 마법진 방어막 — 일정 시간 적 공격 차단, 파괴/종료 시 마법 파편 폭발
+      const smax = Math.round((s.atk * mult * 0.72) + s.maxHp * 0.14);
+      h.shieldMax = smax; h.shield = smax; h.shieldT = 5.5;
+      h.animDur = 0.6;
+      addEffect({ kind: 'guard', x: h.x, depth: h.depth, z: 60, life: 5.5, follow: h, color: '#ff9a3d' });
+      addEffect({ kind: 'magicCircle', x: h.x, depth: h.depth, z: 3, r: 120, life: 0.55, color: '#ffb347' });
+      addEffect({ kind: 'ring', x: h.x, depth: h.depth, z: 0, r: 140, life: 0.36, color: '#ffb347', big: false });
+      addDmgText(h.x, h.depth, 140, 'MYSTIC SHIELD ' + smax, '#ffb347', false, 13);
+      spawnSparks(h.x, h.depth, 60, '#ffb347', 12, 200);
+      playSfx('dsShield', 60); vibrate(2);
     } else if (h.id === 'visionx') {
       // 에너지 보호막
       const smax = Math.round((s.atk * mult * 0.72) + s.maxHp * 0.12);
@@ -921,17 +903,7 @@
     addDmgText(h.x, h.depth, 150, '보호막 폭발!', color || '#7df9ff', true, 16);
   }
 
-  /* ===================== v2: 스킬3(U) / 화살 탄종 / 분노 폭발 ===================== */
-  function cycleArrow() {
-    const h = activeHero();
-    if (!h || h.id !== 'blackhawk' || !h.alive || B.phase === 'result') return;
-    h.arrowMode = ((h.arrowMode || 0) + 1) % 4;
-    const names = ['일반 화살', '폭발 화살', '전기 화살', '다중 화살'];
-    addDmgText(h.x, h.depth, 150, '탄종 → ' + names[h.arrowMode], '#ffd166', false, 15);
-    addEffect({ kind: 'ring', x: h.x, depth: h.depth, z: 0, r: 90, life: 0.25, color: ['#ffe9a8', '#ff8a3d', '#9fe8ff', '#ffd166'][h.arrowMode], big: false });
-    playSfx('click', 20);
-    if (el['hg-label']) el['hg-label'].textContent = '화살: ' + names[h.arrowMode];
-  }
+  /* ===================== v2: 스킬3(U) / 분노 폭발 ===================== */
 
   function triggerHulkBurst(h, free) {
     if (!h || h.id !== 'hulkman') return false;
@@ -1014,18 +986,41 @@
         onTrigger: function (px, pd) { addEffect({ kind: 'bolt', x: px, depth: pd, z: 0, r: 170, life: 0.26, color: '#bfefff', big: false }); addEffect({ kind: 'ring', x: px, depth: pd, z: 0, r: 190, life: 0.28, color: '#9fe8ff', big: false }); spawnSparks(px, pd, 30, '#bfefff', 10, 240); playSfx('lightning', 60); }
       });
       addShake(9); flashScreen('#9fe8ff', 0.12); vibrate(2); playSfx('lightning', 60);
-    } else if (h.id === 'blackhawk') {
-      const vds = [-0.26, -0.13, 0, 0.13, 0.26];
-      for (let i = 0; i < vds.length; i++) {
-        B.projectiles.push({
-          kind: 'arrow', x: h.x + 46 * dir, depth: h.depth, y: 66, vx: 1120 * dir, vd: vds[i], radius: 20,
-          dmg: s.atk * mult / 5, life: 0.72, pierce: 2, hitSet: {}, owner: 'player', src: 'skill',
-          color: '#ffd166', kb: 80, hitstop: 0.025, shake: 3
-        });
+    } else if (h.id === 'doctorstrange') {
+      // PORTAL STRIKE: 원형 포털 생성 후 적 측면/후방으로 순간이동 + 공간 왜곡 폭발
+      const startX = h.x, startD = h.depth;
+      addEffect({ kind: 'portal', x: startX, depth: startD, z: 42, life: 0.5, color: '#ff9a3d' });
+      addEffect({ kind: 'ring', x: startX, depth: startD, z: 0, r: 120, life: 0.3, color: '#b06cff', big: false });
+      let nx, nd;
+      if (tgt) {
+        const side = (Math.random() < 0.5 ? -1 : 1);
+        nx = clamp(tgt.x + side * 130, 50, B.worldLen - 70);
+        if (B.gateLockX != null) nx = Math.min(nx, B.gateLockX);
+        nd = clamp(tgt.depth + (Math.random() < 0.5 ? -0.09 : 0.09), 0.2, 0.88);
+      } else {
+        nx = clamp(h.x + 300 * dir, 50, B.worldLen - 70);
+        if (B.gateLockX != null) nx = Math.min(nx, B.gateLockX);
+        nd = h.depth;
       }
-      addEffect({ kind: 'muzzle', x: h.x + 50 * dir, depth: h.depth, z: 64, dir: dir, life: 0.16, color: '#ffd166' });
-      playSfx('hawkShoot', 30); playSfx('eventCombo', 100); vibrate(2);
-      addDmgText(h.x, h.depth, 150, '다중 화살!', '#ffd166', false, 14);
+      h.x = nx; h.depth = nd; h.facing = tgt ? sgn(tgt.x - h.x) : dir;
+      h.invuln = Math.max(h.invuln, 0.6);
+      addEffect({ kind: 'dash', x: startX, depth: startD, z: 40, dir: sgn(nx - startX) || dir, life: 0.3, color: '#b06cff' });
+      addEffect({ kind: 'portal', x: nx, depth: nd, z: 42, life: 0.55, color: '#ff9a3d' });
+      addEffect({ kind: 'magicCircle', x: nx, depth: nd, z: 3, r: 150, life: 0.6, color: '#b06cff' });
+      addEffect({ kind: 'ring', x: nx, depth: nd, z: 0, r: 190, life: 0.42, color: '#ff9a3d', big: true });
+      addEffect({ kind: 'impact', x: nx, depth: nd, z: 24, r: 150, life: 0.34, color: '#ffb347' });
+      for (let i = 0; i < B.enemies.length; i++) {
+        const e = B.enemies[i];
+        if (e.dead) continue;
+        if (inCircle(e.x, e.depth, nx, nd, 195 + enemyRadius(e) * 0.35)) {
+          damageEnemy(e, s.atk * mult, { src: 'skill', kb: 280, stun: 0.35, launch: 0.45, hitstop: 0.07, shake: 13, color: '#ff9a3d' });
+        }
+      }
+      spawnSparks(nx, nd, 50, '#ffb347', 18, 340);
+      spawnSparks(nx, nd, 50, '#b06cff', 10, 260);
+      addDmgText(h.x, h.depth, 150, 'PORTAL STRIKE!', '#ffb347', true, 16);
+      flashScreen('#b06cff', 0.16); addShake(11); vibrate(2);
+      playSfx('dsPortal', 70); playSfx('dsPortalMove', 90); playSfx('dsHit', 130);
     } else if (h.id === 'visionx') {
       let nx = clamp(h.x + 280 * dir, 50, B.worldLen - 70);
       if (B.gateLockX != null) nx = Math.min(nx, B.gateLockX);
@@ -1172,16 +1167,17 @@
       addEffect({ kind: 'impact', x: h.x, depth: h.depth, z: 16, r: 200, life: 0.34, color: '#9dff7a' });
       addEffect({ kind: 'cracks', x: h.x, depth: h.depth, z: 2, r: 190, life: 0.8, color: '#9dff7a' });
       addShake(12); playSfx('hulkSlam', 60); h.rage = Math.min(100, (h.rage || 0) + 16);
-    } else if (h.id === 'blackhawk') {
+    } else if (h.id === 'doctorstrange') {
+      // 아가모토 레이: 교체 등장 시 적 위치에 비전 마법진 폭발
       alive.slice(0, 3).forEach(function (t, k) {
         addArea({
-          shape: 'circle', x: t.x, depth: t.depth, r: 70 + enemyRadius(t) * 0.3, delay: 0.1 + k * 0.08,
-          dmg: s.atk * 0.8, owner: 'player', src: 'support', color: '#ffd166', launch: 0.3, kb: 100,
-          hitstop: 0.03, shake: 4, telegraph: 'bolt',
-          onTrigger: function (ax, ad) { addEffect({ kind: 'arrowRain', x: ax, depth: ad, z: 0, r: 70, life: 0.24, color: '#ffe9a8' }); spawnSparks(ax, ad, 20, '#ffd166', 8, 220); }
+          shape: 'circle', x: t.x, depth: t.depth, r: 80 + enemyRadius(t) * 0.3, delay: 0.1 + k * 0.08,
+          dmg: s.atk * 0.8, owner: 'player', src: 'support', color: '#ff9a3d', launch: 0.3, kb: 100,
+          hitstop: 0.03, shake: 4, telegraph: 'rune',
+          onTrigger: function (ax, ad) { addEffect({ kind: 'magicCircle', x: ax, depth: ad, z: 3, r: 80, life: 0.3, color: '#ff9a3d' }); addEffect({ kind: 'explosion', x: ax, depth: ad, z: 24, r: 70, life: 0.28, color: '#ffb347' }); spawnSparks(ax, ad, 20, '#ffb347', 8, 220); }
         });
       });
-      playSfx('hawkShoot', 50);
+      playSfx('dsBlast', 50);
     } else if (h.id === 'visionx') {
       // 오비탈 레이
       const dir2 = h.facing, len = 520;
@@ -1244,7 +1240,7 @@
     spawnSparks(h.x, h.depth, 60, glowC, 26, 360, { up: 160 });
     // ④ 고유 에너지 충전 사운드 → 발동음 → 폭발음
     playSfx('chargeSfx');
-    const ultSfx = { mymanman: 'beam', captain: 'shield', thor: 'lightning', hulkman: 'ultHulk', blackhawk: 'hawkUlt', visionx: 'visionUlt', irondoom: 'doomUlt' };
+    const ultSfx = { mymanman: 'beam', captain: 'shield', thor: 'lightning', hulkman: 'ultHulk', doctorstrange: 'dsUlt', visionx: 'visionUlt', irondoom: 'doomUlt' };
     schedule(0.2, function () { playSfx(ultSfx[h.id] || 'ult'); });
     schedule(0.36, function () { playSfx('ultCastSfx', 10); playSfx('explodeSfx', 30); });
     // 필살기 클라이맥스 음악 + 덕킹(효과음 우선)
@@ -1252,7 +1248,15 @@
     evBanner('ULTIMATE', h.cfg.skills[3].name + ' — ' + h.cfg.name, glowC, 1.5);
     if (h.id === 'hulkman') schedule(0.1, function () { playSfx('hulkRoar', 0); });
     if (h.id === 'irondoom') { addEffect({ kind: 'magicCircle', x: h.x, depth: h.depth, z: 3, r: 220, life: 0.9, color: '#7dffb0' }); }
-    if (h.id === 'blackhawk') { for (let k = 0; k < 8; k++) { const a2 = k / 8 * Math.PI * 2; addParticle({ x: h.x + Math.cos(a2) * 90, depth: h.depth + Math.sin(a2) * 0.08, z: 60 + rand(-20, 60), vx: -Math.cos(a2) * 220, vz: 30, g: 0, life: 0.34, maxLife: 0.34, size: 3.2, color: '#ffd166', add: true, streak: true }); } }
+    if (h.id === 'doctorstrange') {
+      // EYE OF AGAMOTTO: 화면 순간 암전 → 초록 시간 에너지 + 오렌지 마법진 결합
+      flashScreen('#000000', 0.68);
+      schedule(0.18, function () { flashScreen('#39ff88', 0.34); });
+      schedule(0.28, function () { flashScreen('#ff9a3d', 0.22); });
+      addEffect({ kind: 'magicCircle', x: h.x, depth: h.depth, z: 4, r: 300, life: 1.7, color: '#ff9a3d' });
+      addEffect({ kind: 'magicCircle', x: h.x, depth: h.depth, z: 5, r: 210, life: 1.7, color: '#3dff9a' });
+      addEffect({ kind: 'core', x: h.x, depth: h.depth, z: 70, r: 130, life: 0.6, color: '#3dff9a' });
+    }
     if (h.id === 'visionx') { addEffect({ kind: 'charge', x: h.x + 20 * h.facing, depth: h.depth, z: 70, life: 0.4, color: '#7df9ff' }); }
     if (B.ultChainCount >= 1) {
       showPhaseToast('<small>ULTIMATE CHAIN x' + (B.ultChainCount + 1) + '</small>연속 궁극기! 위력 +' + (B.ultChainCount * 15) + '%');
@@ -1369,37 +1373,33 @@
       flashScreen('#ffe066', u.pulses === 0 ? 0.36 : 0.16);
       addShake(u.pulses === 0 ? 26 : 12);
       playSfx('hulkSlam', 60); if (u.pulses === 0) playSfx('explosion', 100);
-    } else if (u.heroId === 'blackhawk') {
-      // 호크 레인: 화살 폭우 (4펄스 × 4발 = 16연타)
-      const alive = B.enemies.filter(function (e) { return !e.dead; });
-      const rx = h.x + dir * 220;
-      for (let i = 0; i < 4; i++) {
-        (function (k) {
-          const pick = alive.length ? alive[(u.pulses * 4 + k) % alive.length] : null;
-          const tx = pick ? pick.x + rand(-40, 40) : rx + rand(-280, 320);
-          const td = pick ? pick.depth : clamp(h.depth + rand(-0.25, 0.25), 0.2, 0.88);
-          addArea({
-            shape: 'circle', x: clamp(tx, 30, B.worldLen - 30), depth: td, r: 115,
-            delay: 0.1, dmg: s.atk * u.mult / 16, owner: 'player', src: 'ult', ignoreShield: true,
-            color: '#ffd166', launch: 0.45, kb: 120, hitstop: 0.03, shake: 12, telegraph: 'bolt',
-            onTrigger: function (ax, ad) {
-              addEffect({ kind: 'arrowRain', x: ax, depth: ad, z: 0, r: 115, life: 0.28, color: '#ffe9a8' });
-              spawnSparks(ax, ad, 30, '#ffd166', 10, 300);
-              playSfx('hawkShoot', 40);
-            }
-          });
-        })(i);
-      }
-      addShake(12); flashScreen('#ffe9a8', 0.12);
-      if (u.pulses === 0) {
-        // 블랙 호크 3단계: ① 활시위 에너지 집속 ② 전방위 다중 화살 분산 ③ 동시 낙하 폭격
-        addEffect({ kind: 'charge', x: h.x + 40 * dir, depth: h.depth, z: 60, life: 0.4, color: '#ffd166' });
-        const vds2 = [-0.42, -0.28, -0.14, 0, 0.14, 0.28, 0.42];
-        for (let fi = 0; fi < vds2.length; fi++) {
-          B.projectiles.push({ kind: 'arrow', x: h.x + 46 * dir, depth: h.depth, y: 70, vx: 1180 * dir, vd: vds2[fi], radius: 20, dmg: s.atk * u.mult / 24, life: 0.8, pierce: 2, hitSet: {}, owner: 'player', src: 'ult', color: '#ffd166', kb: 90, hitstop: 0.02, shake: 3 });
+    } else if (u.heroId === 'doctorstrange') {
+      // EYE OF AGAMOTTO: 4펄스 — 거대 다중 회전 마법진 + 초록 시간 에너지 + 오렌지 마법진 결합 광역 폭발
+      const R = 430 + u.pulses * 130;
+      for (let i = 0; i < B.enemies.length; i++) {
+        const e = B.enemies[i];
+        if (e.dead) continue;
+        if (inCircle(e.x, e.depth, h.x, h.depth, R + enemyRadius(e) * 0.4)) {
+          damageEnemy(e, s.atk * u.mult / 4, { src: 'ult', ignoreShield: true, kb: 240, launch: u.pulses === 3 ? 0.85 : 0.35, stun: 0.5, hitstop: 0.07, shake: 20, color: u.pulses % 2 ? '#3dff9a' : '#ff9a3d' });
         }
-        addDmgText(h.x, h.depth, 180, '호크 레인 — 전방위 폭격!', '#ffd166', true, 20);
-        playSfx('hawkShoot'); edgeFlash('#ffd166', 1);
+      }
+      addEffect({ kind: 'ring', x: h.x, depth: h.depth, z: 0, r: R, life: 0.5, color: '#ff9a3d', big: true });
+      addEffect({ kind: 'ring', x: h.x, depth: h.depth, z: 0, r: R * 0.72, life: 0.44, color: '#3dff9a', big: true });
+      addEffect({ kind: 'magicCircle', x: h.x, depth: h.depth, z: 4, r: 250 + u.pulses * 40, life: 0.62, color: u.pulses % 2 ? '#3dff9a' : '#ff9a3d' });
+      addEffect({ kind: 'impact', x: h.x, depth: h.depth, z: 34, r: R * 0.72, life: 0.4, color: '#3dff9a' });
+      spawnSparks(h.x, h.depth, 55, u.pulses % 2 ? '#3dff9a' : '#ffb347', 26, 460);
+      flashScreen(u.pulses === 0 ? '#39ff88' : (u.pulses % 2 ? '#3dff9a' : '#ffb347'), 0.26);
+      addShake(22); edgeFlash('#3dff9a', 0.8);
+      playSfx('dsUltPulse', 40); playSfx('explosion', 90);
+      if (u.pulses === 0) {
+        // ① 화면 암전 + 거대 다중 3D 회전 마법진 ② 초록 시간 에너지 + 오렌지 마법진 결합 ③ 광역 폭발·화려한 파동
+        addEffect({ kind: 'magicCircle', x: h.x, depth: h.depth, z: 5, r: 380, life: 1.4, color: '#3dff9a' });
+        addEffect({ kind: 'magicCircle', x: h.x, depth: h.depth, z: 6, r: 290, life: 1.4, color: '#ff9a3d' });
+        addEffect({ kind: 'explosion', x: h.x, depth: h.depth, z: 60, r: 280, life: 0.62, color: '#3dff9a' });
+        addEffect({ kind: 'explosion', x: h.x, depth: h.depth, z: 60, r: 190, life: 0.5, color: '#ff9a3d' });
+        addEffect({ kind: 'charge', x: h.x, depth: h.depth, z: 70, life: 0.5, color: '#3dff9a' });
+        addDmgText(h.x, h.depth, 200, 'EYE OF AGAMOTTO!', '#3dff9a', true, 26);
+        edgeFlash('#3dff9a', 1); vibrate(4); addShake(34);
       }
     } else if (u.heroId === 'visionx') {
       // 오비탈 노바: 4연속 확장형 에너지 폭발
@@ -1484,8 +1484,10 @@
 
   function spawnBoss(hpMul, atkMul, bossId, random) {
     const rb = bossId && DATA.V2 && DATA.V2.RANDOM_BOSSES && DATA.V2.RANDOM_BOSSES[bossId];
-    const cfg = rb || DATA.BOSSES_DB.destroyer;
-    const isRandom = !!rb || !!random;
+    const db = bossId && DATA.BOSSES_DB ? DATA.BOSSES_DB[bossId] : null;
+    // 챕터 2~5 최종 보스: RANDOM_BOSSES의 전투 스펙을 쓰되 난입(random)이 아닌 스테이지 보스로 취급
+    const cfg = rb || (db && db.hp != null ? db : null) || DATA.BOSSES_DB.destroyer;
+    const isRandom = !!random;
     const hero = activeHero() || B.heroes[0];
     let bx;
     if (isRandom) bx = clamp((hero ? hero.x : 140) + 500, 320, Math.max(360, B.worldLen - 140));
@@ -1641,13 +1643,13 @@
       dmg *= 1 + missing * 0.5;
       if (h.enrageT > 0) dmg *= 1.3;
     }
-    // v2 패시브: 블랙 호크 연속 명중
-    if (h && h.id === 'blackhawk' && opts.src !== 'support' && opts.src !== 'ult') {
+    // v2 패시브: 닥터 스트레인지 연속 명중
+    if (h && h.id === 'doctorstrange' && opts.src !== 'support' && opts.src !== 'ult') {
       dmg *= 1 + Math.min(0.30, (h.hitStreak || 0) * 0.02);
     }
     // v2 패시브: 아이언 둠 마력 코어 스킬 증폭은 스킬 측에서, 여기서는 기본 추가 없음
     let critChance = (s.crit || 0);
-    if (h && h.id === 'blackhawk' && Math.abs(e.x - h.x) > 250) critChance += 0.10;
+    if (h && h.id === 'doctorstrange' && Math.abs(e.x - h.x) > 250) critChance += 0.10;
     let crit = Math.random() < critChance;
     let d = dmg * (crit ? 1.75 : 1);
     let shieldBlock = false;
@@ -1664,7 +1666,7 @@
     B.combo++; B.comboT = 2.4; if (B.combo > B.maxCombo) B.maxCombo = B.combo;
     if (!opts.ult) B.ult = Math.min(100, B.ult + Math.min(2.4, 0.5 + d * 0.0012));
     // v2: 연속 명중 / 분노 축적 / 보스 명중 카운트
-    if (h && h.id === 'blackhawk' && opts.src !== 'support') { h.hitStreak = (h.hitStreak || 0) + 1; h.streakT = 1.6; }
+    if (h && h.id === 'doctorstrange' && opts.src !== 'support') { h.hitStreak = (h.hitStreak || 0) + 1; h.streakT = 1.6; }
     if (h && h.id === 'hulkman' && h.enrageT <= 0) h.rage = Math.min(100, (h.rage || 0) + (opts.src === 'basic' ? 4 : 7));
     if (e.isBoss) B.bossHits++;
     const zText = e.isBoss ? 150 : (e.air ? 120 : 74);
@@ -1777,7 +1779,7 @@
     B.areas = B.areas.filter(function (ar) { return ar.owner === 'player'; });
     playSfx('bossDown'); playSfx('explodeSfx', 150); playSfx('winFanfare', 650);
     addShake(28); flashScreen('#ffffff', 0.85); vibrate(5); edgeFlash('#ffe066', 1);
-    B.bonusGold += 1500;
+    B.bonusGold += 1500 * (B.chapter || 1);
     B.legendaryDrop = true; B.ultKills = 0;
     el['boss-hp-fill'].style.width = '0%';
     showBanner((e.cfg ? e.cfg.name : 'DESTROYER') + ' DOWN', 'BOSS DEFEATED', 2.2);
@@ -1838,13 +1840,15 @@
     if (h.shield > 0) {
       const absorbed = Math.min(h.shield, dmg);
       h.shield -= absorbed; dmg -= absorbed;
-      addDmgText(h.x, h.depth, 124, '보호막 -' + absorbed, h.id === 'irondoom' ? '#7dffb0' : '#7df9ff', false, 12);
-      spawnSparks(h.x, h.depth, 62, h.id === 'irondoom' ? '#7dffb0' : '#7df9ff', 5, 160);
+      addDmgText(h.x, h.depth, 124, '보호막 -' + absorbed, h.id === 'irondoom' ? '#7dffb0' : (h.id === 'doctorstrange' ? '#ffb347' : '#7df9ff'), false, 12);
+      spawnSparks(h.x, h.depth, 62, h.id === 'irondoom' ? '#7dffb0' : (h.id === 'doctorstrange' ? '#ffb347' : '#7df9ff'), 5, 160);
       if (h.shield <= 0) {
         h.shield = 0; h.shieldT = 0; h.shieldMax = 0;
         const s2 = h.stats;
-        const bdmg = h.id === 'irondoom' ? s2.atk * s2.skillMults[4] * 0.9 : s2.atk * s2.skillMults[1] * 1.4;
-        novaBurst(h, bdmg, 215, h.id === 'irondoom' ? '#7dffb0' : '#7df9ff');
+        const bdmg = h.id === 'irondoom' ? s2.atk * s2.skillMults[4] * 0.9 : (h.id === 'doctorstrange' ? s2.atk * s2.skillMults[2] * (h.cfg.skills[2].mult || 1.8) * 0.65 : s2.atk * s2.skillMults[1] * 1.4);
+        const bcol = h.id === 'irondoom' ? '#7dffb0' : (h.id === 'doctorstrange' ? '#ff9a3d' : '#7df9ff');
+        if (h.id === 'doctorstrange') playSfx('dsShieldBreak', 60);
+        novaBurst(h, bdmg, 215, bcol);
       }
       if (dmg <= 0) { playSfx('shield', 60); return; }
     }
@@ -1865,7 +1869,7 @@
     addDmgText(h.x, h.depth, 100, '-' + dmg, '#ff6b81', false, 17);
     spawnSparks(h.x, h.depth, 60, '#ff6b81', 6, 190);
     addShake(6);
-    const hurtSfx = { hulkman: 'hurtHulk', blackhawk: 'hurtHawk', visionx: 'hurtVision', irondoom: 'hurtDoom' }[h.id] || 'hurt';
+    const hurtSfx = { hulkman: 'hurtHulk', doctorstrange: 'hurtStrange', visionx: 'hurtVision', irondoom: 'hurtDoom' }[h.id] || 'hurt';
     playSfx(hurtSfx, 60);
     if (opts.kb) { h.x = clamp(h.x + sgn(h.x - (opts.fromX != null ? opts.fromX : h.x - 1)) * opts.kb, 50, B.worldLen - 70); }
     if (h.hp <= 0) {
@@ -1936,7 +1940,9 @@
       3: ['slam', 'laser', 'fist', 'missiles'],
       4: ['laser', 'missiles', 'slam', 'charge', 'fist']
     };
-    const pool = pools[phase] || pools[1];
+    const customPool = boss.cfg && boss.cfg.patternPools && boss.cfg.patternPools[phase];
+    const pool = (customPool && customPool.length) ? customPool : (pools[phase] || pools[1]);
+    const colMain = (boss.cfg && boss.cfg.coreCol) || '#ff3b5c';
     const kind = pool[boss.patternIdx % pool.length];
     boss.patternIdx++;
     const h = activeHero();
@@ -1949,12 +1955,12 @@
     if (kind === 'laser') {
       addArea({
         shape: 'rect', x: boss.x - 360, depth: boss.depth, w: 720, hd: 0.34, delay: 1.15,
-        dmg: atk * 1.5 * amp, owner: 'boss', kb: 120, color: '#ff3b5c'
+        dmg: atk * 1.5 * amp, owner: 'boss', kb: 120, color: colMain
       });
-      addEffect({ kind: 'warning', x: boss.x - 200, depth: boss.depth, life: 1.15, color: '#ff3b5c' });
+      addEffect({ kind: 'warning', x: boss.x - 200, depth: boss.depth, life: 1.15, color: colMain });
       playSfx('beam', 200);
     } else if (kind === 'fist') {
-      addArea({ shape: 'circle', x: clamp(fx, 40, B.worldLen - 40), depth: fd, r: 125 * amp, delay: 0.95, dmg: atk * 1.85 * amp, owner: 'boss', kb: 240, color: '#ff5c7a' });
+      addArea({ shape: 'circle', x: clamp(fx, 40, B.worldLen - 40), depth: fd, r: 125 * amp, delay: 0.95, dmg: atk * 1.85 * amp, owner: 'boss', kb: 240, color: colMain });
       addShake(5);
     } else if (kind === 'missiles') {
       const n = 5;
@@ -1967,7 +1973,7 @@
     } else if (kind === 'charge') {
       addArea({
         shape: 'rect', x: boss.x - 380, depth: boss.depth, w: 700, hd: 0.42, delay: 1.2,
-        dmg: atk * 2.0 * amp, owner: 'boss', kb: 320, color: '#ff3b5c', chargeTrigger: true
+        dmg: atk * 2.0 * amp, owner: 'boss', kb: 320, color: colMain, chargeTrigger: true
       });
       boss.charge = { t: 0, dur: 0.95, hit: false, started: false, damage: atk * 2.0 * amp };
       playSfx('bossAlarm', 400);
@@ -2075,7 +2081,10 @@
         if (h.shield > 0) {
           h.shield = 0; h.shieldMax = 0;
           const s2 = h.stats;
-          novaBurst(h, h.id === 'irondoom' ? s2.atk * s2.skillMults[4] * 0.8 : s2.atk * s2.skillMults[1] * 1.2, 200, h.id === 'irondoom' ? '#7dffb0' : '#7df9ff');
+          const bdm2 = h.id === 'irondoom' ? s2.atk * s2.skillMults[4] * 0.8 : (h.id === 'doctorstrange' ? s2.atk * s2.skillMults[2] * (h.cfg.skills[2].mult || 1.8) * 0.55 : s2.atk * s2.skillMults[1] * 1.2);
+          const bc2 = h.id === 'irondoom' ? '#7dffb0' : (h.id === 'doctorstrange' ? '#ff9a3d' : '#7df9ff');
+          if (h.id === 'doctorstrange') playSfx('dsShieldBreak', 60);
+          novaBurst(h, bdm2, 200, bc2);
         }
       }
     }
@@ -2347,6 +2356,23 @@
           if (p.kind === 'missile') { missileExplode(p, e); B.projectiles.splice(i, 1); j = 999; break; }
           damageEnemy(e, p.dmg, { src: p.src || 'basic', kb: p.kb || 0, stun: p.stun || 0, hitstop: p.hitstop || 0.02, shake: p.shake || 2, color: p.color, lightning: !!p.lightning, melee: false });
           p.hitSet[e.id] = true;
+          if (p.explode && p.aoe) {
+            // 폭발형 마법 투사체(MYSTIC BLAST 등): 적중 시 폭발·충격파·넉백
+            const ex = e.x, ed = e.depth;
+            addEffect({ kind: 'explosion', x: ex, depth: ed, z: 34, r: p.aoe, life: 0.4, color: p.explosionColor || '#ff8a3d' });
+            addEffect({ kind: 'ring', x: ex, depth: ed, z: 0, r: p.aoe * 1.25, life: 0.4, color: '#ffb347', big: true });
+            addEffect({ kind: 'impact', x: ex, depth: ed, z: 26, r: p.aoe * 0.8, life: 0.34, color: '#ffd166' });
+            spawnSparks(ex, ed, 42, p.explosionColor || '#ffb347', 18, 360);
+            for (let k2 = 0; k2 < B.enemies.length; k2++) {
+              const o = B.enemies[k2];
+              if (o === e || o.dead) continue;
+              if (inCircle(o.x, o.depth, ex, ed, p.aoe + enemyRadius(o) * 0.4)) {
+                damageEnemy(o, p.dmg * 0.55, { src: p.src || 'skill', kb: p.kb || 120, stun: 0.15, hitstop: 0.025, shake: 4, color: p.explosionColor || '#ffb347' });
+              }
+            }
+            addShake(p.shake || 8); playSfx('dsBlastHit', 80);
+            B.projectiles.splice(i, 1); j = 999; break;
+          }
           if (p.kind === 'hammer') {
             addEffect({ kind: 'bolt', x: e.x, depth: e.depth, z: 0, r: 70, life: 0.2, color: '#bfefff', big: false });
             if (p.chain) {
@@ -2585,8 +2611,8 @@
         if (u.heroId === 'hulkman' && u.fired && u.pulses < 2) {
           if (u.t >= u.nextPulse) { u.pulses++; executeUltPulse(u); u.nextPulse += 0.32; }
         }
-        if (u.heroId === 'blackhawk' && u.fired && u.pulses < 3) {
-          if (u.t >= u.nextPulse) { u.pulses++; executeUltPulse(u); u.nextPulse += 0.26; }
+        if (u.heroId === 'doctorstrange' && u.fired && u.pulses < 3) {
+          if (u.t >= u.nextPulse) { u.pulses++; executeUltPulse(u); u.nextPulse += 0.3; }
         }
         if (u.heroId === 'visionx' && u.fired && u.pulses < 3) {
           if (u.t >= u.nextPulse) { u.pulses++; executeUltPulse(u); u.nextPulse += 0.22; }
@@ -2651,7 +2677,7 @@
           }
         } else if (B.stage.boss && !B.bossSpawned && prog >= B.bossAt && !(B.boss && !B.boss.dead)) {
           B.bossSpawned = true;
-          spawnBoss(1, 1);
+          spawnBoss(B.stage.boss.hpMul || 1, B.stage.boss.atkMul || 1, B.stage.boss.type);
           beginBossIntro();
         } else {
           // 마지막 웨이브 처리 후 진행
@@ -2756,18 +2782,20 @@
     };
     if (B.mode === 'stage') {
       const num = B.stage.num;
+      const chIdx = B.stage.chapter || 1;
+      const absNum = (chIdx - 1) * 10 + num; // 챕터를 넘어 이어지는 절대 스테이지 번호(1~50)
       const first = !st.progress.cleared[B.stageId];
       if (victory) {
-        rw.gold = B.stage.rewards.gold + (first ? 120 + num * 25 : 0);
+        rw.gold = B.stage.rewards.gold + (first ? Math.round((120 + num * 25) * (1 + (chIdx - 1) * 0.8)) : 0);
         rw.exp = B.stage.rewards.exp;
-        rw.evo = first ? B.stage.rewards.evo : (num >= 5 ? 1 : 0);
+        rw.evo = first ? B.stage.rewards.evo : (num >= 5 ? Math.max(1, chIdx - 1) : 0);
         rw.core = B.stage.rewards.core;
         rw.shards = B.stage.rewards.shards;
         if (!first) { rw.gold = Math.round(rw.gold * 0.6); rw.exp = Math.round(rw.exp * 0.65); }
-        rw.items.push(rollItemSpec(num, num >= 5));
-        if (first && (num === 5 || num === 10)) rw.items.push(rollItemSpec(num + 2, true));
+        rw.items.push(rollItemSpec(absNum, num >= 5 || chIdx > 1));
+        if (first && (num === 5 || num === 10)) rw.items.push(rollItemSpec(absNum + 2, true));
       } else {
-        rw.gold = 25 + num * 8; rw.exp = 35;
+        rw.gold = 25 + absNum * 8; rw.exp = 35;
       }
     } else if (B.mode === 'boss') {
       if (victory) {
@@ -2787,14 +2815,14 @@
     // v3: LEGENDARY DROP 이벤트 — 전설 등급 장비 확정 지급
     if (B.legendaryDrop) {
       const slotL = DATA.SLOTS[Math.floor(Math.random() * DATA.SLOTS.length)].id;
-      rw.items.push({ slot: slotL, rarity: 'legendary', lvl: clamp((B.stage ? B.stage.num : 8) + 4 + Math.floor(Math.random() * 4), 1, 100) });
+      rw.items.push({ slot: slotL, rarity: 'legendary', lvl: clamp((B.stage ? ((B.stage.chapter || 1) - 1) * 10 + B.stage.num : 8) + 4 + Math.floor(Math.random() * 4), 1, 100) });
     }
     // v2: 희귀 아이템 드롭 연출분 실제 지급
     if (B.rareDrop) {
       const roll = Math.random();
       const rarity = roll < 0.10 ? 'mythic' : roll < 0.45 ? 'legendary' : 'epic';
       const slot = DATA.SLOTS[Math.floor(Math.random() * DATA.SLOTS.length)].id;
-      rw.items.push({ slot: slot, rarity: rarity, lvl: clamp((B.stage ? B.stage.num : 5) + 2 + Math.floor(Math.random() * 4), 1, 100) });
+      rw.items.push({ slot: slot, rarity: rarity, lvl: clamp((B.stage ? ((B.stage.chapter || 1) - 1) * 10 + B.stage.num : 5) + 2 + Math.floor(Math.random() * 4), 1, 100) });
     }
     return rw;
   }
@@ -2864,7 +2892,8 @@
       res.levelUps.forEach(function (u) { html += '<span class="levelup-chip">' + u.name + ' → Lv.' + u.level + '</span>'; });
       html += '</div></div>';
     }
-    if (res.unlockedStage) html += '<div class="unlock-note">🔓 스테이지 1-' + res.unlockedStage + ' 해금!</div>';
+    if (res.unlockedChapter) html += '<div class="unlock-note">🔓 CHAPTER ' + res.unlockedChapter + ' 개방! — 스테이지 ' + res.unlockedChapter + '-1 도전 가능</div>';
+    if (res.unlockedStageId) html += '<div class="unlock-note">🔓 스테이지 ' + res.unlockedStageId + ' 해금!</div>';
     if (res.newBest) html += '<div class="unlock-note">🏆 신기록! ' + res.newBest + '</div>';
     if (res.rareDrop) html += '<div class="unlock-note rare">✨ 희귀 아이템 드롭! 희귀 등급 이상 장비 획득</div>';
     if (rw.randomBossKills) html += '<div class="unlock-note">⚔ 랜덤 보스 ' + rw.randomBossKills + '기 격파 보너스 포함!</div>';
@@ -2882,9 +2911,9 @@
 
     html += '<div class="result-actions">';
     if (win && B.mode === 'stage') {
-      const nextNum = B.stage.num + 1;
-      const canNext = nextNum <= 10 && nextNum <= st.progress.unlockedStage;
-      if (canNext) html += '<button class="btn primary" data-r="next">다음 스테이지 ▶</button>';
+      const nextId = Save.nextStageId(B.stageId);
+      const canNext = !!nextId && Save.isStageUnlocked(nextId);
+      if (canNext) html += '<button class="btn primary" data-r="next">다음 스테이지 (' + nextId + ') ▶</button>';
     }
     html += '<button class="btn ghost" data-r="retry">다시 도전</button>';
     html += '<button class="btn ghost" data-r="menu">메인 메뉴</button>';
@@ -2899,10 +2928,8 @@
         overlay.classList.add('hidden');
         overlay.innerHTML = '';
         if (r === 'next') {
-          const st2 = Save.state;
-          const nextNum = Math.min(10, B.stage.num + 1);
-          const nid = '1-' + nextNum;
-          if (st2.progress.unlockedStage >= nextNum && DATA.STAGES_DB[nid]) start({ mode: 'stage', stageId: nid });
+          const nid = Save.nextStageId(B.stageId);
+          if (nid && Save.isStageUnlocked(nid) && DATA.STAGES_DB[nid]) start({ mode: 'stage', stageId: nid });
           else { stop(); if (global.UI) { global.UI.showScreen('menu'); global.UI.refresh(); } }
         } else if (r === 'retry') {
           start({ mode: B.mode, stageId: B.stageId });
@@ -3086,7 +3113,7 @@
     const gt = h.cfg.gaugeType || 'ult';
     if (gt === 'ult') { setClass(box, 'hidden', true); return; }
     setClass(box, 'hidden', false);
-    const clsMap = { rage: 'g-rage', arrow: 'g-arrow', shield: 'g-shield', mana: 'g-mana' };
+    const clsMap = { rage: 'g-rage', arrow: 'g-arrow', mystic: 'g-arrow', shield: 'g-shield', mana: 'g-mana' };
     Object.keys(clsMap).forEach(function (k) { box.classList.toggle(clsMap[k], gt === k); });
     if (gt === 'rage') {
       setWidth(el['hg-fill'], h.enrageT > 0 ? 100 : clamp((h.rage || 0) / 100, 0, 1) * 100);
@@ -3104,6 +3131,21 @@
         const html = [0, 1, 2, 3].map(function (i) { return '<i class="' + (i === (h.arrowMode || 0) ? 'on' : '') + '"></i>'; }).join('');
         if (el['hg-pips']._html !== html) { el['hg-pips']._html = html; el['hg-pips'].innerHTML = html; }
       }
+    } else if (gt === 'mystic') {
+      // 닥터 스트레인지: 미스틱 실드가 있으면 보호막 게이지, 없으면 비전 집중(연속 명중) 게이지
+      const streak = h.hitStreak || 0;
+      if (h.shield > 0) {
+        setText(el['hg-label'], '미스틱 실드 (적 공격 차단)');
+        setText(el['hg-val'], Math.round(h.shield));
+        setWidth(el['hg-fill'], clamp(h.shield / (h.shieldMax || 1), 0, 1) * 100);
+        setClass(el['hg-fill'], 'enraged', true);
+      } else {
+        setText(el['hg-label'], '비전 집중 — 연속 명중 피해 증가');
+        setText(el['hg-val'], '연속 x' + streak);
+        setWidth(el['hg-fill'], Math.min(100, streak / 15 * 100));
+        setClass(el['hg-fill'], 'enraged', false);
+      }
+      if (el['hg-pips']) el['hg-pips'].innerHTML = '';
     } else if (gt === 'shield') {
       const max = h.shieldMax || 1;
       setText(el['hg-label'], (h.phaseEmp > 0 ? '위상 강화 +40% · ' : '') + '에너지 보호막');
@@ -3187,26 +3229,39 @@
     drawOverlay(ctx);
   }
 
+  function chapterTheme() {
+    const TH = DATA.CHAPTER_THEMES || {};
+    return TH[B.chapter] || TH[1] || {
+      sky: ['#050916', '#141a38', '#3d1f3a', '#6a2f2a'], moonRGB: '255,90,60', moonSolid: 'rgba(255,150,120,0.5)',
+      skyFar: '#0b1228', winFar: 'rgba(255,190,120,0.35)', skyMid: '#111a30', winMid: 'rgba(255,210,120,0.55)',
+      skyNear: '#0a0f1d', winNear: 'rgba(120,200,255,0.45)', floor: ['#232b3d', '#151b2b', '#070a12'],
+      horizonRGB: '255,90,70', grid: 'rgba(110,190,255,0.10)', refl: ['rgba(90,160,255,0.10)', 'rgba(255,120,80,0.05)'],
+      beamRGB: '255,130,90', beamA: 0.10, fg: '#03060d', fgWin: 'rgba(255,170,90,0.22)',
+      bgTint: 'rgba(5,9,18,0.34)', bgFadeRGB: '6,10,20'
+    };
+  }
+
   function drawBackground(c) {
     const W = B.W, H = B.H, camX = B.cam.x, Z = B.cam.Z;
-    // 스카이
+    const th = chapterTheme();
+    // 스카이 (챕터별 분위기 테마)
     let g = c.createLinearGradient(0, 0, 0, B.floorBackY + 40);
-    g.addColorStop(0, '#050916');
-    g.addColorStop(0.5, '#141a38');
-    g.addColorStop(0.82, '#3d1f3a');
-    g.addColorStop(1, '#6a2f2a');
+    g.addColorStop(0, th.sky[0]);
+    g.addColorStop(0.5, th.sky[1]);
+    g.addColorStop(0.82, th.sky[2]);
+    g.addColorStop(1, th.sky[3]);
     c.fillStyle = g; c.fillRect(-40, -40, W + 80, B.floorBackY + 80);
 
     // 먼 스카이라인 (시드 절차)
-    drawSkyline(c, camX * Z * 0.12, B.floorBackY + 6, '#0b1228', 3.1, 70, 150, 'rgba(255,190,120,0.35)', 0.65);
-    // 달/붉은 광원
+    drawSkyline(c, camX * Z * 0.12, B.floorBackY + 6, th.skyFar, 3.1, 70, 150, th.winFar, 0.65);
+    // 달/광원 (챕터별 색조)
     const mx = W * 0.78 - camX * Z * 0.02, my = B.floorBackY * 0.34;
     let rg = c.createRadialGradient(mx, my, 0, mx, my, 120);
-    rg.addColorStop(0, 'rgba(255,90,60,0.5)'); rg.addColorStop(0.4, 'rgba(255,70,50,0.16)'); rg.addColorStop(1, 'rgba(255,70,50,0)');
+    rg.addColorStop(0, 'rgba(' + th.moonRGB + ',0.5)'); rg.addColorStop(0.4, 'rgba(' + th.moonRGB + ',0.16)'); rg.addColorStop(1, 'rgba(' + th.moonRGB + ',0)');
     c.fillStyle = rg; c.fillRect(mx - 140, my - 140, 280, 280);
-    c.fillStyle = 'rgba(255,150,120,0.5)'; c.beginPath(); c.arc(mx, my, 30, 0, Math.PI * 2); c.fill();
+    c.fillStyle = th.moonSolid; c.beginPath(); c.arc(mx, my, 30, 0, Math.PI * 2); c.fill();
 
-    // 배경 아트(원경) 패럴랙스
+    // 배경 아트(원경) 패럴랙스 + 챕터별 색조 오버레이
     if (imgBg && imgBg.complete && imgBg.naturalWidth) {
       const ih = Math.max(H * 0.62, B.floorBackY * 1.42);
       const iw = ih * imgBg.naturalWidth / imgBg.naturalHeight;
@@ -3216,30 +3271,30 @@
         c.drawImage(imgBg, x, top, iw, ih);
       }
       const fade = c.createLinearGradient(0, B.floorBackY - 70, 0, B.floorBackY + 20);
-      fade.addColorStop(0, 'rgba(6,10,20,0)'); fade.addColorStop(1, 'rgba(6,10,20,0.92)');
+      fade.addColorStop(0, 'rgba(' + th.bgFadeRGB + ',0)'); fade.addColorStop(1, 'rgba(' + th.bgFadeRGB + ',0.92)');
       c.fillStyle = fade; c.fillRect(-20, B.floorBackY - 70, W + 40, 100);
-      c.fillStyle = 'rgba(5,9,18,0.34)'; c.fillRect(-20, top, W + 40, ih);
+      c.fillStyle = th.bgTint; c.fillRect(-20, top, W + 40, ih);
     }
 
     // 중경 빌딩
-    drawSkyline(c, camX * Z * 0.52, B.floorBackY + 10, '#111a30', 17.7, 110, 230, 'rgba(255,210,120,0.55)', 0.8);
-    drawSkyline(c, camX * Z * 0.75, B.floorBackY + 12, '#0a0f1d', 41.3, 48, 120, 'rgba(120,200,255,0.45)', 0.7);
+    drawSkyline(c, camX * Z * 0.52, B.floorBackY + 10, th.skyMid, 17.7, 110, 230, th.winMid, 0.8);
+    drawSkyline(c, camX * Z * 0.75, B.floorBackY + 12, th.skyNear, 41.3, 48, 120, th.winNear, 0.7);
 
     // 바닥 (2.5D 원근 그리드)
     const fb = B.floorBackY, ff = B.floorFrontY;
     let fg = c.createLinearGradient(0, fb, 0, H);
-    fg.addColorStop(0, '#232b3d'); fg.addColorStop(0.35, '#151b2b'); fg.addColorStop(1, '#070a12');
+    fg.addColorStop(0, th.floor[0]); fg.addColorStop(0.35, th.floor[1]); fg.addColorStop(1, th.floor[2]);
     c.fillStyle = fg; c.fillRect(-40, fb, W + 80, H - fb + 40);
     // 지평선 발광
     let hg = c.createLinearGradient(0, fb - 8, 0, fb + 42);
-    hg.addColorStop(0, 'rgba(255,90,70,0.22)'); hg.addColorStop(1, 'rgba(255,90,70,0)');
+    hg.addColorStop(0, 'rgba(' + th.horizonRGB + ',0.22)'); hg.addColorStop(1, 'rgba(' + th.horizonRGB + ',0)');
     c.fillStyle = hg; c.fillRect(-20, fb - 8, W + 40, 52);
 
     // 원근 격자: 소실점
     const vpx = W * 0.5, vpy = fb - (ff - fb) * 0.55;
     c.save();
     c.beginPath(); c.rect(0, fb, W, H - fb + 20); c.clip();
-    c.strokeStyle = 'rgba(110,190,255,0.10)'; c.lineWidth = 1;
+    c.strokeStyle = th.grid; c.lineWidth = 1;
     // 세로 방향선
     const shift = -((camX * Z) % (150 * Z));
     for (let k = -16; k <= 16; k++) {
@@ -3256,7 +3311,7 @@
     c.globalAlpha = 1;
     // 웻 아스팔트 반사광
     let refl = c.createLinearGradient(0, fb, 0, ff);
-    refl.addColorStop(0, 'rgba(90,160,255,0.10)'); refl.addColorStop(0.5, 'rgba(255,120,80,0.05)'); refl.addColorStop(1, 'rgba(0,0,0,0)');
+    refl.addColorStop(0, th.refl[0]); refl.addColorStop(0.5, th.refl[1]); refl.addColorStop(1, 'rgba(0,0,0,0)');
     c.fillStyle = refl; c.fillRect(0, fb, W, ff - fb);
     c.restore();
 
@@ -3274,7 +3329,7 @@
       for (let j = 0; j < 3; j++) {
         const bx = mx + (j - 1) * 46;
         const gg = c.createLinearGradient(bx, my, bx + (j - 1) * 140, H);
-        gg.addColorStop(0, 'rgba(255,130,90,0.10)'); gg.addColorStop(1, 'rgba(255,130,90,0)');
+        gg.addColorStop(0, 'rgba(' + th.beamRGB + ',' + th.beamA + ')'); gg.addColorStop(1, 'rgba(' + th.beamRGB + ',0)');
         c.fillStyle = gg;
         c.beginPath(); c.moveTo(bx - 14, my); c.lineTo(bx + 14, my); c.lineTo(bx + 110 + j * 40, H); c.lineTo(bx - 60 + j * 30, H); c.closePath(); c.fill();
       }
@@ -3282,7 +3337,7 @@
     }
     c.save();
     c.globalAlpha = 0.92;
-    drawSkyline(c, camX * Z * 1.42, H + 26, '#03060d', 77.1, 26, 84, 'rgba(255,170,90,0.22)', 0.9);
+    drawSkyline(c, camX * Z * 1.42, H + 26, th.fg, 77.1, 26, 84, th.fgWin, 0.9);
     c.restore();
   }
 
@@ -3444,7 +3499,7 @@
       if (cfg.id === 'mymanman') { handF = { x: 16 + 28 * ext, y: -70 + 8 * ext }; handB = { x: -6 + 8 * ext, y: -62 }; }
       else if (cfg.id === 'captain') { handF = { x: 14 + 26 * ext, y: -66 }; handB = { x: -4 + 10 * ext, y: -62 - 6 * ext }; }
       else if (cfg.id === 'hulkman') { handF = { x: 18 + 30 * ext, y: -62 + 6 * ext }; handB = { x: -8 + 14 * ext, y: -58 }; }
-      else if (cfg.id === 'blackhawk') { handF = { x: 20 + 14 * ext, y: -72 }; handB = { x: 2 + 20 * ext, y: -70 }; }
+      else if (cfg.id === 'doctorstrange') { handF = { x: 18 + 22 * ext, y: -70 - 4 * ext }; handB = { x: -2 + 16 * ext, y: -66 - 2 * ext }; }
       else if (cfg.id === 'visionx') { handF = { x: 16 + 28 * ext, y: -72 - 8 * ext }; handB = { x: -6 + 6 * ext, y: -66 }; }
       else if (cfg.id === 'irondoom') { handF = { x: 14 + 18 * ext, y: -74 - 14 * ext }; handB = { x: -6 + 8 * ext, y: -64 }; }
       else { handF = { x: 10 + 10 * ext, y: -72 - 30 * armRaise + 14 * (1 - armRaise) * ext }; handB = { x: -4 + 6 * ext, y: -68 - 18 * armRaise }; }
@@ -3482,6 +3537,21 @@
       c.quadraticCurveTo(-8, -56, 6, -82);
       c.closePath(); c.fill();
       c.fillStyle = 'rgba(0,0,0,0.25)'; c.beginPath(); c.moveTo(-4, -86); c.quadraticCurveTo(-24, -58, -24, -22); c.lineTo(-12, -26); c.quadraticCurveTo(-8, -56, 6, -82); c.closePath(); c.fill();
+    }
+    if (cfg.id === 'doctorstrange') {
+      // 붉은 마법 망토 (높은 깃 + 펄럭이는 자락)
+      c.fillStyle = '#b71c1c';
+      c.beginPath();
+      c.moveTo(-2, -88);
+      c.quadraticCurveTo(-42 - Math.sin(t * 5) * 8, -60, -38 - Math.sin(t * 4.2) * 10, -12);
+      c.lineTo(-12, -24);
+      c.quadraticCurveTo(-8, -56, 8, -84);
+      c.closePath(); c.fill();
+      c.fillStyle = 'rgba(0,0,0,0.28)';
+      c.beginPath(); c.moveTo(-2, -88); c.quadraticCurveTo(-28, -58, -28, -18); c.lineTo(-12, -24); c.quadraticCurveTo(-8, -56, 8, -84); c.closePath(); c.fill();
+      c.fillStyle = '#d32f2f';
+      c.beginPath(); c.moveTo(-10, -88); c.lineTo(-22, -104); c.lineTo(-2, -94); c.closePath(); c.fill();
+      c.beginPath(); c.moveTo(8, -88); c.lineTo(20, -102); c.lineTo(2, -94); c.closePath(); c.fill();
     }
     if (cfg.id === 'captain') {
       // 어깨 뒤 방패 끈? 간단한 등 장식
@@ -3542,9 +3612,12 @@
       c.fillStyle = 'rgba(15,60,30,0.5)'; c.fillRect(-8, -76, 18, 2); c.fillRect(-8, -64, 18, 2);
       c.fillStyle = 'rgba(120,220,140,0.35)'; c.beginPath(); c.ellipse(0, -72, 7, 4, 0, 0, Math.PI * 2); c.fill();
       if (h.enrageT > 0) glowCircle(c, 1, -70, 20, 'rgba(255,140,60,0.65)', '#fff');
-    } else if (cfg.id === 'blackhawk') {
-      c.fillStyle = '#f43f5e'; c.beginPath(); c.moveTo(1, -79); c.lineTo(10, -70); c.lineTo(1, -61); c.lineTo(-8, -70); c.closePath(); c.fill();
-      c.fillStyle = '#ffe9a8'; c.beginPath(); c.arc(1, -70, 2.6, 0, Math.PI * 2); c.fill();
+    } else if (cfg.id === 'doctorstrange') {
+      // 아가모토의 눈 (오렌지 마법진 + 초록 보석)
+      c.strokeStyle = '#ff9a3d'; c.lineWidth = 2.2; c.beginPath(); c.arc(1, -70, 7.5, 0, Math.PI * 2); c.stroke();
+      c.strokeStyle = 'rgba(255,209,102,0.7)'; c.lineWidth = 1.2; c.beginPath(); c.arc(1, -70, 5, 0, Math.PI * 2); c.stroke();
+      glowCircle(c, 1, -70, 10, 'rgba(61,255,154,0.75)', '#eafff2');
+      c.fillStyle = '#3dff9a'; c.beginPath(); c.arc(1, -70, 2.6, 0, Math.PI * 2); c.fill();
     } else if (cfg.id === 'visionx') {
       c.save(); c.translate(1, -70); c.rotate(Math.PI / 4); c.fillStyle = '#7df9ff'; c.fillRect(-5, -5, 10, 10); c.restore();
       glowCircle(c, 1, -70, 14, 'rgba(125,249,255,0.7)', '#ffffff');
@@ -3593,11 +3666,13 @@
       c.fillStyle = G; c.fillRect(hx + 1, hy - 2, 7, 2.2);
       c.strokeStyle = '#0d2a16'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(hx - 1, hy - 5); c.lineTo(hx + 8, hy - 2); c.stroke();
       c.beginPath(); c.moveTo(hx - 1, hy + 5); c.lineTo(hx + 7, hy + 5); c.stroke();
-    } else if (cfg.id === 'blackhawk') {
-      // 두건 + 진홍 마스크
-      c.fillStyle = '#3a2a5c'; c.beginPath(); c.arc(hx, hy - 1, 12, Math.PI * 0.95, Math.PI * 2.05); c.closePath(); c.fill();
-      c.fillStyle = '#f43f5e'; c.fillRect(hx - 6, hy + 1, 15, 5);
-      c.fillStyle = G; c.fillRect(hx + 1, hy - 3, 8, 2.4);
+    } else if (cfg.id === 'doctorstrange') {
+      // 검은 머리 + 백발 관자 + 콧수염·염소 수염
+      c.fillStyle = '#1d1612'; c.beginPath(); c.arc(hx, hy - 3, 11.8, Math.PI * 0.96, Math.PI * 2.04); c.lineTo(hx + 10, hy - 3); c.lineTo(hx - 10, hy - 3); c.closePath(); c.fill();
+      c.fillStyle = '#c9c9c9'; c.fillRect(hx - 11, hy - 4, 3, 7); c.fillRect(hx + 8, hy - 4, 3, 7);
+      c.fillStyle = G; c.fillRect(hx + 1, hy - 2, 8, 2.4);
+      c.fillStyle = '#1d1612'; c.fillRect(hx - 4, hy + 6, 12, 2.2);
+      c.beginPath(); c.moveTo(hx + 2, hy + 8); c.lineTo(hx + 8, hy + 15); c.lineTo(hx + 12, hy + 8); c.closePath(); c.fill();
     } else if (cfg.id === 'visionx') {
       c.fillStyle = '#eab308'; c.beginPath(); c.moveTo(hx, hy - 17); c.lineTo(hx + 4, hy - 10); c.lineTo(hx, hy - 6); c.lineTo(hx - 4, hy - 10); c.closePath(); c.fill();
       c.fillStyle = G; c.fillRect(hx + 1, hy - 3, 8, 2.6);
@@ -3676,21 +3751,20 @@
       c.fillStyle = '#34b45a'; c.beginPath(); c.arc(handF.x, handF.y, 10.5, 0, Math.PI * 2); c.fill();
       c.strokeStyle = 'rgba(2,4,10,0.55)'; c.lineWidth = 1.4; c.stroke();
       if (anim === 'ATTACK' || anim === 'SKILL' || anim === 'ULTIMATE') glowCircle(c, handF.x + 4, handF.y, 18, 'rgba(157,255,122,0.55)', 'rgba(255,255,255,0.7)');
-    } else if (cfg.id === 'blackhawk') {
-      // 장궁
-      const bx2 = handF.x + 6, by2 = handF.y;
-      c.save(); c.translate(bx2, by2);
-      c.strokeStyle = '#6b4a8a'; c.lineWidth = 3.4; c.lineCap = 'round';
-      c.beginPath(); c.arc(0, 0, 24, -1.15, 1.15); c.stroke();
-      c.strokeStyle = '#ffd166'; c.lineWidth = 2.2;
-      c.beginPath(); c.arc(0, 0, 25, -0.95, 0.95); c.stroke();
-      c.strokeStyle = '#e6eefb'; c.lineWidth = 1.2;
-      c.beginPath(); c.moveTo(24 * Math.cos(-1.15), 24 * Math.sin(-1.15)); c.lineTo((anim === 'ATTACK' || anim === 'SKILL') ? -4 - ext * 10 : 0, 0); c.lineTo(24 * Math.cos(1.15), 24 * Math.sin(1.15)); c.stroke();
-      if (anim === 'ATTACK' || anim === 'SKILL') { c.strokeStyle = '#ffe9a8'; c.lineWidth = 2; c.beginPath(); c.moveTo(0, 0); c.lineTo(34 + ext * 20, 0); c.stroke(); }
-      c.restore();
-      // 탄종 표시 링
-      const amCol = ['#ffe9a8', '#ff8a3d', '#9fe8ff', '#ffd166'][h.arrowMode || 0];
-      glowCircle(c, bx2 + 8, by2, 6, hexA(amCol, 0.85), '#fff');
+    } else if (cfg.id === 'doctorstrange') {
+      // 양손 끝 오렌지색 회전 마법진 (3D는 hero3d.js, 2D 폴백 표현)
+      const spin2 = B.time * 3.2;
+      const drawMysticCircle = function (cx, cy, rad, k) {
+        c.save(); c.translate(cx, cy); c.scale(1, 0.55); c.rotate(spin2 * (k % 2 ? -1 : 1));
+        c.strokeStyle = 'rgba(255,154,61,0.95)'; c.lineWidth = 2.2; c.beginPath(); c.arc(0, 0, rad, 0, Math.PI * 2); c.stroke();
+        c.strokeStyle = 'rgba(255,209,102,0.85)'; c.lineWidth = 1.5; c.beginPath(); c.arc(0, 0, rad * 0.62, 0, Math.PI * 2); c.stroke();
+        for (let i = 0; i < 4; i++) { const a1 = i / 4 * Math.PI * 2; c.beginPath(); c.moveTo(Math.cos(a1) * rad * 0.62, Math.sin(a1) * rad * 0.62); c.lineTo(Math.cos(a1 + Math.PI / 4) * rad, Math.sin(a1 + Math.PI / 4) * rad); c.stroke(); }
+        c.restore();
+        glowCircle(c, cx, cy, rad * 0.9, 'rgba(255,154,61,0.5)', 'rgba(255,243,196,0.9)');
+      };
+      const acting = anim === 'ATTACK' || anim === 'SKILL' || anim === 'ULTIMATE';
+      drawMysticCircle(handB.x - 2, handB.y, acting ? 12 + 6 * Math.max(ext, 0.4) : 8, 0);
+      drawMysticCircle(handF.x + 4, handF.y, acting ? 15 + 9 * Math.max(ext, 0.4) : 10, 1);
     } else if (cfg.id === 'visionx') {
       // 손바닥 에너지
       const vg = (anim === 'ATTACK' || anim === 'SKILL' || anim === 'ULTIMATE') ? 12 + 9 * Math.max(ext, 0.4) : 6;
@@ -3722,7 +3796,7 @@
     // v2: 에너지/마력 보호막 버블
     if (h.shield > 0) {
       c.save();
-      const sc = h.id === 'irondoom' ? '125,255,176' : '125,249,255';
+      const sc = h.id === 'irondoom' ? '125,255,176' : (h.id === 'doctorstrange' ? '255,154,61' : '125,249,255');
       c.strokeStyle = 'rgba(' + sc + ',' + (0.55 + 0.3 * Math.sin(t * 18)) + ')'; c.lineWidth = 3;
       c.beginPath(); c.arc(4, -62, 38, 0, Math.PI * 2); c.stroke();
       c.fillStyle = 'rgba(' + sc + ',0.12)'; c.fill();
@@ -3977,8 +4051,8 @@
     if (e.dead) { c.globalAlpha = Math.max(0.1, 1 - deadK * 0.8); c.translate(deadK * 20, deadK * 30); c.rotate(deadK * 0.18); }
     if (e.spawnT > 0) c.globalAlpha *= 0.6 + 0.4 * (1 - e.spawnT / 0.2);
     const ph = e.phase || 1;
-    const rbCore = (e.cfg && e.cfg.coreCol) || '#ff3b5c';
-    const coreCol = e.random ? (ph === 4 ? '#ffffff' : rbCore) : (ph === 1 ? '#ff3b5c' : ph === 2 ? '#ff8a3d' : ph === 3 ? '#ffd166' : '#ffffff');
+    const rbCore = (e.cfg && e.cfg.coreCol) || null;
+    const coreCol = rbCore ? (ph === 4 ? '#ffffff' : rbCore) : (ph === 1 ? '#ff3b5c' : ph === 2 ? '#ff8a3d' : ph === 3 ? '#ffd166' : '#ffffff');
     const rbBody = (e.cfg && e.cfg.bodyCol) || null;
     const dark = rbBody ? shade(rbBody, -0.4) : '#1b2130', mid = rbBody || '#2c3548', light = rbBody ? shade(rbBody, 0.28) : '#48546e';
     const bob = Math.sin(t * 1.6) * 3;
@@ -4226,6 +4300,20 @@
         if (p.explode) glowCircle(c, pos.x, pos.y, 20 * s, 'rgba(255,140,60,0.7)', '#fff');
         else if (p.chainN) glowCircle(c, pos.x, pos.y, 18 * s, 'rgba(159,232,255,0.8)', '#fff');
         else glowCircle(c, pos.x, pos.y, 12 * s, hexA(acol, 0.5), '#fff');
+      } else if (p.kind === 'mystic') {
+        const mdir = p.vx >= 0 ? 1 : -1;
+        const mcol = p.color || '#ff9a3d';
+        const gx = pos.x - mdir * 40 * s;
+        const grd = c.createLinearGradient(gx, pos.y, pos.x, pos.y);
+        grd.addColorStop(0, hexA(mcol, 0)); grd.addColorStop(1, hexA(mcol, 0.85));
+        c.strokeStyle = grd; c.lineWidth = (p.radius > 26 ? 9 : 6) * s; c.lineCap = 'round';
+        c.beginPath(); c.moveTo(gx, pos.y); c.lineTo(pos.x, pos.y); c.stroke();
+        glowCircle(c, pos.x, pos.y, (p.radius + 8) * s, hexA(mcol, 0.9), '#fff6e0');
+        c.fillStyle = '#fff3c4'; c.beginPath(); c.arc(pos.x, pos.y, (p.radius > 26 ? 7 : 4.6) * s, 0, Math.PI * 2); c.fill();
+        c.strokeStyle = 'rgba(255,209,102,0.9)'; c.lineWidth = 2 * s;
+        c.save(); c.translate(pos.x, pos.y); c.scale(1, 0.55); c.rotate(B.time * 7 * mdir);
+        c.beginPath(); c.arc(0, 0, (p.radius + 6) * s, 0, Math.PI * 2); c.stroke();
+        c.restore();
       } else if (p.kind === 'vision') {
         const dir = p.vx >= 0 ? 1 : -1;
         const gx = pos.x - dir * 36 * s;
@@ -4433,6 +4521,17 @@
         }
         c.stroke();
         c.fillStyle = hexA(fx.color || '#7dffb0', 0.12); c.beginPath(); c.arc(0, 0, R, 0, Math.PI * 2); c.fill();
+        c.restore();
+      } else if (fx.kind === 'portal') {
+        const R = (fx.r || 46) * s * (0.55 + 0.45 * a);
+        c.globalAlpha = Math.min(1, k * 1.6);
+        c.save(); c.translate(pos.x, pos.y); c.scale(1, 1.25); c.rotate(B.time * 2.4);
+        const pg = c.createRadialGradient(0, 0, R * 0.1, 0, 0, R);
+        pg.addColorStop(0, 'rgba(255,243,196,0.75)'); pg.addColorStop(0.45, hexA(fx.color || '#ff9a3d', 0.6)); pg.addColorStop(1, 'rgba(120,40,220,0.0)');
+        c.fillStyle = pg; c.beginPath(); c.arc(0, 0, R, 0, Math.PI * 2); c.fill();
+        c.strokeStyle = fx.color || '#ff9a3d'; c.lineWidth = 4 * s; c.beginPath(); c.arc(0, 0, R, 0, Math.PI * 2); c.stroke();
+        c.strokeStyle = '#b06cff'; c.lineWidth = 2.4 * s; c.beginPath(); c.arc(0, 0, R * 0.72, 0, Math.PI * 2); c.stroke();
+        c.setLineDash([6 * s, 5 * s]); c.strokeStyle = 'rgba(255,209,102,0.9)'; c.beginPath(); c.arc(0, 0, R * 0.88, 0, Math.PI * 2); c.stroke(); c.setLineDash([]);
         c.restore();
       } else if (fx.kind === 'arrowRain') {
         const R = (fx.r || 100) * s * (0.5 + 0.5 * a);
@@ -4819,7 +4918,12 @@
       if (B.mode === 'stage') { const h = activeHero(); if (h) h.x = clamp(B.worldLen * frac, 50, B.worldLen - 70); }
     },
     triggerBoss: function () {
-      if (B.mode === 'stage' && !B.bossSpawned) { B.bossSpawned = true; spawnBoss(1, 1); beginBossIntro(); }
+      if (B.mode === 'stage' && !B.bossSpawned) {
+        B.bossSpawned = true;
+        const sb = B.stage && B.stage.boss;
+        spawnBoss(sb ? (sb.hpMul || 1) : 1, sb ? (sb.atkMul || 1) : 1, sb ? sb.type : null);
+        beginBossIntro();
+      }
     },
     forceVictory: function () { if (B.phase === 'fight') startVictory('STAGE CLEAR', 'DEBUG'); },
     hurtHero: function (dmg) { damageHero(dmg, {}); },
@@ -4857,7 +4961,12 @@
         case 'survival': triggerSurvivalMission(); return true;
         case 'legendary': { const h = activeHero(); triggerLegendaryDrop(h ? { x: h.x + 90, depth: h.depth } : null); return true; }
         case 'ultChain': B.ultChainCount = 2; return true;
-        case 'finalBoss': if (!B.bossSpawned) { B.bossSpawned = true; spawnBoss(1, 1); beginBossIntro(); } return true;
+        case 'finalBoss': if (!B.bossSpawned) {
+          B.bossSpawned = true;
+          const sbF = B.stage && B.stage.boss;
+          spawnBoss(sbF ? (sbF.hpMul || 1) : 1, sbF ? (sbF.atkMul || 1) : 1, sbF ? sbF.type : null);
+          beginBossIntro();
+        } return true;
         case 'victoryCeremony': if (B.phase === 'fight') startVictory('STAGE CLEAR', 'DEBUG'); return true;
         case 'waveReward': waveRewardEvent(); return true;
         case 'phase': if (B.boss) B.boss.hp = Math.max(1, Math.round(B.boss.maxHp * 0.65)); return true;

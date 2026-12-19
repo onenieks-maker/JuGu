@@ -20,7 +20,7 @@
   ];
   const CHARS = [
     { id: 'hulkman', name: '헐크맨', builtin: 'hulkman' },
-    { id: 'blackhawk', name: '블랙 호크', builtin: 'blackhawk' },
+    { id: 'doctorstrange', name: '닥터 스트레인지', builtin: 'doctorstrange' },
     { id: 'visionx', name: '비전 X', builtin: 'visionx' },
     { id: 'irondoom', name: '아이언 둠', builtin: 'irondoom' }
   ];
@@ -125,7 +125,7 @@
       '</div>';
 
     html += '<div class="panel"><div class="panel-title"><span>내장 오케스트라 트랙 10종</span><small>assets/music/ · Three.js와 함께 오프라인 내장</small></div><div class="music-chipgrid">' +
-      ['main', 'battle', 'boss', 'ultimate', 'victory', 'select', 'hulkman', 'blackhawk', 'visionx', 'irondoom'].map(function (id) {
+      ['main', 'battle', 'boss', 'ultimate', 'victory', 'select', 'hulkman', 'doctorstrange', 'visionx', 'irondoom'].map(function (id) {
         return '<span class="music-chip">' + esc(trackTitle(id)) + '</span>';
       }).join('') + '</div></div>';
 

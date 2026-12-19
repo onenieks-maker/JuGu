@@ -468,7 +468,7 @@
         st.v2Seen = true; Save.commit();
         sfx('achievement');
         UI.closeModal();
-        UI.toast('신규 영웅 4종(헐크맨 · 블랙 호크 · 비전 X · 아이언 둠)이 합류했습니다!', 'ok');
+        UI.toast('신규 영웅 4종(헐크맨 · 닥터 스트레인지 · 비전 X · 아이언 둠)이 합류했습니다!', 'ok');
       });
     });
     setTimeout(function () { sfx('achievement'); }, 400);
