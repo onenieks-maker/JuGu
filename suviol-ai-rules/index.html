@@ -60,6 +60,9 @@ p{margin:0}
 .logo-capsule{display:inline-flex;align-items:center;justify-content:center;background:#ffffff;border-radius:12px;padding:10px 14px;box-shadow:0 6px 18px rgba(0,0,0,.4);line-height:0;max-width:100%}
 .logo-capsule svg{display:block;height:27px;width:auto;max-width:100%}
 .logo-capsule.sm{padding:5px 8px;border-radius:9px}
+.logo-capsule[data-nav]{border:0;cursor:pointer;font:inherit;padding:11px 14px}
+.logo-capsule[data-nav]:hover{filter:brightness(.95)}
+.logo-capsule.sm[data-nav]{padding:6px 9px}
 .logo-capsule.sm svg{height:16px}
 .brand-sub{font-size:11.5px;color:var(--dim);line-height:1.5;letter-spacing:.01em}
 .side-nav{display:flex;flex-direction:column;gap:4px;padding:12px 10px;flex:1 1 auto;min-height:0}
@@ -499,13 +502,58 @@ label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--dim)
 .sec-item svg{width:16px;height:16px;flex:none;color:var(--green);margin-top:2px}
 .conflict-side .cs-text svg{width:15px;height:15px;vertical-align:-2px}
 .lib-locked p svg{width:14px;height:14px;vertical-align:-2px}
+
+/* ---------------- 입장 잠금 화면 ---------------- */
+body.locked{overflow:hidden}
+.lock-screen{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;
+  padding:calc(20px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
+  overflow-y:auto;background:radial-gradient(900px 520px at 12% -10%, rgba(61,134,247,.24), transparent 62%),radial-gradient(760px 460px at 106% 108%, rgba(40,45,101,.8), transparent 60%),linear-gradient(180deg,#050b1f 0%,#081231 55%,#060d24 100%)}
+.lock-screen[hidden]{display:none}
+.lock-card{width:100%;max-width:400px;background:linear-gradient(180deg,rgba(19,36,86,.94),rgba(10,22,56,.98));border:1px solid var(--line-2);border-radius:20px;padding:30px 22px 22px;box-shadow:0 24px 60px rgba(0,0,0,.55);display:flex;flex-direction:column;align-items:center;text-align:center}
+.lock-logo{background:#fff;border-radius:14px;padding:12px 18px;box-shadow:0 8px 22px rgba(0,0,0,.4);line-height:0;max-width:100%}
+.lock-logo svg{display:block;height:34px;width:auto;max-width:100%;color:var(--suviol)}
+.lock-glyph{margin-top:14px;width:40px;height:40px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--blue-line);background:var(--blue-bg);font-size:19px;line-height:1}
+.lock-title{margin-top:14px;font-size:21px;letter-spacing:.02em;color:#fff;overflow-wrap:anywhere}
+.lock-sub{margin-top:6px;color:var(--dim);font-size:13.5px;font-weight:600}
+.lock-form{width:100%;margin-top:18px;display:flex;flex-direction:column;gap:10px}
+.lock-input{min-height:52px;text-align:center;font-size:22px;letter-spacing:.34em;font-family:var(--mono);font-weight:800;padding:8px 12px}
+.lock-input::placeholder{letter-spacing:0;font-size:13.5px;font-family:var(--sans);font-weight:600;color:var(--dim2)}
+.lock-input.bad{border-color:var(--red);box-shadow:0 0 0 3px rgba(255,74,92,.22)}
+.lock-submit{min-height:50px;width:100%;font-size:15px;font-weight:800;border-radius:12px}
+.lock-err{margin-top:10px;width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--red-line);background:var(--red-bg);color:#ffc0c7;font-size:13px;font-weight:700;line-height:1.45}
+.lock-err[hidden]{display:none}
+.lock-home{margin-top:14px;display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line-2);background:rgba(6,14,38,.5);color:var(--dim);font-size:12.5px;font-weight:700}
+.lock-home:hover{color:#fff;border-color:var(--blue-line);background:var(--blue-bg)}
+.lock-home[hidden]{display:none}
+.lock-foot{margin-top:12px;font-size:11.5px;color:var(--dim2);line-height:1.5}
+@keyframes lockShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.lock-card.shake{animation:lockShake .32s ease}
+.lock-form-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;margin-top:10px}
+@media(min-width:720px){ .lock-form-grid{grid-template-columns:repeat(3,minmax(0,1fr))} }
+.tb-lock-btn{min-height:30px;padding:0 9px;font-size:12px;border-radius:8px}
+@media(max-width:420px){ .tb-lock-btn{padding:0 8px;font-size:11.5px} }
 </style>
 </head>
 <body>
+<div class="lock-screen" id="lockScreen" hidden role="dialog" aria-modal="true" aria-labelledby="lockTitle" data-testid="lock-screen">
+  <div class="lock-card" id="lockCard">
+    <span class="logo-capsule lock-logo" data-logo></span>
+    <span class="lock-glyph" aria-hidden="true">🔒</span>
+    <h1 class="lock-title" id="lockTitle">SUVIOL AI RULES</h1>
+    <p class="lock-sub">접근 비밀번호를 입력하세요</p>
+    <form class="lock-form" id="lockForm" autocomplete="off" novalidate>
+      <input class="field lock-input" id="lockInput" name="lockPasscode" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="32" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="비밀번호 입력" aria-label="접근 비밀번호" data-testid="lock-input">
+      <button class="btn primary lock-submit" id="lockSubmit" type="submit" data-testid="lock-submit">잠금 해제</button>
+    </form>
+    <div class="lock-err" id="lockErr" role="alert" hidden data-testid="lock-error">비밀번호가 일치하지 않습니다.</div>
+    <a class="lock-home" id="lockHome" href="../" hidden data-testid="lock-home">← 대문으로</a>
+    <div class="lock-foot">이 화면은 비밀번호로 보호됩니다.</div>
+  </div>
+</div>
 <div class="app" id="app">
   <aside class="sidebar" id="sidebar">
     <div class="brand">
-      <span class="logo-capsule" data-logo></span>
+      <button type="button" class="logo-capsule" data-logo data-nav="dash" data-testid="logo-home-side" title="메인 대시보드" aria-label="SUVIOL AI RULES 메인 대시보드로 이동"></button>
       <div class="brand-sub">사내 규정 검색 시스템<br><span class="badge b-virt mt8" style="margin-top:6px">[가상 테스트 규정]</span></div>
     </div>
     <nav class="side-nav" id="sideNav" aria-label="주요 화면"></nav>
@@ -513,10 +561,11 @@ label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--dim)
   </aside>
   <div class="main-col">
     <header class="topbar">
-      <span class="logo-capsule sm tb-brand" data-logo></span>
+      <button type="button" class="logo-capsule sm tb-brand" data-logo data-nav="dash" data-testid="logo-home-top" title="메인 대시보드" aria-label="SUVIOL AI RULES 메인 대시보드로 이동"></button>
       <div class="tb-title" id="topTitle">대시보드</div>
       <div class="tb-right">
         <span class="badge b-virt">[가상 테스트 규정]</span>
+        <button type="button" class="btn sm tb-lock-btn" data-act="lock-now" data-testid="lock-now" title="화면을 지금 잠그기" aria-label="화면 잠금">🔒 화면 잠금</button>
         <span class="role-chip" id="roleChip">일반직원</span>
         <span class="sync-dot" id="syncDot" title="저장됨"></span>
       </div>
@@ -658,6 +707,11 @@ const APP_ID = 'suviol-ai-rules';
 const LS_KEY = 'suviol_ai_rules_store_v2';
 const LS_AI_KEY = 'suviol_ai_rules_gemini_key_v1';
 const LS_AI_MODEL = 'suviol_ai_rules_gemini_model_v1';
+/* 입장 잠금 — 비밀번호는 SHA-256 해시로만 비교·저장한다 */
+const LOCK_HASH_KEY = 'suviol_ai_rules_lock_hash_v1';
+const LOCK_ON_KEY = 'suviol_ai_rules_lock_on_v1';
+const LOCK_SESSION_KEY = 'suviol_ai_rules_unlocked_v1';
+const LOCK_DEFAULT_HASH = '888b19a43b151683c87895f6211d9f8640f97bdc8ef32f03dbe057c8f5e56d32';
 const STORE_VER = 2;
 const AI_MODELS = ['gemini-3.1-flash-lite', 'gemini-flash-lite-latest', 'gemini-3.5-flash-lite', 'gemini-3.8-flash'];
 const ROLE_RANK = { user: 0, manager: 1, admin: 2 };
@@ -1155,6 +1209,94 @@ function updateSyncUI() {
     dot.title = BACKEND ? (SERVER_OK ? '미니앱 백엔드에 저장됨' : '백엔드 동기화 대기') : '브라우저에 저장됨 (단독 모드)';
   }
   updateAdminStorage();
+}
+
+/* ============================================================
+   입장 잠금 — SHA-256 해시 비교 · sessionStorage로 탭 내 해제 유지
+   ============================================================ */
+function sha256Hex(str) {
+  str = String(str == null ? '' : str);
+  let bytes;
+  if (typeof TextEncoder !== 'undefined') bytes = new TextEncoder().encode(str);
+  else { const u = unescape(encodeURIComponent(str)); bytes = new Uint8Array(u.length); for (let i = 0; i < u.length; i++) bytes[i] = u.charCodeAt(i); }
+  const K = [
+    0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+  ];
+  const rr = (x, n) => (x >>> n) | (x << (32 - n));
+  const l = bytes.length, bitLen = l * 8;
+  const total = ((l + 9 + 63) >> 6) << 6;
+  const buf = new Uint8Array(total);
+  buf.set(bytes); buf[l] = 0x80;
+  const dv = new DataView(buf.buffer);
+  dv.setUint32(total - 8, Math.floor(bitLen / 4294967296), false);
+  dv.setUint32(total - 4, bitLen >>> 0, false);
+  const H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  const w = new Uint32Array(64);
+  for (let off = 0; off < total; off += 64) {
+    for (let i = 0; i < 16; i++) w[i] = dv.getUint32(off + i * 4, false);
+    for (let i = 16; i < 64; i++) {
+      const x = w[i - 15], y = w[i - 2];
+      const s0 = rr(x, 7) ^ rr(x, 18) ^ (x >>> 3);
+      const s1 = rr(y, 17) ^ rr(y, 19) ^ (y >>> 10);
+      w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+    }
+    let a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+    for (let i = 0; i < 64; i++) {
+      const S1 = rr(e, 6) ^ rr(e, 11) ^ rr(e, 25);
+      const ch = (e & f) ^ (~e & g);
+      const t1 = (h + S1 + ch + K[i] + w[i]) >>> 0;
+      const S0 = rr(a, 2) ^ rr(a, 13) ^ rr(a, 22);
+      const maj = (a & b) ^ (a & c) ^ (b & c);
+      const t2 = (S0 + maj) >>> 0;
+      h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+    }
+    H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0; H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + d) >>> 0;
+    H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0; H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
+  }
+  return H.map(v => ('00000000' + v.toString(16)).slice(-8)).join('');
+}
+function lockHash() {
+  let h = '';
+  try { h = localStorage.getItem(LOCK_HASH_KEY) || ''; } catch (e) {}
+  return /^[0-9a-f]{64}$/.test(h) ? h : LOCK_DEFAULT_HASH;
+}
+function lockIsEnabled() {
+  let v = '';
+  try { v = localStorage.getItem(LOCK_ON_KEY) || ''; } catch (e) {}
+  if (v === '1') return true;
+  if (v === '0') return false;
+  return STANDALONE; /* 기본값: GitHub 정적판 사용 · 피클 미니앱 미사용 */
+}
+function lockSessionSet(h) { try { sessionStorage.setItem(LOCK_SESSION_KEY, h); } catch (e) {} }
+function lockSessionClear() { try { sessionStorage.removeItem(LOCK_SESSION_KEY); } catch (e) {} }
+function lockIsUnlocked() {
+  let v = '';
+  try { v = sessionStorage.getItem(LOCK_SESSION_KEY) || ''; } catch (e) {}
+  return !!v && v === lockHash();
+}
+function lockIsShown() { const el = $('#lockScreen'); return !!(el && !el.hidden); }
+function showLockScreen() {
+  const el = $('#lockScreen'); if (!el) return;
+  el.hidden = false;
+  const app = $('#app'); if (app) { try { app.inert = true; } catch (e) {} }
+  document.body.classList.add('locked');
+  const err = $('#lockErr'); if (err) err.hidden = true;
+  const inp = $('#lockInput');
+  if (inp) { inp.value = ''; inp.classList.remove('bad'); try { inp.focus({ preventScroll: true }); } catch (e) { try { inp.focus(); } catch (e2) {} } }
+}
+function hideLockScreen() {
+  const el = $('#lockScreen'); if (!el) return;
+  el.hidden = true;
+  const app = $('#app'); if (app) { try { app.inert = false; } catch (e) {} }
+  document.body.classList.remove('locked');
+  const inp = $('#lockInput'); if (inp) { inp.value = ''; inp.classList.remove('bad'); }
 }
 
 /* ============================================================
@@ -2006,6 +2148,7 @@ function renderAdmin() {
     <div class="ai-actions"><button type="button" class="btn green" data-act="ai-save" data-testid="ai-save">저장</button><button type="button" class="btn" data-act="ai-test" data-testid="ai-test">연결 테스트</button><button type="button" class="btn red ghost" data-act="ai-delete" data-testid="ai-delete">키 삭제</button></div>
     <div id="aiMsg" class="ai-msg">${BACKEND ? '저장 위치: 미니앱 백엔드 settings.json (0600) — 화면에는 마스킹 값만 표시됩니다.' : '저장 위치: 이 브라우저 localStorage — HTML·백업 JSON에는 포함되지 않습니다.'}</div>
   </div>`;
+  html += lockAdminHtml();
   html += `<div class="card"><h3 class="card-title">보안 · 데이터 원칙</h3><div style="font-size:12.5px;color:var(--dim);margin-top:8px;display:flex;flex-direction:column;gap:7px">
     <div class="sec-item">${ICONS.check}<span>HTML 소스·공개 저장소에 API 키·실제 회사 기밀·개인정보 0건 (스캔 완료)<br></span></div>
     <div class="sec-item">${ICONS.check}<span>모든 기본 규정은 [가상 테스트 규정] 배지가 붙은 테스트 데이터</span></div>
@@ -2016,6 +2159,26 @@ function renderAdmin() {
   updateAdminStorage();
   renderImportBox(); renderResetBox(); renderEmptyBox();
 }
+function lockAdminHtml() {
+  const on = lockIsEnabled();
+  const isDefault = lockHash() === LOCK_DEFAULT_HASH;
+  return `<div class="card" data-testid="lock-admin"><div class="row"><h3 class="card-title">입장 잠금 (비밀번호)</h3><span class="spacer"></span><span class="badge ${on ? 'b-green' : 'b-gray'}" data-testid="lock-state">${on ? '사용 중' : '사용 안 함'}</span></div>
+    <p class="muted">페이지에 들어올 때 접근 비밀번호를 묻습니다. 해제 상태는 이 탭의 sessionStorage 에만 유지되어 탭을 닫으면 다시 잠깁니다. 비밀번호는 SHA-256 해시로 이 브라우저에만 저장되며 백업 JSON에는 포함되지 않습니다.</p>
+    <div class="row mt8">
+      <button type="button" class="btn" data-act="lock-toggle" data-testid="lock-toggle">${on ? '입장 잠금 끄기' : '입장 잠금 켜기'}</button>
+      <button type="button" class="btn red ghost" data-act="lock-now" data-testid="lock-now-admin">🔒 지금 잠그기</button>
+    </div>
+    <div class="tiny mt8">기본값: GitHub 정적판 사용 · 피클 미니앱 미사용 · 현재 ${isDefault ? '기본 비밀번호' : '변경한 비밀번호'} 사용 중</div>
+    <div class="lock-form-grid">
+      <label>현재 비밀번호<input id="lockCur" class="field" type="password" inputmode="numeric" autocomplete="off" placeholder="현재 비밀번호" aria-label="현재 비밀번호"></label>
+      <label>새 비밀번호<input id="lockNew" class="field" type="password" inputmode="numeric" autocomplete="off" placeholder="숫자 4~12자리" aria-label="새 비밀번호"></label>
+      <label>새 비밀번호 확인<input id="lockNew2" class="field" type="password" inputmode="numeric" autocomplete="off" placeholder="한 번 더 입력" aria-label="새 비밀번호 확인"></label>
+    </div>
+    <div class="ai-actions"><button type="button" class="btn green" data-act="lock-change" data-testid="lock-change">비밀번호 변경</button><button type="button" class="btn ghost" data-act="lock-reset" data-testid="lock-reset">기본 비밀번호로 되돌리기</button></div>
+    <div id="lockMsg" class="ai-msg">비밀번호를 바꾸면 이 브라우저에만 적용됩니다.</div>
+  </div>`;
+}
+function setLockMsg(text, kind) { const el = $('#lockMsg'); if (!el) return; el.className = 'ai-msg' + (kind ? ' ' + kind : ''); el.textContent = text; }
 function setAiMsg(text, kind) { const el = $('#aiMsg'); if (!el) return; el.className = 'ai-msg' + (kind ? ' ' + kind : ''); el.textContent = text; }
 function renderImportBox() {
   const el = $('#importBox'); if (!el) return;
@@ -2667,8 +2830,81 @@ async function aiTest() {
   } catch (e) { setAiMsg('⚠ Gemini 서버에 연결하지 못했습니다: ' + String((e && e.message) || e).slice(0, 120), 'err'); }
 }
 
+/* ============================================================
+   입장 잠금 동작
+   ============================================================ */
+function initLock() {
+  const home = $('#lockHome'); if (home) home.hidden = !STANDALONE;
+  const inp = $('#lockInput');
+  if (inp) inp.addEventListener('input', () => { const er = $('#lockErr'); if (er) er.hidden = true; inp.classList.remove('bad'); });
+  if (lockIsEnabled() && !lockIsUnlocked()) showLockScreen();
+  else hideLockScreen();
+}
+function lockSubmit() {
+  const inp = $('#lockInput'); if (!inp) return;
+  const err = $('#lockErr'), card = $('#lockCard');
+  const val = String(inp.value || '').trim();
+  if (!val) {
+    if (err) { err.textContent = '비밀번호를 입력해 주세요.'; err.hidden = false; }
+    inp.classList.add('bad'); try { inp.focus(); } catch (e) {}
+    return;
+  }
+  if (sha256Hex(val) === lockHash()) {
+    lockSessionSet(lockHash());
+    hideLockScreen();
+    toast('잠금을 해제했습니다.', 'green');
+    return;
+  }
+  if (err) { err.textContent = '비밀번호가 일치하지 않습니다.'; err.hidden = false; }
+  inp.classList.add('bad');
+  inp.value = '';
+  if (card) { card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); }
+  try { inp.focus(); } catch (e) {}
+}
+function lockNow() {
+  lockSessionClear();
+  try { closeSheet(); } catch (e) {}
+  try { closeModal(); } catch (e) {}
+  showLockScreen();
+}
+function lockToggle() {
+  const next = !lockIsEnabled();
+  try { localStorage.setItem(LOCK_ON_KEY, next ? '1' : '0'); } catch (e) {}
+  if (next) lockSessionSet(lockHash()); /* 지금 열려 있는 이 탭은 해제 상태 유지 — 다음 진입부터 잠금 */
+  renderAdmin();
+  setLockMsg(next ? '✓ 입장 잠금을 켰습니다. 다음 진입부터 비밀번호를 묻습니다.' : '입장 잠금을 껐습니다. 이 브라우저에서는 다음 진입부터 묻지 않습니다.', next ? 'ok' : 'warn');
+  toast(next ? '입장 잠금을 켰습니다.' : '입장 잠금을 껐습니다.', next ? 'green' : 'yellow');
+}
+function lockChange() {
+  const cur = $('#lockCur'), n1 = $('#lockNew'), n2 = $('#lockNew2');
+  const a = cur ? cur.value.trim() : '', b = n1 ? n1.value.trim() : '', c = n2 ? n2.value.trim() : '';
+  if (sha256Hex(a) !== lockHash()) { setLockMsg('⚠ 현재 비밀번호가 일치하지 않습니다.', 'err'); if (cur) { cur.value = ''; try { cur.focus(); } catch (e) {} } return; }
+  if (!/^[0-9]{4,12}$/.test(b)) { setLockMsg('⚠ 새 비밀번호는 숫자 4~12자리로 입력해 주세요.', 'err'); if (n1) { try { n1.focus(); } catch (e) {} } return; }
+  if (b !== c) { setLockMsg('⚠ 새 비밀번호 확인이 일치하지 않습니다.', 'err'); if (n2) { n2.value = ''; try { n2.focus(); } catch (e) {} } return; }
+  const h = sha256Hex(b);
+  try { localStorage.setItem(LOCK_HASH_KEY, h); } catch (e) {}
+  lockSessionSet(h);
+  renderAdmin();
+  setLockMsg('✓ 입장 비밀번호를 변경했습니다. 다음 진입부터 새 비밀번호를 사용합니다.', 'ok');
+  toast('입장 비밀번호를 변경했습니다.', 'green');
+}
+function lockResetDefault() {
+  const cur = $('#lockCur');
+  const a = cur ? cur.value.trim() : '';
+  if (sha256Hex(a) !== lockHash()) { setLockMsg('⚠ 현재 비밀번호를 입력하면 기본 비밀번호로 되돌릴 수 있습니다.', 'err'); if (cur) { cur.value = ''; try { cur.focus(); } catch (e) {} } return; }
+  try { localStorage.removeItem(LOCK_HASH_KEY); } catch (e) {}
+  lockSessionSet(lockHash());
+  renderAdmin();
+  setLockMsg('✓ 기본 비밀번호로 되돌렸습니다.', 'ok');
+  toast('기본 비밀번호로 되돌렸습니다.', 'green');
+}
+
 function handleAction(act, ds, el, ev) {
   switch (act) {
+    case 'lock-now': lockNow(); break;
+    case 'lock-toggle': lockToggle(); break;
+    case 'lock-change': lockChange(); break;
+    case 'lock-reset': lockResetDefault(); break;
     case 'go': navigate(ds.to); break;
     case 'ask': runSearch(ds.q); break;
     case 'faq-ask': incrementFaq(ds.fid); runSearch(ds.q); break;
@@ -2761,7 +2997,10 @@ async function askAi(q, res) {
    listeners + boot
    ============================================================ */
 function buildStaticListeners() {
-  document.addEventListener('submit', e => { if (e.target && e.target.id === 'searchForm') { e.preventDefault(); runSearch($('#q').value); } });
+  document.addEventListener('submit', e => {
+    if (e.target && e.target.id === 'searchForm') { e.preventDefault(); runSearch($('#q').value); }
+    else if (e.target && e.target.id === 'lockForm') { e.preventDefault(); lockSubmit(); }
+  });
   document.addEventListener('click', e => {
     const navEl = e.target.closest('[data-nav]');
     if (navEl) { navigate(navEl.dataset.nav); return; }
@@ -2803,6 +3042,7 @@ function buildStaticListeners() {
 }
 
 async function boot() {
+  initLock();
   injectLogo();
   buildStaticListeners();
   const local = loadLocalStore();
@@ -2833,7 +3073,7 @@ async function boot() {
   updateSyncUI();
   if (ui.screen === 'admin') renderAdmin();
   // QA·디버그용 읽기 전용 핸들 (API 키는 노출하지 않음)
-  window.SUVIOL_APP = { getState: () => S, getScreen: () => ui.screen, runSearch, searchStore, navigate, parseUploadFile, autoCategory, tokenize, version: '1.0' };
+  window.SUVIOL_APP = { getState: () => S, getScreen: () => ui.screen, runSearch, searchStore, navigate, parseUploadFile, autoCategory, tokenize, lockIsEnabled, lockIsShown, sha256Hex, version: '1.0' };
 }
 
 boot().catch(err => {
@@ -2841,26 +3081,6 @@ boot().catch(err => {
   const el = document.getElementById('toast'); if (el) { el.textContent = '초기화 오류: ' + String((err && err.message) || err); el.className = 'toast red'; el.hidden = false; }
 });
 
-</script>
-<script>
-/* 정적 웹(GitHub Pages·file://): 상단 왼쪽 SUVIOL 로고·브랜드 클릭 → 웹 초기화면(../) (미니앱에서는 기존 동작 유지) */
-(function(){
-  try {
-    var isStatic = window.__STANDALONE__ === true || window.__NO_BACKEND__ === true || location.protocol === 'file:' || /\.github\.io$/i.test(location.hostname || '');
-    if (!isStatic) return;
-    var css = document.createElement('style');
-    css.textContent = '.sidebar .brand, .topbar .tb-brand, .topbar .tb-title { cursor: pointer; }';
-    document.head.appendChild(css);
-    document.addEventListener('click', function(ev){
-      var t = ev.target; if (!t || !t.closest) return;
-      if (t.closest('button, a, input, select, textarea, label')) return;
-      var el = t.closest('.sidebar .brand, .topbar .tb-brand, .topbar .tb-title');
-      if (!el) return;
-      ev.preventDefault();
-      location.href = '../';
-    }, true);
-  } catch (e) {}
-})();
 </script>
 </body>
 </html>
