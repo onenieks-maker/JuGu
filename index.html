@@ -86,7 +86,6 @@
   }
   .folder-tab .tab-txt { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
   .folder-tab strong { font-size: 1.42rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; white-space: nowrap; }
-  .folder-tab small { font-size: 0.88rem; color: var(--muted); font-weight: 600; }
 
   .folder-tab[aria-selected="true"] {
     border: 2px solid var(--tab-accent);
@@ -100,7 +99,6 @@
   }
   .folder-tab[aria-selected="true"] .tab-ico { background: color-mix(in srgb, var(--tab-accent) 28%, transparent); }
   .folder-tab[aria-selected="true"] strong { color: var(--tab-accent); }
-  .folder-tab[aria-selected="true"] small { color: var(--text); opacity: .92; }
 
   /* SUVIOL: 차분한 기본 카드 1줄 바로가기 */
   .suviol {
@@ -182,7 +180,6 @@
     }
     .folder-tab .tab-ico { width: 44px; height: 44px; border-radius: 13px; font-size: 1.5rem; }
     .folder-tab strong { font-size: 1.16rem; }
-    .folder-tab small { font-size: 0.8rem; }
     .folder-tab[aria-selected="true"]::after { left: 14px; right: 14px; }
     .suviol { min-height: 54px; padding: 9px 13px; border-radius: 15px; gap: 10px; }
     .suviol .suv-ico { width: 34px; height: 34px; font-size: 1.1rem; border-radius: 10px; }
@@ -213,7 +210,7 @@
     <div class="logo" aria-hidden="true">🌿</div>
     <div>
       <h1>JuGu 통합 포털</h1>
-      <p>ECO INTELLIGENCE · JUGU · GAME(study) · SUVIOL AI RULES</p>
+      <p>ECO INTELLIGENCE</p>
     </div>
   </header>
 
@@ -221,11 +218,11 @@
     <div class="folders" role="tablist" aria-label="폴더">
       <button class="folder-tab" type="button" role="tab" id="tab-jugu" aria-controls="panel-jugu" aria-selected="true" data-tab="jugu">
         <span class="tab-ico" aria-hidden="true">🗂️</span>
-        <span class="tab-txt"><strong>JUGU</strong><small>실무 6종 폴더</small></span>
+        <span class="tab-txt"><strong>JUGU</strong></span>
       </button>
       <button class="folder-tab" type="button" role="tab" id="tab-game" aria-controls="panel-game" aria-selected="false" tabindex="-1" data-tab="game">
         <span class="tab-ico" aria-hidden="true">🎮</span>
-        <span class="tab-txt"><strong>GAME(study)</strong><small>게임 5종 폴더</small></span>
+        <span class="tab-txt"><strong>GAME(study)</strong></span>
       </button>
     </div>
 
@@ -238,8 +235,7 @@
 
   <section class="panel" id="panel-jugu" role="tabpanel" aria-labelledby="tab-jugu">
     <div class="panel-head">
-      <h2><span class="dot" aria-hidden="true"></span>JUGU · 실무 6종</h2>
-      <p>환경·안전 실무 AI 솔루션</p>
+      <h2><span class="dot" aria-hidden="true"></span>환경안전 실무 AI 솔루션</h2>
     </div>
     <ul class="cards">
       <li>
