@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#05080f" />
+  <meta name="description" content="HEROES: RISE OF LEGENDS — 횡스크롤 2.5D 하이브리드 액션 RPG Phase 1 프로토타입" />
+  <title>HEROES: RISE OF LEGENDS</title>
+  <link rel="stylesheet" href="./css/style.css" />
+  <style>
+    /* 정적 웹(GitHub Pages · file://) 전용 — 대문 복귀 링크 */
+    .gh-home {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      min-height: 34px; padding: 0 12px; border-radius: 999px;
+      border: 1px solid rgba(120, 190, 255, 0.42);
+      background: rgba(8, 14, 26, 0.72);
+      color: #d7e8ff; font-size: 12.5px; font-weight: 700; letter-spacing: 0.02em;
+      text-decoration: none; white-space: nowrap; flex: none;
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      transition: background .15s, border-color .15s, color .15s, transform .12s;
+    }
+    .gh-home:hover { background: rgba(69, 227, 255, 0.16); border-color: var(--cyan); color: #fff; }
+    .gh-home:active { transform: scale(0.97); }
+    .gh-home:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+    .gh-home[hidden] { display: none !important; }
+    .menu-hero { position: relative; }
+    .menu-home { position: absolute; top: 0; right: 0; }
+    @media (max-width: 390px) {
+      .menu-home { min-height: 32px; padding: 0 10px; font-size: 12px; }
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ==================== 메인 메뉴 ==================== -->
+  <section id="screen-menu" class="screen active" aria-label="메인 메뉴">
+    <div class="menu-bg" aria-hidden="true"></div>
+    <div class="menu-embers" id="menu-embers" aria-hidden="true"></div>
+    <div class="menu-wrap">
+      <header class="menu-top">
+        <div class="profile-chip">
+          <div class="profile-avatar">J</div>
+          <div>
+            <div class="profile-name">JuGu</div>
+            <div class="profile-sub" id="menu-power">전투력 0</div>
+          </div>
+        </div>
+        <div class="currency-strip">
+          <span class="cur gold"><i>🪙</i><b id="menu-gold">0</b></span>
+          <span class="cur evo"><i>🔮</i><b id="menu-evo">0</b></span>
+          <span class="cur core"><i>⬡</i><b id="menu-core">0</b></span>
+        </div>
+      </header>
+
+      <div class="menu-hero">
+        <a class="gh-home menu-home" id="portalHome" href="../" title="ECO INTELLIGENCE 대문으로" hidden>🏠 대문</a>
+        <span class="logo-badge">v2.0 PREMIUM · 7 HEROES · 3D</span>
+        <h1 class="logo">
+          <span class="logo-heroes">HEROES</span>
+          <span class="logo-rise">RISE OF LEGENDS</span>
+        </h1>
+        <p class="logo-sub">3D 프리미엄 2.5D 하이브리드 액션 RPG</p>
+      </div>
+
+      <nav class="menu-grid" aria-label="메인 메뉴">
+        <button class="menu-btn primary" id="btn-go-stages">
+          <span class="mb-ico">⚔</span>
+          <span class="mb-txt"><b>전투 시작</b><small>챕터 1 · 도시 침공 10개 스테이지</small></span>
+        </button>
+        <button class="menu-btn" id="btn-go-heroes">
+          <span class="mb-ico">🦸</span>
+          <span class="mb-txt"><b>영웅 관리</b><small>레벨업 · 장비 · 진화 · 스킬 · 특성</small></span>
+        </button>
+        <button class="menu-btn premium" id="btn-go-select">
+          <span class="mb-ico">🧊</span>
+          <span class="mb-txt"><b>영웅 선택 · 3D</b><small>회전 3D 미리보기 · 무기 · 능력치 비교</small></span>
+        </button>
+        <button class="menu-btn" id="btn-go-missions">
+          <span class="mb-ico">📋</span>
+          <span class="mb-txt"><b>미션 · 업적</b><small>일일 미션 · 업적 보상</small></span>
+        </button>
+        <button class="menu-btn" id="btn-go-team">
+          <span class="mb-ico">🧩</span>
+          <span class="mb-txt"><b>팀 편성</b><small>3인 편성 · 시너지</small></span>
+        </button>
+        <button class="menu-btn" id="btn-go-equip">
+          <span class="mb-ico">🎒</span>
+          <span class="mb-txt"><b>장비</b><small>인벤토리 · 강화 +20</small></span>
+        </button>
+        <button class="menu-btn" id="btn-go-codex">
+          <span class="mb-ico">📖</span>
+          <span class="mb-txt"><b>도감</b><small>영웅 30 · 보스 15 · 챕터 10</small></span>
+        </button>
+        <button class="menu-btn danger boss-btn" id="btn-boss">
+          <span class="mb-ico">💀</span>
+          <span class="mb-txt"><b>보스 도전</b><small>DESTROYER · 4단계 패턴</small></span>
+        </button>
+        <button class="menu-btn" id="btn-wave">
+          <span class="mb-ico">🌊</span>
+          <span class="mb-txt"><b>무한 웨이브</b><small>최고 기록 <span id="menu-best-wave">0</span> 웨이브</small></span>
+        </button>
+        <button class="menu-btn premium" id="btn-go-music">
+          <span class="mb-ico">🎼</span>
+          <span class="mb-txt"><b>음악 라이브러리 · Suno AI</b><small>오케스트라 BGM 10종 · 캐릭터 테마 · Suno 업로드</small></span>
+        </button>
+        <button class="menu-btn" id="btn-go-settings">
+          <span class="mb-ico">⚙</span>
+          <span class="mb-txt"><b>설정</b><small>그래픽 · 사운드 · 백업/복원</small></span>
+        </button>
+      </nav>
+
+      <div class="menu-lineup" id="menu-lineup" aria-label="출전 영웅"></div>
+      <footer class="menu-foot">HEROES: RISE OF LEGENDS v2.0 · 7 영웅 실전 / 31 영웅 도감 · 무기 4등급 · 특성 트리 · 일일 미션 · 업적 · 랜덤 보스</footer>
+    </div>
+  </section>
+
+  <!-- ==================== 작전 선택 (스테이지) ==================== -->
+  <section id="screen-stages" class="screen" aria-label="작전 선택">
+    <div class="page">
+      <header class="page-head">
+        <button class="btn-back" data-back="menu" aria-label="뒤로">←</button>
+        <h2>작전 선택</h2>
+        <div class="page-cur" id="cur-stages"></div>
+      </header>
+      <div class="page-body" id="stages-body"></div>
+    </div>
+  </section>
+
+  <!-- ==================== 영웅 선택 3D ==================== -->
+  <section id="screen-select" class="screen" aria-label="영웅 선택 3D">
+    <div class="page">
+      <header class="page-head">
+        <button class="btn-back" data-back="menu" aria-label="뒤로">←</button>
+        <h2>영웅 선택 · 3D 미리보기</h2>
+        <div class="page-cur" id="cur-select"></div>
+      </header>
+      <div class="page-body" id="select-body"></div>
+    </div>
+  </section>
+
+  <!-- ==================== 미션 · 업적 ==================== -->
+  <section id="screen-missions" class="screen" aria-label="미션 · 업적">
+    <div class="page">
+      <header class="page-head">
+        <button class="btn-back" data-back="menu" aria-label="뒤로">←</button>
+        <h2>미션 · 업적</h2>
+        <div class="page-cur" id="cur-missions"></div>
+      </header>
+      <div class="page-body" id="missions-body"></div>
+    </div>
+  </section>
+
+  <!-- ==================== 영웅 관리 ==================== -->
+  <section id="screen-heroes" class="screen" aria-label="영웅 관리">
+    <div class="page">
+      <header class="page-head">
+        <button class="btn-back" data-back="menu" aria-label="뒤로">←</button>
+        <h2>영웅 관리</h2>
+        <div class="page-cur" id="cur-heroes"></div>
+      </header>
+      <div class="page-body" id="heroes-body"></div>
+    </div>
+  </section>
+
+  <!-- ==================== 팀 편성 ==================== -->
+  <section id="screen-team" class="screen" aria-label="팀 편성">
+    <div class="page">
+      <header class="page-head">
+        <button class="btn-back" data-back="menu" aria-label="뒤로">←</button>
+        <h2>팀 편성</h2>
+        <div class="page-cur" id="cur-team"></div>
+      </header>
+      <div class="page-body" id="team-body"></div>
+    </div>
+  </section>
+
+  <!-- ==================== 장비 ==================== -->
+  <section id="screen-equip" class="screen" aria-label="장비 인벤토리">
+    <div class="page">
+      <header class="page-head">
+        <button class="btn-back" data-back="menu" aria-label="뒤로">←</button>
+        <h2>장비</h2>
+        <div class="page-cur" id="cur-equip"></div>
+      </header>
+      <div class="page-body" id="equip-body"></div>
+    </div>
+  </section>
+
+  <!-- ==================== 도감 ==================== -->
+  <section id="screen-codex" class="screen" aria-label="도감">
+    <div class="page">
+      <header class="page-head">
+        <button class="btn-back" data-back="menu" aria-label="뒤로">←</button>
+        <h2>도감</h2>
+        <div class="page-cur" id="cur-codex"></div>
+      </header>
+      <div class="page-body" id="codex-body"></div>
+    </div>
+  </section>
+
+  <!-- ==================== 음악 라이브러리 · Suno AI ==================== -->
+  <section id="screen-music" class="screen" aria-label="음악 라이브러리 Suno AI 연계">
+    <div class="page">
+      <header class="page-head">
+        <button class="btn-back" data-back="menu" aria-label="뒤로">←</button>
+        <h2>음악 라이브러리 · Suno AI 연계</h2>
+        <div class="page-cur" id="cur-music"></div>
+      </header>
+      <div class="page-body" id="music-body"></div>
+    </div>
+  </section>
+
+  <!-- ==================== 설정 ==================== -->
+  <section id="screen-settings" class="screen" aria-label="설정">
+    <div class="page">
+      <header class="page-head">
+        <button class="btn-back" data-back="menu" aria-label="뒤로">←</button>
+        <h2>설정</h2>
+        <div class="page-cur" id="cur-settings"></div>
+      </header>
+      <div class="page-body" id="settings-body"></div>
+    </div>
+  </section>
+
+  <!-- ==================== 전투 ==================== -->
+  <section id="screen-battle" class="screen" aria-label="전투">
+    <canvas id="battle-canvas"></canvas>
+    <canvas id="battle3d-canvas" aria-hidden="true"></canvas>
+    <div id="battle-vignette" aria-hidden="true"></div>
+    <div id="battle-edge" aria-hidden="true"></div>
+    <div id="dmg-layer" aria-hidden="true"></div>
+    <div id="battle-hud">
+      <div class="hud-top">
+        <button id="btn-pause" class="hud-btn" aria-label="일시정지">❚❚</button>
+        <div class="hud-stage">
+          <div class="hud-stage-name"><span id="hud-mode-tag">CH.1</span><b id="hud-stage-name">-</b></div>
+          <div class="progress-track"><div id="hud-progress-fill"></div><span id="hud-progress-label">0%</span></div>
+        </div>
+        <div class="hud-gold"><span>🪙</span><b id="hud-gold-val">0</b></div>
+      </div>
+      <div class="hud-teamhp">
+        <span class="hud-label">팀 체력</span>
+        <div class="hpbar"><div id="hud-teamhp-lag"></div><div id="hud-teamhp-fill"></div></div>
+        <span id="hud-teamhp-text" class="hud-num">0 / 0</span>
+      </div>
+      <div id="hud-hero-gauge" class="hero-gauge hidden" aria-label="영웅 게이지">
+        <div class="hg-top"><span class="hg-label" id="hg-label">분노 게이지</span><span class="hg-val" id="hg-val">0%</span></div>
+        <div class="hg-bar"><i id="hg-fill"></i></div>
+        <div class="hg-pips" id="hg-pips"></div>
+      </div>
+      <div id="boss-bar" class="boss-bar hidden">
+        <div class="boss-bar-top">
+          <span class="boss-tag">BOSS</span><b id="boss-name">DESTROYER</b>
+          <span id="boss-phase-label">PHASE 1</span>
+        </div>
+        <div class="boss-hp" id="boss-hp">
+          <div id="boss-hp-fill"></div>
+          <i class="mark" style="left:70%"></i><i class="mark" style="left:40%"></i><i class="mark" style="left:10%"></i>
+        </div>
+      </div>
+      <div id="hud-combo" class="hud-combo"><b id="hud-combo-num">0</b><span>COMBO</span></div>
+      <div id="hud-wave" class="hud-wave hidden"></div>
+      <div id="hud-banner" class="hud-banner"></div>
+      <div id="hud-phase-toast" class="hud-phase-toast"></div>
+      <div id="hud-event-banner" class="hud-event-banner" aria-live="polite"><small id="heb-sub"></small><b id="heb-title"></b></div>
+      <div id="hud-event-chips">
+        <span id="hud-rage-chip" class="ev-chip rage hidden">🔥 RAGE MODE <b id="rage-chip-t">0.0s</b></span>
+        <span id="hud-survival-chip" class="ev-chip survival hidden">⏱ 생존 미션 <b id="survival-chip-t">0.0s</b></span>
+        <span id="hud-support-chip" class="ev-chip support hidden">🆘 긴급 지원 <b id="support-chip-t">0/5</b></span>
+      </div>
+      <div id="hud-killstreak" class="hud-killstreak"></div>
+    </div>
+
+    <div id="event-blackout" aria-hidden="true">
+      <div class="eb-inner">
+        <div class="eb-tag" id="eb-tag">WARNING</div>
+        <div class="eb-title" id="eb-title">BOSS RAID</div>
+        <div class="eb-sub" id="eb-sub"></div>
+      </div>
+    </div>
+
+    <div id="battle-controls">
+      <div class="ctl-left">
+        <div id="joystick" class="joystick" aria-label="이동 조이스틱">
+          <div class="joy-base"></div>
+          <div id="joy-knob" class="joy-knob"></div>
+        </div>
+        <div class="ctl-left-col">
+          <button id="btn-dodge" class="ctl-pill" aria-label="회피">회피<kbd>Space</kbd><span class="cd" id="dodge-cd"></span></button>
+          <button id="btn-auto-adv" class="ctl-chip on">자동 전진 ON</button>
+          <button id="btn-auto-atk" class="ctl-chip">자동 공격 OFF</button>
+        </div>
+      </div>
+
+      <div id="swap-bar" class="swap-bar" aria-label="영웅 교체"></div>
+
+      <div class="ctl-right">
+        <button id="btn-ult" class="ctl-btn ult" aria-label="궁극기">
+          <span class="cb-ico">✦</span><span class="cb-name">궁극기</span><kbd>R</kbd>
+          <div class="cb-gauge"><i id="ult-gauge"></i></div>
+          <div class="cb-cd" id="ult-cd"></div>
+        </button>
+        <button id="btn-active" class="ctl-btn active" aria-label="액티브 스킬">
+          <span class="cb-ico">◈</span><span class="cb-name" id="lbl-active">액티브</span><kbd>K</kbd>
+          <div class="cb-cd" id="active-cd"></div>
+        </button>
+        <button id="btn-special" class="ctl-btn special" aria-label="특수 스킬">
+          <span class="cb-ico">◎</span><span class="cb-name" id="lbl-special">특수</span><kbd>L</kbd>
+          <div class="cb-cd" id="special-cd"></div>
+        </button>
+        <button id="btn-skill3" class="ctl-btn skill3" aria-label="스킬 3">
+          <span class="cb-ico">◈</span><span class="cb-name" id="lbl-skill3">스킬3</span><kbd>U</kbd>
+          <div class="cb-cd" id="skill3-cd"></div>
+        </button>
+        <button id="btn-attack" class="ctl-btn attack" aria-label="기본 공격">
+          <span class="cb-ico">⚔</span><span class="cb-name" id="lbl-basic">공격</span><kbd>J</kbd>
+        </button>
+      </div>
+    </div>
+
+    <div id="battle-flash"></div>
+
+    <div id="ult-cutin" class="ult-cutin hidden">
+      <img id="cutin-img" alt="" />
+      <div id="cutin-empty" class="cutin-empty" style="display:none"></div>
+      <div class="cutin-text"><small id="cutin-sub"></small><b id="cutin-name"></b></div>
+    </div>
+
+    <div id="boss-intro" class="boss-intro hidden">
+      <div class="boss-intro-bars"><i></i><i></i></div>
+      <div class="warning-stripe"></div>
+      <div class="boss-warning">WARNING</div>
+      <div class="boss-intro-content">
+        <img id="boss-intro-img" src="./assets/boss_destroyer.jpg" alt="DESTROYER" />
+        <div class="boss-intro-name" id="boss-intro-name">DESTROYER</div>
+        <div class="boss-intro-sub" id="boss-intro-sub">거대 파괴 로봇 접근 중</div>
+      </div>
+    </div>
+
+    <div id="battle-overlay" class="battle-overlay hidden"></div>
+  </section>
+
+  <div id="modal-root"></div>
+  <div id="toast-root"></div>
+</div>
+
+<script src="./js/data.js"></script>
+<script src="./js/v2_data.js"></script>
+<script src="./js/audio.js"></script>
+<script src="./js/musiclib.js"></script>
+<script src="./js/save.js"></script>
+<script src="./js/vendor/three.min.js"></script>
+<script src="./js/hero3d.js"></script>
+<script src="./js/gl3d.js"></script>
+<script src="./js/battle3d.js"></script>
+<script src="./js/battle.js"></script>
+<script src="./js/ui.js"></script>
+<script src="./js/v2_ui.js"></script>
+<script src="./js/music_ui.js"></script>
+<script src="./js/main.js"></script>
+<script>
+/* 정적 웹(GitHub Pages · file://)에서만 🏠 대문 링크 표시 — 미니앱(Pickle 앱 내)에서는 숨김 */
+try { if (/github\.io$/i.test(location.hostname) || location.protocol === 'file:') document.querySelectorAll('.gh-home').forEach(function (a) { a.hidden = false; }); } catch (e) { }
+</script>
+</body>
+</html>

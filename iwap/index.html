@@ -430,6 +430,8 @@ details.scn .body ul{margin:0;padding-left:17px;font-size:12px;line-height:1.55}
 }
 @media (max-width:560px){
   .topbar .eyebrow{font-size:9.5px;letter-spacing:.1em}
+  .topbar #tb-mode{display:none}
+  .topbar .t-ttl{min-width:96px}
   .g2,.g3,.g4{grid-template-columns:1fr}
   .span2{grid-column:auto}
   .sgrid{grid-template-columns:1fr}
@@ -1699,7 +1701,7 @@ function diagnose(cfg, sensors, tanks, chems, balance, corr, intervalMin) {
       null, '간헐 운전 정상 상한(40 m³/h) 기준의 계산값이며, 실제 처리한계는 운전 조건에 따라 다름'));
   } else {
     var evNorm = [], notes2 = [];
-    if (V('in_q') != null) evNorm.push('유입유량 ' + fmtN(V('in_q') || 0, 1, 'm³/h') + ' — 정상 상한 ' + fmtN(flowUpper, 1, 'm³/h') + ' 이내 (정상 10~40 m³/h, 대기 0 포함)');
+    if (V('in_q') != null) evNorm.push('유입유량 ' + fmtN(V('in_q') || 0, 1, 'm³/h') + ' — 정상 상한 ' + fmtN(flowUpper, 1, 'm³/h') + ' 이내 (정상 0~40 m³/h, 대기 0 포함)');
     if (outFlowS && outFlowS.value != null) evNorm.push('방류유량 ' + fmtN(outFlowS.value, 1, 'm³/h') + ' — 정상 상한 ' + fmtN(outUpper, 1, 'm³/h') + ' 이내');
     if (V('in_q') == null) notes2.push('유입유량 데이터 없음');
     if (!(outFlowS && outFlowS.value != null)) notes2.push('방류유량 데이터 없음');
@@ -4215,7 +4217,7 @@ function renderPresent() {
   kpis += presKpiHtml({lb: '유입유량', val: inq && inq.value != null ? fmt(inq.value, 2) : '—', unit: inq ? inq.unit : '', st: inq ? inq.status : 'unknown',
     sub: inq && inq.value != null ? srcBadge(inq.source) + '<span>정상 상한 대비 ' + fmt(inq.value / ((inq.limits && inq.limits.normal && inq.limits.normal[1]) || 40) * 100, 0) + '%</span>' : (inq ? '<span>데이터 없음</span>' : '')});
   kpis += presKpiHtml({lb: '방류유량', val: outq && outq.value != null ? fmt(outq.value, 2) : '—', unit: outq ? outq.unit : '', st: outq ? outq.status : 'unknown',
-    sub: outq ? srcBadge(outq.source) + '<span>정상 10~40 m³/h</span>' : ''});
+    sub: outq ? srcBadge(outq.source) + '<span>정상 0~40 m³/h(운전 10~40)</span>' : ''});
   kpis += presKpiHtml({lb: '방류 pH', val: outph && outph.value != null ? fmt(outph.value, 2) : '—', unit: '', st: outph ? outph.status : 'unknown',
     sub: outph && outph.value != null ? phPillHtml(outph.value) + srcBadge(outph.source) : ''});
   kpis += presKpiHtml({lb: '집수조 수위', val: sump && sump.level != null ? fmt(sump.level, 1) : '—', unit: '%', st: sump ? (sump.status || 'unknown') : 'unknown',
@@ -4298,7 +4300,7 @@ function renderDash() {
   var sub = (A.composite.summary || '') + ' · 데이터: ' + ds.mode_label + ' · 기준 시각 ' + (ds.last_ts || '—');
   if (LIVE.on && LIVE.scen !== 'normal') {
     head = '데모 연출 — ' + (SCEN_LABEL[LIVE.scen] || LIVE.scen);
-    sub = '화면 시연용 가상 값이 흐르는 중입니다(AI 판정·경보 이력에는 반영되지 않음). ' + sub;
+    sub = '화면 시연용 가상 값이 흐르는 중입니다(정지·초기화 시 실측 기준으로 복귀). ' + sub;
   }
 
   var h = '';
@@ -4475,7 +4477,7 @@ function buildPfdSvgLegacy() {
   var col = function (st) { return {normal: '#059669', caution: '#D97706', warning: '#EA580C', danger: '#DC2626'}[st] || '#64748B'; };
   g.push('<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0891B2"/></marker><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#D97706"/></marker></defs>');
   g.push('<text x="' + PL + '" y="24" font-size="14" font-weight="800" style="fill:var(--tx)">HF 폐수처리장 공정 흐름 — ' + esc(A.facility.name) + '</text>');
-  g.push('<text x="' + PL + '" y="42" font-size="10.5" style="fill:var(--tx3)">설계 200 m³/d · 간헐 운전 정상 10~40 m³/h(대기 0) · 액체 계통 S-1101 → S-1107 → C-1401/1402 → S-1401 · 약품 D-1701~1704 · 슬러지 S-1501 → DH-1501</text>');
+  g.push('<text x="' + PL + '" y="42" font-size="10.5" style="fill:var(--tx3)">설계 200 m³/d · 간헐 운전 정상 0~40 m³/h(운전 10~40, 대기 0) · 액체 계통 S-1101 → S-1107 → C-1401/1402 → S-1401 · 약품 D-1701~1704 · 슬러지 S-1501 → DH-1501</text>');
   // inlet arrow + labels (left margin)
   var inq = A.roles.in_q ? s[A.roles.in_q] : null;
   g.push('<path d="M8,' + (by + 78) + ' L' + (PL - 4) + ',' + (by + 78) + '" stroke="#0891B2" stroke-width="3.2" fill="none" marker-end="url(#ar)"/>');
@@ -4605,7 +4607,7 @@ function renderPfd() {
   var inq = A.roles.in_q ? A.sensors[A.roles.in_q] : null, outq = A.roles.out_q ? A.sensors[A.roles.out_q] : null;
   if (inq && outq) {
     var flowRefs = limitRefs(inq).filter(function (r) { return r.label.indexOf('정상 상한') === 0 || r.label.indexOf('경고 상한') === 0; });
-    h += '<section class="sec card"><div class="ch"><span>유입·방류 유량 추이</span><small>FT-1101 vs FT-1401 · 간헐 운전 정상 10~40 m³/h(대기 0)</small></div><div class="chart-wrap">' +
+    h += '<section class="sec card"><div class="ch"><span>유입·방류 유량 추이</span><small>FT-1101 vs FT-1401 · 간헐 운전 정상 0~40 m³/h(운전 10~40, 대기 0)</small></div><div class="chart-wrap">' +
       chartBuild({series: [{name: '유입 FT-1101', color: '#0891B2', data: inq.series}, {name: '방류 FT-1401', color: '#0D7377', data: outq.series}],
         forecast: null, horizons: [], refs: flowRefs, band: null, unit: 'm³/h', decimals: 2, height: 250, label: '유입·방류 유량 추이'}) +
       '</div><div class="legend"><span><i style="border-top-color:#0891B2"></i>유입 FT-1101</span><span><i style="border-top-color:#0D7377"></i>방류 FT-1401</span>' + flowRefs.map(function (r) { return '<span><i class="' + (r.dash ? 'dash' : '') + '" style="border-top-color:' + r.color + '"></i>' + esc(r.label) + ' m³/h</span>'; }).join('') + '</div></section>';
@@ -5058,7 +5060,7 @@ function renderInput() {
       '<div class="kv"><span class="k">자동 저장</span><span class="v">' + (BACKEND.ok ? '서버 DB(iwap.db)' : 'localStorage + IndexedDB' + (S.lastSaved ? ' · ' + esc(S.lastSaved) : '')) + '</span></div>' +
       (ds.data_mode === 'sim' || ds.data_mode === 'mixed'
         ? '<div class="notice warn mt">⚠ ' + esc(ds.mode_label) + ' — 현재 값은 SCADA/PLC 실계측이 아닌 보존 스냅샷(시뮬레이션)입니다. 실제 운영에서는 엑셀 업로드·수기 입력으로 실측값을 추가하십시오.</div></div>'
-        : '<div class="notice info mt">▷ ' + esc(ds.mode_label) + ' — 업로드·수기·API로 저장된 실측 데이터를 분석합니다. (출처: ' + Object.keys(ds.sources).filter(function (k) { return ds.sources[k]; }).map(function (k) { return ({sim: '시뮬레이션', upload: '업로드', manual: '수기', api: 'API'}[k] || k) + ' ' + fmtInt(ds.sources[k]); }).join(' · ') + ')</div></div>');
+        : '<div class="notice info mt">▷ ' + esc(ds.mode_label) + ' — 업로드·수기·API로 저장된 실측 데이터를 분석합니다. (출처: ' + Object.keys(ds.sources).filter(function (k) { return ds.sources[k]; }).map(function (k) { return ({sim: '시뮬레이션', upload: '업로드', manual: '수기', api: 'API'}[k] || k) + ' ' + fmtInt(ds.sources[k]); }).join(' · ') + ')' + (ds.data_mode === 'measured' ? ' · SCADA/PLC 실시간 연동값이 아닌 업로드/저장 스냅샷입니다.' : '') + '</div></div>');
     h += '<div class="card" style="border-color:var(--dan-line)"><div class="ch"><span style="color:var(--dan)">데이터 초기화</span></div><div class="small mb">추가한 업로드·수기 값 / 경보 이력 / 기준값 변경을 되돌립니다. 되돌릴 수 없습니다.</div>' +
       '<div class="row wrap"><button class="btn sm danger" data-act="reset-data" data-arg="readings">추가 데이터·경보 초기화</button><button class="btn sm" data-act="reset-data" data-arg="all">기준값까지 초기화</button></div></div>';
   }
@@ -6270,7 +6272,7 @@ function gauss() { var u = 0, v = 0; while (!u) u = Math.random(); while (!v) v 
 S.dev = false; S.devTaps = 0; S.devTapAt = 0; S.devFails = 0; S.devLog = [];
 var DEVPW_KEY = 'iwap.v3.dev.pw', TUNE_KEY = 'iwap.v3.tune';
 var TUNE = {minTrend: 12, minIso: 24, ewma: 0.3, isoT: 0.62, period: 1500, noise: 1.0};
-var DEVX = {rows: []};
+var DEVX = {rows: [], alertsSnap: null};
 
 function devLog(msg, kind) {
   var t = new Date(), p = function (n) { return String(n).padStart(2, '0'); };
@@ -6429,14 +6431,22 @@ function liveStop() {
   LIVE.on = false;
   if (LIVE.tid) clearInterval(LIVE.tid);
   LIVE.tid = null;
-  devLog('LIVE 스트림 정지');
-  render(); toast('실시간 스트림을 멈췄습니다', 'ok');
+  var nClear = _clearInjected();
+  if (nClear) rebuildData();
+  LIVE.scen = 'normal';
+  liveBaseline();
+  devLog('LIVE 스트림 정지' + (nClear ? ' · 임시 주입 ' + nClear + '값 제거' : ''));
+  render(); toast('실시간 스트림을 멈췄습니다 — 실측 데이터로 복귀했습니다', 'ok');
 }
 function _clearInjected() {
-  if (!DEVX.rows.length) return 0;
-  var set = DEVX.rows;
-  READINGS = READINGS.filter(function (r) { return set.indexOf(r) < 0; });
+  if (!DEVX.rows.length && !DEVX.alertsSnap) return 0;
+  var set = DEVX.rows || [];
+  if (set.length) READINGS = READINGS.filter(function (r) { return set.indexOf(r) < 0; });
   DEVX.rows = [];
+  if (DEVX.alertsSnap) {
+    ALERTS = DEVX.alertsSnap; DEVX.alertsSnap = null;
+    try { lsSet(LS.alerts, ALERTS); } catch (e) {}
+  }
   return set.length;
 }
 function liveScenario(k) {
@@ -6669,7 +6679,7 @@ function buildPfdSvg() {
   defs.push('<pattern id="hatch" width="7" height="7" patternTransform="rotate(45)" patternUnits="userSpaceOnUse"><line x1="0" y1="0" x2="0" y2="7" stroke="var(--line2)" stroke-width="1.4" opacity=".55"/></pattern>');
 
   g.push('<text x="' + PL + '" y="26" font-size="14.5" font-weight="800" style="fill:var(--tx)">HF 폐수처리장 실시간 공정 흐름 — ' + esc(A.facility.name) + '</text>');
-  g.push('<text x="' + PL + '" y="44" font-size="10.5" style="fill:var(--tx3)">설계 200 m³/d · 간헐 운전 정상 10~40 m³/h(대기 0) · S-1101 → S-1107 → C-1401/1402 → S-1401 · 약품 D-1701~1704 · 슬러지 S-1501 → DH-1501 · 유량이 크면 흐름이 빨라집니다</text>');
+  g.push('<text x="' + PL + '" y="44" font-size="10.5" style="fill:var(--tx3)">설계 200 m³/d · 간헐 운전 정상 0~40 m³/h(운전 10~40, 대기 0) · S-1101 → S-1107 → C-1401/1402 → S-1401 · 약품 D-1701~1704 · 슬러지 S-1501 → DH-1501 · 유량이 크면 흐름이 빨라집니다</text>');
 
   /* ---- 약품 탱크 (수직 게이지 + 실시간 잔량) */
   var cw = 214, chh = 100, cy = 60;
@@ -7017,11 +7027,9 @@ ACTIONS['dev-pwsave'] = function () {
 };
 ACTIONS['dev-inject'] = function (k) { devInject(k); };
 ACTIONS['dev-clear'] = function () {
-  if (!DEVX.rows.length) { toast('주입한 데이터가 없습니다'); return; }
-  var set = DEVX.rows;
-  READINGS = READINGS.filter(function (r) { return set.indexOf(r) < 0; });
-  DEVX.rows = [];
-  devLog('주입 데이터 제거 — ' + set.length + '값', 'w');
+  if (!DEVX.rows.length && !DEVX.alertsSnap) { toast('주입한 데이터가 없습니다'); return; }
+  var n = _clearInjected();
+  devLog('주입 데이터 제거 — ' + n + '값', 'w');
   rebuildData(); render(); toast('주입 데이터를 되돌렸습니다', 'ok');
 };
 ACTIONS['dev-tune-reset'] = function () {
@@ -7104,6 +7112,7 @@ function devInject(kind, silent) {
     }
   });
   if (!rows.length) { toast('주입할 태그가 없습니다', 'err'); return; }
+  if (!DEVX.alertsSnap) { try { DEVX.alertsSnap = JSON.parse(JSON.stringify(ALERTS || [])); } catch (e) { DEVX.alertsSnap = []; } }
   rows.forEach(function (r) { READINGS.push(r); DEVX.rows.push(r); });
   devLog('시나리오 강제 주입 — ' + (SCEN_LABEL[kind] || kind) + ' · ' + rows.length + '값 (임시 · 저장 안 함)', 'k');
   rebuildData();
