@@ -3,117 +3,357 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<meta name="theme-color" content="#101a3a" />
-<title>ECO INTELLIGENCE</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%B0%3C/text%3E%3C/svg%3E" />
+<meta name="theme-color" content="#0b1020" />
+<meta name="description" content="JuGu 통합 포털 — JUGU 실무 6종 · GAME(study) 5종 · SUVIOL AI RULES" />
+<title>JuGu 통합 포털 · ECO INTELLIGENCE</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%BF%3C/text%3E%3C/svg%3E" />
 <style>
   :root {
-    --bg: #0d1220;
-    --card: #182136;
-    --card-2: #1f2b47;
-    --text: #f3f6ff;
-    --muted: #9aa7c7;
+    --bg: #0b1020;
+    --panel: #121b33;
+    --card: #1a2542;
+    --card-2: #223057;
+    --text: #f2f5ff;
+    --muted: #a3b0d1;
+    --line: rgba(255,255,255,0.11);
     --accent: #7cc4ff;
-    --border: rgba(255,255,255,0.12);
+    --jugu: #7cc4ff;
+    --game: #ffc857;
+    --suviol-red: #ff4d4d;
+    --suviol-yellow: #ffd23f;
+    --suviol-green: #2ee66b;
+    --radius: 20px;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
   body {
     min-height: 100dvh;
-    background: radial-gradient(1200px 600px at 50% -10%, #22335e 0%, var(--bg) 60%);
+    background:
+      radial-gradient(1100px 520px at 50% -12%, #1f3160 0%, rgba(11,16,32,0) 62%),
+      var(--bg);
     color: var(--text);
-    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif;
-    display: flex;
-    justify-content: center;
-    padding: 28px 16px calc(32px + env(safe-area-inset-bottom));
+    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    line-height: 1.45;
   }
-  main { width: 100%; max-width: 560px; }
-  h1 { font-size: 1.55rem; margin: 8px 0 4px; letter-spacing: -0.01em; }
-  p.sub { margin: 0 0 22px; color: var(--muted); font-size: 0.95rem; }
-  h2 { font-size: 0.95rem; color: var(--muted); font-weight: 600; margin: 26px 4px 10px; letter-spacing: 0.02em; }
-  h2:first-of-type { margin-top: 0; }
-  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .wrap {
+    width: 100%;
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 28px 16px calc(36px + env(safe-area-inset-bottom));
+  }
+
+  /* ── 헤더 ── */
+  .head { display: flex; align-items: center; gap: 12px; margin: 4px 4px 22px; }
+  .logo {
+    flex: none; width: 48px; height: 48px; border-radius: 14px;
+    display: grid; place-items: center;
+    background: linear-gradient(145deg, #2a4a8f, #16264c);
+    border: 1px solid var(--line);
+    font-size: 1.5rem;
+  }
+  .head h1 { margin: 0; font-size: 1.45rem; letter-spacing: -0.02em; line-height: 1.2; }
+  .head p { margin: 3px 0 0; color: var(--muted); font-size: 0.86rem; }
+
+  /* ── 최상위 3분류 스위처 ── */
+  .switcher {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 300px);
+    gap: 12px;
+    align-items: stretch;
+    margin-bottom: 0;
+  }
+  .folders {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .folder-tab {
+    appearance: none;
+    display: flex; align-items: center; gap: 12px;
+    width: 100%; min-height: 68px;
+    padding: 12px 16px;
+    border: 1px solid var(--line);
+    border-bottom-color: transparent;
+    border-radius: 18px 18px 0 0;
+    background: rgba(26,37,66,0.55);
+    color: var(--muted);
+    font: inherit; text-align: left; cursor: pointer;
+    transition: background .15s ease, color .15s ease, border-color .15s ease, transform .1s ease;
+  }
+  .folder-tab:hover { background: rgba(34,48,87,0.75); color: var(--text); }
+  .folder-tab:active { transform: scale(.985); }
+  .folder-tab:focus-visible, .suviol:focus-visible, a.card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .folder-tab .tab-ico { flex: none; font-size: 1.45rem; line-height: 1; }
+  .folder-tab .tab-txt { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .folder-tab strong { font-size: 1.08rem; letter-spacing: -0.01em; white-space: nowrap; }
+  .folder-tab small { font-size: 0.8rem; opacity: .92; }
+  .folder-tab[aria-selected="true"] {
+    background: var(--panel);
+    color: var(--text);
+    border-color: var(--line);
+    position: relative;
+    z-index: 1;
+    box-shadow: 0 -3px 0 0 var(--tab-accent, var(--jugu)) inset;
+  }
+  .folder-tab[data-tab="jugu"] { --tab-accent: var(--jugu); }
+  .folder-tab[data-tab="game"] { --tab-accent: var(--game); }
+  .folder-tab[aria-selected="true"] strong { color: var(--tab-accent); }
+
+  /* SUVIOL: 폴더가 아닌 단독 미니웹 바로가기 */
+  .suviol {
+    position: relative;
+    display: flex; flex-direction: column; justify-content: center; gap: 3px;
+    min-height: 68px;
+    padding: 12px 16px 14px;
+    border-radius: 18px;
+    border: 1.5px solid rgba(255,210,63,0.55);
+    background: linear-gradient(160deg, #172554 0%, #0e1836 100%);
+    color: var(--text); text-decoration: none;
+    overflow: hidden;
+    transition: transform .12s ease, border-color .15s ease, box-shadow .15s ease;
+  }
+  .suviol::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px;
+    background: linear-gradient(90deg, var(--suviol-red) 0 33.3%, var(--suviol-yellow) 33.3% 66.6%, var(--suviol-green) 66.6% 100%);
+  }
+  .suviol:hover { border-color: var(--suviol-yellow); transform: translateY(-1px); box-shadow: 0 8px 24px rgba(0,0,0,0.28); }
+  .suviol:active { transform: scale(.99); }
+  .suviol .badge {
+    align-self: flex-start;
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 1px 8px; border-radius: 999px;
+    background: rgba(46,230,107,0.16);
+    color: var(--suviol-green);
+    font-size: 0.72rem; font-weight: 700; letter-spacing: .02em;
+  }
+  .suviol strong { font-size: 1.02rem; letter-spacing: .01em; }
+  .suviol .go { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .suviol small { color: var(--muted); font-size: 0.8rem; min-width: 0; }
+  .suviol .arrow { flex: none; color: var(--suviol-yellow); font-weight: 700; font-size: 0.86rem; white-space: nowrap; }
+
+  /* ── 폴더 패널 ── */
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 0 var(--radius) var(--radius) var(--radius);
+    padding: 18px 16px 20px;
+  }
+  .panel[hidden] { display: none; }
+  .panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 2px 4px 14px; flex-wrap: wrap; }
+  .panel-head h2 { margin: 0; font-size: 1.06rem; letter-spacing: -0.01em; }
+  .panel-head h2 .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; vertical-align: 1px; }
+  #panel-jugu .dot { background: var(--jugu); }
+  #panel-game .dot { background: var(--game); }
+  .panel-head p { margin: 0; color: var(--muted); font-size: 0.82rem; }
+
+  ul.cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   a.card {
     display: flex; align-items: center; gap: 14px;
-    padding: 16px 18px;
+    height: 100%;
+    padding: 15px 16px;
     background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 18px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
     color: inherit; text-decoration: none;
     transition: transform .12s ease, background .12s ease, border-color .12s ease;
   }
   a.card:hover { background: var(--card-2); border-color: var(--accent); transform: translateY(-1px); }
   a.card:active { transform: scale(.985); }
   .ico {
-    flex: none; width: 48px; height: 48px; border-radius: 14px;
-    display: grid; place-items: center; font-size: 1.6rem;
-    background: rgba(124,196,255,0.14);
+    flex: none; width: 46px; height: 46px; border-radius: 13px;
+    display: grid; place-items: center; font-size: 1.5rem;
+    background: rgba(124,196,255,0.13);
   }
+  #panel-game .ico { background: rgba(255,200,87,0.14); }
   .txt { flex: 1; min-width: 0; }
-  .txt strong { display: block; font-size: 1.08rem; }
-  .txt span { display: block; color: var(--muted); font-size: 0.86rem; margin-top: 2px; }
-  .arrow { color: var(--accent); font-size: 1.2rem; }
-  footer { margin-top: 26px; color: var(--muted); font-size: 0.8rem; text-align: center; }
+  .txt strong { display: block; font-size: 1.04rem; letter-spacing: -0.01em; }
+  .txt span { display: block; color: var(--muted); font-size: 0.83rem; margin-top: 2px; word-break: keep-all; }
+  .arrow { flex: none; color: var(--accent); font-size: 1.15rem; }
+  #panel-game .arrow { color: var(--game); }
+
+  footer { margin-top: 22px; color: var(--muted); font-size: 0.78rem; text-align: center; }
+
+  /* ── 모바일 ── */
+  @media (max-width: 720px) {
+    .wrap { padding: 20px 14px calc(30px + env(safe-area-inset-bottom)); }
+    .head { margin-bottom: 16px; }
+    .switcher { grid-template-columns: 1fr; gap: 10px; }
+    .folders { gap: 8px; }
+    .folder-tab { min-height: 60px; padding: 10px 12px; gap: 8px; border-radius: 16px; border-bottom-color: var(--line); }
+    .folder-tab .tab-ico { font-size: 1.2rem; }
+    .folder-tab strong { font-size: 0.98rem; }
+    .folder-tab small { font-size: 0.74rem; }
+    .suviol { min-height: 62px; padding: 10px 14px 13px; border-radius: 16px; }
+    .panel { border-radius: 16px; padding: 14px 12px 16px; margin-top: 10px; }
+    ul.cards { grid-template-columns: 1fr; gap: 10px; }
+    a.card { padding: 13px 14px; gap: 12px; }
+    .ico { width: 42px; height: 42px; font-size: 1.35rem; border-radius: 12px; }
+    .txt strong { font-size: 1rem; }
+  }
+  @media (max-width: 360px) {
+    .folder-tab { flex-direction: column; align-items: flex-start; gap: 3px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
 </style>
 </head>
 <body>
-<main>
-  <h1>🌿 ECO INTELLIGENCE</h1>
-  <p class="sub">환경·안전 AI 솔루션</p>
+<div class="wrap">
+  <header class="head">
+    <div class="logo" aria-hidden="true">🌿</div>
+    <div>
+      <h1>JuGu 통합 포털</h1>
+      <p>ECO INTELLIGENCE · 실무 6종 · GAME(study) 5종 · SUVIOL AI RULES</p>
+    </div>
+  </header>
 
-  <ul>
-    <li>
-      <a class="card" href="./iwap/">
-        <div class="ico">🏭</div>
-        <div class="txt"><strong>IWAP 폐수처리장 AI 이상예지</strong><span>실시간 공정도·3D 디지털 트윈·이상예지 (v2.0)</span></div>
-        <div class="arrow">→</div>
-      </a>
-    </li>
-    <li>
-      <a class="card" href="./irp/">
-        <div class="ico">🦺</div>
-        <div class="txt"><strong>IRP 지능형 위험성평가</strong><span>위험성평가 작성·점검·원본 양식(.xlsx) 내보내기 (v1.7)</span></div>
-        <div class="arrow">→</div>
-      </a>
-    </li>
-    <li>
-      <a class="card" href="./itp/">
-        <div class="ico">📈</div>
-        <div class="txt"><strong>ITP TOC 예측 관제</strong><span>폐수처리 방류수 TOC 예측</span></div>
-        <div class="arrow">→</div>
-      </a>
-    </li>
-    <li>
-      <a class="card" href="./eco-calc/">
-        <div class="ico">🧮</div>
-        <div class="txt"><strong>ECO-CALC PRO</strong><span>환경엔지니어 실무 계산기 41종</span></div>
-        <div class="arrow">→</div>
-      </a>
-    </li>
-    <li>
-      <a class="card" href="./eis/">
-        <div class="ico">🌍</div>
-        <div class="txt"><strong>EIS 환경 인텔리전스</strong><span>환경 법령·입찰·뉴스 통합 정보</span></div>
-        <div class="arrow">→</div>
-      </a>
-    </li>
-    <li>
-      <a class="card" href="./eco-law-qa/">
-        <div class="ico">⚖️</div>
-        <div class="txt"><strong>ECO-LAW Q&amp;A</strong><span>환경 안전 6대 질의응답 + 실시간 법령 AI</span></div>
-        <div class="arrow">→</div>
-      </a>
-    </li>
-    <li>
-      <a class="card" href="./suviol-ai-rules/">
-        <div class="ico">📘</div>
-        <div class="txt"><strong>SUVIOL AI RULES</strong><span>사내 규정 검색 시스템 — 가상 테스트 규정</span></div>
-        <div class="arrow">→</div>
-      </a>
-    </li>
-  </ul>
+  <nav class="switcher" aria-label="대분류 선택">
+    <div class="folders" role="tablist" aria-label="폴더">
+      <button class="folder-tab" type="button" role="tab" id="tab-jugu" aria-controls="panel-jugu" aria-selected="true" data-tab="jugu">
+        <span class="tab-ico" aria-hidden="true">🗂️</span>
+        <span class="tab-txt"><strong>JUGU</strong><small>실무 6종 폴더</small></span>
+      </button>
+      <button class="folder-tab" type="button" role="tab" id="tab-game" aria-controls="panel-game" aria-selected="false" tabindex="-1" data-tab="game">
+        <span class="tab-ico" aria-hidden="true">🎮</span>
+        <span class="tab-txt"><strong>GAME(study)</strong><small>게임 5종 폴더</small></span>
+      </button>
+    </div>
+
+    <a class="suviol" href="./suviol-ai-rules/" aria-label="SUVIOL AI RULES 단독 미니웹 바로 열기">
+      <span class="badge">단독 미니웹 · 바로 열기</span>
+      <strong>SUVIOL AI RULES</strong>
+      <span class="go"><small>사내 규정 검색 시스템</small><span class="arrow">열기 →</span></span>
+    </a>
+  </nav>
+
+  <section class="panel" id="panel-jugu" role="tabpanel" aria-labelledby="tab-jugu">
+    <div class="panel-head">
+      <h2><span class="dot" aria-hidden="true"></span>JUGU · 실무 6종</h2>
+      <p>환경·안전 실무 AI 솔루션</p>
+    </div>
+    <ul class="cards">
+      <li>
+        <a class="card" href="./iwap/">
+          <div class="ico" aria-hidden="true">🏭</div>
+          <div class="txt"><strong>IWAP</strong><span>폐수처리장 AI 이상예지 · 실시간 공정도·3D 디지털 트윈 (v2.0)</span></div>
+          <div class="arrow" aria-hidden="true">→</div>
+        </a>
+      </li>
+      <li>
+        <a class="card" href="./irp/">
+          <div class="ico" aria-hidden="true">🦺</div>
+          <div class="txt"><strong>IRP</strong><span>지능형 위험성평가 · 원본 양식(.xlsx) 내보내기 (v1.7)</span></div>
+          <div class="arrow" aria-hidden="true">→</div>
+        </a>
+      </li>
+      <li>
+        <a class="card" href="./itp/">
+          <div class="ico" aria-hidden="true">📈</div>
+          <div class="txt"><strong>ITP</strong><span>방류수 TOC 예측 관제</span></div>
+          <div class="arrow" aria-hidden="true">→</div>
+        </a>
+      </li>
+      <li>
+        <a class="card" href="./eco-calc/">
+          <div class="ico" aria-hidden="true">🧮</div>
+          <div class="txt"><strong>ECO-CALC PRO</strong><span>환경엔지니어 실무 계산기 41종</span></div>
+          <div class="arrow" aria-hidden="true">→</div>
+        </a>
+      </li>
+      <li>
+        <a class="card" href="./eis/">
+          <div class="ico" aria-hidden="true">🌍</div>
+          <div class="txt"><strong>EIS</strong><span>환경 법령·입찰·뉴스 통합 인텔리전스</span></div>
+          <div class="arrow" aria-hidden="true">→</div>
+        </a>
+      </li>
+      <li>
+        <a class="card" href="./eco-law/">
+          <div class="ico" aria-hidden="true">⚖️</div>
+          <div class="txt"><strong>E-LAW Q&amp;A</strong><span>환경·안전 6대 분야 통합 질의응답 + 실시간 법령 AI</span></div>
+          <div class="arrow" aria-hidden="true">→</div>
+        </a>
+      </li>
+    </ul>
+  </section>
+
+  <section class="panel" id="panel-game" role="tabpanel" aria-labelledby="tab-game" hidden>
+    <div class="panel-head">
+      <h2><span class="dot" aria-hidden="true"></span>GAME(study) · 5종</h2>
+      <p>오프라인 정적 실행 · 설치 불필요</p>
+    </div>
+    <ul class="cards">
+      <li>
+        <a class="card" href="./pokemon-catch/">
+          <div class="ico" aria-hidden="true">🎯</div>
+          <div class="txt"><strong>포켓몬겟찬스</strong><span>포켓몬 수집·배틀 RPG</span></div>
+          <div class="arrow" aria-hidden="true">→</div>
+        </a>
+      </li>
+      <li>
+        <a class="card" href="./three-kingdoms/">
+          <div class="ico" aria-hidden="true">⚔️</div>
+          <div class="txt"><strong>삼국 대결 천하무쌍</strong><span>실존 장수 180명 턴제 전략 RPG</span></div>
+          <div class="arrow" aria-hidden="true">→</div>
+        </a>
+      </li>
+      <li>
+        <a class="card" href="./jihu-quest/">
+          <div class="ico" aria-hidden="true">🐉</div>
+          <div class="txt"><strong>지후 퀘스트</strong><span>공부할수록 강해지는 학습 RPG</span></div>
+          <div class="arrow" aria-hidden="true">→</div>
+        </a>
+      </li>
+      <li>
+        <a class="card" href="./pokemon-football/">
+          <div class="ico" aria-hidden="true">⚽</div>
+          <div class="txt"><strong>포켓몬 풋볼 아레나 3D</strong><span>3D 소커 RPG</span></div>
+          <div class="arrow" aria-hidden="true">→</div>
+        </a>
+      </li>
+      <li>
+        <a class="card" href="./hyper-dodge/">
+          <div class="ico" aria-hidden="true">🔥</div>
+          <div class="txt"><strong>하이퍼 피구 아레나 3D</strong><span>3D 피구 액션 아레나</span></div>
+          <div class="arrow" aria-hidden="true">→</div>
+        </a>
+      </li>
+    </ul>
+  </section>
 
   <footer>ECO INTELLIGENCE · JuGu</footer>
-</main>
+</div>
+
+<script>
+(function () {
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+  var panels = { jugu: document.getElementById('panel-jugu'), game: document.getElementById('panel-game') };
+  function select(name, focus) {
+    if (!panels[name]) name = 'jugu';
+    tabs.forEach(function (t) {
+      var on = t.getAttribute('data-tab') === name;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      if (on && focus) t.focus();
+    });
+    Object.keys(panels).forEach(function (k) { panels[k].hidden = k !== name; });
+    try { history.replaceState(null, '', name === 'game' ? '#game' : (name === 'jugu' ? '#jugu' : location.pathname + location.search)); } catch (e) {}
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { select(t.getAttribute('data-tab')); });
+    t.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        var next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+        select(next.getAttribute('data-tab'), true);
+      } else if (e.key === 'Home') { e.preventDefault(); select(tabs[0].getAttribute('data-tab'), true); }
+      else if (e.key === 'End') { e.preventDefault(); select(tabs[tabs.length - 1].getAttribute('data-tab'), true); }
+    });
+  });
+  if (location.hash === '#game') select('game');
+})();
+</script>
 </body>
 </html>
