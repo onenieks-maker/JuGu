@@ -1288,9 +1288,19 @@ async function aiGeminiDirect(system, userText, photos, jsonMode, maxTokens){
   const gen={temperature:0.2,maxOutputTokens:maxTokens||1800};
   if(jsonMode) gen.responseMimeType='application/json';
   if(model.indexOf('flash')>=0 && model.indexOf('lite')<0) gen.thinkingConfig={thinkingBudget:0};
-  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{
-    method:'POST', headers:{'Content-Type':'application/json','x-goog-api-key':key},
-    body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents:[{role:'user',parts:parts}],generationConfig:gen})});
+  /* 정적판 Gemini 직접 호출 타임아웃(45초) — 무응답 시 AbortController 로 중단 */
+  let ctl=null, tid=null;
+  try{ if(typeof AbortController!=='undefined'){ ctl=new AbortController(); tid=setTimeout(()=>{ try{ctl.abort();}catch(e){} }, 45000); } }catch(e){}
+  let r;
+  try{
+    r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{
+      method:'POST', headers:{'Content-Type':'application/json','x-goog-api-key':key},
+      body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents:[{role:'user',parts:parts}],generationConfig:gen}),
+      signal: ctl ? ctl.signal : undefined});
+  }catch(e){
+    if(e && (e.name==='AbortError' || /abort/i.test(String(e && e.message || '')))) throw new Error('AI 응답 시간 초과 (45초) — 네트워크 상태를 확인하고 다시 시도하세요');
+    throw e;
+  }finally{ if(tid){ clearTimeout(tid); tid=null; } }
   const d=await r.json().catch(()=>({}));
   if(!r.ok){ const msg=((d&&d.error&&d.error.message)||('HTTP '+r.status)); throw new Error(String(msg).slice(0,180)); }
   let text='';
