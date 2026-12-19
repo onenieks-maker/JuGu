@@ -1,0 +1,1990 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>JG:BEAT</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23060709'/%3E%3Ctext x='32' y='42' font-family='Arial,sans-serif' font-size='26' font-weight='800' text-anchor='middle' fill='%23DDE1E8'%3EJG%3C/text%3E%3C/svg%3E">
+<!--
+  JG:BEAT — Personal AI Music Library · JuGu
+  Look: a private listening room at midnight — black lacquer walls, brushed silver hardware,
+  album sleeves laid out on a single dark shelf. Ground #060709, surfaces #0E1014 / #14171C,
+  silver type and chrome hairlines only where something plays.
+-->
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --bg:#060709; --bg2:#0A0C0F; --card:#121419; --card2:#181B21; --fill:#1E222A; --fill2:#2A2F39;
+  --line:rgba(255,255,255,.075); --line2:rgba(255,255,255,.14);
+  --text:#EDEFF3; --silver:#C9CED7; --quiet:#9AA0AB; --faint:#6B717C;
+  --accent:#DDE1E8; --accent-ink:#0A0B0D; --danger:#FF6B6B; --ok:#4ADE80; --warn:#FBBF24;
+  --r:18px; --r-sm:12px; --r-xs:8px;
+  --nav-w:236px; --player-h:70px;
+  --sans:Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --shadow-float:0 14px 40px rgba(0,0,0,.55);
+}
+html,body{margin:0; padding:0; background:var(--bg); color:var(--text); font-family:var(--sans); font-size:15px; line-height:1.45; -webkit-tap-highlight-color:transparent; max-width:100%; overflow-x:clip}
+body{min-height:100vh; background:
+  radial-gradient(1100px 480px at 78% -8%, rgba(201,206,215,.10), transparent 62%),
+  radial-gradient(900px 420px at -10% 108%, rgba(160,168,182,.07), transparent 60%),
+  var(--bg);
+  font-variant-numeric:tabular-nums; word-break:keep-all; overflow-wrap:anywhere}
+body.no-scroll{overflow:hidden}
+img{max-width:100%; display:block}
+button,input,select,textarea{font:inherit; color:inherit}
+button{cursor:pointer; background:none; border:0; padding:0}
+a{color:var(--silver)}
+h1,h2,h3,h4{margin:0; font-weight:700; letter-spacing:-.01em; text-wrap:balance}
+p{margin:0}
+.hidden{display:none !important}
+.ic{width:20px; height:20px; flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; vertical-align:middle}
+.ic.fill{fill:currentColor; stroke:none}
+::-webkit-scrollbar{width:8px; height:8px}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14); border-radius:8px}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ============ layout ============ */
+#app{display:block; min-height:100vh}
+#sidebar{display:none}
+#main{min-width:0; padding-bottom:calc(var(--player-h) + env(safe-area-inset-bottom) + 38px)}
+#topbar{position:sticky; top:0; z-index:40; background:rgba(6,7,9,.86); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); border-bottom:1px solid var(--line); padding-top:env(safe-area-inset-top)}
+.brand-row{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 16px 6px}
+.brand{display:flex; align-items:center; gap:10px; min-width:0}
+.brand-mark{width:30px; height:30px; border-radius:9px; background:linear-gradient(145deg,#E6E9EE,#8E95A1 55%,#D5D9E0); color:#0A0B0D; display:grid; place-items:center; font-weight:800; font-size:12px; letter-spacing:-.02em; box-shadow:inset 0 1px 0 rgba(255,255,255,.6), 0 4px 14px rgba(0,0,0,.5); flex:none}
+.brand-name{font-weight:800; font-size:17px; letter-spacing:.04em; color:var(--text)}
+.brand-name span{color:var(--silver); font-weight:600}
+.brand-tag{font-size:11px; color:var(--faint); letter-spacing:.14em; text-transform:uppercase; display:none}
+.brand-btn{cursor:pointer; text-align:left; min-height:44px; padding:4px 6px; margin:-4px -6px; border-radius:12px; transition:background .15s, transform .12s, opacity .15s}
+.brand-btn:hover{background:var(--fill)}
+.brand-btn:hover .brand-name{color:#fff}
+.brand-btn:active{transform:scale(.97)}
+.brand-btn:focus-visible{outline:2px solid var(--silver); outline-offset:2px}
+.brand-name{display:block; line-height:1.15}
+.brand-txt{display:flex; flex-direction:column; min-width:0; text-align:left}
+.topbar-status{font-size:12px; color:var(--quiet); display:inline-flex; align-items:center; gap:6px; white-space:nowrap}
+.top-right{display:flex; align-items:center; gap:10px; flex:none}
+.gh-home{display:inline-flex; align-items:center; justify-content:center; gap:5px; min-height:36px; padding:0 12px; border-radius:999px; border:1px solid var(--line2); background:var(--fill); color:var(--silver); font-size:12px; font-weight:700; letter-spacing:.02em; text-decoration:none; white-space:nowrap; flex:none; transition:background .15s, color .15s, transform .12s}
+.gh-home:hover{background:var(--fill2); color:#fff}
+.gh-home:active{transform:scale(.97)}
+.gh-home:focus-visible{outline:2px solid var(--silver); outline-offset:2px}
+.gh-home[hidden]{display:none !important}
+.side-home{margin:-6px 0 12px}
+.dot{width:7px; height:7px; border-radius:50%; background:var(--ok); box-shadow:0 0 8px rgba(74,222,128,.8); display:inline-block}
+.dot.off{background:var(--faint); box-shadow:none}
+#tabs{display:flex; gap:6px; overflow-x:auto; padding:4px 12px 10px; scrollbar-width:none}
+#tabs::-webkit-scrollbar{display:none}
+.tab{flex:none; display:inline-flex; align-items:center; gap:7px; min-height:44px; padding:0 14px; border-radius:999px; color:var(--quiet); font-size:13px; font-weight:600; letter-spacing:.02em; white-space:nowrap; transition:background .15s ease-out, color .15s ease-out}
+.tab .ic{width:17px; height:17px}
+.tab:active{transform:scale(.97)}
+.tab.active{background:var(--accent); color:var(--accent-ink)}
+.tab:not(.active):hover{background:var(--fill); color:var(--text)}
+#view{padding:14px 16px 24px; max-width:1200px; margin:0 auto; min-width:0}
+
+/* ============ desktop ============ */
+@media (min-width:960px){
+  #app{display:grid; grid-template-columns:var(--nav-w) minmax(0,1fr)}
+  #sidebar{display:flex; flex-direction:column; gap:6px; position:sticky; top:0; height:100vh; padding:26px 14px 18px; background:linear-gradient(180deg,#0A0C0F 0%, #07080A 100%); border-right:1px solid var(--line); z-index:45}
+  #sidebar .brand{padding:0 10px 20px; margin:0; min-height:0; background:transparent}
+  #sidebar .brand:hover{background:transparent}
+  #sidebar .brand:hover .brand-mark{filter:brightness(1.08)}
+  .brand-tag{display:block}
+  .brand-mark{width:36px; height:36px; font-size:13px; border-radius:10px}
+  .brand-name{font-size:19px}
+  .side-nav{display:flex; flex-direction:column; gap:4px}
+  .side-nav .tab{width:100%; justify-content:flex-start; border-radius:12px; min-height:46px; padding:0 12px; font-size:14px}
+  .side-nav .tab .tab-ko{margin-left:auto; font-size:11px; color:var(--faint); font-weight:500; letter-spacing:0}
+  .side-nav .tab.active .tab-ko{color:rgba(10,11,13,.55)}
+  .side-foot{margin-top:auto; padding:14px 10px 2px; border-top:1px solid var(--line); font-size:12px; color:var(--faint); line-height:1.6}
+  .side-foot b{color:var(--silver); font-weight:600}
+  #topbar{display:none}
+  #main{padding-bottom:calc(var(--player-h) + 34px)}
+  #view{padding:26px 32px 30px}
+  #miniPlayer{left:var(--nav-w); right:0; padding-left:24px; padding-right:24px}
+  #miniPlayer .mp-cover{width:46px; height:46px}
+}
+@media (min-width:1280px){
+  #view{padding:30px 44px 36px}
+}
+
+/* ============ common ============ */
+.view-head{display:flex; align-items:flex-end; justify-content:space-between; gap:14px; margin:4px 0 18px; flex-wrap:wrap}
+.view-title{font-size:24px; letter-spacing:-.02em}
+.view-sub{color:var(--quiet); font-size:13px; margin-top:3px}
+.view-actions{display:flex; gap:8px; flex-wrap:wrap}
+.btn{display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:44px; padding:0 16px; border-radius:12px; background:var(--fill); color:var(--text); font-weight:600; font-size:14px; transition:transform .12s ease-out, background .15s ease-out, opacity .15s; white-space:nowrap}
+.btn:hover{background:var(--fill2)}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(180deg,#F1F3F6,#C9CED7); color:var(--accent-ink); box-shadow:0 4px 16px rgba(201,206,215,.18)}
+.btn.primary:hover{filter:brightness(1.05); background:linear-gradient(180deg,#FFFFFF,#D3D7DF)}
+.btn.danger{background:rgba(255,107,107,.14); color:#FF8F8F}
+.btn.danger:hover{background:rgba(255,107,107,.22)}
+.btn.ghost{background:transparent; color:var(--silver); border:1px solid var(--line2)}
+.btn.ghost:hover{background:var(--fill)}
+.btn.sm{min-height:36px; padding:0 12px; font-size:13px; border-radius:10px}
+.btn[disabled]{opacity:.4; pointer-events:none}
+.icon-btn{display:inline-grid; place-items:center; width:44px; height:44px; border-radius:12px; color:var(--silver); transition:background .15s, transform .12s ease-out; flex:none}
+.icon-btn:hover{background:var(--fill); color:var(--text)}
+.icon-btn:active{transform:scale(.94)}
+.icon-btn.sm{width:40px; height:40px; border-radius:10px}
+.icon-btn.on{color:#fff}
+.icon-btn.fav-on{color:#FF7C8A}
+.icon-btn.fav-on .ic{fill:currentColor}
+.badge{display:inline-flex; align-items:center; gap:4px; font-size:11px; font-weight:700; letter-spacing:.02em; padding:3px 8px; border-radius:999px; background:var(--fill); color:var(--silver); white-space:nowrap}
+.badge.silver{background:linear-gradient(180deg,rgba(236,239,244,.22),rgba(180,186,198,.12)); color:#F3F5F8; border:1px solid rgba(255,255,255,.14)}
+.badge.trash{background:rgba(255,107,107,.14); color:#FF9B9B}
+.badge.ok{background:rgba(74,222,128,.14); color:#7EE8A8}
+.badge.warn{background:rgba(251,191,36,.14); color:#FCD34D}
+.chips{display:flex; gap:8px; flex-wrap:wrap}
+.chip{display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:0 15px; border-radius:999px; background:var(--fill); color:var(--quiet); font-size:13px; font-weight:600; white-space:nowrap; transition:background .15s, color .15s, transform .12s}
+.chip:active{transform:scale(.97)}
+.chip:hover{color:var(--text)}
+.chip.on{background:var(--accent); color:var(--accent-ink)}
+.chip .cnt{font-size:11px; opacity:.65; font-weight:700}
+.input,select,textarea{width:100%; max-width:100%; background:var(--fill); border:1.5px solid transparent; border-radius:11px; padding:11px 12px; color:var(--text); font-size:14px; outline:none; transition:border-color .15s, background .15s; appearance:none; -webkit-appearance:none}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239AA0AB' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 10px center; padding-right:34px}
+textarea{min-height:84px; resize:vertical; line-height:1.5}
+.input:focus,select:focus,textarea:focus{border-color:var(--silver); background:#20242C}
+.input::placeholder,textarea::placeholder{color:var(--faint)}
+input[type=date]{color-scheme:dark}
+.field{display:flex; flex-direction:column; gap:6px; min-width:0}
+.field > label{font-size:12px; font-weight:600; color:var(--quiet); letter-spacing:.02em}
+.field .hint{font-size:11px; color:var(--faint)}
+.form-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+.form-grid .full{grid-column:1 / -1}
+.form-error{color:#FF9B9B; font-size:13px; margin-top:10px; min-height:0}
+.section{margin-top:26px}
+.section-head{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px}
+.section-title{font-size:16px; font-weight:700; letter-spacing:-.01em; display:flex; align-items:center; gap:8px}
+.section-title .ic{width:18px; height:18px; color:var(--silver)}
+.section-more{font-size:12px; color:var(--quiet); font-weight:600; display:inline-flex; align-items:center; gap:2px; min-height:44px; padding:0 6px}
+.section-more:hover{color:var(--text)}
+.empty{padding:22px 16px; text-align:center; color:var(--quiet); font-size:13px; background:var(--card); border-radius:var(--r); line-height:1.6}
+.empty .ic{width:26px; height:26px; color:var(--faint); margin-bottom:4px}
+.muted{color:var(--quiet)} .small{font-size:12px}
+
+/* ============ album cards ============ */
+.album-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:16px}
+@media (min-width:960px){ .album-grid{grid-template-columns:repeat(auto-fill,minmax(176px,1fr)); gap:22px} }
+.acard{position:relative; cursor:pointer; min-width:0; border-radius:var(--r); padding:0; transition:transform .16s ease-out; text-align:left; width:100%}
+.acard:active{transform:scale(.98)}
+.acover{position:relative; aspect-ratio:1/1; border-radius:14px; overflow:hidden; background:linear-gradient(145deg,#1A1D23,#0C0E11); box-shadow:0 10px 28px rgba(0,0,0,.5), inset 0 0 0 1px rgba(255,255,255,.05)}
+.acover img{width:100%; height:100%; object-fit:cover; transition:transform .35s ease-out}
+.acard:hover .acover img{transform:scale(1.035)}
+.acover .ph{width:100%; height:100%; display:grid; place-items:center; color:var(--faint)}
+.acover .ph .ic{width:40px; height:40px}
+.play-float{position:absolute; right:10px; bottom:10px; width:42px; height:42px; border-radius:50%; background:linear-gradient(180deg,#F3F5F8,#C6CBD4); color:#0A0B0D; display:grid; place-items:center; opacity:0; transform:translateY(6px); transition:opacity .18s ease-out, transform .18s ease-out; box-shadow:0 6px 18px rgba(0,0,0,.55)}
+.acard:hover .play-float,.acard:focus-within .play-float{opacity:1; transform:none}
+@media (hover:none){ .play-float{opacity:1; transform:none; width:38px; height:38px} }
+.play-float .ic{width:20px; height:20px}
+.acard-title{margin-top:10px; font-weight:700; font-size:14.5px; line-height:1.3; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.acard-sub{margin-top:2px; font-size:12px; color:var(--quiet); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.acard.playing .acard-title{color:#fff}
+
+/* ============ track rows ============ */
+.tl{display:flex; flex-direction:column; gap:2px; background:var(--card); border-radius:var(--r); padding:6px}
+.tl.plain{background:transparent; padding:0}
+.trow{display:grid; grid-template-columns:40px minmax(0,1fr) auto auto; align-items:center; gap:8px; padding:6px 6px; border-radius:12px; min-height:56px; transition:background .15s}
+.trow:hover{background:var(--fill)}
+.trow.on{background:linear-gradient(90deg,rgba(221,225,232,.11),rgba(221,225,232,.02))}
+.trow-play{width:40px; height:40px; border-radius:50%; display:grid; place-items:center; color:var(--silver); transition:background .15s, color .15s, transform .12s; flex:none}
+.trow-play:hover{background:var(--fill2); color:#fff}
+.trow-play:active{transform:scale(.92)}
+.trow.on .trow-play{color:#fff}
+.trow-cover{display:none; width:46px; height:46px; border-radius:9px; overflow:hidden; background:#1A1D23; flex:none}
+.trow-cover img{width:100%; height:100%; object-fit:cover}
+.trow-cover .ph{width:100%; height:100%; display:grid; place-items:center; color:var(--faint)}
+.trow-main{min-width:0}
+.trow-title{display:flex; align-items:center; gap:6px; font-size:14.5px; font-weight:600; min-width:0}
+.trow-title .tt{overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0}
+.trow.on .trow-title .tt{color:#fff}
+.trow-sub{display:flex; flex-wrap:wrap; align-items:center; gap:2px 6px; font-size:12px; color:var(--quiet); margin-top:2px; min-width:0}
+.trow-subtxt{min-width:0; flex:0 1 auto; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.trow-badges{display:inline-flex; flex-wrap:wrap; gap:4px; min-width:0; max-width:100%; flex:none}
+.trow-badges .badge{font-size:10.5px; padding:2px 7px}
+.trow-dur{font-size:12px; color:var(--quiet); white-space:nowrap; padding-right:2px}
+.trow-actions{display:flex; align-items:center; gap:0}
+.trow-actions .icon-btn{width:42px; height:42px}
+.trow-actions .icon-btn.sm{width:42px; height:42px}
+.eq{display:inline-flex; align-items:flex-end; gap:2px; height:12px; width:14px; flex:none}
+.eq i{width:3px; background:var(--silver); border-radius:1px; height:4px; animation:eq .9s ease-in-out infinite}
+.eq i:nth-child(2){animation-delay:.2s} .eq i:nth-child(3){animation-delay:.4s}
+.trow.on .eq{display:inline-flex}
+.eq{display:none}
+.trow.on .eq{display:inline-flex}
+@keyframes eq{0%,100%{height:3px}50%{height:12px}}
+.num{font-size:12px; color:var(--faint); text-align:center; width:40px; font-weight:600}
+.trow .ord-btns{display:flex; flex-direction:column; gap:0}
+.trow .ord-btns .icon-btn{width:28px; height:24px; border-radius:6px}
+.trow .ord-btns .ic{width:14px; height:14px}
+@media (min-width:960px){
+  .trow{grid-template-columns:40px 46px minmax(0,1fr) auto auto; gap:12px; padding:7px 10px}
+  .trow-cover{display:block}
+}
+.trow-extra{display:none; font-size:12px; color:var(--quiet)}
+
+/* ============ home ============ */
+.hero{position:relative; border-radius:24px; overflow:hidden; padding:22px; display:grid; grid-template-columns:1fr; gap:18px; background:
+  radial-gradient(600px 300px at 88% 0%, rgba(221,225,232,.14), transparent 60%),
+  linear-gradient(145deg,#171A20 0%, #0B0D10 70%) ; box-shadow:inset 0 0 0 1px var(--line), 0 18px 44px rgba(0,0,0,.45)}
+.hero::after{content:""; position:absolute; inset:0; background:url("media/cover_r2d.jpg") center/cover; opacity:.10; filter:blur(2px); pointer-events:none}
+.hero > *{position:relative; z-index:1}
+.hero-kicker{font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--silver); font-weight:700}
+.hero-title{font-size:26px; line-height:1.15; letter-spacing:-.02em; margin-top:6px}
+.hero-desc{color:var(--quiet); font-size:13px; margin-top:8px; max-width:52ch}
+.hero-actions{display:flex; gap:8px; margin-top:16px; flex-wrap:wrap}
+.hero-now{display:grid; grid-template-columns:112px minmax(0,1fr); gap:16px; align-items:center}
+.hero-now .hn-cover{width:112px; height:112px; border-radius:14px; overflow:hidden; box-shadow:0 10px 26px rgba(0,0,0,.6)}
+.hero-now .hn-cover img{width:100%; height:100%; object-fit:cover}
+.hero-now .hn-cover .ph{width:100%; height:100%; display:grid; place-items:center; color:var(--faint)}
+.hero-now .hn-title{font-size:20px; font-weight:700; letter-spacing:-.01em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.hero-now .hn-sub{color:var(--quiet); font-size:13px; margin-top:3px}
+.hero-now .hn-actions{display:flex; gap:8px; margin-top:12px; flex-wrap:wrap}
+@media (min-width:960px){
+  .hero{padding:30px 32px; grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr); align-items:center; min-height:250px}
+  .hero-title{font-size:34px}
+  .hero-now{grid-template-columns:160px minmax(0,1fr); gap:22px}
+  .hero-now .hn-cover{width:160px; height:160px}
+  .hero-now .hn-title{font-size:26px}
+}
+.stats{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:14px}
+@media (min-width:960px){ .stats{grid-template-columns:repeat(5,1fr); gap:12px} }
+.stat{background:var(--card); border-radius:14px; padding:12px 12px 11px; min-width:0}
+.stat b{display:block; font-size:20px; font-weight:800; letter-spacing:-.02em; color:var(--text); line-height:1.15}
+.stat span{display:block; font-size:11.5px; color:var(--quiet); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.two-col{display:grid; grid-template-columns:1fr; gap:22px}
+@media (min-width:1100px){ .two-col{grid-template-columns:1fr 1fr; gap:28px} }
+
+/* ============ detail hero ============ */
+.back{display:inline-flex; align-items:center; gap:4px; min-height:40px; color:var(--quiet); font-size:13px; font-weight:600; padding:0 8px 0 2px; margin-left:-2px}
+.back:hover{color:var(--text)}
+.dhero{display:grid; grid-template-columns:116px minmax(0,1fr); grid-template-areas:"cover meta" "actions actions"; gap:12px 16px; align-items:start; margin-top:2px}
+.dhero-cover{grid-area:cover; width:116px; height:116px; border-radius:16px; overflow:hidden; box-shadow:0 16px 40px rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,255,255,.06)}
+.dhero-cover img{width:100%; height:100%; object-fit:cover}
+.dhero-cover .ph{width:100%; height:100%; display:grid; place-items:center; color:var(--faint)}
+.dhero-meta{grid-area:meta; min-width:0}
+.dhero-kicker{font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--silver); font-weight:700}
+.dhero-title{font-size:23px; letter-spacing:-.02em; line-height:1.15; margin-top:4px}
+.dhero-sub{color:var(--quiet); font-size:13px; margin-top:6px}
+.dhero-tags{display:flex; gap:6px; flex-wrap:wrap; margin-top:10px}
+.dhero-desc{color:var(--silver); font-size:13.5px; margin-top:12px; line-height:1.6; max-width:70ch}
+.dhero-actions{grid-area:actions; display:flex; gap:8px; margin-top:4px; flex-wrap:wrap; align-items:center}
+.dhero-side-meta .dhero-desc{margin-top:10px}
+@media (min-width:960px){
+  .dhero{grid-template-columns:220px minmax(0,1fr); grid-template-areas:"cover meta" "cover actions"; gap:4px 28px; align-items:end}
+  .dhero-cover{width:220px; height:220px; border-radius:20px}
+  .dhero-title{font-size:38px}
+  .dhero-desc{font-size:14.5px}
+  .dhero-actions{align-self:start; margin-top:14px}
+}
+
+/* ============ playlists ============ */
+.pl-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:16px}
+@media (min-width:960px){ .pl-grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:22px} }
+.mosaic{width:100%; aspect-ratio:1/1; border-radius:14px; overflow:hidden; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; background:linear-gradient(145deg,#1C2027,#0C0E11); box-shadow:0 10px 26px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,255,255,.05)}
+.mosaic img{width:100%; height:100%; object-fit:cover}
+.mosaic .ms{display:grid; place-items:center; color:var(--faint); background:#14171C}
+.mosaic.one{grid-template-columns:1fr; grid-template-rows:1fr}
+.mosaic.one img{grid-column:1 / -1; grid-row:1 / -1}
+.mosaic.cover-1{grid-template-columns:1fr; grid-template-rows:1fr}
+.mosaic.single{display:block}
+.mosaic.single img{width:100%; height:100%; object-fit:cover}
+.pcover{width:100%; aspect-ratio:1/1; border-radius:14px; overflow:hidden; box-shadow:0 10px 26px rgba(0,0,0,.45)}
+.pcover img{width:100%; height:100%; object-fit:cover}
+
+/* ============ artist ============ */
+.artist-hero{display:grid; grid-template-columns:96px minmax(0,1fr); gap:18px; align-items:center; padding:20px; border-radius:22px; background:radial-gradient(500px 240px at 90% 0%, rgba(221,225,232,.13), transparent 60%), linear-gradient(145deg,#16191F,#0B0D10); box-shadow:inset 0 0 0 1px var(--line)}
+.artist-photo{width:96px; height:96px; border-radius:50%; overflow:hidden; box-shadow:0 0 0 2px rgba(221,225,232,.35), 0 12px 30px rgba(0,0,0,.55); background:#14171C}
+.artist-photo img{width:100%; height:100%; object-fit:cover}
+.artist-name{font-size:28px; letter-spacing:.04em; line-height:1.1}
+.artist-aka{color:var(--silver); font-size:13px; margin-top:4px}
+.artist-genres{display:flex; gap:6px; flex-wrap:wrap; margin-top:10px}
+.artist-bio{margin-top:16px; color:var(--silver); font-size:14px; line-height:1.75; white-space:pre-line; max-width:72ch}
+@media (min-width:960px){
+  .artist-hero{grid-template-columns:150px minmax(0,1fr); padding:28px; gap:26px}
+  .artist-photo{width:150px; height:150px}
+  .artist-name{font-size:40px}
+}
+.disc-row{display:grid; grid-template-columns:64px minmax(0,1fr) auto; gap:14px; align-items:center; padding:10px; border-radius:14px; transition:background .15s; cursor:pointer}
+.disc-row:hover{background:var(--fill)}
+.disc-row img,.disc-row .ph{width:64px; height:64px; border-radius:10px; object-fit:cover; background:#1A1D23}
+.disc-row .ph{display:grid; place-items:center; color:var(--faint)}
+.disc-row .d-title{font-weight:700; font-size:15px}
+.disc-row .d-sub{font-size:12px; color:var(--quiet); margin-top:2px}
+
+/* ============ backup / cards ============ */
+.card{background:var(--card); border-radius:var(--r); padding:18px}
+.card + .card{margin-top:14px}
+.card-title{font-size:15px; font-weight:700; display:flex; align-items:center; gap:8px; margin-bottom:6px}
+.card-title .ic{width:18px; height:18px; color:var(--silver)}
+.card-desc{font-size:13px; color:var(--quiet); line-height:1.65}
+.card-actions{display:flex; gap:8px; flex-wrap:wrap; margin-top:14px}
+.kv{display:flex; justify-content:space-between; gap:12px; padding:9px 0; font-size:13px; border-bottom:1px solid var(--line)}
+.kv:last-child{border-bottom:0}
+.kv span:first-child{color:var(--quiet)}
+.kv b{font-weight:600; text-align:right}
+.meter{height:8px; border-radius:99px; background:var(--fill); overflow:hidden; margin-top:10px}
+.meter i{display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,#8E95A1,#E6E9EE)}
+.code{background:#0A0C0F; border:1px solid var(--line); border-radius:10px; padding:12px; font-family:"JetBrains Mono", ui-monospace, monospace; font-size:11.5px; color:var(--silver); overflow-x:auto; line-height:1.6; white-space:pre}
+.sync-row{display:grid; grid-template-columns:1fr; gap:10px; margin-top:12px}
+@media (min-width:700px){ .sync-row{grid-template-columns:1fr auto; align-items:end} }
+
+/* ============ modal ============ */
+#modalRoot{position:fixed; inset:0; z-index:200; display:none}
+#modalRoot.open{display:block}
+.modal-backdrop{position:absolute; inset:0; background:rgba(2,3,5,.72); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); display:flex; align-items:flex-end; justify-content:center; padding:0}
+@media (min-width:700px){ .modal-backdrop{align-items:center; padding:24px} }
+.modal{width:100%; max-width:560px; max-height:92vh; overflow-y:auto; background:#14171C; border-radius:22px 22px 0 0; box-shadow:var(--shadow-float); box-shadow:0 -10px 60px rgba(0,0,0,.7); animation:modalIn .2s ease-out}
+@media (min-width:700px){ .modal{border-radius:20px; animation:modalPop .18s ease-out} .modal.wide{max-width:680px} }
+@keyframes modalIn{from{transform:translateY(40px); opacity:.4}to{transform:none; opacity:1}}
+@keyframes modalPop{from{transform:scale(.96); opacity:0}to{transform:none; opacity:1}}
+.modal-head{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:18px 18px 6px 20px; position:sticky; top:0; background:#14171C; z-index:2; border-radius:inherit}
+.modal-head h3{font-size:17px}
+.modal-body{padding:10px 20px calc(20px + env(safe-area-inset-bottom))}
+.modal-foot{display:flex; justify-content:flex-end; gap:8px; margin-top:18px; flex-wrap:wrap}
+.confirm-text{color:var(--silver); font-size:14px; line-height:1.65; padding:4px 0 2px; white-space:pre-line}
+.pick-list{display:flex; flex-direction:column; gap:2px; max-height:46vh; overflow-y:auto; margin:8px 0}
+.pick-row{display:flex; align-items:center; gap:10px; min-height:52px; padding:6px 8px; border-radius:10px; text-align:left; width:100%}
+.pick-row:hover{background:var(--fill)}
+.pick-row img{width:40px; height:40px; border-radius:8px; object-fit:cover; flex:none}
+.pick-row .pr-t{font-size:14px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.pick-row .pr-s{font-size:12px; color:var(--quiet)}
+.pick-row .pr-main{min-width:0; flex:1}
+
+/* ============ sheets ============ */
+.sheet{position:fixed; inset:0; z-index:170; display:none}
+.sheet.open{display:block}
+.sheet-back{position:absolute; inset:0; background:rgba(2,3,5,.6); backdrop-filter:blur(4px)}
+.sheet-panel{position:absolute; left:0; right:0; bottom:0; max-height:72vh; background:#14171C; border-radius:22px 22px 0 0; box-shadow:0 -12px 50px rgba(0,0,0,.7); display:flex; flex-direction:column; animation:sheetUp .22s ease-out; padding-bottom:env(safe-area-inset-bottom)}
+@keyframes sheetUp{from{transform:translateY(60px); opacity:.3}to{transform:none; opacity:1}}
+@media (min-width:960px){ .sheet-panel{left:50%; transform:translateX(-50%); width:560px; bottom:84px; border-radius:20px} @keyframes sheetUp{from{transform:translate(-50%,40px); opacity:.3}to{transform:translate(-50%,0); opacity:1}} }
+.sheet-head{display:flex; align-items:center; justify-content:space-between; padding:16px 16px 8px 20px}
+.sheet-head h3{font-size:16px}
+.sheet-body{overflow-y:auto; padding:4px 12px 18px; -webkit-overflow-scrolling:touch}
+.lyrics-box{padding:12px 12px 24px; font-size:15px; line-height:2; color:var(--silver); white-space:pre-line; text-align:center}
+
+/* ============ mini player ============ */
+#miniPlayer{position:fixed; left:0; right:0; bottom:0; z-index:90; background:rgba(14,16,20,.94); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); border-top:1px solid var(--line); padding:8px 10px calc(8px + env(safe-area-inset-bottom)); display:flex; align-items:center; gap:10px; transition:transform .2s ease-out}
+#miniPlayer.off{transform:translateY(110%); pointer-events:none}
+.mp-progress{position:absolute; left:0; right:0; top:-1px; height:2px; background:rgba(255,255,255,.06)}
+.mp-progress i{display:block; height:100%; width:0%; background:linear-gradient(90deg,#8E95A1,#F1F3F6); transition:width .2s linear}
+.mp-cover{width:42px; height:42px; border-radius:10px; overflow:hidden; flex:none; box-shadow:0 4px 12px rgba(0,0,0,.5); position:relative}
+.mp-cover img{width:100%; height:100%; object-fit:cover}
+.mp-cover .ph{width:100%; height:100%; display:grid; place-items:center; color:var(--faint)}
+.mp-meta{flex:1; min-width:0; text-align:left; padding:4px 2px; min-height:44px; display:flex; flex-direction:column; justify-content:center; border-radius:8px}
+.mp-title{font-size:13.5px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.mp-artist{font-size:11.5px; color:var(--quiet); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-top:1px}
+.mp-btn{width:44px; height:44px; border-radius:50%; display:grid; place-items:center; color:var(--text); flex:none; transition:transform .12s, background .15s}
+.mp-btn:hover{background:var(--fill)}
+.mp-btn:active{transform:scale(.92)}
+.mp-btn.play{background:var(--accent); color:var(--accent-ink)}
+.mp-btn.play:hover{background:#fff}
+.mp-btn.play .ic{width:22px; height:22px}
+#miniPlayer.playing .mp-cover::after{content:""; position:absolute; inset:0; border-radius:inherit; box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+
+/* ============ full player ============ */
+#fullPlayer{position:fixed; inset:0; z-index:160; background:#07080A; display:none; flex-direction:column; overflow:hidden; padding-top:env(safe-area-inset-top); padding-bottom:env(safe-area-inset-bottom)}
+#fullPlayer.open{display:flex; animation:fpIn .26s ease-out}
+@keyframes fpIn{from{transform:translateY(30px); opacity:0}to{transform:none; opacity:1}}
+.fp-bg{position:absolute; inset:-40px; background-size:cover; background-position:center; filter:blur(60px) saturate(.85); opacity:.32; transform:scale(1.15); pointer-events:none}
+.fp-bg::after{content:""; position:absolute; inset:0; background:linear-gradient(180deg,rgba(7,8,10,.35) 0%, rgba(7,8,10,.82) 55%, #07080A 100%)}
+.fp-inner{position:relative; z-index:1; flex:1; min-height:0; display:flex; flex-direction:column; max-width:560px; width:100%; margin:0 auto; padding:8px 20px 14px}
+.fp-top{display:flex; align-items:center; justify-content:space-between; gap:10px; padding-top:6px}
+.fp-top-label{font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--silver); font-weight:700; text-align:center; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.fp-stage{flex:1; min-height:0; display:flex; align-items:center; justify-content:center; padding:14px 0 6px}
+.vinyl-wrap{position:relative; width:min(74vw, 330px); aspect-ratio:1/1; --size:min(74vw,330px)}
+.vinyl{position:absolute; top:50%; left:54%; width:76%; aspect-ratio:1/1; transform:translateY(-50%); border-radius:50%; background:
+  radial-gradient(circle at center, #2A2D33 0 7%, #0C0D10 7.5% 9%, transparent 9.5%),
+  repeating-radial-gradient(circle at center, #17191E 0 2px, #0D0E11 2px 4px), #0D0E11;
+  box-shadow:0 18px 48px rgba(0,0,0,.7), inset 0 0 0 1px rgba(255,255,255,.06); opacity:.96}
+.vinyl::after{content:""; position:absolute; inset:0; border-radius:50%; background:conic-gradient(from 0deg, transparent 0 18%, rgba(255,255,255,.10) 22%, transparent 28% 68%, rgba(255,255,255,.08) 72%, transparent 78% 100%); animation:shine 6s linear infinite}
+.vinyl.playing{animation:spin 9s linear infinite}
+@keyframes spin{to{transform:translateY(-50%) rotate(360deg)}}
+@keyframes shine{to{filter:hue-rotate(20deg)}}
+.fp-cover{position:absolute; left:0; top:50%; transform:translateY(-50%); width:68%; aspect-ratio:1/1; border-radius:18px; overflow:hidden; box-shadow:0 20px 50px rgba(0,0,0,.75), inset 0 0 0 1px rgba(255,255,255,.08); transition:transform .5s ease-out}
+.fp-cover img{width:100%; height:100%; object-fit:cover}
+.fp-cover .ph{width:100%; height:100%; display:grid; place-items:center; color:var(--faint); background:#14171C}
+.fp-cover.playing{animation:breathe 4.2s ease-in-out infinite}
+@keyframes breathe{0%,100%{box-shadow:0 20px 50px rgba(0,0,0,.75), 0 0 0 0 rgba(221,225,232,0), inset 0 0 0 1px rgba(255,255,255,.08)}50%{box-shadow:0 22px 58px rgba(0,0,0,.75), 0 0 46px 0 rgba(221,225,232,.16), inset 0 0 0 1px rgba(255,255,255,.16)}}
+.fp-info{display:flex; align-items:center; gap:12px; margin-top:4px}
+.fp-info-main{min-width:0; flex:1}
+.fp-title{font-size:21px; font-weight:800; letter-spacing:-.02em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.fp-artist{font-size:13px; color:var(--silver); margin-top:3px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.fp-seek{margin-top:14px}
+.fp-seek input[type=range]{width:100%}
+.fp-times{display:flex; justify-content:space-between; font-size:11.5px; color:var(--quiet); margin-top:2px}
+.fp-controls{display:flex; align-items:center; justify-content:center; gap:14px; margin-top:8px}
+.fp-controls .fp-side{width:46px; height:46px; border-radius:50%; display:grid; place-items:center; color:var(--quiet); transition:color .15s, background .15s, transform .12s}
+.fp-controls .fp-side:hover{background:var(--fill); color:var(--text)}
+.fp-controls .fp-side.on{color:#fff}
+.fp-controls .fp-side:active{transform:scale(.92)}
+.fp-controls .fp-skip{width:56px; height:56px; border-radius:50%; display:grid; place-items:center; color:var(--text); transition:transform .12s, background .15s}
+.fp-controls .fp-skip:hover{background:var(--fill)}
+.fp-controls .fp-skip:active{transform:scale(.92)}
+.fp-controls .fp-skip .ic{width:30px; height:30px}
+.fp-controls .fp-play{width:72px; height:72px; border-radius:50%; background:linear-gradient(180deg,#F3F5F8,#C6CBD4); color:#0A0B0D; display:grid; place-items:center; box-shadow:0 10px 30px rgba(0,0,0,.55), 0 0 0 0 rgba(221,225,232,.3); transition:transform .12s ease-out, box-shadow .2s}
+.fp-controls .fp-play:active{transform:scale(.94)}
+.fp-controls .fp-play .ic{width:32px; height:32px}
+.fp-controls .fp-play.playing{box-shadow:0 10px 30px rgba(0,0,0,.55), 0 0 28px rgba(221,225,232,.22)}
+.fp-bottom{display:flex; align-items:center; gap:6px; margin-top:10px; padding-top:8px; border-top:1px solid var(--line)}
+.fp-bottom .fp-tool{display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:0 12px; border-radius:12px; color:var(--quiet); font-size:12px; font-weight:600}
+.fp-bottom .fp-tool:hover{background:var(--fill); color:var(--text)}
+.fp-vol{flex:1; display:flex; align-items:center; gap:6px; min-width:0}
+.fp-vol .ic{color:var(--quiet); width:18px; height:18px}
+input[type=range]{-webkit-appearance:none; appearance:none; height:28px; background:transparent; cursor:pointer; margin:0; padding:0; touch-action:none}
+input[type=range]::-webkit-slider-runnable-track{height:4px; border-radius:99px; background:linear-gradient(90deg, var(--silver) var(--p,0%), rgba(255,255,255,.16) var(--p,0%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:16px; height:16px; border-radius:50%; background:#F3F5F8; margin-top:-6px; box-shadow:0 2px 8px rgba(0,0,0,.6); border:0}
+input[type=range]::-moz-range-track{height:4px; border-radius:99px; background:rgba(255,255,255,.16)}
+input[type=range]::-moz-range-thumb{width:16px; height:16px; border-radius:50%; background:#F3F5F8; border:0}
+#fpVol{width:100%}
+
+/* toast */
+#toasts{position:fixed; left:50%; transform:translateX(-50%); bottom:calc(var(--player-h) + env(safe-area-inset-bottom) + 22px); z-index:300; display:flex; flex-direction:column; gap:8px; align-items:center; pointer-events:none; width:max-content; max-width:calc(100vw - 32px)}
+.toast{background:#252A33; color:#F2F4F7; padding:11px 16px; border-radius:12px; font-size:13px; box-shadow:0 10px 30px rgba(0,0,0,.55); border:1px solid rgba(255,255,255,.1); animation:toastIn .2s ease-out; max-width:100%; text-align:center; line-height:1.45}
+.toast.err{background:#3A1D1F; border-color:rgba(255,107,107,.35); color:#FFD1D1}
+@keyframes toastIn{from{transform:translateY(10px); opacity:0}to{transform:none; opacity:1}}
+
+/* boot */
+#boot{position:fixed; inset:0; z-index:400; background:#060709; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; transition:opacity .3s}
+#boot.done{opacity:0; pointer-events:none}
+.boot-mark{width:64px; height:64px; border-radius:18px; background:linear-gradient(145deg,#E6E9EE,#8E95A1 55%,#D5D9E0); color:#0A0B0D; display:grid; place-items:center; font-weight:800; font-size:20px; letter-spacing:-.03em; animation:bootPulse 1.6s ease-in-out infinite}
+@keyframes bootPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+.boot-txt{font-size:12px; letter-spacing:.24em; color:var(--quiet); text-transform:uppercase}
+.sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></symbol>
+    <symbol id="i-disc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.6"/><circle cx="12" cy="12" r=".6" fill="currentColor"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><path d="M9 18V5l10-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M4 6h16M4 11h16M4 16h8"/><path d="M16 15l5 3-5 3z"/></symbol>
+    <symbol id="i-archive" viewBox="0 0 24 24"><path d="M3 7h18v4H3zM5 11v9h14v-9M10 15h4"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></symbol>
+    <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6 11.5 3.5 3.5 0 0 0 7 18z"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6.5" y="5" width="4" height="14" rx="1.2" fill="currentColor" stroke="none"/><rect x="13.5" y="5" width="4" height="14" rx="1.2" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="M6 5v14"/><path d="M19 5l-10 7 10 7z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M18 5v14"/><path d="M5 5l10 7-10 7z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></symbol>
+    <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/></symbol>
+    <symbol id="i-repeat1" viewBox="0 0 24 24"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/><path d="M11 10.5l1.5-1v5" stroke-width="1.7"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.5-9.3-8.8A5 5 0 0 1 12 6a5 5 0 0 1 9.3 5.2C19 15.5 12 20 12 20z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4l10-10-4-4L4 16v4zM14 6l4 4"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V5M7 10l5-5 5 5M4 19h16"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 5v11M7 11l5 5 5-5M4 19h16"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 9.5a4 4 0 0 1 0 5"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l4 6M21 9l-4 6"/></symbol>
+    <symbol id="i-queue" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
+    <symbol id="i-trash2" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></symbol>
+    <symbol id="i-restore" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></symbol>
+  </defs>
+</svg>
+
+<div id="boot"><div class="boot-mark">JG</div><div class="boot-txt">JG:BEAT · Loading Library</div></div>
+
+<div id="app">
+  <aside id="sidebar">
+    <button type="button" class="brand brand-btn" id="sideBrand" data-act="brandHome" aria-label="JG:BEAT 홈으로 이동" title="HOME 홈으로">
+      <span class="brand-mark">JG</span>
+      <span class="brand-txt"><span class="brand-name">JG<span>:BEAT</span></span><span class="brand-tag">Personal Music Library</span></span>
+    </button>
+    <a class="gh-home side-home" id="sideHome" href="../" title="ECO INTELLIGENCE 대문으로" hidden>🏠 대문</a>
+    <nav class="side-nav" id="sideNav" aria-label="주 메뉴"></nav>
+    <div class="side-foot" id="sideFoot"></div>
+  </aside>
+  <div id="main">
+    <header id="topbar">
+      <div class="brand-row">
+        <button type="button" class="brand brand-btn" id="topBrand" data-act="brandHome" aria-label="JG:BEAT 홈으로 이동" title="HOME 홈으로"><span class="brand-mark">JG</span><span class="brand-name">JG<span>:BEAT</span></span></button>
+        <div class="top-right">
+          <span class="topbar-status" id="topStatus"><span class="dot"></span>Local Library</span>
+          <a class="gh-home" id="topHome" href="../" title="ECO INTELLIGENCE 대문으로" hidden>🏠 대문</a>
+        </div>
+      </div>
+      <nav id="tabs" aria-label="주 메뉴"></nav>
+    </header>
+    <main id="view" aria-live="polite"></main>
+  </div>
+</div>
+
+<div id="miniPlayer" class="off">
+  <div class="mp-progress"><i id="mpBar"></i></div>
+  <div class="mp-cover" id="mpCover"></div>
+  <button class="mp-meta" id="mpMeta" data-act="openFull" aria-label="전체 화면 플레이어 열기">
+    <span class="mp-title" id="mpTitle">재생 중인 곡 없음</span>
+    <span class="mp-artist" id="mpArtist">JG:BEAT</span>
+  </button>
+  <button class="mp-btn" data-act="togglePlay" aria-label="재생 또는 일시정지"><svg class="ic" id="mpPlayIc"><use href="#i-play"/></svg></button>
+  <button class="mp-btn" data-act="next" aria-label="다음 곡"><svg class="ic"><use href="#i-next"/></svg></button>
+</div>
+
+<div id="fullPlayer" role="dialog" aria-modal="true" aria-label="전체 화면 플레이어">
+  <div class="fp-bg" id="fpBg"></div>
+  <div class="fp-inner">
+    <div class="fp-top">
+      <button class="icon-btn" data-act="closeFull" aria-label="플레이어 닫기"><svg class="ic"><use href="#i-down"/></svg></button>
+      <div class="fp-top-label" id="fpCtx">NOW PLAYING</div>
+      <button class="icon-btn" data-act="openQueue" aria-label="재생목록"><svg class="ic"><use href="#i-queue"/></svg></button>
+    </div>
+    <div class="fp-stage">
+      <div class="vinyl-wrap">
+        <div class="vinyl" id="fpVinyl"></div>
+        <div class="fp-cover" id="fpCover"></div>
+      </div>
+    </div>
+    <div class="fp-info">
+      <div class="fp-info-main">
+        <div class="fp-title" id="fpTitle">—</div>
+        <div class="fp-artist" id="fpArtist">—</div>
+      </div>
+      <button class="icon-btn" id="fpFav" data-act="toggleFavCurrent" aria-label="즐겨찾기"><svg class="ic"><use href="#i-heart"/></svg></button>
+    </div>
+    <div class="fp-seek">
+      <input type="range" id="seek" min="0" max="100" value="0" step="0.1" aria-label="재생 위치">
+      <div class="fp-times"><span id="fpCur">0:00</span><span id="fpDur">0:00</span></div>
+    </div>
+    <div class="fp-controls">
+      <button class="fp-side" id="fpShuffle" data-act="toggleShuffle" aria-label="셔플"><svg class="ic"><use href="#i-shuffle"/></svg></button>
+      <button class="fp-skip" data-act="prev" aria-label="이전 곡"><svg class="ic"><use href="#i-prev"/></svg></button>
+      <button class="fp-play" id="fpPlay" data-act="togglePlay" aria-label="재생 또는 일시정지"><svg class="ic" id="fpPlayIc"><use href="#i-play"/></svg></button>
+      <button class="fp-skip" data-act="next" aria-label="다음 곡"><svg class="ic"><use href="#i-next"/></svg></button>
+      <button class="fp-side" id="fpRepeat" data-act="cycleRepeat" aria-label="반복 재생"><svg class="ic" id="fpRepeatIc"><use href="#i-repeat"/></svg></button>
+    </div>
+    <div class="fp-bottom">
+      <div class="fp-vol">
+        <button class="icon-btn sm" id="fpMute" data-act="toggleMute" aria-label="음소거"><svg class="ic" id="fpVolIc"><use href="#i-volume"/></svg></button>
+        <input type="range" id="fpVol" min="0" max="100" value="85" aria-label="볼륨">
+      </div>
+      <button class="fp-tool" data-act="openLyrics"><svg class="ic"><use href="#i-mic"/></svg>가사</button>
+      <button class="fp-tool" data-act="openQueue"><svg class="ic"><use href="#i-queue"/></svg>목록</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="sheetQueue">
+  <div class="sheet-back" data-act="closeSheets"></div>
+  <div class="sheet-panel">
+    <div class="sheet-head"><h3>현재 재생목록</h3><button class="icon-btn" data-act="closeSheets" aria-label="닫기"><svg class="ic"><use href="#i-close"/></svg></button></div>
+    <div class="sheet-body" id="queueBody"></div>
+  </div>
+</div>
+<div class="sheet" id="sheetLyrics">
+  <div class="sheet-back" data-act="closeSheets"></div>
+  <div class="sheet-panel">
+    <div class="sheet-head"><h3>가사</h3><button class="icon-btn" data-act="closeSheets" aria-label="닫기"><svg class="ic"><use href="#i-close"/></svg></button></div>
+    <div class="sheet-body" id="lyricsBody"></div>
+  </div>
+</div>
+
+<div id="modalRoot"></div>
+<div id="toasts"></div>
+<audio id="audio" preload="metadata"></audio>
+
+<script>
+'use strict';
+/* =====================================================================
+   JG:BEAT — Personal AI Music Library (JuGu)
+   Single-file client app. Built-in catalog (1st + 2nd album) + IndexedDB
+   for user uploads, edits, playlists, favorites, history & backups.
+   ===================================================================== */
+
+/* ---------------- built-in catalog ---------------- */
+const BUILTIN_ALBUMS = [
+  {
+    id: 'al-r2d', title: 'R2D', subtitle: '2nd Album', artist: 'JU GU', type: '정규 앨범',
+    releaseDate: '2026-12-14', genre: 'Alternative Hip-Hop',
+    tags: ['Hip-Hop', 'Alternative Hip-Hop', 'AI Voice', '2026'],
+    cover: 'media/cover_r2d.jpg',
+    desc: '2026년 12월 14일 발매한 JuGu의 두 번째 정규 앨범. 11곡 전곡을 본인 목소리 AI 음성으로 완성했다. 타이틀곡은 "Level up".',
+    trackIds: ['t2-01','t2-02','t2-03','t2-04','t2-05','t2-06','t2-07','t2-08','t2-09','t2-10','t2-11'],
+    builtin: true
+  },
+  {
+    id: 'al-jugu-best', title: 'JUGU Best of Best', subtitle: '1st Album', artist: 'JU GU', type: '정규 앨범',
+    releaseDate: '2012', genre: 'Hip-Hop',
+    tags: ['Hip-Hop', 'Korean Rap', '2010–2012'],
+    cover: 'media/cover_1st.jpg',
+    desc: '2010년부터 2012년까지 작업한 트랙을 모은 JuGu의 첫 번째 정규 앨범. 수록 12곡과 미발매 아카이브 2곡(NO NAME, Chaos)으로 구성된다.',
+    trackIds: ['t1-01','t1-02','t1-03','t1-04','t1-05','t1-06','t1-07','t1-08','t1-09','t1-10','t1-11','t1-12'],
+    builtin: true
+  }
+];
+
+function _t1(id, no, title, dur, src, extra) {
+  return Object.assign({
+    id, albumId: 'al-jugu-best', title, artist: 'JU GU', genre: 'Hip-Hop', releaseDate: '2012', trackNo: no,
+    duration: dur, src, kind: 'original', archived: false, archiveCategory: '', bonus: false,
+    lyrics: '', prompt: '', cover: '', addedAt: '2026-12-19', builtin: true
+  }, extra || {});
+}
+function _t2(id, no, title, dur, src) {
+  return {
+    id, albumId: 'al-r2d', title, artist: 'JU GU', genre: 'Alternative Hip-Hop', releaseDate: '2026-12-14', trackNo: no,
+    duration: dur, src, kind: 'original', archived: false, archiveCategory: '', bonus: false,
+    lyrics: '', prompt: '', cover: '', addedAt: '2026-12-14', builtin: true
+  };
+}
+
+const BUILTIN_TRACKS = [
+  _t1('t1-01', 1, 'One way (2010)', 54.20, 'media/t1_01_one_way.mp3', { releaseDate: '2010' }),
+  _t1('t1-02', 2, 'What do you think about it', 63.77, 'media/t1_02_what_do_you_think.mp3'),
+  _t1('t1-03', 3, "It's real (prod. By De.Flaric)", 61.79, 'media/t1_03_its_real.mp3'),
+  _t1('t1-04', 4, 'Fly man (2012)', 180.16, 'media/t1_04_fly_man.mp3'),
+  _t1('t1-05', 5, 'Jesus say (Prod By BeatNist)', 111.91, 'media/t1_05_jesus_say.mp3'),
+  _t1('t1-06', 6, 'Falling in the one part2 (all by JuGu)', 208.53, 'media/t1_06_falling_in_the_one_part2.mp3'),
+  _t1('t1-07', 7, 'IT Innovation', 171.19, 'media/t1_07_it_innovation.mp3'),
+  _t1('t1-08', 8, 'You know (all by Jugu)', 185.07, 'media/t1_08_you_know.mp3'),
+  _t1('t1-09', 9, 'Love is pain', 196.35, 'media/t1_09_love_is_pain.mp3'),
+  _t1('t1-10', 10, 'Okey at the end', 79.64, 'media/t1_10_okey_at_the_end.mp3'),
+  _t1('t1-11', 11, '진짜 남자 (Real man Jugu)', 39.62, 'media/t1_11_real_man_jugu.mp3'),
+  _t1('t1-12', 12, 'LIVE', 71.56, 'media/t1_12_live.mp3'),
+  _t1('t1-a1', 13, 'NO NAME', 192.07, 'media/t1_13_no_name.mp3', { archived: true, archiveCategory: 'unreleased', bonus: true }),
+  _t1('t1-a2', 14, 'Chaos', 176.07, 'media/t1_14_chaos.mp3', { archived: true, archiveCategory: 'unreleased', bonus: true }),
+  _t2('t2-01', 1, 'Intro_R2D', 49.16, 'media/t2_01_intro_r2d.mp3'),
+  _t2('t2-02', 2, 'Level up', 216.40, 'media/t2_02_level_up.mp3'),
+  _t2('t2-03', 3, 'Face and Rise', 196.80, 'media/t2_03_face_and_rise.mp3'),
+  _t2('t2-04', 4, 'Oh yeay', 163.60, 'media/t2_04_oh_yeay.mp3'),
+  _t2('t2-05', 5, 'Reason in...', 141.20, 'media/t2_05_reason_in.mp3'),
+  _t2('t2-06', 6, '아빠의약속 JUGU', 166.76, 'media/t2_06_abbas_promise.mp3'),
+  _t2('t2-07', 7, '안지후는 사랑이에요', 118.40, 'media/t2_07_jihoo_is_love.mp3'),
+  _t2('t2-08', 8, 'My mind', 93.96, 'media/t2_08_my_mind.mp3'),
+  _t2('t2-09', 9, 'Sign JG', 67.60, 'media/t2_09_sign_jg.mp3'),
+  _t2('t2-10', 10, 'One last life JuGu ver', 148.80, 'media/t2_10_one_last_life.mp3'),
+  _t2('t2-11', 11, 'Not yet JUGU', 180.00, 'media/t2_11_not_yet_jugu.mp3')
+];
+
+const BUILTIN_PLAYLISTS = [
+  { id: 'pl-night', title: 'Night Drive', desc: 'R2D의 밤을 닮은 트랙들', cover: '', trackIds: ['t2-02','t2-03','t2-04','t2-10','t2-11'], builtin: true },
+  { id: 'pl-best', title: 'Best of 2010–2012', desc: '1집 JUGU Best of Best 하이라이트', cover: '', trackIds: ['t1-04','t1-07','t1-09','t1-12','t1-05'], builtin: true },
+  { id: 'pl-family', title: '아빠의 마음', desc: '가족에게 바치는 트랙', cover: '', trackIds: ['t2-06','t2-07','t2-11'], builtin: true }
+];
+
+const BUILTIN_AUDIO_BYTES = 26689384;
+const ARC = { unreleased: '미발매', demo: '데모', wip: '작업 중', instrumental: '인스트루멘탈', remix: '리믹스', trash: '삭제 전 보관' };
+const ALBUM_TYPES = ['정규 앨범', 'EP', '싱글', '컴필레이션', '미발매'];
+const MAX_AUDIO_MB = 200;
+const DB_NAME = 'jgbeat_db';
+const NAV = [
+  { v: 'home', en: 'HOME', ko: '홈', icon: 'home' },
+  { v: 'album', en: 'ALBUM', ko: '앨범', icon: 'disc' },
+  { v: 'track', en: 'TRACK', ko: '트랙', icon: 'note' },
+  { v: 'playlist', en: 'PLAYLIST', ko: '플레이리스트', icon: 'list' },
+  { v: 'archive', en: 'ARCHIVE', ko: '아카이브', icon: 'archive' },
+  { v: 'artist', en: 'ARTIST', ko: '아티스트', icon: 'user' },
+  { v: 'backup', en: 'BACKUP / SYNC', ko: '백업', icon: 'cloud' }
+];
+const DEFAULT_BIO = 'JuGu (a.k.a JU GU)\n2010년부터 힙합 트랙을 만들기 시작해, 2012년 1집 「JUGU Best of Best」를 묶었다. 2026년에는 본인 목소리로 만든 AI 음성으로 2집 「R2D」를 완성했다.\n지금도 직접 쓰고, 부르고, 프로듀싱하며 자기만의 사운드를 쌓아가는 중이다.';
+
+/* ---------------- utils ---------------- */
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ic = (n, cls) => '<svg class="ic ' + (cls || '') + '" aria-hidden="true"><use href="#i-' + n + '"/></svg>';
+const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function fmtTime(s) { s = Math.max(0, Math.round(Number(s) || 0)); const m = Math.floor(s / 60), r = s % 60; return m + ':' + String(r).padStart(2, '0'); }
+function fmtDurLong(s) { s = Math.round(Number(s) || 0); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60; if (h) return h + '시간 ' + m + '분'; if (m) return m + '분 ' + r + '초'; return r + '초'; }
+function fmtSize(b) { b = Number(b) || 0; if (b >= 1048576) return (b / 1048576).toFixed(1) + ' MB'; if (b >= 1024) return Math.round(b / 1024) + ' KB'; return b + ' B'; }
+function todayISO() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function stamp() { const d = new Date(); const p = n => String(n).padStart(2, '0'); return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()); }
+function fmtDateTime(iso) { if (!iso) return '—'; const d = new Date(iso); if (isNaN(d)) return String(iso); const p = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); }
+function normalizeFileName(name) { return String(name || '').normalize('NFC').replace(/[\\/:*?"<>|\x00-\x1f]/g, '_').replace(/\s+/g, ' ').trim().slice(0, 140); }
+function cleanTitleFromFile(name) { return normalizeFileName(name).replace(/\.[^.]+$/, '').replace(/^\s*\d+\s*[\.\)\-_]\s*/, '').replace(/_/g, ' ').replace(/\s+/g, ' ').trim(); }
+function fileExt(name) { const m = /\.([a-z0-9]+)$/i.exec(String(name || '')); return m ? m[1].toLowerCase() : ''; }
+const AUDIO_EXTS = ['mp3', 'wav', 'm4a', 'mp4', 'aac', 'flac', 'ogg'];
+const IMG_EXTS = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp'];
+function downloadBlob(blob, filename) { const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); setTimeout(() => { try { a.remove(); } catch (e) { } URL.revokeObjectURL(url); }, 1500); }
+function blobToDataURL(blob) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error || new Error('읽기 실패')); r.readAsDataURL(blob); }); }
+async function dataURLtoBlob(d) { const r = await fetch(d); return await r.blob(); }
+function shuffleArr(a) { const x = a.slice(); for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = x[i]; x[i] = x[j]; x[j] = t; } return x; }
+function showFormError(form, msg) { const el = form.querySelector('.form-error'); if (el) { el.textContent = msg || ''; } if (msg) toast(msg, true); }
+
+/* ---------------- IndexedDB ---------------- */
+let _db = null;
+function openDB() {
+  return new Promise((res, rej) => {
+    if (_db) return res(_db);
+    if (!window.indexedDB) return rej(new Error('IndexedDB를 사용할 수 없습니다'));
+    const r = indexedDB.open(DB_NAME, 1);
+    r.onupgradeneeded = () => { const db = r.result; if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv'); if (!db.objectStoreNames.contains('media')) db.createObjectStore('media'); };
+    r.onsuccess = () => { _db = r.result; res(_db); };
+    r.onerror = () => rej(r.error || new Error('IndexedDB 열기 실패'));
+  });
+}
+function idbGet(store, key) { return openDB().then(db => new Promise((res, rej) => { const q = db.transaction(store).objectStore(store).get(key); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); })); }
+function idbPut(store, key, val) { return openDB().then(db => new Promise((res, rej) => { const tx = db.transaction(store, 'readwrite'); tx.objectStore(store).put(val, key); tx.oncomplete = () => res(true); tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error); })); }
+function idbDel(store, key) { return openDB().then(db => new Promise((res, rej) => { const tx = db.transaction(store, 'readwrite'); tx.objectStore(store).delete(key); tx.oncomplete = () => res(true); tx.onerror = () => rej(tx.error); })); }
+function idbAll(store) { return openDB().then(db => new Promise((res, rej) => { const q = db.transaction(store).objectStore(store).getAll(); q.onsuccess = () => res(q.result || []); q.onerror = () => rej(q.error); })); }
+
+let DB_OK = false;
+const MEDIA = new Map(); // key -> {key,name,type,size,blob,url}
+function mediaUrl(key) { const m = MEDIA.get(key); return m ? m.url : ''; }
+function addMedia(key, blob, name, type) {
+  const old = MEDIA.get(key); if (old && old.url) try { URL.revokeObjectURL(old.url); } catch (e) { }
+  const m = { key, name: name || key, type: type || blob.type || '', size: blob.size, blob, url: URL.createObjectURL(blob) };
+  MEDIA.set(key, m); return m;
+}
+async function putMedia(key, blob, name, type) { await idbPut('media', key, { key, name: name || key, type: type || blob.type || '', size: blob.size, blob }); addMedia(key, blob, name, type); }
+async function removeMedia(key) { if (!key) return; MEDIA.delete(key); try { await idbDel('media', key); } catch (e) { } }
+
+/* ---------------- state ---------------- */
+function defaultState() {
+  return {
+    version: 1,
+    customAlbums: [], customTracks: [],
+    overrides: { album: {}, track: {}, playlist: {} },
+    deletedAlbums: [], hiddenPlaylists: [], playlists: [],
+    fav: {}, history: [], playCounts: {},
+    settings: { volume: 0.85, shuffle: false, repeat: 'off', muted: false, lastSession: null },
+    artist: { name: 'JU GU', aka: 'a.k.a JuGu', genre: 'Hip-Hop · Alternative Hip-Hop', bio: DEFAULT_BIO, imageKey: '', image: 'media/artist_jugu.jpg' },
+    cloud: { provider: 'none', endpoint: '' },
+    lastBackupAt: null, lastImportAt: null
+  };
+}
+function mergeDefaults(saved) {
+  const d = defaultState(); if (!saved || typeof saved !== 'object') return d;
+  const s = Object.assign(d, saved);
+  s.overrides = Object.assign({ album: {}, track: {}, playlist: {} }, saved.overrides || {});
+  s.settings = Object.assign(d.settings, saved.settings || {});
+  s.artist = Object.assign(d.artist, saved.artist || {});
+  s.cloud = Object.assign(d.cloud, saved.cloud || {});
+  ['customAlbums','customTracks','deletedAlbums','hiddenPlaylists','playlists','history'].forEach(k => { if (!Array.isArray(s[k])) s[k] = []; });
+  ['fav','playCounts','overrides'].forEach(k => { if (!s[k] || typeof s[k] !== 'object') s[k] = k === 'overrides' ? { album: {}, track: {}, playlist: {} } : {}; });
+  return s;
+}
+let STATE = null;
+let MODEL = { albums: new Map(), tracks: new Map(), playlists: new Map(), albumList: [], trackList: [], playlistList: [] };
+let saveTimer = null;
+async function saveStateNow() { if (!DB_OK) return; try { await idbPut('kv', 'library', JSON.parse(JSON.stringify(STATE))); } catch (e) { console.warn('save failed', e); toast('저장에 실패했습니다: ' + (e.message || e), true); } }
+function saveStateSoon() { if (!DB_OK) return; clearTimeout(saveTimer); saveTimer = setTimeout(saveStateNow, 350); }
+async function commit(opts) {
+  const o = opts || {};
+  await saveStateNow();
+  buildModel();
+  if (o.keepList !== false) refreshArtLists();
+  if (o.render !== false) render();
+}
+
+/* ---------------- model ---------------- */
+const T = id => MODEL.tracks.get(id);
+const A = id => MODEL.albums.get(id);
+const PL = id => MODEL.playlists.get(id);
+function buildModel() {
+  const albums = new Map(), tracks = new Map(), playlists = new Map();
+  const deleted = new Set(STATE.deletedAlbums || []);
+  BUILTIN_ALBUMS.forEach(b => { if (deleted.has(b.id)) return; const ov = STATE.overrides.album[b.id] || {}; albums.set(b.id, Object.assign({}, b, { trackIds: (ov.trackIds || b.trackIds).slice() }, ov)); });
+  STATE.customAlbums.forEach(a => { if (deleted.has(a.id)) return; const ov = STATE.overrides.album[a.id] || {}; albums.set(a.id, Object.assign({}, a, { trackIds: (ov.trackIds || a.trackIds || []).slice() }, ov)); });
+  BUILTIN_TRACKS.forEach(b => { const ov = STATE.overrides.track[b.id] || {}; tracks.set(b.id, Object.assign({}, b, ov, { fav: !!STATE.fav[b.id], builtin: true })); });
+  STATE.customTracks.forEach(t => { const ov = STATE.overrides.track[t.id] || {}; tracks.set(t.id, Object.assign({}, t, ov, { fav: !!STATE.fav[t.id], builtin: false })); });
+  const hidden = new Set(STATE.hiddenPlaylists || []);
+  BUILTIN_PLAYLISTS.forEach(p => { if (hidden.has(p.id)) return; const ov = STATE.overrides.playlist[p.id] || {}; playlists.set(p.id, Object.assign({}, p, { trackIds: (ov.trackIds || p.trackIds).slice() }, ov)); });
+  STATE.playlists.forEach(p => { const ov = STATE.overrides.playlist[p.id] || {}; playlists.set(p.id, Object.assign({}, p, { trackIds: (ov.trackIds || p.trackIds || []).slice() }, ov)); });
+  MODEL.albums = albums; MODEL.tracks = tracks; MODEL.playlists = playlists;
+  MODEL.albumList = Array.from(albums.values()).sort((a, b) => String(b.releaseDate || '').localeCompare(String(a.releaseDate || '')));
+  MODEL.trackList = Array.from(tracks.values());
+  MODEL.playlistList = Array.from(playlists.values());
+}
+function liveTracks() { return MODEL.trackList.filter(t => !t.archived); }
+function archivedTracks() { return MODEL.trackList.filter(t => t.archived); }
+function albumTracks(albumId) { const a = A(albumId); if (!a) return []; return a.trackIds.map(T).filter(t => t && !t.archived); }
+function albumBonus(albumId) { return MODEL.trackList.filter(t => t.albumId === albumId && t.archived && t.bonus); }
+function albumDuration(a) { return albumTracks(a.id).reduce((s, t) => s + (Number(t.duration) || 0), 0); }
+function playlistTracks(p) { return p.trackIds.map(T).filter(t => t && !t.archived); }
+function playlistDuration(p) { return playlistTracks(p).reduce((s, t) => s + (Number(t.duration) || 0), 0); }
+function albumCoverUrl(a) { return a.coverKey ? mediaUrl(a.coverKey) : (a.cover || ''); }
+function trackCoverUrl(t) {
+  if (t.coverKey) return mediaUrl(t.coverKey);
+  if (t.cover) return t.cover;
+  const a = t.albumId ? A(t.albumId) : null;
+  return a ? albumCoverUrl(a) : '';
+}
+function coverInner(url) { return url ? '<img src="' + esc(url) + '" alt="" loading="lazy">' : '<div class="ph">' + ic('note') + '</div>'; }
+function patchAlbum(id, patch) { const o = STATE.overrides.album[id] || (STATE.overrides.album[id] = {}); Object.assign(o, patch); }
+function patchTrack(id, patch) { const o = STATE.overrides.track[id] || (STATE.overrides.track[id] = {}); Object.assign(o, patch); }
+function patchPlaylist(id, patch) { const o = STATE.overrides.playlist[id] || (STATE.overrides.playlist[id] = {}); Object.assign(o, patch); }
+function attachTrackToAlbum(trackId, albumId) {
+  MODEL.albumList.forEach(a => { if (a.id !== albumId && a.trackIds.includes(trackId)) patchAlbum(a.id, { trackIds: a.trackIds.filter(x => x !== trackId) }); });
+  const a = A(albumId); if (!a) return;
+  const ids = a.trackIds.slice(); if (!ids.includes(trackId)) ids.push(trackId);
+  patchAlbum(albumId, { trackIds: ids }); patchTrack(trackId, { albumId });
+}
+function removeTrackFromAlbum(trackId) { const t = T(trackId); if (!t) return; if (t.albumId && A(t.albumId)) { patchAlbum(t.albumId, { trackIds: A(t.albumId).trackIds.filter(x => x !== trackId) }); } patchTrack(trackId, { albumId: null }); }
+function arcLabel(c) { return ARC[c] || '아카이브'; }
+function allPlaylists() { return MODEL.playlistList; }
+
+/* ---------------- UI state ---------------- */
+const ui = { view: 'home', albumId: null, playlistId: null, trackSearch: '', trackFilter: 'all', archiveCat: 'all' };
+
+/* ---------------- toasts ---------------- */
+function toast(msg, isErr) {
+  const box = $('#toasts'); if (!box) return;
+  const el = document.createElement('div'); el.className = 'toast' + (isErr ? ' err' : ''); el.textContent = msg;
+  box.appendChild(el);
+  setTimeout(() => { el.style.transition = 'opacity .3s'; el.style.opacity = '0'; setTimeout(() => el.remove(), 320); }, isErr ? 4200 : 2400);
+}
+
+/* ---------------- global audio player ---------------- */
+const audio = document.getElementById('audio');
+const P = { queue: [], index: -1, order: [], pos: -1, ctx: '', shuffle: false, repeat: 'off', currentId: null, isPlaying: false, dragging: false };
+
+function currentTrack() { return P.index >= 0 ? T(P.queue[P.index]) : null; }
+function trackSrc(t) { if (!t) return ''; if (t.builtin) return t.src || ''; return t.audioKey ? mediaUrl(t.audioKey) : (t.src || ''); }
+
+function buildOrder(keepCurrentFirst) {
+  const n = P.queue.length;
+  if (!n) { P.order = []; P.pos = -1; return; }
+  if (P.shuffle) {
+    const rest = [];
+    for (let i = 0; i < n; i++) if (i !== P.index) rest.push(i);
+    const sh = shuffleArr(rest);
+    if (keepCurrentFirst) { P.order = (P.index >= 0 ? [P.index] : []).concat(sh); P.pos = P.index >= 0 ? 0 : -1; }
+    else { P.order = shuffleArr(Array.from({ length: n }, (_, i) => i)); P.pos = -1; }
+  } else {
+    P.order = Array.from({ length: n }, (_, i) => i);
+    P.pos = P.index;
+  }
+}
+function setQueue(ids, startId, ctx) {
+  P.queue = (ids || []).filter(id => T(id));
+  if (!P.queue.length) return false;
+  P.index = startId ? Math.max(0, P.queue.indexOf(startId)) : 0;
+  if (P.index < 0) P.index = 0;
+  P.ctx = ctx || '';
+  buildOrder(true);
+  return true;
+}
+function playIds(ids, startId, ctx) {
+  if (!setQueue(ids, startId, ctx)) { toast('재생할 트랙이 없습니다', true); return; }
+  loadIndex(P.index, true);
+}
+function playAlbum(albumId, shuffle) {
+  const a = A(albumId); if (!a) return;
+  const ids = albumTracks(albumId).map(t => t.id);
+  if (!ids.length) { toast('앨범에 재생할 트랙이 없습니다', true); return; }
+  if (shuffle) { P.shuffle = true; STATE.settings.shuffle = true; saveStateSoon(); }
+  playIds(ids, null, a.title);
+}
+function playPlaylist(plId, shuffle) {
+  const p = PL(plId); if (!p) return;
+  const ids = playlistTracks(p).map(t => t.id);
+  if (!ids.length) { toast('플레이리스트에 곡이 없습니다', true); return; }
+  if (shuffle) { P.shuffle = true; STATE.settings.shuffle = true; saveStateSoon(); }
+  playIds(ids, null, p.title);
+}
+function playTrackNow(id) {
+  const t = T(id); if (!t) return;
+  if (P.currentId === id && P.queue[P.index] === id) { togglePlay(); return; }
+  if (P.queue.includes(id)) { const i = P.queue.indexOf(id); if (P.shuffle) { P.index = i; buildOrder(true); } P.pos = P.order.indexOf(i); loadIndex(i, true); return; }
+  // build a natural queue from context
+  let ids = null, ctx = '';
+  if (t.albumId && A(t.albumId) && albumTracks(t.albumId).some(x => x.id === id)) { ids = albumTracks(t.albumId).map(x => x.id); ctx = A(t.albumId).title; }
+  else { ids = liveTracks().map(x => x.id); ctx = '라이브러리'; }
+  if (t.archived) { ids = archivedTracks().map(x => x.id); ctx = 'ARCHIVE'; }
+  playIds(ids, id, ctx);
+}
+
+function loadIndex(i, autoplay, resumeTime, record) {
+  const id = P.queue[i]; const t = T(id);
+  if (!t) { toast('트랙을 찾을 수 없습니다', true); return; }
+  P.index = i; P.currentId = id;
+  if (P.shuffle) { const pos = P.order.indexOf(i); if (pos >= 0) P.pos = pos; else buildOrder(true); }
+  else P.pos = P.order.indexOf(i) >= 0 ? P.order.indexOf(i) : i;
+  const src = trackSrc(t);
+  P.isPlaying = false;
+  if (!src) {
+    toast('오디오 파일을 찾을 수 없습니다: ' + t.title, true);
+    renderPlayerUI(); syncPlayingMarkers(); return;
+  }
+  try { audio.pause(); } catch (e) { }
+  audio.src = src;
+  if (resumeTime && resumeTime > 0) {
+    const onMeta = () => { try { audio.currentTime = Math.min(resumeTime, isFinite(audio.duration) ? audio.duration - 0.5 : resumeTime); } catch (e) { } };
+    audio.addEventListener('loadedmetadata', onMeta, { once: true });
+  }
+  try { audio.load(); } catch (e) { }
+  if (record !== false) recordPlay(id);
+  if (autoplay) {
+    const pr = audio.play();
+    if (pr && pr.catch) pr.catch(err => {
+      P.isPlaying = false;
+      if (err && err.name !== 'AbortError') toast('재생을 시작할 수 없습니다: ' + (err.message || err), true);
+      renderPlayerUI(); syncPlayingMarkers();
+    });
+  }
+  updateMediaSession(t);
+  STATE.settings.lastSession = { trackId: id, time: resumeTime || 0 };
+  saveStateSoon();
+  renderPlayerUI(); syncPlayingMarkers();
+  if (ui.view === 'home') refreshHomeHero();
+}
+function recordPlay(id) {
+  STATE.playCounts[id] = (STATE.playCounts[id] || 0) + 1;
+  const now = Date.now();
+  STATE.history = [{ trackId: id, at: now }].concat((STATE.history || []).filter(h => h.trackId !== id)).slice(0, 30);
+  saveStateSoon();
+}
+function togglePlay() {
+  if (!P.currentId || !P.queue.length) { playAlbum(MODEL.albumList[0] ? MODEL.albumList[0].id : 'al-r2d'); return; }
+  if (!audio.src) { loadIndex(P.index, true); return; }
+  if (audio.paused) { const pr = audio.play(); if (pr && pr.catch) pr.catch(e => { toast('재생 오류: ' + (e.message || e), true); }); }
+  else audio.pause();
+}
+function goNext(auto) {
+  if (!P.queue.length) return;
+  if (auto && P.repeat === 'one') { try { audio.currentTime = 0; } catch (e) { } audio.play().catch(() => { }); return; }
+  let pos = P.pos + 1;
+  if (pos >= P.order.length) {
+    if (P.repeat === 'all') {
+      if (P.shuffle) { buildOrder(false); pos = 0; }
+      else pos = 0;
+    } else {
+      P.isPlaying = false; try { audio.pause(); audio.currentTime = 0; } catch (e) { }
+      renderPlayerUI(); syncPlayingMarkers(); return;
+    }
+  }
+  P.pos = pos; loadIndex(P.order[P.pos], true);
+}
+function goPrev() {
+  if (!P.queue.length) return;
+  if (audio.currentTime > 3) { try { audio.currentTime = 0; } catch (e) { } return; }
+  let pos = P.pos - 1;
+  if (pos < 0) { if (P.repeat === 'all') pos = P.order.length - 1; else { try { audio.currentTime = 0; } catch (e) { } return; } }
+  P.pos = pos; loadIndex(P.order[P.pos], true);
+}
+function toggleShuffle() {
+  P.shuffle = !P.shuffle; STATE.settings.shuffle = P.shuffle; saveStateSoon();
+  if (P.queue.length) buildOrder(true);
+  renderPlayerUI(); toast(P.shuffle ? '셔플 재생 켜짐' : '셔플 재생 꺼짐');
+}
+function cycleRepeat() {
+  P.repeat = P.repeat === 'off' ? 'all' : (P.repeat === 'all' ? 'one' : 'off');
+  STATE.settings.repeat = P.repeat; saveStateSoon();
+  renderPlayerUI(); toast(P.repeat === 'off' ? '반복 재생 꺼짐' : (P.repeat === 'all' ? '전체 반복' : '한 곡 반복'));
+}
+function toggleMute() { STATE.settings.muted = !STATE.settings.muted; audio.muted = STATE.settings.muted; saveStateSoon(); renderPlayerUI(); }
+function setVolume(v) { v = clamp(Number(v) || 0, 0, 1); STATE.settings.volume = v; audio.volume = v; if (v > 0 && STATE.settings.muted) STATE.settings.muted = false; audio.muted = !!STATE.settings.muted; saveStateSoon(); renderPlayerUI(); }
+
+function toggleFav(id) {
+  if (!T(id)) return;
+  if (STATE.fav[id]) { delete STATE.fav[id]; toast('즐겨찾기에서 제거했습니다'); }
+  else { STATE.fav[id] = true; toast('즐겨찾기에 추가했습니다'); }
+  saveStateSoon();
+  buildModel();
+  render();
+}
+function toggleFavCurrent() { if (P.currentId) toggleFav(P.currentId); }
+
+function syncPlayingMarkers() {
+  $$('[data-track-id]').forEach(el => el.classList.toggle('on', el.dataset.trackId === P.currentId));
+  $$('[data-track-id] .trow-play use').forEach(u => { const row = u.closest('[data-track-id]'); if (!row) return; const on = row.dataset.trackId === P.currentId && P.isPlaying; u.setAttribute('href', '#i-' + (on ? 'pause' : 'play')); });
+  $$('.acard.playing, .plcard.playing').forEach(el => el.classList.remove('playing'));
+  $$('[data-track-id] .eq').forEach(eq => { const row = eq.closest('[data-track-id]'); if (row && row.dataset.trackId === P.currentId && P.isPlaying) eq.style.display = 'inline-flex'; else eq.style.display = 'none'; });
+}
+
+function renderPlayerUI() {
+  const t = currentTrack();
+  const mp = $('#miniPlayer');
+  if (!t) { mp.classList.add('off'); }
+  else {
+    mp.classList.remove('off');
+    mp.classList.toggle('playing', P.isPlaying);
+    $('#mpTitle').textContent = t.title;
+    $('#mpArtist').textContent = (t.artist || 'JU GU') + (t.albumId && A(t.albumId) ? ' · ' + A(t.albumId).title : (t.archived ? ' · ARCHIVE' : ''));
+    $('#mpCover').innerHTML = coverInner(trackCoverUrl(t));
+    $('#mpPlayIc').innerHTML = '<use href="#i-' + (P.isPlaying ? 'pause' : 'play') + '"/>';
+  }
+  const dur = isFinite(audio.duration) && audio.duration > 0 ? audio.duration : (t ? (Number(t.duration) || 0) : 0);
+  const cur = audio.currentTime || 0;
+  const pct = dur > 0 ? clamp(cur / dur * 100, 0, 100) : 0;
+  const bar = $('#mpBar'); if (bar) bar.style.width = pct.toFixed(2) + '%';
+  const fp = $('#fullPlayer');
+  if (t) {
+    $('#fpTitle').textContent = t.title;
+    $('#fpArtist').textContent = (t.artist || 'JU GU') + (t.albumId && A(t.albumId) ? ' · ' + A(t.albumId).title : '');
+    $('#fpCtx').textContent = P.ctx ? ('재생 중 · ' + P.ctx) : 'NOW PLAYING';
+    $('#fpCover').innerHTML = coverInner(trackCoverUrl(t));
+    const cu = trackCoverUrl(t);
+    $('#fpBg').style.backgroundImage = cu ? 'url("' + cu + '")' : 'none';
+    $('#fpCover').classList.toggle('playing', P.isPlaying);
+    $('#fpVinyl').classList.toggle('playing', P.isPlaying);
+    $('#fpPlayIc').innerHTML = '<use href="#i-' + (P.isPlaying ? 'pause' : 'play') + '"/>';
+    $('#fpPlay').classList.toggle('playing', P.isPlaying);
+    $('#fpFav').classList.toggle('fav-on', !!t.fav);
+    $('#fpDur').textContent = fmtTime(dur);
+    if (!P.dragging) { const sk = $('#seek'); sk.max = dur > 0 ? dur : 100; sk.value = cur; setRangeFill(sk); }
+    $('#fpCur').textContent = fmtTime(cur);
+  }
+  $('#fpShuffle').classList.toggle('on', P.shuffle);
+  const ri = P.repeat === 'one' ? 'repeat1' : 'repeat';
+  $('#fpRepeatIc').innerHTML = '<use href="#i-' + ri + '"/>';
+  $('#fpRepeat').classList.toggle('on', P.repeat !== 'off');
+  const vol = STATE.settings.muted ? 0 : Math.round((STATE.settings.volume || 0) * 100);
+  const fv = $('#fpVol'); if (fv && document.activeElement !== fv) { fv.value = vol; setRangeFill(fv); }
+  $('#fpVolIc').innerHTML = '<use href="#i-' + (STATE.settings.muted || (STATE.settings.volume || 0) === 0 ? 'mute' : 'volume') + '"/>';
+}
+function setRangeFill(el) { if (!el) return; const min = Number(el.min) || 0, max = Number(el.max) || 100, v = Number(el.value) || 0; const p = max > min ? ((v - min) / (max - min) * 100) : 0; el.style.setProperty('--p', p.toFixed(1) + '%'); }
+
+function updateMediaSession(t) {
+  try {
+    if (!('mediaSession' in navigator)) return;
+    const cu = trackCoverUrl(t);
+    navigator.mediaSession.metadata = new window.MediaMetadata({ title: t.title, artist: t.artist || 'JU GU', album: t.albumId && A(t.albumId) ? A(t.albumId).title : 'JG:BEAT', artwork: cu ? [{ src: new URL(cu, location.href).href, sizes: '512x512', type: 'image/jpeg' }] : [] });
+    navigator.mediaSession.setActionHandler('play', () => togglePlay());
+    navigator.mediaSession.setActionHandler('pause', () => togglePlay());
+    navigator.mediaSession.setActionHandler('previoustrack', () => goPrev());
+    navigator.mediaSession.setActionHandler('nexttrack', () => goNext(false));
+  } catch (e) { }
+}
+
+function openFullPlayer() { if (!currentTrack()) { toast('재생 중인 곡이 없습니다. 앨범에서 곡을 눌러 시작하세요.'); return; } $('#fullPlayer').classList.add('open'); document.body.classList.add('no-scroll'); renderPlayerUI(); }
+function closeFullPlayer() { $('#fullPlayer').classList.remove('open'); document.body.classList.remove('no-scroll'); }
+function openSheet(id) { closeSheets(); const s = $(id); if (s) s.classList.add('open'); }
+function closeSheets() { $$('.sheet.open').forEach(s => s.classList.remove('open')); }
+function openQueue() {
+  const rows = P.queue.map((id, i) => { const t = T(id); if (!t) return ''; const cur = id === P.currentId; return '<button class="pick-row ' + (cur ? 'on' : '') + '" data-act="queueJump" data-idx="' + i + '" style="' + (cur ? 'background:rgba(221,225,232,.10)' : '') + '">' + '<span class="pr-main"><span class="pr-t">' + esc(t.title) + '</span><div class="pr-s">' + esc(t.artist || 'JU GU') + (t.albumId && A(t.albumId) ? ' · ' + esc(A(t.albumId).title) : '') + '</div></span><span class="small muted">' + fmtTime(t.duration) + '</span></button>'; }).join('');
+  $('#queueBody').innerHTML = P.queue.length ? rows : '<div class="empty">재생목록이 비어 있습니다.</div>';
+  openSheet('#sheetQueue');
+}
+function openLyrics() {
+  const t = currentTrack();
+  if (!t) { toast('재생 중인 곡이 없습니다'); return; }
+  const txt = (t.lyrics || '').trim();
+  $('#lyricsBody').innerHTML = '<div class="sheet-head" style="padding:0 8px 8px"><b style="font-size:14px">' + esc(t.title) + '</b></div>' + (txt ? '<div class="lyrics-box">' + esc(txt) + '</div>' : '<div class="empty">' + ic('mic') + '<br>등록된 가사가 없습니다.<br><span class="small">TRACK에서 트랙을 수정해 가사를 입력할 수 있습니다.</span></div>');
+  openSheet('#sheetLyrics');
+}
+
+/* audio events */
+audio.addEventListener('timeupdate', () => {
+  const t = currentTrack(); const dur = isFinite(audio.duration) && audio.duration > 0 ? audio.duration : (t ? Number(t.duration) || 0 : 0);
+  const cur = audio.currentTime || 0;
+  const pct = dur > 0 ? clamp(cur / dur * 100, 0, 100) : 0;
+  const bar = $('#mpBar'); if (bar) bar.style.width = pct.toFixed(2) + '%';
+  if (!$('#fullPlayer').classList.contains('open')) return;
+  if (!P.dragging) { const sk = $('#seek'); if (sk) { sk.max = dur > 0 ? dur : 100; sk.value = cur; setRangeFill(sk); } $('#fpCur').textContent = fmtTime(cur); $('#fpDur').textContent = fmtTime(dur); }
+  if (t) { STATE.settings.lastSession = { trackId: t.id, time: cur }; }
+});
+audio.addEventListener('loadedmetadata', () => { renderPlayerUI(); });
+audio.addEventListener('durationchange', () => { renderPlayerUI(); });
+audio.addEventListener('play', () => { P.isPlaying = true; renderPlayerUI(); syncPlayingMarkers(); refreshHomeHero(); });
+audio.addEventListener('pause', () => { P.isPlaying = false; renderPlayerUI(); syncPlayingMarkers(); refreshHomeHero(); if (STATE.settings.lastSession) saveStateSoon(); });
+audio.addEventListener('ended', () => { goNext(true); });
+audio.addEventListener('error', () => { if (!audio.src) return; const t = currentTrack(); P.isPlaying = false; toast('오디오 파일을 재생할 수 없습니다' + (t ? ': ' + t.title : '') + ' — 파일이 없거나 손상되었습니다.', true); renderPlayerUI(); syncPlayingMarkers(); });
+
+/* ---------------- nav / shell ---------------- */
+function renderNav() {
+  const tabs = NAV.map(n => '<button class="tab' + (ui.view === n.v ? ' active' : '') + '" data-act="nav" data-view="' + n.v + '">' + ic(n.icon) + '<span>' + n.en + '</span><span class="tab-ko">' + n.ko + '</span></button>').join('');
+  $('#tabs').innerHTML = tabs; $('#sideNav').innerHTML = tabs;
+  const live = liveTracks().length, arch = archivedTracks().length;
+  $('#sideFoot').innerHTML = '<b>JU GU</b> · Personal AI Music Library<br>' + live + ' tracks' + (arch ? ' · ' + arch + ' archived' : '') + '<br>Local · IndexedDB';
+  const st = $('#topStatus'); if (st) st.innerHTML = '<span class="dot' + (DB_OK ? '' : ' off') + '"></span>' + (DB_OK ? 'Local Library' : '메모리 모드');
+}
+function updateWide() { if (window.innerWidth >= 960) document.documentElement.setAttribute('data-wide', ''); else document.documentElement.removeAttribute('data-wide'); }
+function goHome() {
+  ui.view = 'home'; ui.albumId = null; ui.playlistId = null;
+  closeModal(true); closeSheets();
+  render();
+  try { window.scrollTo(0, 0); } catch (e) { }
+  try { if (document.scrollingElement) document.scrollingElement.scrollTop = 0; document.documentElement.scrollTop = 0; document.body.scrollTop = 0; } catch (e) { }
+}
+function captureFocus() { const a = document.activeElement; if (a && a.id) { try { return { id: a.id, s: a.selectionStart, e: a.selectionEnd }; } catch (e) { return { id: a.id }; } } return null; }
+function restoreFocus(f) { if (!f) return; const el = document.getElementById(f.id); if (el) { try { el.focus({ preventScroll: true }); if (f.s != null && el.setSelectionRange) el.setSelectionRange(f.s, f.e); } catch (e) { } } }
+
+function render(opts) {
+  const o = opts || {};
+  refreshNavCounts();
+  const v = $('#view');
+  let html = '';
+  try {
+    if (ui.view === 'home') html = viewHome();
+    else if (ui.view === 'album') html = ui.albumId ? viewAlbumDetail(ui.albumId) : viewAlbumList();
+    else if (ui.view === 'track') html = viewTrack();
+    else if (ui.view === 'playlist') html = ui.playlistId ? viewPlaylistDetail(ui.playlistId) : viewPlaylistList();
+    else if (ui.view === 'archive') html = viewArchive();
+    else if (ui.view === 'artist') html = viewArtist();
+    else if (ui.view === 'backup') html = viewBackup();
+  } catch (err) { console.error(err); html = '<div class="empty">화면을 그리는 중 오류가 발생했습니다: ' + esc(err.message || err) + '</div>'; }
+  v.innerHTML = html;
+  renderPlayerUI(); syncPlayingMarkers();
+  if (ui.view === 'backup') updateStorageBox();
+  if (ui.view === 'track') { const inp = $('#trackSearch'); if (inp && o.focusSearch) { inp.focus(); } }
+}
+function refreshNavCounts() { renderNav(); }
+function refreshArtLists() { /* lists derive from MODEL on next render */ }
+function refreshHomeHero() { const h = $('#homeHero'); if (h && ui.view === 'home') h.innerHTML = homeHeroHtml(); }
+
+/* ---------------- shared snippets ---------------- */
+function badgesHtml(t) {
+  let b = '';
+  if (t.archived) b += '<span class="badge ' + (t.archiveCategory === 'trash' ? 'trash' : '') + '">' + esc(arcLabel(t.archiveCategory)) + '</span>';
+  if (t.bonus) b += '<span class="badge">보너스</span>';
+  if (t.kind === 'remix') b += '<span class="badge silver">리믹스</span>';
+  return b;
+}
+function trowHtml(t, opts) {
+  opts = opts || {};
+  const cur = P.currentId === t.id;
+  const playing = cur && P.isPlaying;
+  const album = t.albumId ? A(t.albumId) : null;
+  const sub = esc(t.artist || 'JU GU') + (opts.showAlbum === false ? '' : ' · ' + esc(album ? album.title : (t.archived ? '아카이브' : '싱글'))) + (opts.showDate && t.releaseDate ? ' · ' + esc(t.releaseDate) : '');
+  const badges = badgesHtml(t);
+  return '<div class="trow' + (cur ? ' on' : '') + '" data-track-id="' + esc(t.id) + '">' +
+    '<button class="trow-play" data-act="playTrack" data-id="' + esc(t.id) + '" aria-label="' + (playing ? '일시정지' : '재생') + '"><svg class="ic"><use href="#i-' + (playing ? 'pause' : 'play') + '"/></svg></button>' +
+    '<div class="trow-cover">' + coverInner(trackCoverUrl(t)) + '</div>' +
+    '<div class="trow-main"><div class="trow-title"><span class="tt">' + esc(t.title) + '</span>' +
+    '<span class="eq" style="display:' + (playing ? 'inline-flex' : 'none') + '"><i></i><i></i><i></i></span></div>' +
+    '<div class="trow-sub"><span class="trow-subtxt">' + sub + '</span>' + (badges ? '<span class="trow-badges">' + badges + '</span>' : '') + '</div></div>' +
+    '<div class="trow-dur">' + fmtTime(t.duration) + '</div>' +
+    '<div class="trow-actions">' + (opts.actions || '') +
+    '<button class="icon-btn sm' + (t.fav ? ' fav-on' : '') + '" data-act="toggleFav" data-id="' + esc(t.id) + '" aria-label="즐겨찾기"><svg class="ic"><use href="#i-heart"/></svg></button>' +
+    '<button class="icon-btn sm" data-act="editTrack" data-id="' + esc(t.id) + '" aria-label="트랙 수정"><svg class="ic"><use href="#i-edit"/></svg></button>' +
+    '</div></div>';
+}
+function tlistHtml(tracks, opts) {
+  opts = opts || {};
+  if (!tracks.length) return '<div class="empty">' + (opts.empty || '트랙이 없습니다.') + '</div>';
+  return '<div class="tl' + (opts.plain ? ' plain' : '') + '">' + tracks.map(t => trowHtml(t, opts)).join('') + '</div>';
+}
+function albumCardHtml(a) {
+  const cur = P.currentId && albumTracks(a.id).some(t => t.id === P.currentId);
+  const cnt = albumTracks(a.id).length;
+  return '<div class="acard' + (cur ? ' playing' : '') + '" data-act="openAlbum" data-id="' + esc(a.id) + '" role="button" tabindex="0">' +
+    '<div class="acover">' + coverInner(albumCoverUrl(a)) + '<button class="play-float" data-act="playAlbum" data-id="' + esc(a.id) + '" aria-label="앨범 전체 재생">' + ic('play') + '</button></div>' +
+    '<div class="acard-title">' + esc(a.title) + '</div>' +
+    '<div class="acard-sub">' + esc(a.type || '앨범') + ' · ' + esc(String(a.releaseDate || '').slice(0, 4)) + ' · ' + cnt + '곡</div></div>';
+}
+function playlistCoverHtml(p, cls) {
+  if (p.coverKey) return '<div class="' + (cls || 'pcover') + '"><img src="' + esc(mediaUrl(p.coverKey)) + '" alt="" loading="lazy"></div>';
+  if (p.cover) return '<div class="' + (cls || 'pcover') + '"><img src="' + esc(p.cover) + '" alt="" loading="lazy"></div>';
+  const urls = playlistTracks(p).map(t => trackCoverUrl(t)).filter(Boolean).slice(0, 4);
+  if (!urls.length) return '<div class="mosaic ' + (cls || '') + '"><div class="ms">' + ic('list') + '</div><div class="ms">' + ic('note') + '</div><div class="ms">' + ic('note') + '</div><div class="ms">' + ic('list') + '</div></div>';
+  if (urls.length === 1) return '<div class="mosaic one ' + (cls || '') + '"><img src="' + esc(urls[0]) + '" alt="" loading="lazy"></div>';
+  let cells = '';
+  for (let i = 0; i < 4; i++) cells += urls[i] ? '<img src="' + esc(urls[i % urls.length]) + '" alt="" loading="lazy">' : '<div class="ms">' + ic('note') + '</div>';
+  return '<div class="mosaic ' + (cls || '') + '">' + cells + '</div>';
+}
+function playlistCardHtml(p) {
+  const cur = P.currentId && playlistTracks(p).some(t => t.id === P.currentId);
+  return '<div class="acard plcard' + (cur ? ' playing' : '') + '" data-act="openPlaylist" data-id="' + esc(p.id) + '" role="button" tabindex="0">' +
+    '<div class="acover">' + playlistCoverHtml(p, 'pcover') + '<button class="play-float" data-act="playPlaylist" data-id="' + esc(p.id) + '" aria-label="플레이리스트 전체 재생">' + ic('play') + '</button></div>' +
+    '<div class="acard-title">' + esc(p.title) + '</div><div class="acard-sub">' + playlistTracks(p).length + '곡 · ' + fmtDurLong(playlistDuration(p)) + '</div></div>';
+}
+
+/* ---------------- HOME ---------------- */
+function homeHeroHtml() {
+  const t = currentTrack();
+  if (t) {
+    const album = t.albumId ? A(t.albumId) : null;
+    return '<div class="hero"><div class="hero-now">' +
+      '<div class="hn-cover">' + coverInner(trackCoverUrl(t)) + '</div>' +
+      '<div><div class="hero-kicker">NOW PLAYING</div>' +
+      '<div class="hn-title">' + esc(t.title) + '</div>' +
+      '<div class="hn-sub">' + esc(t.artist || 'JU GU') + (album ? ' · ' + esc(album.title) + ' · ' + esc(album.type || '') : '') + '</div>' +
+      '<div class="hn-actions"><button class="btn primary" data-act="togglePlay">' + ic(P.isPlaying ? 'pause' : 'play') + (P.isPlaying ? '일시정지' : '재생') + '</button>' +
+      '<button class="btn" data-act="openFull">' + ic('disc') + '전체 화면 플레이어</button></div></div></div></div>';
+  }
+  const a = A('al-r2d') || MODEL.albumList[0];
+  if (!a) return '<div class="hero"><div><div class="hero-kicker">JG:BEAT</div><div class="hero-title">나만의 음악 라이브러리</div><div class="hero-desc">ALBUM에서 앨범을 만들고, TRACK에서 음원을 올려 보세요.</div></div></div>';
+  return '<div class="hero"><div><div class="hero-kicker">LATEST ALBUM · ' + esc(String(a.releaseDate || '').slice(0, 4)) + '</div>' +
+    '<div class="hero-title">' + esc(a.title) + '</div>' +
+    '<div class="hero-desc">' + esc(a.desc || '') + '</div>' +
+    '<div class="hero-actions"><button class="btn primary" data-act="playAlbum" data-id="' + esc(a.id) + '">' + ic('play') + '전체 재생</button>' +
+    '<button class="btn" data-act="openAlbum" data-id="' + esc(a.id) + '">' + ic('disc') + '앨범 보기</button>' +
+    '<button class="btn ghost" data-act="playShuffleAlbum" data-id="' + esc(a.id) + '">' + ic('shuffle') + '셔플</button></div></div>' +
+    '<div style="display:flex;justify-content:center"><div class="acover" style="width:min(58vw,220px);cursor:pointer" data-act="openAlbum" data-id="' + esc(a.id) + '">' + coverInner(albumCoverUrl(a)) + '</div></div></div>';
+}
+function viewHome() {
+  const live = liveTracks();
+  const arch = archivedTracks();
+  const albums = MODEL.albumList;
+  const favs = live.filter(t => t.fav);
+  const recent = live.slice().sort((a, b) => String(b.addedAt || b.createdAt || '').localeCompare(String(a.addedAt || a.createdAt || ''))).slice(0, 5);
+  const hist = (STATE.history || []).map(h => T(h.trackId)).filter(t => t).slice(0, 5);
+  const totalSec = live.reduce((s, t) => s + (Number(t.duration) || 0), 0);
+  const pls = allPlaylists();
+  let h = '<div id="homeHero">' + homeHeroHtml() + '</div>';
+  h += '<div class="stats">' +
+    '<div class="stat"><b>' + albums.length + '</b><span>앨범</span></div>' +
+    '<div class="stat"><b>' + live.length + '<span style="display:inline;font-size:12px;color:var(--faint)"> / ' + (live.length + arch.length) + '</span></b><span>트랙 (보관 ' + arch.length + ')</span></div>' +
+    '<div class="stat"><b>' + pls.length + '</b><span>플레이리스트</span></div>' +
+    '<div class="stat"><b>' + favs.length + '</b><span>즐겨찾기</span></div>' +
+    '<div class="stat"><b>' + fmtDurLong(totalSec).replace(' ', '') + '</b><span>총 재생시간</span></div></div>';
+
+  h += '<section class="section"><div class="section-head"><div class="section-title">' + ic('disc') + '최신 · 대표 앨범</div><button class="section-more" data-act="nav" data-view="album">전체 앨범 ' + ic('right') + '</button></div>' +
+    (albums.length ? '<div class="album-grid">' + albums.slice(0, 6).map(albumCardHtml).join('') + '</div>' : '<div class="empty">앨범이 없습니다.</div>') + '</section>';
+
+  h += '<section class="section"><div class="section-head"><div class="section-title">' + ic('note') + '최근 추가 트랙</div><button class="section-more" data-act="nav" data-view="track">전체 트랙 ' + ic('right') + '</button></div>' +
+    tlistHtml(recent, { empty: '트랙이 없습니다.' }) + '</section>';
+
+  h += '<div class="two-col">';
+  h += '<section class="section" style="margin-top:22px"><div class="section-head"><div class="section-title">' + ic('heart') + '즐겨찾기</div><span class="small muted">' + favs.length + '곡</span></div>' +
+    (favs.length ? tlistHtml(favs.slice(0, 5), { showAlbum: true }) : '<div class="empty">' + ic('heart') + '<br>아직 즐겨찾기한 곡이 없습니다.<br>트랙 옆 ♥를 눌러 추가하세요.</div>') + '</section>';
+  h += '<section class="section" style="margin-top:22px"><div class="section-head"><div class="section-title">' + ic('queue') + '최근 재생 기록</div><span class="small muted">' + (STATE.history || []).length + '회</span></div>' +
+    (hist.length ? tlistHtml(hist, { showAlbum: true }) : '<div class="empty">' + ic('play') + '<br>아직 재생 기록이 없습니다.<br>앨범에서 곡을 눌러 시작하세요.</div>') + '</section>';
+  h += '</div>';
+
+  h += '<section class="section"><div class="section-head"><div class="section-title">' + ic('list') + '추천 플레이리스트</div><button class="section-more" data-act="nav" data-view="playlist">전체 보기 ' + ic('right') + '</button></div>' +
+    (pls.length ? '<div class="pl-grid">' + pls.slice(0, 4).map(playlistCardHtml).join('') + '</div>' : '<div class="empty">플레이리스트가 없습니다.</div>') + '</section>';
+  return h;
+}
+
+/* ---------------- ALBUM ---------------- */
+function viewAlbumList() {
+  const albums = MODEL.albumList;
+  return '<div class="view-head"><div><h1 class="view-title">ALBUM</h1><div class="view-sub">앨범을 만들고 커버·수록곡·순서를 관리합니다 · ' + albums.length + '개</div></div>' +
+    '<div class="view-actions"><button class="btn primary" data-act="newAlbum">' + ic('plus') + '새 앨범</button></div></div>' +
+    (albums.length ? '<div class="album-grid">' + albums.map(a => albumCardHtml(a)).join('') + '</div>' : '<div class="empty">' + ic('disc') + '<br>아직 앨범이 없습니다. “새 앨범”으로 첫 앨범을 만들어 보세요.</div>');
+}
+function viewAlbumDetail(albumId) {
+  const a = A(albumId);
+  if (!a) return '<button class="back" data-act="backAlbum">' + ic('left') + 'ALBUM</button><div class="empty">앨범을 찾을 수 없습니다.</div>';
+  const list = albumTracks(albumId);
+  const bonus = albumBonus(albumId);
+  const total = albumDuration(a);
+  const isCurAlbum = P.currentId && list.some(t => t.id === P.currentId);
+  let h = '<button class="back" data-act="backAlbum">' + ic('left') + 'ALBUM 전체</button>';
+  h += '<div class="dhero"><div class="dhero-cover">' + coverInner(albumCoverUrl(a)) + '</div><div class="dhero-meta">' +
+    '<div class="dhero-kicker">' + esc(a.subtitle || a.type || 'ALBUM') + '</div>' +
+    '<h1 class="dhero-title">' + esc(a.title) + '</h1>' +
+    '<div class="dhero-sub">' + esc(a.artist || 'JU GU') + ' · ' + esc(a.type || '') + ' · ' + esc(a.releaseDate || '') + ' · ' + list.length + '곡 · ' + fmtDurLong(total) + '</div>' +
+    '<div class="dhero-tags"><span class="badge silver">' + esc(a.genre || '') + '</span>' + (a.tags || []).filter(tg => tg && tg !== a.genre).map(tg => '<span class="badge">' + esc(tg) + '</span>').join('') + '</div></div>' +
+    '<div class="dhero-actions">' +
+    '<button class="btn primary" data-act="playAlbum" data-id="' + esc(a.id) + '"' + (list.length ? '' : ' disabled') + '>' + ic(isCurAlbum && P.isPlaying ? 'pause' : 'play') + (isCurAlbum && P.isPlaying ? '재생 중' : '전체 재생') + '</button>' +
+    '<button class="btn" data-act="playShuffleAlbum" data-id="' + esc(a.id) + '"' + (list.length ? '' : ' disabled') + '>' + ic('shuffle') + '셔플</button>' +
+    '<button class="btn ghost" data-act="editAlbum" data-id="' + esc(a.id) + '">' + ic('edit') + '수정</button>' +
+    '<button class="btn ghost" data-act="addTracksToAlbum" data-id="' + esc(a.id) + '">' + ic('plus') + '트랙 추가</button>' +
+    '<button class="btn ghost danger" data-act="deleteAlbum" data-id="' + esc(a.id) + '">' + ic('trash') + '삭제</button>' +
+    '</div></div>';
+  if (a.desc) h += '<p class="dhero-desc">' + esc(a.desc) + '</p>';
+  h += '<section class="section"><div class="section-head"><div class="section-title">' + ic('note') + '수록곡 <span class="small muted" style="font-weight:500">' + list.length + '곡 · ' + fmtDurLong(total) + '</span></div></div>';
+  if (!list.length) h += '<div class="empty">수록곡이 없습니다. “트랙 추가”로 라이브러리의 트랙을 담아 보세요.</div>';
+  else {
+    h += '<div class="tl">' + list.map((t, i) => trowHtml(t, {
+      actions: '<span class="ord-btns"><button class="icon-btn" data-act="moveAlbumTrack" data-id="' + esc(t.id) + '" data-album="' + esc(a.id) + '" data-dir="-1" aria-label="위로"' + (i === 0 ? ' disabled style="opacity:.3"' : '') + '>' + ic('up') + '</button>' +
+        '<button class="icon-btn" data-act="moveAlbumTrack" data-id="' + esc(t.id) + '" data-album="' + esc(a.id) + '" data-dir="1" aria-label="아래로"' + (i === list.length - 1 ? ' disabled style="opacity:.3"' : '') + '>' + ic('down') + '</button></span>' +
+        '<button class="icon-btn sm" data-act="removeFromAlbum" data-id="' + esc(t.id) + '" data-album="' + esc(a.id) + '" aria-label="앨범에서 제거" title="앨범에서 제거">' + ic('close') + '</button>'
+    })).join('') + '</div>';
+  }
+  h += '</section>';
+  if (bonus.length) {
+    h += '<section class="section"><div class="section-head"><div class="section-title">' + ic('archive') + '아카이브 트랙 <span class="small muted" style="font-weight:500">보너스 · 미발매</span></div><button class="section-more" data-act="nav" data-view="archive">ARCHIVE ' + ic('right') + '</button></div>' + tlistHtml(bonus, { showAlbum: false }) + '</section>';
+  }
+  return h;
+}
+
+/* ---------------- TRACK ---------------- */
+function viewTrack() {
+  const all = liveTracks();
+  const q = (ui.trackSearch || '').trim().toLowerCase();
+  let list = all.filter(t => {
+    if (ui.trackFilter === 'fav' && !t.fav) return false;
+    if (ui.trackFilter === 'original' && t.kind === 'remix') return false;
+    if (ui.trackFilter === 'remix' && t.kind !== 'remix') return false;
+    if (!q) return true;
+    const al = t.albumId && A(t.albumId) ? A(t.albumId).title : '';
+    return (t.title + ' ' + (t.artist || '') + ' ' + al + ' ' + (t.genre || '') + ' ' + (t.lyrics || '') + ' ' + (t.prompt || '')).toLowerCase().includes(q);
+  });
+  list = list.slice().sort((a, b) => String(b.addedAt || b.createdAt || '').localeCompare(String(a.addedAt || a.createdAt || '')) || ((b.createdAt || 0) - (a.createdAt || 0)) || String(a.title).localeCompare(String(b.title)));
+  const favN = all.filter(t => t.fav).length, remixN = all.filter(t => t.kind === 'remix').length, origN = all.length - remixN;
+  let h = '<div class="view-head"><div><h1 class="view-title">TRACK</h1><div class="view-sub">음원 업로드·메타데이터·가사·프롬프트 관리 · 라이브러리 ' + all.length + '곡</div></div>' +
+    '<div class="view-actions"><button class="btn primary" data-act="uploadTrack">' + ic('upload') + '트랙 업로드</button></div></div>';
+  h += '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px">' +
+    '<div style="position:relative;flex:1;min-width:180px"><span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--faint)">' + ic('search') + '</span>' +
+    '<input id="trackSearch" class="input" style="padding-left:40px" placeholder="제목 · 아티스트 · 앨범 · 가사 검색" value="' + esc(ui.trackSearch) + '" data-input="trackSearch" autocomplete="off"></div></div>';
+  h += '<div class="chips" style="margin-bottom:14px">' +
+    '<button class="chip' + (ui.trackFilter === 'all' ? ' on' : '') + '" data-act="filterTracks" data-filter="all">전체 <span class="cnt">' + all.length + '</span></button>' +
+    '<button class="chip' + (ui.trackFilter === 'fav' ? ' on' : '') + '" data-act="filterTracks" data-filter="fav">즐겨찾기 <span class="cnt">' + favN + '</span></button>' +
+    '<button class="chip' + (ui.trackFilter === 'original' ? ' on' : '') + '" data-act="filterTracks" data-filter="original">원본 <span class="cnt">' + origN + '</span></button>' +
+    '<button class="chip' + (ui.trackFilter === 'remix' ? ' on' : '') + '" data-act="filterTracks" data-filter="remix">리믹스 <span class="cnt">' + remixN + '</span></button></div>';
+  h += tlistHtml(list, { showAlbum: true, showDate: true, empty: (q || ui.trackFilter !== 'all') ? '검색 조건에 맞는 트랙이 없습니다.' : '트랙이 없습니다. “트랙 업로드”로 MP3·WAV·M4A 파일을 추가해 보세요.' });
+  return h;
+}
+
+/* ---------------- PLAYLIST ---------------- */
+function viewPlaylistList() {
+  const pls = allPlaylists();
+  return '<div class="view-head"><div><h1 class="view-title">PLAYLIST</h1><div class="view-sub">나만의 재생목록 · ' + pls.length + '개</div></div>' +
+    '<div class="view-actions"><button class="btn primary" data-act="newPlaylist">' + ic('plus') + '새 플레이리스트</button></div></div>' +
+    (pls.length ? '<div class="pl-grid">' + pls.map(playlistCardHtml).join('') + '</div>' : '<div class="empty">' + ic('list') + '<br>플레이리스트가 없습니다.</div>');
+}
+function viewPlaylistDetail(plId) {
+  const p = PL(plId);
+  if (!p) return '<button class="back" data-act="backPlaylist">' + ic('left') + 'PLAYLIST</button><div class="empty">플레이리스트를 찾을 수 없습니다.</div>';
+  const list = playlistTracks(p);
+  let h = '<button class="back" data-act="backPlaylist">' + ic('left') + 'PLAYLIST 전체</button>';
+  h += '<div class="dhero"><div class="dhero-cover">' + (p.coverKey || p.cover ? playlistCoverHtml(p, 'pcover') : playlistCoverHtml(p, 'pcover')) + '</div><div class="dhero-meta">' +
+    '<div class="dhero-kicker">PLAYLIST</div><h1 class="dhero-title">' + esc(p.title) + '</h1>' +
+    '<div class="dhero-sub">' + list.length + '곡 · ' + fmtDurLong(playlistDuration(p)) + '</div></div>' +
+    '<div class="dhero-actions">' +
+    '<button class="btn primary" data-act="playPlaylist" data-id="' + esc(p.id) + '"' + (list.length ? '' : ' disabled') + '>' + ic('play') + '전체 재생</button>' +
+    '<button class="btn" data-act="playShufflePlaylist" data-id="' + esc(p.id) + '"' + (list.length ? '' : ' disabled') + '>' + ic('shuffle') + '셔플</button>' +
+    '<button class="btn ghost" data-act="addTracksToPlaylist" data-id="' + esc(p.id) + '">' + ic('plus') + '곡 추가</button>' +
+    '<button class="btn ghost" data-act="editPlaylist" data-id="' + esc(p.id) + '">' + ic('edit') + '수정</button>' +
+    '<button class="btn ghost danger" data-act="deletePlaylist" data-id="' + esc(p.id) + '">' + ic('trash') + '삭제</button>' +
+    '</div></div>';
+  if (p.desc) h += '<p class="dhero-desc">' + esc(p.desc) + '</p>';
+  h += '<section class="section"><div class="section-head"><div class="section-title">' + ic('note') + '수록곡</div></div>';
+  if (!list.length) h += '<div class="empty">곡이 없습니다. “곡 추가”로 라이브러리에서 담아 보세요.</div>';
+  else h += '<div class="tl">' + list.map((t, i) => trowHtml(t, {
+    actions: '<span class="ord-btns"><button class="icon-btn" data-act="movePlaylistTrack" data-id="' + esc(t.id) + '" data-pl="' + esc(p.id) + '" data-dir="-1" aria-label="위로"' + (i === 0 ? ' disabled style="opacity:.3"' : '') + '>' + ic('up') + '</button>' +
+      '<button class="icon-btn" data-act="movePlaylistTrack" data-id="' + esc(t.id) + '" data-pl="' + esc(p.id) + '" data-dir="1" aria-label="아래로"' + (i === list.length - 1 ? ' disabled style="opacity:.3"' : '') + '>' + ic('down') + '</button></span>' +
+      '<button class="icon-btn sm" data-act="removeFromPlaylist" data-id="' + esc(t.id) + '" data-pl="' + esc(p.id) + '" aria-label="플레이리스트에서 제거">' + ic('close') + '</button>'
+  })).join('') + '</div></section>';
+  return h;
+}
+
+/* ---------------- ARCHIVE ---------------- */
+function viewArchive() {
+  const arch = archivedTracks();
+  const cats = ['all'].concat(Object.keys(ARC));
+  const counts = { all: arch.length }; Object.keys(ARC).forEach(k => counts[k] = arch.filter(t => (t.archiveCategory || 'unreleased') === k).length);
+  const deletedAlbums = (STATE.deletedAlbums || []).map(id => { const b = BUILTIN_ALBUMS.find(x => x.id === id) || STATE.customAlbums.find(x => x.id === id); return b ? { id, title: b.title } : null; }).filter(Boolean);
+  let h = '<div class="view-head"><div><h1 class="view-title">ARCHIVE</h1><div class="view-sub">미발매·데모·작업 중·인스트루멘탈·리믹스·삭제 전 보관 · ' + arch.length + '곡</div></div></div>';
+  h += '<div class="chips" style="margin-bottom:16px">' + cats.map(c => '<button class="chip' + (ui.archiveCat === c ? ' on' : '') + '" data-act="archiveFilter" data-cat="' + c + '">' + (c === 'all' ? '전체' : esc(ARC[c])) + ' <span class="cnt">' + counts[c] + '</span></button>').join('') + '</div>';
+  if (deletedAlbums.length) {
+    h += '<div class="card" style="margin-bottom:14px"><div class="card-title">' + ic('disc') + '삭제한 앨범 복원</div><div class="small muted" style="margin-bottom:8px">앨범을 삭제하면 수록곡이 “삭제 전 보관”으로 옮겨집니다. 아래에서 앨범 단위로 되돌릴 수 있습니다.</div>' +
+      deletedAlbums.map(d => '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0"><b>' + esc(d.title) + '</b><button class="btn sm" data-act="restoreAlbum" data-id="' + esc(d.id) + '">' + ic('restore') + '앨범 복원</button></div>').join('') + '</div>';
+  }
+  let list = ui.archiveCat === 'all' ? arch : arch.filter(t => (t.archiveCategory || 'unreleased') === ui.archiveCat);
+  if (!list.length) h += '<div class="empty">' + ic('archive') + '<br>이 분류에 보관된 트랙이 없습니다.</div>';
+  else {
+    h += '<div class="tl">' + list.map(t => trowHtml(t, {
+      showAlbum: true,
+      actions: '<button class="icon-btn sm" data-act="restoreTrack" data-id="' + esc(t.id) + '" aria-label="라이브러리로 복원" title="복원">' + ic('restore') + '</button>' +
+        (t.builtin ? '' : '<button class="icon-btn sm" data-act="purgeTrack" data-id="' + esc(t.id) + '" aria-label="영구 삭제" title="영구 삭제">' + ic('trash2') + '</button>')
+    })).join('') + '</div>';
+    h += '<div class="cards" style="margin-top:16px">' + list.map(t => '<div class="card" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px">' +
+      '<div style="flex:1;min-width:150px"><b style="font-size:14px">' + esc(t.title) + '</b><div class="small muted">' + esc(t.artist || 'JU GU') + ' · ' + fmtTime(t.duration) + '</div></div>' +
+      '<div class="field" style="width:150px"><select data-change="archiveCat" data-id="' + esc(t.id) + '" aria-label="보관 분류">' + Object.keys(ARC).map(k => '<option value="' + k + '"' + ((t.archiveCategory || 'unreleased') === k ? ' selected' : '') + '>' + esc(ARC[k]) + '</option>').join('') + '</select></div>' +
+      '</div>').join('') + '</div>';
+  }
+  return h;
+}
+
+/* ---------------- ARTIST ---------------- */
+function viewArtist() {
+  const ar = STATE.artist || {};
+  const img = ar.imageKey ? mediaUrl(ar.imageKey) : (ar.image || 'media/artist_jugu.jpg');
+  const albums = MODEL.albumList;
+  const live = liveTracks();
+  const totalSec = live.reduce((s, t) => s + (Number(t.duration) || 0), 0);
+  const rep = A('al-r2d') || albums[0];
+  let h = '<div class="view-head"><div><h1 class="view-title">ARTIST</h1><div class="view-sub">아티스트 프로필과 디스코그래피</div></div>' +
+    '<div class="view-actions"><button class="btn ghost" data-act="editArtist">' + ic('edit') + '프로필 편집</button></div></div>';
+  h += '<div class="artist-hero"><div class="artist-photo"><img src="' + esc(img) + '" alt="' + esc(ar.name || 'JU GU') + '"></div><div>' +
+    '<div class="artist-name">' + esc(ar.name || 'JU GU') + '</div><div class="artist-aka">' + esc(ar.aka || 'a.k.a JuGu') + '</div>' +
+    '<div class="artist-genres">' + (ar.genre || 'Hip-Hop').split('·').map(s => s.trim()).filter(Boolean).map(g => '<span class="badge silver">' + esc(g) + '</span>').join('') + '</div></div></div>';
+  h += '<p class="artist-bio">' + esc(ar.bio || DEFAULT_BIO) + '</p>';
+  h += '<div class="stats" style="margin-top:18px"><div class="stat"><b>' + albums.length + '</b><span>앨범</span></div><div class="stat"><b>' + live.length + '</b><span>트랙</span></div><div class="stat"><b>' + fmtDurLong(totalSec).replace(' ', '') + '</b><span>총 재생시간</span></div></div>';
+  if (rep) {
+    h += '<section class="section"><div class="section-head"><div class="section-title">' + ic('spark') + '대표 앨범</div></div>' +
+      '<div class="card" style="display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;align-items:center;cursor:pointer" data-act="openAlbum" data-id="' + esc(rep.id) + '">' +
+      '<div class="dhero-cover" style="width:96px;height:96px;border-radius:12px">' + coverInner(albumCoverUrl(rep)) + '</div>' +
+      '<div style="min-width:0"><div class="dhero-kicker">' + esc(rep.subtitle || '') + ' · ' + esc(String(rep.releaseDate || '').slice(0, 4)) + '</div><div style="font-size:20px;font-weight:800;margin-top:2px">' + esc(rep.title) + '</div>' +
+      '<div class="small muted" style="margin-top:4px">' + albumTracks(rep.id).length + '곡 · ' + fmtDurLong(albumDuration(rep)) + '</div>' +
+      '<div class="card-actions"><button class="btn sm primary" data-act="playAlbum" data-id="' + esc(rep.id) + '">' + ic('play') + '재생</button><button class="btn sm ghost" data-act="openAlbum" data-id="' + esc(rep.id) + '">앨범 보기</button></div></div></div></section>';
+  }
+  h += '<section class="section"><div class="section-head"><div class="section-title">' + ic('disc') + '전체 디스코그래피</div><span class="small muted">' + albums.length + '개</span></div>';
+  if (!albums.length) h += '<div class="empty">등록된 앨범이 없습니다.</div>';
+  else h += '<div class="tl">' + albums.map(a => '<div class="disc-row" data-act="openAlbum" data-id="' + esc(a.id) + '" role="button" tabindex="0">' + coverInner(albumCoverUrl(a)).replace('<img ', '<img style="width:64px;height:64px;border-radius:10px;object-fit:cover" ').replace('class="ph"', 'class="ph" style="width:64px;height:64px;border-radius:10px"') +
+    '<div style="min-width:0"><div class="d-title">' + esc(a.title) + '</div><div class="d-sub">' + esc(a.type || '앨범') + ' · ' + esc(a.releaseDate || '') + ' · ' + albumTracks(a.id).length + '곡 · ' + fmtDurLong(albumDuration(a)) + '</div></div>' +
+    '<span class="small muted">' + esc(a.genre || '') + '</span></div>').join('') + '</div></section>';
+  return h;
+}
+
+/* ---------------- BACKUP / SYNC ---------------- */
+function viewBackup() {
+  const backed = STATE.lastBackupAt;
+  return '<div class="view-head"><div><h1 class="view-title">BACKUP / SYNC</h1><div class="view-sub">JSON 백업·복원, 저장공간, 클라우드 동기화 인터페이스</div></div></div>' +
+    '<div class="card"><div class="card-title">' + ic('download') + 'JSON 전체 내보내기</div>' +
+    '<div class="card-desc">앨범·트랙 메타데이터, 즐겨찾기, 플레이리스트, 재생 기록, 설정을 하나의 JSON 파일로 저장합니다. 마지막 백업: <b style="color:var(--silver)">' + (backed ? esc(fmtDateTime(backed)) : '없음') + '</b></div>' +
+    '<label style="display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;color:var(--silver);min-height:32px"><input type="checkbox" id="expMedia" checked style="width:18px;height:18px;accent-color:#C9CED7"> 업로드한 음원·커버 이미지 파일도 함께 포함 (JSON 내 base64)</label>' +
+    '<div class="card-actions"><button class="btn primary" data-act="exportJson">' + ic('download') + '백업 파일 내보내기</button></div></div>' +
+    '<div class="card"><div class="card-title">' + ic('upload') + 'JSON 백업 복원</div>' +
+    '<div class="card-desc">이전에 내보낸 <b style="color:var(--silver)">JG-BEAT_backup_*.json</b> 파일을 불러옵니다. 복원 전에 중복 항목을 검사해 결과를 보여주고, <b style="color:var(--silver)">병합</b>(중복 건너뛰기) 또는 <b style="color:var(--silver)">덮어쓰기</b>를 선택할 수 있습니다. 마지막 복원: ' + (STATE.lastImportAt ? esc(fmtDateTime(STATE.lastImportAt)) : '없음') + '</div>' +
+    '<div class="card-actions"><label class="btn ghost" style="cursor:pointer">' + ic('upload') + '백업 파일 선택<input type="file" id="importFile" accept="application/json,.json" data-change="importFile" style="display:none"></label></div></div>' +
+    '<div class="card"><div class="card-title">' + ic('archive') + '저장공간</div><div id="storageBox"><div class="card-desc">계산 중…</div></div></div>' +
+    '<div class="card"><div class="card-title">' + ic('cloud') + '클라우드 동기화</div>' +
+    '<div class="card-desc">이 앱은 <b style="color:var(--silver)">정적(클라이언트) 환경</b>에서 동작합니다. OAuth 인증 정보를 프론트엔드에 노출하지 않기 위해, 클라우드 저장소 업로드는 별도 백엔드(또는 서버리스 프록시)가 필요합니다. 아래는 백엔드 연결 시 사용할 수 있는 동기화 어댑터 인터페이스입니다.</div>' +
+    '<div class="sync-row"><div class="field"><label>저장소 제공자</label><select id="cloudProvider" data-change="cloudField">' +
+    ['none|연결 안 함', 'gdrive|Google Drive', 'dropbox|Dropbox', 'endpoint|사용자 Endpoint (S3 호환)'].map(o => { const v = o.split('|')[0], l = o.split('|')[1]; return '<option value="' + v + '"' + ((STATE.cloud && STATE.cloud.provider) === v ? ' selected' : '') + '>' + l + '</option>'; }).join('') + '</select></div>' +
+    '<button class="btn" data-act="cloudTest">' + ic('cloud') + '연결 테스트</button></div>' +
+    '<div class="field" style="margin-top:10px"><label>Endpoint URL (선택)</label><input id="cloudEndpoint" class="input" placeholder="https://api.example.com/jgbeat" value="' + esc((STATE.cloud && STATE.cloud.endpoint) || '') + '" data-change="cloudField"></div>' +
+    '<div id="cloudResult" class="small" style="margin-top:10px;color:var(--quiet)">상태: <span class="badge warn">미연결</span> — 연결 시도 시 실패 사유를 반환합니다.</div>' +
+    '<div class="code" style="margin-top:12px">JGBeatCloud.status()  → { connected, provider, endpoint, reason }\nJGBeatCloud.connect(provider, endpoint) → Promise&lt;{ ok, message }&gt;\nJGBeatCloud.upload(payload) → Promise&lt;{ ok, url }&gt;\nJGBeatCloud.download() → Promise&lt;{ ok, backup }&gt;</div></div>';
+}
+async function updateStorageBox() {
+  const box = $('#storageBox'); if (!box) return;
+  let est = null; try { est = await navigator.storage.estimate(); } catch (e) { }
+  const media = Array.from(MEDIA.values()); const usedMedia = media.reduce((s, m) => s + (m.size || 0), 0);
+  const stateBytes = new Blob([JSON.stringify(STATE)]).size;
+  const customTracks = STATE.customTracks.length, customAlbums = STATE.customAlbums.length;
+  let usagePct = '', usageRow = '';
+  if (est && est.quota) {
+    const pct = clamp(est.usage / est.quota * 100, 0, 100);
+    usagePct = '<div class="meter"><i style="width:' + pct.toFixed(2) + '%"></i></div>';
+    usageRow = '<div class="kv"><span>브라우저 저장공간 사용량</span><b>' + fmtSize(est.usage) + ' / ' + fmtSize(est.quota) + ' (' + pct.toFixed(1) + '%)</b></div>';
+  }
+  box.innerHTML = '<div class="kv"><span>내장 음원 (1집·2집 25곡)</span><b>' + fmtSize(BUILTIN_AUDIO_BYTES) + '</b></div>' +
+    '<div class="kv"><span>업로드 미디어 (IndexedDB)</span><b>' + fmtSize(usedMedia) + ' · ' + media.length + '개 파일</b></div>' +
+    '<div class="kv"><span>라이브러리 메타데이터</span><b>' + fmtSize(stateBytes) + ' · 직접 추가 앨범 ' + customAlbums + ' · 트랙 ' + customTracks + '</b></div>' +
+    usageRow + usagePct;
+}
+function cloudTest() {
+  const r = window.JGBeatCloud; const st = r.status(); const res = $('#cloudResult');
+  r.connect(st.provider, st.endpoint).then(out => {
+    if (res) res.innerHTML = '상태: <span class="badge ' + (out.ok ? 'ok' : 'warn') + '">' + (out.ok ? '연결됨' : '미연결') + '</span> — ' + esc(out.message);
+    toast((out.ok ? '클라우드 연결 성공: ' : '클라우드 연결 실패: ') + out.message, !out.ok);
+  });
+}
+
+/* ---------------- modal ---------------- */
+let _modalCancel = null;
+function openModal(o) {
+  const root = $('#modalRoot');
+  root.innerHTML = '<div class="modal-backdrop" data-act="modalBackdrop"><div class="modal ' + (o.size || '') + '" role="dialog" aria-modal="true" aria-label="' + esc(o.title) + '">' +
+    '<div class="modal-head"><h3>' + esc(o.title) + '</h3><button type="button" class="icon-btn" data-act="closeModal" aria-label="닫기">' + ic('close') + '</button></div>' +
+    '<form class="modal-body" id="modalForm" novalidate>' + (o.body || '') + '<div class="form-error" role="alert"></div>' +
+    '<div class="modal-foot"><button type="button" class="btn ghost" data-act="closeModal">' + esc(o.cancelLabel || '취소') + '</button>' +
+    '<button type="submit" class="btn ' + (o.danger ? 'danger' : 'primary') + '" id="modalSubmit">' + esc(o.submitLabel || '저장') + '</button></div></form></div></div>';
+  root.classList.add('open'); document.body.classList.add('no-scroll');
+  const form = $('#modalForm');
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const btn = $('#modalSubmit'); if (btn && btn.disabled) return;
+    if (btn) btn.disabled = true;
+    try { if (o.onSubmit) await o.onSubmit(form); } catch (err) { console.error(err); showFormError(form, err.message || String(err)); }
+    finally { if (btn) btn.disabled = false; }
+  });
+  _modalCancel = o.onCancel || null;
+  if (o.onMount) { try { o.onMount(form); } catch (e) { console.warn(e); } }
+  const f = form.querySelector('input:not([type=hidden]):not([type=checkbox]):not([type=file]),select,textarea'); if (f) setTimeout(() => { try { f.focus({ preventScroll: true }); } catch (e) { } }, 60);
+}
+function closeModal(silent) {
+  const root = $('#modalRoot'); root.classList.remove('open'); root.innerHTML = '';
+  if (!document.querySelector('.sheet.open') && !$('#fullPlayer').classList.contains('open')) document.body.classList.remove('no-scroll');
+  const c = _modalCancel; _modalCancel = null; if (!silent && c) { try { c(); } catch (e) { } }
+}
+function confirmDialog(o) {
+  return new Promise(res => {
+    let done = false; const finish = v => { if (done) return; done = true; closeModal(true); res(v); };
+    openModal({
+      title: o.title || '확인', body: '<p class="confirm-text">' + (o.html || esc(o.text || '')) + '</p>', submitLabel: o.okLabel || '확인', cancelLabel: o.cancelLabel || '취소', danger: !!o.danger, size: o.size || '',
+      onSubmit: async () => { finish(true); },
+      onCancel: () => { if (!done) { done = true; res(false); } }
+    });
+    const bd = document.querySelector('.modal-backdrop'); if (bd) bd.addEventListener('click', e => { if (e.target === bd && !done) { done = true; res(false); } });
+  });
+}
+function formVal(form, name) { const el = form.elements[name]; if (!el) return ''; return el.value != null ? String(el.value).trim() : ''; }
+function formChecked(form, name) { const el = form.elements[name]; return !!(el && el.checked); }
+
+/* ---------------- album modal ---------------- */
+function albumFormHtml(a, isNew) {
+  const v = a || { title: '', type: '정규 앨범', releaseDate: '', genre: '', tags: [], desc: '', subtitle: '' };
+  const types = ALBUM_TYPES.map(t => '<option value="' + t + '"' + ((v.type === t) ? ' selected' : '') + '>' + t + '</option>').join('');
+  return '<div class="form-grid">' +
+    '<div class="field full"><label>앨범명 *</label><input class="input" name="title" value="' + esc(v.title) + '" placeholder="예: R2D" maxlength="80" required></div>' +
+    '<div class="field"><label>유형</label><select name="type">' + types + '</select></div>' +
+    '<div class="field"><label>발매일</label><input class="input" name="releaseDate" value="' + esc(v.releaseDate) + '" placeholder="YYYY-MM-DD 또는 YYYY"></div>' +
+    '<div class="field"><label>장르</label><input class="input" name="genre" value="' + esc(v.genre) + '" placeholder="예: Hip-Hop"></div>' +
+    '<div class="field"><label>부제 (선택)</label><input class="input" name="subtitle" value="' + esc(v.subtitle || '') + '" placeholder="예: 2nd Album"></div>' +
+    '<div class="field full"><label>태그 (쉼표로 구분)</label><input class="input" name="tags" value="' + esc((v.tags || []).join(', ')) + '" placeholder="Hip-Hop, 2026"></div>' +
+    '<div class="field full"><label>설명</label><textarea name="desc" placeholder="앨범 소개">' + esc(v.desc || '') + '</textarea></div>' +
+    '<div class="field full"><label>앨범 커버 이미지 ' + (isNew ? '' : '(변경 시 선택)') + '</label><input class="input" type="file" name="cover" accept="image/*"><span class="hint">JPG·PNG·WebP · 정사각형(1:1) 권장 · IndexedDB에 저장</span></div>' +
+    '</div>';
+}
+function openAlbumModal(albumId) {
+  const a = albumId ? A(albumId) : null;
+  openModal({
+    title: albumId ? '앨범 수정' : '새 앨범 만들기', body: albumFormHtml(a, !albumId), submitLabel: albumId ? '저장' : '앨범 만들기', size: 'wide',
+    onSubmit: async form => {
+      const title = formVal(form, 'title'); if (!title) return showFormError(form, '앨범명을 입력하세요.');
+      const coverFile = form.elements.cover && form.elements.cover.files && form.elements.cover.files[0];
+      if (coverFile) { const ext = fileExt(coverFile.name); if (!IMG_EXTS.includes(ext) && !/^image\//.test(coverFile.type)) return showFormError(form, '커버는 이미지 파일(JPG·PNG·WebP)만 등록할 수 있습니다.'); if (coverFile.size > 15 * 1048576) return showFormError(form, '커버 이미지는 15MB 이하만 가능합니다.'); }
+      const patch = { title, type: formVal(form, 'type') || '정규 앨범', releaseDate: formVal(form, 'releaseDate'), genre: formVal(form, 'genre'), subtitle: formVal(form, 'subtitle'), tags: formVal(form, 'tags').split(',').map(s => s.trim()).filter(Boolean), desc: formVal(form, 'desc') };
+      if (albumId) {
+        if (coverFile) { const key = 'albumcover:' + albumId; await putMedia(key, coverFile, normalizeFileName(coverFile.name), coverFile.type); patch.coverKey = key; }
+        patchAlbum(albumId, patch);
+        await commit(); closeModal(true); toast('앨범을 수정했습니다.');
+      } else {
+        const id = 'al-' + uid(''); const alb = Object.assign({ id, artist: 'JU GU', cover: '', coverKey: '', trackIds: [], builtin: false, createdAt: Date.now() }, patch);
+        if (coverFile) { const key = 'albumcover:' + id; await putMedia(key, coverFile, normalizeFileName(coverFile.name), coverFile.type); alb.coverKey = key; }
+        STATE.customAlbums.push(alb);
+        await commit(); closeModal(true); ui.view = 'album'; ui.albumId = id; render(); toast('새 앨범을 만들었습니다.');
+      }
+    }
+  });
+}
+
+/* ---------------- track modal ---------------- */
+function trackFormHtml(t, isNew) {
+  const v = t || { title: '', artist: 'JU GU', genre: '', releaseDate: todayISO(), albumId: '', kind: 'original', lyrics: '', prompt: '' };
+  const albums = MODEL.albumList;
+  const albumOpts = '<option value="">앨범 없음 (싱글)</option>' + albums.map(a => '<option value="' + esc(a.id) + '"' + (v.albumId === a.id ? ' selected' : '') + '>' + esc(a.title) + '</option>').join('');
+  let h = '<div class="form-grid">';
+  if (isNew) {
+    h += '<div class="field full"><label>음원 파일 * (MP3 · WAV · M4A)</label><input class="input" type="file" name="audio" accept=".mp3,.wav,.m4a,.mp4,.aac,.flac,.ogg,audio/*"><span class="hint">최대 ' + MAX_AUDIO_MB + 'MB · 파일은 IndexedDB에 영구 저장됩니다</span></div>';
+  }
+  h += '<div class="field full"><label>제목 *</label><input class="input" name="title" value="' + esc(v.title) + '" placeholder="곡 제목" maxlength="120" required></div>' +
+    '<div class="field"><label>아티스트</label><input class="input" name="artist" value="' + esc(v.artist || 'JU GU') + '"></div>' +
+    '<div class="field"><label>장르</label><input class="input" name="genre" value="' + esc(v.genre) + '" placeholder="예: Hip-Hop"></div>' +
+    '<div class="field"><label>발매일</label><input class="input" name="releaseDate" value="' + esc(v.releaseDate || '') + '" placeholder="YYYY-MM-DD"></div>' +
+    '<div class="field"><label>앨범 연결</label><select name="albumId">' + albumOpts + '</select></div>' +
+    '<div class="field"><label>버전 구분</label><select name="kind"><option value="original"' + (v.kind !== 'remix' ? ' selected' : '') + '>원본</option><option value="remix"' + (v.kind === 'remix' ? ' selected' : '') + '>리믹스</option></select></div>' +
+    '<div class="field"><label>곡별 커버 ' + (isNew ? '(선택)' : '(변경 시 선택)') + '</label><input class="input" type="file" name="cover" accept="image/*"></div>' +
+    '<div class="field full"><label>가사</label><textarea name="lyrics" placeholder="가사를 입력하면 플레이어 가사 보기에 표시됩니다">' + esc(v.lyrics || '') + '</textarea></div>' +
+    '<div class="field full"><label>제작 프롬프트 (Suno 등)</label><textarea name="prompt" placeholder="곡을 만들 때 사용한 프롬프트·스타일을 보관">' + esc(v.prompt || '') + '</textarea></div>' +
+    '</div>';
+  if (!isNew) {
+    const arcOpts = Object.keys(ARC).filter(k => k !== 'trash').map(k => '<option value="' + k + '">' + ARC[k] + '</option>').join('');
+    h += '<div class="card" style="margin-top:16px;background:var(--card2)"><div class="card-title">' + ic('archive') + '보관함 · 삭제</div>' +
+      '<div class="card-desc">트랙을 ARCHIVE로 옮기거나 삭제 전 보관으로 이동합니다. 내장 트랙은 삭제해도 ARCHIVE에서 복원할 수 있습니다.</div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center">' +
+      '<select name="arcCat" style="width:150px" aria-label="보관 분류">' + arcOpts + '</select>' +
+      '<button type="button" class="btn sm" data-act="archiveFromModal" data-id="' + esc(v.id) + '">' + ic('archive') + '보관함으로 이동</button>' +
+      '<button type="button" class="btn sm danger" data-act="deleteTrack" data-id="' + esc(v.id) + '">' + ic('trash') + '삭제 (보관함으로)</button>' +
+      (v.albumId ? '<button type="button" class="btn sm ghost" data-act="removeFromAlbum" data-id="' + esc(v.id) + '">' + ic('close') + '앨범에서 제거</button>' : '') +
+      '</div></div>';
+  }
+  return h;
+}
+function openUploadTrackModal() {
+  openModal({
+    title: '트랙 업로드', body: trackFormHtml(null, true), submitLabel: '등록', size: 'wide',
+    onMount: form => {
+      const fi = form.elements.audio;
+      if (fi) fi.addEventListener('change', () => {
+        const f = fi.files && fi.files[0]; const ti = form.elements.title;
+        if (f && ti && !ti.value.trim()) ti.value = cleanTitleFromFile(f.name);
+      });
+    },
+    onSubmit: async form => {
+      const file = form.elements.audio && form.elements.audio.files && form.elements.audio.files[0];
+      if (!file) return showFormError(form, '음원 파일(MP3·WAV·M4A)을 선택하세요.');
+      const ext = fileExt(file.name);
+      if (!AUDIO_EXTS.includes(ext) && !/^audio\//.test(file.type)) return showFormError(form, '지원하지 않는 형식입니다. MP3·WAV·M4A 파일만 등록할 수 있습니다.');
+      if (file.size <= 0) return showFormError(form, '빈 파일은 등록할 수 없습니다.');
+      if (file.size > MAX_AUDIO_MB * 1048576) return showFormError(form, '파일이 너무 큽니다. 최대 ' + MAX_AUDIO_MB + 'MB까지 등록할 수 있습니다. (현재 ' + fmtSize(file.size) + ')');
+      const title = formVal(form, 'title') || cleanTitleFromFile(file.name);
+      if (!title) return showFormError(form, '제목을 입력하세요.');
+      const coverFile = form.elements.cover && form.elements.cover.files && form.elements.cover.files[0];
+      if (coverFile) { const ce = fileExt(coverFile.name); if (!IMG_EXTS.includes(ce) && !/^image\//.test(coverFile.type)) return showFormError(form, '커버는 이미지 파일만 가능합니다.'); if (coverFile.size > 15 * 1048576) return showFormError(form, '커버 이미지는 15MB 이하만 가능합니다.'); }
+      // storage quota check
+      try { if (navigator.storage && navigator.storage.estimate) { const est = await navigator.storage.estimate(); if (est.quota && est.usage != null && (est.quota - est.usage) < file.size * 1.1) return showFormError(form, '저장공간이 부족합니다. (남은 공간 ' + fmtSize(est.quota - est.usage) + ')'); } } catch (e) { }
+      let dur = 0;
+      try { dur = await probeAudio(file); } catch (err) { return showFormError(form, '오디오 파일을 읽을 수 없습니다: ' + (err.message || err)); }
+      const id = 'tr-' + uid(''); const audioKey = 'audio:' + id;
+      const normName = normalizeFileName(file.name);
+      await putMedia(audioKey, file, normName, file.type || ('audio/' + ext));
+      let coverKey = '';
+      if (coverFile) { coverKey = 'cover:' + id; await putMedia(coverKey, coverFile, normalizeFileName(coverFile.name), coverFile.type); }
+      const albumId = formVal(form, 'albumId') || '';
+      const meta = { id, builtin: false, albumId: albumId || null, title, artist: formVal(form, 'artist') || 'JU GU', genre: formVal(form, 'genre') || 'Hip-Hop', releaseDate: formVal(form, 'releaseDate') || todayISO(), kind: formVal(form, 'kind') === 'remix' ? 'remix' : 'original', duration: dur, audioKey, coverKey: coverKey || null, cover: '', fileName: normName, mime: file.type || ('audio/' + ext), size: file.size, lyrics: formVal(form, 'lyrics'), prompt: formVal(form, 'prompt'), archived: false, archiveCategory: '', bonus: false, createdAt: Date.now(), addedAt: new Date().toISOString().slice(0, 10) };
+      STATE.customTracks.push(meta);
+      if (albumId && A(albumId)) attachTrackToAlbum(id, albumId);
+      await commit();
+      closeModal(true); ui.view = 'track'; ui.trackFilter = 'all'; ui.trackSearch = ''; render(); toast('트랙을 등록했습니다: ' + title);
+    }
+  });
+}
+function probeAudio(file) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file); const a = new Audio(); let done = false;
+    const cleanup = () => { try { a.removeAttribute('src'); a.load(); } catch (e) { } try { URL.revokeObjectURL(url); } catch (e) { } };
+    const to = setTimeout(() => { if (!done) { done = true; cleanup(); rej(new Error('메타데이터 시간 초과')); } }, 9000);
+    a.preload = 'metadata';
+    a.onloadedmetadata = () => { if (done) return; done = true; clearTimeout(to); const d = a.duration; cleanup(); if (isFinite(d) && d > 0) res(Math.round(d * 100) / 100); else rej(new Error('재생 길이를 확인할 수 없음')); };
+    a.onerror = () => { if (done) return; done = true; clearTimeout(to); cleanup(); rej(new Error('지원하지 않거나 손상된 오디오')); };
+    a.src = url;
+  });
+}
+function openTrackModal(trackId) {
+  const t = T(trackId); if (!t) { toast('트랙을 찾을 수 없습니다', true); return; }
+  openModal({
+    title: '트랙 수정', body: trackFormHtml(t, false), submitLabel: '저장', size: 'wide',
+    onSubmit: async form => {
+      const title = formVal(form, 'title'); if (!title) return showFormError(form, '제목을 입력하세요.');
+      const coverFile = form.elements.cover && form.elements.cover.files && form.elements.cover.files[0];
+      if (coverFile) { const ce = fileExt(coverFile.name); if (!IMG_EXTS.includes(ce) && !/^image\//.test(coverFile.type)) return showFormError(form, '커버는 이미지 파일만 가능합니다.'); if (coverFile.size > 15 * 1048576) return showFormError(form, '커버 이미지는 15MB 이하만 가능합니다.'); }
+      const newAlbum = formVal(form, 'albumId') || '';
+      const oldAlbum = t.albumId || '';
+      const patch = { title, artist: formVal(form, 'artist') || 'JU GU', genre: formVal(form, 'genre'), releaseDate: formVal(form, 'releaseDate'), albumId: newAlbum || null, kind: formVal(form, 'kind') === 'remix' ? 'remix' : 'original', lyrics: formVal(form, 'lyrics'), prompt: formVal(form, 'prompt') };
+      if (coverFile) { const key = 'cover:' + trackId; await putMedia(key, coverFile, normalizeFileName(coverFile.name), coverFile.type); patch.coverKey = key; }
+      if (oldAlbum !== newAlbum) {
+        if (oldAlbum && A(oldAlbum)) { const ids = A(oldAlbum).trackIds.filter(x => x !== trackId); patchAlbum(oldAlbum, { trackIds: ids }); }
+        if (newAlbum && A(newAlbum)) { const ids = A(newAlbum).trackIds.slice(); if (!ids.includes(trackId)) ids.push(trackId); patchAlbum(newAlbum, { trackIds: ids }); }
+      }
+      patchTrack(trackId, patch);
+      await commit(); closeModal(true); toast('트랙을 수정했습니다.');
+    }
+  });
+}
+async function archiveTrackFromModal(trackId) {
+  const form = $('#modalForm'); const cat = form && form.elements.arcCat ? form.elements.arcCat.value : 'demo';
+  const t = T(trackId); if (!t) return;
+  patchTrack(trackId, { archived: true, archiveCategory: cat || 'demo' });
+  await commit(); closeModal(true); toast('ARCHIVE(' + arcLabel(cat) + ')로 옮겼습니다: ' + t.title);
+}
+async function deleteTrackToArchive(trackId) {
+  const t = T(trackId); if (!t) return;
+  const ok = await confirmDialog({ title: '트랙 삭제', text: '“' + t.title + '”을(를) 삭제하시겠습니까?\n음원은 즉시 지워지지 않고 ARCHIVE의 “삭제 전 보관”으로 옮겨집니다. 거기서 복원하거나 영구 삭제할 수 있습니다.', okLabel: '삭제 (보관함으로)', danger: true });
+  if (!ok) return;
+  closeModal(true);
+  patchTrack(trackId, { archived: true, archiveCategory: 'trash' });
+  await commit(); toast('삭제 전 보관으로 옮겼습니다: ' + t.title);
+}
+async function restoreTrack(trackId) {
+  const t = T(trackId); if (!t) return;
+  patchTrack(trackId, { archived: false, archiveCategory: '', restoreAlbumId: '' });
+  if (t.albumId && A(t.albumId)) { const ids = A(t.albumId).trackIds.slice(); if (!ids.includes(trackId)) { ids.push(trackId); patchAlbum(t.albumId, { trackIds: ids }); } }
+  await commit(); toast('라이브러리로 복원했습니다: ' + t.title);
+}
+async function purgeTrack(trackId) {
+  const t = T(trackId); if (!t) return;
+  if (t.builtin) { toast('내장 음원 트랙은 영구 삭제할 수 없습니다.', true); return; }
+  const ok = await confirmDialog({ title: '영구 삭제', text: '“' + t.title + '”을(를) 영구 삭제하시겠습니까?\n업로드한 음원 파일과 커버가 저장소에서 완전히 지워지며 되돌릴 수 없습니다.', okLabel: '영구 삭제', danger: true });
+  if (!ok) return;
+  STATE.customTracks = STATE.customTracks.filter(x => x.id !== trackId);
+  delete STATE.overrides.track[trackId]; delete STATE.fav[trackId]; delete STATE.playCounts[trackId];
+  STATE.history = (STATE.history || []).filter(h => h.trackId !== trackId);
+  MODEL.albumList.forEach(a => { if (a.trackIds.includes(trackId)) patchAlbum(a.id, { trackIds: a.trackIds.filter(x => x !== trackId) }); });
+  MODEL.playlistList.forEach(p => { if (p.trackIds.includes(trackId)) patchPlaylist(p.id, { trackIds: p.trackIds.filter(x => x !== trackId) }); });
+  if (P.currentId === trackId) { P.currentId = null; P.index = -1; P.queue = []; try { audio.pause(); audio.removeAttribute('src'); } catch (e) { } }
+  await removeMedia(t.audioKey); await removeMedia(t.coverKey);
+  await commit(); toast('영구 삭제했습니다: ' + t.title);
+}
+
+/* ---------------- album actions ---------------- */
+async function deleteAlbum(albumId) {
+  const a = A(albumId); if (!a) return;
+  const ids = a.trackIds.slice();
+  const ok = await confirmDialog({ title: '앨범 삭제', text: '“' + a.title + '” 앨범을 삭제하시겠습니까?\n수록곡 ' + ids.length + '곡은 ARCHIVE의 “삭제 전 보관”으로 옮겨지며, ARCHIVE에서 앨범 단위로 복원할 수 있습니다.', okLabel: '삭제 (보관함으로)', danger: true });
+  if (!ok) return;
+  if (!STATE.deletedAlbums.includes(albumId)) STATE.deletedAlbums.push(albumId);
+  ids.forEach(id => { const t = T(id); if (t && !t.archived) patchTrack(id, { archived: true, archiveCategory: 'trash', restoreAlbumId: albumId }); });
+  await commit({ render: false });
+  ui.albumId = null; render(); toast('앨범을 삭제 전 보관으로 옮겼습니다: ' + a.title);
+}
+async function restoreAlbum(albumId) {
+  STATE.deletedAlbums = STATE.deletedAlbums.filter(x => x !== albumId);
+  buildModel();
+  const ids = MODEL.trackList.filter(t => t.archived && t.archiveCategory === 'trash' && t.restoreAlbumId === albumId).map(t => t.id);
+  ids.forEach(id => patchTrack(id, { archived: false, archiveCategory: '', restoreAlbumId: '' }));
+  await commit(); toast('앨범을 복원했습니다.');
+}
+function moveAlbumTrack(albumId, trackId, dir) {
+  const a = A(albumId); if (!a) return;
+  const ids = a.trackIds.slice(); const i = ids.indexOf(trackId); const j = i + dir;
+  if (i < 0 || j < 0 || j >= ids.length) return;
+  const tmp = ids[i]; ids[i] = ids[j]; ids[j] = tmp; patchAlbum(albumId, { trackIds: ids });
+  commit();
+}
+function openAddTracksToAlbum(albumId) {
+  const a = A(albumId); if (!a) return;
+  const have = new Set(a.trackIds); const cands = liveTracks().filter(t => !have.has(t.id));
+  const body = cands.length ? '<div class="pick-list">' + cands.map(t => '<button type="button" class="pick-row" data-act="addTrackToAlbumPick" data-album="' + esc(albumId) + '" data-id="' + esc(t.id) + '">' + coverInner(trackCoverUrl(t)).replace('<div class="ph"', '<div class="ph" style="width:40px;height:40px;border-radius:8px;flex:none"').replace('<img ', '<img style="width:40px;height:40px;border-radius:8px;flex:none" ') +
+    '<span class="pr-main"><span class="pr-t">' + esc(t.title) + '</span><div class="pr-s">' + esc(t.albumId && A(t.albumId) ? A(t.albumId).title : '싱글') + ' · ' + fmtTime(t.duration) + '</div></span>' + ic('plus') + '</button>').join('') + '</div>' : '<div class="empty">라이브러리의 모든 트랙이 이미 이 앨범에 있습니다.</div>';
+  openModal({ title: '앨범에 트랙 추가', body: body + '<div class="small muted" style="margin-top:8px">트랙을 누르면 앨범 맨 뒤에 추가됩니다.</div>', submitLabel: '닫기', cancelLabel: '닫기', onMount: form => { form.addEventListener('submit', e => { e.preventDefault(); closeModal(true); }); } });
+}
+
+/* ---------------- playlist actions ---------------- */
+function playlistFormHtml(p) {
+  const v = p || { title: '', desc: '' };
+  return '<div class="form-grid"><div class="field full"><label>플레이리스트명 *</label><input class="input" name="title" value="' + esc(v.title) + '" placeholder="예: 밤 드라이브" maxlength="80" required></div>' +
+    '<div class="field full"><label>설명 (선택)</label><textarea name="desc" placeholder="어떤 곡을 모은 목록인지">' + esc(v.desc || '') + '</textarea></div>' +
+    '<div class="field full"><label>커버 이미지 (선택)</label><input class="input" type="file" name="cover" accept="image/*"><span class="hint">등록하지 않으면 첫 4곡의 커버로 모자이크가 만들어집니다.</span></div></div>';
+}
+function openPlaylistModal(plId) {
+  const p = plId ? PL(plId) : null;
+  openModal({
+    title: plId ? '플레이리스트 수정' : '새 플레이리스트', body: playlistFormHtml(p), submitLabel: plId ? '저장' : '만들기', size: 'wide',
+    onSubmit: async form => {
+      const title = formVal(form, 'title'); if (!title) return showFormError(form, '플레이리스트명을 입력하세요.');
+      const coverFile = form.elements.cover && form.elements.cover.files && form.elements.cover.files[0];
+      if (coverFile) { const ext = fileExt(coverFile.name); if (!IMG_EXTS.includes(ext) && !/^image\//.test(coverFile.type)) return showFormError(form, '커버는 이미지 파일만 가능합니다.'); if (coverFile.size > 15 * 1048576) return showFormError(form, '커버 이미지는 15MB 이하만 가능합니다.'); }
+      if (plId) {
+        const patch = { title, desc: formVal(form, 'desc') };
+        if (coverFile) { const key = 'plcover:' + plId; await putMedia(key, coverFile, normalizeFileName(coverFile.name), coverFile.type); patch.coverKey = key; }
+        patchPlaylist(plId, patch); await commit(); closeModal(true); toast('플레이리스트를 수정했습니다.');
+      } else {
+        const id = 'pl-' + uid(''); const pl = { id, title, desc: formVal(form, 'desc'), cover: '', coverKey: '', trackIds: [], builtin: false, createdAt: Date.now() };
+        if (coverFile) { const key = 'plcover:' + id; await putMedia(key, coverFile, normalizeFileName(coverFile.name), coverFile.type); pl.coverKey = key; }
+        STATE.playlists.push(pl); await commit(); closeModal(true); ui.view = 'playlist'; ui.playlistId = id; render(); toast('플레이리스트를 만들었습니다.');
+      }
+    }
+  });
+}
+async function deletePlaylist(plId) {
+  const p = PL(plId); if (!p) return;
+  const ok = await confirmDialog({ title: '플레이리스트 삭제', text: '“' + p.title + '” 플레이리스트를 삭제하시겠습니까?\n플레이리스트만 삭제되며, 곡 라이브러리의 트랙은 그대로 남습니다.', okLabel: '삭제', danger: true });
+  if (!ok) return;
+  if (p.builtin) { if (!STATE.hiddenPlaylists.includes(plId)) STATE.hiddenPlaylists.push(plId); }
+  else { STATE.playlists = STATE.playlists.filter(x => x.id !== plId); delete STATE.overrides.playlist[plId]; await removeMedia(p.coverKey); }
+  await commit({ render: false }); ui.playlistId = null; render(); toast('플레이리스트를 삭제했습니다.');
+}
+function openAddTracksToPlaylist(plId) {
+  const p = PL(plId); if (!p) return;
+  const have = new Set(p.trackIds); const cands = liveTracks().filter(t => !have.has(t.id));
+  const body = cands.length ? '<div class="pick-list">' + cands.map(t => '<button type="button" class="pick-row" data-act="addTrackToPlaylistPick" data-pl="' + esc(plId) + '" data-id="' + esc(t.id) + '">' + coverInner(trackCoverUrl(t)).replace('<div class="ph"', '<div class="ph" style="width:40px;height:40px;border-radius:8px;flex:none"').replace('<img ', '<img style="width:40px;height:40px;border-radius:8px;flex:none" ') +
+    '<span class="pr-main"><span class="pr-t">' + esc(t.title) + '</span><div class="pr-s">' + esc(t.albumId && A(t.albumId) ? A(t.albumId).title : '싱글') + ' · ' + fmtTime(t.duration) + '</div></span>' + ic('plus') + '</button>').join('') + '</div>' : '<div class="empty">라이브러리의 모든 트랙이 이미 이 플레이리스트에 있습니다.</div>';
+  openModal({ title: '플레이리스트에 곡 추가', body: body + '<div class="small muted" style="margin-top:8px">곡을 누르면 목록 맨 뒤에 추가됩니다.</div>', submitLabel: '닫기', cancelLabel: '닫기', onMount: form => { form.addEventListener('submit', e => { e.preventDefault(); closeModal(true); }); } });
+}
+function movePlaylistTrack(plId, trackId, dir) {
+  const p = PL(plId); if (!p) return;
+  const ids = p.trackIds.slice(); const i = ids.indexOf(trackId); const j = i + dir;
+  if (i < 0 || j < 0 || j >= ids.length) return;
+  const tmp = ids[i]; ids[i] = ids[j]; ids[j] = tmp; patchPlaylist(plId, { trackIds: ids }); commit();
+}
+
+/* ---------------- artist edit ---------------- */
+function openArtistModal() {
+  const a = STATE.artist || {};
+  openModal({
+    title: '아티스트 프로필 편집', size: 'wide', submitLabel: '저장',
+    body: '<div class="form-grid"><div class="field"><label>아티스트명</label><input class="input" name="name" value="' + esc(a.name || 'JU GU') + '"></div>' +
+      '<div class="field"><label>다른 이름 (a.k.a)</label><input class="input" name="aka" value="' + esc(a.aka || '') + '"></div>' +
+      '<div class="field full"><label>음악 장르</label><input class="input" name="genre" value="' + esc(a.genre || '') + '"></div>' +
+      '<div class="field full"><label>자기소개</label><textarea name="bio" style="min-height:140px">' + esc(a.bio || '') + '</textarea></div>' +
+      '<div class="field full"><label>프로필 이미지 (변경 시 선택)</label><input class="input" type="file" name="photo" accept="image/*"></div></div>',
+    onSubmit: async form => {
+      const name = formVal(form, 'name') || 'JU GU';
+      const patch = { name, aka: formVal(form, 'aka'), genre: formVal(form, 'genre'), bio: formVal(form, 'bio') };
+      const f = form.elements.photo && form.elements.photo.files && form.elements.photo.files[0];
+      if (f) { const ext = fileExt(f.name); if (!IMG_EXTS.includes(ext) && !/^image\//.test(f.type)) return showFormError(form, '이미지 파일만 가능합니다.'); const key = 'artistcover'; await putMedia(key, f, normalizeFileName(f.name), f.type); patch.imageKey = key; }
+      Object.assign(STATE.artist, patch);
+      await commit(); closeModal(true); toast('아티스트 프로필을 저장했습니다.');
+    }
+  });
+}
+
+/* ---------------- backup export / import ---------------- */
+async function exportBackup() {
+  try {
+    const includeMedia = !!($('#expMedia') && $('#expMedia').checked);
+    const data = { app: 'JG:BEAT', version: 1, exportedAt: new Date().toISOString(), catalog: { albums: MODEL.albumList.length, tracks: MODEL.trackList.length, playlists: MODEL.playlistList.length, app: 'JG:BEAT' }, data: JSON.parse(JSON.stringify(STATE)), media: [] };
+    if (includeMedia) {
+      for (const m of MEDIA.values()) {
+        try { data.media.push({ key: m.key, name: m.name, type: m.type, size: m.size, data: await blobToDataURL(m.blob) }); } catch (e) { console.warn('media export skipped', m.key, e); }
+      }
+    }
+    const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
+    downloadBlob(blob, 'JG-BEAT_backup_' + stamp() + '.json');
+    STATE.lastBackupAt = new Date().toISOString(); await saveStateNow(); render();
+    toast('백업 파일을 내보냈습니다 (' + fmtSize(blob.size) + (includeMedia ? ', 미디어 ' + data.media.length + '개 포함' : '') + ')');
+  } catch (e) { toast('내보내기 실패: ' + (e.message || e), true); }
+}
+async function handleImportFile(file) {
+  if (!file) return;
+  if (file.size > 600 * 1048576) { toast('백업 파일이 너무 큽니다 (최대 600MB)', true); return; }
+  let parsed;
+  try { parsed = JSON.parse(await file.text()); } catch (e) { toast('JSON 파일을 읽을 수 없습니다: ' + (e.message || e), true); return; }
+  if (!parsed || parsed.app !== 'JG:BEAT' || !parsed.data || typeof parsed.data !== 'object') { toast('JG:BEAT 백업 파일이 아닙니다.', true); return; }
+  const inc = mergeDefaults(JSON.parse(JSON.stringify(parsed.data)));
+  const media = Array.isArray(parsed.media) ? parsed.media : [];
+  // duplicate check
+  const existTrackIds = new Set(STATE.customTracks.map(t => t.id));
+  const existTrackSig = new Set(STATE.customTracks.map(t => (t.title + '|' + (t.artist || '') + '|' + (t.size || 0)).toLowerCase()));
+  const existAlbumIds = new Set(STATE.customAlbums.map(a => a.id)); BUILTIN_ALBUMS.forEach(b => existAlbumIds.add(b.id));
+  const existPlIds = new Set(STATE.playlists.map(p => p.id)); BUILTIN_PLAYLISTS.forEach(p => existPlIds.add(p.id));
+  const existPlSig = new Set(STATE.playlists.map(p => p.title.toLowerCase()));
+  const existMedia = new Set(MEDIA.keys());
+  const dup = { albums: 0, tracks: 0, playlists: 0, media: 0 };
+  const newA = inc.customAlbums.filter(a => { if (existAlbumIds.has(a.id)) { dup.albums++; return false; } return true; });
+  const newT = inc.customTracks.filter(t => { if (existTrackIds.has(t.id) || existTrackSig.has((t.title + '|' + (t.artist || '') + '|' + (t.size || 0)).toLowerCase())) { dup.tracks++; return false; } return true; });
+  const newP = inc.playlists.filter(p => { if (existPlIds.has(p.id) || existPlSig.has(String(p.title || '').toLowerCase())) { dup.playlists++; return false; } return true; });
+  const newMedia = media.filter(m => { if (existMedia.has(m.key)) { dup.media++; return false; } return true; });
+  const summary = '<b>백업 시각:</b> ' + esc(fmtDateTime(parsed.exportedAt)) + '\n' +
+    '<b>가져올 항목(병합):</b> 앨범 ' + newA.length + ' · 트랙 ' + newT.length + ' · 플레이리스트 ' + newP.length + ' · 미디어 ' + newMedia.length + '개\n' +
+    '<b>중복으로 건너뜀:</b> 앨범 ' + dup.albums + ' · 트랙 ' + dup.tracks + ' · 플레이리스트 ' + dup.playlists + ' · 미디어 ' + dup.media + '개\n' +
+    '<b>즐겨찾기</b> ' + Object.keys(inc.fav || {}).length + '개 · <b>재생 기록</b> ' + (inc.history || []).length + '건\n\n병합은 기존 데이터를 유지하고 새 항목만 추가합니다. “덮어쓰기”는 현재 라이브러리를 백업 내용으로 완전히 교체합니다.';
+  // choose mode via modal with two submit buttons
+  const root = $('#modalRoot');
+  root.innerHTML = '<div class="modal-backdrop"><div class="modal wide" role="dialog" aria-modal="true"><div class="modal-head"><h3>백업 복원</h3><button type="button" class="icon-btn" data-act="closeModal" aria-label="닫기">' + ic('close') + '</button></div>' +
+    '<div class="modal-body"><p class="confirm-text">' + summary + '</p><div class="form-error"></div>' +
+    '<div class="modal-foot"><button type="button" class="btn ghost" data-act="closeModal">취소</button><button type="button" class="btn" id="impMerge">병합 (중복 건너뛰기)</button><button type="button" class="btn primary" id="impReplace">덮어쓰기</button></div></div></div></div>';
+  root.classList.add('open'); document.body.classList.add('no-scroll');
+  _modalCancel = null;
+  const doImport = async mode => {
+    try {
+      if (mode === 'replace') {
+        // wipe media & state
+        for (const k of Array.from(MEDIA.keys())) { await removeMedia(k); }
+        STATE = defaultState();
+      }
+      const mStore = mode === 'replace' ? media : newMedia;
+      for (const m of mStore) {
+        try { const blob = await dataURLtoBlob(m.data); await putMedia(m.key, blob, m.name || m.key, m.type || blob.type); } catch (e) { console.warn('media import failed', m.key, e); }
+      }
+      if (mode === 'replace') {
+        STATE = mergeDefaults(JSON.parse(JSON.stringify(inc)));
+        if (Object.keys(inc.overrides || {}).length) STATE.overrides = inc.overrides;
+      } else {
+        const addedA = newA; const addedT = newT; const addedP = newP;
+        STATE.customAlbums.push(...JSON.parse(JSON.stringify(addedA)));
+        STATE.customTracks.push(...JSON.parse(JSON.stringify(addedT)));
+        STATE.playlists.push(...JSON.parse(JSON.stringify(addedP)));
+        Object.keys(inc.overrides.album || {}).forEach(k => { if (!STATE.overrides.album[k]) STATE.overrides.album[k] = inc.overrides.album[k]; });
+        Object.keys(inc.overrides.track || {}).forEach(k => { if (!STATE.overrides.track[k]) STATE.overrides.track[k] = inc.overrides.track[k]; });
+        Object.keys(inc.overrides.playlist || {}).forEach(k => { if (!STATE.overrides.playlist[k]) STATE.overrides.playlist[k] = inc.overrides.playlist[k]; });
+        Object.keys(inc.fav || {}).forEach(k => { STATE.fav[k] = inc.fav[k]; });
+        Object.keys(inc.playCounts || {}).forEach(k => { STATE.playCounts[k] = (STATE.playCounts[k] || 0) + inc.playCounts[k]; });
+        (inc.history || []).forEach(h => { if (!STATE.history.some(x => x.trackId === h.trackId)) STATE.history.push(h); });
+        STATE.history = STATE.history.sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 40);
+        (inc.deletedAlbums || []).forEach(id => { if (!STATE.deletedAlbums.includes(id)) STATE.deletedAlbums.push(id); });
+        if (inc.artist && inc.artist.bio && !STATE.artist.customized) STATE.artist = Object.assign({}, STATE.artist, inc.artist);
+      }
+      STATE.lastImportAt = new Date().toISOString();
+      await commit(); closeModal(true); render();
+      toast('백업을 복원했습니다 (' + (mode === 'replace' ? '덮어쓰기' : '병합') + ')');
+    } catch (e) { console.error(e); toast('복원 실패: ' + (e.message || e), true); }
+  };
+  $('#impMerge').addEventListener('click', () => doImport('merge'));
+  $('#impReplace').addEventListener('click', () => doImport('replace'));
+}
+window.JGBeatCloud = {
+  version: '1.0',
+  status() { const c = STATE.cloud || {}; return { connected: false, provider: c.provider || 'none', endpoint: c.endpoint || '', reason: 'CLOUD_UNCONFIGURED' }; },
+  async connect(provider, endpoint) { return { ok: false, error: 'CLOUD_UNCONFIGURED', provider: provider || 'none', message: '정적 환경에서는 클라우드 백엔드가 연결되지 않았습니다. 별도 백엔드(OAuth 프록시)가 필요합니다.' }; },
+  async upload(payload) { return { ok: false, error: 'CLOUD_UNCONFIGURED', message: '클라우드 백엔드가 연결되지 않았습니다.' }; },
+  async download() { return { ok: false, error: 'CLOUD_UNCONFIGURED', message: '클라우드 백엔드가 연결되지 않았습니다.' }; }
+};
+
+/* ---------------- global events ---------------- */
+document.addEventListener('click', async e => {
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  const act = el.dataset.act;
+  if (act !== 'modalBackdrop') e.stopPropagation();
+  try {
+    switch (act) {
+      case 'brandHome': goHome(); break;
+      case 'nav': {
+        const v = el.dataset.view; ui.view = v; ui.albumId = null; ui.playlistId = null; closeModal(true); closeSheets();
+        render(); window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' }); break;
+      }
+      case 'backAlbum': ui.albumId = null; render(); break;
+      case 'backPlaylist': ui.playlistId = null; render(); break;
+      case 'openAlbum': ui.view = 'album'; ui.albumId = el.dataset.id; render(); window.scrollTo(0, 0); break;
+      case 'openPlaylist': ui.view = 'playlist'; ui.playlistId = el.dataset.id; render(); window.scrollTo(0, 0); break;
+      case 'playTrack': playTrackNow(el.dataset.id); break;
+      case 'playAlbum': { e.stopPropagation(); const a = A(el.dataset.id); if (a && P.currentId && albumTracks(a.id).some(t => t.id === P.currentId) && P.ctx === a.title) togglePlay(); else playAlbum(el.dataset.id); break; }
+      case 'playShuffleAlbum': e.stopPropagation(); playAlbum(el.dataset.id, true); break;
+      case 'playPlaylist': { e.stopPropagation(); const p = PL(el.dataset.id); if (p && P.currentId && playlistTracks(p).some(t => t.id === P.currentId) && P.ctx === p.title) togglePlay(); else playPlaylist(el.dataset.id); break; }
+      case 'playShufflePlaylist': e.stopPropagation(); playPlaylist(el.dataset.id, true); break;
+      case 'togglePlay': togglePlay(); break;
+      case 'next': goNext(false); break;
+      case 'prev': goPrev(); break;
+      case 'toggleShuffle': toggleShuffle(); break;
+      case 'cycleRepeat': cycleRepeat(); break;
+      case 'toggleMute': toggleMute(); break;
+      case 'toggleFav': e.stopPropagation(); toggleFav(el.dataset.id); break;
+      case 'toggleFavCurrent': toggleFavCurrent(); break;
+      case 'openFull': openFullPlayer(); break;
+      case 'closeFull': closeFullPlayer(); break;
+      case 'openQueue': openQueue(); break;
+      case 'openLyrics': openLyrics(); break;
+      case 'closeSheets': closeSheets(); break;
+      case 'queueJump': { const idx = Number(el.dataset.idx); openSheet('#sheetQueue'); closeSheets(); if (idx >= 0 && idx < P.queue.length) { P.pos = P.order.indexOf(idx); loadIndex(idx, true); } break; }
+      case 'newAlbum': openAlbumModal(null); break;
+      case 'editAlbum': openAlbumModal(el.dataset.id); break;
+      case 'deleteAlbum': deleteAlbum(el.dataset.id); break;
+      case 'addTracksToAlbum': openAddTracksToAlbum(el.dataset.id); break;
+      case 'addTrackToAlbumPick': { const aid = el.dataset.album, tid = el.dataset.id; const a = A(aid); if (a && T(tid)) { attachTrackToAlbum(tid, aid); await commit(); toast('앨범에 추가했습니다: ' + T(tid).title); closeModal(true); } break; }
+      case 'removeFromAlbum': { const tid = el.dataset.id; if (T(tid)) { removeTrackFromAlbum(tid); await commit(); closeModal(true); toast('앨범에서 제거했습니다: ' + T(tid).title); } break; }
+      case 'moveAlbumTrack': moveAlbumTrack(el.dataset.album, el.dataset.id, Number(el.dataset.dir)); break;
+      case 'uploadTrack': openUploadTrackModal(); break;
+      case 'editTrack': openTrackModal(el.dataset.id); break;
+      case 'deleteTrack': deleteTrackToArchive(el.dataset.id); break;
+      case 'archiveFromModal': archiveTrackFromModal(el.dataset.id); break;
+      case 'restoreTrack': restoreTrack(el.dataset.id); break;
+      case 'purgeTrack': purgeTrack(el.dataset.id); break;
+      case 'restoreAlbum': restoreAlbum(el.dataset.id); break;
+      case 'filterTracks': ui.trackFilter = el.dataset.filter; render(); break;
+      case 'newPlaylist': openPlaylistModal(null); break;
+      case 'editPlaylist': openPlaylistModal(el.dataset.id); break;
+      case 'deletePlaylist': deletePlaylist(el.dataset.id); break;
+      case 'addTracksToPlaylist': openAddTracksToPlaylist(el.dataset.id); break;
+      case 'addTrackToPlaylistPick': { const pid = el.dataset.pl, tid = el.dataset.id; const p = PL(pid); if (p && T(tid)) { const ids = p.trackIds.slice(); if (!ids.includes(tid)) ids.push(tid); patchPlaylist(pid, { trackIds: ids }); await commit(); toast('플레이리스트에 추가했습니다: ' + T(tid).title); closeModal(true); } break; }
+      case 'removeFromPlaylist': { const pid = el.dataset.pl, tid = el.dataset.id; const p = PL(pid); if (p) { patchPlaylist(pid, { trackIds: p.trackIds.filter(x => x !== tid) }); await commit(); toast('플레이리스트에서 제거했습니다.'); } break; }
+      case 'movePlaylistTrack': movePlaylistTrack(el.dataset.pl, el.dataset.id, Number(el.dataset.dir)); break;
+      case 'archiveFilter': ui.archiveCat = el.dataset.cat; render(); break;
+      case 'editArtist': openArtistModal(); break;
+      case 'exportJson': await exportBackup(); break;
+      case 'cloudTest': cloudTest(); break;
+      case 'closeModal': closeModal(); break;
+      case 'modalBackdrop': if (e.target === el) closeModal(); break;
+      default: console.warn('unknown act', act);
+    }
+  } catch (err) { console.error(err); toast('처리 중 오류: ' + (err.message || err), true); }
+});
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'seek') { P.dragging = true; const v = Number(t.value) || 0; setRangeFill(t); $('#fpCur').textContent = fmtTime(v); }
+  if (t.id === 'fpVol') { setVolume(Number(t.value) / 100); setRangeFill(t); }
+  if (t.dataset && t.dataset.input === 'trackSearch') { ui.trackSearch = t.value; clearTimeout(window.__searchT); window.__searchT = setTimeout(() => render({ focusSearch: true }), 140); }
+});
+document.addEventListener('change', async e => {
+  const t = e.target;
+  if (!t) return;
+  if (t.id === 'seek') { P.dragging = false; const v = Number(t.value) || 0; try { audio.currentTime = v; } catch (err) { } renderPlayerUI(); }
+  if (t.id === 'importFile') { const f = t.files && t.files[0]; t.value = ''; await handleImportFile(f); return; }
+  const ch = t.dataset ? t.dataset.change : '';
+  if (ch === 'archiveCat') { const id = t.dataset.id; patchTrack(id, { archived: true, archiveCategory: t.value }); await commit(); toast('보관 분류를 변경했습니다: ' + arcLabel(t.value)); }
+  if (ch === 'cloudField') { STATE.cloud = STATE.cloud || {}; if (t.id === 'cloudProvider') STATE.cloud.provider = t.value; if (t.id === 'cloudEndpoint') STATE.cloud.endpoint = t.value.trim(); saveStateSoon(); }
+});
+document.addEventListener('keydown', e => {
+  const tag = (document.activeElement && document.activeElement.tagName) || '';
+  const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+  if (e.key === 'Escape') { if ($('#modalRoot').classList.contains('open')) closeModal(); else if (document.querySelector('.sheet.open')) closeSheets(); else if ($('#fullPlayer').classList.contains('open')) closeFullPlayer(); return; }
+  if (!typing && e.code === 'Space' && !$('#modalRoot').classList.contains('open')) { e.preventDefault(); togglePlay(); }
+});
+window.addEventListener('resize', () => { updateWide(); });
+window.addEventListener('beforeunload', () => { try { if (STATE) { STATE.settings.volume = audio.volume; } } catch (e) { } });
+
+/* ---------------- boot ---------------- */
+/* 정적 웹(GitHub Pages · file://)에서만 🏠 대문 링크 표시 — 미니앱(Pickle 앱 내)에서는 숨김 */
+try { if (/github\.io$/i.test(location.hostname) || location.protocol === 'file:') document.querySelectorAll('.gh-home').forEach(function (a) { a.hidden = false; }); } catch (e) { }
+async function boot() {
+  try { await openDB(); DB_OK = true; } catch (e) { DB_OK = false; console.warn('IndexedDB unavailable', e); }
+  let saved = null;
+  if (DB_OK) { try { saved = await idbGet('kv', 'library'); } catch (e) { console.warn('state load failed', e); } }
+  STATE = mergeDefaults(saved);
+  if (DB_OK) {
+    try { const all = await idbAll('media'); all.forEach(m => { if (m && m.key && m.blob) addMedia(m.key, m.blob, m.name, m.type); }); } catch (e) { console.warn('media load failed', e); }
+  }
+  buildModel();
+  // restore player settings
+  P.shuffle = !!(STATE.settings && STATE.settings.shuffle);
+  P.repeat = (STATE.settings && ['off', 'all', 'one'].includes(STATE.settings.repeat)) ? STATE.settings.repeat : 'off';
+  audio.volume = clamp(Number(STATE.settings.volume == null ? 0.85 : STATE.settings.volume), 0, 1);
+  audio.muted = !!STATE.settings.muted;
+  // restore last session (paused)
+  const ls = STATE.settings.lastSession;
+  if (ls && ls.trackId && T(ls.trackId) && !T(ls.trackId).archived) {
+    const queueIds = T(ls.trackId).albumId && A(T(ls.trackId).albumId) && albumTracks(T(ls.trackId).albumId).some(x => x.id === ls.trackId) ? albumTracks(T(ls.trackId).albumId).map(x => x.id) : [ls.trackId];
+    if (setQueue(queueIds, ls.trackId, T(ls.trackId).albumId && A(T(ls.trackId).albumId) ? A(T(ls.trackId).albumId).title : '')) {
+      const i = P.queue.indexOf(ls.trackId); if (i >= 0) loadIndex(i, false, Number(ls.time) || 0, false);
+    }
+  }
+  updateWide(); render();
+  const bootEl = $('#boot'); if (bootEl) { bootEl.classList.add('done'); setTimeout(() => bootEl.remove(), 400); }
+  window.__JG = { P, STATE: () => STATE, MODEL: () => MODEL, playAlbum, playPlaylist, playTrackNow, loadIndex, saveStateNow, exportBackup, openUpdate: () => { }, buildModel };
+}
+boot().catch(err => { console.error(err); const b = $('#boot'); if (b) b.innerHTML = '<div style="color:#FF9B9B;padding:20px;text-align:center">초기화 오류: ' + esc(err.message || err) + '</div>'; });
+
+</script>
+</body>
+</html>
