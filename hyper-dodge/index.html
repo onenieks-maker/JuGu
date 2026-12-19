@@ -55453,6 +55453,8 @@ class Match {
       this.announce(mine ? '3연속 캐치 보너스!' : '상대 3연속 캐치', mine ? 'good' : 'bad', 1.3, '+1점 보너스');
       this.emit('tripleCatch', { team: t, perfect, x: p.x, z: p.z });
       this.addFx('ring', p.x, 1.2, p.z, mine ? '#c6ff4a' : '#ff4f86', 2.3, 0.55);
+      /* 서든데스 — 먼저 득점한 팀이 즉시 승리한다(규칙: '먼저 득점하면 승리') */
+      if (this.sudden) { this.endMatch(t); return; }
     }
   }
 
@@ -55925,6 +55927,8 @@ class Match {
     }
     b.owner = null; b.state = 'loose'; b.vx *= -0.3; b.vz *= -0.3; b.vy = 2.2; b.age = 0.5;
     if (thrower && thrower.role === 'outer') { this.emit('outerKill', { p: thrower }); this.stats.outerKill = (this.stats.outerKill || 0) + 1; }
+    /* 서든데스 — 먼저 득점한 팀이 즉시 승리한다(규칙: '먼저 득점하면 승리') */
+    if (this.sudden) { this.endMatch(attackerTeam); return; }
     this.checkWipe(victimTeam, attackerTeam);
   }
 
