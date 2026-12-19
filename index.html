@@ -19,10 +19,7 @@
     --accent: #7cc4ff;
     --jugu: #7cc4ff;
     --game: #ffc857;
-    --suviol-red: #ff4d4d;
-    --suviol-yellow: #ffd23f;
-    --suviol-green: #2ee66b;
-    --radius: 20px;
+    --radius: 22px;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; }
@@ -40,109 +37,105 @@
     width: 100%;
     max-width: 920px;
     margin: 0 auto;
-    padding: 28px 16px calc(36px + env(safe-area-inset-bottom));
+    padding: 26px 16px calc(34px + env(safe-area-inset-bottom));
   }
 
   /* ── 헤더 ── */
-  .head { display: flex; align-items: center; gap: 12px; margin: 4px 4px 22px; }
+  .head { display: flex; align-items: center; gap: 12px; margin: 2px 4px 18px; }
   .logo {
-    flex: none; width: 48px; height: 48px; border-radius: 14px;
+    flex: none; width: 46px; height: 46px; border-radius: 14px;
     display: grid; place-items: center;
     background: linear-gradient(145deg, #2a4a8f, #16264c);
     border: 1px solid var(--line);
-    font-size: 1.5rem;
+    font-size: 1.45rem;
   }
-  .head h1 { margin: 0; font-size: 1.45rem; letter-spacing: -0.02em; line-height: 1.2; }
-  .head p { margin: 3px 0 0; color: var(--muted); font-size: 0.86rem; }
+  .head h1 { margin: 0; font-size: 1.42rem; letter-spacing: -0.02em; line-height: 1.2; }
+  .head p { margin: 3px 0 0; color: var(--muted); font-size: 0.84rem; }
 
-  /* ── 최상위 3분류 스위처 ── */
-  .switcher {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 300px);
-    gap: 12px;
-    align-items: stretch;
-    margin-bottom: 0;
-  }
-  .folders {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-  }
+  /* ── 최상위 3분류: 폴더 2개(주인공) + SUVIOL 1줄 바로가기 ── */
+  .switcher { display: grid; gap: 12px; }
+
+  .folders { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
   .folder-tab {
+    --tab-accent: var(--jugu);
     appearance: none;
-    display: flex; align-items: center; gap: 12px;
-    width: 100%; min-height: 68px;
-    padding: 12px 16px;
-    border: 1px solid var(--line);
-    border-bottom-color: transparent;
-    border-radius: 18px 18px 0 0;
-    background: rgba(26,37,66,0.55);
-    color: var(--muted);
-    font: inherit; text-align: left; cursor: pointer;
-    transition: background .15s ease, color .15s ease, border-color .15s ease, transform .1s ease;
-  }
-  .folder-tab:hover { background: rgba(34,48,87,0.75); color: var(--text); }
-  .folder-tab:active { transform: scale(.985); }
-  .folder-tab:focus-visible, .suviol:focus-visible, a.card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .folder-tab .tab-ico { flex: none; font-size: 1.45rem; line-height: 1; }
-  .folder-tab .tab-txt { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-  .folder-tab strong { font-size: 1.08rem; letter-spacing: -0.01em; white-space: nowrap; }
-  .folder-tab small { font-size: 0.8rem; opacity: .92; }
-  .folder-tab[aria-selected="true"] {
-    background: var(--panel);
+    position: relative;
+    display: flex; align-items: center; gap: 16px;
+    width: 100%; min-height: 104px;
+    padding: 18px 20px;
+    border-radius: var(--radius);
+    border: 1.5px solid rgba(255,255,255,0.16);
+    background: var(--card);
     color: var(--text);
-    border-color: var(--line);
-    position: relative;
-    z-index: 1;
-    box-shadow: 0 -3px 0 0 var(--tab-accent, var(--jugu)) inset;
+    font: inherit; text-align: left; cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.22);
+    transition: background .16s ease, border-color .16s ease, box-shadow .16s ease, transform .1s ease;
   }
-  .folder-tab[data-tab="jugu"] { --tab-accent: var(--jugu); }
   .folder-tab[data-tab="game"] { --tab-accent: var(--game); }
-  .folder-tab[aria-selected="true"] strong { color: var(--tab-accent); }
+  .folder-tab:hover { background: var(--card-2); border-color: var(--tab-accent); transform: translateY(-1px); }
+  .folder-tab:active { transform: scale(.99); }
+  .folder-tab:focus-visible, .suviol:focus-visible, a.card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-  /* SUVIOL: 폴더가 아닌 단독 미니웹 바로가기 */
+  .folder-tab .tab-ico {
+    flex: none; width: 62px; height: 62px; border-radius: 17px;
+    display: grid; place-items: center;
+    font-size: 2.1rem; line-height: 1;
+    background: rgba(255,255,255,0.07);
+    transition: background .16s ease;
+  }
+  .folder-tab .tab-txt { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .folder-tab strong { font-size: 1.42rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; white-space: nowrap; }
+  .folder-tab small { font-size: 0.88rem; color: var(--muted); font-weight: 600; }
+
+  .folder-tab[aria-selected="true"] {
+    border: 2px solid var(--tab-accent);
+    background: linear-gradient(155deg, color-mix(in srgb, var(--tab-accent) 24%, #1c2b52) 0%, #172848 62%, #142241 100%);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.34), 0 0 0 4px color-mix(in srgb, var(--tab-accent) 16%, transparent);
+  }
+  .folder-tab[aria-selected="true"]::after {
+    content: ""; position: absolute; left: 18px; right: 18px; bottom: 0; height: 4px;
+    border-radius: 4px 4px 0 0;
+    background: var(--tab-accent);
+  }
+  .folder-tab[aria-selected="true"] .tab-ico { background: color-mix(in srgb, var(--tab-accent) 28%, transparent); }
+  .folder-tab[aria-selected="true"] strong { color: var(--tab-accent); }
+  .folder-tab[aria-selected="true"] small { color: var(--text); opacity: .92; }
+
+  /* SUVIOL: 차분한 기본 카드 1줄 바로가기 */
   .suviol {
-    position: relative;
-    display: flex; flex-direction: column; justify-content: center; gap: 3px;
-    min-height: 68px;
-    padding: 12px 16px 14px;
-    border-radius: 18px;
-    border: 1.5px solid rgba(255,210,63,0.55);
-    background: linear-gradient(160deg, #172554 0%, #0e1836 100%);
-    color: var(--text); text-decoration: none;
-    overflow: hidden;
-    transition: transform .12s ease, border-color .15s ease, box-shadow .15s ease;
+    display: flex; align-items: center; gap: 12px;
+    min-height: 58px;
+    padding: 10px 16px;
+    border-radius: 16px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: inherit; text-decoration: none;
+    transition: background .14s ease, border-color .14s ease, transform .1s ease;
   }
-  .suviol::after {
-    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px;
-    background: linear-gradient(90deg, var(--suviol-red) 0 33.3%, var(--suviol-yellow) 33.3% 66.6%, var(--suviol-green) 66.6% 100%);
-  }
-  .suviol:hover { border-color: var(--suviol-yellow); transform: translateY(-1px); box-shadow: 0 8px 24px rgba(0,0,0,0.28); }
+  .suviol:hover { background: var(--card-2); border-color: var(--accent); transform: translateY(-1px); }
   .suviol:active { transform: scale(.99); }
-  .suviol .badge {
-    align-self: flex-start;
-    display: inline-flex; align-items: center; gap: 4px;
-    padding: 1px 8px; border-radius: 999px;
-    background: rgba(46,230,107,0.16);
-    color: var(--suviol-green);
-    font-size: 0.72rem; font-weight: 700; letter-spacing: .02em;
+  .suviol .suv-ico {
+    flex: none; width: 38px; height: 38px; border-radius: 11px;
+    display: grid; place-items: center; font-size: 1.25rem;
+    background: rgba(255,255,255,0.06);
   }
-  .suviol strong { font-size: 1.02rem; letter-spacing: .01em; }
-  .suviol .go { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .suviol small { color: var(--muted); font-size: 0.8rem; min-width: 0; }
-  .suviol .arrow { flex: none; color: var(--suviol-yellow); font-weight: 700; font-size: 0.86rem; white-space: nowrap; }
+  .suviol .suv-txt { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .suviol strong { font-size: 1rem; letter-spacing: -0.01em; }
+  .suviol small { color: var(--muted); font-size: 0.83rem; }
+  .suviol .arrow { flex: none; color: var(--accent); font-size: 1.1rem; }
 
   /* ── 폴더 패널 ── */
   .panel {
     background: var(--panel);
     border: 1px solid var(--line);
-    border-radius: 0 var(--radius) var(--radius) var(--radius);
+    border-radius: var(--radius);
     padding: 18px 16px 20px;
   }
   .panel[hidden] { display: none; }
   .panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 2px 4px 14px; flex-wrap: wrap; }
-  .panel-head h2 { margin: 0; font-size: 1.06rem; letter-spacing: -0.01em; }
-  .panel-head h2 .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; vertical-align: 1px; }
+  .panel-head h2 { margin: 0; font-size: 1.08rem; letter-spacing: -0.01em; }
+  .panel-head h2 .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 8px; vertical-align: 1px; }
   #panel-jugu .dot { background: var(--jugu); }
   #panel-game .dot { background: var(--game); }
   .panel-head p { margin: 0; color: var(--muted); font-size: 0.82rem; }
@@ -176,26 +169,41 @@
 
   /* ── 모바일 ── */
   @media (max-width: 720px) {
-    .wrap { padding: 20px 14px calc(30px + env(safe-area-inset-bottom)); }
-    .head { margin-bottom: 16px; }
-    .switcher { grid-template-columns: 1fr; gap: 10px; }
-    .folders { gap: 8px; }
-    .folder-tab { min-height: 60px; padding: 10px 12px; gap: 8px; border-radius: 16px; border-bottom-color: var(--line); }
-    .folder-tab .tab-ico { font-size: 1.2rem; }
-    .folder-tab strong { font-size: 0.98rem; }
-    .folder-tab small { font-size: 0.74rem; }
-    .suviol { min-height: 62px; padding: 10px 14px 13px; border-radius: 16px; }
-    .panel { border-radius: 16px; padding: 14px 12px 16px; margin-top: 10px; }
+    .wrap { padding: 18px 14px calc(30px + env(safe-area-inset-bottom)); }
+    .head { margin-bottom: 14px; }
+    .head h1 { font-size: 1.3rem; }
+    .folders { gap: 10px; }
+    .folder-tab {
+      flex-direction: column; align-items: flex-start; justify-content: center;
+      gap: 9px;
+      min-height: 112px;
+      padding: 14px 14px 15px;
+      border-radius: 20px;
+    }
+    .folder-tab .tab-ico { width: 44px; height: 44px; border-radius: 13px; font-size: 1.5rem; }
+    .folder-tab strong { font-size: 1.16rem; }
+    .folder-tab small { font-size: 0.8rem; }
+    .folder-tab[aria-selected="true"]::after { left: 14px; right: 14px; }
+    .suviol { min-height: 54px; padding: 9px 13px; border-radius: 15px; gap: 10px; }
+    .suviol .suv-ico { width: 34px; height: 34px; font-size: 1.1rem; border-radius: 10px; }
+    .suviol strong { font-size: 0.96rem; }
+    .suviol small { font-size: 0.8rem; }
+    .switcher { gap: 10px; }
+    .panel { border-radius: 20px; padding: 14px 12px 16px; }
     ul.cards { grid-template-columns: 1fr; gap: 10px; }
     a.card { padding: 13px 14px; gap: 12px; }
     .ico { width: 42px; height: 42px; font-size: 1.35rem; border-radius: 12px; }
     .txt strong { font-size: 1rem; }
   }
   @media (max-width: 360px) {
-    .folder-tab { flex-direction: column; align-items: flex-start; gap: 3px; }
+    .folder-tab strong { font-size: 1.04rem; }
   }
   @media (prefers-reduced-motion: reduce) {
     * { transition: none !important; }
+  }
+  @supports not (background: color-mix(in srgb, #fff 10%, #000)) {
+    .folder-tab[aria-selected="true"] { background: #1d3158; }
+    .folder-tab[aria-selected="true"] .tab-ico { background: rgba(124,196,255,0.25); }
   }
 </style>
 </head>
@@ -221,10 +229,10 @@
       </button>
     </div>
 
-    <a class="suviol" href="./suviol-ai-rules/" aria-label="SUVIOL AI RULES 단독 미니웹 바로 열기">
-      <span class="badge">단독 미니웹 · 바로 열기</span>
-      <strong>SUVIOL AI RULES</strong>
-      <span class="go"><small>사내 규정 검색 시스템</small><span class="arrow">열기 →</span></span>
+    <a class="suviol" href="./suviol-ai-rules/" aria-label="SUVIOL AI RULES — 사내 규정 검색 시스템 바로 열기">
+      <span class="suv-ico" aria-hidden="true">📘</span>
+      <span class="suv-txt"><strong>SUVIOL AI RULES</strong><small>사내 규정 검색 시스템</small></span>
+      <span class="arrow" aria-hidden="true">→</span>
     </a>
   </nav>
 
