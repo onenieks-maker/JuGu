@@ -3396,12 +3396,17 @@ async function aiFetchJson(url, opts, timeoutMs) {
 async function aiProbe(force) {
   if (AIG.checked && !force) return;
   AIG.checked = true;
-  try {
-    var r = await aiFetchJson('api/settings', {headers: {Accept: 'application/json'}}, 2500);
-    if (r.ok && r.data && r.data.ok && r.data.ai) {
-      AIG.backend = true; AIG.status = r.data.ai; return;
-    }
-  } catch (e) {}
+  /* 정적 페이지(file://·GitHub Pages)에는 백엔드 api/settings 가 없다 — 404 를 내지 않고 브라우저 설정으로 바로 부팅한다 */
+  var staticHost = false;
+  try { staticHost = backendLikelyStatic() || window.__NO_BACKEND__ === true; } catch (e0) {}
+  if (!staticHost) {
+    try {
+      var r = await aiFetchJson('api/settings', {headers: {Accept: 'application/json'}}, 2500);
+      if (r.ok && r.data && r.data.ok && r.data.ai) {
+        AIG.backend = true; AIG.status = r.data.ai; return;
+      }
+    } catch (e) {}
+  }
   AIG.backend = false;
   var local = aiLocalRead();
   AIG.status = {provider: 'gemini', configured: !!local.key, masked: aiMask(local.key), model: local.model, models: AI_MODELS_DEF, backend: false, updated_at: ''};
