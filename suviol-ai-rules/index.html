@@ -999,7 +999,7 @@ const SYN = {
   '이월': ['이월', '연차'], '출산': ['출산', '출산전후휴가'], '육아': ['육아휴직', '휴직'],
   '보안': ['정보보안'], '환경': ['환경안전', '안전'], '안전': ['안전보건', '환경안전보건'], '문서관리': ['문서'],
   '위반': ['위반', '징계', '경고'], '교육시간': ['교육', '안전보건교육'], '시간': ['시간'],
-  '신입사원': ['신규', '채용', '신규채용자'], '신규': ['신입사원', '신규 채용'], '변경': ['변경하여야', '변경'], '제출': ['제출하여야', '제출'], '받아야': ['받아야', '이수'], '주기': ['마다', '변경'], '며칠': ['일', '일간'], '기간': ['기간', '이내'], '종류': ['구분', '종류'], '자주': ['주기', '마다']
+  '신입사원': ['신규', '채용', '신규채용자'], '신규': ['신입사원', '신규 채용'], '변경': ['변경하여야', '변경'], '제출': ['제출하여야', '제출'], '받아야': ['받아야', '이수'], '주기': ['마다', '변경'], '며칠': ['일', '일간'], '종류': ['구분', '종류'], '자주': ['주기', '마다']
 };
 
 const STOP = new Set(['은', '는', '이', '가', '을', '를', '의', '에', '에서', '으로', '로', '와', '과', '도', '만', '까지', '부터', '에게', '한테', '보다', '처럼', '같이', '및', '그리고', '또는', '어떻게', '얼마', '얼마나', '얼마부터', '얼마까지', '며칠', '언제', '언제까지', '어디', '무엇', '뭐', '뭐야', '하나요', '인가요', '되나요', '인지', '인가', '알려줘', '알려주세요', '있나요', '있어요', '할까요', '한가요', '까요', '경우', '대하여', '관련', '관한', '때', '수', '것', '등', '좀', '가능', '있습니다', '합니다', '요', '며', '고', '나', '다', '자주', '그리고', '그', '저', '이런', '어떤', '얼마정도']);
@@ -1342,7 +1342,9 @@ function searchStore(query) {
   scored.filter(x => !x.access && x.cur && x.score >= MIN).sort((a, b) => b.score - a.score).forEach(x => { if (!resMap[x.doc.id]) resMap[x.doc.id] = x; });
   const restricted = Object.values(resMap).sort((a, b) => b.score - a.score);
   const current = accessible.filter(x => x.cur && !x.doc.repealed).sort((a, b) => b.score - a.score).slice(0, 6);
-  const old = accessible.filter(x => !x.cur && !x.doc.repealed).sort((a, b) => b.score - a.score).slice(0, 3);
+  const oldRaw = accessible.filter(x => !x.cur && !x.doc.repealed).sort((a, b) => b.score - a.score);
+  const oldSeen = {}; const old = [];
+  oldRaw.forEach(x => { const k = x.doc.id + '|' + x.art.no; if (!oldSeen[k] && old.length < 3) { oldSeen[k] = 1; old.push(x); } });
   const repealed = accessible.filter(x => x.doc.repealed && x.score >= 8).sort((a, b) => b.score - a.score).slice(0, 3);
   const topPool = current.concat(old, repealed).sort((a, b) => b.score - a.score);
   let top = current[0] || topPool[0] || null;
