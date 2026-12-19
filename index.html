@@ -159,7 +159,7 @@
   #panel-game .ico { background: rgba(255,200,87,0.14); }
   .txt { flex: 1; min-width: 0; }
   .txt strong { display: block; font-size: 1.04rem; letter-spacing: -0.01em; }
-  .txt span { display: block; color: var(--muted); font-size: 0.83rem; margin-top: 2px; word-break: keep-all; }
+  .txt span { display: block; color: var(--muted); font-size: 0.83rem; margin-top: 2px; word-break: keep-all; white-space: nowrap; }
   .arrow { flex: none; color: var(--accent); font-size: 1.15rem; }
   #panel-game .arrow { color: var(--game); }
 
@@ -188,9 +188,17 @@
     .switcher { gap: 10px; }
     .panel { border-radius: 20px; padding: 14px 12px 16px; }
     ul.cards { grid-template-columns: 1fr; gap: 10px; }
-    a.card { padding: 13px 14px; gap: 12px; }
-    .ico { width: 42px; height: 42px; font-size: 1.35rem; border-radius: 12px; }
+    a.card { padding: 12px 12px; gap: 10px; }
+    .ico { width: 40px; height: 40px; font-size: 1.3rem; border-radius: 12px; }
     .txt strong { font-size: 1rem; }
+    .txt span { font-size: clamp(0.72rem, 3.3vw, 0.83rem); letter-spacing: -0.01em; margin-top: 1px; }
+  }
+  @media (min-width: 721px) and (max-width: 780px) {
+    .txt span { font-size: 0.75rem; }
+  }
+  @media (max-width: 344px) {
+    a.card { padding: 11px 10px; gap: 8px; }
+    .txt span { font-size: 0.68rem; }
   }
   @media (max-width: 360px) {
     .folder-tab strong { font-size: 1.04rem; }
@@ -241,14 +249,14 @@
       <li>
         <a class="card" href="./iwap/">
           <div class="ico" aria-hidden="true">🏭</div>
-          <div class="txt"><strong>IWAP</strong><span>폐수처리장 AI 이상예지 · 실시간 공정도·3D 디지털 트윈 (v2.0)</span></div>
+          <div class="txt"><strong>IWAP</strong><span>폐수처리장 AI이상예지 3D 트윈 2.0</span></div>
           <div class="arrow" aria-hidden="true">→</div>
         </a>
       </li>
       <li>
         <a class="card" href="./irp/">
           <div class="ico" aria-hidden="true">🦺</div>
-          <div class="txt"><strong>IRP</strong><span>지능형 위험성평가 · 원본 양식(.xlsx) 내보내기 (v1.7)</span></div>
+          <div class="txt"><strong>IRP</strong><span>지능형 AI위험성평가 재맵핑시스템</span></div>
           <div class="arrow" aria-hidden="true">→</div>
         </a>
       </li>
@@ -276,7 +284,7 @@
       <li>
         <a class="card" href="./eco-law/">
           <div class="ico" aria-hidden="true">⚖️</div>
-          <div class="txt"><strong>E-LAW Q&amp;A</strong><span>환경·안전 6대 분야 통합 질의응답 + 실시간 법령 AI</span></div>
+          <div class="txt"><strong>E-LAW Q&amp;A</strong><span>환경안전6대분야 AI질의 응답 법령</span></div>
           <div class="arrow" aria-hidden="true">→</div>
         </a>
       </li>
