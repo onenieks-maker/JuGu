@@ -2659,6 +2659,7 @@ async function boot() {
     if (st && (!store || (st.updatedAt || 0) > (store.updatedAt || 0))) store = st;
   }
   S = store || seedStore();
+  if (!S.updatedAt) S.updatedAt = Date.now();
   if (!local && !server) { try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) {} idbSet(LS_KEY, S); }
   buildNav();
   renderAll();
