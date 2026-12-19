@@ -165,7 +165,35 @@
   .arrow { flex: none; color: var(--accent); font-size: 1.15rem; }
   #panel-game .arrow { color: var(--game); }
 
-  footer { margin-top: 22px; color: var(--muted); font-size: 0.78rem; text-align: center; }
+  /* ── 푸터: © 2027 JUGU. All Rights Reserved. ── */
+  .site-footer { margin-top: 30px; padding-top: 2px; text-align: center; }
+  .footer-rule {
+    width: min(100%, 560px); height: 1px; margin: 0 auto 18px;
+    background: linear-gradient(90deg, rgba(124,196,255,0) 0%, rgba(124,196,255,0.18) 16%, rgba(214,228,255,0.62) 50%, rgba(124,196,255,0.18) 84%, rgba(124,196,255,0) 100%);
+    box-shadow: 0 0 14px rgba(124,196,255,0.32);
+  }
+  .footer-sub {
+    margin: 0 0 7px;
+    font-size: 0.6rem; font-weight: 700;
+    letter-spacing: 0.36em; text-indent: 0.36em;
+    color: rgba(124,196,255,0.74);
+    text-transform: uppercase;
+  }
+  .footer-copy {
+    margin: 0;
+    font-size: 0.79rem; font-weight: 600;
+    letter-spacing: 0.13em; text-indent: 0.13em;
+    color: #c9d5ef;
+    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  }
+  @supports ((-webkit-background-clip: text) or (background-clip: text)) {
+    .footer-copy {
+      background: linear-gradient(180deg, #f5f8ff 0%, #cdd9f2 46%, #93aadb 100%);
+      -webkit-background-clip: text; background-clip: text;
+      -webkit-text-fill-color: transparent; color: transparent;
+      filter: drop-shadow(0 0 10px rgba(124,196,255,0.22));
+    }
+  }
 
   /* ── JG:BEAT 딥링크 보조 토스트 ── */
   .toast {
@@ -212,6 +240,10 @@
     .ico { width: 40px; height: 40px; font-size: 1.3rem; border-radius: 12px; }
     .txt strong { font-size: 1rem; }
     .txt span { font-size: clamp(0.72rem, 3.3vw, 0.83rem); letter-spacing: -0.01em; margin-top: 1px; }
+    .site-footer { margin-top: 24px; }
+    .footer-rule { margin-bottom: 15px; }
+    .footer-sub { font-size: 0.56rem; letter-spacing: 0.32em; text-indent: 0.32em; }
+    .footer-copy { font-size: 0.72rem; letter-spacing: 0.09em; text-indent: 0.09em; }
   }
   @media (min-width: 721px) and (max-width: 780px) {
     .txt span { font-size: 0.75rem; }
@@ -226,6 +258,7 @@
     .folder-tab .tab-ico { width: 36px; height: 36px; border-radius: 11px; font-size: 1.28rem; }
     .folder-tab strong { letter-spacing: -0.035em; }
     .folder-tab[aria-selected="true"]::after { left: 8px; right: 8px; }
+    .footer-copy { font-size: 0.68rem; letter-spacing: 0.06em; text-indent: 0.06em; }
   }
   @media (prefers-reduced-motion: reduce) {
     * { transition: none !important; }
@@ -362,7 +395,11 @@
     </ul>
   </section>
 
-  <footer>ECO INTELLIGENCE · JuGu</footer>
+  <footer class="site-footer">
+    <div class="footer-rule" aria-hidden="true"></div>
+    <p class="footer-sub" aria-hidden="true">ECO INTELLIGENCE</p>
+    <p class="footer-copy">© 2027 JUGU. All Rights Reserved.</p>
+  </footer>
 </div>
 
 <div class="toast" id="beat-toast" role="status" aria-live="polite"></div>
