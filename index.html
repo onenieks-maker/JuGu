@@ -18,6 +18,7 @@
     --line: rgba(255,255,255,0.11);
     --accent: #7cc4ff;
     --jugu: #7cc4ff;
+    --beat: #c9a7ff;
     --game: #ffc857;
     --radius: 22px;
   }
@@ -52,27 +53,28 @@
   .head h1 { margin: 0; font-size: 1.42rem; letter-spacing: -0.02em; line-height: 1.2; }
   .head p { margin: 3px 0 0; color: var(--muted); font-size: 0.84rem; }
 
-  /* ── 최상위 3분류: 폴더 2개(주인공) + SUVIOL 1줄 바로가기 ── */
+  /* ── 최상위 3분류: 폴더 2개 + JG:BEAT 바로가기(가운데) + SUVIOL 1줄 바로가기 ── */
   .switcher { display: grid; gap: 12px; }
 
-  .folders { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .folders { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 
   .folder-tab {
     --tab-accent: var(--jugu);
     appearance: none;
     position: relative;
     display: flex; align-items: center; gap: 16px;
-    width: 100%; min-height: 104px;
+    width: 100%; min-width: 0; min-height: 104px;
     padding: 18px 20px;
     border-radius: var(--radius);
     border: 1.5px solid rgba(255,255,255,0.16);
     background: var(--card);
     color: var(--text);
-    font: inherit; text-align: left; cursor: pointer;
+    font: inherit; text-align: left; text-decoration: none; cursor: pointer;
     box-shadow: 0 4px 14px rgba(0,0,0,0.22);
     transition: background .16s ease, border-color .16s ease, box-shadow .16s ease, transform .1s ease;
   }
   .folder-tab[data-tab="game"] { --tab-accent: var(--game); }
+  .folder-tab.beat { --tab-accent: var(--beat); }
   .folder-tab:hover { background: var(--card-2); border-color: var(--tab-accent); transform: translateY(-1px); }
   .folder-tab:active { transform: scale(.99); }
   .folder-tab:focus-visible, .suviol:focus-visible, a.card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -85,7 +87,7 @@
     transition: background .16s ease;
   }
   .folder-tab .tab-txt { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-  .folder-tab strong { font-size: 1.42rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; white-space: nowrap; }
+  .folder-tab strong { font-size: clamp(1.02rem, 2.1vw, 1.3rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; white-space: nowrap; }
 
   .folder-tab[aria-selected="true"] {
     border: 2px solid var(--tab-accent);
@@ -165,22 +167,40 @@
 
   footer { margin-top: 22px; color: var(--muted); font-size: 0.78rem; text-align: center; }
 
+  /* ── JG:BEAT 딥링크 보조 토스트 ── */
+  .toast {
+    position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom));
+    transform: translate(-50%, 12px);
+    max-width: calc(100vw - 32px);
+    padding: 11px 16px; border-radius: 999px;
+    background: rgba(18,27,51,0.96); border: 1px solid var(--line);
+    color: var(--text); font-size: 0.86rem; line-height: 1.3;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.45);
+    opacity: 0; pointer-events: none; z-index: 50; text-align: center;
+    transition: opacity .2s ease, transform .2s ease;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
   /* ── 모바일 ── */
+  @media (max-width: 860px) and (min-width: 721px) {
+    .folder-tab { padding: 16px 14px; gap: 12px; }
+    .folder-tab .tab-ico { width: 52px; height: 52px; border-radius: 15px; font-size: 1.8rem; }
+  }
   @media (max-width: 720px) {
     .wrap { padding: 18px 14px calc(30px + env(safe-area-inset-bottom)); }
     .head { margin-bottom: 14px; }
     .head h1 { font-size: 1.3rem; }
-    .folders { gap: 10px; }
+    .folders { gap: 8px; }
     .folder-tab {
       flex-direction: column; align-items: flex-start; justify-content: center;
-      gap: 9px;
-      min-height: 112px;
-      padding: 14px 14px 15px;
-      border-radius: 20px;
+      gap: 8px;
+      min-height: 104px;
+      padding: 12px 10px 13px;
+      border-radius: 18px;
     }
-    .folder-tab .tab-ico { width: 44px; height: 44px; border-radius: 13px; font-size: 1.5rem; }
-    .folder-tab strong { font-size: 1.16rem; }
-    .folder-tab[aria-selected="true"]::after { left: 14px; right: 14px; }
+    .folder-tab .tab-ico { width: 42px; height: 42px; border-radius: 12px; font-size: 1.45rem; }
+    .folder-tab strong { font-size: clamp(0.72rem, 3.45vw, 1.08rem); letter-spacing: -0.03em; }
+    .folder-tab[aria-selected="true"]::after { left: 10px; right: 10px; }
     .suviol { min-height: 54px; padding: 9px 13px; border-radius: 15px; gap: 10px; }
     .suviol .suv-ico { width: 34px; height: 34px; font-size: 1.1rem; border-radius: 10px; }
     .suviol strong { font-size: 0.96rem; }
@@ -200,8 +220,12 @@
     a.card { padding: 11px 10px; gap: 8px; }
     .txt span { font-size: 0.68rem; }
   }
-  @media (max-width: 360px) {
-    .folder-tab strong { font-size: 1.04rem; }
+  @media (max-width: 380px) {
+    .folders { gap: 6px; }
+    .folder-tab { padding: 11px 8px 12px; gap: 7px; min-height: 98px; border-radius: 17px; }
+    .folder-tab .tab-ico { width: 36px; height: 36px; border-radius: 11px; font-size: 1.28rem; }
+    .folder-tab strong { letter-spacing: -0.035em; }
+    .folder-tab[aria-selected="true"]::after { left: 8px; right: 8px; }
   }
   @media (prefers-reduced-motion: reduce) {
     * { transition: none !important; }
@@ -228,6 +252,10 @@
         <span class="tab-ico" aria-hidden="true">🗂️</span>
         <span class="tab-txt"><strong>JUGU</strong></span>
       </button>
+      <a class="folder-tab beat" id="link-jgbeat" href="pickle://mini-app?id=200f4597-2e23-4040-b6a5-43d7df5c3351" aria-label="JG:BEAT — 피클 미니앱 바로 열기">
+        <span class="tab-ico" aria-hidden="true">🎵</span>
+        <span class="tab-txt"><strong>JG:BEAT</strong></span>
+      </a>
       <button class="folder-tab" type="button" role="tab" id="tab-game" aria-controls="panel-game" aria-selected="false" tabindex="-1" data-tab="game">
         <span class="tab-ico" aria-hidden="true">🎮</span>
         <span class="tab-txt"><strong>GAME(study)</strong></span>
@@ -337,6 +365,8 @@
   <footer>ECO INTELLIGENCE · JuGu</footer>
 </div>
 
+<div class="toast" id="beat-toast" role="status" aria-live="polite"></div>
+
 <script>
 (function () {
   var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
@@ -364,6 +394,22 @@
     });
   });
   if (location.hash === '#game') select('game');
+
+  // JG:BEAT 딥링크: pickle:// 이동은 그대로 두고, 1초 뒤에도 페이지가 그대로면 안내 토스트만 띄운다.
+  var beatLink = document.getElementById('link-jgbeat');
+  var beatToast = document.getElementById('beat-toast');
+  if (beatLink && beatToast) {
+    var toastTimer = null;
+    beatLink.addEventListener('click', function () {
+      setTimeout(function () {
+        if (document.hidden || document.visibilityState === 'hidden' || !document.hasFocus()) return;
+        beatToast.textContent = '피클 앱이 설치된 기기에서 바로 열립니다';
+        beatToast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { beatToast.classList.remove('show'); }, 3200);
+      }, 1000);
+    });
+  }
 })();
 </script>
 </body>
