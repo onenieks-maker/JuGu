@@ -6251,9 +6251,8 @@ function goHomeTop(){
     setTimeout(function () { b.classList.remove('flash'); }, 650);
   }
 }
-if ($('#brandHome')) $('#brandHome').addEventListener('click', function(){ if (itpStaticWebHost()) { location.href = '../'; return; } goHomeTop(); });
-/* 정적 웹(GitHub Pages·file://)에서는 상단 왼쪽 ITP 로고·브랜드 클릭 시 웹 초기화면(../)으로 이동한다 */
-function itpStaticWebHost(){ try { return location.protocol === 'file:' || /\.github\.io$/i.test(location.hostname || ''); } catch (e) { return false; } }
+/* 상단 왼쪽 ITP 로고·브랜드 클릭(정적 웹·미니앱 공통): 관제 화면(① 관제·운영) 첫 화면 + 최상단 스크롤. 포털 대문은 하단 🏠 대문 버튼 유지 */
+if ($('#brandHome')) $('#brandHome').addEventListener('click', goHomeTop);
 function syncHrt(){
   const v = numin('#inV'), q = numin('#inQ');
   if (v && q && state.hrtAuto) $('#inHrt').value = F(v / q * 24, 1);

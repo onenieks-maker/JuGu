@@ -1026,6 +1026,7 @@ html[data-theme="dark"] .rmsg.ok{color:var(--em)}
 </nav>
 
 <div id="toast"></div>
+<a id="eisHome" href="../" title="ECO INTELLIGENCE 대문으로" hidden>🏠 대문</a>
 <div id="staleBanner" hidden style="position:sticky;top:0;z-index:70;padding:10px 14px;background:var(--warn-bg,#fff7e0);color:var(--warn,#92400e);border-bottom:2px solid var(--warn,#f59e0b);font-size:12.5px;line-height:1.55;font-weight:600"></div>
 <div id="sheetWrap" aria-hidden="true"><div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
   <div class="sheet-hd">
@@ -4515,21 +4516,31 @@ else boot();
 })();
 </script>
 <script>
-/* 정적 웹(GitHub Pages·file://): 상단 왼쪽 EIS 로고·브랜드 클릭 → 웹 초기화면(../) (미니앱에서는 기존 동작 유지) */
+/* 상단 왼쪽 EIS 로고·브랜드 클릭 → 브리핑(홈 대시보드) 탭 + 최상단 스크롤 (정적 웹·미니앱 공통). 포털 대문은 🏠 대문 버튼으로 유지 */
 (function(){
   try {
-    var isStatic = window.__EIS_STATIC__ === true || window.__NO_BACKEND__ === true || location.protocol === 'file:' || /\.github\.io$/i.test(location.hostname || '');
-    if (!isStatic) return;
     var css = document.createElement('style');
-    css.textContent = '.sidebar .brand, .topbar .ttl { cursor: pointer; }';
+    css.textContent = '.sidebar .brand, .topbar .ttl { cursor: pointer; }'
+      + '#eisHome{position:fixed;left:12px;bottom:calc(66px + env(safe-area-inset-bottom));z-index:60;display:inline-flex;align-items:center;gap:4px;padding:8px 11px;border-radius:999px;background:var(--panel,#fff);border:1px solid var(--line2,#cbd5e1);color:var(--ink,#0f172a);font-size:12px;font-weight:700;text-decoration:none;box-shadow:var(--shadow,0 2px 8px rgba(0,0,0,.14))}'
+      + '@media(min-width:1024px){ #eisHome{left:auto;right:16px;bottom:calc(16px + env(safe-area-inset-bottom))} }'
+      + '#eisHome[hidden]{display:none !important}';
     document.head.appendChild(css);
+    if (/\.github\.io$/i.test(location.hostname || '') || location.protocol === 'file:') {
+      var hm = document.getElementById('eisHome'); if (hm) hm.hidden = false;
+    }
     document.addEventListener('click', function(ev){
       var t = ev.target; if (!t || !t.closest) return;
       var el = t.closest('.sidebar .brand, .topbar .ttl');
       if (!el) return;
       if (t.closest('button, a, input, select, textarea, label')) return;
       ev.preventDefault();
-      location.href = '../';
+      try { var hb = document.querySelector('.navitem[data-tab="home"]'); if (hb) hb.click(); } catch (e) {}
+      try {
+        var de = document.documentElement, prev = de.style.scrollBehavior;
+        de.style.scrollBehavior = 'auto';
+        window.scrollTo(0, 0); de.scrollTop = 0; if (document.body) document.body.scrollTop = 0;
+        de.style.scrollBehavior = prev || '';
+      } catch (e) { try { window.scrollTo(0, 0); } catch (e2) {} }
     }, true);
   } catch (e) {}
 })();

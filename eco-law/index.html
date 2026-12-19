@@ -3389,11 +3389,9 @@ $('#memoForm').addEventListener('submit', saveMemo);
 })();
 </script>
 <script>
-/* 정적 웹(GitHub Pages·file://): 상단 왼쪽 ECO-LAW Q&A 브랜드(영역) 클릭 → 웹 초기화면(../) (미니앱에서는 기존 동작 유지) */
+/* 상단 왼쪽 ECO-LAW Q&A 브랜드(로고·제목) 클릭 → 전체 질의응답 초기화면(필터 전체·검색 초기화 + 최상단) (정적 웹·미니앱 공통). 포털 대문은 하단 🏠 대문 버튼 유지 */
 (function(){
   try {
-    var isStatic = location.protocol === 'file:' || /\.github\.io$/i.test(location.hostname || '');
-    if (!isStatic) return;
     var css = document.createElement('style');
     css.textContent = 'header.hero .hero-top, header.hero h1 { cursor: pointer; }';
     document.head.appendChild(css);
@@ -3403,7 +3401,17 @@ $('#memoForm').addEventListener('submit', saveMemo);
       var el = t.closest('header.hero .hero-top, header.hero h1');
       if (!el) return;
       ev.preventDefault();
-      location.href = '../';
+      try { state.q = ''; state.cat = 'all'; state.favOnly = false; state.limit = 24; } catch (e) {}
+      var qi = document.getElementById('q'); if (qi) qi.value = '';
+      try { var qc = document.getElementById('qClear'); if (qc) qc.classList.remove('show'); } catch (e) {}
+      try { if (typeof hideSugg === 'function') hideSugg(); } catch (e) {}
+      try { if (typeof render === 'function') render(); } catch (e) {}
+      try {
+        var de = document.documentElement, prev = de.style.scrollBehavior;
+        de.style.scrollBehavior = 'auto';
+        window.scrollTo(0, 0); de.scrollTop = 0; if (document.body) document.body.scrollTop = 0;
+        de.style.scrollBehavior = prev || '';
+      } catch (e) { try { window.scrollTo(0, 0); } catch (e2) {} }
     }, true);
   } catch (e) {}
 })();
