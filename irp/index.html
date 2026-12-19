@@ -6111,7 +6111,8 @@ function renderChrome(){
       +'<div style="padding:0 8px 6px"><span class="offbadge" data-off-badge>● 오프라인 단독 실행 가능</span></div>'
       +'<div class="role-sel" style="display:flex"><div style="width:100%"><span class="rl">역할</span><select data-act="roleSel" style="width:100%">'+ROLES.map(r=>'<option value="'+r.id+'" '+(db.settings.role===r.id?'selected':'')+'>'+esc(r.name)+'</option>').join('')+'</select></div></div>'
       +groups.map(g=>'<div class="grp">'+esc(g)+'</div>'+NAV.filter(n=>n.grp===g&&navVisible(n)).map(n=>navBtn(n,true)).join('')).join('')
-      +'<div style="padding:10px"><button class="btn acc" data-act="quickReport" style="width:100%">🚨 원터치 위험 신고</button></div>';
+      +'<div style="padding:10px"><button class="btn acc" data-act="quickReport" style="width:100%">🚨 원터치 위험 신고</button></div>'
+      +(((typeof STANDALONE!=='undefined'&&STANDALONE)||(typeof location!=='undefined'&&/github\.io$/i.test(location.hostname||'')))?'<div style="padding:0 10px 10px"><a href="https://onenieks-maker.github.io/JuGu/" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:40px;border:1px solid var(--line2);border-radius:10px;color:var(--ink);font-weight:700;font-size:13px;text-decoration:none">🏠 대문 (ECO INTELLIGENCE)</a></div>':'');
   }
   const bn=document.getElementById('bottomnav');
   if(bn){
