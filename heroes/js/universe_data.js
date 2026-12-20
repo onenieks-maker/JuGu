@@ -495,12 +495,14 @@
       phases: [
         { name: 'PHASE 1 — 둠 아머', desc: '둠 아머(피해 -50%) · 군단 소환 · 합동 공격으로 아머를 파괴하라', color: '#7dffb0' },
         { name: 'PHASE 2 — 코스믹 둠', desc: '코스믹 배리어(피해 -40%) · 보석 에너지 폭격 · 합동 공격·스톤 능력으로 배리어를 깨라', color: '#a855f7' },
-        { name: 'PHASE 3 — 파이널 폼', desc: '광폭화 · 궁극의 필살기 · 합동 공격 스태거 타이밍에 총공세', color: '#f43f5e' }
+        { name: 'PHASE 3 — 파이널 폼', desc: '광폭화 · 궁극의 필살기 · 합동 공격 스태거 타이밍에 총공세', color: '#f43f5e' },
+        { name: 'PHASE 4 — 오메가 최후의 발악', desc: '체력 15% 이하 · 최종 폭주 · 전장 전체 오메가 붕괴 — 합동 공격으로 끝내라', color: '#ffffff' }
       ],
       dsPhases: [
         { name: 'PHASE 1 — 둠 아머', coreCol: '#7dffb0', bodyCol: '#123024', accentCol: '#a855f7', scale: 1.42, scale3d: 1.36 },
         { name: 'PHASE 2 — 코스믹 둠', coreCol: '#c084fc', bodyCol: '#2a1046', accentCol: '#f0abfc', scale: 1.56, scale3d: 1.36 },
-        { name: 'PHASE 3 — 파이널 폼', coreCol: '#ff5c7a', bodyCol: '#3a0c1c', accentCol: '#ffd166', scale: 1.72, scale3d: 1.36 }
+        { name: 'PHASE 3 — 파이널 폼', coreCol: '#ff5c7a', bodyCol: '#3a0c1c', accentCol: '#ffd166', scale: 1.72, scale3d: 1.36 },
+        { name: 'PHASE 4 — 오메가 최후의 발악', coreCol: '#ffffff', bodyCol: '#4a0a1e', accentCol: '#ff5c7a', scale: 1.86, scale3d: 1.36 }
       ]
     }
   });
@@ -754,11 +756,14 @@
     phases: [
       { name: 'PHASE 1 — 둠 아머', desc: '둠 아머(피해 -50%) — 합동 공격으로 아머를 파괴하라', color: '#7dffb0' },
       { name: 'PHASE 2 — 코스믹 둠', desc: '코스믹 배리어(피해 -40%) — 합동 공격·인피니티 스톤으로 배리어를 깨라', color: '#a855f7' },
-      { name: 'PHASE 3 — 파이널 폼', desc: '광폭화·궁극의 필살기 — 합동 공격 스태거 타이밍에 총공세', color: '#ff5c7a' }
+      { name: 'PHASE 3 — 파이널 폼', desc: '광폭화·궁극의 필살기 — 합동 공격 스태거 타이밍에 총공세', color: '#ff5c7a' },
+      { name: 'PHASE 4 — 오메가 최후의 발악', desc: '체력 15% 이하 최종 폭주 — 오메가 붕괴를 버티고 합동 공격으로 끝내라', color: '#ffffff' }
     ],
-    cycleFactor: 6.9,      // 주요 공격 사이클(합동 공격 주기) 6.9회분 체력 — 실전(페이즈 방어·이동 손실 포함) 약 7~8회 클리어
+    // [v4.0] 고정 체력 — 플레이어 성장에 비례해 체력이 오르는 레벨 스케일링을 제거.
+    //        영웅을 키울수록 같은 보스를 더 빠르게 잡는 '성장 체감'을 유지한다.
+    baseHp: 2400000,
     jointChargeSec: 15,    // 합동 공격 게이지 100% 충전 시간(초)
-    phaseCuts: [0.66, 0.33]
+    phaseCuts: [0.70, 0.40, 0.15]
   };
   D.UNIVERSE = {
     VERSION: 1,

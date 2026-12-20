@@ -33,6 +33,9 @@
       case 'ico': g = new T.IcosahedronGeometry(0.5, 1); break;
       case 'cap': g = new T.CapsuleGeometry(0.35, 0.6, 6, 12); break;
       case 'bow': g = new T.TorusGeometry(0.42, 0.028, 6, 16, Math.PI * 1.15); break;
+      case 'octa': g = new T.OctahedronGeometry(0.5, 0); break;
+      case 'ringFlat': g = new T.RingGeometry(0.62, 1, 40); break;
+      case 'dodeca': g = new T.DodecahedronGeometry(0.5, 0); break;
       default: g = new T.BoxGeometry(1, 1, 1);
     }
     GEO[name] = g;
@@ -148,14 +151,32 @@
       add(kn, 'box', o.boots || o.accent || o.dark || o.body, accOpt, [0, -0.43, 0.06], [0.2 * b, 0.11, 0.34 * b]);
     });
 
+    // [v4.0] 입체감 강화 — 복부·흉갑 측판·등판·관절 캡·손가락·턱/눈썹 디테일
+    add(torso, 'cyl', o.dark || o.body, bodyOpt, [0, 0.17, 0], [0.36 * b, 0.16, 0.24 * b]);
+    add(torso, 'box', o.accent || o.body, accOpt, [-0.27 * b, 0.36, 0.01], [0.07, 0.28, 0.26 * b]);
+    add(torso, 'box', o.accent || o.body, accOpt, [0.27 * b, 0.36, 0.01], [0.07, 0.28, 0.26 * b]);
+    add(torso, 'box', o.dark || o.body, bodyOpt, [0, 0.42, -0.14 * b], [0.42 * b, 0.38, 0.06]);
+    add(torso, 'cyl', o.accent || o.body, accOpt, [0, 0.60, 0], [0.28 * b, 0.06, 0.22 * b]);
+    ['L', 'R'].forEach(function (s) {
+      const sgn = s === 'L' ? -1 : 1;
+      add(J['shoulder' + s], 'sph', o.dark || o.body, accOpt, [sgn * 0.02, -0.33, 0], [0.13 * b, 0.13 * b, 0.13 * b]);
+      add(J['elbow' + s], 'sph', o.accent || o.body, accOpt, [0, 0, 0], [0.12 * b, 0.12 * b, 0.12 * b]);
+      add(J['hand' + s], 'box', o.hand || o.dark || o.body, accOpt, [sgn * 0.02, -0.05, 0.03], [0.13 * b, 0.10 * b, 0.11 * b]);
+      add(J['hand' + s], 'box', o.hand || o.dark || o.body, accOpt, [sgn * 0.08, -0.02, 0.05], [0.055 * b, 0.08 * b, 0.075 * b]);
+      add(J['knee' + s], 'sph', o.accent || o.dark || o.body, accOpt, [0, 0, 0.02], [0.14 * b, 0.13 * b, 0.14 * b]);
+      add(J['leg' + s], 'box', o.accent || o.dark || o.body, accOpt, [sgn * 0.01, -0.11, 0.07], [0.14 * b, 0.16, 0.06]);
+    });
     // 목 / 머리
     add(torso, 'cyl', o.dark || o.body, bodyOpt, [0, 0.68, 0], [0.14, 0.12, 0.14]);
     const head = pivot(torso, 0, 0.72, 0); J.head = head;
-    add(head, 'sph', o.head || o.skin || o.body, bodyOpt, [0, 0.15, 0], [0.36, 0.38, 0.34]);
+    const headC = o.head || o.skin || o.body;
+    add(head, 'sph', headC, bodyOpt, [0, 0.15, 0], [0.36, 0.38, 0.34]);
+    add(head, 'box', headC, bodyOpt, [0, 0.07, 0.07], [0.22, 0.15, 0.20]);
+    add(head, 'box', o.dark || headC, bodyOpt, [0, 0.20, 0.145], [0.25, 0.045, 0.04]);
     // 눈
     const eyeC = o.eye || o.glow || '#ffffff';
-    add(head, 'sph', eyeC, { em: eyeC, ei: 1.6, metal: 0.1, rough: 0.2, noShadow: true }, [-0.075, 0.17, 0.145], [0.055, 0.045, 0.03]);
-    add(head, 'sph', eyeC, { em: eyeC, ei: 1.6, metal: 0.1, rough: 0.2, noShadow: true }, [0.075, 0.17, 0.145], [0.055, 0.045, 0.03]);
+    add(head, 'sph', eyeC, { em: eyeC, ei: 1.6, metal: 0.1, rough: 0.2, noShadow: true }, [-0.075, 0.17, 0.155], [0.055, 0.045, 0.03]);
+    add(head, 'sph', eyeC, { em: eyeC, ei: 1.6, metal: 0.1, rough: 0.2, noShadow: true }, [0.075, 0.17, 0.155], [0.055, 0.045, 0.03]);
 
     return {
       root: root, joints: J, bulk: b, legLen: legLen,
@@ -507,13 +528,51 @@
     } else {
       rig = buildHumanoid({ body: '#4b5563', accent: '#ef4444', dark: '#1f2937', glow: '#ff6b6b', eye: '#ff5c5c', bulk: 0.95 });
     }
+    // [v4.0] 일반 적 5종 실루엣·장비 디테일 강화
+    if (type === 'trooper') {
+      add(rig.joints.torso, 'box', '#111827', { metal: 0.7, rough: 0.3 }, [0, 0.34, 0.15], [0.36, 0.25, 0.06]);
+      add(rig.joints.torso, 'box', '#991b1b', { metal: 0.45, rough: 0.4 }, [0, 0.13, 0.13], [0.38, 0.08, 0.04]);
+      add(rig.joints.hips, 'box', '#111827', { metal: 0.55, rough: 0.4 }, [0.22, 0.02, 0.1], [0.12, 0.16, 0.14]);
+      add(rig.joints.kneeL, 'box', '#6b7280', { metal: 0.65, rough: 0.35 }, [0, -0.12, 0.09], [0.15, 0.18, 0.08]);
+      add(rig.joints.kneeR, 'box', '#6b7280', { metal: 0.65, rough: 0.35 }, [0, -0.12, 0.09], [0.15, 0.18, 0.08]);
+    } else if (type === 'gunner') {
+      add(rig.joints.torso, 'box', '#1f2937', { metal: 0.6, rough: 0.35 }, [0, 0.38, -0.18], [0.34, 0.32, 0.16]);
+      add(rig.joints.torso, 'sph', '#fb923c', { em: '#fb923c', ei: 1.8, noShadow: true }, [0, 0.38, -0.28], [0.16, 0.16, 0.08]);
+      add(rig.joints.shoulderR, 'box', '#374151', { metal: 0.7, rough: 0.3 }, [0.04, 0.12, 0], [0.26, 0.22, 0.28]);
+      add(rig.joints.head, 'cone', '#fb923c', { em: '#fb923c', ei: 1.6, noShadow: true }, [0.14, 0.38, -0.02], [0.04, 0.32, 0.04], [0, 0, -0.16]);
+      add(rig.joints.elbowR, 'box', '#0b1220', { metal: 0.75, rough: 0.3 }, [0, -0.28, 0.24], [0.17, 0.12, 0.34]);
+    } else if (type === 'bulwark') {
+      add(rig.joints.torso, 'box', '#374151', { metal: 0.72, rough: 0.3 }, [0, 0.42, 0.16], [0.58, 0.32, 0.08]);
+      add(rig.joints.torso, 'cyl', '#fbbf24', { metal: 0.82, rough: 0.26 }, [0, 0.58, 0], [0.34, 0.1, 0.28]);
+      if (rig.shield) {
+        add(rig.shield, 'box', '#fbbf24', { metal: 0.82, rough: 0.24 }, [0, 0.5, 0.02], [0.8, 0.18, 0.18]);
+        add(rig.shield, 'cone', '#fbbf24', { metal: 0.82, rough: 0.24 }, [0, 0.76, 0], [0.18, 0.3, 0.18]);
+        add(rig.shield, 'box', '#111827', { metal: 0.7, rough: 0.35 }, [-0.33, -0.2, 0.07], [0.11, 0.55, 0.06]);
+        add(rig.shield, 'box', '#111827', { metal: 0.7, rough: 0.35 }, [0.33, -0.2, 0.07], [0.11, 0.55, 0.06]);
+      }
+    } else if (type === 'drone') {
+      add(rig.joints.torso, 'box', '#1f2937', { metal: 0.75, rough: 0.3 }, [0, -0.22, 0], [0.36, 0.16, 0.3]);
+      add(rig.joints.torso, 'cyl', '#38bdf8', { em: '#38bdf8', ei: 1.6, noShadow: true }, [0.24, 0.04, 0.1], [0.09, 0.34, 0.09], [Math.PI / 2, 0, 0]);
+      add(rig.joints.torso, 'box', '#0b1220', { metal: 0.7, rough: 0.35 }, [0, -0.3, 0], [0.22, 0.08, 0.18]);
+      add(rig.joints.torso, 'sph', '#ff5c5c', { em: '#ff5c5c', ei: 1.6, noShadow: true }, [-0.2, 0.12, -0.18], [0.11, 0.11, 0.11]);
+    } else if (type === 'sorcerer') {
+      add(rig.joints.torso, 'box', '#5b21b6', { em: '#7c3aed', ei: 0.5, metal: 0.35, rough: 0.5 }, [0, 0.34, 0.16], [0.2, 0.26, 0.05]);
+      add(rig.joints.hips, 'torThin', '#c084fc', { em: '#c084fc', ei: 1.6, op: 0.75, noShadow: true }, [0, 0.1, 0], [1.1, 1.1, 1.1], [Math.PI / 2, 0, 0]);
+      const orbs = pivot(rig.joints.torso, 0, 0.42, 0.15);
+      for (let i = 0; i < 3; i++) {
+        const o = add(orbs, 'sph', '#c084fc', { em: '#c084fc', ei: 2.1, noShadow: true }, [Math.cos(i * 2.1) * 0.42, Math.sin(i * 1.7) * 0.12, Math.sin(i * 2.1) * 0.26], [0.13, 0.13, 0.13]);
+        o.userData.a = i / 3 * Math.PI * 2;
+      }
+      rig.mysticOrbs = orbs;
+      if (rig.weapon) add(rig.weapon, 'octa', '#e9d5ff', { em: '#e9d5ff', ei: 2.2, noShadow: true }, [0, 1.32, 0], [0.24, 0.32, 0.24]);
+    }
     if (elite && type !== 'drone') {
-      rig.root.scale.setScalar((rig.isHulk ? 1 : 1.26));
+      rig.root.scale.setScalar((rig.isHulk ? 1 : 1.26) * (opts.strongElite ? 1.08 : 1));
       add(rig.joints.head, 'cone', '#ffb347', { em: '#ffb347', ei: 1.8, metal: 0.8, rough: 0.25, noShadow: true }, [0, 0.48, 0], [0.12, 0.34, 0.12]);
       add(rig.joints.torso, 'box', '#ffb347', { em: '#ffb347', ei: 1.2, noShadow: true }, [0, 0.44, 0.165], [0.28, 0.08, 0.04]);
     }
-    if (elite && type === 'drone') rig.root.scale.setScalar(1.3);
-    rig.kind = 'enemy'; rig.enemyType = type; rig.elite = elite;
+    if (elite && type === 'drone') rig.root.scale.setScalar(1.3 * (opts.strongElite ? 1.08 : 1));
+    rig.kind = 'enemy'; rig.enemyType = type; rig.elite = elite; rig.strongElite = !!opts.strongElite;
     rig.baseHipsY = rig.joints.hips ? rig.joints.hips.position.y : 1.25;
     return rig;
   }
@@ -523,6 +582,10 @@
    * ================================================================= */
   function buildBossModel(bossId, cfg) {
     const id = bossId || 'destroyer';
+    const V4 = global.HEROES_V4;
+    const prof = V4 ? V4.bossProfile(id, cfg || {}) : null;
+    const archId = prof ? prof.archetype : 'mech';
+    const arch = prof && V4.ARCHETYPES ? V4.ARCHETYPES[archId] : null;
     const pal = {
       destroyer:  { body: '#3a1f27', accent: '#ef4444', dark: '#140b10', glow: '#ff3b5c', eye: '#ff3b5c', core: '#ff3b5c' },
       mechaX:     { body: '#2b3448', accent: '#38bdf8', dark: '#0e1626', glow: '#38bdf8', eye: '#38bdf8', core: '#38bdf8' },
@@ -543,8 +606,9 @@
     if (cfg && cfg.bodyCol) pal.body = cfg.bodyCol;
     if (cfg && cfg.coreCol) { pal.core = cfg.coreCol; pal.accent = cfg.coreCol; pal.glow = cfg.coreCol; pal.eye = cfg.coreCol; }
 
-    const rig = buildHumanoid({ body: pal.body, accent: pal.accent, dark: pal.dark, glow: pal.glow, eye: pal.eye, bulk: 1.75, legLen: 1.0, shoulderPad: true, head: '#2a2f3a',
-      bodyMetal: 0.85, bodyRough: 0.28, metal: 0.86, rough: 0.24, arm: pal.body, fore: pal.accent, hand: pal.dark, leg: pal.dark, shin: pal.body, boots: pal.accent });
+    const isTitan = archId === 'titan', isSorc = archId === 'sorcerer', isAssn = archId === 'assassin', isBeast = archId === 'beast', isCosmic = archId === 'cosmic', isBrute = archId === 'brute';
+    const rig = buildHumanoid({ body: pal.body, accent: pal.accent, dark: pal.dark, glow: pal.glow, eye: pal.eye, bulk: (arch && arch.bulk) || 1.75, legLen: isTitan ? 1.04 : isAssn ? 1.0 : 1.0, shoulderPad: true, head: isSorc || isAssn ? pal.dark : '#2a2f3a',
+      bodyMetal: isBeast ? 0.45 : 0.85, bodyRough: isBeast ? 0.52 : 0.28, metal: 0.86, rough: 0.24, arm: pal.body, fore: pal.accent, hand: pal.dark, leg: pal.dark, shin: pal.body, boots: pal.accent });
     const J = rig.joints;
     // 거대 흉갑 / 코어
     add(J.torso, 'box', pal.dark, { metal: 0.85, rough: 0.28 }, [0, 0.44, 0.05], [0.94, 0.56, 0.5]);
@@ -651,8 +715,169 @@
       add(J.handR, 'box', pal.accent, { metal: 0.9, rough: 0.2 }, [0, -0.05, 0], [0.42, 0.36, 0.42]);
       add(J.torso, 'tor', pal.core, { em: pal.core, ei: 1.6, op: 0.55, noShadow: true }, [0, 0.1, -0.3], [1.5, 1.5, 0.06], [Math.PI / 2, 0, 0]);
     }
-    rig.root.scale.setScalar(2.15 * (id === 'final_doom' ? 1.34 : id === 'celestial_omega' ? 1.1 : id === 'kang' ? 1.07 : id === 'doom_prime' ? 1.06 : (id === 'thanos_final' || id === 'final_threat') ? 1.08 : (id === 'thanos' || id === 'blackorder') ? 1.04 : 1));
+    /* ================= v4.0: 아키타입별 독립 실루엣 + 시드 고유 특징 ================= */
+    const feats = (prof && prof.features) ? prof.features.slice() : [];
+    const applied = {};
+    const PI = Math.PI;
+    // --- 아키타입 기본 실루엣 ---
+    if (archId === 'mech') {
+      add(J.torso, 'box', pal.dark, { metal: 0.92, rough: 0.22 }, [0, 0.02, -0.3], [0.82, 0.34, 0.14]);
+      add(J.torso, 'cyl', pal.accent, { metal: 0.9, rough: 0.2 }, [-0.52, 0.46, 0.08], [0.22, 0.3, 0.22]);
+      add(J.torso, 'cyl', pal.accent, { metal: 0.9, rough: 0.2 }, [0.52, 0.46, 0.08], [0.22, 0.3, 0.22]);
+      add(J.head, 'cyl', pal.accent, { metal: 0.9, rough: 0.2 }, [0.24, 0.44, 0], [0.05, 0.42, 0.05]);
+      add(J.head, 'sph', pal.eye, { em: pal.eye, ei: 2.6, noShadow: true }, [0.24, 0.66, 0], [0.12, 0.12, 0.12]);
+      add(J.hips, 'box', pal.dark, { metal: 0.86, rough: 0.28 }, [-0.3, -0.13, 0.16], [0.28, 0.44, 0.1]);
+      add(J.hips, 'box', pal.dark, { metal: 0.86, rough: 0.28 }, [0.3, -0.13, 0.16], [0.28, 0.44, 0.1]);
+      add(J.head, 'box', pal.core, { em: pal.core, ei: 2.0, noShadow: true }, [0, 0.24, 0.25], [0.44, 0.05, 0.03]);
+      applied.shoulderCannons = 1; applied.backThrusters = 1; applied.visor = 1;
+    } else if (archId === 'titan') {
+      add(J.handL, 'box', pal.accent, { metal: 0.9, rough: 0.2 }, [0, -0.08, 0], [0.58, 0.48, 0.58]);
+      add(J.handR, 'box', pal.accent, { metal: 0.9, rough: 0.2 }, [0, -0.08, 0], [0.58, 0.48, 0.58]);
+      add(J.shoulderL, 'box', pal.accent, { metal: 0.88, rough: 0.22 }, [-0.12, 0.12, 0], [0.56, 0.32, 0.62]);
+      add(J.shoulderR, 'box', pal.accent, { metal: 0.88, rough: 0.22 }, [0.12, 0.12, 0], [0.56, 0.32, 0.62]);
+      add(J.torso, 'box', pal.accent, { metal: 0.86, rough: 0.24 }, [0, 0.62, 0], [0.78, 0.14, 0.58]);
+      add(J.torso, 'tor', pal.accent, { metal: 0.95, rough: 0.18 }, [0, 0.46, 0.32], [0.54, 0.54, 0.5], [PI / 2, 0, 0]);
+      add(J.head, 'cone', pal.accent, { metal: 0.9, rough: 0.2 }, [-0.2, 0.52, 0], [0.1, 0.38, 0.1], [0, 0, 0.38]);
+      add(J.head, 'cone', pal.accent, { metal: 0.9, rough: 0.2 }, [0.2, 0.52, 0], [0.1, 0.38, 0.1], [0, 0, -0.38]);
+      add(J.hips, 'box', pal.accent, { metal: 0.86, rough: 0.24 }, [0, 0.03, 0.16], [0.48, 0.16, 0.1]);
+      applied.gauntlets = 1; applied.pauldrons = 1; applied.crown = 1;
+    } else if (archId === 'sorcerer') {
+      add(J.head, 'sph', pal.dark, { metal: 0.25, rough: 0.66 }, [0, 0.34, -0.06], [0.68, 0.64, 0.64]);
+      add(J.head, 'cone', pal.dark, { metal: 0.22, rough: 0.68 }, [0, 0.66, -0.16], [0.48, 0.54, 0.42], [-0.28, 0, 0]);
+      add(J.head, 'box', pal.accent, { metal: 0.85, rough: 0.25 }, [0, 0.23, 0.22], [0.34, 0.22, 0.06]);
+      add(J.torso, 'box', pal.dark, { metal: 0.25, rough: 0.64 }, [0, -0.2, -0.36], [1.22, 1.62, 0.08], [0.12, 0, 0]);
+      add(J.hips, 'cone', pal.dark, { metal: 0.22, rough: 0.7 }, [0, -0.44, 0], [1.24, 1.44, 1.06]);
+      add(J.torso, 'torThin', pal.accent, { em: pal.accent, ei: 1.7, op: 0.72, noShadow: true }, [0, 0.46, 0.34], [0.62, 0.62, 0.62], [PI / 2, 0, 0]);
+      const rings2 = [];
+      for (let i = 0; i < 2; i++) {
+        const rg = pivot(rig.root, 0, 2.0 + i * 0.34, -0.15);
+        add(rg, 'torThin', pal.core, { em: pal.core, ei: 1.7, op: 0.66, noShadow: true }, [0, 0, 0], [1.8 + i * 0.5, 1.8 + i * 0.5, 0.4], [PI / 2, 0, 0]);
+        rings2.push(rg);
+      }
+      rig.mysticRingsBoss = rings2;
+      const orbs = pivot(rig.root, 0, 1.95, 0.2);
+      for (let i = 0; i < 4; i++) {
+        const o = add(orbs, 'sph', i % 2 ? '#ffffff' : pal.core, { em: i % 2 ? '#ffffff' : pal.core, ei: 2.2, noShadow: true }, [Math.cos(i * PI / 2) * 1.5, Math.sin(i * PI + 0.3) * 0.2, Math.sin(i * PI / 2) * 1.0], [0.22, 0.22, 0.22]);
+        o.userData.a = i * PI / 2;
+      }
+      rig.cosmicOrbs = orbs;
+      applied.hood = 1; applied.cloak = 1; applied.orbs = 1;
+    } else if (archId === 'assassin') {
+      add(J.head, 'sph', pal.dark, { metal: 0.3, rough: 0.55 }, [0, 0.33, -0.06], [0.58, 0.56, 0.58]);
+      add(J.head, 'cone', pal.dark, { metal: 0.3, rough: 0.55 }, [0, 0.58, -0.16], [0.36, 0.42, 0.34], [-0.32, 0, 0]);
+      add(J.head, 'box', pal.eye, { em: pal.eye, ei: 2.2, noShadow: true }, [0, 0.22, 0.2], [0.34, 0.05, 0.03]);
+      add(J.torso, 'box', pal.dark, { metal: 0.45, rough: 0.5 }, [0, 0.05, -0.3], [0.9, 0.9, 0.06], [0.16, 0, 0]);
+      add(J.handR, 'box', pal.core, { em: pal.core, ei: 1.8, metal: 0.85, rough: 0.22 }, [0, 0.16, 0.14], [0.1, 1.25, 0.16]);
+      add(J.handL, 'box', pal.core, { em: pal.core, ei: 1.8, metal: 0.85, rough: 0.22 }, [0, 0.16, 0.14], [0.1, 1.25, 0.16]);
+      add(J.shoulderL, 'cone', pal.accent, { metal: 0.8, rough: 0.25 }, [-0.14, 0.16, 0], [0.1, 0.34, 0.1], [0, 0, 0.75]);
+      add(J.shoulderR, 'cone', pal.accent, { metal: 0.8, rough: 0.25 }, [0.14, 0.16, 0], [0.1, 0.34, 0.1], [0, 0, -0.75]);
+      applied.hood = 1; applied.dualBlades = 1; applied.spikes = 1;
+    } else if (archId === 'beast') {
+      add(J.head, 'cone', pal.accent, { metal: 0.5, rough: 0.4 }, [-0.24, 0.5, 0], [0.13, 0.46, 0.13], [0, 0, 0.62]);
+      add(J.head, 'cone', pal.accent, { metal: 0.5, rough: 0.4 }, [0.24, 0.5, 0], [0.13, 0.46, 0.13], [0, 0, -0.62]);
+      add(J.handR, 'cone', pal.eye, { em: pal.eye, ei: 1.6, metal: 0.6, rough: 0.3 }, [0, -0.12, 0.16], [0.12, 0.58, 0.12], [1.25, 0, 0]);
+      add(J.handL, 'cone', pal.eye, { em: pal.eye, ei: 1.6, metal: 0.6, rough: 0.3 }, [0, -0.12, 0.16], [0.12, 0.58, 0.12], [1.25, 0, 0]);
+      for (let i = 0; i < 4; i++) add(J.torso, 'cone', pal.accent, { metal: 0.55, rough: 0.38 }, [0, 0.42 + i * 0.14, -0.3], [0.13, 0.3, 0.13], [-0.7, 0, 0]);
+      let prevTail = pivot(J.hips, 0, -0.02, -0.24);
+      for (let i = 0; i < 4; i++) {
+        add(prevTail, 'cone', pal.dark, { metal: 0.35, rough: 0.5 }, [0, 0, -0.28 - i * 0.05], [0.24 - i * 0.04, 0.56 - i * 0.06, 0.24 - i * 0.04], [-1.05 - i * 0.14, 0, 0]);
+        prevTail = pivot(prevTail, 0, 0, -0.34);
+      }
+      applied.horns = 1; applied.claws = 1; applied.tail = 1;
+    } else if (archId === 'cosmic') {
+      for (let i = 0; i < 3; i++) {
+        add(J.head, 'torThin', i === 1 ? '#ffffff' : pal.core, { em: i === 1 ? '#ffffff' : pal.core, ei: 1.9, op: 0.7, noShadow: true }, [0, 0.42, -0.12 - i * 0.1], [0.82 + i * 0.28, 0.82 + i * 0.28, 0.06], [PI / 2, 0, 0]);
+      }
+      add(J.head, 'cone', pal.accent, { em: pal.accent, ei: 1.6, metal: 0.9, rough: 0.2 }, [0, 0.68, 0], [0.14, 0.36, 0.14]);
+      add(J.torso, 'box', pal.dark, { metal: 0.35, rough: 0.55 }, [0, -0.18, -0.38], [1.32, 1.6, 0.08], [0.12, 0, 0]);
+      add(J.torso, 'tor', pal.core, { em: pal.core, ei: 2.2, noShadow: true }, [0, 0.46, 0.31], [0.64, 0.64, 0.12], [PI / 2, 0, 0]);
+      const shards = pivot(rig.root, 0, 2.1, 0);
+      for (let i = 0; i < 6; i++) {
+        const a = i / 6 * PI * 2;
+        add(shards, 'octa', i % 2 ? '#ffffff' : pal.core, { em: i % 2 ? '#ffffff' : pal.core, ei: 2.2, noShadow: true }, [Math.cos(a) * 1.7, Math.sin(i * 1.4) * 0.34, Math.sin(a) * 1.0], [0.18, 0.28, 0.18], [0, a, 0]);
+      }
+      rig.cosmicOrbs = shards;
+      applied.halo = 1; applied.crown = 1; applied.cloak = 1; applied.orbs = 1;
+    } else if (archId === 'brute') {
+      add(J.shoulderL, 'box', pal.dark, { metal: 0.85, rough: 0.28 }, [-0.14, 0.12, 0], [0.62, 0.36, 0.64]);
+      add(J.shoulderR, 'box', pal.dark, { metal: 0.85, rough: 0.28 }, [0.14, 0.12, 0], [0.62, 0.36, 0.64]);
+      add(J.shoulderL, 'cone', pal.accent, { metal: 0.85, rough: 0.25 }, [-0.16, 0.38, 0], [0.14, 0.38, 0.14], [0, 0, 0.32]);
+      add(J.shoulderR, 'cone', pal.accent, { metal: 0.85, rough: 0.25 }, [0.16, 0.38, 0], [0.14, 0.38, 0.14], [0, 0, -0.32]);
+      add(J.handL, 'box', pal.accent, { metal: 0.82, rough: 0.26 }, [0, -0.06, 0], [0.42, 0.36, 0.42]);
+      add(J.handR, 'box', pal.accent, { metal: 0.82, rough: 0.26 }, [0, -0.06, 0], [0.42, 0.36, 0.42]);
+      add(J.torso, 'cyl', pal.accent, { metal: 0.85, rough: 0.25 }, [0, 0.62, 0], [0.5, 0.12, 0.46]);
+      applied.pauldrons = 1; applied.gauntlets = 1; applied.spikes = 1;
+    }
+    // --- 시드 고유 추가 특징 (보스마다 다른 조합) ---
+    function addBossFeature(f) {
+      if (applied[f]) return;
+      if (f === 'crown') {
+        for (let i = -2; i <= 2; i++) add(J.head, 'cone', pal.accent, { em: pal.accent, ei: 0.8, metal: 0.9, rough: 0.2 }, [i * 0.09, 0.46 + (2 - Math.abs(i)) * 0.025, 0], [0.07, 0.22 + (2 - Math.abs(i)) * 0.03, 0.07]);
+      } else if (f === 'halo') {
+        const hg = pivot(rig.root, 0, 2.72, -0.1);
+        add(hg, 'tor', pal.core, { em: pal.core, ei: 2.2, op: 0.82, noShadow: true }, [0, 0, 0], [1.15, 1.15, 0.5], [PI / 2, 0, 0]);
+        rig.bossHalo = hg;
+      } else if (f === 'pauldrons') {
+        add(J.shoulderL, 'box', pal.accent, { metal: 0.86, rough: 0.24 }, [-0.06, 0.16, 0], [0.42, 0.22, 0.5]);
+        add(J.shoulderR, 'box', pal.accent, { metal: 0.86, rough: 0.24 }, [0.06, 0.16, 0], [0.42, 0.22, 0.5]);
+      } else if (f === 'backCannons') {
+        add(J.torso, 'cyl', pal.dark, { metal: 0.9, rough: 0.24 }, [-0.25, 0.56, -0.28], [0.18, 0.74, 0.18], [0.25, 0, 0.12]);
+        add(J.torso, 'cyl', pal.dark, { metal: 0.9, rough: 0.24 }, [0.25, 0.56, -0.28], [0.18, 0.74, 0.18], [0.25, 0, -0.12]);
+        add(J.torso, 'sph', pal.core, { em: pal.core, ei: 2.0, noShadow: true }, [-0.3, 0.9, -0.4], [0.14, 0.14, 0.14]);
+        add(J.torso, 'sph', pal.core, { em: pal.core, ei: 2.0, noShadow: true }, [0.3, 0.9, -0.4], [0.14, 0.14, 0.14]);
+      } else if (f === 'horns') {
+        add(J.head, 'cone', pal.accent, { metal: 0.75, rough: 0.3 }, [-0.24, 0.5, 0], [0.12, 0.44, 0.12], [0, 0, 0.56]);
+        add(J.head, 'cone', pal.accent, { metal: 0.75, rough: 0.3 }, [0.24, 0.5, 0], [0.12, 0.44, 0.12], [0, 0, -0.56]);
+      } else if (f === 'tail') {
+        add(J.hips, 'cone', pal.dark, { metal: 0.35, rough: 0.5 }, [0, -0.02, -0.34], [0.24, 0.72, 0.24], [-1.1, 0, 0]);
+        add(J.hips, 'cone', pal.dark, { metal: 0.35, rough: 0.5 }, [0, -0.18, -0.7], [0.17, 0.56, 0.17], [-1.35, 0, 0]);
+      } else if (f === 'cape') {
+        add(J.torso, 'box', pal.dark, { metal: 0.22, rough: 0.7 }, [0, -0.22, -0.38], [1.28, 1.66, 0.07], [0.12, 0, 0]);
+      } else if (f === 'orbs') {
+        const ob = pivot(rig.root, 0, 2.0, 0.1);
+        for (let i = 0; i < 3; i++) {
+          add(ob, 'sph', i % 2 ? '#ffffff' : pal.core, { em: i % 2 ? '#ffffff' : pal.core, ei: 2.1, noShadow: true }, [Math.cos(i * PI * 2 / 3) * 1.35, Math.sin(i * 1.7) * 0.2, Math.sin(i * PI * 2 / 3) * 0.9], [0.2, 0.2, 0.2]);
+        }
+        if (!rig.cosmicOrbs) rig.cosmicOrbs = ob;
+      } else if (f === 'wings') {
+        add(J.torso, 'box', pal.accent, { em: pal.accent, ei: 0.5, metal: 0.7, rough: 0.3, op: 0.85 }, [-0.66, 0.5, -0.25], [0.12, 0.82, 0.58], [0.1, 0.28, 0.45]);
+        add(J.torso, 'box', pal.accent, { em: pal.accent, ei: 0.5, metal: 0.7, rough: 0.3, op: 0.85 }, [0.66, 0.5, -0.25], [0.12, 0.82, 0.58], [0.1, -0.28, -0.45]);
+      } else if (f === 'gauntlets') {
+        add(J.handR, 'box', pal.accent, { metal: 0.9, rough: 0.2 }, [0, -0.06, 0], [0.44, 0.38, 0.44]);
+        add(J.handL, 'box', pal.accent, { metal: 0.9, rough: 0.2 }, [0, -0.06, 0], [0.44, 0.38, 0.44]);
+      } else if (f === 'visor') {
+        add(J.head, 'box', pal.eye, { em: pal.eye, ei: 2.6, noShadow: true }, [0, 0.24, 0.235], [0.4, 0.06, 0.03]);
+      } else if (f === 'spikes') {
+        for (let i = 0; i < 3; i++) {
+          add(J.shoulderL, 'cone', pal.accent, { metal: 0.82, rough: 0.25 }, [-0.12 - i * 0.05, 0.26, -0.14 + i * 0.16], [0.09, 0.26, 0.09], [0, 0, 0.5]);
+          add(J.shoulderR, 'cone', pal.accent, { metal: 0.82, rough: 0.25 }, [0.12 + i * 0.05, 0.26, -0.14 + i * 0.16], [0.09, 0.26, 0.09], [0, 0, -0.5]);
+        }
+      } else if (f === 'dualBlades') {
+        add(J.handR, 'box', pal.core, { em: pal.core, ei: 1.8, metal: 0.85, rough: 0.22 }, [0, 0.16, 0.14], [0.1, 1.25, 0.16]);
+        add(J.handL, 'box', pal.core, { em: pal.core, ei: 1.8, metal: 0.85, rough: 0.22 }, [0, 0.16, 0.14], [0.1, 1.25, 0.16]);
+      } else if (f === 'shoulderCannons') {
+        add(J.shoulderL, 'cyl', pal.dark, { metal: 0.9, rough: 0.22 }, [-0.06, 0.3, 0.24], [0.24, 0.62, 0.24], [PI / 2, 0, 0]);
+        add(J.shoulderR, 'cyl', pal.dark, { metal: 0.9, rough: 0.22 }, [0.06, 0.3, 0.24], [0.24, 0.62, 0.24], [PI / 2, 0, 0]);
+      }
+      applied[f] = 1;
+    }
+    feats.slice(0, 5).forEach(addBossFeature);
+
+    // --- 페이즈 전환용 오라 링 (개별 머티리얼 — 공유 캐시 오염 방지) ---
+    try {
+      const amat = new T.MeshBasicMaterial({ color: new T.Color(pal.core), transparent: true, opacity: 0.5, side: T.DoubleSide, depthWrite: false, blending: T.AdditiveBlending }); amat.__fx = true;
+      const amat2 = amat.clone(); amat2.opacity = 0.28; amat2.__fx = true;
+      const ag = new T.Group(); ag.position.y = 0.03;
+      const ar1 = new T.Mesh(geo('ringFlat'), amat); ar1.rotation.x = -PI / 2; ar1.scale.set(1.55, 1.55, 1); ag.add(ar1);
+      const ar2 = new T.Mesh(geo('ringFlat'), amat2); ar2.rotation.x = -PI / 2; ar2.position.y = 0.03; ar2.scale.set(1.12, 1.12, 1); ag.add(ar2);
+      rig.root.add(ag); rig.phaseAura = ag; rig.phaseAuraMat = amat; rig.phaseAuraMat2 = amat2;
+    } catch (e) {}
+
+    const idScale = id === 'final_doom' ? 1.34 : id === 'celestial_omega' ? 1.10 : id === 'kang' ? 1.07 : id === 'doom_prime' ? 1.06 : (id === 'thanos_final' || id === 'thanos' || id === 'final_threat') ? 1.08 : (id === 'thanos' || id === 'blackorder') ? 1.04 : (id === 'av_thanos_final' || id === 'f4_galactus' || id === 'xm_apocalypse') ? 1.10 : 1;
+    const archScale = isTitan ? 1.07 : isCosmic ? 1.05 : isBeast ? 1.04 : isBrute ? 1.03 : isSorc ? 0.98 : isAssn ? 0.97 : 1;
+    rig.root.scale.setScalar(2.15 * idScale * archScale);
     rig.kind = 'boss'; rig.bossId = id; rig.isBoss = true;
+    rig.bossProfile = prof; rig.bossArchetype = archId; rig.bossFeatures = feats.slice(); rig.bossSeed = prof ? prof.modelSeed : 1;
     rig.baseHipsY = J.hips.position.y;
     return rig;
   }
@@ -683,7 +908,7 @@
     if (!rig || !rig.joints) return;
     const J = rig.joints;
     const t = st.time || 0;
-    const anim = st.anim || 'IDLE';
+    const anim = String(st.anim || 'IDLE').toUpperCase();
     const isHulk = !!rig.isHulk;
     const isBoss = !!rig.isBoss;
     const animT = st.animT || 0, animDur = st.animDur || 0.4;
@@ -696,37 +921,72 @@
     let armLx = 0, armLz = 0.08, armRx = 0, armRz = -0.08;
     let elbL = -0.12, elbR = -0.12;
     let legLx = 0, legRx = 0, knL = 0, knR = 0;
-    let bobY = 0;
+    let bobY = 0, rootTilt = 0, rootRoll = 0;
 
     const idleSpeed = isHulk ? 1.15 : (rig.heroId === 'visionx' ? 1.9 : 1.6);
     const br = Math.sin(t * idleSpeed);
 
     if (anim === 'DEATH') {
-      lean = -1.2 * Math.min(1, animT * 2.2);
+      const dk = Math.min(1, animT * 2.2);
+      lean = -1.2 * dk;
       armLx = 0.6; armRx = 0.6; legLx = 0.3; legRx = -0.2;
       hipsY = (rig.baseHipsY || 0.94) * 0.55;
-      applyPose(rig, { hipsY: hipsY, lean: lean, twist: 0, headX: 0.4, headY: 0, armLx: armLx, armLz: 0.9, armRx: armRx, armRz: -0.9, elbL: -0.3, elbR: -0.3, legLx: legLx, legRx: legRx, knL: 0.5, knR: 0.3, bobY: 0, rootTilt: -1.25 * Math.min(1, animT * 2.2) });
+      rootTilt = -1.25 * dk; rootRoll = 0;
+      if (rig.isBoss) {
+        const arch = rig.bossArchetype || 'mech';
+        if (arch === 'titan' || arch === 'brute') {
+          rootTilt = 1.05 * dk; hipsY = (rig.baseHipsY || 0.94) * (1 - 0.24 * dk);
+          armLx = 0.9 * dk; armRx = 0.9 * dk; armLz = 0.55; armRz = -0.55; legLx = -0.3; legRx = 0.25; knL = 0.75; knR = 0.65; headX = 0.35;
+        } else if (arch === 'sorcerer' || arch === 'cosmic') {
+          rootTilt = -0.5 * dk; rootRoll = Math.sin(animT * 7) * 0.08 * (1 - dk * 0.4);
+          hipsY = (rig.baseHipsY || 0.94) + Math.sin(dk * Math.PI) * 0.4;
+          armLx = -1.8 - dk * 1.0; armRx = -1.8 - dk * 1.0; armLz = 0.7; armRz = -0.7; elbL = -0.2; elbR = -0.2; lean = -0.25 * dk; headX = -0.35;
+        } else if (arch === 'mech') {
+          rootTilt = 0.82 * dk; rootRoll = Math.sin(animT * 24) * 0.09 * (1 - dk);
+          armLx = -0.25; armRx = 0.45; armLz = 0.65; armRz = -0.75; headX = 0.22; lean = 0.3 * dk;
+        } else if (arch === 'beast') {
+          rootTilt = -1.18 * dk; rootRoll = Math.sin(animT * 11) * 0.12 * (1 - dk);
+          armLx = -0.9; armRx = -1.0; legLx = 0.45; legRx = -0.35; headX = -0.3;
+        } else {
+          rootTilt = -1.1 * dk; rootRoll = Math.sin(animT * 14) * 0.1 * (1 - dk);
+        }
+      } else if (rig.enemyType === 'drone') {
+        // 드론: 회전 추락
+        rootTilt = 1.15 * dk; rootRoll = animT * 5.5; armLx = -0.5; armRx = 0.5; lean = 0.25;
+      } else if (rig.enemyType === 'bulwark') {
+        // 중장갑병: 앞으로 무너짐
+        rootTilt = 1.3 * dk; hipsY = (rig.baseHipsY || 0.94) * 0.62; armLx = -0.4; armRx = -0.35; knL = 0.85; knR = 0.8; headX = 0.4;
+      } else if (rig.enemyType === 'sorcerer') {
+        // 술사: 공중으로 떠오르며 소멸
+        rootTilt = -0.45 * dk; rootRoll = Math.sin(animT * 8) * 0.09; hipsY = (rig.baseHipsY || 0.94) + dk * 0.26; armLx = -1.5 * dk; armRx = -1.5 * dk; armLz = 0.55; armRz = -0.55;
+      } else if (rig.enemyType === 'gunner') {
+        rootTilt = -1.0 * dk; rootRoll = animT * 1.8 * dk; armLx = -0.4; armRx = -0.7; legLx = 0.35; legRx = -0.25;
+      } else {
+        rootTilt = -1.3 * dk; rootRoll = Math.sin(animT * 12) * 0.1 * (1 - dk);
+      }
+      applyPose(rig, { hipsY: hipsY, lean: lean, twist: 0, headX: 0.4, headY: 0, armLx: armLx, armLz: 0.9, armRx: armRx, armRz: -0.9, elbL: -0.3, elbR: -0.3, legLx: legLx, legRx: legRx, knL: 0.5, knR: 0.3, bobY: 0, rootTilt: rootTilt, rootRoll: rootRoll });
       return;
     }
 
     // 대기 / 걷기 / 달리기
-    if (anim === 'IDLE' || anim === 'RUN' || anim === 'JUMP' || anim === 'GUARD') {
+    if (anim === 'IDLE' || anim === 'RUN' || anim === 'WALK' || anim === 'JUMP' || anim === 'GUARD') {
       bobY = br * (isHulk ? 0.03 : 0.018);
       armLz = 0.1 + br * 0.02; armRz = -0.1 - br * 0.02;
       legLx = 0; legRx = 0;
       if (anim === 'RUN' || anim === 'WALK') {
+        const isWalk = anim === 'WALK';
         const sp = st.runSpeed || 1;
-        const w = (isHulk ? 6.2 : 10.5) * (0.75 + 0.25 * Math.min(1.4, sp));
+        const w = (isWalk ? (isHulk ? 4.5 : 6.6) : (isHulk ? 6.2 : 10.5)) * (0.75 + 0.25 * Math.min(1.4, sp));
         const cyc = t * w;
-        const amp = isHulk ? 0.62 : 0.72;
+        const amp = isWalk ? (isHulk ? 0.42 : 0.48) : (isHulk ? 0.62 : 0.72);
         legLx = Math.sin(cyc) * amp; legRx = -Math.sin(cyc) * amp;
-        knL = Math.max(0, Math.sin(cyc + 1.2)) * (isHulk ? 0.7 : 0.9);
-        knR = Math.max(0, Math.sin(cyc + Math.PI + 1.2)) * (isHulk ? 0.7 : 0.9);
-        armLx = -Math.sin(cyc) * amp * 0.8; armRx = Math.sin(cyc) * amp * 0.8;
-        elbL = -0.45; elbR = -0.45;
-        lean = isHulk ? 0.24 : 0.18;
-        bobY = Math.abs(Math.sin(cyc)) * (isHulk ? 0.085 : 0.055);
-        twist = Math.sin(cyc) * 0.08;
+        knL = Math.max(0, Math.sin(cyc + 1.2)) * (isWalk ? 0.52 : (isHulk ? 0.7 : 0.9));
+        knR = Math.max(0, Math.sin(cyc + Math.PI + 1.2)) * (isWalk ? 0.52 : (isHulk ? 0.7 : 0.9));
+        armLx = -Math.sin(cyc) * amp * (isWalk ? 0.6 : 0.8); armRx = Math.sin(cyc) * amp * (isWalk ? 0.6 : 0.8);
+        elbL = isWalk ? -0.28 : -0.45; elbR = isWalk ? -0.28 : -0.45;
+        lean = isWalk ? (isHulk ? 0.12 : 0.08) : (isHulk ? 0.24 : 0.18);
+        bobY = Math.abs(Math.sin(cyc)) * (isWalk ? 0.032 : (isHulk ? 0.085 : 0.055));
+        twist = Math.sin(cyc) * (isWalk ? 0.04 : 0.08);
       }
       if (anim === 'JUMP') {
         legLx = -0.55; legRx = -0.45; knL = 1.0; knR = 0.95; armLx = -2.1; armRx = -2.1; armLz = 0.4; armRz = -0.4; lean = 0.1;
@@ -795,20 +1055,87 @@
         }
         if (big) { bobY = 0.06 * Math.sin(p * Math.PI); lean += 0.06; }
       } else if (isBoss) {
-        // 보스: 팔 강타
-        armRx = p < 0.35 ? -2.4 * (p / 0.35) : p < 0.65 ? -2.4 + ((p - 0.35) / 0.3) * 2.9 : 0.5;
-        armRz = -0.15; elbR = -0.3; lean = p > 0.35 ? 0.25 : -0.12; twist = p > 0.35 ? 0.25 : -0.2;
-        armLx = -0.2; armLz = 0.3; legLx = -0.2; legRx = 0.2;
-      } else if (rig.enemyType === 'gunner' || rig.enemyType === 'sorcerer') {
-        armRx = -1.4; armRz = -0.05; elbR = -0.1; lean = 0.03; bobY = p < 0.4 ? 0 : 0.04;
+        const arch = rig.bossArchetype || 'mech';
+        const wind = p < 0.36 ? p / 0.36 : p < 0.66 ? 1 : Math.max(0, 1 - (p - 0.66) / 0.34);
+        const strike = p >= 0.36 ? Math.min(1, (p - 0.36) / 0.18) : 0;
+        if (arch === 'titan' || arch === 'brute') {
+          // 양주먹을 머리 위로 모았다가 대지 강타
+          const up = wind * 1.0;
+          armLx = -2.6 * up + strike * 2.9 * (p > 0.66 ? 0.45 : 1); armRx = -2.6 * up + strike * 2.9 * (p > 0.66 ? 0.45 : 1);
+          armLz = 0.32; armRz = -0.32; elbL = -0.28; elbR = -0.28;
+          lean = p < 0.36 ? -0.28 * wind : 0.42 * Math.sin(Math.min(1, (p - 0.36) / 0.3) * Math.PI * 0.5);
+          twist = p >= 0.36 ? 0.12 : -0.14; hipsY = rig.baseHipsY - (p >= 0.36 ? 0.16 * strike : 0.03) + Math.max(0, (p - 0.66)) * 0.12;
+          legLx = -0.3; legRx = 0.26; knL = 0.5; knR = 0.45; headX = 0.15 * strike;
+        } else if (arch === 'mech') {
+          // 양 어깨 캐논/양팔 거치 후 반동
+          armLx = -1.55 * (0.3 + wind * 0.65) + strike * 0.22; armRx = -1.55 * (0.3 + wind * 0.65) + strike * 0.22;
+          armLz = 0.16; armRz = -0.16; elbL = -0.32; elbR = -0.32;
+          lean = p < 0.36 ? -0.16 * wind : 0.12 - 0.16 * Math.sin(Math.min(1, (p - 0.36) / 0.2) * Math.PI);
+          headX = 0.02; twist = Math.sin(p * Math.PI * 2) * 0.04; bobY = p > 0.36 ? 0.04 * Math.sin(p * 15) : 0;
+          legLx = -0.14; legRx = 0.14;
+        } else if (arch === 'sorcerer' || arch === 'cosmic') {
+          // 마력/우주 에너지 충전 — 양팔을 들어올리고 부유
+          armLx = -1.1 - wind * 0.95; armRx = -1.1 - wind * 0.95; armLz = 0.38 + strike * 0.4; armRz = -0.38 - strike * 0.4;
+          elbL = -0.45 * wind; elbR = -0.45 * wind; lean = -0.14 * wind + 0.14 * strike; headX = -0.22 * wind + 0.05;
+          twist = Math.sin(p * Math.PI * 1.5) * 0.12; hipsY = rig.baseHipsY + 0.16 * wind; bobY = 0.05 * Math.sin(p * Math.PI * 2);
+          legLx = -0.12; legRx = 0.12; knL = 0.16; knR = 0.16;
+        } else if (arch === 'assassin' || arch === 'beast') {
+          // 낮게 웅크렸다가 빠르게 베기/돌진
+          const lunge = p >= 0.36 ? Math.sin(Math.min(1, (p - 0.36) / 0.3) * Math.PI) : 0;
+          armRx = p < 0.36 ? -2.2 * wind : -2.2 + strike * 3.0; armRz = -0.14; elbR = -0.28;
+          armLx = p < 0.36 ? 0.25 * wind : -0.75 - lunge * 0.7; armLz = 0.34; elbL = -0.45;
+          lean = 0.25 * wind + 0.28 * lunge; twist = p < 0.36 ? -0.35 : 0.36; hipsY = rig.baseHipsY - 0.15 * wind - 0.06 * lunge;
+          legLx = -0.42 * lunge; legRx = 0.32 * lunge; knL = 0.48 + 0.3 * lunge; knR = 0.5; headX = 0.06;
+        } else {
+          armRx = p < 0.35 ? -2.4 * (p / 0.35) : p < 0.65 ? -2.4 + ((p - 0.35) / 0.3) * 2.9 : 0.5;
+          armRz = -0.15; elbR = -0.3; lean = p > 0.35 ? 0.25 : -0.12; twist = p > 0.35 ? 0.25 : -0.2;
+          armLx = -0.2; armLz = 0.3; legLx = -0.2; legRx = 0.2;
+        }
+      } else if (rig.enemyType === 'gunner') {
+        // 에너지 사수 — 양팔 캐논 조준 후 반동
+        const rec = p > 0.38 ? Math.sin(Math.min(1, (p - 0.38) / 0.3) * Math.PI) : 0;
+        armRx = -1.45 - rec * 0.22; armRz = -0.06; elbR = -0.12; armLx = -1.2; armLz = 0.18; elbL = -0.35;
+        lean = 0.05 - rec * 0.16; headX = 0.02; bobY = rec * 0.03; legLx = -0.12; legRx = 0.14;
+      } else if (rig.enemyType === 'sorcerer') {
+        // 암흑 술사 — 지팡이를 들어올려 구체 집중
+        const rise = p < 0.45 ? p / 0.45 : 1;
+        armRx = -0.7 - 1.7 * rise; armRz = -0.2; elbR = -0.25; armLx = -0.4 - 0.8 * rise; armLz = 0.36; elbL = -0.55;
+        lean = -0.14 * rise; headX = -0.18 * rise; hipsY = rig.baseHipsY + 0.12 * rise; bobY = 0.05 * Math.sin(p * Math.PI * 2); legLx = -0.08; legRx = 0.08;
+      } else if (rig.enemyType === 'drone') {
+        // 공중 드론 — 앞으로 기울며 폭탄 투하
+        const dive = p < 0.4 ? p / 0.4 : Math.max(0, 1 - (p - 0.4) / 0.6);
+        rootTilt = 0.38 * dive; bobY = -0.1 * dive; armLx = -0.3 * dive; armRx = 0.3 * dive;
+      } else if (rig.enemyType === 'bulwark') {
+        // 방패 중장갑병 — 방패 밀치기
+        armLx = p < 0.36 ? -1.4 * (p / 0.36) : p < 0.68 ? -1.4 - ((p - 0.36) / 0.32) * 0.65 : -2.05 + (p - 0.68) / 0.32 * 2.05;
+        armLz = 0.16; elbL = -0.2; twist = p > 0.36 ? 0.28 : -0.22; lean = p > 0.36 ? 0.24 : -0.08; legLx = -0.26; legRx = 0.22; knL = 0.34;
       } else {
-        // 근접 적: 한손 휘두르기
+        // 돌격 보병 — 개머리판/총검 휘두르기
         armRx = p < 0.35 ? -1.9 * (p / 0.35) : p < 0.65 ? -1.9 + ((p - 0.35) / 0.3) * 2.6 : 0.7 - (p - 0.65) / 0.35 * 0.7;
-        armRz = -0.1; elbR = -0.3; lean = p > 0.35 ? 0.22 : -0.08; twist = p > 0.35 ? 0.25 : -0.15;
-        armLx = -0.3; armLz = 0.3; legLx = -0.25; legRx = 0.25;
+        armRz = -0.1; elbR = -0.3; lean = p > 0.35 ? 0.28 : -0.08; twist = p > 0.35 ? 0.3 : -0.18;
+        armLx = -0.3; armLz = 0.3; legLx = -0.3; legRx = 0.26; knL = 0.3;
       }
     } else if (anim === 'HIT') {
-      lean = -0.36; headX = -0.25; armLx = -0.5; armRx = -0.5; armLz = 0.5; armRz = -0.5; legLx = 0.2; legRx = -0.15; twist = 0.12 * Math.sin(animT * 30);
+      const hk = Math.min(1, animT / 0.16);
+      lean = -0.34 - 0.12 * Math.sin(hk * Math.PI); headX = -0.25; armLx = -0.5; armRx = -0.5; armLz = 0.5; armRz = -0.5; legLx = 0.2; legRx = -0.15; twist = 0.12 * Math.sin(animT * 30);
+      rootRoll = 0.08 * Math.sin(hk * Math.PI);
+    } else if (anim === 'KNOCKBACK') {
+      // 강타 시 뒤로 날아가는 모션 — 몸을 뒤로 젖히고 팔다리를 펄럭이며 회전
+      const kk = Math.min(1, animT / Math.max(0.2, animDur || 0.4));
+      const air = Math.sin(Math.min(1, kk) * Math.PI);
+      lean = -0.95 - air * 0.35; headX = -0.42; twist = Math.sin(animT * 19) * 0.18;
+      armLx = -1.35 - air * 0.45; armRx = -1.15 - air * 0.5; armLz = 0.75 + air * 0.3; armRz = -0.7 - air * 0.25;
+      elbL = -0.45; elbR = -0.4; legLx = -0.75 * air - 0.2; legRx = 0.42 * air + 0.1; knL = 0.7 + air * 0.4; knR = 0.45 + air * 0.3;
+      rootTilt = -0.32 * air; rootRoll = Math.sin(kk * Math.PI) * 0.45;
+      bobY = air * 0.06;
+    } else if (anim === 'STUN') {
+      // 기절 — 무릎이 꺾이고 상체가 축 처지며 좌우로 비틀거림
+      const sway = Math.sin(t * 7.5);
+      hipsY = (rig.baseHipsY || 0.94) * 0.84;
+      bobY = -0.03 + Math.sin(t * 9) * 0.012;
+      lean = 0.26; headX = 0.38; headY = sway * 0.14; twist = sway * 0.16;
+      armLx = 0.3 + sway * 0.06; armRx = 0.26 - sway * 0.06; armLz = 0.26; armRz = -0.26; elbL = -0.5; elbR = -0.5;
+      legLx = -0.2; legRx = 0.14; knL = 0.62; knR = 0.52; rootRoll = sway * 0.07;
     } else if (anim === 'DODGE') {
       lean = 0.55; legLx = -0.7; legRx = 0.5; knL = 0.9; knR = 0.7; armLx = 0.5; armRx = 0.5; armLz = 0.3; armRz = -0.3; hipsY = (rig.baseHipsY || 0.94) * 0.86; bobY = -0.05;
     } else if (anim === 'ULTIMATE') {
@@ -843,12 +1170,49 @@
       } else if (rig.heroId === 'thor') {
         if (ut < 0.34) { armRx = -2.9; armRz = -0.1; elbR = -0.2; armLx = -0.4; armLz = 0.3; lean = -0.15; }
         else { const q = (after % 0.3) / 0.3; armRx = -2.7 + q * 2.6; armRz = -0.1; elbR = -0.15; armLx = -0.4; armLz = 0.3; lean = 0.15 + q * 0.2; twist = 0.15 - q * 0.3; bobY = 0.1; }
+      } else if (rig.heroId === 'mrfan') {
+        // 고무 회오리 — 양팔을 길게 뻗어 회전
+        if (ut < 0.34) { armLx = -1.2; armRx = -1.2; armLz = 0.36; armRz = -0.36; lean = -0.12; }
+        else { twist = Math.sin(after * 13) * 0.7; armLx = -1.55; armRx = -1.55; armLz = 0.62 + Math.sin(after * 9) * 0.2; armRz = -0.62 - Math.sin(after * 9) * 0.2; elbL = -0.08; elbR = -0.08; bobY = 0.12; lean = 0.08; }
+      } else if (rig.heroId === 'invwoman') {
+        // 포스 필드 노바 — 양손을 모았다가 크게 확장
+        if (ut < 0.34) { armLx = -1.15; armRx = -1.15; armLz = 0.2; armRz = -0.2; elbL = -0.9; elbR = -0.9; lean = -0.08; }
+        else { const q = Math.min(1, after / 0.45); armLx = -1.45; armRx = -1.45; armLz = 0.3 + q * 0.6; armRz = -0.3 - q * 0.6; elbL = -0.15; elbR = -0.15; headX = -0.2; bobY = 0.16 * q; }
+      } else if (rig.heroId === 'torcho') {
+        // 슈퍼노바 — 몸을 불꽃처럼 펼치며 상승
+        const q = Math.min(1, ut / 0.5);
+        armLx = -1.3 - q * 0.9; armRx = -1.3 - q * 0.9; armLz = 0.45 + q * 0.4; armRz = -0.45 - q * 0.4; elbL = -0.1; elbR = -0.1;
+        lean = -0.18 * q; headX = -0.25; bobY = 0.2 * Math.sin(Math.min(1, ut / 2) * Math.PI); twist = Math.sin(ut * 4) * 0.1; legLx = -0.12; legRx = 0.12;
+      } else if (rig.heroId === 'thing') {
+        // 클로버링 타임 — 양주먹 지면 연타
+        const q = (after % 0.42) / 0.42;
+        armLx = q < 0.45 ? -2.7 * (q / 0.45) : -2.7 + ((q - 0.45) / 0.55) * 2.9; armRx = armLx;
+        armLz = 0.25; armRz = -0.25; elbL = -0.25; elbR = -0.25; lean = q > 0.45 ? 0.45 : -0.2; hipsY = rig.baseHipsY - (q > 0.45 ? 0.16 : 0.02); legLx = -0.32; legRx = 0.28; knL = 0.6; knR = 0.5;
+      } else if (rig.heroId === 'wolverine') {
+        // 광란의 연속 베기 — 좌우 팔 교차
+        const sw = Math.sin(after * 22);
+        armRx = -1.35 + sw * 0.9; armLx = -1.35 - sw * 0.9; armLz = 0.22; armRz = -0.22; elbL = -0.5; elbR = -0.5;
+        twist = sw * 0.38; lean = 0.24; hipsY = rig.baseHipsY - 0.1; legLx = -0.35; legRx = 0.3; knL = 0.55; knR = 0.5;
+      } else if (rig.heroId === 'cyclops') {
+        // 옵틱 데바스테이션 — 바이저를 누르고 빔 발사 자세
+        if (ut < 0.34) { armRx = -2.5; armRz = 0.32; elbR = -1.1; armLx = -0.3; armLz = 0.3; lean = -0.1; }
+        else { armRx = -1.55; armRz = -0.04; elbR = -0.2; armLx = -0.3; armLz = 0.35; lean = 0.1; headX = -0.16; bobY = 0.05; legLx = -0.2; legRx = 0.22; }
+      } else if (rig.heroId === 'storm') {
+        // 템페스트 — 부양해 양팔을 벌리고 폭풍 집중
+        const q = Math.min(1, ut / 0.5);
+        armLx = -1.9 * q; armRx = -1.9 * q; armLz = 0.55 + q * 0.35; armRz = -0.55 - q * 0.35; elbL = -0.15; elbR = -0.15;
+        headX = -0.28 * q; lean = -0.12 * q; bobY = 0.2 * Math.sin(Math.min(1, ut / 2) * Math.PI); twist = Math.sin(ut * 3.2) * 0.12; legLx = -0.12; legRx = 0.12;
+      } else if (rig.heroId === 'jeangrey') {
+        // 피닉스 포스 — 불사조 날개처럼 양팔을 펼쳐 부양
+        const q = Math.min(1, ut / 0.55);
+        armLx = -1.3; armRx = -1.3; armLz = 0.35 + q * 0.85; armRz = -0.35 - q * 0.85; elbL = -0.25; elbR = -0.25;
+        headX = -0.24; lean = -0.14 * q; bobY = 0.24 * Math.sin(Math.min(1, ut / 2.1) * Math.PI); twist = Math.sin(ut * 3) * 0.12; legLx = -0.1; legRx = 0.1;
       } else {
         armRx = -1.8; armLx = -1.2; lean = 0.1; bobY = 0.08;
       }
     }
 
-    applyPose(rig, { hipsY: hipsY, lean: lean, twist: twist, headX: headX, headY: headY, armLx: armLx, armLz: armLz, armRx: armRx, armRz: armRz, elbL: elbL, elbR: elbR, legLx: legLx, legRx: legRx, knL: knL, knR: knR, bobY: bobY, rootTilt: 0 });
+    applyPose(rig, { hipsY: hipsY, lean: lean, twist: twist, headX: headX, headY: headY, armLx: armLx, armLz: armLz, armRx: armRx, armRz: armRz, elbL: elbL, elbR: elbR, legLx: legLx, legRx: legRx, knL: knL, knR: knR, bobY: bobY, rootTilt: rootTilt, rootRoll: rootRoll });
 
     // 부가 파츠 애니메이션
     if (rig.halo) { rig.halo.rotation.y = t * 1.2; rig.halo.position.y = 0.16 + Math.sin(t * 2) * 0.04; }
@@ -866,6 +1230,32 @@
     if (rig.orb) {
       const pulse = 1 + Math.sin(t * 4) * 0.06 + (st.rageMode ? 0.12 : 0);
       rig.orb.scale.setScalar(pulse);
+    }
+    if (rig.cosmicOrbs) {
+      rig.cosmicOrbs.rotation.y = t * 0.85;
+      rig.cosmicOrbs.position.y = (rig.cosmicOrbs.position.y || 2.0) + Math.sin(t * 2.2) * 0.015;
+    }
+    if (rig.mysticRingsBoss) rig.mysticRingsBoss.forEach(function (r, i) { r.rotation.y = t * (i ? -0.7 : 0.55); r.rotation.z = Math.sin(t * 1.6 + i) * 0.16; });
+    if (rig.bossHalo) { rig.bossHalo.rotation.y = t * 1.15; rig.bossHalo.position.y = 2.72 + Math.sin(t * 2.4) * 0.08; }
+    // [v4.0] 보스 페이즈 오라 — 체력 단계가 오를수록 링이 커지고 밝아지며 색이 바뀐다
+    if (rig.phaseAura) {
+      const ph = st.bossPhase || 1;
+      const rage = st.rageMode || st.enraged;
+      const k = 1 + (ph - 1) * 0.16 + (rage ? 0.1 : 0);
+      rig.phaseAura.rotation.y = t * (0.35 + ph * 0.14);
+      rig.phaseAura.children.forEach(function (m, i) {
+        m.rotation.z += (i ? -0.004 : 0.007) * (1 + ph * 0.25);
+        const base = i ? 1.12 : 1.55;
+        m.scale.set(base * k, base * k, 1);
+        m.material.opacity = (i ? 0.24 : 0.42) * (0.78 + 0.22 * Math.sin(t * 3.5 + i * 1.6)) * (rage ? 1.35 : 1) * Math.min(1, 0.72 + ph * 0.12);
+      });
+      if (st.phaseColor) {
+        if (rig._phaseCol !== st.phaseColor) {
+          rig._phaseCol = st.phaseColor;
+          if (rig.phaseAuraMat) rig.phaseAuraMat.color.set(st.phaseColor);
+          if (rig.phaseAuraMat2) rig.phaseAuraMat2.color.set(st.phaseColor);
+        }
+      }
     }
     // 전체 발광 강도(분노 모드 / 피격)
     if (rig.glowMats) rig.glowMats.forEach(function (m) { m.emissiveIntensity = (rig.glowBase || 1.6) * (st.rageMode ? 1.7 : 1) + (st.hitFlash > 0 ? 1.5 : 0); });
@@ -887,6 +1277,7 @@
     if (J.kneeR) J.kneeR.rotation.x = q.knR;
     if (rig.root) {
       rig.root.rotation.x = q.rootTilt || 0;
+      rig.root.rotation.z = q.rootRoll || 0;
       if (rig.halo) { /* halo own anim */ }
     }
   }

@@ -19,13 +19,18 @@
     projMeshes: new Map(), areaMeshes: new Map(), fxObjs: new Map(), fxSeq: 0,
     keyLight: null, rimLight: null, heroLight: null, hemi: null, skyMats: null, themeId: 0, ground: null, skyline: null, moon: null,
     particles: null, pGeo: null, pPos: null, pCol: null, pMax: 500,
-    cam: { x: 0, y: 4.2, z: 8, lx: 2, ly: 1.3, lz: 0, fov: 48, mode: 'normal', init: false, dyn: 0, view: 'wide' },
+    cam: { x: 0, y: 4.2, z: 8, lx: 2, ly: 1.3, lz: 0, fov: 48, mode: 'normal', init: false, dyn: 0, view: 'wide', pulse: 0 },
     W: 1, H: 1, dpr: 1, quality: 'high', time: 0, lastInfo: {},
     hulkStepT: 0, hulkDust: [], extraShake: 0, shadowsOn: true,
     texCache: {}, matBasic: {},
     ultChargeFx: null, charges: [],
-    stats: { frames: 0, fxPeak: 0, lastMode: 'normal', hulkRendered: false, hulkHeightRatio: 0, heroMeshes: 0 }
-  };
+    // v4.0: 품질 자동 조정 · 지오메트리 캐시 · 오브젝트 풀링 · 적 텔레그래프
+    userQuality: 'high', qualityEff: 'high', lowEnd: false, autoLevel: 0, autoAdjusted: false, autoReason: '',
+    fillLight: null, heroRimLight: null, groundBounce: null, envMap: null,
+    geo: {}, enemyRigPool: {}, projPool: {}, teleMeshes: new Map(), teleMat: null, coopMesh: null,
+    perf: { frames: 0, acc: 0, badStreak: 0, goodStreak: 0, lastCheck: 0, fps: 60 },
+    stats: { frames: 0, fxPeak: 0, lastMode: 'normal', hulkRendered: false, hulkHeightRatio: 0, heroMeshes: 0, motions: {}, pools: { enemyReused: 0, projReused: 0 }, bossMeshes: {}, bossFeatures: {}, bossIntro: false }
+  };;
 
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function rand(a, b) { return a + Math.random() * (b - a); }
@@ -114,18 +119,33 @@
       depthWrite: false, side: T.DoubleSide, blending: additive ? T.AdditiveBlending : T.NormalBlending
     });
   }
+  // v4.0: 공통 지오메트리 재사용 — 이펙트/장판/링이 프레임마다 새 지오메트리를 만들지 않는다.
+  function fxGeo(name) {
+    if (S.geo[name]) return S.geo[name];
+    let g;
+    if (name === 'ring') g = new T.RingGeometry(0.82, 1, 48);
+    else if (name === 'disc') g = new T.CircleGeometry(0.5, 32);
+    else if (name === 'sph') g = new T.SphereGeometry(0.5, 14, 10);
+    else if (name === 'plane') g = new T.PlaneGeometry(1, 1);
+    else if (name === 'box') g = new T.BoxGeometry(1, 1, 1);
+    else if (name === 'octa') g = new T.OctahedronGeometry(0.5, 0);
+    else if (name === 'cyl') g = new T.CylinderGeometry(0.5, 0.5, 1, 16, 1, true);
+    else if (name === 'tor') g = new T.TorusGeometry(0.5, 0.1, 8, 28);
+    else g = new T.BoxGeometry(1, 1, 1);
+    S.geo[name] = g; return g;
+  }
   function flatRing(color, opacity, additive) {
-    const m = new T.Mesh(new T.RingGeometry(0.82, 1, 48), fxMat(color, opacity, additive !== false));
+    const m = new T.Mesh(fxGeo('ring'), fxMat(color, opacity, additive !== false));
     m.rotation.x = -Math.PI / 2; return m;
   }
   function flatDisc(color, opacity, additive, tex) {
     const mat = fxMat(color, opacity, additive);
     if (tex) { mat.map = tex; mat.alphaMap = tex; mat.color = new T.Color(color || '#ffffff'); }
-    const m = new T.Mesh(new T.CircleGeometry(0.5, 32), mat);
+    const m = new T.Mesh(fxGeo('disc'), mat);
     m.rotation.x = -Math.PI / 2; return m;
   }
   function glowSphere(color, opacity) {
-    const m = new T.Mesh(H3.geo('sph'), fxMat(color, opacity, true));
+    const m = new T.Mesh(fxGeo('sph'), fxMat(color, opacity, true));
     return m;
   }
   function disposeObj(o) {
@@ -133,6 +153,94 @@
     o.traverse && o.traverse(function (n) { if (n.material && n.material.__fx) { try { n.material.dispose(); } catch (e) {} } });
   }
   function fxM(color, op, additive) { const m = fxMat(color, op, additive); m.__fx = true; return m; }
+
+  /* ---------------- v4.0 품질·환경맵·오브젝트 풀 helpers ---------------- */
+  function makeEnvCube() {
+    try {
+      const faces = [];
+      for (let i = 0; i < 6; i++) {
+        const cv = document.createElement('canvas'); cv.width = 64; cv.height = 64;
+        const c = cv.getContext('2d');
+        const g = c.createLinearGradient(0, 0, 0, 64);
+        if (i === 2 || i === 3) { g.addColorStop(0, '#182a4e'); g.addColorStop(0.5, '#3a4a72'); g.addColorStop(1, '#070b16'); }
+        else { g.addColorStop(0, '#101a30'); g.addColorStop(0.55, '#273a60'); g.addColorStop(0.62, '#5d6a8e'); g.addColorStop(1, '#060912'); }
+        c.fillStyle = g; c.fillRect(0, 0, 64, 64);
+        // 반사광 하이라이트 밴드
+        const rg = c.createRadialGradient(32, 26, 2, 32, 26, 30);
+        rg.addColorStop(0, i % 2 ? 'rgba(140,225,255,0.55)' : 'rgba(255,205,140,0.5)');
+        rg.addColorStop(1, 'rgba(0,0,0,0)');
+        c.fillStyle = rg; c.fillRect(0, 0, 64, 64);
+        faces.push(cv);
+      }
+      const tex = new T.CubeTexture(faces);
+      tex.needsUpdate = true;
+      if ('colorSpace' in tex && T.SRGBColorSpace) tex.colorSpace = T.SRGBColorSpace;
+      return tex;
+    } catch (e) { return null; }
+  }
+  function resolveQuality() {
+    let q = S.userQuality || 'high';
+    // 소프트웨어 WebGL/저사양 기기: 사용자가 '높음'을 골라도 자동으로 '낮음'(그림자 OFF·DPR 1·파티클 축소)으로 시작
+    if (q === 'high' && S.lowEnd) q = 'low';
+    if (S.autoLevel >= 1 && q === 'high') q = 'medium';
+    if (S.autoLevel >= 2) q = 'low';
+    return q;
+  }
+  function detectQuality() {
+    let gpu = 'unknown';
+    try {
+      const gl = S.renderer.getContext();
+      const ext = gl.getExtension('WEBGL_debug_renderer_info');
+      gpu = (ext && gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) || gl.getParameter(gl.RENDERER) || 'unknown';
+    } catch (e) {}
+    S.gpu = String(gpu || 'unknown');
+    const hw = (typeof navigator !== 'undefined' && navigator.hardwareConcurrency) || 8;
+    const mem = (typeof navigator !== 'undefined' && navigator.deviceMemory) || 8;
+    const software = /swiftshader|software|llvmpipe|basic render/i.test(S.gpu);
+    S.lowEnd = software || hw <= 4 || mem <= 4;
+    let uq = 'high';
+    try { uq = (global.GameSave && global.GameSave.state && global.GameSave.state.settings && global.GameSave.state.settings.quality) || 'high'; } catch (e) {}
+    S.userQuality = uq;
+    S.autoLevel = 0;
+    S.autoAdjusted = S.lowEnd && uq !== 'low';
+    S.autoReason = software ? 'software-webgl' : (hw <= 4 || mem <= 4 ? 'low-end-device' : '');
+    S.quality = resolveQuality(); S.qualityEff = S.quality;
+  }
+  function applyQuality() {
+    S.quality = resolveQuality(); S.qualityEff = S.quality;
+    S.shadowsOn = S.quality !== 'low';
+    try { if (S.renderer) S.renderer.shadowMap.enabled = S.shadowsOn; } catch (e) {}
+    if (S.keyLight) {
+      const ms = S.quality === 'high' ? 2048 : 1024;
+      try {
+        if (S.keyLight.shadow.mapSize.x !== ms) {
+          S.keyLight.shadow.mapSize.set(ms, ms);
+          if (S.keyLight.shadow.map) { S.keyLight.shadow.map.dispose(); S.keyLight.shadow.map = null; }
+        }
+      } catch (e) {}
+    }
+    S.pMax = S.quality === 'high' ? 500 : S.quality === 'medium' ? 320 : 160;
+    // 저품질: 보조 조명·환경 반사맵을 끄고 핵심 4점 조명만 유지해 모바일/저사양 GPU 부담을 줄인다.
+    const extra = S.quality !== 'low';
+    if (S.fillLight) S.fillLight.visible = extra;
+    if (S.heroRimLight) S.heroRimLight.visible = extra;
+    if (S.groundBounce) S.groundBounce.visible = extra;
+    try { if (S.scene) { S.scene.environment = extra ? S.envMap : null; } } catch (e) {}
+    if (S.supported && S.W > 1) resize(S.W, S.H, S.dpr);
+    return S.quality;
+  }
+  function setUserQuality(q) {
+    if (q !== 'high' && q !== 'medium' && q !== 'low') return S.quality;
+    S.userQuality = q;
+    S.autoAdjusted = S.lowEnd && q !== 'low';
+    return applyQuality();
+  }
+  function autoDisable(v) { S.autoDisabled = v !== false; return S.autoDisabled; }
+  function forceQuality(q) {
+    if (q !== 'high' && q !== 'medium' && q !== 'low') return S.quality;
+    S.lowEnd = false; S.autoDisabled = true; S.autoLevel = 0; S.userQuality = q; S.quality = q; S.qualityEff = q;
+    applyQuality(); return S.quality;
+  }
 
   /* ---------------- 초기화 ---------------- */
   function init() {
@@ -156,23 +264,31 @@
       S.renderer.shadowMap.type = T.PCFSoftShadowMap;
       if ('outputColorSpace' in S.renderer) S.renderer.outputColorSpace = T.SRGBColorSpace;
       S.renderer.toneMapping = T.ACESFilmicToneMapping;
-      S.renderer.toneMappingExposure = 1.12;
+      S.renderer.toneMappingExposure = 1.16;
 
       S.scene = new T.Scene();
       S.scene.background = new T.Color('#070b18');
+      // v4.0: 금속·갑옷 반사광을 위한 경량 환경 큐브맵
+      S.envMap = makeEnvCube();
+      if (S.envMap) { S.scene.environment = S.envMap; if ('environmentIntensity' in S.scene) S.scene.environmentIntensity = 0.55; }
       S.scene.fog = new T.Fog(0x0a1226, 30, 80);
       S.camera = new T.PerspectiveCamera(48, 1, 0.1, 220);
       S.camera.position.set(0, 4.2, 8);
 
       // 조명
       const hemi = new T.HemisphereLight(0x9fc0ff, 0x32202c, 0.82); S.scene.add(hemi); S.hemi = hemi;
-      const key = new T.DirectionalLight(0xfff1dc, 2.45); key.position.set(-4, 15, 8); key.castShadow = true;
-      key.shadow.mapSize.set(1024, 1024);
-      key.shadow.camera.left = -13; key.shadow.camera.right = 13; key.shadow.camera.top = 10; key.shadow.camera.bottom = -10;
-      key.shadow.camera.near = 1; key.shadow.camera.far = 60; key.shadow.bias = -0.0008; key.shadow.normalBias = 0.02;
+      const key = new T.DirectionalLight(0xfff1dc, 2.65); key.position.set(-4, 15, 8); key.castShadow = true;
+      key.shadow.mapSize.set(2048, 2048);
+      key.shadow.camera.left = -14; key.shadow.camera.right = 14; key.shadow.camera.top = 11; key.shadow.camera.bottom = -11;
+      key.shadow.camera.near = 1; key.shadow.camera.far = 60; key.shadow.bias = -0.0007; key.shadow.normalBias = 0.02;
+      if ('radius' in key.shadow) key.shadow.radius = 3.2;
       S.scene.add(key); S.scene.add(key.target); S.keyLight = key;
-      const rim = new T.DirectionalLight(0xff6a4a, 1.0); rim.position.set(6, 6, -10); S.scene.add(rim); S.rimLight = rim;
-      const heroLight = new T.PointLight(0x7fe3ff, 6, 8, 2); heroLight.position.set(0, 2, 1); S.scene.add(heroLight); S.heroLight = heroLight;
+      const rim = new T.DirectionalLight(0xff6a4a, 1.15); rim.position.set(6, 6, -10); S.scene.add(rim); S.rimLight = rim;
+      // v4.0: 림라이트/필라이트/지면 반사광 3점 보강 — 캐릭터 입체감·금속 하이라이트 강화
+      const fill = new T.DirectionalLight(0x73d8ff, 0.85); fill.position.set(5, 5, 11); S.scene.add(fill); S.fillLight = fill;
+      const heroLight = new T.PointLight(0x7fe3ff, 7.5, 8.5, 2); heroLight.position.set(0, 2, 1); S.scene.add(heroLight); S.heroLight = heroLight;
+      const heroRim = new T.PointLight(0xffd28a, 3.8, 7.5, 2); heroRim.position.set(0, 2.4, -1.2); S.scene.add(heroRim); S.heroRimLight = heroRim;
+      const bounce = new T.PointLight(0x5f86ff, 2.2, 9, 2); bounce.position.set(0, 0.25, 0.6); S.scene.add(bounce); S.groundBounce = bounce;
 
       // 바닥
       const gmat = new T.MeshStandardMaterial({ map: groundTex(), color: 0xffffff, metalness: 0.35, roughness: 0.55 });
@@ -226,6 +342,8 @@
         }
       }
       S.supported = true;
+      detectQuality();
+      applyQuality();
       return true;
     } catch (e) {
       S.supported = false; return false;
@@ -246,9 +364,12 @@
     if (!S.supported) return;
     // 동적 오브젝트 제거
     if (S.heroRig) { S.scene.remove(S.heroRig.root); S.heroRig = null; S.heroId = null; }
-    S.enemyRigs.forEach(function (r) { S.scene.remove(r.root); }); S.enemyRigs.clear();
+    S.enemyRigs.forEach(function (r) { S.scene.remove(r.root); if (!r.isBoss && r.kind === 'enemy') { const pk = r.poolKey || (r.poolKey = 'enemy:' + r.enemyType + ':' + (r.elite ? 1 : 0) + ':' + (r.strongElite ? 1 : 0)); (S.enemyRigPool[pk] || (S.enemyRigPool[pk] = [])).push(r); } else disposeObj(r.root); });
+    S.enemyRigs.clear();
+    S.teleMeshes.forEach(function (g) { S.scene.remove(g.obj); }); S.teleMeshes.clear();
+    if (S.coopMesh) { S.scene.remove(S.coopMesh); S.coopMesh = null; }
     S.botRigs.forEach(function (r) { S.scene.remove(r.root); }); S.botRigs.clear();
-    S.projMeshes.forEach(function (m) { S.scene.remove(m); disposeObj(m); }); S.projMeshes.clear();
+    S.projMeshes.forEach(function (m) { S.scene.remove(m); if (m.userData && m.userData.__pool) { (S.projPool[m.userData.__pool] || (S.projPool[m.userData.__pool] = [])).push(m); } else disposeObj(m); }); S.projMeshes.clear();
     S.areaMeshes.forEach(function (a) { S.scene.remove(a.mesh); disposeObj(a.mesh); if (a.extra) { S.scene.remove(a.extra); disposeObj(a.extra); } }); S.areaMeshes.clear();
     S.fxObjs.forEach(function (f) { S.scene.remove(f.obj); disposeObj(f.obj); }); S.fxObjs.clear();
     S.dmgPool.forEach(function (d) { d.style.display = 'none'; });
@@ -594,6 +715,57 @@
           const a = o.userData.a + p * 9; o.position.set(Math.cos(a) * R2, 1.2 + Math.sin(a * 2) * 0.4, Math.sin(a) * R2); o.scale.setScalar(0.24); o.material.opacity = 0.75 * (1 - p * 0.5);
         });
       };
+    } else if (kind === 'energyCollapse') {
+      // 보스 처치: 에너지가 중심으로 수축했다가 백색 섬광으로 소멸
+      const core = glowSphere(c, 0.8); core.material.__fx = true; core.position.y = 1.5; g.add(core);
+      const sheath = new T.Mesh(fxGeo('cyl'), fxMat(c, 0.52, true)); sheath.material.__fx = true; sheath.position.y = 1.5; g.add(sheath);
+      const r1 = flatRing(c, 0.9, true); r1.material.__fx = true; r1.position.y = 0.06; g.add(r1);
+      const r2 = flatRing('#ffffff', 0.8, true); r2.material.__fx = true; r2.position.y = 0.09; g.add(r2);
+      update = function (p, dt) {
+        const suck = Math.min(1, p / 0.62);
+        const burst = p > 0.62 ? (p - 0.62) / 0.38 : 0;
+        const fade = p > 0.68 ? Math.max(0, 1 - (p - 0.68) / 0.32) : 1;
+        const s = 1.9 * (1 - suck * 0.85) + 0.1;
+        core.scale.setScalar(s * (1.4 + burst * 9));
+        core.material.opacity = (0.75 * (1 - suck * 0.2) + burst * 0.6) * fade;
+        sheath.scale.set(2.7 * s, 3.1 * s, 2.7 * s);
+        sheath.rotation.y += dt * (2.4 + suck * 5);
+        sheath.material.opacity = (0.45 * (1 - suck * 0.85) + burst * 0.3) * fade;
+        const rs = 2.4 * (1 - suck * 0.72) + burst * 3.6;
+        r1.scale.set(rs, rs, rs); r1.rotation.z += dt * 2.2; r1.material.opacity = (0.75 * (1 - burst * 0.3)) * fade;
+        r2.scale.set(rs * 0.65, rs * 0.65, rs * 0.65); r2.rotation.z -= dt * 3.2; r2.material.opacity = 0.68 * fade;
+      };
+    } else if (kind === 'bossDebris') {
+      // 보스 처치: 장갑/에너지 파편이 사방으로 튀어 중력 낙하
+      const count = S.quality === 'low' ? Math.min(10, fx.count || 12) : (fx.count || 18);
+      const mat = fxMat(c, 0.95, true); mat.__fx = true;
+      const matDark = fxMat('#1a2233', 0.95, false); matDark.__fx = true;
+      const pieces = [];
+      for (let i = 0; i < count; i++) {
+        const mesh = new T.Mesh(i % 3 === 0 ? fxGeo('octa') : fxGeo('box'), i % 4 === 0 ? matDark : mat);
+        const sc = rand(0.14, 0.42);
+        mesh.scale.set(sc * rand(0.7, 1.5), sc * rand(0.6, 1.25), sc * rand(0.6, 1.2));
+        mesh.position.set(rand(-0.3, 0.3), 0.9 + rand(0, 2.8), rand(-0.3, 0.3));
+        mesh.rotation.set(rand(0, 3), rand(0, 3), rand(0, 3));
+        mesh.userData = { vx: rand(-4.8, 4.8), vy: rand(2.6, 8.8), vz: rand(-3.2, 3.2), rx: rand(-7, 7), ry: rand(-7, 7), rz: rand(-7, 7) };
+        g.add(mesh); pieces.push(mesh);
+      }
+      const rk = flatRing(c, 0.9, true); rk.material.__fx = true; rk.position.y = 0.05; g.add(rk);
+      update = function (p, dt) {
+        mat.opacity = Math.max(0, 1 - p * 1.1); matDark.opacity = Math.max(0, 1 - p * 0.9);
+        for (let i = 0; i < pieces.length; i++) {
+          const m = pieces[i], u = m.userData;
+          u.vy -= 11.5 * dt;
+          m.position.x += u.vx * dt; m.position.y += u.vy * dt; m.position.z += u.vz * dt;
+          if (m.position.y < 0.12) { m.position.y = 0.12; u.vy *= -0.32; u.vx *= 0.62; u.vz *= 0.62; }
+          m.rotation.x += u.rx * dt; m.rotation.y += u.ry * dt; m.rotation.z += u.rz * dt;
+        }
+        const s = 0.7 + p * 2.6; rk.scale.set(s, s, s); rk.material.opacity = Math.max(0, (1 - p) * 0.82);
+      };
+    } else if (kind === 'dust') {
+      const r = flatRing(c, 0.52, false); r.material.__fx = true; r.position.y = 0.05; g.add(r);
+      const b = flatDisc(c, 0.26, false); b.material.__fx = true; b.position.y = 0.035; g.add(b);
+      update = function (p) { const s = 1.3 + p * 1.4; r.scale.set(s, s, s); b.scale.set(s * 1.15, s * 1.15, 1); r.material.opacity = (1 - p) * 0.5; b.material.opacity = (1 - p) * 0.25; };
     }
     if (!update) return null;
     S.scene.add(g);
@@ -618,6 +790,10 @@
       if (S.hemi) { S.hemi.color.set(t3.hemiSky); S.hemi.groundColor.set(t3.hemiGround); S.hemi.intensity = t3.hemiInt; }
       if (S.keyLight) { S.keyLight.color.set(t3.key); S.keyLight.intensity = t3.keyInt; }
       if (S.rimLight) { S.rimLight.color.set(t3.rim); S.rimLight.intensity = t3.rimInt; }
+      if (S.fillLight) { S.fillLight.color.set(t3.rim || '#73d8ff'); S.fillLight.intensity = 0.62 + Math.min(1, (t3.hemiInt || 1)) * 0.3; }
+      if (S.heroRimLight) { S.heroRimLight.color.set(t3.rim || '#ffd28a'); S.heroRimLight.intensity = 3.0 + (t3.rimInt || 1.6) * 0.9; }
+      if (S.groundBounce) { S.groundBounce.color.set(t3.hemiGround || '#5f86ff'); S.groundBounce.intensity = 1.9 + (t3.hemiInt || 1) * 0.5; }
+      if ('environmentIntensity' in S.scene) S.scene.environmentIntensity = 0.42 + Math.min(1.4, (t3.keyInt || 2.7)) * 0.08;
       if (S.moon && S.moon.material) S.moon.material.color.set(t3.moon);
       if (S.ground && S.ground.material && S.ground.material.color) S.ground.material.color.set(t3.ground);
       if (S.skyMats) S.skyMats.forEach(function (m, i) { if (m && m.emissive) m.emissive.set(t3.win[i] || t3.win[0]); });
@@ -684,20 +860,37 @@
   function render(B, realDt) {
     if (!S.supported) { return false; }
     if (!B || !B.active) return false;
-    const dt = Math.min(0.05, realDt || 0.016);
+    const real = Math.max(0.001, realDt || 0.016);
+    const dt = Math.min(0.05, real);
     S.time = B.time;
     S.stats.frames++;
+    const V4 = global.HEROES_V4;
+
     // 챕터별 배경·조명 테마 적용 (챕터 1~5 + INFINITY WAR 스테이지 테마)
     const chap = B.iwTheme ? B.iwTheme : (B.chapter || 1);
     if (S.themeId !== chap) applyTheme(chap);
-    // 품질 설정 반영
-    const q = (B.quality || 'high');
-    if (q !== S.quality) {
-      S.quality = q;
-      S.shadowsOn = q !== 'low';
-      S.renderer.shadowMap.enabled = S.shadowsOn;
-      resize(S.W, S.H, S.dpr);
+
+    /* ---- v4.0 그래픽 품질 자동 조정 (저사양/소프트웨어 WebGL·저FPS) ---- */
+    const uq = B.quality || S.userQuality || 'high';
+    if (uq !== S.userQuality) { S.userQuality = uq; applyQuality(); }
+    S.perf.frames++; S.perf.acc += real;
+    if (!S.autoDisabled && S.perf.acc >= 2.2) {
+      const fps = S.perf.frames / S.perf.acc;
+      S.perf.fps = Math.round(fps * 10) / 10;
+      if (S.perf.frames >= 12) {
+        if (fps < 20) { S.perf.badStreak++; S.perf.goodStreak = 0; }
+        else if (fps > 50) { S.perf.goodStreak++; S.perf.badStreak = 0; }
+        else { S.perf.badStreak = 0; S.perf.goodStreak = 0; }
+        if (S.perf.badStreak >= 2 && S.autoLevel < 2) {
+          S.autoLevel++; S.autoAdjusted = true;
+          S.autoReason = (S.autoReason ? S.autoReason + '+' : '') + 'fps-' + Math.round(fps);
+          S.perf.badStreak = 0;
+          applyQuality();
+        }
+      }
+      S.perf.frames = 0; S.perf.acc = 0;
     }
+
     const h = B.heroes && B.heroes[B.activeIdx];
     if (!h) return false;
     const rig = ensureHero(h);
@@ -707,10 +900,8 @@
     /* ---- 영웅 포즈 ---- */
     const facing = h.facing || 1;
     let hY = wy(h.z) + (rig.hover || 0);
-    // 헐크맨 필살기 도약
     if (isUlt && rig.heroId === 'hulkman' && B.ultAnim.heroId === 'hulkman') {
-      if (ultT < 0.34) hY += Math.sin((ultT / 0.34) * Math.PI) * 3.4 * 0; // 웅크림
-      else if (ultT < 0.95) hY += Math.sin(((ultT - 0.34) / 0.61) * Math.PI) * 4.2;
+      if (ultT >= 0.34 && ultT < 0.95) hY += Math.sin(((ultT - 0.34) / 0.61) * Math.PI) * 4.2;
     }
     rig.root.position.set(wx(h.x), hY, wz(h.depth));
     rig.root.rotation.y = facing > 0 ? Math.PI / 2 : -Math.PI / 2;
@@ -734,14 +925,17 @@
         for (let i = 0; i < 4; i++) S.hulkDust.push({ x: wx(h.x) - facing * 0.3 + rand(-0.2, 0.2), z: wz(h.depth) + rand(-0.3, 0.3), y: 0.1, t: 0, life: 0.5 });
       }
     }
-    // 피격 방향 넉백 반응(모델 기울기)
     if (h.hitFlash > 0) rig.root.position.x -= facing * 0.06 * Math.sin(Math.min(1, h.hitFlash * 6) * Math.PI);
-    // 영웅 라이트
+    // 영웅 3점 라이트 (키·림·지면 반사)
     S.heroLight.position.set(wx(h.x), 2.2, wz(h.depth) + 1.6);
     const glowC = (h.cfg && h.cfg.glow) || '#7fe3ff';
     S.heroLight.color.set(glowC);
-    S.heroLight.intensity = isUlt ? 15 : (B.ev && B.ev.rageT > 0 ? 11 : 6);
-    // 키 라이트가 영웅/전장을 따라감
+    S.heroLight.intensity = isUlt ? 15 : (B.ev && B.ev.rageT > 0 ? 11 : 7);
+    if (S.heroRimLight) {
+      S.heroRimLight.position.set(wx(h.x) - facing * 0.4, 2.5, wz(h.depth) - 1.4);
+      S.heroRimLight.intensity = isUlt ? 11 : (B.ev && B.ev.rageT > 0 ? 8 : 4.2);
+    }
+    if (S.groundBounce) { S.groundBounce.position.set(wx(h.x), 0.25, wz(h.depth) + 0.6); }
     S.keyLight.position.set(wx(h.x) - 5, 15, wz(h.depth) + 8);
     S.keyLight.target.position.set(wx(h.x) + 2, 0, wz(h.depth));
     S.keyLight.target.updateMatrixWorld();
@@ -752,42 +946,117 @@
       d.y += dt * 0.7; d.x -= facing * dt * 0.6;
     }
 
-    /* ---- 적 ---- */
+    /* ---- 적 (오브젝트 풀링 · 7종 모션 · 보스 등장/페이즈/처치 연출) ---- */
     const seen = {};
     for (let i = 0; i < B.enemies.length; i++) {
       const e = B.enemies[i];
       seen[e.id] = true;
+      const wantBoss = !!e.isBoss;
       let r = S.enemyRigs.get(e.id);
       if (!r) {
-        if (e.isBoss) r = H3.createRig('boss', e.cfg.id || e.type, { cfg: e.cfg });
-        else r = H3.createRig('enemy', e.type, { elite: !!e.elite });
-        r.root.traverse(function (o) { if (o.isMesh) { o.castShadow = !r.isBoss || S.quality !== 'low'; o.receiveShadow = S.quality !== 'low'; } });
-        // 피격 스케일 펄스의 기준값을 최초 1회만 캡처 (매 프레임 root.scale.x 를 읽으면 누적 증폭 버그)
-        r.baseScale = (r.root.scale.x || 1) * (e.isBoss && e.cfg && e.cfg.scale3d ? e.cfg.scale3d : 1);
+        if (wantBoss) {
+          r = H3.createRig('boss', e.cfg.id || e.type, { cfg: e.cfg });
+          r.isBoss = true; r.kind = 'boss';
+          let mc = 0; r.root.traverse(function (o) { if (o.isMesh) { mc++; o.castShadow = true; o.receiveShadow = S.quality !== 'low'; } });
+          S.stats.bossMeshes[e.type] = mc;
+          S.stats.bossFeatures[e.type] = (r.bossFeatures || []).slice();
+          r.homeScale = r.root.scale.clone();
+        } else {
+          const pk = 'enemy:' + e.type + ':' + (e.elite ? 1 : 0) + ':' + (e.strongElite ? 1 : 0);
+          const pool = S.enemyRigPool[pk] || [];
+          if (pool.length) {
+            r = pool.pop(); S.stats.pools.enemyReused++;
+            r.root.visible = true; r.root.rotation.set(0, 0, 0); r.root.scale.copy(r.homeScale);
+          } else {
+            r = H3.createRig('enemy', e.type, { elite: !!e.elite, strongElite: !!e.strongElite });
+            r.poolKey = pk; r.kind = 'enemy'; r.isBoss = false; r.homeScale = r.root.scale.clone();
+            r.root.traverse(function (o) { if (o.isMesh) { o.castShadow = true; o.receiveShadow = S.quality !== 'low'; } });
+          }
+        }
+        r.baseScale = r.homeScale.x * (wantBoss && e.cfg && e.cfg.scale3d ? e.cfg.scale3d : 1);
         S.enemyRigs.set(e.id, r); S.scene.add(r.root);
       }
       const eFacing = e.facing || -1;
-      const baseScale = r.baseScale || 1;
+      const baseScale = r.baseScale || r.homeScale.x || 1;
       let ey = wy(e.z || 0) + (r.hover || 0);
-      if (e.dead) { r.root.rotation.x = -1.2 * Math.min(1, (e.deadT || 0) * 2.2); ey = Math.max(0, ey - Math.min(0.3, (e.deadT || 0) * 0.4)); }
-      else r.root.rotation.x = 0;
+      const eyGround = ey;
       r.root.position.set(wx(e.x), ey, wz(e.depth));
-      r.root.rotation.y = eFacing > 0 ? Math.PI / 2 : -Math.PI / 2;
-      // 보스는 살짝 거대하게, 피격 시 스케일 펄스 (+ INFINITY WAR 2차 페이즈 변신 거대화)
+      r.root.rotation.set(0, eFacing > 0 ? Math.PI / 2 : -Math.PI / 2, 0);
       const flash = e.hitFlash > 0 ? 1 : 0;
-      const p2k = (e.isBoss && e.cfg && e.cfg.dsBoss) ? (1 + 0.16 * ((e.dsPhase || 1) - 1) + 0.02 * Math.sin(B.time * 8)) : ((e.isBoss && e.phase2) ? (1.16 + 0.03 * Math.sin(B.time * 8)) : 1);
-      r.root.scale.setScalar(baseScale * (1 + flash * 0.025) * p2k);
+      let scaleMul = (1 + flash * 0.025);
+      let animName;
+      let animTuse = e.dead ? (e.deadT || 0) : (e.animT || 0);
+      let animDurUse = e.windup > 0 ? (e.windupDur || 0.5) : (e.animDur || 0.4);
+      let prof = e.profile || null;
+
+      if (wantBoss) {
+        // ---- 보스 등장 전용 카메라 컷 + 강림 연출 ----
+        if (B.phase === 'intro' && B.isBossIntro && B.introT > 0) {
+          const dur = (e.cfg && e.cfg.iw) ? 3.0 : ((prof && (prof.tier === 'final' || prof.tier === 'late')) ? 3.0 : 2.7);
+          const k = clamp(1 - B.introT / dur, 0, 1);
+          const ease = 1 - Math.pow(1 - k, 3);
+          const arch = (prof && prof.archetype) || r.bossArchetype || 'mech';
+          S.stats.bossIntro = true;
+          if (arch === 'mech' || arch === 'titan' || arch === 'brute') {
+            ey += (1 - ease) * 5.6;
+            scaleMul *= 0.72 + 0.28 * ease;
+            r.root.rotation.y += (1 - ease) * 3.6;
+          } else {
+            ey = eyGround - (1 - ease) * 1.7 + Math.sin(k * Math.PI) * 0.18;
+            scaleMul *= 0.62 + 0.38 * ease;
+            r.root.rotation.y += (1 - ease) * (arch === 'cosmic' ? 4.5 : 2.2);
+          }
+        }
+        // ---- 보스 페이즈 외형 변화: 체격·오라 강화 ----
+        const ph = e.phase || 1;
+        if (e.cfg && e.cfg.dsBoss) scaleMul *= 1 + 0.14 * ((e.dsPhase || 1) - 1) + 0.018 * Math.sin(B.time * 8);
+        else scaleMul *= 1 + 0.055 * (ph - 1) + (e.enraged ? 0.015 * Math.sin(B.time * 9) : 0);
+        // ---- 보스 처치 슬로모션: 붕괴하며 잦아드는 스케일 ----
+        if (e.dead) {
+          const dtm = e.deadT || 0;
+          scaleMul *= clamp(1 - Math.max(0, dtm - 1.25) * 0.12, 0.68, 1);
+          ey = eyGround;
+        }
+        animName = e.dead ? 'DEATH' : (e.anim || 'IDLE');
+        animDurUse = e.dead ? 1.2 : (e.animDur || 0.7);
+      } else {
+        // 일반 적: v4.0 7종 모션 (Idle/Walk/Attack/Hit/Knockback/Stun/Death)
+        if (e.dead) animName = 'DEATH';
+        else if (e.motion7) animName = e.motion7;
+        else if (e.launchT > 0 || (e.knockT > 0)) animName = 'Knockback';
+        else if (e.stun > 0) animName = 'Stun';
+        else if (e.windup > 0) animName = 'Attack';
+        else if (e.anim === 'HIT' || e.hitT > 0) animName = 'Hit';
+        else if (e.anim === 'RUN') animName = 'Walk';
+        else animName = 'Idle';
+        const mk = String(animName).toUpperCase();
+        if (!e.dead || mk === 'DEATH') S.stats.motions[mk] = (S.stats.motions[mk] || 0) + 1;
+        if (e.dead) ey = Math.max(0, eyGround - Math.min(0.3, (e.deadT || 0) * 0.4));
+        // 격노한 적은 미세한 붉은 스케일 펄스
+        if (e.enrage && !e.dead) scaleMul *= 1.025 + 0.012 * Math.sin(B.time * 12 + e.id);
+      }
+      r.root.position.set(wx(e.x), ey, wz(e.depth));
+      r.root.scale.setScalar(baseScale * scaleMul);
+      const phaseCol = (prof && prof.phases && prof.phases[(e.phase || 1) - 1] && prof.phases[(e.phase || 1) - 1].color) || (e.cfg && e.cfg.coreCol) || '#ff5c7a';
       H3.animate(r, {
-        anim: e.dead ? 'DEATH' : (e.launchT > 0 ? 'HIT' : (e.anim || 'IDLE')),
-        time: B.time + (e.id % 7) * 0.37, animT: e.dead ? (e.deadT || 0) : (e.animT || 0), animDur: e.windup > 0 ? 0.5 : 0.4,
-        hitFlash: flash, rageMode: !!e.enraged
+        anim: animName,
+        time: B.time + (e.id % 7) * 0.37, animT: animTuse, animDur: animDurUse,
+        hitFlash: flash, rageMode: !!(e.enraged || e.enrage),
+        bossPhase: e.phase || 1, phaseColor: phaseCol, enraged: !!e.enraged,
+        runSpeed: e.isBoss ? 1 : clamp((e.spd || 120) / 150, 0.6, 1.6)
       });
     }
     S.enemyRigs.forEach(function (r, id) {
-      if (!seen[id]) { S.scene.remove(r.root); S.enemyRigs.delete(id); }
+      if (!seen[id]) {
+        S.scene.remove(r.root);
+        S.enemyRigs.delete(id);
+        if (!r.isBoss && r.poolKey) {
+          const pool = S.enemyRigPool[r.poolKey] || (S.enemyRigPool[r.poolKey] = []);
+          if (pool.length < 8) { r.root.visible = false; r.root.rotation.set(0, 0, 0); r.root.scale.copy(r.homeScale); pool.push(r); }
+          else disposeObj(r.root);
+        } else if (r.isBoss) disposeObj(r.root);
+      }
     });
-    // 보스 맵 정리: B.boss 가 enemies에서 빠졌으면 제거
-    if (B.boss && B.boss.dead && B.boss.deadT > 2.5 && S.enemyRigs.has(B.boss.id)) { /* enemies 배열에서 제거되므로 위에서 처리됨 */ }
 
     /* ---- 둠 봇 ---- */
     const seenBot = {};
@@ -800,12 +1069,21 @@
     }
     S.botRigs.forEach(function (r, id) { if (!seenBot[id]) { S.scene.remove(r.root); S.botRigs.delete(id); } });
 
-    /* ---- 투사체 ---- */
+    /* ---- 투사체 (풀링) ---- */
     const seenP = new Set();
     for (let i = 0; i < B.projectiles.length; i++) {
       const p = B.projectiles[i]; seenP.add(p);
       let m = S.projMeshes.get(p);
-      if (!m) { m = makeProjMesh(p); S.projMeshes.set(p, m); S.scene.add(m); }
+      if (!m) {
+        const pk = p.kind || 'bolt';
+        const pool = S.projPool[pk] || (S.projPool[pk] = []);
+        if (pool.length) {
+          m = pool.pop(); S.stats.pools.projReused++;
+          m.visible = true;
+          if (m.userData) { m.userData.px = m.userData.py = m.userData.pz = null; }
+        } else { m = makeProjMesh(p); m.userData = m.userData || {}; m.userData.__pool = pk; }
+        S.projMeshes.set(p, m); S.scene.add(m);
+      }
       const py = wy(p.y != null ? p.y : 55) + (p.kind === 'missile' ? 0.2 : 0);
       m.position.set(wx(p.x), py, wz(p.depth));
       if (p.kind === 'shield' || p.kind === 'hammer') { m.rotation.y = (p.spin || 0); }
@@ -813,10 +1091,18 @@
       else { m.rotation.y = (p.vx || 1) >= 0 ? 0 : Math.PI; m.rotation.z = clamp(Math.atan2((p.vd || 0) * DEPTH_Z * 100, Math.abs(p.vx || 800)), -1.2, 1.2) * ((p.vx || 1) >= 0 ? 1 : -1); }
     }
     S.projMeshes.forEach(function (m, p) {
-      if (!seenP.has(p)) { S.scene.remove(m); disposeObj(m); S.projMeshes.delete(p); }
+      if (!seenP.has(p)) {
+        S.scene.remove(m); S.projMeshes.delete(p);
+        const pk = m.userData && m.userData.__pool;
+        if (pk) {
+          const pool = S.projPool[pk] || (S.projPool[pk] = []);
+          if (pool.length < 24) { m.visible = false; pool.push(m); }
+          else disposeObj(m);
+        } else disposeObj(m);
+      }
     });
 
-    /* ---- 장판(텔레그래프) ---- */
+    /* ---- 장판(텔레그래프) — 공유 지오메트리 + 3D 입체 경고 ---- */
     const seenA = {};
     for (let i = 0; i < B.areas.length; i++) {
       const a = B.areas[i]; seenA[a.id] = true;
@@ -826,7 +1112,8 @@
         let mesh, extra = null;
         if (a.shape === 'rect') {
           const mat = fxMat(col, 0.32, false); mat.__fx = true;
-          mesh = new T.Mesh(new T.PlaneGeometry((a.w || 300) / UNIT, (a.hd || 0.3) * DEPTH_Z), mat);
+          mesh = new T.Mesh(fxGeo('plane'), mat);
+          mesh.scale.set((a.w || 300) / UNIT, (a.hd || 0.3) * DEPTH_Z, 1);
           mesh.rotation.x = -Math.PI / 2; mesh.position.set(wx(a.x), 0.03, wz(a.depth));
         } else {
           mesh = flatDisc(col, 0.28, false); mesh.material.__fx = true;
@@ -847,6 +1134,9 @@
     }
     S.areaMeshes.forEach(function (o, id) { if (!seenA[id]) { S.scene.remove(o.mesh); disposeObj(o.mesh); S.areaMeshes.delete(id); } });
 
+    /* ---- v4.0 일반 적 공격 방향/범위 텔레그래프 + 협동 공격 경고 ---- */
+    updateEnemyTelegraphs(B);
+
     /* ---- 이펙트 ---- */
     const seenF = new Set();
     for (let i = 0; i < B.effects.length; i++) {
@@ -859,7 +1149,6 @@
         f = built; f.fx = fx; S.fxObjs.set(fx, f);
         if (!f.preAdded) S.scene.add(f.obj);
       }
-      // follow 대상(보호막 등)
       if (f.follow) {
         const tgt = f.follow;
         f.obj.position.set(wx(tgt.x), 0, wz(tgt.depth));
@@ -868,7 +1157,7 @@
       try { f.update(clamp(p, 0, 1), dt, fx); } catch (e) {}
     }
     S.fxObjs.forEach(function (f, fx) {
-      if (!seenF.has(fx)) { if (f.preAdded) S.scene.remove(f.obj); else S.scene.remove(f.obj); disposeObj(f.obj); S.fxObjs.delete(fx); }
+      if (!seenF.has(fx)) { S.scene.remove(f.obj); disposeObj(f.obj); S.fxObjs.delete(fx); }
     });
     if (S.fxObjs.size > S.stats.fxPeak) S.stats.fxPeak = S.fxObjs.size;
 
@@ -921,6 +1210,77 @@
     S.active = true;
     return true;
   }
+
+  /* ---- v4.0 적 공격 예고(방향 사각/원형 범위) 3D 표시 ---- */
+  function updateEnemyTelegraphs(B) {
+    const seenT = {};
+    function acquire(key) {
+      let g = S.teleMeshes.get(key);
+      if (g) return g;
+      const pool = S.telePool || (S.telePool = []);
+      if (pool.length) { g = pool.pop(); g.obj.visible = true; }
+      else {
+        const grp = new T.Group();
+        const mr = fxMat('#ff5c5c', 0.3, true); const mc = fxMat('#ff5c5c', 0.22, true); const mg = fxMat('#ffb347', 0.8, true); const mt = fxMat('#ffd166', 0.85, true);
+        const rect = new T.Mesh(fxGeo('plane'), mr); rect.rotation.x = -Math.PI / 2; rect.position.y = 0.04; grp.add(rect);
+        const circle = new T.Mesh(fxGeo('disc'), mc); circle.rotation.x = -Math.PI / 2; circle.position.y = 0.038; grp.add(circle);
+        const ring = new T.Mesh(fxGeo('ring'), mg); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.046; grp.add(ring);
+        const tip = new T.Mesh(fxGeo('box'), mt); tip.position.y = 0.05; tip.scale.set(0.12, 0.012, 0.18); grp.add(tip);
+        S.scene.add(grp);
+        g = { obj: grp, rect: rect, circle: circle, ring: ring, tip: tip, mats: { rect: mr, circle: mc, ring: mg, tip: mt } };
+      }
+      S.teleMeshes.set(key, g); return g;
+    }
+    // 개별 적 예고
+    for (let i = 0; i < B.enemies.length; i++) {
+      const e = B.enemies[i];
+      if (e.isBoss || e.dead || !e.telegraph) continue;
+      const tg = e.telegraph;
+      if (!tg || !(tg.t > 0)) continue;
+      const key = 'e' + e.id; seenT[key] = true;
+      const g = acquire(key);
+      const col = tg.kind === 'coop' ? '#ff8a3d' : (e.strongElite ? '#ffd166' : (e.elite ? '#ffb347' : '#ff5c5c'));
+      const prog = clamp(1 - tg.t / Math.max(0.05, tg.dur || 0.5), 0, 1);
+      const pulse = 0.55 + 0.45 * Math.abs(Math.sin(B.time * 14));
+      g.mats.rect.color.set(col); g.mats.circle.color.set(col); g.mats.ring.color.set(col); g.mats.tip.color.set(tg.kind === 'coop' ? '#ffd166' : '#ffffff');
+      g.rect.visible = tg.shape === 'rect'; g.circle.visible = tg.shape === 'circle'; g.ring.visible = tg.shape === 'circle'; g.tip.visible = tg.shape === 'rect';
+      const gx = wx(tg.x), gz = wz(tg.depth);
+      if (tg.shape === 'rect') {
+        const ww = (tg.w || 120) / UNIT, hh = (tg.hd || 0.25) * DEPTH_Z;
+        g.rect.position.set(gx, 0.04, gz); g.rect.scale.set(ww, hh, 1);
+        g.mats.rect.opacity = 0.14 + prog * 0.30 + 0.08 * pulse;
+        const dir = tg.dir || eFacingSign(e);
+        g.tip.position.set(gx + dir * ww / 2, 0.055, gz); g.tip.scale.set(0.12, 0.012, hh * 1.08);
+        g.mats.tip.opacity = 0.45 + 0.5 * pulse;
+      } else {
+        const rr = (tg.r || 90) / UNIT;
+        g.circle.position.set(gx, 0.038, gz); g.circle.scale.set(rr * 2, rr * 2, 1);
+        g.ring.position.set(gx, 0.046, gz); g.ring.scale.set(rr, rr, rr);
+        g.mats.circle.opacity = 0.10 + prog * 0.26; g.mats.ring.opacity = 0.45 + 0.45 * pulse;
+      }
+    }
+    // 협동 공격 경고 링
+    if (B.coop && B.coop.t > 0) {
+      const c = B.coop; const key = 'coop'; seenT[key] = true;
+      const g = acquire(key);
+      const col = '#ff8a3d'; const prog = clamp(1 - c.t / Math.max(0.1, c.dur || 1.2), 0, 1);
+      const pulse = 0.5 + 0.5 * Math.abs(Math.sin(B.time * 15));
+      g.mats.rect.color.set(col); g.mats.circle.color.set(col); g.mats.ring.color.set(col); g.mats.tip.color.set('#ffe066');
+      g.rect.visible = false; g.tip.visible = false; g.circle.visible = true; g.ring.visible = true;
+      const gx = wx(c.x), gz = wz(c.depth); const rr = 1.55 + 0.95 * prog;
+      g.circle.position.set(gx, 0.038, gz); g.circle.scale.set(rr * 2, rr * 2, 1);
+      g.ring.position.set(gx, 0.047, gz); g.ring.scale.set(rr, rr, rr); g.ring.rotation.z = B.time * 1.4;
+      g.mats.circle.opacity = 0.12 + prog * 0.26; g.mats.ring.opacity = 0.5 + 0.45 * pulse;
+    }
+    S.teleMeshes.forEach(function (g, key) {
+      if (!seenT[key]) {
+        g.obj.visible = false; S.teleMeshes.delete(key);
+        const pool = S.telePool || (S.telePool = []);
+        if (pool.length < 16) pool.push(g);
+      }
+    });
+  }
+  function eFacingSign(e) { return (e.facing || -1) >= 0 ? 1 : -1; }
 
   const _colCache = {};
   function _col(hex) {
@@ -1026,10 +1386,12 @@
     if (B.phase === 'intro' && B.isBossIntro && boss) {
       mode = 'bossIntro';
       const bx = wx(boss.x), bdz = wz(boss.depth);
-      const k = clamp(1 - (B.introT || 0) / 2.7, 0, 1);
-      // 초와이드 프로파일에 비례: 와이드 z의 0.62배(세로)·0.80배(가로) 거리에서 보스 쪽으로 푸시인
-      tx = bx - (portrait ? 2.4 : 3.8) - k * 1.2; ty = 1.9 + k * 0.4; tz = bdz + bz * (portrait ? 0.62 : 0.80) - k * 0.9;
-      lx = bx; ly = 2.8 + port * 0.3; lz = bdz; fov = bfov - (portrait ? 11 : 6); speed = 4;
+      const introDur = (boss.cfg && boss.cfg.iw) ? 3.0 : ((boss.profile && (boss.profile.tier === 'final' || boss.profile.tier === 'late')) ? 3.0 : 2.7);
+      const k = clamp(1 - (B.introT || 0) / introDur, 0, 1);
+      // 초와이드 프로파일에 비례 + 보스 등장 컷인 푸시(PHASE 등급별 웅장한 하이앵글)
+      const push = (boss.profile && boss.profile.tier === 'final') ? 1.25 : 1;
+      tx = bx - (portrait ? 2.4 : 3.8) - k * 1.2 * push; ty = 1.9 + k * 0.4; tz = bdz + bz * (portrait ? 0.62 : 0.80) - k * 1.05 * push;
+      lx = bx; ly = 2.8 + port * 0.3; lz = bdz; fov = bfov - (portrait ? 11 : 6) - k * 2.5; speed = 4;
     } else if (isUlt) {
       mode = 'ult';
       const dir = B.ultAnim.dir || facing;
@@ -1061,12 +1423,15 @@
       const bx = wx(boss.x), bdz = wz(boss.depth);
       const mid = (hx + bx) / 2;
       const orbit = Math.sin(t * 0.33);
-      const zoomOut = 1 + 0.09 * dyn;   // 초와이드 기본 거리 기준 비례 줌아웃
-      tx = mid + 0.4 - (2.4 + port * 1.4) * (1 - dyn * 0.35) + orbit * (0.9 + port * 0.45);
-      tz = (hz + bdz) / 2 + bz * (1.14 + port * 0.06) * zoomOut + Math.cos(t * 0.27) * 0.7;
+      // [v4.0] 보스 공격 예고/돌진 시 줌아웃, 강타 순간 줌인 펄스로 타격감 강화
+      const atkKick = (boss.anim === 'ATTACK' ? 0.055 : 0) + (boss.charge ? 0.12 : 0);
+      const zoomOut = 1 + 0.09 * dyn + atkKick;
+      const hitZoom = cam.pulse * 0.9;
+      tx = mid + 0.4 - (2.4 + port * 1.4) * (1 - dyn * 0.35) + orbit * (0.9 + port * 0.45) - hitZoom * 0.35;
+      tz = (hz + bdz) / 2 + bz * (1.14 + port * 0.06) * zoomOut + Math.cos(t * 0.27) * 0.7 - hitZoom * 0.75;
       ty = by * 1.16 * (1 + 0.10 * dyn) + 0.3 + port * 0.3;
       lx = mid + 0.5; ly = 1.65 + port * 0.85; lz = (hz + bdz) / 2;
-      fov = bfov + 2 + dyn * 3; speed = 4.2;
+      fov = bfov + 2 + dyn * 3 - cam.pulse * 4.5; speed = 4.2;
     } else {
       // 일반 추격: 3/4 대각 와이드 + 느린 유영 + 적 다수·돌진 시 다이내믹 줌아웃
       mode = 'normal';
@@ -1078,9 +1443,9 @@
       ly = base.lookY + hz * 0.02;
       // 카메라를 전장 왼쪽 위에 두고 오른쪽(적 방향)을 비스듬히 내려다보는 구도
       tx = lx - (base.side + port * 0.25) * (1 - dyn * 0.55) + osc * (0.55 + port * 0.2);
-      tz = hz + bz * zoomOut + crane * 0.35;
-      ty = by * (1 + 0.13 * dyn) + crane * 0.25 + hz * -0.05;
-      fov = bfov + 4 * dyn; speed = 6;
+      tz = hz + bz * zoomOut + crane * 0.35 - cam.pulse * 0.55;
+      ty = by * (1 + 0.13 * dyn) + crane * 0.25 + hz * -0.05 - cam.pulse * 0.12;
+      fov = bfov + 4 * dyn - cam.pulse * 3.5; speed = 6;
       if (rig.isHulk) { ly += 0.55; ty += 0.45; tz += 0.9 + port * 0.9; }
     }
 
@@ -1091,14 +1456,17 @@
     cam.fov += (fov - cam.fov) * Math.min(1, dt * 6);
     cam.mode = mode;
 
-    // 흔들림 (B.cam.shake + 헐크 스텝 + 이벤트)
+    // 흔들림 (B.cam.shake + 헐크 스텝 + 이벤트) — v4.0에서 강도·회전 흔들림 강화
     let sh = (B.cam.shake || 0) + S.extraShake;
     S.extraShake = Math.max(0, S.extraShake - dt * 30);
-    const sx = sh > 0 ? rand(-1, 1) * sh * 0.011 : 0;
-    const sy = sh > 0 ? rand(-1, 1) * sh * 0.009 : 0;
-    const sz = sh > 0 ? rand(-1, 1) * sh * 0.006 : 0;
+    const hitK = clamp(sh / 34, 0, 1.2);
+    cam.pulse += (Math.min(1, hitK) - cam.pulse) * Math.min(1, dt * 14);
+    if (cam.pulse < 0.001) cam.pulse = 0;
+    const sx = sh > 0 ? rand(-1, 1) * sh * 0.014 : 0;
+    const sy = sh > 0 ? rand(-1, 1) * sh * 0.012 : 0;
+    const sz = sh > 0 ? rand(-1, 1) * sh * 0.008 : 0;
     // 피치/롤 각도 흔들림
-    const roll = sh > 0 ? rand(-1, 1) * sh * 0.0022 : 0;
+    const roll = sh > 0 ? rand(-1, 1) * sh * 0.0032 : 0;
 
     S.camera.position.set(cam.x + sx, cam.y + sy, cam.z + sz);
     S.camera.fov = cam.fov; S.camera.updateProjectionMatrix();
@@ -1133,13 +1501,21 @@
   }
 
   function getInfo() {
+    let pools = { enemy: 0, proj: 0, tele: 0 };
+    try { Object.keys(S.enemyRigPool).forEach(function (k) { pools.enemy += S.enemyRigPool[k].length; }); Object.keys(S.projPool).forEach(function (k) { pools.proj += S.projPool[k].length; }); pools.tele = (S.telePool || []).length; } catch (e) {}
     return {
       supported: S.supported, active: S.active, frames: S.stats.frames,
       heroId: S.heroId, heroMeshes: S.stats.heroMeshes, hulkRendered: S.stats.hulkRendered, hulkHeight: S.stats.hulkHeight || 0,
       enemyRigs: S.enemyRigs.size, fx: S.fxObjs.size, fxPeak: S.stats.fxPeak, camMode: S.cam.mode,
       canvas: { w: S.canvas ? S.canvas.width : 0, h: S.canvas ? S.canvas.height : 0 },
       renderer: S.renderer ? (S.renderer.info && S.renderer.info.render ? { calls: S.renderer.info.render.calls, triangles: S.renderer.info.render.triangles } : null) : null,
-      cam: S.camera ? { x: S.camera.position.x, y: S.camera.position.y, z: S.camera.position.z, fov: S.camera.fov, lx: S.cam.lx, ly: S.cam.ly, lz: S.cam.lz, dyn: S.cam.dyn, view: S.cam.view, aspect: S.W / Math.max(1, S.H) } : null
+      cam: S.camera ? { x: S.camera.position.x, y: S.camera.position.y, z: S.camera.position.z, fov: S.camera.fov, lx: S.cam.lx, ly: S.cam.ly, lz: S.cam.lz, dyn: S.cam.dyn, view: S.cam.view, aspect: S.W / Math.max(1, S.H), pulse: S.cam.pulse || 0 } : null,
+      quality: S.quality, userQuality: S.userQuality, qualityEff: S.qualityEff, lowEnd: !!S.lowEnd, autoAdjusted: !!S.autoAdjusted,
+      autoReason: S.autoReason || '', autoLevel: S.autoLevel, autoDisabled: !!S.autoDisabled, gpu: S.gpu || '', fps: S.perf.fps || 0,
+      shadowMap: !!S.shadowsOn, envMap: !!S.envMap, pMax: S.pMax, dpr: S.dpr, pixelRatio: S.renderer ? S.renderer.getPixelRatio() : 1,
+      lights: { key: !!S.keyLight, rim: !!S.rimLight, fill: !!S.fillLight, hero: !!S.heroLight, heroRim: !!S.heroRimLight, bounce: !!S.groundBounce },
+      motions: S.stats.motions, pools: S.stats.pools, poolSizes: pools, bossMeshes: S.stats.bossMeshes, bossFeatures: S.stats.bossFeatures, bossIntro: !!S.stats.bossIntro,
+      telegraphs: S.teleMeshes.size, memory: S.renderer && S.renderer.info && S.renderer.info.memory ? { geometries: S.renderer.info.memory.geometries, textures: S.renderer.info.memory.textures } : null
     };
   }
 
@@ -1147,11 +1523,12 @@
   function refreshEnemy(id) {
     try {
       const r = S.enemyRigs.get(id);
-      if (r) { S.scene.remove(r.root); S.enemyRigs.delete(id); }
+      if (r) { S.scene.remove(r.root); S.enemyRigs.delete(id); if (!r.isBoss && r.poolKey) { const p = S.enemyRigPool[r.poolKey] || (S.enemyRigPool[r.poolKey] = []); if (p.length < 8) p.push(r); } else disposeObj(r.root); }
     } catch (e) {}
   }
   global.Battle3D = {
     init: init, resize: resize, reset: reset, render: render, getInfo: getInfo, refreshEnemy: refreshEnemy,
+    setUserQuality: setUserQuality, autoDisable: autoDisable, forceQuality: forceQuality, applyQuality: applyQuality,
     available: function () { return init(); },
     isActive: function () { return S.supported && S.active; },
     _state: S
