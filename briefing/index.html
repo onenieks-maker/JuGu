@@ -7,7 +7,7 @@
 <title>IWAP · ITP 발표 브리핑 — 폐수처리장 AI 스마트 관제 · 수질 예측 시스템</title>
 <style>
 /* ══════════════════════════════════════════════════════════════
-   IWAP · ITP 월요일 발표 웹 브리핑 (16:9 · 8슬라이드)
+   IWAP · ITP 월요일 발표 웹 브리핑 (16:9 · 7슬라이드)
    - 1280×720 논리 캔버스를 화면에 맞게 transform:scale 로 확대/축소
    ══════════════════════════════════════════════════════════════ */
 :root{
@@ -49,7 +49,7 @@ img{display:block;}
 .tbtn kbd{font-family:inherit;font-size:9px;font-weight:700;color:var(--dim);border:1px solid var(--line);
   border-radius:4px;padding:0 4px;line-height:14px;background:#0c1730;}
 #progress{position:fixed;left:0;top:var(--topH);height:2px;background:linear-gradient(90deg,var(--emer),var(--cyan));
-  z-index:41;width:12.5%;transition:width .25s ease;}
+  z-index:41;width:14.2857%;transition:width .25s ease;}
 
 /* ── 무대(16:9 스테이지) ─────────────────────────────── */
 #viewport{position:fixed;left:0;right:0;top:var(--topH);bottom:var(--botH);overflow:hidden;
@@ -184,31 +184,7 @@ img{display:block;}
 .stat .v{font-size:17px;font-weight:800;line-height:1.2;}
 .stat .l{font-size:8.5px;color:var(--muted);margin-top:1px;}
 
-/* ══════════ S6 3분 큐시트 ══════════ */
-.cues{position:absolute;left:64px;right:64px;top:150px;display:grid;grid-template-columns:repeat(4,272px);gap:21px;}
-.cue{position:relative;height:372px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px 0;overflow:hidden;}
-.cue .topbar{position:absolute;left:0;top:0;right:0;height:6px;}
-.cue .time{font-size:19px;font-weight:800;line-height:1.2;margin-top:2px;}
-.cue .ct{font-size:13.5px;font-weight:800;margin-top:4px;}
-.cue .sep{height:1px;background:var(--line);margin:10px 0 10px;}
-.cue ul{margin:0;padding:0;list-style:none;}
-.cue li{font-size:10.5px;color:var(--muted);line-height:1.45;margin-bottom:7px;}
-.cue .ment{position:absolute;left:14px;right:14px;top:218px;height:88px;background:#0e1d36;border:1px solid var(--line);
-  border-radius:10px;padding:8px 12px;}
-.cue .ment b{display:block;font-size:8.5px;font-weight:800;letter-spacing:.8px;margin-bottom:4px;}
-.cue .ment p{margin:0;font-size:9.5px;line-height:1.45;color:var(--text);}
-.cue .cueBtn{position:absolute;left:18px;top:322px;height:30px;min-width:118px;padding:0 14px;border-radius:999px;
-  display:inline-flex;align-items:center;justify-content:center;font-size:9.5px;font-weight:800;
-  background:var(--card2);border:1px solid var(--line);}
-.cue .cueBtn:hover{background:#223057;}
-.cue .cueBtn.em{color:var(--emer);} .cue .cueBtn.cy{color:var(--cyan);} .cue .cueBtn.am{color:var(--amber);} .cue .cueBtn.vi{color:var(--violet);}
-.chkRow{position:absolute;left:64px;right:64px;top:544px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
-.chk{height:86px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 18px 0 30px;position:relative;}
-.chk i{position:absolute;left:16px;top:14px;width:4px;height:54px;border-radius:2px;}
-.chk b{font-size:11px;font-weight:800;}
-.chk p{margin:4px 0 0;font-size:10.5px;color:var(--muted);line-height:1.35;}
-
-/* ══════════ S7 기대효과 & 로드맵 ══════════ */
+/* ══════════ S6 기대효과 & 로드맵 ══════════ */
 .s7-l{position:absolute;left:64px;top:142px;width:546px;}
 .s7-r{position:absolute;left:644px;top:142px;width:572px;}
 .secT{font-size:14px;font-weight:800;margin:0 0 10px;}
@@ -231,7 +207,7 @@ img{display:block;}
 .step .s{font-size:10px;color:var(--dim);margin-top:4px;}
 .step .dn{position:absolute;left:0;right:0;bottom:-22px;text-align:center;font-size:10px;color:var(--dim);z-index:2;}
 
-/* ══════════ S8 Q&A ══════════ */
+/* ══════════ S7 Q&A ══════════ */
 .s8-sums{position:absolute;left:64px;right:64px;top:146px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
 .sum{position:relative;height:158px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px 0;overflow:hidden;}
 .sum i.top{position:absolute;left:0;top:0;right:0;height:5px;}
@@ -358,7 +334,7 @@ img{display:block;}
   #rotateHint{display:block;}
 }
 
-/* ── 인쇄 (16:9 슬라이드 8장) ────────────────────────── */
+/* ── 인쇄 (16:9 슬라이드 7장) ────────────────────────── */
 @page{size:13.333in 7.5in;margin:0;}
 @media print{
   html,body{overflow:visible;background:#fff;height:auto;}
@@ -368,7 +344,7 @@ img{display:block;}
   .slide{display:block !important;position:relative;width:1280px;height:720px;page-break-after:always;break-after:page;animation:none !important;
     -webkit-print-color-adjust:exact;print-color-adjust:exact;}
   .slide:last-child{page-break-after:auto;break-after:auto;}
-  .demoBtn,.cueBtn{box-shadow:none;}
+  .demoBtn{box-shadow:none;}
 }
 </style>
 </head>
@@ -403,15 +379,15 @@ img{display:block;}
     </div>
     <div class="s1-date">2026.12.21 (월) · 내부 발표 (수비올㈜)</div>
     <div class="s1-main">
-      <div class="s1-kicker">MONDAY BRIEFING · 3분 라이브 시연 포함</div>
+      <div class="s1-kicker">MONDAY BRIEFING · 라이브 시연 연동</div>
       <h1>폐수처리장 AI 스마트 관제<br>수질 예측 시스템</h1>
       <div class="s1-name"><span class="e">IWAP</span><span class="dot">·</span><span class="c">ITP</span></div>
       <div class="s1-bar"></div>
-      <p class="s1-sub">법적일지 실데이터 7,744건 기반 3D 디지털 트윈 관제<br>방류수 TOC 선제 예측 · 3분 라이브 시연</p>
+      <p class="s1-sub">법적일지 실데이터 7,744건 기반 3D 디지털 트윈 관제<br>방류수 TOC 선제 예측 · 라이브 시연 연동</p>
       <div class="s1-chips">
         <span class="chip em">IWAP 3D 이상예지 v2.0</span>
         <span class="chip cy">ITP TOC 예측 R² 0.970</span>
-        <span class="chip am">LIVE DEMO 3:00</span>
+        <span class="chip am">LIVE DEMO</span>
       </div>
     </div>
     <div class="s1-preview">
@@ -419,7 +395,7 @@ img{display:block;}
       <div class="s1-cap1">실화면 · IWAP 3D 디지털 트윈 (WebGL 홀로그램 관제)</div>
       <div class="s1-cap2">＋ ITP 시연 모드 · 방류수 TOC 예측 관제 (S5)</div>
     </div>
-    <div class="foot"><span>수비올㈜ · HF 폐수처리장 (200 m³/day) · 환경 엔지니어링</span><span><b>01</b> / 08</span></div>
+    <div class="foot"><span>수비올㈜ · HF 폐수처리장 (200 m³/day) · 환경 엔지니어링</span><span><b>01</b> / 07</span></div>
   </section>
 
   <!-- ════════ S2 도입 배경 ════════ -->
@@ -457,9 +433,9 @@ img{display:block;}
       <div class="kpiBox"><div class="v em">7,744건</div><div class="l">법적일지 실측 데이터 · 12태그 · 352일</div></div>
       <div class="kpiBox"><div class="v cy">19개 설비</div><div class="l">3D 디지털 트윈 공정 관제</div></div>
       <div class="kpiBox"><div class="v vi">R² 0.970</div><div class="l">방류수 TOC 예측 모델 (OLS)</div></div>
-      <div class="kpiBox"><div class="v am">3분</div><div class="l">IWAP · ITP 라이브 시연</div></div>
+      <div class="kpiBox"><div class="v am">LIVE</div><div class="l">IWAP · ITP 라이브 시연</div></div>
     </div>
-    <div class="foot"><span>IWAP · ITP 발표자료 · 2026.12.21 (월) · 수비올㈜ HF 폐수처리장 (200 m³/day) · 내부 회의용</span><span><b>02</b> / 08</span></div>
+    <div class="foot"><span>IWAP · ITP 발표자료 · 2026.12.21 (월) · 수비올㈜ HF 폐수처리장 (200 m³/day) · 내부 회의용</span><span><b>02</b> / 07</span></div>
   </section>
 
   <!-- ════════ S3 시스템 아키텍처 ════════ -->
@@ -531,7 +507,7 @@ Isolation Forest</div></div>
         <a class="miniPill cy" href="../itp/" target="_blank" rel="noopener">ITP →</a>
       </div>
     </div>
-    <div class="foot"><span>IWAP · ITP 발표자료 · 2026.12.21 (월) · 수비올㈜ HF 폐수처리장 (200 m³/day) · 내부 회의용</span><span><b>03</b> / 08</span></div>
+    <div class="foot"><span>IWAP · ITP 발표자료 · 2026.12.21 (월) · 수비올㈜ HF 폐수처리장 (200 m³/day) · 내부 회의용</span><span><b>03</b> / 07</span></div>
   </section>
 
   <!-- ════════ S4 IWAP 핵심 기능 ════════ -->
@@ -559,7 +535,7 @@ Isolation Forest</div></div>
       <div class="stat"><div class="v cy">10종</div><div class="l">AI 이상징후 시나리오</div></div>
       <div class="stat"><div class="v am">4종</div><div class="l">IES 사고 시뮬레이션</div></div>
     </div>
-    <div class="foot"><span>IWAP · ITP 발표자료 · 2026.12.21 (월) · 수비올㈜ HF 폐수처리장 (200 m³/day) · 내부 회의용</span><span><b>04</b> / 08</span></div>
+    <div class="foot"><span>IWAP · ITP 발표자료 · 2026.12.21 (월) · 수비올㈜ HF 폐수처리장 (200 m³/day) · 내부 회의용</span><span><b>04</b> / 07</span></div>
   </section>
 
   <!-- ════════ S5 ITP 핵심 기능 ════════ -->
@@ -587,68 +563,14 @@ Isolation Forest</div></div>
       <div class="stat"><div class="v em">1~24h</div><div class="l">시간별 TOC 예측 (기본 12h)</div></div>
       <div class="stat"><div class="v vi">60fps</div><div class="l">실시간 시연 모드 · 무지개 게이지</div></div>
     </div>
-    <div class="foot"><span>IWAP · ITP 발표자료 · 2026.12.21 (월) · 수비올㈜ HF 폐수처리장 (200 m³/day) · 내부 회의용</span><span><b>05</b> / 08</span></div>
+    <div class="foot"><span>IWAP · ITP 발표자료 · 2026.12.21 (월) · 수비올㈜ HF 폐수처리장 (200 m³/day) · 내부 회의용</span><span><b>05</b> / 07</span></div>
   </section>
 
-  <!-- ════════ S6 3분 라이브 시연 큐시트 ════════ -->
-  <section class="slide">
-    <div class="hd am">
-      <div class="bar"></div>
-      <div><div class="kicker">05 · LIVE DEMO</div>
-        <h2>3분 라이브 시연 시나리오 (큐시트)</h2>
-        <div class="sub">총 3:00 — IWAP 3D 현황 → LIVE 데모 → ITP 시연 모드 → OFF 복원</div></div>
-    </div>
-    <div class="cues">
-      <div class="cue">
-        <i class="topbar" style="background:var(--amber)"></i>
-        <div class="time" style="color:var(--amber)">0:00 – 0:20</div>
-        <div class="ct">① 오프닝</div>
-        <div class="sep"></div>
-        <ul><li>IWAP · ITP 한 줄 소개</li><li>오늘 시연 순서 안내</li><li>화면: 슬라이드 S1 – S3</li></ul>
-        <div class="ment"><b style="color:var(--amber)">한 줄 멘트</b><p>IWAP은 3D 트윈으로 이상을 먼저 잡고, ITP는 방류수 TOC를 미리 예측합니다.</p></div>
-        <span class="cueBtn am">발표</span>
-      </div>
-      <div class="cue">
-        <i class="topbar" style="background:var(--emer)"></i>
-        <div class="time" style="color:var(--emer)">0:20 – 1:40</div>
-        <div class="ct">② IWAP 3D → LIVE 데모</div>
-        <div class="sep"></div>
-        <ul><li>종합 관제 → 폐수처리시설 현황(3D)</li><li>[실시간] ON → [유입 과부하] 클릭</li><li>경보 · AI 진단 확인 → [정상 운전]</li><li>정지 · 초기화 → 12.40 m³/h 원복 확인</li></ul>
-        <div class="ment"><b style="color:var(--emer)">한 줄 멘트</b><p>3D 현황입니다. 과부하를 주입하면 경보가 먼저 뜨고, 정지하면 12.40으로 돌아옵니다.</p></div>
-        <a class="cueBtn em" href="../iwap/" target="_blank" rel="noopener" style="width:112px;">IWAP 열기 →</a>
-      </div>
-      <div class="cue">
-        <i class="topbar" style="background:var(--cyan)"></i>
-        <div class="time" style="color:var(--cyan)">1:40 – 2:50</div>
-        <div class="ct">③ ITP 시연 모드</div>
-        <div class="sep"></div>
-        <ul><li>[시연 모드] ON → 1× → 2×</li><li>시나리오 '조치선 초과' 선택</li><li>'1h 후 조치' 경보 확인</li><li>[시연 모드 종료] → 4.50 mg/L 복원</li></ul>
-        <div class="ment"><b style="color:var(--cyan)">한 줄 멘트</b><p>시연 모드입니다. 2배속으로 경보를 확인하고, 종료하면 실측 4.50으로 복원됩니다.</p></div>
-        <a class="cueBtn cy" href="../itp/" target="_blank" rel="noopener" style="width:112px;">ITP 열기 →</a>
-      </div>
-      <div class="cue">
-        <i class="topbar" style="background:var(--violet)"></i>
-        <div class="time" style="color:var(--violet)">2:50 – 3:00</div>
-        <div class="ct">④ 마무리</div>
-        <div class="sep"></div>
-        <ul><li>핵심 3줄 요약</li><li>Q&amp;A 전환</li><li>화면: 슬라이드 S7 – S8</li></ul>
-        <div class="ment"><b style="color:var(--violet)">한 줄 멘트</b><p>실데이터 7,744건, 조기 감지, 선제 예측 — 오늘의 세 가지입니다.</p></div>
-        <span class="cueBtn vi">정리</span>
-      </div>
-    </div>
-    <div class="chkRow">
-      <div class="chk"><i style="background:var(--emer)"></i><b style="color:var(--emer)">사전 준비</b><p>브라우저 탭 2개 · 1280×720+ · 알림 OFF</p></div>
-      <div class="chk"><i style="background:var(--cyan)"></i><b style="color:var(--cyan)">복구 확인값</b><p>IWAP 12.40 m³/h · ITP 4.50 mg/L</p></div>
-      <div class="chk"><i style="background:var(--amber)"></i><b style="color:var(--amber)">실패 시 백업</b><p>S4 · S5 스크린샷으로 대체 설명</p></div>
-    </div>
-    <div class="foot"><span>IWAP · ITP 발표자료 · 2026.12.21 (월) · 수비올㈜ HF 폐수처리장 (200 m³/day) · 내부 회의용</span><span><b>06</b> / 08</span></div>
-  </section>
-
-  <!-- ════════ S7 기대 효과 & 로드맵 ════════ -->
+  <!-- ════════ S6 기대 효과 & 로드맵 ════════ -->
   <section class="slide">
     <div class="hd">
       <div class="bar"></div>
-      <div><div class="kicker">06 · 기대 효과 &amp; 로드맵</div>
+      <div><div class="kicker">05 · 기대 효과 &amp; 로드맵</div>
         <h2>사후 대응에서 선제 대응으로 — 전 사업장 확대</h2>
         <div class="sub">IWAP + ITP 통합 관제를 시작으로 사업장별 적용 템플릿을 만듭니다</div></div>
     </div>
@@ -677,14 +599,14 @@ Isolation Forest</div></div>
         <div class="d">현장 피드백 학습 · 예측 모델 재학습 · 자동 제어 연계</div>
         <div class="s">이상 조치 이력 축적 → 운전 조건 자동 보정</div></div>
     </div>
-    <div class="foot"><span>IWAP · ITP 발표자료 · 2026.12.21 (월) · 수비올㈜ HF 폐수처리장 (200 m³/day) · 내부 회의용</span><span><b>07</b> / 08</span></div>
+    <div class="foot"><span>IWAP · ITP 발표자료 · 2026.12.21 (월) · 수비올㈜ HF 폐수처리장 (200 m³/day) · 내부 회의용</span><span><b>06</b> / 07</span></div>
   </section>
 
-  <!-- ════════ S8 Q&A & 핵심 요약 ════════ -->
+  <!-- ════════ S7 Q&A & 핵심 요약 ════════ -->
   <section class="slide s-close">
     <div class="hd">
       <div class="bar"></div>
-      <div><div class="kicker">07 · Q&amp;A</div>
+      <div><div class="kicker">06 · Q&amp;A</div>
         <h2>핵심 요약 &amp; Q&amp;A</h2>
         <div class="sub">세 줄로 정리하면 — 실데이터, 조기 감지, 선제 예측</div></div>
     </div>
@@ -713,7 +635,7 @@ Isolation Forest</div></div>
         <a class="demoBtn cy" href="../itp/" target="_blank" rel="noopener" style="height:34px;font-size:11px;padding:0 14px;">▶ ITP</a>
       </div>
     </div>
-    <div class="foot"><span>IWAP · ITP 발표자료 · 2026.12.21 (월) · 수비올㈜ HF 폐수처리장 (200 m³/day) · 내부 회의용</span><span><b>08</b> / 08</span></div>
+    <div class="foot"><span>IWAP · ITP 발표자료 · 2026.12.21 (월) · 수비올㈜ HF 폐수처리장 (200 m³/day) · 내부 회의용</span><span><b>07</b> / 07</span></div>
   </section>
 
 </div>
@@ -723,7 +645,7 @@ Isolation Forest</div></div>
 <footer id="bottombar">
   <button class="nav" id="btnPrev" type="button" title="이전 슬라이드 (←)">◀ 이전</button>
   <div id="dots" role="tablist" aria-label="슬라이드 이동"></div>
-  <span id="counter">01 / 08</span>
+  <span id="counter">01 / 07</span>
   <button class="nav" id="btnNext" type="button" title="다음 슬라이드 (→)">다음 ▶</button>
   <span id="hint"><b>←/→</b> 이동 · <b>F</b> 전체화면 · <b>N</b> 대본/큐시트 · <b>P</b> 인쇄 · 모바일은 좌우 스와이프</span>
   <button id="btnNotes" type="button" title="발표자 대본·큐시트·예상 Q&A 패널 (N)">📋 발표자 패널</button>
@@ -749,10 +671,10 @@ Isolation Forest</div></div>
     <h3>발표 모드 조작키</h3>
     <table>
       <tr><td><kbd>←</kbd><kbd>→</kbd> / <kbd>Space</kbd></td><td>이전 · 다음 슬라이드</td></tr>
-      <tr><td><kbd>1</kbd>–<kbd>8</kbd> · <kbd>Home</kbd> · <kbd>End</kbd></td><td>슬라이드 바로 이동</td></tr>
+      <tr><td><kbd>1</kbd>–<kbd>7</kbd> · <kbd>Home</kbd> · <kbd>End</kbd></td><td>슬라이드 바로 이동</td></tr>
       <tr><td><kbd>F</kbd></td><td>전체화면 토글 (16:9 발표 화면)</td></tr>
       <tr><td><kbd>N</kbd></td><td>발표자 대본 · 큐시트 · Q&amp;A 패널 토글</td></tr>
-      <tr><td><kbd>P</kbd></td><td>슬라이드 8장 인쇄 / PDF 저장</td></tr>
+      <tr><td><kbd>P</kbd></td><td>슬라이드 7장 인쇄 / PDF 저장</td></tr>
       <tr><td>모바일</td><td>좌우 스와이프 · 하단 ◀/▶ 버튼</td></tr>
       <tr><td>라이브 시연</td><td>상단·슬라이드의 <b>▶ IWAP 시연 / ▶ ITP 시연</b> 버튼 → <code>../iwap/</code> · <code>../itp/</code></td></tr>
       <tr><td>대문 복귀</td><td>상단 <b>🏠 대문</b> → <code>../</code></td></tr>
@@ -784,7 +706,7 @@ Isolation Forest</div></div>
     {t:'S2 · 도입 배경 — 현장 과제 → 선제적 이상예지 · TOC 예측',
      h:'<p><span class="timeTag">0:05 – 0:15</span><b>멘트</b></p>'+
        '<p>“지금은 법적일지가 쌓여도 사후 확인에 그치고, 방류수질은 배출 후에야 압니다. 그래서 실데이터를 그대로 쓰는 두 가지 도구를 만들었습니다.”</p>'+
-       '<h4>포인트</h4><p>AS-IS 4가지(수기 일지·사후 확인·사후 수질·경험 의존) → TO-BE 4가지(3D 트윈·조기 감지·TOC 시간별 예측·보고서 자동화). 하단 수치 <b>7,744건 · 19개 설비 · R² 0.970 · 3분</b>은 뒤에서 하나씩 확인.</p>'},
+       '<h4>포인트</h4><p>AS-IS 4가지(수기 일지·사후 확인·사후 수질·경험 의존) → TO-BE 4가지(3D 트윈·조기 감지·TOC 시간별 예측·보고서 자동화). 하단 수치 <b>7,744건 · 19개 설비 · R² 0.970 · LIVE</b>는 뒤에서 하나씩 확인.</p>'},
     {t:'S3 · 시스템 아키텍처 — 현장 데이터에서 관제·예측·보고까지 한 흐름',
      h:'<p><span class="timeTag">0:15 – 0:20</span><b>멘트</b></p>'+
        '<p>“법적일지 7,744건과 센서 계측이 들어오면, IWAP은 3D 트윈으로 이상을 감지·진단하고, ITP는 같은 데이터로 방류수 TOC를 예측합니다. 결과는 대시보드·경보·보고서로 바로 나옵니다.”</p>'+
@@ -806,20 +728,11 @@ Isolation Forest</div></div>
        '<li>시나리오 드롭다운 <b>조치선 초과</b> 선택 → 2~3초 → ’<b>1h 후 조치</b>’ 경보 확인</li>'+
        '<li><b>↩ 시연 모드 종료</b> → 실측 <b>4.50 mg/L</b> 복원 확인</li></ul>'+
        '<p>모델: 실측·예측 물리 단조 모델(OLS) <b>R² 0.970 · MAE 0.270 · RMSE 0.284</b> (표본 31행, 검증 8일). 빠른 선택 칩 <b>1h·3h·6h·12h·24h</b>(기본 12h).</p>'},
-    {t:'S6 · 3분 라이브 시연 시나리오 (큐시트)',
-     h:'<p><b>총 3:00</b> — 아래 타임라인을 보며 진행합니다.</p>'+
-       '<table class="cueTbl"><tr><th>시간</th><th>구간</th><th>핵심 동작</th></tr>'+
-       '<tr><td>0:00–0:20</td><td>① 오프닝</td><td>S1–S3 소개</td></tr>'+
-       '<tr class="em"><td>0:20–1:40</td><td>② IWAP</td><td>폐수처리시설 현황(3D) → 실시간 ON → 유입 과부하 → 경보·AI 진단 → 실시간 OFF → <b>12.40 m³/h</b></td></tr>'+
-       '<tr class="cy"><td>1:40–2:50</td><td>③ ITP</td><td>🖥️ 시연 모드 → 1× → 2× → 조치선 초과 → <b>1h 후 조치</b> → ↩ 시연 모드 종료 → <b>4.50 mg/L</b></td></tr>'+
-       '<tr><td>2:50–3:00</td><td>④ 마무리</td><td>핵심 3줄 요약 → Q&amp;A (S7–S8)</td></tr></table>'+
-       '<p>카드의 <b>IWAP 열기 → / ITP 열기 →</b> 버튼으로 해당 라이브 화면을 바로 열 수 있습니다.</p>'+
-       '<p><b>실패 시</b>: S4·S5 스크린샷으로 대체 설명 · 네트워크 끊김 시 피클 미니앱 IWAP·ITP 실행.</p>'},
-    {t:'S7 · 기대 효과 & 로드맵 — 사후 대응에서 선제 대응으로',
+    {t:'S6 · 기대 효과 & 로드맵 — 사후 대응에서 선제 대응으로',
      h:'<p><span class="timeTag">2:50 – 2:57</span><b>멘트</b></p>'+
        '<p>“기대 효과는 네 가지입니다. 이상을 먼저 잡고, 방류수 TOC를 최대 24시간 전에 예측해 골든타임을 확보하고, 보고서를 자동화하고, 실데이터와 법적기준에 근거해 신뢰성을 확보합니다.”</p>'+
        '<h4>로드맵</h4><p>STEP 1 단기(IWAP+ITP 통합 관제) → STEP 2 중기(전 사업장 확대 템플릿) → STEP 3 장기(현장 피드백 학습·모델 재학습·자동 제어 연계).</p>'},
-    {t:'S8 · 핵심 요약 & Q&A',
+    {t:'S7 · 핵심 요약 & Q&A',
      h:'<p><span class="timeTag">2:57 – 3:00</span><b>마무리 멘트</b></p>'+
        '<p>“정리하면 — 법적일지 실데이터 7,744건의 3D 관제, 10종 AI 이상징후 조기 감지, R² 0.970의 최대 24시간 전 TOC 예측. 이상은 미리 잡고, 방류수질은 미리 보고, 조치는 골든타임 안에 하겠습니다. 감사합니다.”</p>'+
        '<h4>바로 답할 3가지</h4><p>· 데이터 출처: 회사 법적일지 실측 7,744건 · 12태그 · 352일<br>· 정확도: R² 0.970 · MAE 0.270 mg/L (OLS, 검증 8일)<br>· 확대: 법적일지·센서 매핑 템플릿으로 순차 확대</p>'+
@@ -838,7 +751,7 @@ Isolation Forest</div></div>
     '<tr><td>0:00–0:20</td><td>① 오프닝</td><td>S1–S3 · 한 줄 소개, 순서 안내</td></tr>'+
     '<tr class="em"><td>0:20–1:40</td><td>② IWAP 3D → LIVE</td><td>종합 관제 → <b>폐수처리시설 현황</b> → <b>실시간 OFF</b> → <b>유입 과부하</b> → 경보·AI 진단 → <b>실시간 ON</b> → <b>12.40 m³/h</b> 복원</td></tr>'+
     '<tr class="cy"><td>1:40–2:50</td><td>③ ITP 시연 모드</td><td><b>🖥️ 시연 모드</b> → <b>1×</b> → <b>2×</b> → 시나리오 <b>조치선 초과</b> → <b>1h 후 조치</b> → <b>↩ 시연 모드 종료</b> → <b>4.50 mg/L</b></td></tr>'+
-    '<tr><td>2:50–3:00</td><td>④ 마무리</td><td>핵심 3줄 요약 → Q&amp;A (S7–S8)</td></tr></table>'+
+    '<tr><td>2:50–3:00</td><td>④ 마무리</td><td>핵심 3줄 요약 → Q&amp;A (S6–S7)</td></tr></table>'+
     '<h4>구간별 멘트</h4>'+
     '<p><b>① “IWAP은 3D 트윈으로 이상을 먼저 잡고, ITP는 방류수 TOC를 미리 예측합니다.”</b></p>'+
     '<p><b>② “3D 현황입니다. 과부하를 주입하면 경보가 먼저 뜨고, 정지하면 12.40으로 돌아옵니다.”</b></p>'+
