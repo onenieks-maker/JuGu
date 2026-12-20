@@ -1990,7 +1990,7 @@
             <div class="legend-aura" id="legendAura"></div>
             <div class="shiny-aura" id="shinyAura"></div>
             <div class="cp-badge hidden" id="cpBadge">CP <span id="cpVal">0</span></div>
-            <div class="catch-rate hidden" id="catchRate">포획률 15%</div>
+            <div class="catch-rate hidden" id="catchRate">포획률 40%</div>
             <div class="ring-outer"></div>
             <div class="ring-inner" id="reticle"></div>
             <div id="pokeSvgHost"></div>
@@ -2030,22 +2030,22 @@
       <div class="ball-selector">
         <button class="ball-opt selected" data-ball="poke" id="optPoke">
           <span>🔴 몬스터볼</span>
-          <small><span class="rate">15%</span> · 무제한</small>
+          <small><span class="rate">40%</span> · 무제한</small>
         </button>
         <button class="ball-opt" data-ball="super" id="optSuper">
           <span>🔵 슈퍼볼</span>
-          <small><span class="rate">20%</span> · <b id="superCnt">3</b>개</small>
+          <small><span class="rate">60%</span> · <b id="superCnt">3</b>개</small>
         </button>
         <button class="ball-opt" data-ball="hyper" id="optHyper">
           <span>🟡 하이퍼볼</span>
-          <small><span class="rate">30%</span> · <b id="hyperCnt">1</b>개</small>
+          <small><span class="rate">80%</span> · <b id="hyperCnt">1</b>개</small>
         </button>
         <button class="ball-opt" data-ball="master" id="optMaster">
           <span>🟣 마스터볼</span>
-          <small><span class="rate">55%</span> · <b id="masterCnt">1</b>개</small>
+          <small><span class="rate">90%</span> · <b id="masterCnt">1</b>개</small>
         </button>
       </div>
-      <div class="rate-hint" id="rateHint">몬스터볼 기본 15% · 완벽 타이밍 +6% · 라즈열매 +8%</div>
+      <div class="rate-hint" id="rateHint">몬스터볼 기본 40% · 잘 맞히고 열매를 주면 최대 64%</div>
       <div class="action-row">
         <button class="btn-main" id="mainActionBtn">🌿 풀숲 흔들기!</button>
         <button class="btn-sub hidden" id="runBtn">🏃 도망</button>
@@ -3330,11 +3330,11 @@ const DEX_TOTAL = POKEDEX.length;
 
 /* =========================================================
    포획 확률 — 볼 기본값
-   몬스터볼 15% · 슈퍼볼 20% · 하이퍼볼 30% · 마스터볼 55%
+   몬스터볼 40% · 슈퍼볼 60% · 하이퍼볼 80% · 마스터볼 90%
    기본값은 어떤 보정으로도 내려가지 않고, 보너스는 위로만 더해집니다.
    ========================================================= */
-const BALL_BASE_RATE = { poke: 0.15, super: 0.20, hyper: 0.30, master: 0.55 };
-const BALL_RATE_CAP = { poke: 0.45, super: 0.50, hyper: 0.60, master: 0.85 };
+const BALL_BASE_RATE = { poke: 0.40, super: 0.60, hyper: 0.80, master: 0.90 };
+const BALL_RATE_CAP = { poke: 0.70, super: 0.90, hyper: 0.99, master: 0.99 };
 const BONUS_ACCURACY = { excellent: 0.10, great: 0.07, nice: 0.04, risky: 0.0 };
 const BONUS_RING = { perfect: 0.06, good: 0.03, none: 0.0 };
 const BONUS_BERRY = 0.08;
@@ -3674,13 +3674,13 @@ function guerrillaChance() {
 const MILESTONES = [
   { n: 10, id: "m10", name: "견습 트레이너", icon: "🥚", dust: 400, ball: "super" },
   { n: 25, id: "m25", name: "풀숲의 친구", icon: "🌿", dust: 700, ball: "super" },
-  { n: 50, id: "m50", name: "숲의 수호자", icon: "🌳", dust: 1200, ball: "hyper" },
+  { n: 50, id: "m50", name: "숲의 수호자", icon: "🌳", dust: 1200, ball: "super" },
   { n: 80, id: "m80", name: "베테랑 트레이너", icon: "🎽", dust: 1800, ball: "hyper" },
-  { n: 120, id: "m120", name: "포켓몬 박사", icon: "🔬", dust: 2600, ball: "master" },
-  { n: 160, id: "m160", name: "전설의 사냥꾼", icon: "👑", dust: 3600, ball: "master" },
-  { n: 200, id: "m200", name: "명예의 전당", icon: "🏆", dust: 5000, ball: "master" },
-  { n: 241, id: "m241", name: "도감 마스터", icon: "🌈", dust: 9999, ball: "master" },
-  { n: 300, id: "m300", name: "도감 연구원", icon: "🔭", dust: 7500, ball: "master" },
+  { n: 120, id: "m120", name: "포켓몬 박사", icon: "🔬", dust: 2600, ball: "super" },
+  { n: 160, id: "m160", name: "전설의 사냥꾼", icon: "👑", dust: 3600, ball: "hyper" },
+  { n: 200, id: "m200", name: "명예의 전당", icon: "🏆", dust: 5000, ball: "super" },
+  { n: 241, id: "m241", name: "도감 마스터", icon: "🌈", dust: 9999, ball: "hyper" },
+  { n: 300, id: "m300", name: "도감 연구원", icon: "🔭", dust: 7500, ball: "super" },
   { n: 400, id: "m400", name: "도감 권위자", icon: "👑", dust: 10000, ball: "master" },
   { n: 450, id: "m450", name: "완전 도감 마스터", icon: "🌟", dust: 15000, ball: "master" }
 ];
@@ -5073,7 +5073,7 @@ async function doThrow(opts) {
   addImpact(opts.to.x, opts.to.y);
   SFX.hit();
 
-  /* 포획 확률 = 볼 기본값(15·20·30·55%) + 정확도·링·열매 보너스(위로만) */
+  /* 포획 확률 = 볼 기본값(40·60·80·90%) + 정확도·링·열매 보너스(위로만) */
   const berryBonus = state.berryFed ? BONUS_BERRY : 0;
   const rate = catchRateOf(ballKind, accBonus, ringBonus, berryBonus);
   const ratePct = Math.round(rate * 100);
@@ -5157,8 +5157,8 @@ async function onCaught(hitX, hitY) {
   state.dust += dust;
   state.berries = Math.min(9, state.berries + 2);
   if (state.streak % 3 === 0) state.superBalls++;
-  if (state.streak % 4 === 0) state.hyperBalls++;
-  if (state.streak % 5 === 0) state.masterBalls++;
+  if (state.streak % 8 === 0) state.hyperBalls++;
+  if (state.streak % 20 === 0) state.masterBalls++;
   addFever(isShiny ? 30 : 20);
   saveExtra();
   saveState();
@@ -5185,8 +5185,8 @@ async function onCaught(hitX, hitY) {
     (fever ? " 🔥x2" : "") +
     (isShiny ? " · ✨이로치 보너스" : "") +
     (state.streak % 3 === 0 ? " · 🔵 슈퍼볼 +1" : "") +
-    (state.streak % 4 === 0 ? " · 🟡 하이퍼볼 +1" : "") +
-    (state.streak % 5 === 0 ? " · 🟣 마스터볼 +1" : "");
+    (state.streak % 8 === 0 ? " · 🟡 하이퍼볼 +1" : "") +
+    (state.streak % 20 === 0 ? " · 🟣 마스터볼 +1" : "");
   showBanner(kicker, poke.name + (isShiny ? " ✨" : ""), rewardTxt, isShiny ? "#fde047" : (isNew ? "#fde68a" : "#bbf7d0"));
 
   await wait(1750);
@@ -5254,7 +5254,7 @@ function feedBerry() {
   setTimeout(function () {
     if (berry.parentNode) berry.parentNode.removeChild(berry);
     floatHearts(c.x, c.y);
-    toast("🍓 라즈열매! 포획률 +18%");
+    toast("🍓 라즈열매! 포획률 +8%");
   }, 520);
 
   $("hintLine").classList.add("hidden");
@@ -5777,13 +5777,13 @@ function tagWin() {
   state.score += gain;
   state.dust += 120;
   state.superBalls++;
-  if (state.tagWins % 2 === 0) state.hyperBalls++;
+  if (state.tagWins % 5 === 0) state.hyperBalls++;
   saveState();
   renderTop();
   tagRender();
   SFX.win();
   burstStars(pokeCenter().x, pokeCenter().y, 24);
-  tagLog("🎉 태그배틀 승리! " + state.tagWins + "승 달성 · +" + gain + "점 · ✨120 · 🔵1" + (state.tagWins % 2 === 0 ? " · 🟡 하이퍼볼1" : ""));
+  tagLog("🎉 태그배틀 승리! " + state.tagWins + "승 달성 · +" + gain + "점 · ✨120 · 🔵1" + (state.tagWins % 5 === 0 ? " · 🟡 하이퍼볼1" : ""));
   flashScreen("#bbf7d0");
   missionTick("tag", 1);
   setTimeout(tagGetChance, 620);
@@ -6878,13 +6878,13 @@ function winBattle() {
   missionTick("battle", 1);
   state.superBalls++;
   state.berries = Math.min(9, state.berries + 1);
-  if (state.battleWins % 2 === 0) state.hyperBalls++;
-  if (state.battleWins % 3 === 0) state.masterBalls++;
+  if (state.battleWins % 5 === 0) state.hyperBalls++;
+  if (state.battleWins % 20 === 0) state.masterBalls++;
   saveState();
   renderTop();
   updateBattleHp();
   SFX.win();
-  const bonusTxt = (state.battleWins % 6 === 0) ? "슈퍼볼+1 & 하이퍼볼+1 & 마스터볼+1!" : (state.battleWins % 3 === 0 ? "슈퍼볼+1 & 마스터볼+1!" : (state.battleWins % 2 === 0 ? "슈퍼볼+1 & 하이퍼볼+1!" : "슈퍼볼+1!"));
+  const bonusTxt = (state.battleWins % 20 === 0) ? "슈퍼볼+1 & 하이퍼볼+1 & 마스터볼+1!" : (state.battleWins % 5 === 0 ? "슈퍼볼+1 & 하이퍼볼+1!" : "슈퍼볼+1!");
   $("battleLog").textContent = "🎉 " + state.battleWins + "연승 달성! " + bonusTxt + " (+" + gain + "점)";
   $("bossWarn").style.display = "none";
   state.battleBusy = false;
@@ -7423,11 +7423,11 @@ renderSoundBtns();
     charm: { name: "승리의부적", ico: "🏅", price: 2600, desc: "급소 확률과 무관하게 추가타 +10%", atk: 0.10 }
   };
   var SHOP_BALLS = [
-    { id: "super1", ico: "🔵", nm: "슈퍼볼 ×1", price: 300, kind: "super", n: 1, ds: "포획률 20%" },
+    { id: "super1", ico: "🔵", nm: "슈퍼볼 ×1", price: 300, kind: "super", n: 1, ds: "포획률 60%" },
     { id: "super5", ico: "🔵", nm: "슈퍼볼 ×5", price: 1300, kind: "super", n: 5, ds: "묶음 할인" },
-    { id: "hyper1", ico: "🟡", nm: "하이퍼볼 ×1", price: 900, kind: "hyper", n: 1, ds: "포획률 30%" },
-    { id: "hyper3", ico: "🟡", nm: "하이퍼볼 ×3", price: 2400, kind: "hyper", n: 3, ds: "묶음 할인" },
-    { id: "master1", ico: "🟣", nm: "마스터볼 ×1", price: 4000, kind: "master", n: 1, ds: "포획률 55%" },
+    { id: "hyper1", ico: "🟡", nm: "하이퍼볼 ×1", price: 3000, kind: "hyper", n: 1, ds: "포획률 80%" },
+    { id: "hyper3", ico: "🟡", nm: "하이퍼볼 ×3", price: 8100, kind: "hyper", n: 3, ds: "묶음 할인" },
+    { id: "master1", ico: "🟣", nm: "마스터볼 ×1", price: 15000, kind: "master", n: 1, ds: "포획률 90%" },
     { id: "berry5", ico: "🍓", nm: "라즈열매 ×5", price: 260, kind: "berry", n: 5, ds: "포획률 +8% (최대 9개)" }
   ];
 
@@ -7490,11 +7490,12 @@ renderSoundBtns();
   E.claimDaily = function () {
     var t = todayKey();
     if (daily.date === t) { etoast("오늘 상자는 이미 받았어요! 내일 또 와요", "gold"); return; }
-    var r = Math.abs(hashStr(t)) % 4;
+    var r = Math.abs(hashStr(t)) % 100;
     var msg;
-    if (r === 0) { state.superBalls += 3; msg = "🔵 슈퍼볼 ×3"; }
-    else if (r === 1) { state.hyperBalls += 1; state.berries = Math.min(9, state.berries + 3); msg = "🟡 하이퍼볼 ×1 · 🍓 ×3"; }
-    else if (r === 2) { state.dust += 600; msg = "✨ 별의모래 600"; }
+    if (r < 50) { state.superBalls += 2; msg = "🔵 슈퍼볼 ×2"; }
+    else if (r < 72) { state.dust += 600; msg = "✨ 별의모래 600"; }
+    else if (r < 88) { state.berries = Math.min(9, state.berries + 3); msg = "🍓 라즈열매 ×3"; }
+    else if (r < 98) { state.hyperBalls += 1; msg = "🟡 하이퍼볼 ×1"; }
     else { state.masterBalls += 1; msg = "🟣 마스터볼 ×1"; }
     daily.date = t;
     saveDaily();
@@ -7504,7 +7505,7 @@ renderSoundBtns();
     SFX.catchWin();
     flashScreen("#fde68a");
     burstStars(window.innerWidth / 2, 220, 26);
-    etoast("🎁 오늘의 상자 : " + msg + " (7일 연속이면 보너스!)", "gold");
+    etoast("🎁 오늘의 상자 : " + msg, "gold");
   };
 
   function hashStr(s) {
@@ -7990,7 +7991,7 @@ renderSoundBtns();
       stage.cleared.sort(function (a, b) { return a - b; });
       saveStage();
       state.dust += s.dust;
-      if (n >= 7) state.masterBalls += 1;
+      if (n >= 8) state.masterBalls += 1;
       else if (n >= 5) state.hyperBalls += 1;
       else state.superBalls += 2;
       saveState();
@@ -7998,7 +7999,7 @@ renderSoundBtns();
       E.renderStages();
       E.renderShop();
       setTimeout(function () {
-        showBanner("🏟️ 도장 제패!", s.n + ". " + s.name, "✨" + s.dust + (n >= 7 ? " · 🟣 마스터볼 +1" : n >= 5 ? " · 🟡 하이퍼볼 +1" : " · 🔵 슈퍼볼 +2"), "#fde68a");
+        showBanner("🏟️ 도장 제패!", s.n + ". " + s.name, "✨" + s.dust + (n >= 8 ? " · 🟣 마스터볼 +1" : n >= 5 ? " · 🟡 하이퍼볼 +1" : " · 🔵 슈퍼볼 +2"), "#fde68a");
         setTimeout(hideBanner, 2200);
       }, 420);
       bump("stageClears");
