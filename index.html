@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#0b1020" />
-<meta name="description" content="JuGu Portal — ECO INTELLIGENCE · JUGU · GAME(study) · SUVIOL E-ENGINE · SUVIOL AI RULES" />
+<meta name="description" content="JuGu Portal — ECO INTELLIGENCE · JUGU · JG:BEAT · GAME(study) · BRIEFING · SUVIOL E-ENGINE · SUVIOL AI RULES" />
 <title>JuGu 통합 포털 · ECO INTELLIGENCE</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%BF%3C/text%3E%3C/svg%3E" />
 <style>
@@ -20,6 +20,7 @@
     --jugu: #7cc4ff;
     --beat: #c9a7ff;
     --game: #ffc857;
+    --brief: #34d399;
     --radius: 22px;
   }
   * { box-sizing: border-box; }
@@ -53,18 +54,18 @@
   .head h1 { margin: 0; font-size: 1.42rem; letter-spacing: -0.02em; line-height: 1.2; }
   .head p { margin: 3px 0 0; color: var(--muted); font-size: 0.84rem; }
 
-  /* ── 최상위 3분류: 폴더 2개 + JG:BEAT 바로가기(가운데) + SUVIOL 1줄 바로가기 ── */
+  /* ── 최상위 4칸: JUGU · JG:BEAT · GAME(study) · BRIEFING + SUVIOL 1줄 바로가기 ── */
   .switcher { display: grid; gap: 12px; }
 
-  .folders { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .folders { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 
   .folder-tab {
     --tab-accent: var(--jugu);
     appearance: none;
     position: relative;
-    display: flex; align-items: center; gap: 16px;
+    display: flex; align-items: center; gap: 12px;
     width: 100%; min-width: 0; min-height: 104px;
-    padding: 18px 20px;
+    padding: 16px 14px;
     border-radius: var(--radius);
     border: 1.5px solid rgba(255,255,255,0.16);
     background: var(--card);
@@ -75,19 +76,20 @@
   }
   .folder-tab[data-tab="game"] { --tab-accent: var(--game); }
   .folder-tab.beat { --tab-accent: var(--beat); }
+  .folder-tab.brief { --tab-accent: var(--brief); }
   .folder-tab:hover { background: var(--card-2); border-color: var(--tab-accent); transform: translateY(-1px); }
   .folder-tab:active { transform: scale(.99); }
   .folder-tab:focus-visible, .suviol:focus-visible, a.card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
   .folder-tab .tab-ico {
-    flex: none; width: 62px; height: 62px; border-radius: 17px;
+    flex: none; width: 52px; height: 52px; border-radius: 15px;
     display: grid; place-items: center;
-    font-size: 2.1rem; line-height: 1;
+    font-size: 1.75rem; line-height: 1;
     background: rgba(255,255,255,0.07);
     transition: background .16s ease;
   }
   .folder-tab .tab-txt { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-  .folder-tab strong { font-size: clamp(1.02rem, 2.1vw, 1.3rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; white-space: nowrap; }
+  .folder-tab strong { font-size: clamp(0.86rem, 1.62vw, 1.12rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; white-space: nowrap; }
 
   .folder-tab[aria-selected="true"] {
     border: 2px solid var(--tab-accent);
@@ -196,25 +198,30 @@
   }
 
   /* ── 모바일 ── */
-  @media (max-width: 860px) and (min-width: 721px) {
-    .folder-tab { padding: 16px 14px; gap: 12px; }
-    .folder-tab .tab-ico { width: 52px; height: 52px; border-radius: 15px; font-size: 1.8rem; }
+  @media (max-width: 860px) {
+    .folders { gap: 10px; }
+    .folder-tab {
+      flex-direction: column; align-items: flex-start; justify-content: center;
+      gap: 8px; min-height: 104px; padding: 14px 12px 15px; border-radius: 18px;
+    }
+    .folder-tab .tab-ico { width: 44px; height: 44px; border-radius: 13px; font-size: 1.55rem; }
+    .folder-tab strong { font-size: clamp(0.84rem, 2.05vw, 1.08rem); letter-spacing: -0.03em; }
+    .folder-tab[aria-selected="true"]::after { left: 12px; right: 12px; }
   }
   @media (max-width: 720px) {
     .wrap { padding: 18px 14px calc(30px + env(safe-area-inset-bottom)); }
     .head { margin-bottom: 14px; }
     .head h1 { font-size: 1.3rem; }
-    .folders { gap: 8px; }
+    .folders { gap: 6px; }
     .folder-tab {
-      flex-direction: column; align-items: flex-start; justify-content: center;
-      gap: 8px;
-      min-height: 104px;
-      padding: 12px 10px 13px;
-      border-radius: 18px;
+      gap: 7px;
+      min-height: 98px;
+      padding: 11px 7px 12px;
+      border-radius: 17px;
     }
-    .folder-tab .tab-ico { width: 42px; height: 42px; border-radius: 12px; font-size: 1.45rem; }
-    .folder-tab strong { font-size: clamp(0.72rem, 3.45vw, 1.08rem); letter-spacing: -0.03em; }
-    .folder-tab[aria-selected="true"]::after { left: 10px; right: 10px; }
+    .folder-tab .tab-ico { width: 38px; height: 38px; border-radius: 11px; font-size: 1.35rem; }
+    .folder-tab strong { font-size: clamp(0.66rem, 2.98vw, 0.94rem); letter-spacing: -0.04em; }
+    .folder-tab[aria-selected="true"]::after { left: 7px; right: 7px; }
     .suviol { min-height: 54px; padding: 9px 13px; border-radius: 15px; gap: 10px; }
     .suviol .suv-ico { width: 34px; height: 34px; font-size: 1.1rem; border-radius: 10px; }
     .suviol strong { font-size: 0.96rem; }
@@ -239,11 +246,11 @@
     .txt span { font-size: 0.68rem; }
   }
   @media (max-width: 380px) {
-    .folders { gap: 6px; }
-    .folder-tab { padding: 11px 8px 12px; gap: 7px; min-height: 98px; border-radius: 17px; }
-    .folder-tab .tab-ico { width: 36px; height: 36px; border-radius: 11px; font-size: 1.28rem; }
-    .folder-tab strong { letter-spacing: -0.035em; }
-    .folder-tab[aria-selected="true"]::after { left: 8px; right: 8px; }
+    .folders { gap: 5px; }
+    .folder-tab { padding: 10px 6px 11px; gap: 6px; min-height: 94px; border-radius: 16px; }
+    .folder-tab .tab-ico { width: 34px; height: 34px; border-radius: 10px; font-size: 1.22rem; }
+    .folder-tab strong { font-size: clamp(0.65rem, 2.98vw, 0.86rem); letter-spacing: -0.045em; }
+    .folder-tab[aria-selected="true"]::after { left: 6px; right: 6px; }
     .footer-copy { font-size: 0.68rem; letter-spacing: 0.06em; text-indent: 0.06em; }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -279,6 +286,10 @@
         <span class="tab-ico" aria-hidden="true">🎮</span>
         <span class="tab-txt"><strong>GAME(study)</strong></span>
       </button>
+      <a class="folder-tab brief" id="link-briefing" href="./briefing/" aria-label="BRIEFING — IWAP·ITP 월요일 발표 브리핑 열기">
+        <span class="tab-ico" aria-hidden="true">📊</span>
+        <span class="tab-txt"><strong>BRIEFING</strong></span>
+      </a>
     </div>
 
     <a class="suviol" href="./suviol-e-engine/" aria-label="SUVIOL E-ENGINE — AI 현장 데이터 분석 바로 열기">

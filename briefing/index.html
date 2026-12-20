@@ -1,0 +1,1022 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0a1020">
+<title>IWAP · ITP 발표 브리핑 — 폐수처리장 AI 스마트 관제 · 수질 예측 시스템</title>
+<style>
+/* ══════════════════════════════════════════════════════════════
+   IWAP · ITP 월요일 발표 웹 브리핑 (16:9 · 8슬라이드)
+   - 1280×720 논리 캔버스를 화면에 맞게 transform:scale 로 확대/축소
+   ══════════════════════════════════════════════════════════════ */
+:root{
+  --bg:#0a1020; --card:#13203c; --card2:#18294b; --line:#2a3d66;
+  --text:#f2f6ff; --muted:#a9b8d8; --dim:#7f91b6;
+  --emer:#34d399; --cyan:#22d3ee; --violet:#a78bfa; --amber:#fbbf24; --red:#f87171;
+  --topH:52px; --botH:56px;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;height:100%;background:#05080f;color:var(--text);
+  font-family:"Pretendard","Noto Sans CJK KR","Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",system-ui,-apple-system,sans-serif;
+  -webkit-font-smoothing:antialiased;overflow:hidden;}
+a{color:inherit;text-decoration:none;}
+button{font-family:inherit;}
+img{display:block;}
+
+/* ── 상단 바 ─────────────────────────────────────────── */
+#topbar{position:fixed;left:0;right:0;top:0;height:var(--topH);z-index:40;
+  display:flex;align-items:center;gap:8px;padding:0 14px;
+  background:rgba(8,14,30,.92);border-bottom:1px solid var(--line);backdrop-filter:blur(10px);}
+#topbar .brand{display:flex;align-items:center;gap:9px;margin-right:6px;flex:none;}
+#topbar .mark{width:30px;height:30px;border-radius:9px;background:var(--emer);color:#061022;
+  font-weight:900;font-size:11px;display:grid;place-items:center;letter-spacing:-.3px;}
+#topbar .ttl{font-size:12.5px;font-weight:800;letter-spacing:-.2px;white-space:nowrap;}
+#topbar .ttl small{display:block;font-size:9.5px;font-weight:600;color:var(--muted);margin-top:1px;}
+#topbar .sp{flex:1;}
+.tbtn{display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 11px;border-radius:9px;
+  border:1px solid var(--line);background:var(--card);color:var(--text);font-size:11.5px;font-weight:700;
+  cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,transform .08s;}
+.tbtn:hover{background:var(--card2);border-color:#3c5a92;}
+.tbtn:active{transform:scale(.97);}
+.tbtn.em{border-color:#1e6b57;color:var(--emer);}
+.tbtn.em:hover{background:#0f2b2a;}
+.tbtn.cy{border-color:#1b5a73;color:var(--cyan);}
+.tbtn.cy:hover{background:#0c2533;}
+.tbtn.am{border-color:#6b531b;color:var(--amber);}
+.tbtn.home{background:transparent;}
+.tbtn.on{background:#223057;border-color:#5b82c8;}
+.tbtn kbd{font-family:inherit;font-size:9px;font-weight:700;color:var(--dim);border:1px solid var(--line);
+  border-radius:4px;padding:0 4px;line-height:14px;background:#0c1730;}
+#progress{position:fixed;left:0;top:var(--topH);height:2px;background:linear-gradient(90deg,var(--emer),var(--cyan));
+  z-index:41;width:12.5%;transition:width .25s ease;}
+
+/* ── 무대(16:9 스테이지) ─────────────────────────────── */
+#viewport{position:fixed;left:0;right:0;top:var(--topH);bottom:var(--botH);overflow:hidden;
+  background:radial-gradient(1200px 600px at 50% -10%,#0e1c3a 0%,#05080f 70%);}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:center center;
+  border-radius:10px;overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,.55),0 0 0 1px rgba(90,120,180,.25);}
+.slide{position:absolute;inset:0;width:1280px;height:720px;display:none;overflow:hidden;
+  background:url(./assets/bg_content.png) center/cover no-repeat;color:var(--text);}
+.slide.active{display:block;animation:slideIn .22s ease both;}
+@keyframes slideIn{from{opacity:.35;transform:translateX(10px);}to{opacity:1;transform:none;}}
+.s-title{background-image:url(./assets/bg_title.png);}
+.s-close{background-image:url(./assets/bg_close.png);}
+
+/* 공통 헤더 · 푸터 */
+.hd{position:absolute;left:64px;top:40px;right:64px;display:flex;gap:14px;}
+.hd .bar{width:6px;height:48px;border-radius:3px;background:var(--emer);margin-top:2px;flex:none;}
+.hd .kicker{font-size:10.5px;font-weight:800;letter-spacing:1.6px;color:var(--cyan);line-height:1.2;}
+.hd h2{margin:2px 0 1px;font-size:25.5px;font-weight:800;letter-spacing:-.6px;line-height:1.2;color:var(--text);}
+.hd .sub{font-size:11px;color:var(--muted);line-height:1.3;}
+.hd.cy .bar{background:var(--cyan);} .hd.am .bar{background:var(--amber);} .hd.vi .bar{background:var(--violet);}
+.foot{position:absolute;left:64px;right:64px;bottom:14px;height:26px;border-top:1px solid var(--line);
+  padding-top:8px;display:flex;justify-content:space-between;align-items:flex-start;font-size:9px;color:var(--dim);}
+.foot b{color:var(--muted);font-weight:800;}
+
+/* 공통 칩 · 버튼 */
+.chip{display:inline-flex;align-items:center;height:34px;padding:0 20px;border-radius:999px;
+  font-size:11px;font-weight:800;background:var(--card);border:1px solid var(--line);}
+.chip.em{color:var(--emer);} .chip.cy{color:var(--cyan);} .chip.am{color:var(--amber);} .chip.vi{color:var(--violet);}
+.demoBtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 18px;
+  border-radius:12px;font-size:12.5px;font-weight:800;border:1px solid;transition:transform .08s,filter .15s;}
+.demoBtn:hover{filter:brightness(1.15);} .demoBtn:active{transform:scale(.98);}
+.demoBtn.em{color:#052e22;background:linear-gradient(135deg,#34d399,#22d3ee);border-color:transparent;}
+.demoBtn.cy{color:#042a33;background:linear-gradient(135deg,#22d3ee,#60a5fa);border-color:transparent;}
+.demoBtn.gh{color:var(--text);background:var(--card);border-color:var(--line);}
+.demoBtn span{font-size:10px;font-weight:700;opacity:.72;}
+
+/* ══════════ S1 표지 ══════════ */
+.s1-brand{position:absolute;left:64px;top:52px;display:flex;gap:12px;align-items:center;}
+.s1-logo{width:40px;height:40px;border-radius:11px;background:var(--emer);color:#061022;font-weight:900;font-size:14px;display:grid;place-items:center;}
+.s1-b1{font-size:11.5px;font-weight:800;letter-spacing:.2px;}
+.s1-b2{font-size:10px;color:var(--muted);margin-top:3px;}
+.s1-date{position:absolute;right:64px;top:60px;font-size:10.5px;color:var(--muted);}
+.s1-main{position:absolute;left:96px;top:176px;width:680px;}
+.s1-kicker{font-size:11.5px;font-weight:800;letter-spacing:2px;color:var(--emer);}
+.s1-main h1{margin:10px 0 0;font-size:42px;line-height:1.18;font-weight:800;letter-spacing:-1px;}
+.s1-name{margin-top:8px;font-size:50px;font-weight:900;letter-spacing:-1px;line-height:1.1;display:flex;align-items:center;gap:14px;}
+.s1-name .e{color:var(--emer);} .s1-name .c{color:var(--cyan);} .s1-name .dot{color:var(--text);font-weight:800;font-size:40px;}
+.s1-bar{width:96px;height:4px;border-radius:2px;background:var(--emer);margin:20px 0 16px;}
+.s1-sub{margin:0;font-size:14px;line-height:1.55;color:var(--muted);}
+.s1-chips{display:flex;gap:12px;margin-top:22px;}
+.s1-preview{position:absolute;right:64px;top:206px;width:436px;}
+.s1-preview .frame{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;}
+.s1-preview img{width:420px;height:262.5px;border-radius:7px;border:1px solid var(--line);object-fit:cover;}
+.s1-cap1{margin-top:12px;text-align:right;font-size:9.5px;color:var(--muted);}
+.s1-cap2{margin-top:3px;text-align:right;font-size:9.5px;color:var(--dim);}
+
+/* ══════════ S2 도입 배경 ══════════ */
+.s2-grid{position:absolute;left:64px;right:64px;top:146px;height:388px;display:grid;
+  grid-template-columns:546px 48px 534px;justify-content:space-between;align-items:stretch;}
+.panel{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 24px;height:388px;}
+.panel.tobe{border-color:#1e6b57;}
+.badge{display:inline-flex;align-items:center;height:24px;padding:0 12px;border-radius:999px;font-size:9.5px;font-weight:800;letter-spacing:.5px;}
+.badge.am{color:var(--amber);background:#2a2312;border:1px solid #6b531b;}
+.badge.em{color:var(--emer);background:#102b25;border:1px solid #1e6b57;}
+.panel h3{margin:10px 0 2px;font-size:20px;font-weight:800;letter-spacing:-.4px;}
+.panel .lead{font-size:10.5px;color:var(--dim);}
+.bItem{display:flex;gap:12px;margin-top:16px;}
+.bItem .dot{width:7px;height:7px;border-radius:2px;margin-top:7px;flex:none;background:var(--amber);}
+.bItem.g .dot{background:var(--emer);}
+.bItem .t{font-size:13.5px;font-weight:800;line-height:1.25;}
+.bItem .d{font-size:10.5px;color:var(--muted);line-height:1.4;margin-top:2px;}
+.panel .out{position:absolute;left:24px;bottom:16px;font-size:10px;font-weight:800;color:var(--amber);}
+.panel.tobe .out{color:var(--emer);}
+.arrowC{width:48px;height:48px;border-radius:50%;border:1.5px solid var(--emer);background:var(--card2);
+  display:grid;place-items:center;font-size:20px;font-weight:800;color:var(--emer);align-self:center;justify-self:center;}
+.s2-kpis{position:absolute;left:64px;right:64px;top:552px;display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+.kpiBox{height:86px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 18px;}
+.kpiBox .v{font-size:23px;font-weight:800;line-height:1.15;}
+.kpiBox .l{font-size:9.5px;color:var(--muted);margin-top:3px;}
+.v.em{color:var(--emer);} .v.cy{color:var(--cyan);} .v.vi{color:var(--violet);} .v.am{color:var(--amber);}
+
+/* ══════════ S3 아키텍처 ══════════ */
+.col{position:absolute;top:146px;height:396px;background:var(--card);border:1px solid var(--line);
+  border-radius:16px;overflow:hidden;}
+.colH{height:46px;background:var(--card2);border-bottom:1px solid var(--line);display:flex;align-items:center;
+  padding:0 16px;font-size:12.5px;font-weight:800;}
+.colH.cy{color:var(--cyan);} .colH.bl{color:#60a5fa;} .colH.em{color:var(--emer);} .colH.vi{color:var(--violet);}
+.col .it{padding:10px 16px 0;}
+.col .it + .it{border-top:1px solid var(--line);margin-top:12px;}
+.col .it .t{font-size:11.5px;font-weight:800;line-height:1.25;}
+.col .it .d{font-size:9.5px;color:var(--muted);line-height:1.5;margin-top:4px;white-space:pre-line;}
+.c1{left:64px;width:246px;} .c2{left:351px;width:214px;} .c3{left:607px;width:330px;} .c4{left:976px;width:240px;}
+.arw{position:absolute;top:322px;width:33px;height:34px;border-radius:10px;background:var(--card2);
+  border:1px solid var(--line);display:grid;place-items:center;font-size:11px;font-weight:800;color:var(--cyan);}
+.a1{left:314px;} .a2{left:571px;} .a3{left:942px;color:var(--emer);}
+.eng{margin:14px 14px 0;border-radius:12px;padding:10px 14px;height:158px;}
+.eng.itp{margin-top:10px;height:154px;}
+.eng.iwap{background:#0f2b2a;border:1px solid #1e6b57;}
+.eng.itp{background:#0c2533;border:1px solid #1b5a73;}
+.eng .eh{display:flex;align-items:baseline;gap:8px;}
+.eng .eh b{font-size:15px;font-weight:900;} .eng.iwap .eh b{color:var(--emer);} .eng.itp .eh b{color:var(--cyan);}
+.eng .eh span{font-size:10.5px;font-weight:800;}
+.eng ul{margin:8px 0 0;padding:0;list-style:none;}
+.eng li{font-size:10px;line-height:1.65;color:var(--text);}
+.eng li::before{content:"▪";color:var(--dim);margin-right:6px;font-size:9px;}
+.outCard{position:absolute;left:14px;width:212px;height:76px;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 12px 0 16px;}
+.outCard i{position:absolute;left:0;top:14px;width:4px;height:48px;border-radius:2px;}
+.outCard .t{font-size:11.5px;font-weight:800;}
+.outCard .d{font-size:9.5px;color:var(--muted);margin-top:4px;line-height:1.3;}
+.stripBar{position:absolute;left:64px;right:64px;top:556px;height:62px;background:#0e1d36;border:1px solid var(--line);
+  border-radius:12px;padding:10px 22px;display:flex;align-items:center;justify-content:space-between;}
+.stripBar .t{font-size:12px;font-weight:800;}
+.stripBar .d{font-size:10px;color:var(--muted);margin-top:2px;}
+.stripBar .pills{display:flex;gap:8px;}
+.miniPill{display:inline-flex;align-items:center;justify-content:center;width:88px;height:30px;border-radius:999px;
+  font-size:10px;font-weight:800;background:var(--card);}
+.miniPill.em{color:var(--emer);border:1px solid #1e6b57;} .miniPill.cy{color:var(--cyan);border:1px solid #1b5a73;}
+
+/* ══════════ S4 / S5 핵심 기능 ══════════ */
+.shot{position:absolute;left:56px;top:138px;width:664px;height:421px;background:var(--card);
+  border:1px solid var(--line);border-radius:14px;padding:8px;}
+.shot img{width:648px;height:405px;border-radius:7px;border:1px solid var(--line);object-fit:cover;}
+.shotCap{position:absolute;left:64px;top:564px;font-size:9.5px;color:var(--muted);}
+.blist{position:absolute;left:762px;top:146px;width:454px;}
+.bl{display:flex;gap:12px;margin-bottom:12px;}
+.bl .bd{width:7px;height:7px;border-radius:2px;margin-top:7px;flex:none;background:var(--emer);}
+.bl.cy .bd{background:var(--cyan);}
+.bl .t{font-size:12.5px;font-weight:800;line-height:1.25;}
+.bl .d{font-size:10px;color:var(--muted);line-height:1.4;margin-top:2px;}
+.statRow{position:absolute;left:64px;right:64px;top:596px;display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+.stat{height:56px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:5px 16px;}
+.stat .v{font-size:17px;font-weight:800;line-height:1.2;}
+.stat .l{font-size:8.5px;color:var(--muted);margin-top:1px;}
+
+/* ══════════ S6 3분 큐시트 ══════════ */
+.cues{position:absolute;left:64px;right:64px;top:150px;display:grid;grid-template-columns:repeat(4,272px);gap:21px;}
+.cue{position:relative;height:372px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px 0;overflow:hidden;}
+.cue .topbar{position:absolute;left:0;top:0;right:0;height:6px;}
+.cue .time{font-size:19px;font-weight:800;line-height:1.2;margin-top:2px;}
+.cue .ct{font-size:13.5px;font-weight:800;margin-top:4px;}
+.cue .sep{height:1px;background:var(--line);margin:10px 0 10px;}
+.cue ul{margin:0;padding:0;list-style:none;}
+.cue li{font-size:10.5px;color:var(--muted);line-height:1.45;margin-bottom:7px;}
+.cue .ment{position:absolute;left:14px;right:14px;top:218px;height:88px;background:#0e1d36;border:1px solid var(--line);
+  border-radius:10px;padding:8px 12px;}
+.cue .ment b{display:block;font-size:8.5px;font-weight:800;letter-spacing:.8px;margin-bottom:4px;}
+.cue .ment p{margin:0;font-size:9.5px;line-height:1.45;color:var(--text);}
+.cue .cueBtn{position:absolute;left:18px;top:322px;height:30px;min-width:118px;padding:0 14px;border-radius:999px;
+  display:inline-flex;align-items:center;justify-content:center;font-size:9.5px;font-weight:800;
+  background:var(--card2);border:1px solid var(--line);}
+.cue .cueBtn:hover{background:#223057;}
+.cue .cueBtn.em{color:var(--emer);} .cue .cueBtn.cy{color:var(--cyan);} .cue .cueBtn.am{color:var(--amber);} .cue .cueBtn.vi{color:var(--violet);}
+.chkRow{position:absolute;left:64px;right:64px;top:544px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+.chk{height:86px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 18px 0 30px;position:relative;}
+.chk i{position:absolute;left:16px;top:14px;width:4px;height:54px;border-radius:2px;}
+.chk b{font-size:11px;font-weight:800;}
+.chk p{margin:4px 0 0;font-size:10.5px;color:var(--muted);line-height:1.35;}
+
+/* ══════════ S7 기대효과 & 로드맵 ══════════ */
+.s7-l{position:absolute;left:64px;top:142px;width:546px;}
+.s7-r{position:absolute;left:644px;top:142px;width:572px;}
+.secT{font-size:14px;font-weight:800;margin:0 0 10px;}
+.eff{position:relative;height:108px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px 0 86px;margin-bottom:12px;}
+.eff i.bar{position:absolute;left:0;top:18px;width:5px;height:72px;border-radius:2px;}
+.eff .ico{position:absolute;left:22px;top:32px;width:40px;height:40px;border-radius:12px;background:var(--card2);
+  border:1px solid var(--line);display:grid;place-items:center;font-size:16px;font-weight:800;}
+.eff .t{font-size:15px;font-weight:800;}
+.eff .d{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.35;}
+.eff .tag{position:absolute;right:22px;top:22px;height:24px;padding:0 12px;border-radius:999px;
+  font-size:8.5px;font-weight:800;border:1px solid var(--line);background:var(--card2);display:inline-flex;align-items:center;}
+.eff .tag.em{color:var(--emer);} .eff .tag.cy{color:var(--cyan);} .eff .tag.vi{color:var(--violet);} .eff .tag.am{color:var(--amber);}
+.step{position:relative;height:132px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 22px 0 22px;margin-bottom:26px;}
+.step:last-child{margin-bottom:0;}
+.step .row{display:flex;align-items:center;gap:12px;}
+.step .tag{display:inline-flex;align-items:center;justify-content:center;width:66px;height:24px;border-radius:999px;
+  font-size:9.5px;font-weight:800;background:var(--card2);border:1px solid var(--line);}
+.step .t{font-size:15px;font-weight:800;}
+.step .d{font-size:11.5px;margin-top:10px;}
+.step .s{font-size:10px;color:var(--dim);margin-top:4px;}
+.step .dn{position:absolute;left:0;right:0;bottom:-22px;text-align:center;font-size:10px;color:var(--dim);z-index:2;}
+
+/* ══════════ S8 Q&A ══════════ */
+.s8-sums{position:absolute;left:64px;right:64px;top:146px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+.sum{position:relative;height:158px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px 0;overflow:hidden;}
+.sum i.top{position:absolute;left:0;top:0;right:0;height:5px;}
+.sum .v{font-size:21px;font-weight:800;line-height:1.2;}
+.sum .d{font-size:11px;color:var(--muted);line-height:1.5;margin-top:10px;}
+.s8-qas{position:absolute;left:64px;top:334px;width:716px;}
+.qaRow{height:74px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 22px;margin-bottom:10px;}
+.qaRow b{display:block;font-size:11.5px;font-weight:800;}
+.qaRow span{display:block;font-size:11px;color:var(--muted);margin-top:5px;}
+.s8-thanks{position:absolute;left:812px;top:334px;width:404px;height:320px;border-radius:18px;
+  background:#0e1d36;border:1px solid #1e6b57;text-align:center;padding-top:34px;}
+.s8-thanks .big{font-size:58px;font-weight:900;color:var(--emer);line-height:1.1;letter-spacing:-1px;}
+.s8-thanks .th{font-size:22px;font-weight:800;margin-top:10px;}
+.s8-thanks .bar{width:104px;height:3px;background:var(--emer);border-radius:2px;margin:18px auto 14px;}
+.s8-thanks .m{font-size:11px;font-weight:800;color:var(--muted);}
+.s8-thanks .s{font-size:9.5px;color:var(--dim);margin-top:6px;}
+
+/* ── 하단 바 ─────────────────────────────────────────── */
+#bottombar{position:fixed;left:0;right:0;bottom:0;height:var(--botH);z-index:40;
+  display:flex;align-items:center;gap:10px;padding:0 14px;background:rgba(8,14,30,.94);
+  border-top:1px solid var(--line);backdrop-filter:blur(10px);}
+#bottombar .nav{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:10px;
+  border:1px solid var(--line);background:var(--card);color:var(--text);font-size:12px;font-weight:800;cursor:pointer;}
+#bottombar .nav:hover{background:var(--card2);}
+#dots{display:flex;gap:6px;align-items:center;margin:0 6px;}
+#dots button{width:22px;height:22px;border-radius:7px;border:1px solid var(--line);background:var(--card);
+  color:var(--dim);font-size:9.5px;font-weight:800;cursor:pointer;padding:0;}
+#dots button.on{background:var(--emer);border-color:var(--emer);color:#052e22;}
+#dots button:hover{border-color:#5b82c8;}
+#counter{font-size:11.5px;font-weight:800;color:var(--muted);white-space:nowrap;}
+#hint{flex:1;text-align:right;font-size:10.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#hint b{color:var(--muted);}
+#btnNotes{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 13px;border-radius:10px;
+  border:1px solid #1e6b57;background:#0f2b2a;color:var(--emer);font-size:11.5px;font-weight:800;cursor:pointer;}
+#btnNotes.on{background:var(--emer);color:#052e22;border-color:var(--emer);}
+
+/* ── 발표자 패널(대본·큐시트·Q&A) ───────────────────── */
+#notes{position:fixed;top:0;right:0;bottom:0;width:420px;max-width:94vw;z-index:60;
+  background:#0b1730;border-left:1px solid var(--line);box-shadow:-18px 0 50px rgba(0,0,0,.55);
+  display:flex;flex-direction:column;transform:translateX(104%);transition:transform .24s ease;}
+#notes.open{transform:none;}
+#notes .nh{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line);}
+#notes .nh b{font-size:12.5px;font-weight:800;}
+#notes .nh small{font-size:9.5px;color:var(--dim);font-weight:600;}
+#notes .nh .x{margin-left:auto;width:30px;height:30px;border-radius:8px;border:1px solid var(--line);
+  background:var(--card);color:var(--text);font-size:14px;cursor:pointer;}
+#notes .tabs{display:flex;gap:6px;padding:10px 14px 0;}
+#notes .tabs button{flex:1;height:32px;border-radius:9px;border:1px solid var(--line);background:var(--card);
+  color:var(--muted);font-size:11px;font-weight:800;cursor:pointer;}
+#notes .tabs button.on{background:#223057;color:var(--text);border-color:#5b82c8;}
+#notes .body{flex:1;overflow:auto;padding:12px 16px 24px;font-size:12px;line-height:1.55;color:var(--text);}
+#notes .body::-webkit-scrollbar{width:8px;} #notes .body::-webkit-scrollbar-thumb{background:#2a3d66;border-radius:4px;}
+#notes h4{margin:12px 0 6px;font-size:11px;font-weight:800;letter-spacing:.4px;color:var(--cyan);}
+#notes h4:first-child{margin-top:0;}
+#notes p{margin:0 0 8px;color:var(--muted);}
+#notes b{color:var(--text);}
+#notes .timeTag{display:inline-block;font-size:10px;font-weight:800;color:#052e22;background:var(--emer);
+  border-radius:6px;padding:1px 7px;margin-right:6px;}
+#notes .nSlideTitle{font-size:13px;font-weight:800;margin-bottom:6px;}
+#notes .cueTbl{width:100%;border-collapse:collapse;font-size:10.5px;margin:4px 0 10px;}
+#notes .cueTbl th{background:#102a4c;color:#fff;text-align:left;padding:5px 6px;font-weight:800;}
+#notes .cueTbl td{border-bottom:1px solid var(--line);padding:5px 6px;color:var(--muted);vertical-align:top;}
+#notes .cueTbl td:first-child{white-space:nowrap;color:var(--text);font-weight:800;}
+#notes .cueTbl tr.em td:first-child{color:var(--emer);}
+#notes .cueTbl tr.cy td:first-child{color:var(--cyan);}
+#notes .ck{list-style:none;margin:0 0 10px;padding:0;}
+#notes .ck li{padding:4px 0 4px 22px;position:relative;color:var(--muted);font-size:11px;}
+#notes .ck li::before{content:"☐";position:absolute;left:2px;color:var(--emer);}
+#notes details{border:1px solid var(--line);border-radius:9px;background:var(--card);margin-bottom:6px;padding:6px 10px;}
+#notes details summary{cursor:pointer;font-size:11px;font-weight:800;color:var(--text);list-style:none;}
+#notes details summary::-webkit-details-marker{display:none;}
+#notes details summary::before{content:"Q. ";color:var(--cyan);font-weight:800;}
+#notes details p{margin:5px 0 2px;font-size:10.8px;color:var(--muted);}
+#notes .noteFoot{margin-top:12px;font-size:10px;color:var(--dim);}
+#notes .quickLinks{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px;}
+#notes .quickLinks a{display:inline-flex;align-items:center;height:28px;padding:0 10px;border-radius:8px;
+  border:1px solid var(--line);background:var(--card);font-size:10.5px;font-weight:800;color:var(--text);}
+#notes .quickLinks a.em{color:var(--emer);border-color:#1e6b57;} #notes .quickLinks a.cy{color:var(--cyan);border-color:#1b5a73;}
+
+/* ── 도움말 오버레이 ─────────────────────────────────── */
+#help{position:fixed;inset:0;z-index:80;background:rgba(4,8,18,.82);display:none;place-items:center;padding:20px;}
+#help.open{display:grid;}
+#help .box{width:520px;max-width:100%;background:#0c1730;border:1px solid var(--line);border-radius:18px;padding:22px 24px;}
+#help h3{margin:0 0 10px;font-size:16px;}
+#help table{width:100%;border-collapse:collapse;font-size:12px;}
+#help td{padding:6px 4px;border-bottom:1px solid var(--line);color:var(--muted);}
+#help td:first-child{width:150px;color:var(--text);font-weight:800;}
+#help kbd{font-family:inherit;font-size:10.5px;font-weight:800;border:1px solid var(--line);background:var(--card);
+  border-radius:5px;padding:1px 6px;margin-right:3px;}
+#help .close{margin-top:14px;width:100%;height:36px;border-radius:10px;border:1px solid var(--line);
+  background:var(--card);color:var(--text);font-weight:800;cursor:pointer;}
+
+/* ── 토스트 ─────────────────────────────────────────── */
+#toast{position:fixed;left:50%;bottom:calc(var(--botH) + 14px);transform:translate(-50%,16px);z-index:90;
+  background:#0f2b2a;border:1px solid #1e6b57;color:var(--emer);font-size:11.5px;font-weight:800;
+  padding:8px 14px;border-radius:999px;opacity:0;pointer-events:none;transition:.2s;white-space:nowrap;}
+#toast.show{opacity:1;transform:translate(-50%,0);}
+
+/* ── 모바일 ─────────────────────────────────────────── */
+@media (max-width: 900px){
+  :root{--topH:48px;--botH:52px;}
+  #topbar{gap:5px;padding:0 8px;overflow-x:auto;}
+  #topbar kbd{display:none;}
+  #topbar .ttl{font-size:11.5px;}
+  #topbar .ttl small{display:none;}
+  .tbtn{padding:0 8px;font-size:10.5px;height:30px;}
+  .tbtn .lbl{display:none;}
+  #hint{display:none;}
+  #dots button{width:18px;height:18px;font-size:8.5px;}
+  #notes{top:auto;left:0;right:0;bottom:0;width:auto;max-width:none;height:64vh;border-left:none;
+    border-top:1px solid var(--line);border-radius:16px 16px 0 0;transform:translateY(106%);}
+  #notes.open{transform:none;}
+}
+@media (max-width: 520px){
+  #dots{display:none;}
+  #counter{margin-left:auto;}
+  #topbar .ttl{display:none;}
+  .tbtn{padding:0 7px;}
+}
+#rotateHint{display:none;position:fixed;left:50%;bottom:calc(var(--botH) + 10px);transform:translateX(-50%);z-index:35;
+  font-size:10.5px;font-weight:700;color:var(--muted);background:rgba(14,29,54,.9);border:1px solid var(--line);
+  border-radius:999px;padding:5px 12px;white-space:nowrap;pointer-events:none;}
+@media (max-width: 900px) and (orientation: portrait){
+  #rotateHint{display:block;}
+}
+
+/* ── 인쇄 (16:9 슬라이드 8장) ────────────────────────── */
+@page{size:13.333in 7.5in;margin:0;}
+@media print{
+  html,body{overflow:visible;background:#fff;height:auto;}
+  #topbar,#bottombar,#progress,#notes,#help,#toast{display:none !important;}
+  #viewport{position:static;inset:auto;overflow:visible;background:none;height:auto;}
+  #stage{position:static;transform:none !important;width:1280px;height:auto;border-radius:0;box-shadow:none;overflow:visible;}
+  .slide{display:block !important;position:relative;width:1280px;height:720px;page-break-after:always;break-after:page;animation:none !important;
+    -webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  .slide:last-child{page-break-after:auto;break-after:auto;}
+  .demoBtn,.cueBtn{box-shadow:none;}
+}
+</style>
+</head>
+<body>
+
+<!-- ── 상단 바 ───────────────────────────────────────── -->
+<header id="topbar">
+  <a class="tbtn home" href="../" title="JuGu 통합 포털로 돌아가기">🏠 <span>대문</span></a>
+  <div class="brand">
+    <div class="mark">IW</div>
+    <div class="ttl">IWAP · ITP 브리핑<small>폐수처리장 AI 스마트 관제 · 수질 예측 시스템 · 2026.12.21</small></div>
+  </div>
+  <div class="sp"></div>
+  <a class="tbtn em" href="../iwap/" target="_blank" rel="noopener" title="IWAP 라이브 시연 열기">▶ <span class="lbl">IWAP 시연</span></a>
+  <a class="tbtn cy" href="../itp/" target="_blank" rel="noopener" title="ITP 라이브 시연 열기">▶ <span class="lbl">ITP 시연</span></a>
+  <button class="tbtn" id="btnFs" type="button" title="전체화면 (F)">⛶ <span class="lbl">전체화면</span> <kbd>F</kbd></button>
+  <button class="tbtn" id="btnPrint" type="button" title="슬라이드 인쇄 / PDF로 저장">🖨 <span class="lbl">인쇄</span> <kbd>P</kbd></button>
+  <a class="tbtn am" href="./IWAP_ITP_월요일_발표자료_2026-12-21.pptx" download title="PPTX 원본 다운로드">⬇ <span class="lbl">PPTX 원본</span></a>
+  <button class="tbtn" id="btnHelp" type="button" title="키보드 도움말">?</button>
+</header>
+<div id="progress"></div>
+
+<!-- ── 16:9 무대 ─────────────────────────────────────── -->
+<main id="viewport">
+<div id="stage">
+
+  <!-- ════════ S1 표지 ════════ -->
+  <section class="slide s-title active">
+    <div class="s1-brand">
+      <div class="s1-logo">IW</div>
+      <div><div class="s1-b1">SUVIOL · HF 폐수처리장 AI 관제</div><div class="s1-b2">폐수처리장 AI 스마트 관제 · 수질 예측 시스템</div></div>
+    </div>
+    <div class="s1-date">2026.12.21 (월) · 내부 발표 (수비올㈜)</div>
+    <div class="s1-main">
+      <div class="s1-kicker">MONDAY BRIEFING · 3분 라이브 시연 포함</div>
+      <h1>폐수처리장 AI 스마트 관제<br>수질 예측 시스템</h1>
+      <div class="s1-name"><span class="e">IWAP</span><span class="dot">·</span><span class="c">ITP</span></div>
+      <div class="s1-bar"></div>
+      <p class="s1-sub">법적일지 실데이터 7,744건 기반 3D 디지털 트윈 관제<br>방류수 TOC 선제 예측 · 3분 라이브 시연</p>
+      <div class="s1-chips">
+        <span class="chip em">IWAP 3D 이상예지 v2.0</span>
+        <span class="chip cy">ITP TOC 예측 R² 0.970</span>
+        <span class="chip am">LIVE DEMO 3:00</span>
+      </div>
+    </div>
+    <div class="s1-preview">
+      <div class="frame"><img src="./assets/iwap_3d_twin.png" alt="IWAP 3D 디지털 트윈 실화면"></div>
+      <div class="s1-cap1">실화면 · IWAP 3D 디지털 트윈 (WebGL 홀로그램 관제)</div>
+      <div class="s1-cap2">＋ ITP 시연 모드 · 방류수 TOC 예측 관제 (S5)</div>
+    </div>
+    <div class="foot"><span>수비올㈜ · HF 폐수처리장 (200 m³/day) · 환경 엔지니어링</span><span><b>01</b> / 08</span></div>
+  </section>
+
+  <!-- ════════ S2 도입 배경 ════════ -->
+  <section class="slide">
+    <div class="hd">
+      <div class="bar"></div>
+      <div><div class="kicker">01 · 도입 배경</div>
+        <h2>현장 과제 → 선제적 이상예지 · TOC 예측</h2>
+        <div class="sub">수기 일지·사후 대응의 한계를 넘어, 실데이터 기반 상시 감시와 사전 예측으로</div></div>
+    </div>
+    <div class="s2-grid">
+      <div class="panel">
+        <span class="badge am">AS-IS</span>
+        <h3>현행 : 수기 일지 · 사후 대응</h3>
+        <div class="lead">기록은 남지만, 판단은 늦다</div>
+        <div class="bItem"><span class="dot"></span><div><div class="t">수기 법적일지 · 분산된 기록</div><div class="d">352일 · 12태그 실데이터가 사후 확인용으로만 적재</div></div></div>
+        <div class="bItem"><span class="dot"></span><div><div class="t">이상 발생 후 확인</div><div class="d">현장 출동 · 원인 파악 · 조치까지 시간 소요</div></div></div>
+        <div class="bItem"><span class="dot"></span><div><div class="t">방류 후에 확인하는 수질</div><div class="d">배출기준 초과를 사후에 인지 — 조치 골든타임 없음</div></div></div>
+        <div class="bItem"><span class="dot"></span><div><div class="t">경험 의존 운영 판단</div><div class="d">축적된 실측 데이터의 예지 활용 부족</div></div></div>
+        <div class="out">→ 사후 대응 (Reactive)</div>
+      </div>
+      <div class="arrowC">→</div>
+      <div class="panel tobe">
+        <span class="badge em">TO-BE</span>
+        <h3>목표 : 선제적 이상예지 · TOC 예측</h3>
+        <div class="lead">실데이터로 먼저 보고, 먼저 조치한다</div>
+        <div class="bItem g"><span class="dot"></span><div><div class="t">3D 디지털 트윈 상시 관제</div><div class="d">설비·유체 흐름·경보를 한 화면에 (IWAP)</div></div></div>
+        <div class="bItem g"><span class="dot"></span><div><div class="t">이상징후 조기 감지</div><div class="d">EWMA · 물질수지 · 10종 시나리오 + AI 진단</div></div></div>
+        <div class="bItem g"><span class="dot"></span><div><div class="t">방류수 TOC 시간별 예측 (1~24h)</div><div class="d">95% 예측구간과 함께 — 조치 골든타임 확보 (ITP)</div></div></div>
+        <div class="bItem g"><span class="dot"></span><div><div class="t">표준 보고서 자동 생성</div><div class="d">일·주·월 보고서 → A4 인쇄 · HTML · xlsx</div></div></div>
+        <div class="out">→ 선제 대응 (Predictive)</div>
+      </div>
+    </div>
+    <div class="s2-kpis">
+      <div class="kpiBox"><div class="v em">7,744건</div><div class="l">법적일지 실측 데이터 · 12태그 · 352일</div></div>
+      <div class="kpiBox"><div class="v cy">19개 설비</div><div class="l">3D 디지털 트윈 공정 관제</div></div>
+      <div class="kpiBox"><div class="v vi">R² 0.970</div><div class="l">방류수 TOC 예측 모델 (OLS)</div></div>
+      <div class="kpiBox"><div class="v am">3분</div><div class="l">IWAP · ITP 라이브 시연</div></div>
+    </div>
+    <div class="foot"><span>IWAP · ITP 발표자료 · 2026.12.21 (월) · 수비올㈜ HF 폐수처리장 (200 m³/day) · 내부 회의용</span><span><b>02</b> / 08</span></div>
+  </section>
+
+  <!-- ════════ S3 시스템 아키텍처 ════════ -->
+  <section class="slide">
+    <div class="hd">
+      <div class="bar"></div>
+      <div><div class="kicker">02 · 시스템 아키텍처</div>
+        <h2>현장 데이터에서 관제 · 예측 · 보고까지 한 흐름</h2>
+        <div class="sub">하나의 데이터 파이프라인 위에서 IWAP과 ITP가 같은 실데이터 · 같은 모델을 사용합니다</div></div>
+    </div>
+
+    <div class="col c1">
+      <div class="colH cy">① 현장 · 데이터</div>
+      <div class="it"><div class="t">법적일지 엑셀</div><div class="d">7,744건 · 12태그 · 352일
+(2025-12-31 ~ 2026-12-17)</div></div>
+      <div class="it"><div class="t">실시간 센서 · 계측</div><div class="d">유입·방류 유량 · pH · 수위
+약품 잔량</div></div>
+      <div class="it"><div class="t">방류 TOC 표본</div><div class="d">일별 31행
+(최근 30일 + 실측)</div></div>
+    </div>
+    <div class="arw a1">▶</div>
+
+    <div class="col c2">
+      <div class="colH bl">② 분석 · 모델</div>
+      <div class="it"><div class="t">실데이터 매핑</div><div class="d">EWMA · 물질수지
+상관붕괴</div></div>
+      <div class="it"><div class="t">이상 판정</div><div class="d">10종 시나리오
+Isolation Forest</div></div>
+      <div class="it"><div class="t">물리 단조 모델</div><div class="d">OLS · R² 0.970
+95% 예측구간</div></div>
+    </div>
+    <div class="arw a2">▶</div>
+
+    <div class="col c3">
+      <div class="colH em">③ 관제 엔진</div>
+      <div class="eng iwap">
+        <div class="eh"><b>IWAP</b><span>폐수처리장 AI 이상예지</span></div>
+        <ul>
+          <li>3D 디지털 트윈 2.0 · 19개 설비</li>
+          <li>이상 조기 감지 · 10종 시나리오</li>
+          <li>EWMA·물질수지 · AI 원인 진단</li>
+          <li>보고서 자동화 · LIVE 데모 모드</li>
+        </ul>
+      </div>
+      <div class="eng itp">
+        <div class="eh"><b>ITP</b><span>방류수 TOC 예측 관제</span></div>
+        <ul>
+          <li>1~24h TOC 예측 + 95% 예측구간</li>
+          <li>물리 단조 모델 (R² 0.970 · MAE 0.270)</li>
+          <li>What-If 약품 최적화 · 시나리오 프리셋</li>
+          <li>시연 모드 60fps · '1h 후 조치' 경보</li>
+        </ul>
+      </div>
+    </div>
+    <div class="arw a3">▶</div>
+
+    <div class="col c4">
+      <div class="colH vi">④ 활용 · 출력</div>
+      <div class="outCard" style="top:64px;"><i style="background:var(--emer)"></i><div class="t">3D 관제 대시보드</div><div class="d">PC · 모바일 · GitHub 웹</div></div>
+      <div class="outCard" style="top:148px;"><i style="background:var(--amber)"></i><div class="t">조기 경보 · AI 진단</div><div class="d">10종 이상 시나리오 · 근거 제시</div></div>
+      <div class="outCard" style="top:232px;"><i style="background:var(--cyan)"></i><div class="t">방류 TOC 예측 · 조치</div><div class="d">1~24h 예측 · '1h 후 조치'</div></div>
+      <div class="outCard" style="top:316px;"><i style="background:var(--violet)"></i><div class="t">보고서 자동화</div><div class="d">A4 인쇄 · HTML · xlsx</div></div>
+    </div>
+
+    <div class="stripBar">
+      <div><div class="t">하나의 데이터 파이프라인</div><div class="d">피클 미니앱과 GitHub 웹에서 동일 데이터 · 동일 모델로 구동 · 외부 CDN 없음 (자체 완결형)</div></div>
+      <div class="pills">
+        <a class="miniPill em" href="../iwap/" target="_blank" rel="noopener">IWAP →</a>
+        <a class="miniPill cy" href="../itp/" target="_blank" rel="noopener">ITP →</a>
+      </div>
+    </div>
+    <div class="foot"><span>IWAP · ITP 발표자료 · 2026.12.21 (월) · 수비올㈜ HF 폐수처리장 (200 m³/day) · 내부 회의용</span><span><b>03</b> / 08</span></div>
+  </section>
+
+  <!-- ════════ S4 IWAP 핵심 기능 ════════ -->
+  <section class="slide">
+    <div class="hd">
+      <div class="bar"></div>
+      <div><div class="kicker">03 · IWAP</div>
+        <h2>IWAP — 폐수처리장 AI 이상예지 · 3D 디지털 트윈 2.0</h2>
+        <div class="sub">실데이터 7,744건을 3D 공정 화면 위에 올려, 이상징후를 먼저 보고 먼저 조치합니다</div></div>
+    </div>
+    <div class="shot"><img src="./assets/iwap_3d_twin.png" alt="IWAP 3D 디지털 트윈 실화면"></div>
+    <div class="shotCap">실화면 · IWAP 3D 디지털 트윈 (WebGL 홀로그램 관제 · 1280×800)</div>
+    <div class="blist">
+      <div class="bl"><span class="bd"></span><div><div class="t">3D 디지털 트윈 2.0</div><div class="d">19개 설비 · 유체 흐름 · 경광등, WebGL 3D + 2.5D 폴백</div></div></div>
+      <div class="bl"><span class="bd"></span><div><div class="t">법적일지 실데이터 7,744건</div><div class="d">12개 감시 태그 · 352일 (2025-12-31 ~ 2026-12-17)</div></div></div>
+      <div class="bl"><span class="bd"></span><div><div class="t">간헐 운전 기준 반영</div><div class="d">유입·방류 유량 정상 0~40 m³/h (운전 10~40, 대기 0)</div></div></div>
+      <div class="bl"><span class="bd"></span><div><div class="t">이상징후 조기 감지 · AI 진단</div><div class="d">EWMA · 물질수지 · 10종 시나리오 · Isolation Forest</div></div></div>
+      <div class="bl"><span class="bd"></span><div><div class="t">보고서 자동화</div><div class="d">일·주·월 보고서 → A4 인쇄 · HTML · xlsx + AI 리포팅</div></div></div>
+      <div class="bl"><span class="bd"></span><div><div class="t">LIVE 데모 모드</div><div class="d">과부하 주입 → 경보 → 정지 시 12.40 m³/h 자동 원복</div></div></div>
+      <a class="demoBtn em" href="../iwap/" target="_blank" rel="noopener" style="margin-top:4px;width:100%;">▶ IWAP 라이브 시연 열기 <span>../iwap/</span></a>
+    </div>
+    <div class="statRow">
+      <div class="stat"><div class="v em">7,744건</div><div class="l">실측 데이터 · 12태그 × 352일</div></div>
+      <div class="stat"><div class="v em">19개</div><div class="l">3D 디지털 트윈 설비</div></div>
+      <div class="stat"><div class="v cy">10종</div><div class="l">AI 이상징후 시나리오</div></div>
+      <div class="stat"><div class="v am">4종</div><div class="l">IES 사고 시뮬레이션</div></div>
+    </div>
+    <div class="foot"><span>IWAP · ITP 발표자료 · 2026.12.21 (월) · 수비올㈜ HF 폐수처리장 (200 m³/day) · 내부 회의용</span><span><b>04</b> / 08</span></div>
+  </section>
+
+  <!-- ════════ S5 ITP 핵심 기능 ════════ -->
+  <section class="slide">
+    <div class="hd cy">
+      <div class="bar"></div>
+      <div><div class="kicker">04 · ITP</div>
+        <h2>ITP — 방류수 TOC 예측 관제 · 최대 24시간 선제 예측</h2>
+        <div class="sub">물리 단조 모델로 방류수 TOC를 시간별로 미리 계산해, 조치 골든타임을 확보합니다</div></div>
+    </div>
+    <div class="shot"><img src="./assets/itp_present.png" alt="ITP 시연 모드 실화면"></div>
+    <div class="shotCap">실화면 · ITP 시연 모드 (위험 시나리오 · 1× / 2× / 일시정지 · 1280×800)</div>
+    <div class="blist">
+      <div class="bl cy"><span class="bd"></span><div><div class="t">실측·예측 물리 단조 모델</div><div class="d">R² 0.970 · MAE 0.270 · RMSE 0.284 (표본 31행, 검증 8일)</div></div></div>
+      <div class="bl cy"><span class="bd"></span><div><div class="t">1 ~ 24시간 후 예측 + 95% 구간</div><div class="d">빠른 선택 1h·3h·6h·12h·24h · 경고 37.5 / 조치 52.5 / 법적 75.0</div></div></div>
+      <div class="bl cy"><span class="bd"></span><div><div class="t">물리 부호 제약 · What-If</div><div class="d">유량↑ → TOC↓ 역전 오류 제거, 약품 최적화</div></div></div>
+      <div class="bl cy"><span class="bd"></span><div><div class="t">시연 모드 60fps</div><div class="d">실시간 무지개 게이지 · 1× / 2× / 일시정지</div></div></div>
+      <div class="bl cy"><span class="bd"></span><div><div class="t">'1h 후 조치' 골든타임 경보</div><div class="d">조치선 초과 위험 시나리오에서 즉시 경보</div></div></div>
+      <div class="bl cy"><span class="bd"></span><div><div class="t">OFF 시 실측 복원</div><div class="d">시연 종료 → 실측값 4.50 mg/L로 즉시 복원</div></div></div>
+      <a class="demoBtn cy" href="../itp/" target="_blank" rel="noopener" style="margin-top:4px;width:100%;">▶ ITP 라이브 시연 열기 <span>../itp/</span></a>
+    </div>
+    <div class="statRow">
+      <div class="stat"><div class="v cy">R² 0.970</div><div class="l">방류수 TOC 예측 모델 (OLS)</div></div>
+      <div class="stat"><div class="v cy">MAE 0.270</div><div class="l">mg/L · RMSE 0.284</div></div>
+      <div class="stat"><div class="v em">1~24h</div><div class="l">시간별 TOC 예측 (기본 12h)</div></div>
+      <div class="stat"><div class="v vi">60fps</div><div class="l">실시간 시연 모드 · 무지개 게이지</div></div>
+    </div>
+    <div class="foot"><span>IWAP · ITP 발표자료 · 2026.12.21 (월) · 수비올㈜ HF 폐수처리장 (200 m³/day) · 내부 회의용</span><span><b>05</b> / 08</span></div>
+  </section>
+
+  <!-- ════════ S6 3분 라이브 시연 큐시트 ════════ -->
+  <section class="slide">
+    <div class="hd am">
+      <div class="bar"></div>
+      <div><div class="kicker">05 · LIVE DEMO</div>
+        <h2>3분 라이브 시연 시나리오 (큐시트)</h2>
+        <div class="sub">총 3:00 — IWAP 3D 현황 → LIVE 데모 → ITP 시연 모드 → OFF 복원</div></div>
+    </div>
+    <div class="cues">
+      <div class="cue">
+        <i class="topbar" style="background:var(--amber)"></i>
+        <div class="time" style="color:var(--amber)">0:00 – 0:20</div>
+        <div class="ct">① 오프닝</div>
+        <div class="sep"></div>
+        <ul><li>IWAP · ITP 한 줄 소개</li><li>오늘 시연 순서 안내</li><li>화면: 슬라이드 S1 – S3</li></ul>
+        <div class="ment"><b style="color:var(--amber)">한 줄 멘트</b><p>IWAP은 3D 트윈으로 이상을 먼저 잡고, ITP는 방류수 TOC를 미리 예측합니다.</p></div>
+        <span class="cueBtn am">발표</span>
+      </div>
+      <div class="cue">
+        <i class="topbar" style="background:var(--emer)"></i>
+        <div class="time" style="color:var(--emer)">0:20 – 1:40</div>
+        <div class="ct">② IWAP 3D → LIVE 데모</div>
+        <div class="sep"></div>
+        <ul><li>종합 관제 → 폐수처리시설 현황(3D)</li><li>[실시간] ON → [유입 과부하] 클릭</li><li>경보 · AI 진단 확인 → [정상 운전]</li><li>정지 · 초기화 → 12.40 m³/h 원복 확인</li></ul>
+        <div class="ment"><b style="color:var(--emer)">한 줄 멘트</b><p>3D 현황입니다. 과부하를 주입하면 경보가 먼저 뜨고, 정지하면 12.40으로 돌아옵니다.</p></div>
+        <a class="cueBtn em" href="../iwap/" target="_blank" rel="noopener" style="width:112px;">IWAP 열기 →</a>
+      </div>
+      <div class="cue">
+        <i class="topbar" style="background:var(--cyan)"></i>
+        <div class="time" style="color:var(--cyan)">1:40 – 2:50</div>
+        <div class="ct">③ ITP 시연 모드</div>
+        <div class="sep"></div>
+        <ul><li>[시연 모드] ON → 1× → 2×</li><li>시나리오 '조치선 초과' 선택</li><li>'1h 후 조치' 경보 확인</li><li>[시연 모드 종료] → 4.50 mg/L 복원</li></ul>
+        <div class="ment"><b style="color:var(--cyan)">한 줄 멘트</b><p>시연 모드입니다. 2배속으로 경보를 확인하고, 종료하면 실측 4.50으로 복원됩니다.</p></div>
+        <a class="cueBtn cy" href="../itp/" target="_blank" rel="noopener" style="width:112px;">ITP 열기 →</a>
+      </div>
+      <div class="cue">
+        <i class="topbar" style="background:var(--violet)"></i>
+        <div class="time" style="color:var(--violet)">2:50 – 3:00</div>
+        <div class="ct">④ 마무리</div>
+        <div class="sep"></div>
+        <ul><li>핵심 3줄 요약</li><li>Q&amp;A 전환</li><li>화면: 슬라이드 S7 – S8</li></ul>
+        <div class="ment"><b style="color:var(--violet)">한 줄 멘트</b><p>실데이터 7,744건, 조기 감지, 선제 예측 — 오늘의 세 가지입니다.</p></div>
+        <span class="cueBtn vi">정리</span>
+      </div>
+    </div>
+    <div class="chkRow">
+      <div class="chk"><i style="background:var(--emer)"></i><b style="color:var(--emer)">사전 준비</b><p>브라우저 탭 2개 · 1280×720+ · 알림 OFF</p></div>
+      <div class="chk"><i style="background:var(--cyan)"></i><b style="color:var(--cyan)">복구 확인값</b><p>IWAP 12.40 m³/h · ITP 4.50 mg/L</p></div>
+      <div class="chk"><i style="background:var(--amber)"></i><b style="color:var(--amber)">실패 시 백업</b><p>S4 · S5 스크린샷으로 대체 설명</p></div>
+    </div>
+    <div class="foot"><span>IWAP · ITP 발표자료 · 2026.12.21 (월) · 수비올㈜ HF 폐수처리장 (200 m³/day) · 내부 회의용</span><span><b>06</b> / 08</span></div>
+  </section>
+
+  <!-- ════════ S7 기대 효과 & 로드맵 ════════ -->
+  <section class="slide">
+    <div class="hd">
+      <div class="bar"></div>
+      <div><div class="kicker">06 · 기대 효과 &amp; 로드맵</div>
+        <h2>사후 대응에서 선제 대응으로 — 전 사업장 확대</h2>
+        <div class="sub">IWAP + ITP 통합 관제를 시작으로 사업장별 적용 템플릿을 만듭니다</div></div>
+    </div>
+    <div class="s7-l">
+      <div class="secT" style="color:var(--emer)">기대 효과</div>
+      <div class="eff"><i class="bar" style="background:var(--emer)"></i><div class="ico" style="color:var(--emer)">✓</div>
+        <div class="t">이상징후 조기 감지</div><div class="d">사후 확인 → 선제 조치 전환, 설비 이상 확산 방지</div><span class="tag em">IWAP</span></div>
+      <div class="eff"><i class="bar" style="background:var(--cyan)"></i><div class="ico" style="color:var(--cyan)">✓</div>
+        <div class="t">방류수 TOC 사전 예측 (최대 24h)</div><div class="d">조치 골든타임 확보 · 배출기준 초과 리스크 감소</div><span class="tag cy">ITP</span></div>
+      <div class="eff"><i class="bar" style="background:var(--violet)"></i><div class="ico" style="color:var(--violet)">✓</div>
+        <div class="t">보고서 자동화</div><div class="d">일·주·월 보고서 작성 시간 절감 · 양식 표준화</div><span class="tag vi">공통</span></div>
+      <div class="eff"><i class="bar" style="background:var(--amber)"></i><div class="ico" style="color:var(--amber)">✓</div>
+        <div class="t">실데이터 · 법적기준 기반</div><div class="d">7,744건 실측 + 배출허용기준 연동으로 신뢰성 확보</div><span class="tag am">공통</span></div>
+    </div>
+    <div class="s7-r">
+      <div class="secT" style="color:var(--cyan)">향후 로드맵</div>
+      <div class="step"><div class="row"><span class="tag" style="color:var(--emer)">STEP 1</span><span class="t">단기 · IWAP + ITP 통합 관제</span></div>
+        <div class="d">단일 대시보드 · 통합 알림 · 공통 보고서</div>
+        <div class="s">현재 두 앱(IWAP · ITP) → 하나의 관제 화면으로 통합</div>
+        <div class="dn">▼</div></div>
+      <div class="step"><div class="row"><span class="tag" style="color:var(--cyan)">STEP 2</span><span class="t">중기 · 전 사업장 확대</span></div>
+        <div class="d">사업장별 법적일지 · 센서 매핑 템플릿 적용</div>
+        <div class="s">신규 사업장 온보딩 절차 표준화 · 현장 교육 포함</div>
+        <div class="dn">▼</div></div>
+      <div class="step"><div class="row"><span class="tag" style="color:var(--violet)">STEP 3</span><span class="t">장기 · 지능 고도화</span></div>
+        <div class="d">현장 피드백 학습 · 예측 모델 재학습 · 자동 제어 연계</div>
+        <div class="s">이상 조치 이력 축적 → 운전 조건 자동 보정</div></div>
+    </div>
+    <div class="foot"><span>IWAP · ITP 발표자료 · 2026.12.21 (월) · 수비올㈜ HF 폐수처리장 (200 m³/day) · 내부 회의용</span><span><b>07</b> / 08</span></div>
+  </section>
+
+  <!-- ════════ S8 Q&A & 핵심 요약 ════════ -->
+  <section class="slide s-close">
+    <div class="hd">
+      <div class="bar"></div>
+      <div><div class="kicker">07 · Q&amp;A</div>
+        <h2>핵심 요약 &amp; Q&amp;A</h2>
+        <div class="sub">세 줄로 정리하면 — 실데이터, 조기 감지, 선제 예측</div></div>
+    </div>
+    <div class="s8-sums">
+      <div class="sum"><i class="top" style="background:var(--emer)"></i><div class="v em">7,744건 · 12태그</div>
+        <div class="d">법적일지 실데이터 기반<br>3D 디지털 트윈 관제 (IWAP 2.0)</div></div>
+      <div class="sum"><i class="top" style="background:var(--amber)"></i><div class="v am">10종 AI 이상징후 진단</div>
+        <div class="d">EWMA · 물질수지 · Isolation Forest<br>조기 경보 &amp; 보고서 자동화</div></div>
+      <div class="sum"><i class="top" style="background:var(--cyan)"></i><div class="v cy">R² 0.970 · 24시간 예측</div>
+        <div class="d">방류수 TOC 예측 + 95% 구간<br>'1h 후 조치' 골든타임 (ITP)</div></div>
+    </div>
+    <div class="s8-qas">
+      <div class="secT" style="color:var(--emer);margin-bottom:8px;">예상 Q&amp;A</div>
+      <div class="qaRow"><b>Q. 데이터 출처는?</b><span>회사 법적일지 실측 7,744건 · 12개 태그 · 352일</span></div>
+      <div class="qaRow"><b>Q. 예측 정확도는?</b><span>R² 0.970 · MAE 0.270 mg/L (OLS, 검증 8일)</span></div>
+      <div class="qaRow"><b>Q. 다른 사업장 확대는?</b><span>법적일지·센서 매핑 템플릿으로 순차 확대 적용</span></div>
+    </div>
+    <div class="s8-thanks">
+      <div class="big">Q&amp;A</div>
+      <div class="th">감사합니다</div>
+      <div class="bar"></div>
+      <div class="m">IWAP · ITP 발표자료</div>
+      <div class="s">2026.12.21 (월) · 수비올㈜ 내부 회의용</div>
+      <div style="margin-top:22px;display:flex;justify-content:center;gap:8px;">
+        <a class="demoBtn em" href="../iwap/" target="_blank" rel="noopener" style="height:34px;font-size:11px;padding:0 14px;">▶ IWAP</a>
+        <a class="demoBtn cy" href="../itp/" target="_blank" rel="noopener" style="height:34px;font-size:11px;padding:0 14px;">▶ ITP</a>
+      </div>
+    </div>
+    <div class="foot"><span>IWAP · ITP 발표자료 · 2026.12.21 (월) · 수비올㈜ HF 폐수처리장 (200 m³/day) · 내부 회의용</span><span><b>08</b> / 08</span></div>
+  </section>
+
+</div>
+</main>
+
+<!-- ── 하단 바 ───────────────────────────────────────── -->
+<footer id="bottombar">
+  <button class="nav" id="btnPrev" type="button" title="이전 슬라이드 (←)">◀ 이전</button>
+  <div id="dots" role="tablist" aria-label="슬라이드 이동"></div>
+  <span id="counter">01 / 08</span>
+  <button class="nav" id="btnNext" type="button" title="다음 슬라이드 (→)">다음 ▶</button>
+  <span id="hint"><b>←/→</b> 이동 · <b>F</b> 전체화면 · <b>N</b> 대본/큐시트 · <b>P</b> 인쇄 · 모바일은 좌우 스와이프</span>
+  <button id="btnNotes" type="button" title="발표자 대본·큐시트·예상 Q&A 패널 (N)">📋 발표자 패널</button>
+</footer>
+
+<!-- ── 발표자 패널 ──────────────────────────────────── -->
+<aside id="notes" aria-label="발표자 패널">
+  <div class="nh">
+    <b>발표자 패널</b><small>화면 공유 시 숨김 · N</small>
+    <button class="x" id="btnNotesClose" type="button" title="닫기 (N / Esc)">✕</button>
+  </div>
+  <div class="tabs" role="tablist">
+    <button type="button" data-tab="slide" class="on">이 슬라이드 대본</button>
+    <button type="button" data-tab="cue">3분 큐시트</button>
+    <button type="button" data-tab="qa">예상 Q&amp;A</button>
+  </div>
+  <div class="body" id="notesBody"></div>
+</aside>
+
+<!-- ── 도움말 ───────────────────────────────────────── -->
+<div id="help" role="dialog" aria-modal="true" aria-label="키보드 도움말">
+  <div class="box">
+    <h3>발표 모드 조작키</h3>
+    <table>
+      <tr><td><kbd>←</kbd><kbd>→</kbd> / <kbd>Space</kbd></td><td>이전 · 다음 슬라이드</td></tr>
+      <tr><td><kbd>1</kbd>–<kbd>8</kbd> · <kbd>Home</kbd> · <kbd>End</kbd></td><td>슬라이드 바로 이동</td></tr>
+      <tr><td><kbd>F</kbd></td><td>전체화면 토글 (16:9 발표 화면)</td></tr>
+      <tr><td><kbd>N</kbd></td><td>발표자 대본 · 큐시트 · Q&amp;A 패널 토글</td></tr>
+      <tr><td><kbd>P</kbd></td><td>슬라이드 8장 인쇄 / PDF 저장</td></tr>
+      <tr><td>모바일</td><td>좌우 스와이프 · 하단 ◀/▶ 버튼</td></tr>
+      <tr><td>라이브 시연</td><td>상단·슬라이드의 <b>▶ IWAP 시연 / ▶ ITP 시연</b> 버튼 → <code>../iwap/</code> · <code>../itp/</code></td></tr>
+      <tr><td>대문 복귀</td><td>상단 <b>🏠 대문</b> → <code>../</code></td></tr>
+    </table>
+    <button class="close" id="helpClose" type="button">닫기</button>
+  </div>
+</div>
+
+<div id="rotateHint">↻ 가로로 돌리면 16:9 화면이 커집니다</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ══════════════════════════════════════════════════════════
+   상태 · 슬라이드 이동 · 스케일 · 패널 · 인쇄
+   ══════════════════════════════════════════════════════════ */
+(function(){
+  var stage = document.getElementById('stage');
+  var viewport = document.getElementById('viewport');
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var total = slides.length;
+  var cur = 0;
+
+  /* ── 슬라이드별 발표자 대본 ── */
+  var NOTES = [
+    {t:'S1 · 표지 — 폐수처리장 AI 스마트 관제 · 수질 예측 시스템',
+     h:'<p><span class="timeTag">0:00 – 0:20</span><b>오프닝</b></p>'+
+       '<p>“폐수처리장 AI 스마트 관제·수질 예측 시스템, <b>IWAP</b>과 <b>ITP</b>입니다. IWAP은 법적일지 실데이터 7,744건을 올린 3D 디지털 트윈 관제, ITP는 방류수 TOC를 최대 24시간 전에 예측하는 관제입니다. 지금부터 3분간 라이브로 보여드리겠습니다.”</p>'+
+       '<h4>화면 동작</h4><p>S1 표지 → S2 도입 배경 → S3 아키텍처로 넘기며 소개 (각 5~7초).</p>'},
+    {t:'S2 · 도입 배경 — 현장 과제 → 선제적 이상예지 · TOC 예측',
+     h:'<p><span class="timeTag">0:05 – 0:15</span><b>멘트</b></p>'+
+       '<p>“지금은 법적일지가 쌓여도 사후 확인에 그치고, 방류수질은 배출 후에야 압니다. 그래서 실데이터를 그대로 쓰는 두 가지 도구를 만들었습니다.”</p>'+
+       '<h4>포인트</h4><p>AS-IS 4가지(수기 일지·사후 확인·사후 수질·경험 의존) → TO-BE 4가지(3D 트윈·조기 감지·TOC 시간별 예측·보고서 자동화). 하단 수치 <b>7,744건 · 19개 설비 · R² 0.970 · 3분</b>은 뒤에서 하나씩 확인.</p>'},
+    {t:'S3 · 시스템 아키텍처 — 현장 데이터에서 관제·예측·보고까지 한 흐름',
+     h:'<p><span class="timeTag">0:15 – 0:20</span><b>멘트</b></p>'+
+       '<p>“법적일지 7,744건과 센서 계측이 들어오면, IWAP은 3D 트윈으로 이상을 감지·진단하고, ITP는 같은 데이터로 방류수 TOC를 예측합니다. 결과는 대시보드·경보·보고서로 바로 나옵니다.”</p>'+
+       '<h4>흐름</h4><p>① 현장·데이터 → ② 분석·모델(EWMA·10종 시나리오·물리 단조 모델) → ③ 관제 엔진(IWAP·ITP) → ④ 활용·출력(대시보드·경보·TOC 조치·보고서).</p>'+
+       '<p>아래 <b>IWAP → / ITP →</b> 버튼으로 라이브 시연을 바로 열 수 있습니다.</p>'},
+    {t:'S4 · IWAP — 폐수처리장 AI 이상예지 · 3D 디지털 트윈 2.0',
+     h:'<p><span class="timeTag">0:20 – 1:40</span><b>시연 ② : IWAP 3D 현황 → LIVE 데모</b></p>'+
+       '<p>준비: 브라우저 탭의 IWAP(<code>../iwap/</code>)으로 전환 · 슬라이드의 <b>▶ IWAP 라이브 시연 열기</b> 클릭.</p>'+
+       '<ul class="ck"><li>종합 관제 → 상단 <b>폐수처리시설 현황</b>(3D 홀로그램) : “이게 3D 디지털 트윈 메인 화면입니다. 실측 7,744건·12태그가 설비별로 매핑돼 있습니다.”</li>'+
+       '<li>우측 KPI : 유입 <b>12.40 m³/h</b> · pH 6.84 · 최고 수위 43.1% · 기준 <b>정상 0~40 m³/h(운전 10~40)</b></li>'+
+       '<li>상단 <b>실시간 OFF</b> 클릭 → <b>유입 과부하</b> 클릭 → 2~3초 대기 : 경보 · AI 진단 확인</li>'+
+       '<li>상단 <b>실시간 ON</b> 토글 클릭(또는 정상 운전 → ↺ 데모 초기화) → <b>12.40 m³/h</b>·7,744건 원복 확인</li></ul>'+
+       '<p><b>주의</b> LIVE 데모는 가상 12점 임시 주입 · 저장 안 함. “데모 값입니다” 한 마디.</p>'},
+    {t:'S5 · ITP — 방류수 TOC 예측 관제 · 최대 24시간 선제 예측',
+     h:'<p><span class="timeTag">1:40 – 2:50</span><b>시연 ③ : ITP 시연 모드</b></p>'+
+       '<p>준비: ITP(<code>../itp/</code>) 탭으로 전환 · 슬라이드의 <b>▶ ITP 라이브 시연 열기</b> 클릭.</p>'+
+       '<ul class="ck"><li>우측 상단 <b>🖥️ 시연 모드</b> → 관제실 테마 · 무지개 게이지 · 실측 vs 예측 그래프</li>'+
+       '<li><b>1×</b> 관찰 → <b>2×</b> → (필요 시 <b>일시정지</b>) : 60fps · 경고 37.5 / 조치 52.5 / 법적 75.0 기준선</li>'+
+       '<li>시나리오 드롭다운 <b>조치선 초과</b> 선택 → 2~3초 → ’<b>1h 후 조치</b>’ 경보 확인</li>'+
+       '<li><b>↩ 시연 모드 종료</b> → 실측 <b>4.50 mg/L</b> 복원 확인</li></ul>'+
+       '<p>모델: 실측·예측 물리 단조 모델(OLS) <b>R² 0.970 · MAE 0.270 · RMSE 0.284</b> (표본 31행, 검증 8일). 빠른 선택 칩 <b>1h·3h·6h·12h·24h</b>(기본 12h).</p>'},
+    {t:'S6 · 3분 라이브 시연 시나리오 (큐시트)',
+     h:'<p><b>총 3:00</b> — 아래 타임라인을 보며 진행합니다.</p>'+
+       '<table class="cueTbl"><tr><th>시간</th><th>구간</th><th>핵심 동작</th></tr>'+
+       '<tr><td>0:00–0:20</td><td>① 오프닝</td><td>S1–S3 소개</td></tr>'+
+       '<tr class="em"><td>0:20–1:40</td><td>② IWAP</td><td>폐수처리시설 현황(3D) → 실시간 ON → 유입 과부하 → 경보·AI 진단 → 실시간 OFF → <b>12.40 m³/h</b></td></tr>'+
+       '<tr class="cy"><td>1:40–2:50</td><td>③ ITP</td><td>🖥️ 시연 모드 → 1× → 2× → 조치선 초과 → <b>1h 후 조치</b> → ↩ 시연 모드 종료 → <b>4.50 mg/L</b></td></tr>'+
+       '<tr><td>2:50–3:00</td><td>④ 마무리</td><td>핵심 3줄 요약 → Q&amp;A (S7–S8)</td></tr></table>'+
+       '<p>카드의 <b>IWAP 열기 → / ITP 열기 →</b> 버튼으로 해당 라이브 화면을 바로 열 수 있습니다.</p>'+
+       '<p><b>실패 시</b>: S4·S5 스크린샷으로 대체 설명 · 네트워크 끊김 시 피클 미니앱 IWAP·ITP 실행.</p>'},
+    {t:'S7 · 기대 효과 & 로드맵 — 사후 대응에서 선제 대응으로',
+     h:'<p><span class="timeTag">2:50 – 2:57</span><b>멘트</b></p>'+
+       '<p>“기대 효과는 네 가지입니다. 이상을 먼저 잡고, 방류수 TOC를 최대 24시간 전에 예측해 골든타임을 확보하고, 보고서를 자동화하고, 실데이터와 법적기준에 근거해 신뢰성을 확보합니다.”</p>'+
+       '<h4>로드맵</h4><p>STEP 1 단기(IWAP+ITP 통합 관제) → STEP 2 중기(전 사업장 확대 템플릿) → STEP 3 장기(현장 피드백 학습·모델 재학습·자동 제어 연계).</p>'},
+    {t:'S8 · 핵심 요약 & Q&A',
+     h:'<p><span class="timeTag">2:57 – 3:00</span><b>마무리 멘트</b></p>'+
+       '<p>“정리하면 — 법적일지 실데이터 7,744건의 3D 관제, 10종 AI 이상징후 조기 감지, R² 0.970의 최대 24시간 전 TOC 예측. 이상은 미리 잡고, 방류수질은 미리 보고, 조치는 골든타임 안에 하겠습니다. 감사합니다.”</p>'+
+       '<h4>바로 답할 3가지</h4><p>· 데이터 출처: 회사 법적일지 실측 7,744건 · 12태그 · 352일<br>· 정확도: R² 0.970 · MAE 0.270 mg/L (OLS, 검증 8일)<br>· 확대: 법적일지·센서 매핑 템플릿으로 순차 확대</p>'+
+       '<p>자세한 Q&amp;A 13문항은 <b>예상 Q&amp;A</b> 탭에서 확인하세요.</p>'}
+  ];
+
+  /* ── 3분 큐시트 탭 ── */
+  var CUE_HTML =
+    '<h4>사전 점검 (30초)</h4><ul class="ck">'+
+    '<li>브라우저 탭 2개: IWAP <code>../iwap/</code> · ITP <code>../itp/</code></li>'+
+    '<li>화면 1280×720+ · 확대 100% · 알림 OFF</li>'+
+    '<li>IWAP 첫 화면: 유입 <b>12.40 m³/h</b> · pH 6.84 · 7,744건 · 12태그</li>'+
+    '<li>ITP 첫 화면: 예상 방류 TOC <b>4.50 mg/L</b> · 12시간 후 · 95% 상한 5.13</li></ul>'+
+    '<h4>3분 타임라인</h4>'+
+    '<table class="cueTbl"><tr><th>시간</th><th>구간</th><th>핵심 동작</th></tr>'+
+    '<tr><td>0:00–0:20</td><td>① 오프닝</td><td>S1–S3 · 한 줄 소개, 순서 안내</td></tr>'+
+    '<tr class="em"><td>0:20–1:40</td><td>② IWAP 3D → LIVE</td><td>종합 관제 → <b>폐수처리시설 현황</b> → <b>실시간 OFF</b> → <b>유입 과부하</b> → 경보·AI 진단 → <b>실시간 ON</b> → <b>12.40 m³/h</b> 복원</td></tr>'+
+    '<tr class="cy"><td>1:40–2:50</td><td>③ ITP 시연 모드</td><td><b>🖥️ 시연 모드</b> → <b>1×</b> → <b>2×</b> → 시나리오 <b>조치선 초과</b> → <b>1h 후 조치</b> → <b>↩ 시연 모드 종료</b> → <b>4.50 mg/L</b></td></tr>'+
+    '<tr><td>2:50–3:00</td><td>④ 마무리</td><td>핵심 3줄 요약 → Q&amp;A (S7–S8)</td></tr></table>'+
+    '<h4>구간별 멘트</h4>'+
+    '<p><b>① “IWAP은 3D 트윈으로 이상을 먼저 잡고, ITP는 방류수 TOC를 미리 예측합니다.”</b></p>'+
+    '<p><b>② “3D 현황입니다. 과부하를 주입하면 경보가 먼저 뜨고, 정지하면 12.40으로 돌아옵니다.”</b></p>'+
+    '<p><b>③ “시연 모드입니다. 2배속으로 경보를 확인하고, 종료하면 실측 4.50으로 복원됩니다.”</b></p>'+
+    '<p><b>④ “실데이터 7,744건, 조기 감지, 선제 예측 — 오늘의 세 가지입니다.”</b></p>'+
+    '<h4>복구 확인값</h4><p>IWAP <b>12.40 m³/h · 7,744건 · 경보 원복</b> / ITP <b>4.50 mg/L · 12h · 95% 상한 5.13</b></p>'+
+    '<h4>실패 시 대처</h4><p>IWAP 안 열림 → S4 스크린샷 / ITP 안 열림 → S5 스크린샷 / 네트워크 끊김 → 피클 미니앱 / 데모 값 변경 → IWAP 실시간 토글 OFF · ITP 시연 모드 종료.</p>'+
+    '<p class="noteFoot">전체 대본·13문항 Q&amp;A는 <code>IWAP_ITP_발표_시연대본_큐시트_2026-12-21.md / .pdf</code>에 있습니다.</p>';
+
+  /* ── 예상 Q&A 탭 ── */
+  var QA = [
+    ['데이터는 어디서 왔나?','회사 법적일지 엑셀(03_법적일지_마곡(폐수)_DP2_rev.10(261218).xlsx) 입력 시트 352일(2025-12-31 ~ 2026-12-17)에서 12개 태그 7,744건 실측을 매핑.'],
+    ['12개 태그는 무엇인가?','pH 4종(AT-1101A/B/C, AT-1402) · 유량 2종(FT-1101, FT-1401) · 수위 2종(LT-1101, LT-1501) · 약품 잔량 4종(LT-1701~1704).'],
+    ['유량 기준은?','간헐 운전 반영: 정상 0~40 m³/h(운전 10~40, 대기 0) · 40 초과 주의 · 44 초과 경고 · 52 초과 위험.'],
+    ['이상은 어떻게 감지하나?','EWMA · 물질수지 · 상관붕괴 + 10종 이상 시나리오 + Isolation Forest. AI가 원인·가능성·현장 확인·조치 순서로 안내.'],
+    ['AI는 무엇을 쓰나?','자체 예측 엔진(EWMA·물질수지·10종) 위에 Gemini 3.1 Flash Lite AI 보고 리포팅 추가 — 오프라인에서도 자체 엔진 동작.'],
+    ['보고서는 어떤 형식?','일·주·월 보고서 → A4 인쇄(PDF) · 공개 리포트 HTML · 엑셀(.xlsx).'],
+    ['ITP R² 0.970의 근거는?','일별 표본 31행(최근 30일 + 실측 1행), 학습 22 / 검증 8일. OLS 모델 R² 0.970 · MAE 0.270 mg/L · RMSE 0.284 (r 0.987).'],
+    ['ITP 입력 데이터는 실측인가?','현재 표본은 200 m³/d · V=100 m³ 기준 가상 일별 운전 데이터 30일 + 실측 1행. 실제 방류 판정은 실측 TOC를 입력한 뒤 결과 사용 — 앱에 고지 표시.'],
+    ['TOC 기준선은?','경고 37.5 / 조치 52.5 / 법적 75.0 mg/L · 관리목표 80%(60.0) · 95% 예측상한 표시.'],
+    ['시연 모드 수치는 실제인가?','아닙니다. 시연 모드는 가상 시나리오이고 종료하면 실측 4.50 mg/L로 복원됩니다. IWAP LIVE 데모도 가상 12점 임시 주입 · 저장 안 함.'],
+    ['다른 사업장도 되나?','사업장별 법적일지·센서 매핑 템플릿으로 순차 확대. GitHub 정적판에서도 브라우저 단독으로 엑셀 매핑·예측 동작.'],
+    ['인터넷 없이 되나?','GitHub 정적판은 서버 없이 브라우저 단독(외부 CDN 0건). AI 보고 리포팅만 키·인터넷 필요.'],
+    ['모바일에서도 되나?','390×844 모바일 뷰포트·터치 환경 검증 완료(가로 넘침 0). 모바일은 2.5D 등각 폴백으로 3D 표시.']
+  ];
+  var QA_HTML = '<p>예상 질문 13개 — 클릭하면 답변이 열립니다.</p>' +
+    QA.map(function(q){ return '<details><summary>'+q[0]+'</summary><p>'+q[1]+'</p></details>'; }).join('') +
+    '<p class="noteFoot">근거: 2026-12-20 09:46~10:09 실측 점검 (IWAP 14/14 · ITP 16/16 · PC/모바일 · 콘솔 에러 0 · 넘침 0)</p>';
+
+  /* ── DOM ── */
+  var dotsWrap = document.getElementById('dots');
+  var counter = document.getElementById('counter');
+  var progress = document.getElementById('progress');
+  var notesEl = document.getElementById('notes');
+  var notesBody = document.getElementById('notesBody');
+  var btnNotes = document.getElementById('btnNotes');
+  var toastEl = document.getElementById('toast');
+  var tab = 'slide';
+
+  for (var i = 0; i < total; i++) {
+    (function(n){
+      var b = document.createElement('button');
+      b.type = 'button'; b.textContent = String(n + 1); b.title = (n + 1) + '번 슬라이드';
+      b.addEventListener('click', function(){ go(n); });
+      dotsWrap.appendChild(b);
+    })(i);
+  }
+  var dotEls = Array.prototype.slice.call(dotsWrap.children);
+
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
+
+  function renderNotes(){
+    if (tab === 'slide') {
+      var nt = NOTES[cur];
+      notesBody.innerHTML = '<div class="nSlideTitle">' + nt.t + '</div>' + nt.h +
+        '<div class="quickLinks"><a class="em" href="../iwap/" target="_blank" rel="noopener">▶ IWAP 라이브 시연</a>' +
+        '<a class="cy" href="../itp/" target="_blank" rel="noopener">▶ ITP 라이브 시연</a>' +
+        '<a href="../" target="_blank" rel="noopener">🏠 대문</a></div>';
+    } else if (tab === 'cue') {
+      notesBody.innerHTML = CUE_HTML;
+    } else {
+      notesBody.innerHTML = QA_HTML;
+    }
+  }
+
+  function go(i){
+    cur = ((i % total) + total) % total;
+    slides.forEach(function(s, k){ s.classList.toggle('active', k === cur); });
+    dotEls.forEach(function(d, k){ d.classList.toggle('on', k === cur); d.setAttribute('aria-selected', k === cur ? 'true' : 'false'); });
+    counter.textContent = pad(cur + 1) + ' / ' + pad(total);
+    progress.style.width = ((cur + 1) / total * 100) + '%';
+    if (tab === 'slide') renderNotes();
+    try { history.replaceState(null, '', '#' + (cur + 1)); } catch(e){}
+  }
+
+  function fit(){
+    var vw = viewport.clientWidth, vh = viewport.clientHeight;
+    var s = Math.min(vw / 1280, vh / 720);
+    stage.style.transform = 'translate(-50%,-50%) scale(' + s + ')';
+  }
+
+  function toast(msg){
+    toastEl.textContent = msg; toastEl.classList.add('show');
+    clearTimeout(toast._t); toast._t = setTimeout(function(){ toastEl.classList.remove('show'); }, 1600);
+  }
+
+  function toggleNotes(force){
+    var open = (typeof force === 'boolean') ? force : !notesEl.classList.contains('open');
+    notesEl.classList.toggle('open', open);
+    btnNotes.classList.toggle('on', open);
+    if (open) renderNotes();
+  }
+
+  function setTab(name){
+    tab = name;
+    Array.prototype.forEach.call(document.querySelectorAll('#notes .tabs button'), function(b){
+      b.classList.toggle('on', b.getAttribute('data-tab') === name);
+    });
+    renderNotes();
+  }
+
+  function toggleFs(){
+    var el = document.documentElement;
+    if (!document.fullscreenElement) {
+      if (el.requestFullscreen) el.requestFullscreen().then(function(){ setTimeout(fit, 120); }).catch(function(){ toast('전체화면을 사용할 수 없습니다'); });
+      else toast('이 브라우저는 전체화면을 지원하지 않습니다');
+    } else if (document.exitFullscreen) {
+      document.exitFullscreen();
+    }
+  }
+  document.addEventListener('fullscreenchange', function(){ setTimeout(fit, 80); });
+
+  /* ── 이벤트 ── */
+  document.getElementById('btnPrev').addEventListener('click', function(){ go(cur - 1); });
+  document.getElementById('btnNext').addEventListener('click', function(){ go(cur + 1); });
+  btnNotes.addEventListener('click', function(){ toggleNotes(); });
+  document.getElementById('btnNotesClose').addEventListener('click', function(){ toggleNotes(false); });
+  document.getElementById('btnFs').addEventListener('click', toggleFs);
+  document.getElementById('btnPrint').addEventListener('click', function(){ window.print(); });
+  Array.prototype.forEach.call(document.querySelectorAll('#notes .tabs button'), function(b){
+    b.addEventListener('click', function(){ setTab(b.getAttribute('data-tab')); });
+  });
+  var helpEl = document.getElementById('help');
+  document.getElementById('btnHelp').addEventListener('click', function(){ helpEl.classList.add('open'); });
+  document.getElementById('helpClose').addEventListener('click', function(){ helpEl.classList.remove('open'); });
+  helpEl.addEventListener('click', function(e){ if (e.target === helpEl) helpEl.classList.remove('open'); });
+
+  window.addEventListener('resize', fit);
+  window.addEventListener('orientationchange', function(){ setTimeout(fit, 150); });
+
+  /* 키보드 */
+  window.addEventListener('keydown', function(e){
+    var tag = (e.target && e.target.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+    var k = e.key;
+    if (k === 'Escape') { helpEl.classList.remove('open'); if (notesEl.classList.contains('open')) toggleNotes(false); return; }
+    if (tag === 'button' || tag === 'a') {
+      if (k === ' ' || k === 'Enter') return;
+    }
+    if (k === 'ArrowRight' || k === 'ArrowDown' || k === ' ' || k === 'PageDown' || k === 'Enter') { e.preventDefault(); go(cur + 1); }
+    else if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp' || k === 'Backspace') { e.preventDefault(); go(cur - 1); }
+    else if (k === 'Home') { e.preventDefault(); go(0); }
+    else if (k === 'End') { e.preventDefault(); go(total - 1); }
+    else if (k === 'f' || k === 'F') { e.preventDefault(); toggleFs(); }
+    else if (k === 'n' || k === 'N') { e.preventDefault(); toggleNotes(); }
+    else if (k === 'p' || k === 'P') { e.preventDefault(); window.print(); }
+    else if (k === '?' || k === '/') { e.preventDefault(); helpEl.classList.toggle('open'); }
+    else if (/^[1-9]$/.test(k)) { var n = parseInt(k, 10); if (n <= total) go(n - 1); }
+  });
+
+  /* 터치 스와이프 */
+  var sx = 0, sy = 0, tracking = false;
+  viewport.addEventListener('touchstart', function(e){
+    if (e.touches.length !== 1) { tracking = false; return; }
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY; tracking = true;
+  }, {passive: true});
+  viewport.addEventListener('touchend', function(e){
+    if (!tracking) return; tracking = false;
+    var t = e.changedTouches[0];
+    var dx = t.clientX - sx, dy = t.clientY - sy;
+    if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+      if (dx < 0) go(cur + 1); else go(cur - 1);
+    }
+  }, {passive: true});
+
+  /* 해시 · 초기화 */
+  function fromHash(){
+    var m = /^#?(\d+)$/.exec(location.hash || '');
+    if (m) { var n = parseInt(m[1], 10); if (n >= 1 && n <= total) return n - 1; }
+    return 0;
+  }
+  window.addEventListener('hashchange', function(){ var n = fromHash(); if (n !== cur) go(n); });
+
+  fit();
+  go(fromHash());
+  renderNotes();
+  setTimeout(fit, 60);
+})();
+</script>
+</body>
+</html>
