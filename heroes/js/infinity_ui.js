@@ -48,8 +48,9 @@
     if (sub) {
       const s5 = Save.infinityStageCleared ? Save.infinityStageCleared('iw-5') : false;
       const fUnlocked = Save.isFinalSnapUnlocked ? Save.isFinalSnapUnlocked() : false;
+      const total = IW.STAGES.length;
       const cleared = Save.infinity && Save.infinity.cleared ? Object.keys(Save.infinity.cleared).filter(function (k) { return k.indexOf('iw-') === 0 && k !== 'iw-final'; }).length : 0;
-      const txt = fUnlocked ? ('보석 ' + cnt + '/6 · 🌌 THE FINAL SNAP 개방!') : ('5 스테이지 · 클리어 ' + cleared + '/5 · 보석 ' + cnt + '/6');
+      const txt = fUnlocked ? ('보석 ' + cnt + '/6 · 🌌 THE FINAL SNAP 개방! · ' + total + ' 스테이지') : (total + ' 스테이지 · 클리어 ' + cleared + '/' + total + ' · 보석 ' + cnt + '/6');
       if (sub.textContent !== txt) sub.textContent = txt;
     }
     if (UI && UI.screen === 'infinity') { try { renderInfinity(); } catch (e) {} }
@@ -64,11 +65,12 @@
     if (cur) cur.innerHTML = '<span class="cur gold"><i>💎</i><b>' + cnt + '/6</b></span>';
 
     let html = '';
+    const totalStages = IW.STAGES.length;
     // 헤더 배너
     html += '<div class="panel iw-hero-panel">' +
-      '<div class="iw-hero-top"><div><div class="iw-eyebrow">INFINITY WAR UPDATE</div><h3 class="iw-title">인피니티 워 <small>STAGE 1~5</small></h3></div>' +
+      '<div class="iw-hero-top"><div><div class="iw-eyebrow">INFINITY WAR UPDATE</div><h3 class="iw-title">인피니티 워 <small>STAGE 1~' + totalStages + '</small></h3></div>' +
       '<div class="iw-progress-ring"><b>' + cnt + '</b><small>/ 6</small></div></div>' +
-      '<p class="iw-hero-desc">5단계 스토리라인을 따라 빌런 보스를 쓰러뜨리고 <b>인피니티 보석 6종</b>을 모아라. STAGE 5 클리어 + 6보석 수집 시 <b>INFINITY EVENT — THE FINAL SNAP</b>이 개방된다.</p>' +
+      '<p class="iw-hero-desc">스토리라인을 따라 빌런 보스를 쓰러뜨리고 <b>인피니티 보석 6종</b>을 모아라. STAGE 5 클리어 + 6보석 수집 시 <b>INFINITY EVENT — THE FINAL SNAP</b>이 개방된다. STAGE 6~' + totalStages + '은 직전 단계를 클리어해야 다음 단계가 1개씩 순차 개방된다 — <b>STAGE 5 클리어 → STAGE 6(멀티버스의 균열) → STAGE 6 클리어 → STAGE 7(시간의 지배자 캉) → STAGE 7 클리어 → STAGE 8(영원한 전설)</b>.</p>' +
       '<div class="iw-stone-strip">' + IW.STONE_ORDER.map(function (id) { return stoneChip(id, 'mini'); }).join('') + '</div>' +
       '</div>';
 
@@ -88,21 +90,23 @@
     });
     html += '</div></div>';
 
-    // 스테이지 1~5
-    html += '<div class="panel"><div class="panel-title"><span>스토리 스테이지</span><small>순차 개방 · 보스 격파 시 인피니티 보석 획득</small></div><div class="iw-stage-list">';
+    // 스테이지 1~8
+    html += '<div class="panel"><div class="panel-title"><span>스토리 스테이지</span><small>순차 개방 · STAGE 1~5 보스 격파 시 인피니티 보석 획득 · STAGE 6~' + totalStages + ' 고등급 장비 보상</small></div><div class="iw-stage-list">';
     IW.STAGES.forEach(function (st) {
       const boss = IW.BOSSES[st.bossId];
       const unlocked = Save.isInfinityStageUnlocked(st.id);
       const cleared = Save.infinityStageCleared(st.id);
       const rec = inf && inf.cleared ? inf.cleared[st.id] : null;
       const rewards = (st.rewardsList || []).map(function (sid) { const S = IW.STONES[sid]; return '<span class="iw-reward-chip" style="--c:' + S.color + ';--cg:' + S.glow + ';--cr:' + S.rgb + '">' + S.icon + ' ' + S.name + '</span>'; }).join('');
+      const rarityName = (D.RARITIES && D.RARITIES[st.itemRarity]) ? D.RARITIES[st.itemRarity].name : '희귀';
+      const rewardHtml = rewards || ('<span class="iw-reward-chip" style="--c:#fbbf24;--cg:#fef3c7;--cr:251,191,36">🏆 ' + rarityName + ' 장비 확정</span>');
       html += '<button class="iw-stage-card ' + (unlocked ? 'unlocked' : 'locked') + ' ' + (cleared ? 'cleared' : '') + '" data-iw-stage="' + st.id + '" type="button">' +
         '<span class="iwst-num">STAGE ' + st.num + '</span>' +
         '<span class="iwst-body">' +
         '<span class="iwst-title">' + esc(st.title) + (cleared ? ' <i class="iwst-check">✔ 클리어' + (rec ? ' ×' + rec.count : '') + '</i>' : '') + '</span>' +
         '<span class="iwst-story">' + esc(st.story) + '</span>' +
         '<span class="iwst-meta"><span class="iwst-boss" style="color:' + boss.coreCol + '">💀 ' + esc(boss.name) + ' <small>' + esc(boss.eng) + '</small></span><span class="iwst-bg">🏙 ' + esc(st.bgName) + '</span></span>' +
-        '<span class="iwst-rewards">보상 ' + rewards + '</span>' +
+        '<span class="iwst-rewards">보상 ' + rewardHtml + '</span>' +
         '<span class="iwst-state">' + (unlocked ? (cleared ? '재도전 가능 ▶' : '도전 가능 ▶') : ('🔒 STAGE ' + (st.num - 1) + ' 클리어 시 개방')) + '</span>' +
         '</span></button>';
     });
@@ -147,6 +151,10 @@
       return '<span class="iw-reward-chip big" style="--c:' + S.color + ';--cg:' + S.glow + ';--cr:' + S.rgb + '">' + S.icon + ' ' + S.name + ' <small>' + S.kor + ' · ' + S.ability + '</small></span>';
     }).join('');
     const rec = Save.infinity && Save.infinity.cleared ? Save.infinity.cleared[st.id] : null;
+    const rarityName = (D.RARITIES && D.RARITIES[st.itemRarity]) ? D.RARITIES[st.itemRarity].name : '희귀';
+    const stoneRewardRow = (st.rewardsList && st.rewardsList.length)
+      ? '<div class="modal-list-item"><div class="mli-main"><div class="mli-name">인피니티 보석 보상</div><div class="iw-reward-row">' + rewards + '</div></div></div>'
+      : '<div class="modal-list-item"><div class="mli-main"><div class="mli-name">보석 보상 없음</div><div class="mli-sub">STAGE 6~' + IW.STAGES.length + '은 인피니티 보석 대신 ' + rarityName + ' 등급 장비 확정 + 대량 골드·경험치·진화석·스킬 코어·영웅 조각을 지급합니다.</div></div></div>';
     let inner = '<div class="iw-modal">' +
       '<div class="iw-modal-head"><span class="iwst-num">STAGE ' + st.num + '</span><h3>' + esc(st.title) + '</h3></div>' +
       '<p>' + esc(st.story) + '</p>' +
@@ -154,8 +162,8 @@
       '<div class="modal-list-item"><div class="mli-main"><div class="mli-name" style="color:' + boss.coreCol + '">💀 ' + esc(boss.name) + ' <small>' + esc(boss.eng) + '</small></div><div class="mli-sub">' + esc(boss.kor) + ' — ' + esc(boss.desc) + '</div></div></div>' +
       '<div class="modal-list-item"><div class="mli-main"><div class="mli-name">🖼 배경 · ' + esc(st.bgName) + '</div><div class="mli-sub">보스 체력 30% 이하에서 2차 페이즈 변신 · 고유 BGM · 전용 패턴</div></div></div>' +
       '<div class="modal-list-item"><div class="mli-main"><div class="mli-name">패턴</div><div class="mli-sub">' + boss.phases.map(function (p) { return esc(p.name) + ' — ' + esc(p.desc); }).join(' / ') + '</div></div></div>' +
-      '<div class="modal-list-item"><div class="mli-main"><div class="mli-name">보상</div><div class="mli-sub">🪙 ' + st.rewards.gold.toLocaleString() + ' · ✨ ' + st.rewards.exp + ' · 🔮 ' + st.rewards.evo + ' · ⬡ ' + st.rewards.core + ' · 🧩 ' + st.rewards.shards + ' · 장비 1종</div></div></div>' +
-      '<div class="modal-list-item"><div class="mli-main"><div class="mli-name">인피니티 보석 보상</div><div class="iw-reward-row">' + rewards + '</div></div></div>' +
+      '<div class="modal-list-item"><div class="mli-main"><div class="mli-name">보상</div><div class="mli-sub">🪙 ' + st.rewards.gold.toLocaleString() + ' · ✨ ' + st.rewards.exp + ' · 🔮 ' + st.rewards.evo + ' · ⬡ ' + st.rewards.core + ' · 🧩 ' + st.rewards.shards + ' · 장비 1종' + ((st.rewardsList && st.rewardsList.length) ? ' · 보너스 장비 1종' : ' · 첫 클리어 보너스 장비 1종') + '</div></div></div>' +
+      stoneRewardRow +
       (rec ? '<div class="modal-list-item"><div class="mli-main"><div class="mli-name">클리어 기록</div><div class="mli-sub">' + rec.count + '회 클리어' + (rec.bestTime ? ' · 최단 ' + rec.bestTime + '초' : '') + '</div></div></div>' : '') +
       '</div>' +
       '<div class="modal-actions"><button class="btn ghost" data-modal-close>닫기</button><button class="btn primary" id="iw-start-stage">도전 시작 ▶</button></div>' +
@@ -417,7 +425,8 @@
         '<span>STAGE 1~5 클리어 · 인피니티 보석 ' + cnt + ' / 6 · THE FINAL SNAP 클리어</span>' +
         (s5 && s5.bestTime ? '<span>STAGE 5 최단 클리어 ' + s5.bestTime + '초</span>' : '') +
         (res ? '<span>최종 결전 보상 🪙 ' + Number(res.gold || 0).toLocaleString() + ' · ✨ ' + (res.exp || 0) + '</span>' : '') +
-        '<span class="credit-sub">HEROES: RISE OF LEGENDS — v3.0 INFINITY WAR UPDATE</span>';
+        ((Save.isInfinityStageUnlocked && Save.isInfinityStageUnlocked('iw-6')) ? '<span>🔓 다음 스테이지 개방 — STAGE 6 – 멀티버스의 균열 (STAGE 6 클리어 시 STAGE 7 → STAGE 8 순차 개방)</span>' : '') +
+        '<span class="credit-sub">HEROES: RISE OF LEGENDS — v3.1 INFINITY WAR UPDATE</span>';
     }
     el.classList.remove('hidden'); el.classList.add('show'); el.dataset.step = '8';
     EV.active = true; EV.mode = 'ending'; EV.step = 8;

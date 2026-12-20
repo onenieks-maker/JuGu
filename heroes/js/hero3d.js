@@ -440,7 +440,11 @@
       blackorder: { body: '#241a33', accent: '#a855f7', dark: '#0f0a1a', glow: '#a855f7', eye: '#e9d5ff', core: '#a855f7' },
       thanos:     { body: '#3b2a5c', accent: '#facc15', dark: '#180d2a', glow: '#facc15', eye: '#fef08a', core: '#facc15' },
       thanos_final: { body: '#4a1d6e', accent: '#f59e0b', dark: '#1c0a2e', glow: '#f59e0b', eye: '#fde68a', core: '#f59e0b' },
-      final_threat: { body: '#3a1466', accent: '#fbbf24', dark: '#160828', glow: '#fbbf24', eye: '#fff2b0', core: '#fbbf24' }
+      final_threat: { body: '#3a1466', accent: '#fbbf24', dark: '#160828', glow: '#fbbf24', eye: '#fff2b0', core: '#fbbf24' },
+      darkKnight: { body: '#18203a', accent: '#38bdf8', dark: '#080c18', glow: '#38bdf8', eye: '#bae6fd', core: '#38bdf8' },
+      doom_prime: { body: '#1b3328', accent: '#86efac', dark: '#0a1712', glow: '#22c55e', eye: '#bbf7d0', core: '#22c55e' },
+      kang: { body: '#12304a', accent: '#7dd3fc', dark: '#06131f', glow: '#38bdf8', eye: '#bae6fd', core: '#38bdf8' },
+      celestial_omega: { body: '#3a2a6e', accent: '#fde68a', dark: '#170f30', glow: '#fbbf24', eye: '#fff7cc', core: '#fbbf24' }
     }[id] || { body: '#2b3448', accent: '#38bdf8', dark: '#0e1626', glow: '#38bdf8', eye: '#38bdf8', core: '#38bdf8' };
     if (cfg && cfg.bodyCol) pal.body = cfg.bodyCol;
     if (cfg && cfg.coreCol) { pal.core = cfg.coreCol; pal.accent = cfg.coreCol; pal.glow = cfg.coreCol; pal.eye = cfg.coreCol; }
@@ -504,7 +508,37 @@
         add(J.handR, 'sph', sCols[i], { em: sCols[i], ei: 2.4, noShadow: true }, [-0.16 + i * 0.064, 0.12, 0.22], [0.085, 0.085, 0.05]);
       }
     }
-    rig.root.scale.setScalar(2.15 * (id === 'thanos_final' || id === 'final_threat' ? 1.08 : id === 'thanos' || id === 'blackorder' ? 1.04 : 1));
+    /* ----- STAGE 6~8 · 챕터 6(코스믹 아레나) 보스 고유 실루엣 ----- */
+    if (id === 'darkKnight') {
+      add(J.head, 'cone', pal.accent, { metal: 0.9, rough: 0.2 }, [-0.22, 0.5, 0], [0.09, 0.36, 0.09], [0, 0, 0.5]);
+      add(J.head, 'cone', pal.accent, { metal: 0.9, rough: 0.2 }, [0.22, 0.5, 0], [0.09, 0.36, 0.09], [0, 0, -0.5]);
+      add(J.torso, 'box', pal.dark, { metal: 0.3, rough: 0.6 }, [0, -0.2, -0.36], [1.16, 1.5, 0.08], [0.12, 0, 0]);
+      add(J.handR, 'box', pal.accent, { em: pal.accent, ei: 1.2, metal: 0.9, rough: 0.2 }, [0, 0.1, 0.1], [0.1, 1.3, 0.16]);
+    }
+    if (id === 'doom_prime') {
+      // 후드 망토 + 철제 가면 + 코스믹 코어
+      add(J.head, 'sph', pal.dark, { metal: 0.3, rough: 0.65 }, [0, 0.32, -0.04], [0.66, 0.62, 0.62]);
+      add(J.head, 'box', pal.accent, { metal: 0.92, rough: 0.2 }, [0, 0.26, 0.2], [0.36, 0.26, 0.08]);
+      add(J.torso, 'box', pal.dark, { metal: 0.3, rough: 0.6 }, [0, -0.2, -0.37], [1.26, 1.62, 0.08], [0.12, 0, 0]);
+      add(J.torso, 'sph', pal.core, { em: pal.core, ei: 2.8, noShadow: true }, [0, 0.46, 0.28], [0.24, 0.24, 0.12]);
+    }
+    if (id === 'kang') {
+      // 시간 군주의 뾰족 투구 + 청색 바이저 + 망토 + 시간 고리
+      add(J.head, 'cone', pal.accent, { em: pal.accent, ei: 1.0, metal: 0.9, rough: 0.2 }, [0, 0.6, 0], [0.14, 0.36, 0.14]);
+      add(J.head, 'box', pal.core, { em: pal.core, ei: 2.6, noShadow: true }, [0, 0.24, 0.22], [0.4, 0.08, 0.04]);
+      add(J.torso, 'box', pal.dark, { metal: 0.3, rough: 0.55 }, [0, -0.22, -0.37], [1.22, 1.56, 0.08], [0.12, 0, 0]);
+      add(J.torso, 'tor', pal.core, { em: pal.core, ei: 1.8, noShadow: true }, [0, 0.46, 0.3], [0.5, 0.5, 0.12], [Math.PI / 2, 0, 0]);
+    }
+    if (id === 'celestial_omega') {
+      // 셀레스티얼 후광 고리 2겹 + 별 코어 + 어깨 광휘
+      for (let i = 0; i < 2; i++) {
+        add(J.head, 'tor', pal.accent, { em: pal.accent, ei: 2.0, noShadow: true }, [0, 0.44, -0.12 - i * 0.08], [0.78 + i * 0.24, 0.78 + i * 0.24, 0.05], [Math.PI / 2, 0, 0]);
+      }
+      add(J.torso, 'sph', pal.core, { em: pal.core, ei: 3.0, noShadow: true }, [0, 0.52, 0.26], [0.3, 0.3, 0.16]);
+      add(J.shoulderL, 'sph', pal.accent, { em: pal.accent, ei: 1.6, noShadow: true }, [-0.1, 0.34, 0], [0.2, 0.2, 0.2]);
+      add(J.shoulderR, 'sph', pal.accent, { em: pal.accent, ei: 1.6, noShadow: true }, [0.1, 0.34, 0], [0.2, 0.2, 0.2]);
+    }
+    rig.root.scale.setScalar(2.15 * (id === 'celestial_omega' ? 1.1 : id === 'kang' ? 1.07 : id === 'doom_prime' ? 1.06 : (id === 'thanos_final' || id === 'final_threat') ? 1.08 : (id === 'thanos' || id === 'blackorder') ? 1.04 : 1));
     rig.kind = 'boss'; rig.bossId = id; rig.isBoss = true;
     rig.baseHipsY = J.hips.position.y;
     return rig;

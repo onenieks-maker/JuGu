@@ -146,6 +146,18 @@
     B.chapter = (B.stage && B.stage.chapter) ? B.stage.chapter : 1;
     B.iwTheme = (B.mode === 'infinity' && B.stage && B.stage.theme) ? B.stage.theme : null;
     B.iwFinal = B.mode === 'infinity' && B.stageId === 'iw-final';
+    // 단계별 순차 개방 강제: 잠긴 스테이지는 직접 호출로도 진입할 수 없다.
+    if (B.mode === 'infinity' && B.stage) {
+      const iwAllowed = B.iwFinal ? Save.isFinalSnapUnlocked() : Save.isInfinityStageUnlocked(B.stageId);
+      if (!iwAllowed) {
+        if (global.UI && global.UI.toast) global.UI.toast(B.iwFinal ? ('🔒 ' + Save.finalSnapLockReason()) : ('🔒 STAGE ' + ((B.stage.num || 1) - 1) + '를 먼저 클리어하세요.'), 'error');
+        B.active = false; return false;
+      }
+    }
+    if (B.mode === 'stage' && B.stage && !Save.isStageUnlocked(B.stageId)) {
+      if (global.UI && global.UI.toast) global.UI.toast('🔒 이전 스테이지를 먼저 클리어하세요.', 'error');
+      B.active = false; return false;
+    }
     B.active = true; B.paused = false; B.resultShown = false;
     B.time = 0; B.hitstop = 0; B.timeScale = 1; B.timeScaleT = 0;
     B.enemies = []; B.boss = null; B.projectiles = []; B.areas = []; B.particles = []; B.dmgTexts = []; B.effects = []; B.queue = [];
@@ -2027,7 +2039,7 @@
         const S = IW.STONES[id]; const own = Save.hasStone ? Save.hasStone(id) : false;
         html += '<span class="hs-gem ' + (own ? 'owned' : 'locked') + '" data-stone="' + id + '" title="' + S.name + (own ? ' — 획득' : ' — 미획득') + '" style="--c:' + S.color + ';--cg:' + S.glow + ';--cr:' + S.rgb + '"><i>' + S.icon + '</i></span>';
       });
-      if (hud._html !== html) { hud._html = html; hud.innerHTML = html; }
+      if (hud._html !== html || !hud.children.length) { hud._html = html; hud.innerHTML = html; }
     }
     // 보석 능력 버튼 6종
     const bar = el['stone-bar'];
@@ -3415,7 +3427,7 @@
     if (B.mode === 'stage') {
       const num = B.stage.num;
       const chIdx = B.stage.chapter || 1;
-      const absNum = (chIdx - 1) * 10 + num; // 챕터를 넘어 이어지는 절대 스테이지 번호(1~50)
+      const absNum = (chIdx - 1) * 10 + num; // 챕터를 넘어 이어지는 절대 스테이지 번호(1~60)
       const first = !st.progress.cleared[B.stageId];
       if (victory) {
         rw.gold = B.stage.rewards.gold + (first ? Math.round((120 + num * 25) * (1 + (chIdx - 1) * 0.8)) : 0);
@@ -3447,7 +3459,7 @@
         rw.evo = rwBase.evo || 0; rw.core = rwBase.core || 0; rw.shards = rwBase.shards || 0;
         // 스테이지별 보상 장비 1종 (고유 등급)
         rw.items.push({ slot: DATA.SLOTS[Math.floor(Math.random() * DATA.SLOTS.length)].id, rarity: stg.itemRarity || 'rare', lvl: clamp(stg.itemLvl || 8, 1, 100), enh: 0 });
-        if (first && (stg.rewardsList || []).length) rw.items.push({ slot: 'accessory', rarity: (stg.itemRarity || 'rare'), lvl: clamp((stg.itemLvl || 8) + 2, 1, 100), enh: 1 });
+        if (first) rw.items.push({ slot: 'accessory', rarity: (stg.itemRarity || 'rare'), lvl: clamp((stg.itemLvl || 8) + 2, 1, 100), enh: 1 });
         rw.stones = (stg.rewardsList || []).slice();
         rw.iwResults = (B.iwStats && B.iwStats.stones) ? B.iwStats.stones.slice() : [];
         if (B.iwFinal) { rw.finalSnapCleared = true; rw.stones = []; rw.iwResults = []; }
@@ -4123,6 +4135,48 @@
         c.strokeStyle = 'rgba(232,121,249,' + (0.28 + 0.2 * Math.sin(t * 3 + k)) + ')'; c.lineWidth = 2;
         c.beginPath(); c.moveTo(rx, ry); c.lineTo(rx + 40 + (k % 3) * 12, ry + 26); c.lineTo(rx + 22, ry + 58); c.lineTo(rx + 70, ry + 96); c.stroke();
         c.fillStyle = 'rgba(250,204,21,0.5)'; c.fillRect(rx + 18, ry + 50, 4, 4);
+      }
+    } else if (th.iwFx === 'multiverse') {
+      // 무너지는 멀티버스 — 초록빛 차원 균열과 부유하는 차원 파편
+      for (let k = 0; k < 7; k++) {
+        const rx = ((k * 197 - camX * Z * 0.2) % (W + 140) + W + 140) % (W + 140) - 70, ry = fb * 0.12 + ((k * 47) % Math.round(fb * 0.72));
+        c.strokeStyle = 'rgba(52,211,153,' + (0.3 + 0.22 * Math.sin(t * 2.6 + k)) + ')'; c.lineWidth = 2.2;
+        c.beginPath(); c.moveTo(rx, ry); c.lineTo(rx + 34, ry + 22); c.lineTo(rx + 12, ry + 50); c.lineTo(rx + 56, ry + 88); c.stroke();
+        c.fillStyle = 'rgba(134,239,172,0.6)'; c.fillRect(rx + 8, ry + 46, 4, 4);
+      }
+      for (let k = 0; k < 8; k++) {
+        const sx = ((k * 151 - camX * Z * 0.12 + t * 6) % (W + 80) + W + 80) % (W + 80) - 40, sy = fb * 0.2 + ((k * 31) % Math.round(fb * 0.6));
+        c.fillStyle = 'rgba(52,211,153,0.28)'; c.beginPath(); c.moveTo(sx, sy); c.lineTo(sx + 22, sy + 6); c.lineTo(sx + 10, sy + 20); c.closePath(); c.fill();
+      }
+    } else if (th.iwFx === 'chrono') {
+      // 시간의 요새 크로노스 — 거대한 시계 태엽 고리와 흐르는 빛줄기
+      const px = W * 0.72 - camX * Z * 0.02, py = fb * 0.36;
+      for (let r = 0; r < 3; r++) {
+        c.strokeStyle = 'rgba(56,189,248,' + (0.4 - r * 0.1) + ')'; c.lineWidth = 5 - r * 1.4;
+        c.beginPath(); c.arc(px, py, 80 + r * 30, 0, Math.PI * 2); c.stroke();
+        for (let h = 0; h < 12; h++) {
+          const a = h * Math.PI / 6 + t * (r % 2 ? -0.25 : 0.25);
+          c.beginPath(); c.moveTo(px + Math.cos(a) * (68 + r * 30), py + Math.sin(a) * (68 + r * 30)); c.lineTo(px + Math.cos(a) * (82 + r * 30), py + Math.sin(a) * (82 + r * 30)); c.stroke();
+        }
+      }
+      c.strokeStyle = 'rgba(250,204,21,0.7)'; c.lineWidth = 3;
+      c.beginPath(); c.moveTo(px, py); c.lineTo(px + Math.cos(t * 0.8) * 58, py + Math.sin(t * 0.8) * 58); c.stroke();
+      c.beginPath(); c.moveTo(px, py); c.lineTo(px + Math.cos(t * 1.9 + 1.2) * 44, py + Math.sin(t * 1.9 + 1.2) * 44); c.stroke();
+      let tg = c.createRadialGradient(px, py, 4, px, py, 130); tg.addColorStop(0, 'rgba(125,211,252,0.5)'); tg.addColorStop(0.6, 'rgba(56,189,248,0.18)'); tg.addColorStop(1, 'rgba(0,0,0,0)');
+      c.fillStyle = tg; c.beginPath(); c.arc(px, py, 130, 0, Math.PI * 2); c.fill();
+    } else if (th.iwFx === 'celestial') {
+      // 셀레스티얼 성역 — 황금 후광 고리와 별의 잔향
+      const px = W * 0.72 - camX * Z * 0.02, py = fb * 0.34;
+      for (let r = 0; r < 3; r++) {
+        c.strokeStyle = 'rgba(255,224,110,' + (0.42 - r * 0.1) + ')'; c.lineWidth = 4 - r;
+        c.beginPath(); c.ellipse(px, py, 90 + r * 34, 42 + r * 16, 0.28 * (r - 1) + t * 0.05, 0, Math.PI * 2); c.stroke();
+      }
+      let pg = c.createRadialGradient(px, py, 4, px, py, 140); pg.addColorStop(0, 'rgba(255,245,190,0.95)'); pg.addColorStop(0.4, 'rgba(253,224,71,0.6)'); pg.addColorStop(0.8, 'rgba(200,120,255,0.25)'); pg.addColorStop(1, 'rgba(0,0,0,0)');
+      c.fillStyle = pg; c.beginPath(); c.arc(px, py, 140, 0, Math.PI * 2); c.fill();
+      for (let k = 0; k < 10; k++) {
+        const a = t * 0.3 + k * Math.PI / 5, sx2 = px + Math.cos(a) * 165, sy2 = py + Math.sin(a) * 80;
+        c.fillStyle = 'rgba(255,240,170,' + (0.4 + 0.35 * Math.sin(t * 2 + k)) + ')';
+        c.beginPath(); c.arc(sx2, sy2, 3.4, 0, Math.PI * 2); c.fill();
       }
     } else {
       // 최종 결전지 / THE FINAL SNAP — 거대한 황금 행성과 에너지 후광

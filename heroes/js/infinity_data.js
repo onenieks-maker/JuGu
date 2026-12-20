@@ -147,6 +147,49 @@
         { name: 'PHASE 1 — 우주적 위협', desc: '보석 에너지 · 시간 정지 · 광역 레이저', color: '#fbbf24' },
         { name: 'PHASE 2 — 최후의 발악', desc: '모든 패턴 총동원 · 궁극의 심판', color: '#f43f5e' }
       ]
+    },
+    /* ----- STAGE 6~8: STAGE 5 클리어 이후 후속 스테이지 보스 ----- */
+    doom_prime: {
+      id: 'doom_prime', name: '닥터 둠 프라임', eng: 'COSMIC DOOM', kor: '멀티버스의 지배자',
+      iw: true, hp: 24000, atk: 34, def: 28, scale: 1.36, scale3d: 1.42,
+      coreCol: '#22c55e', bodyCol: '#1b3328', accentCol: '#86efac',
+      desc: '무너진 멀티버스의 균열에서 나타난 둠의 궁극 형태. 차원 마법과 기계 군단, 코스믹 에너지를 동원해 모든 현실을 지배하려 한다.',
+      patternPools: {
+        1: ['summon', 'magic', 'widelaser', 'fist', 'slam'],
+        2: ['clones', 'teleport', 'stoneBlast', 'ultimate', 'widelaser', 'magic']
+      },
+      phases: [
+        { name: 'PHASE 1 — 멀티버스 군단', desc: '차원 마법 · 기계 군단 소환 · 광역 레이저', color: '#22c55e' },
+        { name: 'PHASE 2 — 코스믹 둠', desc: '분신 · 순간이동 · 궁극의 심판', color: '#86efac' }
+      ]
+    },
+    kang: {
+      id: 'kang', name: '정복자 캉', eng: 'KANG THE CONQUEROR', kor: '시간의 지배자',
+      iw: true, hp: 32000, atk: 38, def: 32, scale: 1.38, scale3d: 1.44,
+      coreCol: '#38bdf8', bodyCol: '#12304a', accentCol: '#7dd3fc',
+      desc: '시간의 요새 크로노스를 다스리는 정복자. 시간 정지와 회귀, 패턴 역전으로 영웅의 시간을 마음대로 뒤흔든다.',
+      patternPools: {
+        1: ['timeStop', 'laser', 'fist', 'slam', 'charge'],
+        2: ['rewind', 'reverse', 'timeStop', 'ultimate', 'widelaser', 'missiles']
+      },
+      phases: [
+        { name: 'PHASE 1 — 시간의 군주', desc: '시간 정지 · 광역 레이저 · 돌진', color: '#38bdf8' },
+        { name: 'PHASE 2 — 시간 역행 폭주', desc: '시간 회귀 · 패턴 역전 · 궁극기', color: '#7dd3fc' }
+      ]
+    },
+    celestial_omega: {
+      id: 'celestial_omega', name: '셀레스티얼 오메가', eng: 'CELESTIAL OMEGA', kor: '영원한 전설의 수호신',
+      iw: true, hp: 42000, atk: 42, def: 36, scale: 1.45, scale3d: 1.5,
+      coreCol: '#fbbf24', bodyCol: '#3a2a6e', accentCol: '#fde68a',
+      desc: '우주가 시작될 때부터 존재한 셀레스티얼의 최종 존재. 별을 부수는 에너지와 모든 패턴을 총동원해 영원한 전설의 마지막 시험을 건다.',
+      patternPools: {
+        1: ['stoneBlast', 'slam', 'widelaser', 'charge', 'timeStop'],
+        2: ['ultimate', 'stoneBlast', 'rewind', 'reverse', 'clones', 'widelaser', 'slam']
+      },
+      phases: [
+        { name: 'PHASE 1 — 셀레스티얼의 심판', desc: '별의 에너지 · 시간 정지 · 광역 레이저', color: '#fbbf24' },
+        { name: 'PHASE 2 — 오메가 각성', desc: '모든 패턴 총동원 · 영원의 심판', color: '#fde68a' }
+      ]
     }
   };
 
@@ -221,6 +264,48 @@
       beamRGB: '255,200,100', beamA: 0.16, fg: '#06020a', fgWin: 'rgba(255,180,80,0.28)',
       bgTint: 'rgba(38,12,44,0.5)', bgFadeRGB: '14,6,16',
       d3: { bg: '#12061c', fog: '#2a1038', near: 26, far: 80, hemiSky: '#ffe0b8', hemiGround: '#341c48', hemiInt: 0.94, key: '#fff2dc', keyInt: 2.65, rim: '#fbbf24', rimInt: 1.6, moon: '#ffd166', ground: '#f2e6ff', win: ['#ffc860', '#f59e0b', '#e879f9'], exposure: 1.18, planet: '#fbbf24', planetPos: [22, 15, -46], planetR: 5.2 }
+    },
+    iw6: {
+      name: '무너지는 멀티버스', accent: '#34d399', iwFx: 'multiverse', bgm: 'iw_doom',
+      sky: ['#03100d', '#0a2a25', '#14483f', '#3f8a6a'],
+      moonRGB: '110,255,190', moonSolid: 'rgba(160,255,215,0.55)',
+      skyFar: '#081c1a', winFar: 'rgba(90,240,180,0.35)',
+      skyMid: '#0d2c28', winMid: 'rgba(120,255,205,0.55)',
+      skyNear: '#061614', winNear: 'rgba(160,255,120,0.45)',
+      floor: ['#122e2a', '#0a1c1a', '#030a09'],
+      horizonRGB: '80,240,180', grid: 'rgba(100,255,190,0.12)',
+      refl: ['rgba(80,240,180,0.12)', 'rgba(120,255,120,0.05)'],
+      beamRGB: '110,255,190', beamA: 0.14, fg: '#020a08', fgWin: 'rgba(90,240,180,0.25)',
+      bgTint: 'rgba(6,28,24,0.52)', bgFadeRGB: '3,12,10',
+      d3: { bg: '#04120f', fog: '#0a2822', near: 28, far: 82, hemiSky: '#a7ffe0', hemiGround: '#123028', hemiInt: 0.9, key: '#e8fff6', keyInt: 2.4, rim: '#34d399', rimInt: 1.5, moon: '#6effc0', ground: '#d8fff0', win: ['#5cffc0', '#22c55e', '#38bdf8'], exposure: 1.1, planet: '#34d399', planetPos: [-18, 15, -44], planetR: 4.6 }
+    },
+    iw7: {
+      name: '시간의 요새 크로노스', accent: '#38bdf8', iwFx: 'chrono', bgm: 'iw_kang',
+      sky: ['#020817', '#0a1d3d', '#123a66', '#3f7bbd'],
+      moonRGB: '120,210,255', moonSolid: 'rgba(180,230,255,0.6)',
+      skyFar: '#081a36', winFar: 'rgba(100,200,255,0.35)',
+      skyMid: '#0d2a52', winMid: 'rgba(140,220,255,0.55)',
+      skyNear: '#061430', winNear: 'rgba(250,204,21,0.45)',
+      floor: ['#12294a', '#0a1a30', '#030812'],
+      horizonRGB: '90,190,255', grid: 'rgba(110,200,255,0.14)',
+      refl: ['rgba(90,190,255,0.13)', 'rgba(250,204,21,0.05)'],
+      beamRGB: '120,210,255', beamA: 0.15, fg: '#020610', fgWin: 'rgba(100,200,255,0.25)',
+      bgTint: 'rgba(6,20,44,0.52)', bgFadeRGB: '3,8,18',
+      d3: { bg: '#04101f', fog: '#0a2240', near: 28, far: 82, hemiSky: '#b8e4ff', hemiGround: '#14284a', hemiInt: 0.9, key: '#e8f6ff', keyInt: 2.4, rim: '#38bdf8', rimInt: 1.55, moon: '#7dd3fc', ground: '#dceeff', win: ['#7dd3fc', '#38bdf8', '#facc15'], exposure: 1.12, planet: '#38bdf8', planetPos: [6, 18, -48], planetR: 5.4 }
+    },
+    iw8: {
+      name: '셀레스티얼 성역', accent: '#fde047', iwFx: 'celestial', bgm: 'iw_celestial',
+      sky: ['#0b0512', '#2a1146', '#5a2a7a', '#e0a84a'],
+      moonRGB: '255,235,150', moonSolid: 'rgba(255,245,190,0.7)',
+      skyFar: '#1c0c34', winFar: 'rgba(255,225,140,0.4)',
+      skyMid: '#2e1450', winMid: 'rgba(255,235,160,0.6)',
+      skyNear: '#150a26', winNear: 'rgba(255,190,90,0.5)',
+      floor: ['#32204e', '#1c1032', '#08040f'],
+      horizonRGB: '255,220,120', grid: 'rgba(255,230,150,0.15)',
+      refl: ['rgba(255,220,120,0.15)', 'rgba(200,120,255,0.06)'],
+      beamRGB: '255,230,140', beamA: 0.17, fg: '#05020a', fgWin: 'rgba(255,225,140,0.28)',
+      bgTint: 'rgba(40,16,48,0.48)', bgFadeRGB: '14,6,16',
+      d3: { bg: '#10061a', fog: '#2e123c', near: 26, far: 80, hemiSky: '#ffeec0', hemiGround: '#3a1e50', hemiInt: 0.98, key: '#fff6e0', keyInt: 2.8, rim: '#fde047', rimInt: 1.8, moon: '#ffe08a', ground: '#f8ecff', win: ['#ffe080', '#fbbf24', '#e879f9'], exposure: 1.22, planet: '#ffe066', planetPos: [24, 17, -46], planetR: 6.4 }
     },
     iwfinal: {
       name: 'THE FINAL SNAP — 우주 최종 결전', accent: '#fbbf24', iwFx: 'snap', bgm: 'iw_snap',
@@ -310,6 +395,49 @@
         ['bulwark', 'sorcerer', 'drone', 'drone', 'gunner', 'trooper']
       ],
       gold: 2600, exp: 920, evo: 6, core: 4, shards: 10, rareItems: 1, itemRarity: 'legendary'
+    },
+    /* ----- STAGE 6~8: STAGE 5 클리어(+ THE FINAL SNAP) 이후 순차 개방 ----- */
+    {
+      id: 'iw-6', num: 6, title: '멀티버스의 균열',
+      story: 'STAGE 5의 결전 이후, 우주 어딘가에서 현실의 균열이 갈라진다. 멀티버스의 지배자 닥터 둠 프라임이 모든 차원을 집어삼키려 한다. 균열을 봉인하고 코스믹 둠을 쓰러뜨려라.',
+      bgName: '무너지는 멀티버스', theme: 'iw6', bossId: 'doom_prime',
+      rewards: [],
+      hpScale: 1.62, atkScale: 1.16, worldLen: 2600, bossAt: 0.84,
+      pools: [
+        ['bulwark', 'sorcerer', 'gunner', 'drone', 'trooper'],
+        ['drone', 'sorcerer', 'sorcerer', 'bulwark', 'gunner', 'trooper'],
+        ['bulwark', 'bulwark', 'sorcerer', 'gunner', 'drone', 'trooper'],
+        ['bulwark', 'sorcerer', 'gunner', 'drone', 'drone', 'trooper', 'sorcerer']
+      ],
+      gold: 3400, exp: 1150, evo: 7, core: 5, shards: 12, rareItems: 1, itemRarity: 'legendary'
+    },
+    {
+      id: 'iw-7', num: 7, title: '시간의 지배자 캉',
+      story: '균열 너머 시간의 요새 크로노스. 정복자 캉이 시간을 멈추고 되감으며 영웅들을 시험에 빠뜨린다. 시간의 굴레를 끊고 정복자 캉을 쓰러뜨려라.',
+      bgName: '시간의 요새 크로노스', theme: 'iw7', bossId: 'kang',
+      rewards: [],
+      hpScale: 1.84, atkScale: 1.22, worldLen: 2700, bossAt: 0.84,
+      pools: [
+        ['bulwark', 'bulwark', 'sorcerer', 'gunner', 'drone'],
+        ['sorcerer', 'bulwark', 'gunner', 'drone', 'trooper', 'sorcerer'],
+        ['bulwark', 'sorcerer', 'sorcerer', 'gunner', 'drone', 'trooper'],
+        ['bulwark', 'bulwark', 'sorcerer', 'gunner', 'drone', 'trooper', 'sorcerer']
+      ],
+      gold: 4400, exp: 1400, evo: 8, core: 6, shards: 14, rareItems: 1, itemRarity: 'legendary'
+    },
+    {
+      id: 'iw-8', num: 8, title: '영원한 전설',
+      story: '시간의 끝, 셀레스티얼 성역에서 영원을 다스리는 셀레스티얼 오메가가 깨어난다. 모든 패턴을 돌파해 마지막 시험을 통과하고 영원한 전설이 되어라.',
+      bgName: '셀레스티얼 성역', theme: 'iw8', bossId: 'celestial_omega',
+      rewards: [],
+      hpScale: 2.08, atkScale: 1.28, worldLen: 2800, bossAt: 0.84,
+      pools: [
+        ['bulwark', 'sorcerer', 'bulwark', 'gunner', 'drone', 'trooper'],
+        ['sorcerer', 'sorcerer', 'bulwark', 'gunner', 'drone', 'trooper'],
+        ['bulwark', 'bulwark', 'sorcerer', 'sorcerer', 'gunner', 'drone', 'trooper'],
+        ['bulwark', 'sorcerer', 'bulwark', 'gunner', 'drone', 'trooper', 'sorcerer']
+      ],
+      gold: 5600, exp: 1700, evo: 9, core: 7, shards: 16, rareItems: 1, itemRarity: 'mythic'
     }
   ];
 

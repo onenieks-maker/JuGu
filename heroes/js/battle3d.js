@@ -654,6 +654,21 @@
           const m = new T.Mesh(new T.BoxGeometry(rand(0.5, 1.6), rand(2, 6), 1.2), new T.MeshBasicMaterial({ color: '#1a1410', fog: false }));
           m.position.set(rand(-16, 40), 1.5, rand(-22, -14)); m.rotation.z = rand(-0.25, 0.25); g.add(m);
         }
+      } else if (th.iwFx === 'multiverse') {
+        for (let i = 0; i < 10; i++) {
+          const m = new T.Mesh(new T.BoxGeometry(rand(0.3, 0.9), rand(0.3, 1.0), rand(0.2, 0.6)), new T.MeshBasicMaterial({ color: i % 2 ? '#34d399' : '#86efac', fog: false, transparent: true, opacity: 0.5 }));
+          m.position.set(rand(-16, 40), rand(3, 16), rand(-30, -14)); m.rotation.set(rand(0, 3), rand(0, 3), rand(0, 3)); g.add(m);
+        }
+      } else if (th.iwFx === 'chrono') {
+        for (let i = 0; i < 3; i++) {
+          const r = new T.Mesh(new T.TorusGeometry(5 + i * 1.6, 0.12, 8, 48), new T.MeshBasicMaterial({ color: i % 2 ? '#38bdf8' : '#facc15', fog: false, transparent: true, opacity: 0.5 - i * 0.1 }));
+          r.position.set(12 + i, 10 + i * 0.6, -34); r.rotation.x = 0.4; g.add(r);
+        }
+      } else if (th.iwFx === 'celestial') {
+        for (let i = 0; i < 3; i++) {
+          const r = new T.Mesh(new T.TorusGeometry(6 + i * 1.8, 0.14, 8, 48), new T.MeshBasicMaterial({ color: i % 2 ? '#fde047' : '#ffe08a', fog: false, transparent: true, opacity: 0.55 - i * 0.1 }));
+          r.position.set(10 + i, 11 + i * 0.5, -32); r.rotation.x = 0.9; g.add(r);
+        }
       }
       S.scene.add(g); S.iwBackdrop = g;
     } catch (e) {}

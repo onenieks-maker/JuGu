@@ -27,7 +27,11 @@
     iw_blackorder:   { file: 'assets/music/iw_blackorder.mp3',   title: 'INFINITY WAR – BLACK ORDER (STAGE 3)' },
     iw_thanos:       { file: 'assets/music/iw_thanos.mp3',       title: 'INFINITY WAR – THANOS (STAGE 4)' },
     iw_thanos_final: { file: 'assets/music/iw_thanos_final.mp3', title: 'INFINITY WAR – THANOS FINAL (STAGE 5)' },
-    iw_snap:         { file: 'assets/music/iw_snap.mp3',         title: 'INFINITY EVENT – THE FINAL SNAP' }
+    iw_snap:         { file: 'assets/music/iw_snap.mp3',         title: 'INFINITY EVENT – THE FINAL SNAP' },
+    /* STAGE 6~8 — 후속 스테이지 고유 BGM */
+    iw_doom:         { file: 'assets/music/iw_doom.mp3',         title: 'INFINITY WAR – DOCTOR DOOM PRIME (STAGE 6)' },
+    iw_kang:         { file: 'assets/music/iw_kang.mp3',         title: 'INFINITY WAR – KANG THE CONQUEROR (STAGE 7)' },
+    iw_celestial:    { file: 'assets/music/iw_celestial.mp3',    title: 'INFINITY WAR – CELESTIAL OMEGA (STAGE 8)' }
   };
   const CAT_TO_PROC = { main: 'menu', select: 'select', battle: 'battle', boss: 'boss', ultimate: 'boss', victory: 'select' };
   const TRACK_TO_CAT = { menu: 'main', select: 'select', battle: 'battle', boss: 'boss', ultimate: 'ultimate', victory: 'victory' };

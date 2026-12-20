@@ -193,7 +193,18 @@
     ironGeneral:     { id: 'ironGeneral',     name: 'IRON GENERAL',     kor: '중무장 장군',        order: 7,  chapter: 4, desc: '강철 군단을 지휘하는 중무장 장군.', locked: true },
     frostQueen:      { id: 'frostQueen',      name: 'FROST QUEEN',      kor: '얼음 여왕',          order: 8,  chapter: 5, desc: '얼어붙은 왕국의 절대 군주.', locked: true },
     chaosMaster:     { id: 'chaosMaster',     name: 'CHAOS MASTER',     kor: '혼돈의 마법사',      order: 9,  chapter: 6, desc: '혼돈의 마법으로 차원을 뒤트는 술사.', locked: true },
-    darkKnight:      { id: 'darkKnight',      name: 'DARK KNIGHT',      kor: '암흑 기사',          order: 10, chapter: 6, desc: '어둠의 검을 휘두르는 타락한 기사.', locked: true },
+    darkKnight: {
+      id: 'darkKnight', name: 'DARK KNIGHT', kor: '코스믹 아레나의 암흑 기사', order: 10, chapter: 6, playable: true,
+      hp: 6400, atk: 32, def: 25, scale: 0.9, coreCol: '#38bdf8', bodyCol: '#18203a',
+      desc: '차원을 넘어선 우주 검투장 코스믹 아레나를 지배하는 타락한 기사. 어둠의 검으로 차원을 가르며 우주 검투장의 챔피언으로 군림한다.',
+      patternPools: { 1: ['charge', 'laser', 'fist'], 2: ['missiles', 'charge', 'laser', 'fist'], 3: ['slam', 'charge', 'laser', 'missiles'], 4: ['charge', 'slam', 'laser', 'missiles', 'fist'] },
+      phases: [
+        { name: 'PHASE 1 — 암흑 검격', desc: '돌진 베기 · 어둠의 파동', color: '#38bdf8' },
+        { name: 'PHASE 2 — 코스믹 슬래시', desc: '미사일 · 연속 돌진', color: '#7dd3fc' },
+        { name: 'PHASE 3 — 심연 강타', desc: '광역 강타 · 공격 속도 증가', color: '#e0f2fe' },
+        { name: 'PHASE 4 — 암흑 폭주', desc: '전 패턴 광폭화', color: '#ffffff' }
+      ]
+    },
     deathMachine:    { id: 'deathMachine',    name: 'DEATH MACHINE',    kor: '초대형 기계 병기',   order: 11, chapter: 7, desc: '행성을 정화하는 초대형 병기.', locked: true },
     plasmaGiant:     { id: 'plasmaGiant',     name: 'PLASMA GIANT',     kor: '플라즈마 거인',      order: 12, chapter: 8, desc: '플라즈마로 이루어진 우주 거인.', locked: true },
     nightmare:       { id: 'nightmare',       name: 'NIGHTMARE',        kor: '악몽의 지배자',      order: 13, chapter: 8, desc: '꿈속에서 현실을 삼키는 악몽의 화신.', locked: true },
@@ -211,7 +222,7 @@
     { id: 3,  name: '그림자 군단',  desc: '암흑 마법 군주 SHADOW KING이 그림자 군단을 이끌고 세계를 노린다.', bossId: 'shadowKing',  locked: false },
     { id: 4,  name: '사막의 요새',  desc: '모래 속에 숨겨진 거대 요새에서 혼돈의 마법사 CHAOS MASTER가 기다린다.', bossId: 'chaosMaster', locked: false },
     { id: 5,  name: '얼어붙은 왕국', desc: '영원한 겨울에 갇힌 왕국을 해방하라. 절대 군주 FROST QUEEN이 버티고 있다.', bossId: 'frostQueen',  locked: false },
-    { id: 6,  name: '암흑 차원',    desc: '어둠의 차원으로 이어진 균열을 봉인하라.',           bossId: 'darkKnight',    locked: true },
+    { id: 6,  name: '코스믹 아레나', desc: '차원을 넘어선 우주 검투장에서 어둠의 기사 DARK KNIGHT가 기다린다.', bossId: 'darkKnight', locked: false },
     { id: 7,  name: '괴수의 행성',  desc: '괴수들이 지배하는 미지의 행성에 착륙하라.',         bossId: 'deathMachine',  locked: true },
     { id: 8,  name: '우주 전쟁',    desc: '은하계를 건 전쟁의 최전선으로 간다.',               bossId: 'plasmaGiant',   locked: true },
     { id: 9,  name: '혼돈의 세계',  desc: '법칙이 무너진 혼돈의 세계에서 싸워라.',             bossId: 'galaxyDevouter', locked: true },
@@ -219,7 +230,7 @@
   ];
   // 오타 보정(확장 데이터 일관성)
   CHAPTERS_DB[8].bossId = 'galaxyDevourer';
-  const PLAYABLE_CHAPTER_MAX = 5; // 챕터 1~5 (총 50 스테이지) 플레이 가능 — 6~10은 추후 개방 예정
+  const PLAYABLE_CHAPTER_MAX = 6; // 챕터 1~6 (총 60 스테이지) 플레이 가능 — 7~10은 추후 개방 예정
 
   const CHAPTER1_STAGE_NAMES = [
     '도심 진입', '붕괴한 도로', '네온 거리', '지하철 입구', '광장 방어선',
@@ -250,7 +261,7 @@
     ['trooper', 'gunner', 'bulwark', 'drone', 'sorcerer']
   ];
 
-  /* ---------------- 챕터 2~5 스테이지 메타 (각 10스테이지) ---------------- */
+  /* ---------------- 챕터 2~6 스테이지 메타 (각 10스테이지) ---------------- */
   const CHAPTER_STAGE_META = {
     1: { names: CHAPTER1_STAGE_NAMES, descs: CHAPTER1_STAGE_DESC, pools: CHAPTER1_STAGE_POOL },
     2: {
@@ -360,6 +371,33 @@
         ['trooper', 'gunner', 'bulwark', 'drone', 'sorcerer'],
         ['bulwark', 'sorcerer', 'drone', 'gunner', 'trooper']
       ]
+    },
+    6: {
+      names: ['아레나 입장', '성운 관중석', '중력장', '메테오 스톤', '챔피언의 문', '차원 투기장', '은하 결투장', '코스믹 게이트', '최후의 라운드', 'DARK KNIGHT 결전'],
+      descs: [
+        '차원을 넘어선 우주 검투장 코스믹 아레나에 발을 디딘다.',
+        '성운이 흐르는 관중석 아래에서 검투 병력이 길을 막는다.',
+        '중력이 뒤틀리는 구역에서 드론과 술사가 협공한다.',
+        '메테오 스톤이 떠 있는 훈련장을 돌파하라.',
+        '챔피언의 문 앞에 정예 부대가 집결했다.',
+        '차원 투기장에서 방패 중장갑병과 술사가 포위한다.',
+        '은하 결투장의 관객들이 환호하는 가운데 연속 웨이브가 쏟아진다.',
+        '코스믹 게이트를 지키는 정예 부대를 처치하라.',
+        '최후의 라운드가 시작된다. 정예 중간 보스를 꺾어라.',
+        '코스믹 아레나의 챔피언 DARK KNIGHT와 최후의 결전을 벌여라.'
+      ],
+      pools: [
+        ['trooper', 'sorcerer'],
+        ['gunner', 'drone', 'sorcerer'],
+        ['bulwark', 'gunner', 'drone'],
+        ['sorcerer', 'bulwark', 'gunner', 'drone'],
+        ['bulwark', 'sorcerer', 'gunner', 'trooper'],
+        ['drone', 'sorcerer', 'bulwark', 'gunner'],
+        ['sorcerer', 'sorcerer', 'drone', 'gunner', 'bulwark'],
+        ['bulwark', 'bulwark', 'sorcerer', 'gunner', 'drone'],
+        ['trooper', 'gunner', 'bulwark', 'drone', 'sorcerer'],
+        ['bulwark', 'sorcerer', 'drone', 'gunner', 'trooper']
+      ]
     }
   };
 
@@ -369,7 +407,8 @@
     2: { hpBase: 2.75, hpStep: 0.19, atkBase: 1.90, atkStep: 0.095, goldMul: 1.85, expMul: 1.55, evo: 3, coreAdd: 1, shardAdd: 1, worldBase: 3600, worldStep: 90 },
     3: { hpBase: 4.80, hpStep: 0.21, atkBase: 2.95, atkStep: 0.105, goldMul: 2.80, expMul: 2.15, evo: 4, coreAdd: 1, shardAdd: 2, worldBase: 3800, worldStep: 100 },
     4: { hpBase: 7.10, hpStep: 0.24, atkBase: 4.15, atkStep: 0.115, goldMul: 3.95, expMul: 2.85, evo: 5, coreAdd: 2, shardAdd: 3, worldBase: 4000, worldStep: 110 },
-    5: { hpBase: 9.80, hpStep: 0.27, atkBase: 5.50, atkStep: 0.125, goldMul: 5.40, expMul: 3.70, evo: 6, coreAdd: 2, shardAdd: 4, worldBase: 4200, worldStep: 120 }
+    5: { hpBase: 9.80, hpStep: 0.27, atkBase: 5.50, atkStep: 0.125, goldMul: 5.40, expMul: 3.70, evo: 6, coreAdd: 2, shardAdd: 4, worldBase: 4200, worldStep: 120 },
+    6: { hpBase: 12.60, hpStep: 0.30, atkBase: 6.90, atkStep: 0.135, goldMul: 7.00, expMul: 4.60, evo: 7, coreAdd: 3, shardAdd: 5, worldBase: 4400, worldStep: 130 }
   };
   // 챕터 최종 보스(10스테이지) 체력 · 공격력 배율
   const CHAPTER_BOSS_MUL = {
@@ -377,7 +416,8 @@
     2: { hp: 1.90, atk: 1.30 },
     3: { hp: 2.60, atk: 1.55 },
     4: { hp: 3.20, atk: 1.85 },
-    5: { hp: 3.80, atk: 2.15 }
+    5: { hp: 3.80, atk: 2.15 },
+    6: { hp: 4.40, atk: 2.45 }
   };
 
   /* ---------------- 챕터별 배경 분위기 / 조명 테마 (2D + 3D) ---------------- */
@@ -451,6 +491,20 @@
       beamRGB: '200,235,255', beamA: 0.16, fg: '#04101c', fgWin: 'rgba(200,235,255,0.28)',
       bgTint: 'rgba(150,205,235,0.36)', bgFadeRGB: '10,24,38',
       d3: { bg: '#081525', fog: '#16324a', near: 26, far: 78, hemiSky: '#d6f2ff', hemiGround: '#26404f', hemiInt: 1.02, key: '#ffffff', keyInt: 2.75, rim: '#7dd3fc', rimInt: 1.35, moon: '#dff4ff', ground: '#f2fbff', win: ['#bae6fd', '#7dd3fc', '#e0f2fe'], exposure: 1.22 }
+    },
+    6: {
+      name: '코스믹 아레나', accent: '#a78bfa',
+      sky: ['#05041a', '#12103c', '#2a1a66', '#6a45b8'],
+      moonRGB: '190,150,255', moonSolid: 'rgba(220,200,255,0.55)',
+      skyFar: '#0e0c2e', winFar: 'rgba(170,140,255,0.35)',
+      skyMid: '#171448', winMid: 'rgba(190,160,255,0.6)',
+      skyNear: '#0b0a28', winNear: 'rgba(110,220,255,0.5)',
+      floor: ['#221a4a', '#130e2e', '#05040f'],
+      horizonRGB: '160,120,255', grid: 'rgba(180,150,255,0.13)',
+      refl: ['rgba(170,130,255,0.13)', 'rgba(80,220,255,0.06)'],
+      beamRGB: '180,150,255', beamA: 0.15, fg: '#05041a', fgWin: 'rgba(170,140,255,0.25)',
+      bgTint: 'rgba(18,14,54,0.5)', bgFadeRGB: '8,6,26',
+      d3: { bg: '#0a0824', fog: '#181446', near: 28, far: 80, hemiSky: '#c8b8ff', hemiGround: '#1e1850', hemiInt: 0.92, key: '#f0e8ff', keyInt: 2.55, rim: '#a78bfa', rimInt: 1.5, moon: '#b89cff', ground: '#e8e0ff', win: ['#c4b5fd', '#818cf8', '#67e8f9'], exposure: 1.14 }
     }
   };
 
@@ -467,7 +521,7 @@
     const id = chapterId + '-' + stageNum;
     const ch = CHAPTERS_DB[chapterId - 1];
     if (!ch || ch.locked || chapterId > PLAYABLE_CHAPTER_MAX) {
-      // 챕터 6~10: 추후 업데이트에서 개방 예정 (데이터 스키마만 유지)
+      // 챕터 7~10: 추후 업데이트에서 개방 예정 (데이터 스키마만 유지)
       return {
         id: id, chapter: chapterId, num: stageNum, name: '스테이지 ' + chapterId + '-' + stageNum,
         desc: '추후 업데이트에서 개방되는 챕터입니다.', worldLen: 4200,
@@ -520,7 +574,7 @@
     };
   }
 
-  // 10챕터 × 10스테이지 = 100 스테이지 스키마 (챕터 1~5 = 50 스테이지 플레이 가능)
+  // 10챕터 × 10스테이지 = 100 스테이지 스키마 (챕터 1~6 = 60 스테이지 플레이 가능)
   const STAGES_DB = {};
   CHAPTERS_DB.forEach(function (ch) {
     ch.stages = [];

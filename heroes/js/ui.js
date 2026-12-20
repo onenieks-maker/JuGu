@@ -95,7 +95,7 @@
     const pn = $('menu-profile-name'); if (pn) pn.textContent = prof.badge;
     const pa = $('menu-profile-avatar'); if (pa) { pa.textContent = prof.avatar; pa.style.background = 'linear-gradient(135deg,' + prof.color + ',#1e293b)'; }
     const pbtn = $('btn-profile-switch'); if (pbtn) pbtn.setAttribute('aria-label', '사용자 프로필 전환 (현재 ' + prof.name + ')');
-    const psub = $('menu-stages-sub'); if (psub) psub.textContent = '챕터 1~' + (D.PLAYABLE_CHAPTER_MAX || 5) + ' · ' + Save.totalCleared() + '/' + ((D.PLAYABLE_CHAPTER_MAX || 5) * 10) + ' 클리어';
+    const psub = $('menu-stages-sub'); if (psub) psub.textContent = '챕터 1~' + (D.PLAYABLE_CHAPTER_MAX || 6) + ' · ' + Save.totalCleared() + '/' + ((D.PLAYABLE_CHAPTER_MAX || 6) * 10) + ' 클리어';
     $('menu-power').textContent = '전투력 ' + fmt(Save.teamPower());
     $('menu-gold').textContent = fmt(st.currencies.gold);
     $('menu-evo').textContent = fmt(st.currencies.evoStone);
@@ -122,7 +122,7 @@
 
   /* ===================== 작전 선택 ===================== */
   function chapterLockReason(chId) {
-    const maxCh = D.PLAYABLE_CHAPTER_MAX || 5;
+    const maxCh = D.PLAYABLE_CHAPTER_MAX || 6;
     if (chId >= 2 && chId <= maxCh) {
       const prev = chId - 1;
       return '🔒 챕터 ' + prev + ' 보스(' + prev + '-10) 클리어 시 개방';
@@ -144,7 +144,7 @@
   function renderStages() {
     const st = Save.state;
     const body = $('stages-body');
-    const maxCh = D.PLAYABLE_CHAPTER_MAX || 5;
+    const maxCh = D.PLAYABLE_CHAPTER_MAX || 6;
     let html = '';
     // 챕터 로드맵
     html += '<div class="panel"><div class="panel-title"><span>10챕터 로드맵</span><small>챕터 1~' + maxCh + ' 순번 해금 · 챕터 ' + (maxCh + 1) + '~10 추후 개방</small></div><div class="roadmap-scroll">';
@@ -163,7 +163,7 @@
     });
     html += '</div></div>';
 
-    // 챕터 1~5 스테이지 패널
+    // 챕터 1~6 스테이지 패널
     D.CHAPTERS_DB.slice(0, maxCh).forEach(function (ch) {
       const chUnlocked = Save.isChapterUnlocked(ch.id);
       const clearedCount = Save.chapterClearedCount(ch.id);
@@ -746,13 +746,13 @@
         }
       });
       html += '</div>';
-      html += '<p class="small mt10">DESTROYER · MECHA X · SHADOW KING · CHAOS MASTER · FROST QUEEN 5종 보스가 4단계 패턴으로 싸웁니다. 각 챕터 10스테이지의 최종 보스로 등장하며, 나머지 보스는 추후 업데이트에서 개방됩니다.</p>';
+      html += '<p class="small mt10">DESTROYER · MECHA X · SHADOW KING · CHAOS MASTER · FROST QUEEN · DARK KNIGHT 6종 보스가 4단계 패턴으로 싸웁니다. 각 챕터 10스테이지의 최종 보스로 등장하며, 나머지 보스는 추후 업데이트에서 개방됩니다.</p>';
     } else {
       html += '<div class="chapter-list">';
       D.CHAPTERS_DB.forEach(function (ch) {
         const boss = D.BOSSES_DB[ch.bossId];
         const clearedN = Save.chapterClearedCount(ch.id);
-        const playable = ch.id <= (D.PLAYABLE_CHAPTER_MAX || 5);
+        const playable = ch.id <= (D.PLAYABLE_CHAPTER_MAX || 6);
         const unlocked = Save.isChapterUnlocked(ch.id);
         const rowState = unlocked ? (' · 클리어 ' + clearedN + '/10') : (playable ? ' · ' + chapterLockReason(ch.id) : ' · 🔒 추후 개방');
         html += '<div class="chapter-row ' + (unlocked ? '' : 'locked') + '">' +
@@ -761,7 +761,7 @@
           '<div class="cr-boss">' + esc(boss.name) + '<br>' + esc(boss.kor) + '</div></div>';
       });
       html += '</div>';
-      html += '<p class="small mt10">총 10챕터 × 10스테이지 = 100스테이지. 챕터 1~' + (D.PLAYABLE_CHAPTER_MAX || 5) + '(50스테이지)는 순번 해금으로 플레이 가능하며, 이전 챕터 보스(N-10)를 포함한 1~10 스테이지를 모두 클리어하면 다음 챕터가 개방됩니다.</p>';
+      html += '<p class="small mt10">총 10챕터 × 10스테이지 = 100스테이지. 챕터 1~' + (D.PLAYABLE_CHAPTER_MAX || 6) + '(총 ' + ((D.PLAYABLE_CHAPTER_MAX || 6) * 10) + '스테이지)는 순번 해금으로 플레이 가능하며, 이전 챕터 보스(N-10)를 포함한 1~10 스테이지를 모두 클리어하면 다음 챕터가 순차 개방됩니다.</p>';
     }
     body.innerHTML = html;
 
@@ -813,7 +813,7 @@
 
   /* ===================== 프로필 전환 모달 ===================== */
   function profileRowHTML(p) {
-    const maxCh = D.PLAYABLE_CHAPTER_MAX || 5;
+    const maxCh = D.PLAYABLE_CHAPTER_MAX || 6;
     const sub = p.hasData
       ? '클리어 ' + p.cleared + '/' + (maxCh * 10) + ' · 개방 챕터 ' + p.chapters + ' · 🪙 ' + fmt(p.gold) + ' · Lv합 ' + p.levelSum
       : '새 프로필 — 전환하면 새 저장 슬롯이 만들어집니다';
@@ -859,7 +859,7 @@
     const body = $('settings-body');
     const backup = Save.state.items.length;
     const prof = Save.profile;
-    const maxCh = D.PLAYABLE_CHAPTER_MAX || 5;
+    const maxCh = D.PLAYABLE_CHAPTER_MAX || 6;
     let html = '';
     html += '<div class="panel profile-panel"><div class="panel-title"><span>👤 사용자 프로필</span><small>현재: ' + prof.badge + ' · 프로필별 독립 저장</small></div>' +
       '<div class="profile-list">' + Save.profileSummaries().map(profileRowHTML).join('') + '</div>' +

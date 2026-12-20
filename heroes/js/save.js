@@ -510,7 +510,7 @@
       s.progress.randomBossKills = clamp(int(p.randomBossKills, 0), 0, 99999);
       s.progress.totalDodges = clamp(int(p.totalDodges, 0), 0, 999999);
       if (p.cleared && typeof p.cleared === 'object') {
-        // 챕터 1~5 전체 50스테이지(추가 챕터 포함 스키마 전역) 클리어 기록 보존
+        // 챕터 1~6 전체 60스테이지(추가 챕터 포함 스키마 전역) 클리어 기록 보존
         Object.keys(D.STAGES_DB).forEach(function (sid) {
           const c = p.cleared[sid];
           if (c && typeof c === 'object') {
@@ -712,7 +712,7 @@
     let n = 0;
     Object.keys(D.STAGES_DB).forEach(function (id) { if (cleared[id]) n++; });
     let chapters = 1;
-    for (let ch = 2; ch <= (D.PLAYABLE_CHAPTER_MAX || 5); ch++) {
+    for (let ch = 2; ch <= (D.PLAYABLE_CHAPTER_MAX || 6); ch++) {
       const prev = D.CHAPTERS_DB[ch - 2];
       const ok = prev && prev.stages && prev.stages.every(function (s) { return !!cleared[s.id]; });
       if (ok) chapters = ch; else break;
@@ -743,7 +743,7 @@
 
   /* ---------------- 순번 해금 규칙 ----------------
    * · 챕터 1은 처음부터 개방. 스테이지는 앞 번호 클리어 시 다음 번호 개방.
-   * · 챕터 N(2~5)은 이전 챕터의 보스전(N-1-10)을 포함한 1~10 스테이지를 모두 클리어해야 개방.
+   * · 챕터 N(2~6)은 이전 챕터의 보스전(N-1-10)을 포함한 1~10 스테이지를 모두 클리어해야 개방.
    * ----------------------------------------------------------------- */
   function ch1UnlockedFromCleared(cleared) {
     let u = 1;
@@ -755,7 +755,7 @@
     if (!state || !chId || chId < 1) return false;
     if (chId <= 1) return true;
     const ch = D.CHAPTERS_DB[chId - 1];
-    if (!ch || ch.locked || chId > (D.PLAYABLE_CHAPTER_MAX || 5)) return false;
+    if (!ch || ch.locked || chId > (D.PLAYABLE_CHAPTER_MAX || 6)) return false;
     const prev = D.CHAPTERS_DB[chId - 2];
     if (!prev || !Array.isArray(prev.stages) || !prev.stages.length) return false;
     return prev.stages.every(function (st) { return !!state.progress.cleared[st.id]; });
@@ -785,7 +785,7 @@
     if (!stg) return null;
     if (stg.num < 10) return stg.chapter + '-' + (stg.num + 1);
     const nxt = stg.chapter + 1;
-    if (nxt > (D.PLAYABLE_CHAPTER_MAX || 5)) return null;
+    if (nxt > (D.PLAYABLE_CHAPTER_MAX || 6)) return null;
     return nxt + '-1';
   }
 
@@ -831,7 +831,12 @@
     if (id === 'iw-final') return isFinalSnapUnlocked();
     const num = IW.STAGE_MAP[id].num || 1;
     if (num <= 1) return true;
-    return infinityStageCleared('iw-' + (num - 1));
+    // 단계별 순차 개방: STAGE N은 이전 STAGE 1~N-1을 모두 클리어해야 1개씩 열린다.
+    // (STAGE 5 클리어 → STAGE 6 → STAGE 6 클리어 → STAGE 7 → STAGE 7 클리어 → STAGE 8)
+    for (let n = 1; n < num; n++) {
+      if (!infinityStageCleared('iw-' + n)) return false;
+    }
+    return true;
   }
   function isFinalSnapUnlocked() {
     const IW = infinityData();
@@ -1085,7 +1090,7 @@
       // 순번 해금 알림 판정 — 클리어 기록 반영 직전 상태 기준
       const nextSame = num < 10 ? (chNum + '-' + (num + 1)) : ((chNum + 1) + '-1');
       const nextSameStage = D.STAGES_DB[nextSame];
-      const nextPlayable = !!nextSameStage && !nextSameStage.locked && nextSameStage.chapter <= (D.PLAYABLE_CHAPTER_MAX || 5);
+      const nextPlayable = !!nextSameStage && !nextSameStage.locked && nextSameStage.chapter <= (D.PLAYABLE_CHAPTER_MAX || 6);
       const wasNextUnlocked = nextPlayable ? isStageUnlocked(nextSame) : false;
       const wasNextChapterOpen = (num === 10) ? isChapterUnlocked(chNum + 1) : true;
 
@@ -1102,7 +1107,7 @@
       }
       if (num === 10) {
         const nxtCh = chNum + 1;
-        if (nxtCh <= (D.PLAYABLE_CHAPTER_MAX || 5) && !wasNextChapterOpen && isChapterUnlocked(nxtCh)) out.unlockedChapter = nxtCh;
+        if (nxtCh <= (D.PLAYABLE_CHAPTER_MAX || 6) && !wasNextChapterOpen && isChapterUnlocked(nxtCh)) out.unlockedChapter = nxtCh;
       }
     }
     if (rw.mode === 'boss' && rw.victory) {
@@ -1207,7 +1212,7 @@
     state = clean;
     state.nextUid = Math.max(state.nextUid, 1 + state.items.reduce(function (m, it) { return Math.max(m, it.uid); }, 0));
     save();
-    return { ok: true, msg: '백업 데이터 복원 완료! (장비 ' + state.items.length + '개 · 클리어 스테이지 ' + totalCleared() + '/' + ((D.PLAYABLE_CHAPTER_MAX || 5) * 10) + ')', state: state };
+    return { ok: true, msg: '백업 데이터 복원 완료! (장비 ' + state.items.length + '개 · 클리어 스테이지 ' + totalCleared() + '/' + ((D.PLAYABLE_CHAPTER_MAX || 6) * 10) + ')', state: state };
   }
 
   function resetAll() {
