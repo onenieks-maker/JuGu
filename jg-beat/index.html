@@ -670,6 +670,15 @@ input[type=range]::-moz-range-thumb{width:16px; height:16px; border-radius:50%; 
 /* ---------------- built-in catalog ---------------- */
 const BUILTIN_ALBUMS = [
   {
+    id: 'al-j-flower', title: 'J Flower', subtitle: 'Single', artist: 'JU GU', type: '싱글',
+    releaseDate: '2026-12-20', genre: 'Hip-Hop',
+    tags: ['Hip-Hop', 'Boom Bap', '감성 힙합', 'SINGLE', '2026'],
+    cover: 'media/cover_j_flower.jpg',
+    desc: '2026년 12월 20일 발매한 JuGu의 싱글. 비 내리는 밤 홀로 남은 남자의 마음을 담은 타이틀곡 "J Flower (JG ver.)"와 뮤직비디오를 함께 공개했다.',
+    trackIds: ['t3-01'],
+    builtin: true
+  },
+  {
     id: 'al-r2d', title: 'R2D', subtitle: '2nd Album', artist: 'JU GU', type: '정규 앨범',
     releaseDate: '2026-12-14', genre: 'Alternative Hip-Hop',
     tags: ['Hip-Hop', 'Alternative Hip-Hop', 'AI Voice', '2026'],
@@ -703,6 +712,13 @@ function _t2(id, no, title, dur, src) {
     lyrics: '', prompt: '', cover: '', addedAt: '2026-12-14', builtin: true
   };
 }
+function _t3(id, no, title, dur, src) {
+  return {
+    id, albumId: 'al-j-flower', title, artist: 'JU GU', genre: 'Hip-Hop', releaseDate: '2026-12-20', trackNo: no,
+    duration: dur, src, kind: 'original', archived: false, archiveCategory: '', bonus: false,
+    lyrics: '', prompt: '', cover: '', addedAt: '2026-12-20', builtin: true
+  };
+}
 
 const BUILTIN_TRACKS = [
   _t1('t1-01', 1, 'One way (2010)', 54.20, 'media/t1_01_one_way.mp3', { releaseDate: '2010' }),
@@ -729,7 +745,8 @@ const BUILTIN_TRACKS = [
   _t2('t2-08', 8, 'My mind', 93.96, 'media/t2_08_my_mind.mp3'),
   _t2('t2-09', 9, 'Sign JG', 67.60, 'media/t2_09_sign_jg.mp3'),
   _t2('t2-10', 10, 'One last life JuGu ver', 148.80, 'media/t2_10_one_last_life.mp3'),
-  _t2('t2-11', 11, 'Not yet JUGU', 180.00, 'media/t2_11_not_yet_jugu.mp3')
+  _t2('t2-11', 11, 'Not yet JUGU', 180.00, 'media/t2_11_not_yet_jugu.mp3'),
+  _t3('t3-01', 1, 'J Flower (JG ver.)', 186.80, 'media/t3_01_j_flower.mp3')
 ];
 
 /* ---------------- music videos (MV) ---------------- */
@@ -738,6 +755,7 @@ const BUILTIN_TRACKS = [
 const IS_STATIC_WEB = /github\.io$/i.test(location.hostname) || location.protocol === 'file:';
 const MV_BASE = IS_STATIC_WEB ? './media/' : 'https://onenieks-maker.github.io/JuGu/jg-beat/media/';
 const MUSIC_VIDEOS = [
+  { id: 'j_flower', trackId: 't3-01', title: 'J Flower', ko: 'J플라워', en: 'J FLOWER', kicker: 'J Flower · Single · 2026.12.20', dur: 186.8, file: 'mv_j_flower.mp4', poster: 'mv_j_flower_poster.jpg', desc: '싱글 「J Flower」 타이틀곡 「J Flower (JG ver.)」 뮤직비디오.' },
   { id: 'level_up', trackId: 't2-02', title: 'Level Up', ko: '레벨업', en: 'LEVEL UP', kicker: 'R2D · 2nd Album · 타이틀곡', dur: 216.4, file: 'mv_level_up.mp4', poster: 'mv_level_up_poster.jpg', desc: '두 번째 정규앨범 R2D 타이틀곡 「Level up」 뮤직비디오.' },
   { id: 'oh_yeah', trackId: 't2-04', title: 'Oh Yeah', ko: '오예', en: 'OH YEAH', kicker: 'R2D · 2nd Album · Track 04', dur: 163.6, file: 'mv_oh_yeah.mp4', poster: 'mv_oh_yeah_poster.jpg', desc: '두 번째 정규앨범 R2D 수록곡 「Oh Yeah (오예)」 뮤직비디오.' }
 ];
@@ -751,7 +769,7 @@ const BUILTIN_PLAYLISTS = [
   { id: 'pl-family', title: '아빠의 마음', desc: '가족에게 바치는 트랙', cover: '', trackIds: ['t2-06','t2-07','t2-11'], builtin: true }
 ];
 
-const BUILTIN_AUDIO_BYTES = 26689384;
+const BUILTIN_AUDIO_BYTES = 28184340;
 const ARC = { unreleased: '미발매', demo: '데모', wip: '작업 중', instrumental: '인스트루멘탈', remix: '리믹스', trash: '삭제 전 보관' };
 const ALBUM_TYPES = ['정규 앨범', 'EP', '싱글', '컴필레이션', '미발매'];
 const MAX_AUDIO_MB = 200;
@@ -766,7 +784,7 @@ const NAV = [
   { v: 'artist', en: 'ARTIST', ko: '아티스트', icon: 'user' },
   { v: 'backup', en: 'BACKUP / SYNC', ko: '백업', icon: 'cloud' }
 ];
-const DEFAULT_BIO = 'JuGu (a.k.a JU GU)\n2010년부터 힙합 트랙을 만들기 시작해, 2012년 1집 「JUGU Best of Best」를 묶었다. 2026년에는 본인 목소리로 만든 AI 음성으로 2집 「R2D」를 완성했다.\n지금도 직접 쓰고, 부르고, 프로듀싱하며 자기만의 사운드를 쌓아가는 중이다.';
+const DEFAULT_BIO = 'JuGu (a.k.a JU GU)\n2010년부터 힙합 트랙을 만들기 시작해, 2012년 1집 「JUGU Best of Best」를 묶었다. 2026년에는 본인 목소리로 만든 AI 음성으로 2집 「R2D」를 완성했고, 12월 20일에는 싱글 「J Flower」와 뮤직비디오를 공개했다.\n지금도 직접 쓰고, 부르고, 프로듀싱하며 자기만의 사운드를 쌓아가는 중이다.';
 
 /* ---------------- utils ---------------- */
 const $ = (s, r) => (r || document).querySelector(s);
@@ -1277,7 +1295,7 @@ function homeHeroHtml() {
       '<div class="hn-actions"><button class="btn primary" data-act="togglePlay">' + ic(P.isPlaying ? 'pause' : 'play') + (P.isPlaying ? '일시정지' : '재생') + '</button>' +
       '<button class="btn" data-act="openFull">' + ic('disc') + '전체 화면 플레이어</button></div></div></div></div>';
   }
-  const a = A('al-r2d') || MODEL.albumList[0];
+  const a = MODEL.albumList[0] || A('al-r2d');
   if (!a) return '<div class="hero"><div><div class="hero-kicker">JG:BEAT</div><div class="hero-title">나만의 음악 라이브러리</div><div class="hero-desc">ALBUM에서 앨범을 만들고, TRACK에서 음원을 올려 보세요.</div></div></div>';
   return '<div class="hero"><div><div class="hero-kicker">LATEST ALBUM · ' + esc(String(a.releaseDate || '').slice(0, 4)) + '</div>' +
     '<div class="hero-title">' + esc(a.title) + '</div>' +
@@ -1592,7 +1610,7 @@ async function updateStorageBox() {
     usagePct = '<div class="meter"><i style="width:' + pct.toFixed(2) + '%"></i></div>';
     usageRow = '<div class="kv"><span>브라우저 저장공간 사용량</span><b>' + fmtSize(est.usage) + ' / ' + fmtSize(est.quota) + ' (' + pct.toFixed(1) + '%)</b></div>';
   }
-  box.innerHTML = '<div class="kv"><span>내장 음원 (1집·2집 25곡)</span><b>' + fmtSize(BUILTIN_AUDIO_BYTES) + '</b></div>' +
+  box.innerHTML = '<div class="kv"><span>내장 음원 (1·2집·싱글 26곡)</span><b>' + fmtSize(BUILTIN_AUDIO_BYTES) + '</b></div>' +
     '<div class="kv"><span>업로드 미디어 (IndexedDB)</span><b>' + fmtSize(usedMedia) + ' · ' + media.length + '개 파일</b></div>' +
     '<div class="kv"><span>라이브러리 메타데이터</span><b>' + fmtSize(stateBytes) + ' · 직접 추가 앨범 ' + customAlbums + ' · 트랙 ' + customTracks + '</b></div>' +
     usageRow + usagePct;
