@@ -20,7 +20,14 @@
     hulkman:   { file: 'assets/music/char_hulkman.mp3',  title: 'CHARACTER – HULKMAN' },
     doctorstrange: { file: 'assets/music/char_doctorstrange.mp3', title: 'CHARACTER – DOCTOR STRANGE' },
     visionx:   { file: 'assets/music/char_visionx.mp3',  title: 'CHARACTER – VISION X' },
-    irondoom:  { file: 'assets/music/char_irondoom.mp3', title: 'CHARACTER – IRON DOOM' }
+    irondoom:  { file: 'assets/music/char_irondoom.mp3', title: 'CHARACTER – IRON DOOM' },
+    /* INFINITY WAR UPDATE — 스테이지별 빌런 보스 고유 BGM */
+    iw_ultron:       { file: 'assets/music/iw_ultron.mp3',       title: 'INFINITY WAR – ULTRON (STAGE 1)' },
+    iw_loki:         { file: 'assets/music/iw_loki.mp3',         title: 'INFINITY WAR – LOKI (STAGE 2)' },
+    iw_blackorder:   { file: 'assets/music/iw_blackorder.mp3',   title: 'INFINITY WAR – BLACK ORDER (STAGE 3)' },
+    iw_thanos:       { file: 'assets/music/iw_thanos.mp3',       title: 'INFINITY WAR – THANOS (STAGE 4)' },
+    iw_thanos_final: { file: 'assets/music/iw_thanos_final.mp3', title: 'INFINITY WAR – THANOS FINAL (STAGE 5)' },
+    iw_snap:         { file: 'assets/music/iw_snap.mp3',         title: 'INFINITY EVENT – THE FINAL SNAP' }
   };
   const CAT_TO_PROC = { main: 'menu', select: 'select', battle: 'battle', boss: 'boss', ultimate: 'boss', victory: 'select' };
   const TRACK_TO_CAT = { menu: 'main', select: 'select', battle: 'battle', boss: 'boss', ultimate: 'ultimate', victory: 'victory' };
@@ -43,6 +50,8 @@
     bgm: { players: null, active: 0, key: null, cat: null, title: '', src: '', volTimer: null, volLerp: [0, 0], targetLerp: [0, 0], fading: [false, false], usingFile: false, failed: {} },
     duckMul: 1, duckTarget: 1, duckTimer: null,
     previewAudio: null, previewId: null,
+    _bossOverride: null,
+    setBossTheme: function (trackId) { this._bossOverride = trackId || null; },
 
     unlock: function () {
       if (!AC) { this.ensureBgm(); return false; }
@@ -169,6 +178,7 @@
       const cat = TRACK_TO_CAT[name] || name || 'main';
       const prefs = this.prefs;
       let trackId = prefs.map[cat] || cat;
+      if (cat === 'boss' && this._bossOverride) trackId = this._bossOverride;
       // 전투 음악: 지정된 캐릭터 테마가 있으면 우선
       if (cat === 'battle' && this.heroId) {
         const ch = prefs.characters[this.heroId];
@@ -463,6 +473,13 @@
         case 'legendary':  [1046, 1318, 1568, 2093, 2637].forEach(function (f, i) { this.tone(f, 0.22, 'triangle', 0.09, 0, i * 0.09); }, this); this.noise(0.7, 0.1, 5200, 0.2, 'highpass'); this.tone(65, 0.5, 'sine', 0.2, 32, 0); break;
         case 'survivalAlert': this.tone(880, 0.12, 'square', 0.08); this.tone(880, 0.12, 'square', 0.08, 0, 0.16); this.tone(1175, 0.2, 'square', 0.08, 0, 0.32); break;
         case 'supportBeep': this.tone(990, 0.08, 'triangle', 0.07); this.tone(1320, 0.1, 'triangle', 0.07, 0, 0.07); break;
+        /* INFINITY WAR UPDATE */
+        case 'stoneRise':  this.tone(220, 0.6, 'sine', 0.1, 660); this.tone(440, 0.5, 'triangle', 0.07, 990, 0.12); this.noise(0.5, 0.06, 4800, 0, 'highpass'); break;
+        case 'stoneGet':   [523, 659, 784, 1046, 1318, 1568].forEach(function (f, i) { this.tone(f, 0.26, 'triangle', 0.1, 0, i * 0.08); }, this); this.noise(0.8, 0.12, 5600, 0.1, 'highpass'); this.tone(65, 0.7, 'sine', 0.22, 30, 0.05); break;
+        case 'stoneCast':  this.tone(320, 0.34, 'sawtooth', 0.11, 880); this.tone(660, 0.3, 'triangle', 0.09, 1320, 0.06); this.noise(0.4, 0.14, 2400, 0, 'bandpass', 0.8); break;
+        case 'bossPhase2': this.tone(110, 0.8, 'sawtooth', 0.2, 44); this.tone(220, 0.6, 'square', 0.1, 82, 0.08); this.noise(0.7, 0.2, 900, 0, 'lowpass'); this.tone(740, 0.3, 'sawtooth', 0.08, 500, 0.1); break;
+        case 'timeStop':   this.tone(880, 0.4, 'sine', 0.1, 220); this.tone(440, 0.4, 'triangle', 0.07, 110, 0.08); this.noise(0.5, 0.08, 1400, 0, 'bandpass', 2.0); break;
+        case 'snap':       this.noise(1.4, 0.3, 500, 0, 'lowpass'); this.tone(90, 1.4, 'sawtooth', 0.22, 24); this.noise(0.6, 0.26, 6200, 0.05, 'highpass'); [1046, 1318, 1568, 2093].forEach(function (f, i) { this.tone(f, 0.5, 'triangle', 0.08, 0, 0.1 + i * 0.07); }, this); break;
       }
     },
 

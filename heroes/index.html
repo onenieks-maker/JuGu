@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#05080f" />
-  <meta name="description" content="HEROES: RISE OF LEGENDS — 2.5D 하이브리드 액션 RPG · 챕터 1~5 (50 스테이지) · 7 영웅 · 3 프로필" />
+  <meta name="description" content="HEROES: RISE OF LEGENDS — INFINITY WAR UPDATE · 2.5D 하이브리드 액션 RPG · 인피니티 워 5 스테이지 · 6 보석 · 7 영웅 · 3 프로필" />
   <title>HEROES: RISE OF LEGENDS</title>
   <link rel="stylesheet" href="./css/style.css" />
   <style>
@@ -55,7 +55,7 @@
       </header>
 
       <div class="menu-hero">
-        <span class="logo-badge">v2.0 PREMIUM · 7 HEROES · 3D</span>
+        <span class="logo-badge">v3.0 INFINITY WAR · 6 STONES · 5 STAGES · 3D</span>
         <h1 class="logo">
           <span class="logo-heroes">HEROES</span>
           <span class="logo-rise">RISE OF LEGENDS</span>
@@ -64,10 +64,16 @@
         <a class="gh-home menu-home" id="portalHome" href="../" title="ECO INTELLIGENCE 대문으로" hidden>🏠 대문</a>
       </div>
 
+      <div class="menu-stones" id="menu-stones" aria-label="인피니티 보석 수집 현황"></div>
+
       <nav class="menu-grid" aria-label="메인 메뉴">
         <button class="menu-btn primary" id="btn-go-stages">
           <span class="mb-ico">⚔</span>
           <span class="mb-txt"><b>전투 시작</b><small id="menu-stages-sub">챕터 1~5 · 총 50 스테이지</small></span>
+        </button>
+        <button class="menu-btn infinity" id="btn-infinity-war">
+          <span class="mb-ico">💎</span>
+          <span class="mb-txt"><b>INFINITY WAR</b><small id="menu-infinity-sub">5 스테이지 · 인피니티 보석 0/6</small></span>
         </button>
         <button class="menu-btn" id="btn-go-heroes">
           <span class="mb-ico">🦸</span>
@@ -112,7 +118,7 @@
       </nav>
 
       <div class="menu-lineup" id="menu-lineup" aria-label="출전 영웅"></div>
-      <footer class="menu-foot">HEROES: RISE OF LEGENDS v2.0 · 7 영웅 실전 / 31 영웅 도감 · 무기 4등급 · 특성 트리 · 일일 미션 · 업적 · 랜덤 보스</footer>
+      <footer class="menu-foot">HEROES: RISE OF LEGENDS v3.0 INFINITY WAR · 인피니티 보석 6종 · 5 스테이지 · THE FINAL SNAP · 7 영웅 · 3D</footer>
     </div>
   </section>
 
@@ -125,6 +131,18 @@
         <div class="page-cur" id="cur-stages"></div>
       </header>
       <div class="page-body" id="stages-body"></div>
+    </div>
+  </section>
+
+  <!-- ==================== 인피니티 워 (INFINITY WAR) ==================== -->
+  <section id="screen-infinity" class="screen" aria-label="인피니티 워">
+    <div class="page">
+      <header class="page-head">
+        <button class="btn-back" data-back="menu" aria-label="뒤로">←</button>
+        <h2>INFINITY WAR</h2>
+        <div class="page-cur" id="cur-infinity"></div>
+      </header>
+      <div class="page-body" id="infinity-body"></div>
     </div>
   </section>
 
@@ -250,6 +268,9 @@
         <div class="hg-bar"><i id="hg-fill"></i></div>
         <div class="hg-pips" id="hg-pips"></div>
       </div>
+      <div class="hud-iw-stones" id="hud-stones" aria-label="인피니티 보석 수집 현황"></div>
+      <div class="hud-iw-status" id="hud-iw-status" aria-live="polite"></div>
+      <div id="hw-phase" class="hw-phase"></div>
       <div id="boss-bar" class="boss-bar hidden">
         <div class="boss-bar-top">
           <span class="boss-tag">BOSS</span><b id="boss-name">DESTROYER</b>
@@ -323,7 +344,10 @@
       </div>
     </div>
 
+    <div id="stone-bar" aria-label="인피니티 보석 능력"></div>
+
     <div id="battle-flash"></div>
+    <div id="iw-status-overlay" aria-hidden="true"><span id="iw-status-text"></span></div>
 
     <div id="ult-cutin" class="ult-cutin hidden">
       <img id="cutin-img" alt="" />
@@ -343,6 +367,68 @@
     </div>
 
     <div id="battle-overlay" class="battle-overlay hidden"></div>
+
+    <!-- 인피니티 보석 획득 컷신 -->
+    <div id="stone-cut" class="stone-cut hidden" aria-live="polite">
+      <div class="sc-space" id="sc-space"></div>
+      <div class="sc-stars" id="sc-stars"></div>
+      <div class="sc-stage" id="sc-stage">
+        <div class="sc-halo" id="sc-halo"></div>
+        <div class="sc-rings"><i></i><i></i><i></i></div>
+        <div class="sc-orb" id="sc-orb"><span class="sc-orb-core" id="sc-orb-core"></span><span class="sc-orb-ico" id="sc-orb-ico">✦</span></div>
+        <div class="sc-spark" id="sc-spark"></div>
+      </div>
+      <div class="sc-caption"><small id="sc-cap-sub">INFINITY STONE</small><b id="sc-cap-title">보석이 깨어난다…</b></div>
+      <div id="stone-get-notify" class="stone-get-notify">
+        <div class="sgn-tag" id="sgn-tag">INFINITY STONE ACQUIRED</div>
+        <div class="sgn-stone" id="sgn-stone">✦</div>
+        <div class="sgn-name" id="sgn-name">POWER STONE</div>
+        <div class="sgn-sub" id="sgn-sub">파워 스톤 획득! · 컬렉션에 영구 등록</div>
+        <div class="sgn-count" id="sgn-count">0 / 6</div>
+      </div>
+    </div>
+
+    <!-- INFINITY EVENT – THE FINAL SNAP (연출 ①~⑤ · ⑦ · ⑧) -->
+    <div id="iw-event" class="iw-event hidden" aria-live="polite">
+      <canvas id="iw-event-canvas"></canvas>
+      <div class="iwe-stars" id="iwe-stars"></div>
+      <div class="iwe-top"><small>INFINITY EVENT</small><b>THE FINAL SNAP</b></div>
+      <div class="iwe-steplabel" id="iwe-steplabel">① 우주 공간으로 화면 전환</div>
+      <div class="iwe-stepdots" id="iwe-stepdots"></div>
+      <div class="iwe-scene" id="iwe-scene">
+        <div class="iwe-gauntlet" id="iwe-gauntlet">
+          <div class="iwe-g-fingers"><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="iwe-g-palm" id="iwe-g-palm">
+            <span class="iwe-slot" data-slot="power"></span>
+            <span class="iwe-slot" data-slot="space"></span>
+            <span class="iwe-slot" data-slot="reality"></span>
+            <span class="iwe-slot" data-slot="time"></span>
+            <span class="iwe-slot" data-slot="mind"></span>
+            <span class="iwe-slot" data-slot="soul"></span>
+          </div>
+        </div>
+        <div class="iwe-stones" id="iwe-stones"></div>
+        <div class="iwe-fusion" id="iwe-fusion"><i></i><i></i><i></i></div>
+        <div class="iwe-burst" id="iwe-burst"></div>
+      </div>
+      <div class="iwe-bottom"><span id="iwe-desc">수집한 6개의 인피니티 보석이 우주를 가로질러 하나가 된다…</span><button id="iwe-skip" type="button">건너뛰기 ▶</button></div>
+    </div>
+
+    <!-- 엔딩 컷신 & 최종 클리어 화면 -->
+    <div id="iw-ending" class="iw-ending hidden" aria-live="polite">
+      <canvas id="iw-ending-canvas"></canvas>
+      <div class="iwe-ending-wrap">
+        <div class="iwe-end-tag" id="iwe-end-tag">INFINITY EVENT — COMPLETE</div>
+        <h2 class="iwe-end-title" id="iwe-end-title">THE FINAL SNAP</h2>
+        <div class="iwe-end-stones" id="iwe-end-stones"></div>
+        <div class="iwe-end-text" id="iwe-end-text"></div>
+        <div class="iwe-end-credit" id="iwe-end-credit"></div>
+        <div class="iwe-end-actions">
+          <button class="btn primary" id="iwe-end-menu" type="button">메인 메뉴로</button>
+          <button class="btn ghost" id="iwe-end-infinity" type="button">인피니티 워로</button>
+        </div>
+      </div>
+    </div>
   </section>
 
   <div id="modal-root"></div>
@@ -351,6 +437,7 @@
 
 <script src="./js/data.js"></script>
 <script src="./js/v2_data.js"></script>
+<script src="./js/infinity_data.js"></script>
 <script src="./js/audio.js"></script>
 <script src="./js/musiclib.js"></script>
 <script src="./js/save.js"></script>
@@ -362,6 +449,7 @@
 <script src="./js/ui.js"></script>
 <script src="./js/v2_ui.js"></script>
 <script src="./js/music_ui.js"></script>
+<script src="./js/infinity_ui.js"></script>
 <script src="./js/main.js"></script>
 <script>
 /* 정적 웹(GitHub Pages · file://)에서만 🏠 대문 링크 표시 — 미니앱(Pickle 앱 내)에서는 숨김 */

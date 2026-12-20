@@ -600,7 +600,10 @@
     const D = global.GAME_DATA || {};
     const th = (D.CHAPTER_THEMES && (D.CHAPTER_THEMES[chapterId] || D.CHAPTER_THEMES[1])) || null;
     S.themeId = chapterId;
+    // [INFINITY WAR] 테마 전환 시 인피니티 전용 배경 오브젝트 정리
+    if (S.iwBackdrop) { try { S.scene.remove(S.iwBackdrop); disposeObj(S.iwBackdrop); } catch (e) {} S.iwBackdrop = null; S.iwRings = null; }
     if (!th || !th.d3) return;
+    if (th.iwFx && D.CHAPTER_THEMES[chapterId] && D.CHAPTER_THEMES[chapterId] === th && chapterId !== 1) buildIwBackdrop(th);
     const t3 = th.d3;
     S.theme = th;
     try {
@@ -616,6 +619,46 @@
     } catch (e) {}
   }
 
+  // INFINITY WAR 스테이지별 3D 배경 — 행성·후광·차원 포탈·전함·파편
+  function buildIwBackdrop(th) {
+    if (!S.supported || !S.scene) return;
+    try {
+      const t3 = th.d3 || {};
+      const g = new T.Group();
+      const pcol = t3.planet || th.accent || '#fbbf24';
+      const pr = t3.planetR || 4;
+      const pos = t3.planetPos || [22, 12, -42];
+      const planet = new T.Mesh(new T.SphereGeometry(pr, 24, 16), new T.MeshBasicMaterial({ color: pcol, fog: false }));
+      planet.position.set(pos[0], pos[1], pos[2]); g.add(planet);
+      const ring = new T.Mesh(new T.TorusGeometry(pr * 1.7, pr * 0.06, 8, 48), new T.MeshBasicMaterial({ color: th.accent || pcol, fog: false, transparent: true, opacity: 0.66 }));
+      ring.position.copy(planet.position); ring.rotation.x = 1.1; g.add(ring);
+      const halo = new T.Mesh(new T.CircleGeometry(pr * 2.7, 32), new T.MeshBasicMaterial({ color: pcol, fog: false, transparent: true, opacity: 0.14, blending: T.AdditiveBlending, depthWrite: false }));
+      halo.position.set(pos[0], pos[1], pos[2] - 1); g.add(halo);
+      if (th.iwFx === 'alien') {
+        for (let i = 0; i < 3; i++) {
+          const r = new T.Mesh(new T.TorusGeometry(4 + i * 1.3, 0.12, 8, 48), new T.MeshBasicMaterial({ color: i % 2 ? '#5cffc0' : '#38bdf8', fog: false, transparent: true, opacity: 0.55 - i * 0.12 }));
+          r.position.set(-12 + i * 2, 7 + i * 0.5, -34); r.rotation.x = 0.3; g.add(r);
+        }
+      } else if (th.iwFx === 'collapse') {
+        for (let i = 0; i < 16; i++) {
+          const m = new T.Mesh(new T.BoxGeometry(rand(0.3, 1.1), rand(0.3, 0.9), rand(0.3, 0.9)), new T.MeshBasicMaterial({ color: i % 3 ? '#e879f9' : '#facc15', fog: false, transparent: true, opacity: 0.45 }));
+          m.position.set(rand(-14, 40), rand(3, 16), rand(-30, -12)); m.rotation.set(rand(0, 3), rand(0, 3), rand(0, 3)); g.add(m);
+        }
+      } else if (th.iwFx === 'spacewar') {
+        for (let i = 0; i < 5; i++) {
+          const m = new T.Mesh(new T.BoxGeometry(rand(3, 6), 0.5, 1.1), new T.MeshBasicMaterial({ color: '#243050', fog: false }));
+          m.position.set(rand(-14, 44), rand(5, 12), rand(-34, -22)); m.rotation.y = rand(-0.2, 0.2); g.add(m);
+        }
+      } else if (th.iwFx === 'ruins') {
+        for (let i = 0; i < 8; i++) {
+          const m = new T.Mesh(new T.BoxGeometry(rand(0.5, 1.6), rand(2, 6), 1.2), new T.MeshBasicMaterial({ color: '#1a1410', fog: false }));
+          m.position.set(rand(-16, 40), 1.5, rand(-22, -14)); m.rotation.z = rand(-0.25, 0.25); g.add(m);
+        }
+      }
+      S.scene.add(g); S.iwBackdrop = g;
+    } catch (e) {}
+  }
+
   /* ---------------- 메인 렌더 ---------------- */
   function render(B, realDt) {
     if (!S.supported) { return false; }
@@ -623,8 +666,8 @@
     const dt = Math.min(0.05, realDt || 0.016);
     S.time = B.time;
     S.stats.frames++;
-    // 챕터별 배경·조명 테마 적용 (챕터 1~5)
-    const chap = B.chapter || 1;
+    // 챕터별 배경·조명 테마 적용 (챕터 1~5 + INFINITY WAR 스테이지 테마)
+    const chap = (B.mode === 'infinity' && B.iwTheme) ? B.iwTheme : (B.chapter || 1);
     if (S.themeId !== chap) applyTheme(chap);
     // 품질 설정 반영
     const q = (B.quality || 'high');
@@ -699,7 +742,7 @@
         else r = H3.createRig('enemy', e.type, { elite: !!e.elite });
         r.root.traverse(function (o) { if (o.isMesh) { o.castShadow = !r.isBoss || S.quality !== 'low'; o.receiveShadow = S.quality !== 'low'; } });
         // 피격 스케일 펄스의 기준값을 최초 1회만 캡처 (매 프레임 root.scale.x 를 읽으면 누적 증폭 버그)
-        r.baseScale = r.root.scale.x || 1;
+        r.baseScale = (r.root.scale.x || 1) * (e.isBoss && e.cfg && e.cfg.scale3d ? e.cfg.scale3d : 1);
         S.enemyRigs.set(e.id, r); S.scene.add(r.root);
       }
       const eFacing = e.facing || -1;
@@ -709,9 +752,10 @@
       else r.root.rotation.x = 0;
       r.root.position.set(wx(e.x), ey, wz(e.depth));
       r.root.rotation.y = eFacing > 0 ? Math.PI / 2 : -Math.PI / 2;
-      // 보스는 살짝 거대하게, 피격 시 스케일 펄스
+      // 보스는 살짝 거대하게, 피격 시 스케일 펄스 (+ INFINITY WAR 2차 페이즈 변신 거대화)
       const flash = e.hitFlash > 0 ? 1 : 0;
-      r.root.scale.setScalar(baseScale * (1 + flash * 0.025));
+      const p2k = (e.isBoss && e.phase2) ? (1.16 + 0.03 * Math.sin(B.time * 8)) : 1;
+      r.root.scale.setScalar(baseScale * (1 + flash * 0.025) * p2k);
       H3.animate(r, {
         anim: e.dead ? 'DEATH' : (e.launchT > 0 ? 'HIT' : (e.anim || 'IDLE')),
         time: B.time + (e.id % 7) * 0.37, animT: e.dead ? (e.deadT || 0) : (e.animT || 0), animDur: e.windup > 0 ? 0.5 : 0.4,

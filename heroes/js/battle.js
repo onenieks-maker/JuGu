@@ -36,7 +36,11 @@
     // ===== v3.0 CINEMATIC OVERHAUL =====
     use3d: false, ev: null, evBannerT: 0, killStreak: 0, killStreakT: 0, ultReadyNotified: false,
     legendaryDrop: false, edgeT: 0, ultKills: 0, slowmoT: 0, waveRewardArmed: false,
-    finalBoss: false, bossRaid: false, lastRealDt: 0.016
+    finalBoss: false, bossRaid: false, lastRealDt: 0.016,
+    // ===== v3.1 INFINITY WAR UPDATE =====
+    iwTheme: null, iwFinal: false, iwCut: null, iwStats: null, stoneCd: {},
+    enemyFreeze: 0, enemyWeaken: 0, heroTimeSlow: 0, heroReverseT: 0, rewindFx: 0, iwStatusT: 0,
+    iwFinalPending: false, iwFinalStarted: false
   };
 
   let canvas, ctx, imgBg = null, imgBoss = null;
@@ -93,7 +97,10 @@
       'hud-hero-gauge', 'hg-label', 'hg-fill', 'hg-val', 'hg-pips', 'boss-intro-name', 'boss-intro-sub', 'cutin-empty',
       'battle3d-canvas', 'dmg-layer', 'battle-edge', 'battle-vignette', 'hud-event-banner', 'heb-sub', 'heb-title',
       'hud-rage-chip', 'rage-chip-t', 'hud-survival-chip', 'survival-chip-t', 'hud-support-chip', 'support-chip-t',
-      'hud-killstreak', 'event-blackout', 'eb-tag', 'eb-title', 'eb-sub'];
+      'hud-killstreak', 'event-blackout', 'eb-tag', 'eb-title', 'eb-sub',
+      'hud-stones', 'hud-iw-status', 'hw-phase', 'stone-bar', 'stone-cut', 'sc-space', 'sc-stars', 'sc-stage',
+      'sc-orb', 'sc-orb-core', 'sc-orb-ico', 'sc-halo', 'sc-cap-sub', 'sc-cap-title', 'stone-get-notify',
+      'sgn-tag', 'sgn-stone', 'sgn-name', 'sgn-sub', 'sgn-count', 'iw-status-overlay', 'iw-status-text'];
     ids.forEach(function (id) { el[id] = $(id); });
     if (global.Battle3D) { try { global.Battle3D.init(); } catch (e) {} }
     imgBg = new Image(); imgBg.src = 'assets/bg_city.jpg';
@@ -134,8 +141,11 @@
     stopLoopOnly();
     B.mode = opts.mode || 'stage';
     B.stageId = opts.stageId || null;
-    B.stage = B.mode === 'stage' ? DATA.STAGES_DB[B.stageId] : null;
-    B.chapter = (B.mode === 'stage' && B.stage) ? B.stage.chapter : 1;
+    const IW = (DATA.INFINITY && DATA.INFINITY.STAGE_MAP) ? DATA.INFINITY : null;
+    B.stage = B.mode === 'stage' ? DATA.STAGES_DB[B.stageId] : (B.mode === 'infinity' ? ((IW && IW.STAGE_MAP[B.stageId]) || (IW && IW.FINAL) || null) : null);
+    B.chapter = (B.stage && B.stage.chapter) ? B.stage.chapter : 1;
+    B.iwTheme = (B.mode === 'infinity' && B.stage && B.stage.theme) ? B.stage.theme : null;
+    B.iwFinal = B.mode === 'infinity' && B.stageId === 'iw-final';
     B.active = true; B.paused = false; B.resultShown = false;
     B.time = 0; B.hitstop = 0; B.timeScale = 1; B.timeScaleT = 0;
     B.enemies = []; B.boss = null; B.projectiles = []; B.areas = []; B.particles = []; B.dmgTexts = []; B.effects = []; B.queue = [];
@@ -151,6 +161,15 @@
     B.ev = makeEvState(); B.evBannerT = 0; B.killStreak = 0; B.killStreakT = 0; B.ultReadyNotified = false;
     B.legendaryDrop = false; B.edgeT = 0; B.ultKills = 0; B.slowmoT = 0; B.waveRewardArmed = false;
     B.finalBoss = false; B.bossRaid = false;
+    B.iwCut = null; B.iwFinalPending = false; B.iwFinalStarted = false;
+    B.iwStats = { stoneCasts: {}, summon: 0, wideLaser: 0, teleport: 0, clones: 0, magic: 0, timeStop: 0, reverse: 0, rewind: 0, stoneBlast: 0, ultimate: 0, phase2: 0, stones: [] };
+    B.stoneCd = {}; B.enemyFreeze = 0; B.enemyWeaken = 0; B.heroTimeSlow = 0; B.heroReverseT = 0; B.rewindFx = 0;
+    if (el['stone-cut']) { el['stone-cut'].classList.add('hidden'); el['stone-cut'].className = 'stone-cut hidden'; }
+    if (el['stone-get-notify']) el['stone-get-notify'].classList.remove('show');
+    if (el['iw-status-overlay']) el['iw-status-overlay'].classList.remove('on');
+    if (el['stone-bar']) el['stone-bar'].innerHTML = '';
+    if (el['hud-stones']) el['hud-stones'].innerHTML = '';
+    if (el['hw-phase']) el['hw-phase'].textContent = '';
     B.autoAdvance = (B.mode === 'stage' || B.mode === 'boss') ? st.settings.autoAdvance !== false : false;
     B.autoAttack = st.settings.autoAttack === true;
     B.keys = {}; B.holdAttack = false; B.joy.active = false; B.joy.x = 0; B.joy.y = 0;
@@ -190,6 +209,11 @@
     } else if (B.mode === 'boss') {
       B.worldLen = 1150;
       B.autoAdvance = st.settings.autoAdvance !== false;
+    } else if (B.mode === 'infinity') {
+      B.worldLen = B.stage.worldLen;
+      B.waves = B.stage.waves.map(function (w) { return { at: w.at, enemies: w.enemies.map(function (e) { return { type: e.type, elite: !!e.elite, midBoss: !!e.midBoss }; }) }; });
+      B.bossAt = B.stage.boss ? B.stage.boss.at : 0;
+      B.autoAdvance = st.settings.autoAdvance !== false;
     } else {
       B.worldLen = 1500;
     }
@@ -208,6 +232,10 @@
     if (B.mode === 'stage') {
       el['hud-mode-tag'].textContent = 'CH.' + (B.stage ? B.stage.chapter : 1);
       el['hud-stage-name'].textContent = B.stageId + ' ' + B.stage.name;
+      el['hud-gold-val'].textContent = '0';
+    } else if (B.mode === 'infinity') {
+      el['hud-mode-tag'].textContent = B.iwFinal ? 'FINAL EVENT' : ('STAGE ' + B.stage.num);
+      el['hud-stage-name'].textContent = (B.stage.title || B.stage.name || '');
       el['hud-gold-val'].textContent = '0';
     } else if (B.mode === 'boss') {
       el['hud-mode-tag'].textContent = 'BOSS';
@@ -230,14 +258,25 @@
       B.introT = 1.15;
       showBanner('STAGE ' + B.stageId, B.stage.name, 1.15);
       if (A) A.setTrack('battle');
+    } else if (B.mode === 'infinity') {
+      B.introT = 1.45;
+      showBanner(B.iwFinal ? 'THE FINAL SNAP' : ('STAGE ' + B.stage.num), B.stage.title || B.stage.name, 1.45);
+      if (A) {
+        if (B.iwFinal) {
+          A.setBossTheme('iw_snap'); A.setTrack('boss', true);
+        } else {
+          A.setBossTheme(null); A.setTrack('battle', true);
+        }
+      }
     } else {
       B.introT = 1.15;
       showBanner('INFINITE WAVE', '살아남아 최고 기록을 세워라', 1.15);
       if (A) A.setTrack('battle');
     }
     if (A) A.unlock();
-    if (B.mode === 'boss' && A) A.setTrack('boss');
+    if (B.mode === 'boss' && A) { A.setBossTheme(null); A.setTrack('boss'); }
     if (A) A.applySettings(st.settings);
+    refreshStoneUI();
 
     // v2: 아이언 둠 선봉 등장 연출 (위압적 강림)
     const leadHero = B.heroes[0];
@@ -263,9 +302,13 @@
     stopLoopOnly();
     B.active = false; B.paused = false; B.phase = 'idle';
     B.ultAnim = null;
+    B.iwCut = null;
+    if (el['stone-cut']) { el['stone-cut'].classList.add('hidden'); el['stone-cut'].className = 'stone-cut hidden'; }
+    if (el['stone-get-notify']) el['stone-get-notify'].classList.remove('show');
+    if (el['iw-status-overlay']) el['iw-status-overlay'].classList.remove('on');
     if (el['ult-cutin']) el['ult-cutin'].classList.add('hidden');
     if (el['boss-intro']) el['boss-intro'].classList.add('hidden');
-    if (A) { A.duck(false); A.setTrack('menu'); }
+    if (A) { A.duck(false); A.setBossTheme(null); A.setTrack('menu'); }
   }
 
   function buildHeroes() {
@@ -543,6 +586,7 @@
     if (k['KeyS'] || k['ArrowDown']) md += 1;
     if (k['KeyW'] && (nowMs() - B.wDownT) > 160) md -= 1;
     if (B.joy.active) { mx += B.joy.x; md += B.joy.y; }
+    if (B.heroReverseT > 0) { mx = -mx; md = -md; } // 타노스 '공격 패턴 역전' — 조작 반전
     return { x: clamp(mx, -1, 1), d: clamp(md, -1, 1) };
   }
 
@@ -1245,10 +1289,11 @@
     B.ultKills = 0; B.ultReadyNotified = false;
     if (el['btn-ult']) el['btn-ult'].classList.remove('pulse');
     // ② 짧은 슬로모션 + ③ 3D 클로즈업 카메라 줌인 + ⑤ 플래시·파티클 + ⑥ 강한 화면 흔들림
-    B.timeScale = 0.3; B.timeScaleT = 0.5;
+    B.timeScale = 0.24; B.timeScaleT = 0.6;
     B.cam.zoomTarget = 1.3;
     const glowC = h.cfg.glow || '#ffe066';
-    flashScreen('#ffffff', 0.42); edgeFlash(glowC, 1); addShake(18); vibrate(4);
+    // 필사기 발동 시 화면 암전 → 섬광 → 강한 전장 타격감
+    flashScreen('#000000', 0.64); schedule(0.15, function () { flashScreen('#ffffff', 0.32); }); edgeFlash(glowC, 1); addShake(18); vibrate(4);
     addEffect({ kind: 'charge', x: h.x, depth: h.depth, z: 0, life: 0.34, color: glowC });
     addEffect({ kind: 'ring', x: h.x, depth: h.depth, z: 0, r: 230, life: 0.5, color: glowC, big: true });
     spawnSparks(h.x, h.depth, 60, glowC, 26, 360, { up: 160 });
@@ -1497,10 +1542,11 @@
   }
 
   function spawnBoss(hpMul, atkMul, bossId, random) {
+    const iwCfg = bossId && DATA.INFINITY && DATA.INFINITY.BOSSES ? DATA.INFINITY.BOSSES[bossId] : null;
     const rb = bossId && DATA.V2 && DATA.V2.RANDOM_BOSSES && DATA.V2.RANDOM_BOSSES[bossId];
     const db = bossId && DATA.BOSSES_DB ? DATA.BOSSES_DB[bossId] : null;
     // 챕터 2~5 최종 보스: RANDOM_BOSSES의 전투 스펙을 쓰되 난입(random)이 아닌 스테이지 보스로 취급
-    const cfg = rb || (db && db.hp != null ? db : null) || DATA.BOSSES_DB.destroyer;
+    const cfg = iwCfg || rb || (db && db.hp != null ? db : null) || DATA.BOSSES_DB.destroyer;
     const isRandom = !!random;
     const hero = activeHero() || B.heroes[0];
     let bx;
@@ -1513,7 +1559,7 @@
       atk: cfg.atk * (atkMul || 1), def: cfg.def, spd: 0, air: false, elite: false, midBoss: false,
       attackCd: 0, windup: 0, hitFlash: 0, knockV: 0, stun: 0, launchT: 0, launchDur: 0,
       dead: false, deadT: 0, spawnT: 0.2, alive: true, phase: 1, actionT: 1.5, patternIdx: 0,
-      charge: null, enraged: false, smashT: 0, intro: true
+      charge: null, enraged: false, smashT: 0, intro: true, subjugateT: 0, rewindCd: 0, reverseT: 0, phase2: false
     };
     boss.maxHp = boss.hp;
     boss.baseAtk = boss.atk;
@@ -1567,7 +1613,13 @@
     if (ctl) { ctl.style.opacity = '0'; ctl.style.pointerEvents = 'none'; }
     B.cam.zoomTarget = 1.06;
     B.finalBoss = true;
-    if (A) { A.setTrack('boss', true); A.duck(true, 2600); }
+    if (A) {
+      const isIwBoss = B.boss && B.boss.cfg && B.boss.cfg.iw;
+      const bgm = isIwBoss ? (((DATA.INFINITY.THEMES[B.stage && B.stage.theme]) || {}).bgm || 'iw_snap') : null;
+      if (isIwBoss) A.setBossTheme(bgm);
+      else if (B.mode !== 'infinity') A.setBossTheme(null);
+      A.setTrack('boss', true); A.duck(true, 2600);
+    }
     playSfx('bossAlarm'); playSfx('bossEnter', 200);
     addShake(14); vibrate(4); edgeFlash('#ff3b5c', 1);
     if (B.boss) {
@@ -1579,6 +1631,22 @@
       addEffect({ kind: 'charge', x: B.boss.x, depth: B.boss.depth, z: 0, life: 0.7, color: '#ff3b5c' });
       if (el['boss-bar']) { const tag = el['boss-bar'].querySelector('.boss-tag'); if (tag) tag.textContent = 'BOSS'; }
       if (B.ev) B.ev.totalTriggered.finalBoss = (B.ev.totalTriggered.finalBoss || 0) + 1;
+      // [INFINITY WAR] 빌런 보스 등장 연출 — 강한 화면 흔들림 · 이름 · 고유 BGM
+      if (B.boss.cfg.iw) {
+        const ic = B.boss.cfg.coreCol || '#ff3b5c';
+        B.introT = 3.0;
+        if (el['boss-intro-name']) el['boss-intro-name'].textContent = B.boss.cfg.name;
+        if (el['boss-intro-sub']) el['boss-intro-sub'].textContent = (B.boss.cfg.eng || 'BOSS') + ' — ' + (B.boss.cfg.kor || '');
+        if (el['boss-intro-img']) el['boss-intro-img'].style.display = 'none';
+        if (el['boss-name']) el['boss-name'].textContent = B.boss.cfg.name;
+        addShake(30); vibrate(5); flashScreen(ic, 0.4); edgeFlash(ic, 1);
+        showBanner('WARNING', (B.boss.cfg.eng || 'BOSS') + ' — ' + (B.boss.cfg.kor || ''), 2.8);
+        showBlackout('WARNING', B.boss.cfg.eng || 'BOSS', B.boss.cfg.name + ' — ' + (B.boss.cfg.kor || '강림'), 2300);
+        evBanner('WARNING — ' + (B.boss.cfg.eng || 'BOSS'), B.boss.cfg.name + ' — ' + (B.boss.cfg.kor || '최종 결전'), ic, 2.8);
+        for (let r = 0; r < 3; r++) addEffect({ kind: 'ring', x: B.boss.x, depth: B.boss.depth, z: 0, r: 300 + r * 160, life: 0.7 + r * 0.18, color: ic, big: true });
+        addEffect({ kind: 'impact', x: B.boss.x, depth: B.boss.depth, z: 20, r: 240, life: 0.5, color: ic });
+        spawnSparks(B.boss.x, B.boss.depth, 120, ic, 36, 520, { up: 220 });
+      }
     }
   }
 
@@ -1786,6 +1854,7 @@
 
   function onBossDefeated(e) {
     if (e.random) { onRandomBossDefeated(e); return; }
+    if (B.mode === 'infinity') { onInfinityBossDefeated(e); return; }
     B.phase = 'bossDeath'; B.victoryT = 2.3; B.timeScale = 0.4;
     B.isBossIntro = false;
     endBossIntroOverlay();
@@ -1809,6 +1878,309 @@
     spawnSparks(e.x, e.depth, 120, '#ffd166', 48, 520);
     if (B.ev) B.ev.totalTriggered.bossVictory = (B.ev.totalTriggered.bossVictory || 0) + 1;
     if (A) { A.duck(false); A.setTrack('victory', true); }
+  }
+
+  /* =================================================================
+   * INFINITY WAR — 빌런 보스 격파 · 보석 획득 컷신 · 최종 결전
+   * ================================================================= */
+  function onInfinityBossDefeated(e) {
+    B.phase = 'bossDeath'; B.timeScale = 0.32;
+    B.isBossIntro = false;
+    endBossIntroOverlay();
+    B.enemies.forEach(function (en) { if (en !== e && !en.dead) { en.dead = true; en.deadT = 0; } });
+    B.projectiles = B.projectiles.filter(function (p) { return p.owner === 'player'; });
+    B.areas = B.areas.filter(function (ar) { return ar.owner === 'player'; });
+    playSfx('bossDown'); playSfx('explodeSfx', 150); playSfx('winFanfare', 650);
+    addShake(32); flashScreen('#ffffff', 0.9); vibrate(5); edgeFlash('#ffe066', 1);
+    B.bonusGold += 600 * (B.chapter || 1);
+    B.legendaryDrop = true; B.ultKills = 0;
+    el['boss-hp-fill'].style.width = '0%';
+    const bname = (e.cfg ? e.cfg.name : 'BOSS');
+    showBanner(bname + ' DOWN', 'BOSS DEFEATED', 2.2);
+    evBanner('BOSS DEFEATED', bname + ' 격파!', '#ffd166', 2.4);
+    showPhaseToast('<small>BOSS VICTORY CEREMONY</small>💀 ' + bname + ' 격파!');
+    // 최종 처치 대규모 폭발 + 잔상
+    for (let k = 0; k < 6; k++) {
+      const bx = e.x + rand(-200, 200), bd = e.depth + rand(-0.14, 0.14);
+      addEffect({ kind: 'explosion', x: bx, depth: bd, z: rand(60, 240), r: rand(170, 300), life: 0.75, color: k % 2 ? '#ffd166' : '#ff7a3d' });
+      addEffect({ kind: 'ring', x: bx, depth: bd, z: 0, r: 380, life: 0.85, color: k % 3 === 0 ? '#ffffff' : '#ffd166', big: true });
+    }
+    addEffect({ kind: 'crater', x: e.x, depth: e.depth, z: 0, r: 200, life: 2.6, color: '#ff7a3d' });
+    addEffect({ kind: 'impact', x: e.x, depth: e.depth, z: 20, r: 300, life: 0.6, color: '#ffe066' });
+    addEffect({ kind: 'legendaryDrop', x: e.x, depth: e.depth, z: 0, r: 150, life: 2.2, color: '#ffb020' });
+    // 잔상(afterimage) 파티클
+    for (let k = 0; k < 18; k++) {
+      addParticle({ x: e.x + rand(-70, 70), depth: e.depth + rand(-0.05, 0.05), z: rand(30, 220), vx: rand(-90, 90), vz: rand(40, 160), g: 80, life: rand(0.4, 0.9), maxLife: 0.9, size: rand(4, 9), color: k % 3 === 0 ? '#ffffff' : '#ffd166', add: true, streak: true });
+    }
+    spawnSparks(e.x, e.depth, 130, '#ffe066', 64, 620, { up: 200 });
+    if (B.ev) B.ev.totalTriggered.bossVictory = (B.ev.totalTriggered.bossVictory || 0) + 1;
+    if (A) {
+      A.duck(false);
+      A.setBossTheme(B.iwFinal ? null : null);
+      A.setTrack('victory', true);
+    }
+    if (B.iwFinal) {
+      B.iwFinalPending = true; B.iwFinalStarted = false;
+      B.victoryT = 2.3;
+      evBanner('FINAL BOSS DEFEATED', 'THE FINAL SNAP — 6개의 인피니티 보석이 하나로 결합한다', '#fbbf24', 2.8);
+      return;
+    }
+    const stones = (B.stage && B.stage.rewardsList) ? B.stage.rewardsList.slice() : [];
+    startStoneCutscene(stones);
+  }
+
+  /* ---- 보석 획득 컷신 (보스 사망 → 공중 부유 → 플레이어 흡수 → 중앙 대형 알림 → 영구 등록) ---- */
+  function startStoneCutscene(stoneIds) {
+    const list = (stoneIds || []).filter(function (id) { return DATA.INFINITY && DATA.INFINITY.STONES[id]; });
+    if (!list.length) { B.victoryT = 2.3; return; }
+    B.iwCut = { stones: list, idx: -1, t: 0, phase: '', per: 2.5, lead: 0.85, done: false, results: [], seen: {} };
+    B.victoryT = B.iwCut.lead + list.length * B.iwCut.per + 0.45;
+  }
+
+  function applyStoneCutPhase(c, sid, phase) {
+    const S = DATA.INFINITY.STONES[sid];
+    if (!S || !el['stone-cut']) return;
+    if (c.phase === phase && c.idx === c._uiIdx && c._uiSid === sid) return;
+    c.phase = phase; c._uiIdx = c.idx; c._uiSid = sid;
+    const cut = el['stone-cut'];
+    cut.classList.remove('hidden');
+    cut.className = 'stone-cut on phase-' + phase;
+    cut.style.setProperty('--sc', S.color);
+    cut.style.setProperty('--sc-glow', S.glow);
+    cut.style.setProperty('--sc-rgb', S.rgb);
+    if (el['sc-orb-core']) el['sc-orb-core'].style.background = 'radial-gradient(circle at 35% 30%, #fff 0%, ' + S.glow + ' 28%, ' + S.color + ' 62%, ' + S.dark + ' 100%)';
+    if (el['sc-orb-ico']) { el['sc-orb-ico'].textContent = S.icon; el['sc-orb-ico'].style.color = '#ffffff'; }
+    if (el['sc-cap-sub']) el['sc-cap-sub'].textContent = S.name + ' · ' + S.kor;
+    if (phase === 'rise') {
+      if (el['sc-cap-title']) el['sc-cap-title'].textContent = '보석이 공중으로 떠오른다…';
+      playSfx('stoneRise'); addShake(8);
+      addEffect({ kind: 'ring', x: activeHero() ? activeHero().x : 140, depth: 0.55, z: 0, r: 220, life: 0.8, color: S.color, big: true });
+      addDmgText(activeHero() ? activeHero().x : 140, 0.55, 170, S.name + ' 등장!', S.glow, true, 22);
+    } else if (phase === 'absorb') {
+      if (el['sc-cap-title']) el['sc-cap-title'].textContent = '영웅이 보석을 흡수한다…';
+      // 영웅 화면 위치로 흡수 궤적 설정
+      const h = activeHero() || B.heroes[0];
+      let tx = (window.innerWidth || 1280) * 0.32, ty = (window.innerHeight || 800) * 0.62;
+      try { const p = worldToScreen(h ? h.x : 140, h ? h.depth : 0.55, 70); tx = clamp(p.x, 40, (window.innerWidth || 1280) - 40); ty = clamp(p.y, 80, (window.innerHeight || 800) - 80); } catch (e) {}
+      cut.style.setProperty('--tx', (tx - (window.innerWidth || 1280) / 2) + 'px');
+      cut.style.setProperty('--ty', (ty - (window.innerHeight || 800) / 2) + 'px');
+      playSfx('chargeSfx');
+      spawnSparks(h ? h.x : 140, h ? h.depth : 0.55, 90, S.color, 18, 320, { up: 120 });
+    } else if (phase === 'notify') {
+      const res = Save.grantStone ? Save.grantStone(sid) : { added: false, duplicate: true };
+      c.results.push({ id: sid, added: !!res.added, duplicate: !!res.duplicate });
+      if (B.iwStats) B.iwStats.stones.push({ id: sid, added: !!res.added, duplicate: !!res.duplicate });
+      const added = !!res.added;
+      cut.classList.toggle('dup', !added);
+      if (el['sgn-tag']) el['sgn-tag'].textContent = added ? 'INFINITY STONE ACQUIRED' : 'ALREADY OWNED';
+      if (el['sgn-stone']) { el['sgn-stone'].textContent = S.icon; el['sgn-stone'].style.background = 'radial-gradient(circle at 35% 30%, #fff 0%, ' + S.glow + ' 28%, ' + S.color + ' 62%, ' + S.dark + ' 100%)'; }
+      if (el['sgn-name']) { el['sgn-name'].textContent = S.name; el['sgn-name'].style.color = S.glow; }
+      if (el['sgn-sub']) el['sgn-sub'].textContent = added ? (S.kor + ' 획득! · 컬렉션·인벤토리에 영구 등록') : (S.kor + ' 이미 보유 중 · 중복 등록 방지');
+      if (el['sgn-count']) el['sgn-count'].textContent = (Save.stonesCount ? Save.stonesCount() : 0) + ' / 6';
+      if (el['sc-cap-title']) el['sc-cap-title'].textContent = added ? S.name + ' 획득!' : S.name + ' — 이미 보유 중';
+      const n = el['stone-get-notify'];
+      if (n) { n.classList.remove('show'); void n.offsetWidth; n.classList.add('show'); }
+      // 흡수·등록 연출 — 화면 진동 + 효과음 + 섬광
+      flashScreen(S.color, added ? 0.42 : 0.2); addShake(added ? 22 : 10); edgeFlash(S.color, 1);
+      playSfx(added ? 'stoneGet' : 'confirm');
+      try { if (navigator && typeof navigator.vibrate === 'function') { const st = Save.state; if (!st || !st.settings || st.settings.vibrate !== false) navigator.vibrate(added ? [45, 30, 90, 30, 180] : [30, 40, 30]); } } catch (e) {}
+      const h = activeHero() || B.heroes[0];
+      if (h && added) {
+        addEffect({ kind: 'ring', x: h.x, depth: h.depth, z: 0, r: 260, life: 0.8, color: S.color, big: true });
+        addEffect({ kind: 'ring', x: h.x, depth: h.depth, z: 0, r: 160, life: 0.6, color: S.glow, big: true });
+        spawnSparks(h.x, h.depth, 80, S.color, 28, 440, { up: 180 });
+      }
+      refreshStoneUI();
+    }
+  }
+
+  function hideStoneCutUI() {
+    if (el['stone-cut']) { el['stone-cut'].classList.add('hidden'); el['stone-cut'].className = 'stone-cut hidden'; }
+    if (el['stone-get-notify']) el['stone-get-notify'].classList.remove('show');
+  }
+
+  function updateStoneCutscene(realDt) {
+    const c = B.iwCut; if (!c) return;
+    c.t += realDt;
+    const tIn = c.t - c.lead;
+    if (tIn < 0) return;
+    const idx = Math.floor(tIn / c.per);
+    if (idx >= c.stones.length) {
+      if (!c.done) { c.done = true; hideStoneCutUI(); }
+      return;
+    }
+    if (c.idx !== idx) { c.idx = idx; c.phase = ''; }
+    const local = tIn - idx * c.per;
+    const ph = local < 0.8 ? 'rise' : local < 1.5 ? 'absorb' : 'notify';
+    applyStoneCutPhase(c, c.stones[idx], ph);
+  }
+
+  /* ---- HUD/보석 스킬바 렌더 ---- */
+  function refreshStoneUI() {
+    const IW = DATA.INFINITY; if (!IW) return;
+    const order = IW.STONE_ORDER;
+    // 전투 HUD 6보석 수집 현황
+    const hud = el['hud-stones'];
+    if (hud) {
+      let html = '';
+      order.forEach(function (id) {
+        const S = IW.STONES[id]; const own = Save.hasStone ? Save.hasStone(id) : false;
+        html += '<span class="hs-gem ' + (own ? 'owned' : 'locked') + '" data-stone="' + id + '" title="' + S.name + (own ? ' — 획득' : ' — 미획득') + '" style="--c:' + S.color + ';--cg:' + S.glow + ';--cr:' + S.rgb + '"><i>' + S.icon + '</i></span>';
+      });
+      if (hud._html !== html) { hud._html = html; hud.innerHTML = html; }
+    }
+    // 보석 능력 버튼 6종
+    const bar = el['stone-bar'];
+    if (bar) {
+      if (!bar.children.length) {
+        order.forEach(function (id) {
+          const S = IW.STONES[id];
+          const b = document.createElement('button');
+          b.className = 'stone-btn'; b.type = 'button'; b.dataset.stone = id;
+          b.setAttribute('aria-label', S.name + ' 능력 — ' + S.ability);
+          b.innerHTML = '<span class="stb-ico" style="color:' + S.glow + '">' + S.icon + '</span><span class="stb-name">' + S.kor.replace(' 스톤', '') + '</span><span class="stb-cd"></span>';
+          b.addEventListener('pointerdown', function (ev) { ev.preventDefault(); tryStone(id); });
+          bar.appendChild(b);
+        });
+      }
+      for (let i = 0; i < order.length; i++) {
+        const id = order[i]; const b = bar.children[i]; if (!b) continue;
+        const S = IW.STONES[id]; const own = Save.hasStone ? Save.hasStone(id) : false;
+        const cd = (B.stoneCd && B.stoneCd[id]) || 0;
+        b.classList.toggle('locked', !own);
+        b.classList.toggle('cooling', own && cd > 0.05);
+        b.classList.toggle('ready', own && cd <= 0.05);
+        b.style.setProperty('--c', S.color); b.style.setProperty('--cg', S.glow); b.style.setProperty('--cr', S.rgb);
+        const cel = b.querySelector('.stb-cd');
+        if (cel) cel.textContent = !own ? '🔒' : (cd > 0.05 ? Math.ceil(cd) + 's' : '');
+      }
+    }
+    if (global.InfinityUI && global.InfinityUI.refreshStones) { try { global.InfinityUI.refreshStones(); } catch (e) {} }
+  }
+
+  /* ---- 보석별 이벤트 능력 (전투 중 실제 발동) ---- */
+  function tryStone(id) {
+    const IW = DATA.INFINITY; if (!IW || !IW.STONES[id]) return false;
+    if (!B.active || B.phase !== 'fight') return false;
+    if (!Save.hasStone || !Save.hasStone(id)) { playSfx('error', 200); if (global.UI && UI.toast) UI.toast(IW.STONES[id].name + ' — 아직 획득하지 못한 보석입니다.', 'error'); return false; }
+    const cd = (B.stoneCd && B.stoneCd[id]) || 0;
+    if (cd > 0.05) { playSfx('error', 200); return false; }
+    const S = IW.STONES[id];
+    const h = activeHero(); if (!h) return false;
+    B.stoneCd[id] = S.cd;
+    if (B.iwStats) B.iwStats.stoneCasts[id] = (B.iwStats.stoneCasts[id] || 0) + 1;
+    const atk = h.stats.atk;
+    const live = B.enemies.filter(function (e) { return !e.dead && e.hp > 0; });
+    playSfx('stoneCast'); flashScreen(S.color, 0.3); edgeFlash(S.color, 0.9); addShake(14); vibrate(4);
+    evBanner(S.name + ' — ' + S.abilityName, S.ability, S.color, 2.0);
+    addEffect({ kind: 'ring', x: h.x, depth: h.depth, z: 0, r: 260, life: 0.6, color: S.color, big: true });
+    if (id === 'power') {
+      // 전 화면 강력한 공격
+      const dmg = atk * 7.0;
+      live.slice().forEach(function (e) {
+        addEffect({ kind: 'explosion', x: e.x, depth: e.depth, z: 80, r: e.isBoss ? 240 : 130, life: 0.45, color: S.color });
+        damageEnemy(e, dmg, { src: 'event', ignoreShield: true, color: S.color, hitstop: 0.05, shake: 10 });
+      });
+      for (let k = 0; k < 7; k++) {
+        const bx = h.x + 120 + k * 130;
+        addEffect({ kind: 'lightning', x1: bx, d1: 0.2 + (k % 3) * 0.3, x2: bx, d2: 0.8, z1: 260, z2: 60, life: 0.3, color: S.glow });
+      }
+      flashScreen('#ffffff', 0.55); addShake(26); addDmgText(h.x, h.depth, 170, 'POWER NOVA!', S.glow, true, 24);
+      showPhaseToast('<small>POWER STONE</small>전 화면 강력한 공격 — 파워 노바!');
+      playSfx('explodeSfx');
+    } else if (id === 'space') {
+      // 적 순간이동 및 광역 타격
+      const hx = h.x, hd = h.depth;
+      const cx = clamp(hx + 250, 120, B.worldLen - 140);
+      let moved = 0;
+      live.forEach(function (e, i) {
+        if (e.isBoss) {
+          damageEnemy(e, atk * 3.4, { src: 'event', color: S.color, hitstop: 0.04, shake: 8 });
+          return;
+        }
+        addEffect({ kind: 'spawn', x: e.x, depth: e.depth, z: 30, life: 0.3, color: S.color });
+        e.x = clamp(cx + ((i % 3) - 1) * 78 + rand(-16, 16), 60, B.worldLen - 60);
+        e.depth = clamp(hd + ((i % 3) - 1) * 0.11, 0.22, 0.86);
+        addEffect({ kind: 'spawn', x: e.x, depth: e.depth, z: 30, life: 0.35, color: S.glow });
+        moved++;
+      });
+      addEffect({ kind: 'ring', x: cx, depth: hd, z: 0, r: 230, life: 0.6, color: S.color, big: true });
+      addEffect({ kind: 'explosion', x: cx, depth: hd, z: 40, r: 200, life: 0.45, color: S.glow });
+      live.slice().forEach(function (e) {
+        if (e.isBoss) return;
+        damageEnemy(e, atk * 3.8, { src: 'event', stun: 1.3, launch: 0.4, color: S.color, hitstop: 0.03, shake: 6 });
+      });
+      spawnSparks(cx, hd, 90, S.glow, 30, 480, { up: 140 });
+      flashScreen(S.color, 0.4); addShake(20);
+      showPhaseToast('<small>SPACE STONE</small>적 순간이동 · 광역 타격 — 스페이스 리프트! (' + moved + '기 이동)');
+      playSfx('dsPortalMove'); playSfx('explodeSfx', 80);
+    } else if (id === 'reality') {
+      // 적 공격 패턴 변화 (약화·혼란)
+      B.enemyWeaken = Math.max(B.enemyWeaken || 0, 10);
+      live.forEach(function (e) {
+        addEffect({ kind: 'ring', x: e.x, depth: e.depth, z: 0, r: e.isBoss ? 240 : 110, life: 0.5, color: S.color, big: !!e.isBoss });
+        if (!e.isBoss) e.stun = Math.max(e.stun, 1.0);
+        if (e.baseAtk) e.atk = e.baseAtk * 0.5;
+        addDmgText(e.x, e.depth, 130, '약화·혼란', S.glow, false, 14);
+      });
+      if (B.boss) { B.boss.enraged = false; }
+      flashScreen(S.color, 0.35); addShake(12);
+      showPhaseToast('<small>REALITY STONE</small>적 공격 패턴 변화 — 약화·혼란 10초!');
+      playSfx('dsShield');
+    } else if (id === 'time') {
+      // 일정 시간 적 정지
+      B.enemyFreeze = Math.max(B.enemyFreeze || 0, 5.0);
+      live.forEach(function (e) {
+        addEffect({ kind: 'ring', x: e.x, depth: e.depth, z: 0, r: e.isBoss ? 240 : 100, life: 0.5, color: S.color, big: !!e.isBoss });
+        addDmgText(e.x, e.depth, 130, '시간 정지', S.glow, false, 14);
+      });
+      flashScreen(S.color, 0.4); addShake(10);
+      showPhaseToast('<small>TIME STONE</small>적 정지 5초 — 타임 스톱!');
+      playSfx('timeStop');
+    } else if (id === 'mind') {
+      // 적 전체 제압
+      live.forEach(function (e) {
+        if (e.isBoss) {
+          e.subjugateT = Math.max(e.subjugateT || 0, 4.5); e.charge = null;
+          addEffect({ kind: 'ring', x: e.x, depth: e.depth, z: 0, r: 260, life: 0.7, color: S.color, big: true });
+          addDmgText(e.x, e.depth, 160, '제압!', S.glow, true, 22);
+        } else {
+          e.stun = Math.max(e.stun, 6.0); e.windup = 0; e.windupKind = null;
+          addEffect({ kind: 'ring', x: e.x, depth: e.depth, z: 0, r: 110, life: 0.5, color: S.color, big: false });
+          addDmgText(e.x, e.depth, 130, '제압', S.glow, false, 14);
+        }
+      });
+      flashScreen(S.color, 0.38); addShake(16);
+      showPhaseToast('<small>MIND STONE</small>적 전체 제압 — 마인드 컨트롤!');
+      playSfx('dsUltPulse');
+    } else if (id === 'soul') {
+      // 체력 회복 및 부활
+      let revived = 0, healed = 0;
+      B.heroes.forEach(function (x) {
+        if (!x) return;
+        const wasDead = !x.alive;
+        if (!x.alive) {
+          x.alive = true; x.hp = Math.round(x.maxHp * 0.5); x.anim = 'IDLE'; x.animT = 0; x.animDur = 0; x.invuln = Math.max(x.invuln || 0, 1.8); x.hitFlash = 0;
+          revived++; healed++;
+        } else if (x.hp < x.maxHp) {
+          x.hp = Math.min(x.maxHp, Math.round(x.hp + x.maxHp * 0.6)); healed++;
+        }
+        addEffect({ kind: 'guard', x: x.x, depth: x.depth, z: 40, life: 1.6, follow: x, color: S.color });
+        addEffect({ kind: 'ring', x: x.x, depth: x.depth, z: 0, r: 170, life: 0.6, color: S.glow, big: false });
+        if (x.alive) addDmgText(x.x, x.depth, 150, wasDead ? '부활!' : '소울 힐', S.glow, true, 18);
+      });
+      if (B.activeIdx == null || !B.heroes[B.activeIdx] || !B.heroes[B.activeIdx].alive) {
+        const nx = B.heroes.findIndex(function (x) { return x.alive; });
+        if (nx >= 0) { B.activeIdx = nx; B.pendingSwitch = 0; updateSkillLabels(); }
+      }
+      B.pendingSwitch = 0;
+      if (B.phase === 'defeat') { B.phase = 'fight'; B.victoryT = 0; }
+      flashScreen(S.color, 0.4); addShake(12);
+      showPhaseToast('<small>SOUL STONE</small>체력 회복 및 부활 — 소울 리바이브! (회복 ' + healed + ' · 부활 ' + revived + ')');
+      playSfx('evolve');
+    }
+    refreshStoneUI();
+    return true;
   }
 
   function onRandomBossDefeated(e) {
@@ -1959,8 +2331,9 @@
     const customPool = boss.cfg && boss.cfg.patternPools && boss.cfg.patternPools[phase];
     const pool = (customPool && customPool.length) ? customPool : (pools[phase] || pools[1]);
     const colMain = (boss.cfg && boss.cfg.coreCol) || '#ff3b5c';
-    const kind = pool[boss.patternIdx % pool.length];
+    let kind = pool[boss.patternIdx % pool.length];
     boss.patternIdx++;
+    if (kind === 'rewind' && boss.rewindCd > 0) kind = 'widelaser';
     const h = activeHero();
     const amp = boss.enraged ? 1.15 : 1;
     const dmgMul = boss.enraged ? 1.15 : 1;
@@ -1997,30 +2370,227 @@
       addArea({ shape: 'circle', x: clamp(fx, 40, B.worldLen - 40), depth: fd, r: 245 * amp, delay: 1.0, dmg: atk * 2.2 * amp, owner: 'boss', kb: 220, color: '#ffb347' });
       addEffect({ kind: 'warning', x: fx, depth: fd, life: 1.0, color: '#ffb347' });
       addShake(6);
+    } else if (kind === 'summon') {
+      // 울트론 — 기계 군단 소환
+      const n = phase === 2 ? 4 : 3;
+      const types = ['drone', 'gunner', 'trooper', 'drone'];
+      const sc = (B.stage ? (B.stage.scale || 1) : 1);
+      const as = (B.stage ? (B.stage.atkScale || 1) : 1);
+      for (let i = 0; i < n; i++) {
+        if (B.enemies.filter(function (x) { return !x.dead && !x.isBoss; }).length >= 9) break;
+        const sx = clamp(boss.x - rand(90, 300) - i * 26, 60, B.worldLen - 80);
+        const sd = clamp(boss.depth + rand(-0.3, 0.3), 0.25, 0.85);
+        addEffect({ kind: 'spawn', x: sx, depth: sd, z: 30, life: 0.45, color: colMain });
+        const e = spawnEnemy(types[i % types.length], { x: sx, depth: sd, hpScale: sc * 0.85, atkScale: as * 0.8 });
+        if (e) { e.spawnT = 0.45; addEffect({ kind: 'magicCircle', x: sx, depth: sd, z: 3, r: 90, life: 0.7, color: colMain }); }
+      }
+      addEffect({ kind: 'ring', x: boss.x, depth: boss.depth, z: 0, r: 300, life: 0.6, color: colMain, big: true });
+      addDmgText(boss.x, boss.depth, 200, '기계 군단 소환!', colMain, true, 20);
+      showPhaseToast('<small>ULTRON</small>기계 군단 소환 — ' + n + '기 투입!');
+      playSfx('doomSummon', 100);
+      if (B.iwStats) B.iwStats.summon += 1;
+    } else if (kind === 'widelaser') {
+      // 광역 레이저 — 넓은 빔 예고 후 발사
+      const cx = clamp(fx + rand(-120, 140), 560, Math.max(560, B.worldLen - 560));
+      addArea({ shape: 'rect', x: cx, depth: fd, w: 1120, hd: 0.30, delay: 1.2, dmg: atk * 1.7 * amp, owner: 'boss', kb: 140, color: colMain });
+      addArea({ shape: 'rect', x: clamp(cx + (phase === 2 ? 120 : -90), 560, Math.max(560, B.worldLen - 560)), depth: clamp(fd + (fd > 0.55 ? -0.3 : 0.3), 0.22, 0.86), w: 1120, hd: 0.22, delay: 1.55, dmg: atk * 1.5 * amp, owner: 'boss', kb: 140, color: '#ffb347' });
+      addEffect({ kind: 'warning', x: cx - 380, depth: fd, life: 1.2, color: colMain });
+      addEffect({ kind: 'warning', x: cx + 380, depth: fd, life: 1.2, color: colMain });
+      addEffect({ kind: 'charge', x: boss.x, depth: boss.depth, z: 0, life: 0.9, color: colMain });
+      addDmgText(boss.x, boss.depth, 210, '광역 레이저!!', colMain, true, 22);
+      addShake(8);
+      playSfx('beam', 150);
+      if (B.iwStats) B.iwStats.wideLaser += 1;
+    } else if (kind === 'teleport') {
+      // 로키 — 순간이동 후 마법 폭격
+      const oldX = boss.x, oldD = boss.depth;
+      const side = Math.random() < 0.5 ? -1 : 1;
+      boss.x = clamp(fx + side * rand(200, 320), 140, B.worldLen - 120);
+      boss.depth = clamp(rand(0.32, 0.78), 0.25, 0.85);
+      boss.homeX = boss.x;
+      addEffect({ kind: 'spawn', x: oldX, depth: oldD, z: 40, life: 0.4, color: colMain });
+      addEffect({ kind: 'magicCircle', x: oldX, depth: oldD, z: 4, r: 130, life: 0.7, color: colMain });
+      addEffect({ kind: 'spawn', x: boss.x, depth: boss.depth, z: 40, life: 0.4, color: colMain });
+      addEffect({ kind: 'magicCircle', x: boss.x, depth: boss.depth, z: 4, r: 150, life: 0.8, color: '#facc15' });
+      addArea({ shape: 'circle', x: clamp(fx, 40, B.worldLen - 40), depth: fd, r: 150 * amp, delay: 1.05, dmg: atk * 1.7 * amp, owner: 'boss', kb: 160, color: colMain });
+      addDmgText(boss.x, boss.depth, 200, '순간이동!', colMain, false, 18);
+      playSfx('dsPortal', 80);
+      if (B.iwStats) B.iwStats.teleport += 1;
+    } else if (kind === 'clones') {
+      // 로키 — 분신술 (환영 분신 소환 + 본체 순간이동)
+      const sc = (B.stage ? (B.stage.scale || 1) : 1);
+      const as = (B.stage ? (B.stage.atkScale || 1) : 1);
+      let made = 0;
+      for (let i = 0; i < 2; i++) {
+        if (B.enemies.filter(function (x) { return !x.dead && !x.isBoss; }).length >= 8) break;
+        const sx = clamp(fx + rand(140, 380) + i * 90, 80, B.worldLen - 80);
+        const sd = clamp(rand(0.3, 0.82), 0.25, 0.85);
+        addEffect({ kind: 'magicCircle', x: sx, depth: sd, z: 4, r: 110, life: 0.9, color: colMain });
+        addEffect({ kind: 'spawn', x: sx, depth: sd, z: 30, life: 0.45, color: '#facc15' });
+        const e = spawnEnemy('sorcerer', { x: sx, depth: sd, hpScale: sc * 0.5, atkScale: as * 0.75 });
+        if (e) { e.spawnT = 0.45; e.isClone = true; made++; }
+      }
+      const oldX = boss.x;
+      boss.x = clamp(fx + (Math.random() < 0.5 ? -1 : 1) * rand(220, 300), 140, B.worldLen - 120);
+      boss.homeX = boss.x;
+      addEffect({ kind: 'spawn', x: oldX, depth: boss.depth, z: 40, life: 0.4, color: colMain });
+      addEffect({ kind: 'spawn', x: boss.x, depth: boss.depth, z: 40, life: 0.4, color: colMain });
+      addDmgText(boss.x, boss.depth, 210, '분신술!', '#facc15', true, 20);
+      showPhaseToast('<small>LOKI</small>분신술 — 환영 분신 ' + made + '기!');
+      playSfx('dsPortalMove', 80); playSfx('doomCast', 120);
+      if (B.iwStats) B.iwStats.clones += 1;
+    } else if (kind === 'magic') {
+      // 로키 — 마법 공격 (연속 마법진 + 마법탄)
+      const n = phase === 2 ? 5 : 4;
+      for (let i = 0; i < n; i++) {
+        const mx = clamp(fx + rand(-230, 260), 60, B.worldLen - 60);
+        const md = clamp(fd + rand(-0.3, 0.3), 0.22, 0.86);
+        addArea({ shape: 'circle', x: mx, depth: md, r: 105 * amp, delay: 0.9 + i * 0.13, dmg: atk * 1.4 * amp, owner: 'boss', kb: 110, color: i % 2 ? '#facc15' : colMain });
+      }
+      for (let i = 0; i < 2; i++) {
+        const dx = fx - boss.x, dd = fd - boss.depth;
+        const dist = Math.hypot(dx, dd * DEPTH_W) || 1;
+        const spd = 330;
+        B.projectiles.push({ kind: 'orb', x: boss.x, depth: boss.depth, y: 86, vx: dx / dist * spd, vd: (dd * DEPTH_W) / dist * spd / DEPTH_W, radius: 24, dmg: atk * 1.1, life: 3.2, owner: 'enemy', color: '#22c55e' });
+      }
+      addEffect({ kind: 'magicCircle', x: boss.x, depth: boss.depth, z: 4, r: 160, life: 1.0, color: '#facc15' });
+      playSfx('dsBolt', 80); playSfx('dsBlast', 160);
+      if (B.iwStats) B.iwStats.magic += 1;
+    } else if (kind === 'timeStop') {
+      // 타노스 — 시간 정지
+      B.heroTimeSlow = Math.max(B.heroTimeSlow || 0, 2.6);
+      B.iwStatusT = Math.max(B.iwStatusT || 0, 2.6);
+      addEffect({ kind: 'ring', x: boss.x, depth: boss.depth, z: 0, r: 520, life: 0.9, color: '#22c55e', big: true });
+      addEffect({ kind: 'magicCircle', x: boss.x, depth: boss.depth, z: 4, r: 240, life: 1.4, color: '#22c55e' });
+      addArea({ shape: 'circle', x: clamp(fx, 40, B.worldLen - 40), depth: fd, r: 170 * amp, delay: 1.45, dmg: atk * 1.9 * amp, owner: 'boss', kb: 180, color: '#22c55e' });
+      flashScreen('#22c55e', 0.26); addShake(12);
+      showBanner('TIME STOP', '시간이 정지했다 — 영웅의 움직임이 느려진다!', 1.8);
+      evBanner('TIME STOP', '타노스의 시간 정지 — 2.6초간 영웅 둔화', '#22c55e', 2.0);
+      showPhaseToast('<small>TIME STOP</small>시간 정지! 영웅의 움직임이 느려진다');
+      playSfx('timeStop');
+      if (B.iwStats) B.iwStats.timeStop += 1;
+    } else if (kind === 'reverse') {
+      // 타노스 — 공격 패턴 역전 (반대편으로 이동 + 조작 반전 + 역공)
+      const oldX = boss.x;
+      const awaySide = boss.x > fx ? 1 : -1;
+      boss.x = clamp(fx - awaySide * rand(200, 300), 140, B.worldLen - 120);
+      if (Math.abs(boss.x - fx) < 150) boss.x = clamp(fx + awaySide * 280, 140, B.worldLen - 120);
+      boss.homeX = boss.x;
+      B.heroReverseT = Math.max(B.heroReverseT || 0, 3.2);
+      boss.reverseT = 3.0;
+      addEffect({ kind: 'spawn', x: oldX, depth: boss.depth, z: 40, life: 0.4, color: '#f97316' });
+      addEffect({ kind: 'ring', x: boss.x, depth: boss.depth, z: 0, r: 340, life: 0.8, color: '#f97316', big: true });
+      addArea({ shape: 'rect', x: clamp(fx, 300, B.worldLen - 300), depth: fd, w: 620, hd: 0.32, delay: 1.1, dmg: atk * 1.8 * amp, owner: 'boss', kb: 200, color: '#f97316' });
+      addArea({ shape: 'circle', x: clamp(fx + (boss.x > fx ? 140 : -140), 40, B.worldLen - 40), depth: fd, r: 150 * amp, delay: 1.35, dmg: atk * 1.6 * amp, owner: 'boss', kb: 180, color: '#f97316' });
+      flashScreen('#f97316', 0.28); addShake(14);
+      showBanner('PATTERN REVERSAL', '공격 패턴 역전 — 조작이 반전된다!', 1.8);
+      evBanner('PATTERN REVERSAL', '타노스의 공격 패턴 역전 — 3.2초간 조작 반전', '#f97316', 2.0);
+      playSfx('bossAlarm', 200);
+      if (B.iwStats) B.iwStats.reverse += 1;
+    } else if (kind === 'rewind') {
+      // 타노스 — 시간 회귀 연출 (체력 일부 회복 + 시계 역회전 이펙트)
+      boss.rewindCd = 14;
+      const heal = Math.round(boss.maxHp * 0.05);
+      boss.hp = Math.min(boss.maxHp, boss.hp + heal);
+      B.rewindFx = 1.5;
+      addEffect({ kind: 'ring', x: boss.x, depth: boss.depth, z: 0, r: 280, life: 0.9, color: '#22c55e', big: true });
+      addEffect({ kind: 'ring', x: boss.x, depth: boss.depth, z: 0, r: 160, life: 1.1, color: '#bbf7d0', big: false });
+      addEffect({ kind: 'magicCircle', x: boss.x, depth: boss.depth, z: 4, r: 200, life: 1.3, color: '#22c55e' });
+      addDmgText(boss.x, boss.depth, 230, 'TIME REWIND +' + heal, '#22c55e', true, 20);
+      showBanner('TIME REWIND', '시간이 되감긴다… 타노스 체력 +' + heal, 1.8);
+      evBanner('TIME REWIND', '시간 회귀 — 타노스가 시간을 되돌려 체력을 회복!', '#22c55e', 2.0);
+      playSfx('timeStop'); playSfx('evolve', 200);
+      if (B.iwStats) B.iwStats.rewind += 1;
+    } else if (kind === 'stoneBlast') {
+      // 타노스 최종 — 보석 에너지 공격 (6보석 색 에너지 폭격)
+      const order = DATA.INFINITY ? DATA.INFINITY.STONE_ORDER : ['power', 'space', 'reality', 'time', 'mind', 'soul'];
+      const n = phase === 2 ? 6 : 4;
+      for (let i = 0; i < n; i++) {
+        const sid = order[i % order.length];
+        const SS = DATA.INFINITY.STONES[sid];
+        const mx = clamp(fx + rand(-280, 320) + (i - n / 2) * 42, 80, B.worldLen - 80);
+        const md = clamp(fd + rand(-0.26, 0.26), 0.22, 0.86);
+        addArea({ shape: 'circle', x: mx, depth: md, r: 108 * amp, delay: 0.95 + i * 0.11, dmg: atk * 1.45 * amp, owner: 'boss', kb: 130, color: SS.color });
+        addEffect({ kind: 'ring', x: mx, depth: md, z: 0, r: 60, life: 0.9, color: SS.glow, big: false });
+      }
+      addEffect({ kind: 'ring', x: boss.x, depth: boss.depth, z: 0, r: 360, life: 0.8, color: colMain, big: true });
+      addEffect({ kind: 'charge', x: boss.x, depth: boss.depth, z: 0, life: 0.8, color: colMain });
+      addDmgText(boss.x, boss.depth, 230, '보석 에너지 공격!!', colMain, true, 22);
+      addShake(10);
+      playSfx('dsBlast', 100); playSfx('snap', 300);
+      if (B.iwStats) B.iwStats.stoneBlast += 1;
+    } else if (kind === 'ultimate') {
+      // 타노스 최종 — 강력한 필살기 (암전 경고 + 대형 연속 폭격)
+      showBlackout('WARNING', 'ULTIMATE', (boss.cfg.name || 'BOSS') + ' — 인피니티 건틀릿 필살기!', 1500);
+      evBanner('ULTIMATE — FINAL JUDGMENT', '인피니티 건틀릿 필살기!!', '#f43f5e', 2.4);
+      showBanner('ULTIMATE', (boss.cfg.name || 'BOSS') + ' 필살기 발동!', 1.6);
+      flashScreen('#000000', 0.55); addShake(20); vibrate(5); edgeFlash('#f43f5e', 1);
+      playSfx('bossPhase2'); playSfx('snap', 200);
+      const cx = clamp(fx, 140, B.worldLen - 140);
+      addArea({ shape: 'circle', x: cx, depth: fd, r: 330 * amp, delay: 1.75, dmg: atk * 2.7 * amp, owner: 'boss', kb: 320, color: '#f43f5e' });
+      addEffect({ kind: 'warning', x: cx, depth: fd, life: 1.75, color: '#f43f5e' });
+      for (let i = 0; i < 4; i++) {
+        (function (k) {
+          schedule(0.25 + k * 0.28, function () {
+            const mx = clamp(cx + rand(-280, 280), 80, B.worldLen - 80);
+            const md = clamp(fd + rand(-0.26, 0.26), 0.22, 0.86);
+            addArea({ shape: 'circle', x: mx, depth: md, r: 150 * amp, delay: 0.95, dmg: atk * 1.7 * amp, owner: 'boss', kb: 220, color: '#f97316' });
+            addEffect({ kind: 'explosion', x: mx, depth: md, z: 30, r: 100, life: 0.35, color: '#fbbf24' });
+            playSfx('explodeSfx', 80);
+          });
+        })(i);
+      }
+      if (B.iwStats) B.iwStats.ultimate += 1;
     }
   }
 
   function updateBoss(boss, dt) {
     if (boss.dead) { boss.deadT += dt; return; }
     if (B.phase !== 'fight') return;
-    // v2: 아이언 둠 '위압' 패시브 — 주변 적 공격력 -15%
-    const ahb = activeHero();
-    boss.atk = (boss.baseAtk || boss.atk) * ((ahb && ahb.id === 'irondoom' && Math.abs(ahb.x - boss.x) < 280) ? 0.85 : 1);
     if (boss.hitFlash > 0) boss.hitFlash -= dt;
     if (boss.spawnT > 0) { boss.spawnT -= dt; }
+    if (boss.rewindCd > 0) boss.rewindCd = Math.max(0, boss.rewindCd - dt);
+    if (boss.reverseT > 0) boss.reverseT = Math.max(0, boss.reverseT - dt);
+    // 마인드 스톤 '제압' — 보스 행동 봉쇄
+    if (boss.subjugateT > 0) { boss.subjugateT -= dt; if (boss.charge) boss.charge = null; return; }
+    // 타임 스톤 '적 정지' — 보스 완전 정지
+    if (B.enemyFreeze > 0) return;
+    // v2: 아이언 둠 '위압' 패시브 — 주변 적 공격력 -15%
+    const ahb = activeHero();
+    boss.atk = (boss.baseAtk || boss.atk) * ((ahb && ahb.id === 'irondoom' && Math.abs(ahb.x - boss.x) < 280) ? 0.85 : 1) * (B.enemyWeaken > 0 ? 0.5 : 1);
     const frac = boss.hp / boss.maxHp;
-    const phase = frac > 0.70 ? 1 : frac > 0.40 ? 2 : frac > 0.10 ? 3 : 4;
+    const isIw = !!(boss.cfg && boss.cfg.iw);
+    // INFINITY WAR 빌런 보스: 체력 30% 이하에서 2차 페이즈 변신
+    const phase = isIw ? (frac > 0.30 ? 1 : 2) : (frac > 0.70 ? 1 : frac > 0.40 ? 2 : frac > 0.10 ? 3 : 4);
     if (phase > boss.phase) {
       boss.phase = phase;
       boss.actionT = 1.5;
       boss.patternIdx = 0;
       B.stats.bossPhases++;
-      const pinfo = boss.cfg.phases[phase - 1];
+      const pinfo = (boss.cfg.phases && boss.cfg.phases[phase - 1]) || { name: 'PHASE ' + phase, desc: '', color: '#ff3b5c' };
       showPhaseToast('<small>' + pinfo.name + '</small>' + pinfo.desc);
       el['boss-phase-label'].textContent = 'PHASE ' + phase;
       addShake(18); flashScreen(phase === 4 ? '#ff5c7a' : '#ffd166', 0.35);
-      addEffect({ kind: 'ring', x: boss.x, depth: boss.depth, z: 0, r: 420, life: 0.5, color: pinfo.color, big: true });
+      addEffect({ kind: 'ring', x: boss.x, depth: boss.depth, z: 0, r: 420, life: 0.5, color: (pinfo.color || '#ffd166'), big: true });
       playSfx('bossAlarm', 300);
+      if (isIw) {
+        // 2차 페이즈 변신 — 거대화 · 색·광채 변화 · 강한 화면 흔들림 · 변신 연출
+        boss.enraged = true; boss.phase2 = true; boss.actionT = 2.0; boss.patternIdx = 0;
+        if (B.iwStats) B.iwStats.phase2 += 1;
+        el['boss-hp'].classList.add('enraged');
+        const icol = boss.cfg.coreCol || '#ff3b5c';
+        addShake(28); flashScreen(icol, 0.45); vibrate(5); edgeFlash(icol, 1);
+        for (let r = 0; r < 3; r++) addEffect({ kind: 'ring', x: boss.x, depth: boss.depth, z: 0, r: 280 + r * 150, life: 0.6 + r * 0.2, color: r === 1 ? '#ffffff' : icol, big: true });
+        addEffect({ kind: 'explosion', x: boss.x, depth: boss.depth, z: 100, r: 280, life: 0.6, color: icol });
+        addEffect({ kind: 'charge', x: boss.x, depth: boss.depth, z: 0, life: 0.8, color: icol });
+        spawnSparks(boss.x, boss.depth, 140, icol, 46, 560, { up: 220 });
+        playSfx('bossPhase2'); playSfx('bossAlarm', 260);
+        showBanner('2차 페이즈 변신!', (boss.cfg.name || 'BOSS') + ' — ' + pinfo.name, 2.2);
+        evBanner('BOSS TRANSFORMATION', (boss.cfg.name || 'BOSS') + ' — ' + pinfo.name, '#ff3b5c', 2.4);
+        showBlackout('WARNING', 'BOSS TRANSFORMATION', (boss.cfg.name || 'BOSS') + ' 변신 — ' + pinfo.desc, 1500);
+        if (el['hw-phase']) el['hw-phase'].textContent = '';
+        if (A) { const bgm = (((DATA.INFINITY.THEMES[B.stage && B.stage.theme]) || {}).bgm) || 'iw_snap'; A.setBossTheme(bgm); A.setTrack('boss', true); }
+      }
       if (phase === 4) { boss.enraged = true; el['boss-hp'].classList.add('enraged'); }
       if (Save.state) Save.state.progress.bossSeen = 1;
     }
@@ -2054,10 +2624,11 @@
       }
       if (boss.charge) return;
     }
-    boss.actionT -= dt * (phase === 3 ? 1.25 : phase === 4 ? 1.5 : 1);
+    boss.actionT -= dt * (phase === 3 ? 1.25 : phase === 4 ? 1.5 : 1) * (B.enemyWeaken > 0 ? 0.55 : 1);
     if (boss.actionT <= 0 && !boss.charge) {
       chooseBossPattern(boss, phase);
-      boss.actionT = bossInterval(phase) + rand(-0.15, 0.15);
+      const baseIv = bossInterval(phase);
+      boss.actionT = (isIw ? Math.max(1.3, baseIv * (phase === 2 ? 0.8 : 0.95) * (B.enemyWeaken > 0 ? 1.8 : 1)) : baseIv) + rand(-0.15, 0.15);
     }
   }
 
@@ -2138,7 +2709,7 @@
     let mx = mv.x, md = mv.d;
     const combatNear = B.enemies.some(function (e) { return !e.dead && Math.abs(e.x - h.x) < 350 && !e.isBoss; });
     const bossNear = B.boss && !B.boss.dead && Math.abs(B.boss.x - h.x) < 340;
-    if (B.autoAdvance && B.phase === 'fight' && (B.mode === 'stage' || B.mode === 'boss')) {
+    if (B.autoAdvance && B.phase === 'fight' && (B.mode === 'stage' || B.mode === 'boss' || B.mode === 'infinity')) {
       if (!combatNear && !bossNear && !(B.boss && !B.boss.dead && B.boss.x - h.x < 300)) {
         if (mx < 0.35) mx = 0.85;
       }
@@ -2154,7 +2725,7 @@
     } else if (h.anim === 'RUN') { h.anim = 'IDLE'; h.animT = 0; }
     // 게이트 잠금
     if (B.gateLockX != null && B.phase === 'fight') h.x = Math.min(h.x, B.gateLockX);
-    if (B.boss && !B.boss.dead) h.x = Math.min(h.x, B.boss.x - 150);
+    if (B.boss && !B.boss.dead && B.boss.x > h.x + 160) h.x = Math.min(h.x, B.boss.x - 150);
 
     // 자동/홀드 기본 공격
     if ((B.autoAttack || B.holdAttack || B.keys['KeyJ']) && canAct(h) && h.atkCd <= 0) {
@@ -2170,8 +2741,10 @@
     if (e.isBoss) { updateBoss(e, dt); return; }
     const h = activeHero();
     if (!h) return;
+    // 타임 스톤: 적 정지 — 이동·공격·예고 정지
+    if (B.enemyFreeze > 0) { if (e.hitFlash > 0) e.hitFlash -= dt; return; }
     // v2: 아이언 둠 '위압' 패시브 — 주변 적 공격력 -15%
-    if (e.baseAtk) e.atk = e.baseAtk * ((h.id === 'irondoom' && Math.abs(h.x - e.x) < 220 && Math.abs(h.depth - e.depth) < 0.3) ? 0.85 : 1);
+    if (e.baseAtk) e.atk = e.baseAtk * ((B.enemyWeaken > 0) ? 0.5 : 1) * ((h.id === 'irondoom' && Math.abs(h.x - e.x) < 220 && Math.abs(h.depth - e.depth) < 0.3) ? 0.85 : 1);
     if (e.hitFlash > 0) e.hitFlash -= dt;
     if (e.spawnT > 0) e.spawnT -= dt;
     if (e.stun > 0) { e.stun -= dt; if (e.stun <= 0) { e.anim = 'IDLE'; } }
@@ -2269,6 +2842,24 @@
     const kind = e.windupKind;
     e.windupKind = null;
     const dx = h.x - e.x, adx = Math.abs(dx), dd = h.depth - e.depth;
+    // 리얼리티 스톤: 혼란 — 적이 같은 편을 공격한다
+    if (B.enemyWeaken > 0 && Math.random() < 0.5) {
+      let ally = null, ad = 1e9;
+      for (let i = 0; i < B.enemies.length; i++) {
+        const o = B.enemies[i];
+        if (o === e || o.dead || o.hp <= 0) continue;
+        const dist = Math.abs(o.x - e.x) + Math.abs(o.depth - e.depth) * 200;
+        if (dist < ad) { ad = dist; ally = o; }
+      }
+      e.attackCd = e.cfg.attackCd * 1.6;
+      if (ally) {
+        addEffect({ kind: 'slash', x: ally.x, depth: ally.depth, z: 52, dir: e.facing, r: 84, life: 0.18, color: '#ef4444' });
+        addDmgText(ally.x, ally.depth, 120, '혼란!', '#fca5a5', false, 14);
+        damageEnemy(ally, Math.max(1, e.atk * 1.1), { src: 'event', color: '#ef4444', hitstop: 0.02, shake: 3 });
+        playSfx('metalHit', 80);
+      }
+      return;
+    }
     if (kind === 'melee') {
       e.attackCd = e.cfg.attackCd;
       if (adx <= 96 && Math.abs(dd) <= 0.28) damageHero(e.atk, { kb: 90, fromX: e.x });
@@ -2308,6 +2899,8 @@
     const h = activeHero();
     for (let i = B.projectiles.length - 1; i >= 0; i--) {
       const p = B.projectiles[i];
+      // 타임 스톤 '적 정지' — 적 투사체도 함께 정지
+      if (B.enemyFreeze > 0 && p.owner === 'enemy') continue;
       p.life -= dt;
       if (p.spin != null) p.spin += dt * 16;
       if (p.kind === 'missile') {
@@ -2444,6 +3037,8 @@
   function updateAreas(dt) {
     for (let i = B.areas.length - 1; i >= 0; i--) {
       const a = B.areas[i];
+      // 타임 스톤 '적 정지' — 적/보스 텔레그래프도 정지
+      if (B.enemyFreeze > 0 && a.owner !== 'player') continue;
       a.t += dt;
       if (!a.triggered) {
         if (a.t >= a.delay) {
@@ -2552,7 +3147,7 @@
           B.isBossIntro = false;
           endBossIntroOverlay();
           if (B.boss) B.boss.actionT = 1.3;
-          showBanner('BOSS FIGHT', 'DESTROYER', 0.9);
+          showBanner('BOSS FIGHT', (B.boss && B.boss.cfg && B.boss.cfg.name) || 'DESTROYER', 0.9);
         }
       }
       updateCamera(dt * 0.5);
@@ -2564,6 +3159,14 @@
 
     if (B.phase === 'fight') {
       B.swapCd = Math.max(0, B.swapCd - dt);
+      // [INFINITY WAR] 보석 쿨다운·상태 타이머
+      if (B.stoneCd) { for (const sk in B.stoneCd) { if (B.stoneCd[sk] > 0) B.stoneCd[sk] = Math.max(0, B.stoneCd[sk] - dt); } }
+      if (B.enemyFreeze > 0) B.enemyFreeze = Math.max(0, B.enemyFreeze - dt);
+      if (B.enemyWeaken > 0) B.enemyWeaken = Math.max(0, B.enemyWeaken - dt);
+      if (B.heroTimeSlow > 0) B.heroTimeSlow = Math.max(0, B.heroTimeSlow - dt);
+      if (B.heroReverseT > 0) B.heroReverseT = Math.max(0, B.heroReverseT - dt);
+      if (B.rewindFx > 0) B.rewindFx = Math.max(0, B.rewindFx - dt);
+      if (B.iwStatusT > 0) B.iwStatusT = Math.max(0, B.iwStatusT - dt);
       // 콤보 타이머
       if (B.comboT > 0) { B.comboT -= dt; if (B.comboT <= 0) B.combo = 0; }
       if (B.killStreakT > 0) { B.killStreakT -= dt; if (B.killStreakT <= 0) B.killStreak = 0; }
@@ -2578,7 +3181,7 @@
       const act = activeHero();
       for (let i = 0; i < 3; i++) {
         const h = B.heroes[i];
-        if (h === act) updateHero(h, dt);
+        if (h === act) updateHero(h, (B.heroTimeSlow > 0 ? dt * 0.38 : dt));
         else {
           h.atkCd = Math.max(0, h.atkCd - dt);
           h.activeCd = Math.max(0, h.activeCd - dt);
@@ -2682,7 +3285,7 @@
       if (B.rareDropFx > 0) B.rareDropFx = Math.max(0, B.rareDropFx - dt);
 
       // 모드별 진행
-      if (B.mode === 'stage') {
+      if (B.mode === 'stage' || B.mode === 'infinity') {
         const h = activeHero();
         const prog = h ? h.x / B.worldLen : 0;
         if (B.nextWaveIdx < B.waves.length) {
@@ -2729,6 +3332,7 @@
     } else if (B.phase === 'victory' || B.phase === 'bossDeath' || B.phase === 'defeat') {
       B.victoryT -= realDt;
       if (B.phase === 'bossDeath') {
+        if (B.iwCut) updateStoneCutscene(realDt);
         // 연속 폭발
         if (B.boss) {
           if (Math.random() < 0.5) {
@@ -2749,7 +3353,17 @@
       updateCamera(dt);
       if (B.victoryT <= 0) {
         if (B.phase === 'defeat') finishDefeat();
-        else finishVictory();
+        else if (B.phase === 'bossDeath' && B.mode === 'infinity' && B.iwFinalPending) {
+          if (!B.iwFinalStarted) {
+            B.iwFinalStarted = true; B.phase = 'finale';
+            if (B.iwCut) { B.iwCut = null; hideStoneCutUI(); }
+            if (global.InfinityUI && global.InfinityUI.playFinalUltimate) global.InfinityUI.playFinalUltimate();
+            else finishFinalSnapEvent();
+          }
+        } else {
+          if (B.iwCut) { B.iwCut = null; hideStoneCutUI(); }
+          finishVictory();
+        }
       }
       return;
     }
@@ -2822,6 +3436,24 @@
         rw.items.push(rollItemSpec(10 + n, true));
         rw.items.push(rollItemSpec(8 + n, false));
       } else { rw.gold = 60; rw.exp = 60; }
+    } else if (B.mode === 'infinity') {
+      const stg = B.stage || {};
+      const rwBase = stg.rewards || { gold: 600, exp: 240, evo: 2, core: 1, shards: 4 };
+      const inf = st.progress ? (st.infinity || null) : null;
+      const first = !(inf && inf.cleared && inf.cleared[B.stageId]);
+      if (victory) {
+        rw.gold = Math.round(rwBase.gold * (first ? 1 : 0.5));
+        rw.exp = Math.round(rwBase.exp * (first ? 1 : 0.6));
+        rw.evo = rwBase.evo || 0; rw.core = rwBase.core || 0; rw.shards = rwBase.shards || 0;
+        // 스테이지별 보상 장비 1종 (고유 등급)
+        rw.items.push({ slot: DATA.SLOTS[Math.floor(Math.random() * DATA.SLOTS.length)].id, rarity: stg.itemRarity || 'rare', lvl: clamp(stg.itemLvl || 8, 1, 100), enh: 0 });
+        if (first && (stg.rewardsList || []).length) rw.items.push({ slot: 'accessory', rarity: (stg.itemRarity || 'rare'), lvl: clamp((stg.itemLvl || 8) + 2, 1, 100), enh: 1 });
+        rw.stones = (stg.rewardsList || []).slice();
+        rw.iwResults = (B.iwStats && B.iwStats.stones) ? B.iwStats.stones.slice() : [];
+        if (B.iwFinal) { rw.finalSnapCleared = true; rw.stones = []; rw.iwResults = []; }
+      } else {
+        rw.gold = Math.round(rwBase.gold * 0.15); rw.exp = Math.round(rwBase.exp * 0.2);
+      }
     } else {
       const w = Math.max(0, B.infWave - (victory ? 0 : 0));
       rw.gold = 70 + w * 55; rw.exp = 40 + w * 17; rw.evo = Math.floor(w / 5); rw.core = Math.floor(w / 3); rw.shards = Math.floor(w / 2);
@@ -2854,6 +3486,17 @@
     showResult(true, res, rw);
   }
 
+  // INFINITY EVENT — THE FINAL SNAP 최종 결전 완료 처리 (InfinityUI 엔딩 컷신에서 호출)
+  function finishFinalSnapEvent() {
+    if (B.resultShown) return { ok: true, already: true };
+    B.resultShown = true;
+    B.phase = 'result';
+    const rw = buildRewards(true);
+    rw.finalSnapCleared = true;
+    const res = Save.applyBattleRewards(rw);
+    return { ok: true, res: res, rw: rw };
+  }
+
   function finishDefeat() {
     if (B.resultShown) return;
     B.resultShown = true;
@@ -2870,6 +3513,7 @@
     let title = win ? 'VICTORY' : 'DEFEAT';
     let sub = '';
     if (B.mode === 'stage') { sub = (win ? '스테이지 클리어 — ' : '작전 실패 — ') + B.stageId + ' ' + B.stage.name; }
+    else if (B.mode === 'infinity') { sub = (win ? (B.iwFinal ? 'THE FINAL SNAP — 최종 결전 완료' : ('STAGE ' + B.stage.num + ' 클리어 — ')) : '작전 실패 — ') + (B.stage.title || B.stage.name || ''); }
     else if (B.mode === 'boss') { sub = win ? 'DESTROYER 격파!' : '보스 도전 실패'; }
     else { title = 'WAVE ' + B.infWave; sub = '무한 웨이브 종료'; }
 
@@ -2879,6 +3523,7 @@
     html += '<div class="result-sub">' + sub + '</div>';
     if (win) html += '<div class="victory-ceremony-badge">🏆 VICTORY CEREMONY · 보상 세레모니' + (B.legendaryDrop ? ' · ⭐ LEGENDARY DROP' : '') + '</div>';
     if (B.mode === 'boss' && win) html += '<div class="boss-result-badge">💀 BOSS DEFEATED — DESTROYER</div>';
+    if (B.mode === 'infinity' && win) html += '<div class="boss-result-badge iw">💎 ' + ((B.stage.boss && DATA.INFINITY.BOSSES[B.stage.boss.type]) ? DATA.INFINITY.BOSSES[B.stage.boss.type].name : 'BOSS') + ' 격파 — ' + (B.stage.title || '') + '</div>';
     html += '<div class="result-stats">';
     html += '<div class="result-stat"><span>처치 수</span><b>' + rw.kills + '</b></div>';
     html += '<div class="result-stat"><span>최대 콤보</span><b>' + rw.maxCombo + '</b></div>';
@@ -2893,6 +3538,17 @@
     if (res.core) html += '<div class="reward-cell"><span>⬡ 스킬 코어</span><b>+' + res.core + '</b></div>';
     if (res.shards) html += '<div class="reward-cell"><span>🧩 영웅 조각 (각)</span><b>+' + res.shards + '</b></div>';
     html += '</div></div>';
+
+    // [INFINITY WAR] 획득한 인피니티 보석
+    if (B.mode === 'infinity' && win && rw.iwResults && rw.iwResults.length) {
+      html += '<div class="result-sec"><h4>인피니티 보석</h4><div class="stone-result-row">';
+      rw.iwResults.forEach(function (r) {
+        const SS = DATA.INFINITY.STONES[r.id]; if (!SS) return;
+        html += '<div class="stone-result ' + (r.added ? 'new' : 'dup') + '" style="--c:' + SS.color + ';--cg:' + SS.glow + ';--cr:' + SS.rgb + '">' +
+          '<span class="sr-ico">' + SS.icon + '</span><div class="sr-txt"><b>' + SS.name + '</b><small>' + (r.added ? '✨ ' + SS.kor + ' 획득 — 컬렉션·인벤토리 영구 등록' : '이미 보유 중 — 중복 등록 방지') + '</small></div></div>';
+      });
+      html += '</div></div>';
+    }
 
     if (res.items && res.items.length) {
       html += '<div class="result-sec"><h4>획득 장비</h4>';
@@ -2912,6 +3568,9 @@
     }
     if (res.unlockedChapter) html += '<div class="unlock-note">🔓 CHAPTER ' + res.unlockedChapter + ' 개방! — 스테이지 ' + res.unlockedChapter + '-1 도전 가능</div>';
     if (res.unlockedStageId) html += '<div class="unlock-note">🔓 스테이지 ' + res.unlockedStageId + ' 해금!</div>';
+    if (res.unlockedInfinity) html += '<div class="unlock-note iw">💎 STAGE ' + res.unlockedInfinity.replace('iw-', '') + ' 개방! — 인피니티 워에서 도전 가능</div>';
+    if (res.finalSnapOpened) html += '<div class="unlock-note iw">🌌 INFINITY EVENT — THE FINAL SNAP 개방! 6보석이 모두 모였다!</div>';
+    if (res.eventCleared) html += '<div class="unlock-note iw">🏆 INFINITY EVENT COMPLETE — THE FINAL SNAP 클리어!</div>';
     if (res.newBest) html += '<div class="unlock-note">🏆 신기록! ' + res.newBest + '</div>';
     if (res.rareDrop) html += '<div class="unlock-note rare">✨ 희귀 아이템 드롭! 희귀 등급 이상 장비 획득</div>';
     if (rw.randomBossKills) html += '<div class="unlock-note">⚔ 랜덤 보스 ' + rw.randomBossKills + '기 격파 보너스 포함!</div>';
@@ -2933,6 +3592,16 @@
       const canNext = !!nextId && Save.isStageUnlocked(nextId);
       if (canNext) html += '<button class="btn primary" data-r="next">다음 스테이지 (' + nextId + ') ▶</button>';
     }
+    if (win && B.mode === 'infinity' && !B.iwFinal) {
+      const num = B.stage.num || 0;
+      const nxt = 'iw-' + (num + 1);
+      if (DATA.INFINITY.STAGE_MAP[nxt] && Save.isInfinityStageUnlocked && Save.isInfinityStageUnlocked(nxt)) {
+        html += '<button class="btn primary" data-r="next">다음 스테이지 (STAGE ' + (num + 1) + ') ▶</button>';
+      }
+    }
+    if (B.mode === 'infinity' && win && !B.iwFinal && Save.isFinalSnapUnlocked && Save.isFinalSnapUnlocked()) {
+      html += '<button class="btn gold iw-finalsnap" data-r="finalsnap">🌌 INFINITY EVENT — THE FINAL SNAP ▶</button>';
+    }
     html += '<button class="btn ghost" data-r="retry">다시 도전</button>';
     html += '<button class="btn ghost" data-r="menu">메인 메뉴</button>';
     html += '</div></div>';
@@ -2946,14 +3615,25 @@
         overlay.classList.add('hidden');
         overlay.innerHTML = '';
         if (r === 'next') {
-          const nid = Save.nextStageId(B.stageId);
-          if (nid && Save.isStageUnlocked(nid) && DATA.STAGES_DB[nid]) start({ mode: 'stage', stageId: nid });
-          else { stop(); if (global.UI) { global.UI.showScreen('menu'); global.UI.refresh(); } }
+          if (B.mode === 'infinity') {
+            const nid = 'iw-' + ((B.stage.num || 0) + 1);
+            if (DATA.INFINITY.STAGE_MAP[nid] && Save.isInfinityStageUnlocked(nid)) start({ mode: 'infinity', stageId: nid });
+            else { stop(); if (global.UI) { global.UI.showScreen('infinity'); } }
+          } else {
+            const nid = Save.nextStageId(B.stageId);
+            if (nid && Save.isStageUnlocked(nid) && DATA.STAGES_DB[nid]) start({ mode: 'stage', stageId: nid });
+            else { stop(); if (global.UI) { global.UI.showScreen('menu'); global.UI.refresh(); } }
+          }
         } else if (r === 'retry') {
           start({ mode: B.mode, stageId: B.stageId });
+        } else if (r === 'finalsnap') {
+          const mode = B.mode, sid = B.stageId;
+          stop();
+          if (global.UI) global.UI.showScreen('infinity');
+          if (global.InfinityUI && global.InfinityUI.startFinalEvent) setTimeout(function () { global.InfinityUI.startFinalEvent(); }, 60);
         } else {
           stop();
-          if (global.UI) { global.UI.showScreen('menu'); global.UI.refresh(); }
+          if (global.UI) { global.UI.showScreen(B.mode === 'infinity' ? 'infinity' : 'menu'); global.UI.refresh(); }
         }
       });
     });
@@ -3039,7 +3719,7 @@
     }
     // 진행률
     let prog = 0;
-    if (B.mode === 'stage') prog = clamp((h.x || 0) / B.worldLen, 0, 1);
+    if (B.mode === 'stage' || B.mode === 'infinity') prog = clamp((h.x || 0) / B.worldLen, 0, 1);
     else if (B.mode === 'wave') prog = 0;
     else prog = 1;
     setWidth(el['hud-progress-fill'], prog * 100);
@@ -3059,7 +3739,7 @@
       setClass(el['boss-bar'], 'hidden', B.phase === 'intro');
       const bp = clamp(B.boss.hp / B.boss.maxHp, 0, 1);
       setWidth(el['boss-hp-fill'], bp * 100);
-      setText(el['boss-name'], (B.boss.cfg.name || 'DESTROYER') + (B.boss.random ? ' · 난입' : '') + (B.boss.enraged ? ' · 광폭화' : ''));
+      setText(el['boss-name'], (B.boss.cfg.name || 'DESTROYER') + (B.boss.random ? ' · 난입' : '') + ((B.boss.cfg.iw && B.boss.phase2) ? ' · 2차 페이즈 변신' : (B.boss.enraged ? ' · 광폭화' : '')));
       setText(el['boss-phase-label'], 'PHASE ' + B.boss.phase);
     } else if (B.phase !== 'intro') {
       setClass(el['boss-bar'], 'hidden', true);
@@ -3123,6 +3803,40 @@
     }
     const hc = h.activeCd, hs = h.specialCd;
     setClass(el['btn-active'], 'cooling', hc > 0.05);
+    updateStoneBarUI();
+    updateIwStatusUI();
+  }
+
+  function updateStoneBarUI() {
+    const bar = el['stone-bar']; if (!bar) return;
+    const IW = DATA.INFINITY; if (!IW) return;
+    for (let i = 0; i < bar.children.length; i++) {
+      const b = bar.children[i]; const id = b.dataset.stone; if (!id) continue;
+      const own = Save.hasStone ? Save.hasStone(id) : false;
+      const cd = (B.stoneCd && B.stoneCd[id]) || 0;
+      const cls = 'stone-btn' + (own ? (cd > 0.05 ? ' cooling' : ' ready') : ' locked');
+      if (b._cls !== cls) { b._cls = cls; b.className = cls; }
+      const cel = b.querySelector('.stb-cd');
+      if (cel) { const txt = !own ? '🔒' : (cd > 0.05 ? Math.ceil(cd) + 's' : ''); if (cel._t !== txt) { cel._t = txt; cel.textContent = txt; } }
+    }
+  }
+
+  function updateIwStatusUI() {
+    const box = el['hud-iw-status']; if (!box) return;
+    const parts = [];
+    if (B.enemyFreeze > 0) parts.push('<span class="iws-chip freeze">⏸ 적 정지 ' + B.enemyFreeze.toFixed(1) + 's</span>');
+    if (B.enemyWeaken > 0) parts.push('<span class="iws-chip weaken">🌀 약화·혼란 ' + B.enemyWeaken.toFixed(1) + 's</span>');
+    if (B.heroTimeSlow > 0) parts.push('<span class="iws-chip slow">⏳ 시간 정지 ' + B.heroTimeSlow.toFixed(1) + 's</span>');
+    if (B.heroReverseT > 0) parts.push('<span class="iws-chip reverse">↔ 패턴 역전 ' + B.heroReverseT.toFixed(1) + 's</span>');
+    if (B.boss && !B.boss.dead && B.boss.subjugateT > 0) parts.push('<span class="iws-chip mind">◆ 제압 ' + B.boss.subjugateT.toFixed(1) + 's</span>');
+    const html = parts.join('');
+    if (box._html !== html) { box._html = html; box.innerHTML = html; }
+    const ov = el['iw-status-overlay'];
+    if (ov) {
+      const on = B.heroTimeSlow > 0 || B.enemyFreeze > 0 || B.heroReverseT > 0;
+      setClass(ov, 'on', on);
+      if (on) setText(el['iw-status-text'], B.heroTimeSlow > 0 ? 'TIME STOP — 시간 정지' : (B.enemyFreeze > 0 ? 'TIME FREEZE — 적 정지' : 'PATTERN REVERSAL — 패턴 역전'));
+    }
   }
 
   function updateHeroGauge(h) {
@@ -3249,6 +3963,7 @@
 
   function chapterTheme() {
     const TH = DATA.CHAPTER_THEMES || {};
+    if (B.mode === 'infinity' && B.iwTheme && TH[B.iwTheme]) return TH[B.iwTheme];
     return TH[B.chapter] || TH[1] || {
       sky: ['#050916', '#141a38', '#3d1f3a', '#6a2f2a'], moonRGB: '255,90,60', moonSolid: 'rgba(255,150,120,0.5)',
       skyFar: '#0b1228', winFar: 'rgba(255,190,120,0.35)', skyMid: '#111a30', winMid: 'rgba(255,210,120,0.55)',
@@ -3297,6 +4012,8 @@
     // 중경 빌딩
     drawSkyline(c, camX * Z * 0.52, B.floorBackY + 10, th.skyMid, 17.7, 110, 230, th.winMid, 0.8);
     drawSkyline(c, camX * Z * 0.75, B.floorBackY + 12, th.skyNear, 41.3, 48, 120, th.winNear, 0.7);
+    // [INFINITY WAR] 스테이지별 배경 특수 연출
+    if (th.iwFx) drawInfinityBackdrop(c, th, camX, Z);
 
     // 바닥 (2.5D 원근 그리드)
     const fb = B.floorBackY, ff = B.floorFrontY;
@@ -3356,6 +4073,71 @@
     c.save();
     c.globalAlpha = 0.92;
     drawSkyline(c, camX * Z * 1.42, H + 26, th.fg, 77.1, 26, 84, th.fgWin, 0.9);
+    c.restore();
+  }
+
+  function drawInfinityBackdrop(c, th, camX, Z) {
+    const W = B.W, H = B.H, fb = B.floorBackY, t = B.time || 0;
+    c.save();
+    if (th.iwFx === 'ruins') {
+      // 폐허가 된 미래 도시 — 무너진 타워 실루엣 + 잿불
+      for (let k = 0; k < 6; k++) {
+        const bx = ((k * 230 - camX * Z * 0.42) % (W + 300) + W + 300) % (W + 300) - 150;
+        c.fillStyle = 'rgba(18,12,10,0.72)';
+        c.beginPath(); c.moveTo(bx, fb + 4); c.lineTo(bx + 4, fb - 120 - (k % 3) * 42); c.lineTo(bx + 44, fb - 150 - (k % 2) * 30); c.lineTo(bx + 70, fb - 80); c.lineTo(bx + 96, fb - 100); c.lineTo(bx + 104, fb + 4); c.closePath(); c.fill();
+        c.fillStyle = 'rgba(255,120,50,' + (0.25 + 0.15 * Math.sin(t * 2 + k)) + ')';
+        c.fillRect(bx + 30, fb - 60, 4, 4); c.fillRect(bx + 58, fb - 96, 4, 4);
+      }
+      for (let k = 0; k < 12; k++) {
+        const ex = ((k * 137 + t * 12) % (W + 80)) - 40, ey = fb - 60 - ((k * 53 + t * 26) % 160);
+        c.fillStyle = 'rgba(255,150,70,' + (0.35 * (1 - (ey - (fb - 200)) / 200)) + ')';
+        c.fillRect(ex, ey, 2.5, 5);
+      }
+    } else if (th.iwFx === 'alien') {
+      // 외계 문명 · 차원 공간 — 거대한 차원 포탈 + 쌍성
+      const px = W * 0.7 - camX * Z * 0.03, py = fb * 0.45;
+      for (let r = 0; r < 3; r++) {
+        c.strokeStyle = 'rgba(80,255,190,' + (0.35 - r * 0.09) + ')'; c.lineWidth = 6 - r * 1.5;
+        c.beginPath(); c.ellipse(px, py, 110 + r * 26, 60 + r * 16, t * 0.12 + r * 0.5, 0, Math.PI * 2); c.stroke();
+      }
+      let rg = c.createRadialGradient(px, py, 4, px, py, 120); rg.addColorStop(0, 'rgba(120,255,210,0.5)'); rg.addColorStop(0.5, 'rgba(60,140,255,0.2)'); rg.addColorStop(1, 'rgba(0,0,0,0)');
+      c.fillStyle = rg; c.beginPath(); c.ellipse(px, py, 130, 76, 0, 0, Math.PI * 2); c.fill();
+      const mx2 = (px + W * 0.22) % W, my2 = py * 0.55;
+      c.fillStyle = 'rgba(240,220,140,0.55)'; c.beginPath(); c.arc(mx2, my2, 16, 0, Math.PI * 2); c.fill();
+    } else if (th.iwFx === 'spacewar') {
+      // 우주 전쟁터 — 전함 편대와 폭발 섬광
+      for (let k = 0; k < 5; k++) {
+        const sx = ((k * 300 - camX * Z * 0.16 + t * 14) % (W + 360) + W + 360) % (W + 360) - 180, sy = fb * 0.32 + (k % 3) * 34;
+        c.fillStyle = 'rgba(30,40,70,0.85)'; c.beginPath(); c.moveTo(sx, sy); c.lineTo(sx + 120, sy - 8); c.lineTo(sx + 150, sy + 4); c.lineTo(sx + 110, sy + 14); c.lineTo(sx - 10, sy + 10); c.closePath(); c.fill();
+        c.fillStyle = 'rgba(255,150,70,' + (0.6 + 0.3 * Math.sin(t * 5 + k)) + ')'; c.fillRect(sx + 30, sy + 10, 22, 3);
+      }
+      for (let k = 0; k < 6; k++) {
+        const fx2 = ((k * 211 + t * 8) % (W + 40)) - 20, fy2 = fb * 0.2 + (k * 37) % (fb * 0.5);
+        c.fillStyle = 'rgba(255,180,90,' + (0.2 + 0.35 * Math.abs(Math.sin(t * 3 + k * 2))) + ')';
+        c.beginPath(); c.arc(fx2, fy2, 3 + (k % 3) * 2, 0, Math.PI * 2); c.fill();
+      }
+    } else if (th.iwFx === 'collapse') {
+      // 붕괴하는 우주 공간 — 갈라진 균열과 부유 파편
+      for (let k = 0; k < 8; k++) {
+        const rx = ((k * 173 - camX * Z * 0.2) % (W + 100) + W + 100) % (W + 100) - 50, ry = fb * 0.15 + (k * 41) % (fb * 0.75);
+        c.strokeStyle = 'rgba(232,121,249,' + (0.28 + 0.2 * Math.sin(t * 3 + k)) + ')'; c.lineWidth = 2;
+        c.beginPath(); c.moveTo(rx, ry); c.lineTo(rx + 40 + (k % 3) * 12, ry + 26); c.lineTo(rx + 22, ry + 58); c.lineTo(rx + 70, ry + 96); c.stroke();
+        c.fillStyle = 'rgba(250,204,21,0.5)'; c.fillRect(rx + 18, ry + 50, 4, 4);
+      }
+    } else {
+      // 최종 결전지 / THE FINAL SNAP — 거대한 황금 행성과 에너지 후광
+      const px = W * 0.74 - camX * Z * 0.02, py = fb * 0.34;
+      let pg = c.createRadialGradient(px - 30, py - 30, 8, px, py, 150);
+      pg.addColorStop(0, 'rgba(255,240,170,0.95)'); pg.addColorStop(0.35, 'rgba(251,191,36,0.75)'); pg.addColorStop(0.75, 'rgba(180,60,200,0.35)'); pg.addColorStop(1, 'rgba(0,0,0,0)');
+      c.fillStyle = pg; c.beginPath(); c.arc(px, py, 150, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = 'rgba(255,220,130,' + (0.3 + 0.2 * Math.sin(t * 2)) + ')'; c.lineWidth = 3;
+      c.beginPath(); c.ellipse(px, py, 210, 46, -0.35, 0, Math.PI * 2); c.stroke();
+      for (let k = 0; k < 6; k++) {
+        const a = t * 0.4 + k * Math.PI / 3;
+        c.fillStyle = 'rgba(255,220,140,0.55)';
+        c.beginPath(); c.arc(px + Math.cos(a) * 170, py + Math.sin(a) * 34, 3.2, 0, Math.PI * 2); c.fill();
+      }
+    }
     c.restore();
   }
 
@@ -4060,7 +4842,9 @@
 
   function drawBoss(c, e) {
     const p = worldToScreen(e.x, e.depth, 0);
-    const s = p.s * 1.12 * ((e.cfg && e.cfg.scale) || 1); // 거대 스케일
+    const isIwBoss = !!(e.cfg && e.cfg.iw);
+    const ph2 = isIwBoss && e.phase2;
+    const s = p.s * 1.12 * ((e.cfg && e.cfg.scale) || 1) * (ph2 ? 1.14 : 1); // 거대 스케일 (+2차 페이즈 변신 거대화)
     c.save();
     c.translate(p.x, p.y);
     c.scale(s, s);
@@ -4171,6 +4955,16 @@
     if (ph === 4 && !e.dead) {
       c.strokeStyle = 'rgba(255,120,120,' + (0.3 + 0.25 * Math.sin(t * 16)) + ')'; c.lineWidth = 5;
       c.beginPath(); c.ellipse(0, -160, 210, 236, 0, 0, Math.PI * 2); c.stroke();
+    }
+    // [INFINITY WAR] 2차 페이즈 변신 오라
+    if (ph2 && !e.dead) {
+      c.save(); c.globalCompositeOperation = 'lighter';
+      const ag2 = c.createRadialGradient(0, -170, 30, 0, -170, 290);
+      ag2.addColorStop(0, 'rgba(255,255,255,0)'); ag2.addColorStop(0.6, hexA(coreCol, 0.22 + 0.12 * Math.sin(t * 10))); ag2.addColorStop(1, hexA(coreCol, 0));
+      c.fillStyle = ag2; c.beginPath(); c.ellipse(0, -170, 250, 280, 0, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = hexA('#ffffff', 0.28 + 0.2 * Math.sin(t * 8)); c.lineWidth = 4;
+      c.beginPath(); c.ellipse(0, -165, 220, 250, 0, 0, Math.PI * 2); c.stroke();
+      c.restore();
     }
     c.restore();
   }
@@ -4930,13 +5724,13 @@
     },
     addUlt: function (v) { B.ult = clamp(B.ult + v, 0, 100); },
     spawnWaveNow: function () {
-      if (B.mode === 'stage' && B.nextWaveIdx < B.waves.length) { spawnWave(B.waves[B.nextWaveIdx]); B.nextWaveIdx++; }
+      if ((B.mode === 'stage' || B.mode === 'infinity') && B.nextWaveIdx < B.waves.length) { spawnWave(B.waves[B.nextWaveIdx]); B.nextWaveIdx++; }
     },
     forceStageProgress: function (frac) {
-      if (B.mode === 'stage') { const h = activeHero(); if (h) h.x = clamp(B.worldLen * frac, 50, B.worldLen - 70); }
+      if (B.mode === 'stage' || B.mode === 'infinity') { const h = activeHero(); if (h) h.x = clamp(B.worldLen * frac, 50, B.worldLen - 70); }
     },
     triggerBoss: function () {
-      if (B.mode === 'stage' && !B.bossSpawned) {
+      if ((B.mode === 'stage' || B.mode === 'infinity') && !B.bossSpawned) {
         B.bossSpawned = true;
         const sb = B.stage && B.stage.boss;
         spawnBoss(sb ? (sb.hpMul || 1) : 1, sb ? (sb.atkMul || 1) : 1, sb ? sb.type : null);
@@ -4999,13 +5793,56 @@
     setHero: function (idx) { trySwap(idx); return true; },
     setUltFull: function () { B.ult = 100; },
     spawnElite: function (type) { const h = activeHero(); return spawnEnemy(type || 'bulwark', { x: (h ? h.x : 140) + 260, depth: h ? h.depth : 0.55, elite: true, midBoss: true }); },
-    battle3d: function () { return global.Battle3D ? global.Battle3D.getInfo() : null; }
+    battle3d: function () { return global.Battle3D ? global.Battle3D.getInfo() : null; },
+    // ===== v3.1 INFINITY WAR 테스트 훅 =====
+    castStone: function (id) { return tryStone(id); },
+    killBoss: function () { if (B.boss && !B.boss.dead) { B.boss.hp = 0; onEnemyDefeated(B.boss); return true; } return false; },
+    damageBossPct: function (pct) { if (B.boss) { B.boss.hp = Math.max(1, Math.round(B.boss.maxHp * pct)); } },
+    triggerBossPattern: function (kind) {
+      if (!B.boss || B.boss.dead) return false;
+      const cfg = B.boss.cfg || {};
+      const orig = cfg.patternPools;
+      cfg.patternPools = Object.assign({}, orig, { 1: [kind], 2: [kind] });
+      B.boss.patternIdx = 0; B.boss.actionT = 0;
+      B.boss.phase = (B.boss.maxHp && B.boss.hp / B.boss.maxHp <= 0.30) ? 1 : B.boss.phase;
+      chooseBossPattern(B.boss, B.boss.phase || 1);
+      cfg.patternPools = orig;
+      return true;
+    },
+    skipCut: function () {
+      if (B.iwCut) {
+        const c = B.iwCut;
+        c.stones.forEach(function (sid) {
+          const done = c.results.some(function (r) { return r.id === sid; });
+          if (done) return;
+          const res = Save.grantStone ? Save.grantStone(sid) : { added: false, duplicate: true };
+          const entry = { id: sid, added: !!res.added, duplicate: !!res.duplicate };
+          c.results.push(entry);
+          if (B.iwStats && B.iwStats.stones) B.iwStats.stones.push(entry);
+        });
+        c.done = true; hideStoneCutUI(); B.iwCut = null; refreshStoneUI();
+        B.victoryT = 0.02;
+      }
+      return true;
+    },
+    setBossPhase2: function () { if (B.boss) { B.boss.hp = Math.max(1, Math.round(B.boss.maxHp * 0.28)); } return true; },
+    iwInfo: function () {
+      return JSON.parse(JSON.stringify({
+        mode: B.mode, stageId: B.stageId, iwTheme: B.iwTheme, iwFinal: B.iwFinal, phase: B.phase,
+        iwCut: B.iwCut ? { idx: B.iwCut.idx, phase: B.iwCut.phase, t: B.iwCut.t, stones: B.iwCut.stones, results: B.iwCut.results, done: B.iwCut.done } : null,
+        iwStats: B.iwStats, stoneCd: B.stoneCd, enemyFreeze: B.enemyFreeze, enemyWeaken: B.enemyWeaken, heroTimeSlow: B.heroTimeSlow, heroReverseT: B.heroReverseT, rewindFx: B.rewindFx,
+        boss: B.boss ? { name: B.boss.cfg && B.boss.cfg.name, id: B.boss.type, hp: B.boss.hp, maxHp: B.boss.maxHp, phase: B.boss.phase, phase2: !!B.boss.phase2, enraged: !!B.boss.enraged, subjugateT: B.boss.subjugateT, x: B.boss.x, depth: B.boss.depth, dead: B.boss.dead } : null,
+        bgm: A && A.nowPlaying ? A.nowPlaying() : null,
+        hudTag: el['hud-mode-tag'] ? el['hud-mode-tag'].textContent : '', hudName: el['hud-stage-name'] ? el['hud-stage-name'].textContent : ''
+      }));
+    }
   };
 
   init();
 
   global.GameBattle = {
     start: start, stop: stop, pause: pause, resume: resume,
+    castStone: tryStone, finishFinalSnap: finishFinalSnapEvent, refreshStoneUI: refreshStoneUI,
     debug: debug,
     get state() { return B; },
     isActive: function () { return B.active; }

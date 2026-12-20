@@ -434,7 +434,13 @@
       mechaX:     { body: '#2b3448', accent: '#38bdf8', dark: '#0e1626', glow: '#38bdf8', eye: '#38bdf8', core: '#38bdf8' },
       shadowKing: { body: '#241436', accent: '#a855f7', dark: '#10081c', glow: '#a855f7', eye: '#e9d5ff', core: '#c084fc' },
       chaosMaster:{ body: '#3b1220', accent: '#f43f5e', dark: '#1a060d', glow: '#f43f5e', eye: '#fda4af', core: '#fb7185' },
-      frostQueen: { body: '#16324a', accent: '#7dd3fc', dark: '#081826', glow: '#7dd3fc', eye: '#e0f2fe', core: '#bae6fd' }
+      frostQueen: { body: '#16324a', accent: '#7dd3fc', dark: '#081826', glow: '#7dd3fc', eye: '#e0f2fe', core: '#bae6fd' },
+      ultron:     { body: '#56627a', accent: '#cbd5e1', dark: '#1a1f2b', glow: '#ef4444', eye: '#ff4d4d', core: '#ef4444' },
+      loki:       { body: '#1f3d66', accent: '#d4af37', dark: '#0d1a30', glow: '#22c55e', eye: '#bbf7d0', core: '#22c55e' },
+      blackorder: { body: '#241a33', accent: '#a855f7', dark: '#0f0a1a', glow: '#a855f7', eye: '#e9d5ff', core: '#a855f7' },
+      thanos:     { body: '#3b2a5c', accent: '#facc15', dark: '#180d2a', glow: '#facc15', eye: '#fef08a', core: '#facc15' },
+      thanos_final: { body: '#4a1d6e', accent: '#f59e0b', dark: '#1c0a2e', glow: '#f59e0b', eye: '#fde68a', core: '#f59e0b' },
+      final_threat: { body: '#3a1466', accent: '#fbbf24', dark: '#160828', glow: '#fbbf24', eye: '#fff2b0', core: '#fbbf24' }
     }[id] || { body: '#2b3448', accent: '#38bdf8', dark: '#0e1626', glow: '#38bdf8', eye: '#38bdf8', core: '#38bdf8' };
     if (cfg && cfg.bodyCol) pal.body = cfg.bodyCol;
     if (cfg && cfg.coreCol) { pal.core = cfg.coreCol; pal.accent = cfg.coreCol; pal.glow = cfg.coreCol; pal.eye = cfg.coreCol; }
@@ -473,7 +479,32 @@
     if (id === 'frostQueen') {
       for (let i = -2; i <= 2; i++) add(J.head, 'cone', pal.accent, { em: pal.accent, ei: 0.8, metal: 0.8, rough: 0.2 }, [i * 0.1, 0.46, 0], [0.07, 0.24, 0.07]);
     }
-    rig.root.scale.setScalar(2.15);
+    // [INFINITY WAR] 빌런 보스 고유 실루엣
+    if (id === 'loki') {
+      // 긴 황금 뿔 투구
+      add(J.head, 'cone', pal.accent, { em: pal.accent, ei: 1.1, metal: 0.9, rough: 0.2 }, [-0.26, 0.62, 0], [0.1, 0.54, 0.1], [0, 0, 0.55]);
+      add(J.head, 'cone', pal.accent, { em: pal.accent, ei: 1.1, metal: 0.9, rough: 0.2 }, [0.26, 0.62, 0], [0.1, 0.54, 0.1], [0, 0, -0.55]);
+      // 마법 망토
+      add(J.torso, 'box', pal.dark, { metal: 0.3, rough: 0.6 }, [0, -0.2, -0.36], [1.18, 1.5, 0.08], [0.12, 0, 0]);
+    }
+    if (id === 'ultron') {
+      // 울트론 — 은색 로봇 장갑 + 적색 코어
+      add(J.torso, 'box', '#cbd5e1', { metal: 0.95, rough: 0.18 }, [0, 0.44, 0.05], [0.78, 0.4, 0.46]);
+      add(J.head, 'sph', pal.body, { metal: 0.95, rough: 0.2 }, [0, 0.3, 0], [0.52, 0.44, 0.48]);
+    }
+    if (id === 'blackorder') {
+      add(J.torso, 'box', pal.dark, { metal: 0.3, rough: 0.5 }, [-0.5, 0.66, 0], [0.5, 0.22, 0.6]);
+      add(J.torso, 'box', pal.dark, { metal: 0.3, rough: 0.5 }, [0.5, 0.66, 0], [0.5, 0.22, 0.6]);
+    }
+    if (id === 'thanos' || id === 'thanos_final' || id === 'final_threat') {
+      // 타노스 — 황금 건틀릿 (오른손) + 6보석 슬롯
+      add(J.handR, 'box', pal.accent, { em: pal.accent, ei: 0.7, metal: 0.92, rough: 0.2 }, [0, 0.04, 0], [0.4, 0.36, 0.4]);
+      const sCols = ['#a855f7', '#3b82f6', '#ef4444', '#22c55e', '#facc15', '#f97316'];
+      for (let i = 0; i < 6; i++) {
+        add(J.handR, 'sph', sCols[i], { em: sCols[i], ei: 2.4, noShadow: true }, [-0.16 + i * 0.064, 0.12, 0.22], [0.085, 0.085, 0.05]);
+      }
+    }
+    rig.root.scale.setScalar(2.15 * (id === 'thanos_final' || id === 'final_threat' ? 1.08 : id === 'thanos' || id === 'blackorder' ? 1.04 : 1));
     rig.kind = 'boss'; rig.bossId = id; rig.isBoss = true;
     rig.baseHipsY = J.hips.position.y;
     return rig;

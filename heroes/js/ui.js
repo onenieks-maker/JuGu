@@ -84,6 +84,7 @@
       case 'select': if (global.UIv2) global.UIv2.renderSelect(); break;
       case 'missions': if (global.UIv2) global.UIv2.renderMissions(); break;
       case 'music': if (global.MusicUI) { if (global.MusicUI.refreshTracks) global.MusicUI.refreshTracks().then(function () { global.MusicUI.render(); }); global.MusicUI.render(); } break;
+      case 'infinity': if (global.InfinityUI) global.InfinityUI.render(); break;
     }
   };
 

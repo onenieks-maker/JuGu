@@ -8,6 +8,9 @@
 
   const D = global.GAME_DATA;
   // [v3] 3-프로필 저장 슬롯: 지후 = 기존 키(heroes_rise_save_v1, 100% 그대로 승계) / 아빠·게스트 = 독립 슬롯
+  const SAVE_VERSION = 3;
+  // [v3.1 INFINITY WAR] 지후 · 아빠 프로필은 v3 스키마 업그레이드 시 1스테이지부터 새로 시작하도록 초기화(보석 0개)
+  const RESET_PROFILES_V3 = { jihu: true, dad: true };
   const SAVE_KEY = 'heroes_rise_save_v1';
   const CORRUPT_KEY = 'heroes_rise_corrupt_backup';
   const ACTIVE_PROFILE_KEY = 'heroes_rise_active_profile';
@@ -50,7 +53,7 @@
       shards[id] = 10;
     });
     return {
-      game: 'HEROES_ROL', version: 2,
+      game: 'HEROES_ROL', version: SAVE_VERSION,
       createdAt: Date.now(), updatedAt: Date.now(),
       currencies: { gold: 3200, evoStone: 6, skillCore: 5 },
       shards: shards,
@@ -70,6 +73,7 @@
         quality: 'high', bgm: true, sfx: true, volume: 0.8, bgmVol: 0.55, sfxVol: 0.9,
         vibrate: true, autoAim: true, autoAdvance: true, autoAttack: false, render3d: true, battleCam: 'wide'
       },
+      infinity: { cleared: {}, stones: {}, eventSeen: false, eventCleared: false, eventClearedAt: null, totalStoneGrants: 0 },
       v2Seen: false
     };
   }
@@ -423,7 +427,7 @@
     const s = defaults();
     s.createdAt = num(raw.createdAt, s.createdAt);
     s.updatedAt = Date.now();
-    s.version = 2;
+    s.version = SAVE_VERSION;
 
     // 재화
     if (raw.currencies && typeof raw.currencies === 'object') {
@@ -591,6 +595,34 @@
       s.settings.battleCam = st.battleCam === 'normal' ? 'normal' : 'wide';
     }
     s.v2Seen = raw.v2Seen === true;
+    // [v3.1 INFINITY WAR] 인피니티 워 진행 + 보석 컬렉션/인벤토리
+    const IW = (D.INFINITY && D.INFINITY.STAGES) ? D.INFINITY : null;
+    if (raw.infinity && typeof raw.infinity === 'object' && IW) {
+      const ri = raw.infinity;
+      if (ri.cleared && typeof ri.cleared === 'object') {
+        IW.STAGES.forEach(function (st) {
+          const c = ri.cleared[st.id];
+          if (c && typeof c === 'object') {
+            s.infinity.cleared[st.id] = {
+              count: clamp(int(c.count, 1), 1, 99999),
+              bestTime: (typeof c.bestTime === 'number' && isFinite(c.bestTime)) ? c.bestTime : null
+            };
+          }
+        });
+      }
+      if (ri.stones && typeof ri.stones === 'object') {
+        IW.STONE_ORDER.forEach(function (sid) {
+          const st = ri.stones[sid];
+          if (st && st.owned === true) {
+            s.infinity.stones[sid] = { owned: true, obtainedAt: num(st.obtainedAt, Date.now()), stage: int(st.stage, IW.STONES[sid].rewardStage || 0) };
+          }
+        });
+      }
+      s.infinity.eventSeen = ri.eventSeen === true;
+      s.infinity.eventCleared = ri.eventCleared === true;
+      s.infinity.eventClearedAt = (typeof ri.eventClearedAt === 'number' && isFinite(ri.eventClearedAt)) ? ri.eventClearedAt : null;
+      s.infinity.totalStoneGrants = clamp(int(ri.totalStoneGrants, 0), 0, 999);
+    }
     return s;
   }
 
@@ -615,16 +647,24 @@
       if (raw) {
         let parsed = null;
         try { parsed = JSON.parse(raw); } catch (e) { parsed = null; }
+        // [v3.1] 지후·아빠 프로필: v3(INFINITY WAR) 스키마 완전 초기화 — 1스테이지부터 새로 시작 · 보석 0개
+        if (parsed && typeof parsed === 'object' && int(parsed.version, 0) < SAVE_VERSION && RESET_PROFILES_V3[currentProfile().id]) {
+          try { global.localStorage.setItem('heroes_rise_v2_reset_backup_' + currentProfile().id, raw); } catch (e) {}
+          freshDefault();
+          info = { fresh: true, recovered: false, migrated: false, resetV3: true, message: 'INFINITY WAR 업데이트 — ' + currentProfile().name + ' 프로필이 초기화되었습니다.' };
+          save();
+        } else {
         const clean = parsed ? sanitize(parsed) : null;
         if (clean) {
           state = clean;
           state.nextUid = Math.max(state.nextUid, 1 + state.items.reduce(function (m, it) { return Math.max(m, it.uid); }, 0));
-          info = { fresh: false, recovered: false, migrated: parsed.version !== 2, message: '' };
+          info = { fresh: false, recovered: false, migrated: parsed.version !== SAVE_VERSION, message: '' };
         } else {
           try { global.localStorage.setItem(CORRUPT_KEY, String(raw).slice(0, 50000)); } catch (e) {}
           freshDefault();
           info = { fresh: true, recovered: true, message: '저장 데이터가 손상되어 기본 데이터로 복구했습니다.' };
           save();
+        }
         }
       } else {
         freshDefault();
@@ -747,6 +787,67 @@
     const nxt = stg.chapter + 1;
     if (nxt > (D.PLAYABLE_CHAPTER_MAX || 5)) return null;
     return nxt + '-1';
+  }
+
+  /* ---------------- INFINITY WAR: 보석 · 스테이지 · 최종 이벤트 ---------------- */
+  function infinityData() { return D.INFINITY || null; }
+  function ensureInf() {
+    if (!state.infinity || typeof state.infinity !== 'object') state.infinity = { cleared: {}, stones: {}, eventSeen: false, eventCleared: false, eventClearedAt: null, totalStoneGrants: 0 };
+    if (!state.infinity.stones) state.infinity.stones = {};
+    if (!state.infinity.cleared) state.infinity.cleared = {};
+    return state.infinity;
+  }
+  function hasStone(id) {
+    if (!state) return false;
+    const inf = ensureInf();
+    return !!(inf.stones[id] && inf.stones[id].owned === true);
+  }
+  function ownedStoneIds() {
+    const IW = infinityData();
+    const order = IW ? IW.STONE_ORDER : ['power', 'space', 'reality', 'time', 'mind', 'soul'];
+    return order.filter(function (id) { return hasStone(id); });
+  }
+  function stonesCount() { return ownedStoneIds().length; }
+  // 영구 자동 등록 — 이미 보유 중이면 중복 등록하지 않는다.
+  function grantStone(id) {
+    const IW = infinityData();
+    if (!state || !IW || !IW.STONES[id]) return { ok: false, added: false, duplicate: false, msg: '알 수 없는 보석입니다.' };
+    const inf = ensureInf();
+    if (inf.stones[id] && inf.stones[id].owned === true) {
+      return { ok: true, added: false, duplicate: true, stone: IW.STONES[id], count: stonesCount(), msg: IW.STONES[id].name + ' — 이미 보유 중 (중복 등록 방지)' };
+    }
+    inf.stones[id] = { owned: true, obtainedAt: Date.now(), stage: IW.STONES[id].rewardStage || 0 };
+    inf.totalStoneGrants = (inf.totalStoneGrants || 0) + 1;
+    save();
+    return { ok: true, added: true, duplicate: false, stone: IW.STONES[id], count: stonesCount(), msg: IW.STONES[id].name + ' 획득!' };
+  }
+  function infinityStageCleared(id) {
+    if (!state) return false;
+    return !!(ensureInf().cleared[id]);
+  }
+  function isInfinityStageUnlocked(id) {
+    const IW = infinityData();
+    if (!IW || !IW.STAGE_MAP[id]) return false;
+    if (id === 'iw-final') return isFinalSnapUnlocked();
+    const num = IW.STAGE_MAP[id].num || 1;
+    if (num <= 1) return true;
+    return infinityStageCleared('iw-' + (num - 1));
+  }
+  function isFinalSnapUnlocked() {
+    const IW = infinityData();
+    if (!IW || !state) return false;
+    return infinityStageCleared('iw-5') && stonesCount() >= IW.STONE_ORDER.length;
+  }
+  function finalSnapLockReason() {
+    const IW = infinityData();
+    if (!IW) return '인피니티 워 데이터가 없습니다.';
+    const s5 = infinityStageCleared('iw-5');
+    const cnt = stonesCount();
+    const miss = IW.STONE_ORDER.filter(function (id) { return !hasStone(id); }).map(function (id) { return IW.STONES[id].name; });
+    const parts = [];
+    if (!s5) parts.push('STAGE 5 클리어 필요');
+    if (cnt < 6) parts.push('인피니티 보석 ' + cnt + '/6 수집 필요' + (miss.length ? ' (' + miss.join(', ') + ')' : ''));
+    return parts.join(' · ');
   }
 
   /* ---------------- 스탯 계산 ---------------- */
@@ -1008,6 +1109,35 @@
       p.bossClears += 1;
       if (p.bestBossTime == null || (rw.time || 999) < p.bestBossTime) { p.bestBossTime = rw.time || null; out.newBest = '보스 최단 시간'; }
     }
+    if (rw.mode === 'infinity') {
+      const inf = ensureInf();
+      if (rw.victory) {
+        const prevRec = inf.cleared[rw.stageId];
+        out.firstClear = !prevRec;
+        inf.cleared[rw.stageId] = {
+          count: (prevRec ? prevRec.count : 0) + 1,
+          bestTime: prevRec && prevRec.bestTime != null ? Math.min(prevRec.bestTime, rw.time || 999) : (rw.time || null)
+        };
+        p.bossClears += 1;
+        if (rw.finalSnapCleared) {
+          inf.eventCleared = true;
+          inf.eventClearedAt = Date.now();
+          out.eventCleared = true;
+        }
+        // 다음 인피니티 스테이지 개방 알림 (첫 클리어 시 1회)
+        const IW = infinityData();
+        if (out.firstClear && IW && rw.stageId && rw.stageId.indexOf('iw-') === 0 && rw.stageId !== 'iw-final') {
+          const num = parseInt(rw.stageId.slice(3), 10) || 0;
+          const nxtId = 'iw-' + (num + 1);
+          if (IW.STAGE_MAP[nxtId] && !inf.cleared[nxtId]) out.unlockedInfinity = nxtId;
+          if (num === 5 && stonesCount() >= 6) out.finalSnapOpened = true;
+        }
+      }
+      out.gold = rw.gold || 0; out.exp = rw.exp || 0;
+      out.evo = rw.victory ? (rw.evo || 0) : 0;
+      out.core = rw.victory ? (rw.core || 0) : 0;
+      out.shards = rw.victory ? (rw.shards || 0) : 0;
+    }
     if (rw.mode === 'wave') {
       if ((rw.wave || 0) > p.bestWave) { p.bestWave = rw.wave || 0; out.newBest = '무한 웨이브 최고 기록'; }
       out.gold = rw.gold || 0; out.exp = rw.exp || 0; out.evo = rw.evo || 0; out.core = rw.core || 0; out.shards = rw.shards || 0;
@@ -1110,6 +1240,12 @@
     equipItem: equipItem, unequipItem: unequipItem, enhanceItem: enhanceItem,
     gainExp: gainExp, applyBattleRewards: applyBattleRewards,
     exportJSON: exportJSON, importJSON: importJSON, resetAll: resetAll,
+    // INFINITY WAR
+    SAVE_VERSION: SAVE_VERSION,
+    hasStone: hasStone, ownedStoneIds: ownedStoneIds, stonesCount: stonesCount, grantStone: grantStone,
+    isInfinityStageUnlocked: isInfinityStageUnlocked, isFinalSnapUnlocked: isFinalSnapUnlocked, finalSnapLockReason: finalSnapLockReason,
+    infinityStageCleared: infinityStageCleared, ensureInfinity: ensureInf,
+    get infinity() { return state ? ensureInf() : null; },
     // v2
     weaponCfg: weaponCfg, weaponStats: weaponStats, weaponEnhanceCost: weaponEnhanceCost,
     enhanceWeapon: enhanceWeapon, craftWeapon: craftWeapon, equipWeapon: equipWeapon,
