@@ -1551,7 +1551,8 @@
   }
 
   function beginBossIntro() {
-    B.phase = 'intro'; B.isBossIntro = true; B.introT = 2.7;
+    B.phase = 'intro'; B.isBossIntro = true; B.introT = 2.7; B.timeScale = 1;
+    if (B.ultAnim) { B.ultAnim = null; B.cam.zoomTarget = 1; if (el['ult-cutin']) el['ult-cutin'].classList.add('hidden'); }
     el['boss-intro'].classList.remove('hidden');
     el['boss-bar'].classList.add('hidden');
     el['hud-wave'].classList.add('hidden');
@@ -1900,6 +1901,7 @@
   function triggerDefeat() {
     if (B.phase === 'defeat' || B.phase === 'result') return;
     B.phase = 'defeat'; B.victoryT = 1.15; B.timeScale = 0.5;
+    if (B.ultAnim) { B.ultAnim = null; B.cam.zoomTarget = 1; if (el['ult-cutin']) el['ult-cutin'].classList.add('hidden'); }
     flashScreen('#ff3b5c', 0.35);
   }
 
@@ -2759,6 +2761,8 @@
   function startVictory(title, sub) {
     if (B.phase !== 'fight') return;
     B.phase = 'victory'; B.victoryT = 1.6; B.timeScale = 1;
+    // 궁극기 중 스테이지 클리어 시: 궁극기 연출을 정리해 카메라가 승리 와이드 구도(finish)로 넘어가게 함
+    if (B.ultAnim) { B.ultAnim = null; B.cam.zoomTarget = 1; if (el['ult-cutin']) el['ult-cutin'].classList.add('hidden'); }
     showBanner(title, sub || '', 1.5);
     // VICTORY CEREMONY: 승리 연출 + 보상 세레모니
     evBanner('VICTORY CEREMONY', (title || 'VICTORY') + (sub ? ' — ' + sub : ''), '#ffe066', 2.2);

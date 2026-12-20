@@ -270,6 +270,62 @@
   }
 
   /* ---------------- 투사체 메시 ---------------- */
+  // 미사일 전용 지오메트리(공유 캐시): 로컬 +x가 기수 방향
+  let _missileGeo = null;
+  function missileGeo() {
+    if (_missileGeo) return _missileGeo;
+    const fin = new T.BoxGeometry(0.30, 0.2, 0.024); fin.translate(-0.2, 0.21, 0);       // 꼬리 날개(방사형)
+    const canard = new T.BoxGeometry(0.16, 0.1, 0.02); canard.translate(0.32, 0.16, 0);     // 전방 카나드
+    _missileGeo = {
+      nose: new T.ConeGeometry(0.125, 0.42, 16),
+      body: new T.CylinderGeometry(0.125, 0.125, 0.62, 16),
+      mid: new T.CylinderGeometry(0.132, 0.132, 0.06, 16),
+      band: new T.TorusGeometry(0.131, 0.017, 8, 20),
+      nozzle: new T.CylinderGeometry(0.075, 0.115, 0.14, 14),
+      engRing: new T.TorusGeometry(0.085, 0.022, 6, 18),
+      engCore: new T.SphereGeometry(0.085, 12, 10),
+      fin: fin, canard: canard,
+      fIn: new T.ConeGeometry(0.075, 0.42, 12, 1, true),
+      fMid: new T.ConeGeometry(0.12, 0.75, 14, 1, true),
+      fOut: new T.ConeGeometry(0.17, 1.15, 14, 1, true),
+      puff: new T.SphereGeometry(1, 10, 8)
+    };
+    return _missileGeo;
+  }
+
+  // 미사일 메시 프레임 갱신: 비행 방향으로 기수 회전·롤 + 추진 화염 깜빡임/잔상
+  function updateMissileMesh(p, m, dt, x, y, z) {
+    const ud = m.userData;
+    let dx = 0, dy = 0, dz = 0;
+    if (ud.px != null) { dx = x - ud.px; dy = y - ud.py; dz = z - ud.pz; }
+    ud.px = x; ud.py = y; ud.pz = z;
+    const hlen = Math.hypot(dx, dz);
+    if (hlen > 0.0008) {
+      ud.yaw = Math.atan2(-dz, dx); ud.pitch = clamp(Math.atan2(dy, hlen), -0.9, 0.9);
+    } else if (ud.yaw == null) {
+      ud.yaw = (p.vx || 0) >= 0 ? 0 : Math.PI; ud.pitch = 0;
+    }
+    m.rotation.set(0, ud.yaw, ud.pitch || 0);
+    if (ud.spin) ud.spin.rotation.x += dt * 13;
+    const t = S.time;
+    if (ud.flames) {
+      const f1 = Math.sin(t * 47 + (p.x || 0) * 0.11), f2 = Math.sin(t * 83 + (p.y || 0) * 0.07);
+      ud.flames.forEach(function (fl, i) {
+        const k = 0.86 + 0.22 * f1 + 0.08 * f2 * (i === 0 ? 1 : 0.5);
+        fl.scale.set(k, 0.9 + 0.25 * (f1 * 0.5 + 0.5) + i * 0.05, k);   // 로컬 y = 꼬리 방향 길이
+        fl.material.opacity = fl.userData.baseOp * (0.8 + 0.2 * f2);
+      });
+    }
+    if (ud.puffs) {
+      ud.puffs.forEach(function (pf, i) {
+        const k = 0.8 + 0.3 * Math.sin(t * 36 + i * 1.9);
+        pf.scale.setScalar(pf.userData.baseS * k);
+        pf.material.opacity = pf.userData.baseOp * (0.75 + 0.25 * Math.sin(t * 40 + i * 2.3));
+      });
+    }
+    if (ud.engine && ud.engine.material) ud.engine.material.opacity = 0.85 + 0.15 * Math.sin(t * 60);
+  }
+
   function makeProjMesh(p) {
     const g = new T.Group();
     const c = p.color || '#ffd166';
@@ -278,8 +334,37 @@
       const sh = new T.Mesh(new T.CylinderGeometry(0.018, 0.018, 0.72, 6), fm); sh.rotation.z = Math.PI / 2; g.add(sh);
       const tip = new T.Mesh(new T.ConeGeometry(0.06, 0.18, 8), fxMat('#ffffff', 1, true)); tip.material.__fx = true; tip.rotation.z = -Math.PI / 2; tip.position.x = 0.42; g.add(tip);
     } else if (p.kind === 'missile') {
-      const b = new T.Mesh(new T.ConeGeometry(0.1, 0.42, 8), fxMat('#dbe3f0', 1, false)); b.material.__fx = true; b.rotation.z = -Math.PI / 2; g.add(b);
-      const f = new T.Mesh(new T.ConeGeometry(0.12, 0.5, 8), fxMat(c, 0.9, true)); f.material.__fx = true; f.rotation.z = Math.PI / 2; f.position.x = -0.4; g.add(f);
+      // 정밀 유도 미사일: 뾰족한 원뿔 탄두 + 메탈 바디·조인트 밴드 + 꼬리 날개 4매·전방 카나드 + 발광 추진기·화염 꼬리 잔상
+      const bodyMat = H3.mat('#c6d1e2', { metal: 0.92, rough: 0.26 });
+      const tipMat = H3.mat('#eef4ff', { metal: 0.95, rough: 0.14 });
+      const darkMat = H3.mat('#232a3a', { metal: 0.85, rough: 0.4 });
+      const MG = missileGeo();
+      const spin = new T.Group(); spin.rotation.x = rand(0, Math.PI * 2); g.add(spin);   // 비행 롤 그룹
+      const nose = new T.Mesh(MG.nose, tipMat); nose.rotation.z = -Math.PI / 2; nose.position.x = 0.52; spin.add(nose);
+      const body = new T.Mesh(MG.body, bodyMat); body.rotation.z = Math.PI / 2; spin.add(body);
+      const band = new T.Mesh(MG.band, fxMat(c, 0.95, true)); band.material.__fx = true; band.rotation.y = Math.PI / 2; band.position.x = 0.31; spin.add(band);
+      const mid = new T.Mesh(MG.mid, darkMat); mid.rotation.z = Math.PI / 2; mid.position.x = 0.08; spin.add(mid);
+      const nozzle = new T.Mesh(MG.nozzle, darkMat); nozzle.rotation.z = Math.PI / 2; nozzle.position.x = -0.38; spin.add(nozzle);
+      for (let i = 0; i < 4; i++) {
+        const fin = new T.Mesh(MG.fin, bodyMat); fin.rotation.x = i * Math.PI / 2; spin.add(fin);
+        const can = new T.Mesh(MG.canard, tipMat); can.rotation.x = i * Math.PI / 2 + Math.PI / 4; spin.add(can);
+      }
+      // 후면 발광 추진기(노즐 글로우 링 + 엔진 코어)
+      const engRing = new T.Mesh(MG.engRing, fxMat('#fff1c8', 0.95, true)); engRing.material.__fx = true; engRing.rotation.y = Math.PI / 2; engRing.position.x = -0.45; g.add(engRing);
+      const engine = new T.Mesh(MG.engCore, fxMat('#fff3c4', 0.95, true)); engine.material.__fx = true; engine.position.x = -0.44; g.add(engine);
+      // 화염 꼬리: 외곽 시스 → 컬러 플레임 → 백열 코어
+      const flames = [];
+      [[MG.fOut, c, 0.24, -0.44 - 0.575], [MG.fMid, c, 0.62, -0.44 - 0.375], [MG.fIn, '#fff7dd', 0.95, -0.44 - 0.21]].forEach(function (f) {
+        const m2 = new T.Mesh(f[0], fxMat(f[1], f[2], true)); m2.material.__fx = true; m2.rotation.z = Math.PI / 2; m2.position.x = f[3];
+        m2.userData.baseOp = f[2]; g.add(m2); flames.push(m2);
+      });
+      // 꼬리 잔상(뒤로 갈수록 작고 흐려지는 후광 3단)
+      const puffs = [];
+      [[-1.02, 0.11, 0.34], [-1.34, 0.085, 0.22], [-1.62, 0.06, 0.13]].forEach(function (q) {
+        const pf = new T.Mesh(MG.puff, fxMat(c, q[2], true)); pf.material.__fx = true; pf.position.x = q[0]; pf.scale.setScalar(q[1]);
+        pf.userData.baseS = q[1]; pf.userData.baseOp = q[2]; g.add(pf); puffs.push(pf);
+      });
+      g.userData.spin = spin; g.userData.flames = flames; g.userData.puffs = puffs; g.userData.engine = engine;
     } else if (p.kind === 'shield') {
       const d = new T.Mesh(new T.CylinderGeometry(0.34, 0.34, 0.08, 20), fxMat(c, 0.95, true)); d.material.__fx = true; d.rotation.x = Math.PI / 2; g.add(d);
       const r = new T.Mesh(new T.TorusGeometry(0.34, 0.04, 6, 20), fxMat('#ffffff', 0.9, true)); r.material.__fx = true; g.add(r);
@@ -335,17 +420,71 @@
       const dir = fx.dir || 1; m.rotation.y = dir > 0 ? 0 : Math.PI;
       update = function (p) { const s = (R || 0.7) * (0.8 + p * 0.8); m.scale.set(s, s, s); m.material.opacity = (1 - p) * 0.9; m.rotation.z = -0.8 + p * 1.6; };
     } else if (kind === 'beam') {
+      // 레이저/빔: 고휘도 흰색 코어 + 2겹 발광 에너지 시스 + 빔을 따라 흐르는 에너지 링 + 총구·착탄 스파크
       const len = (fx.len || 600) / UNIT, w = Math.min(fx.big ? 0.56 : 0.42, Math.max(0.08, (fx.w || 60) / UNIT / 2)), dir = fx.dir || 1;
-      const core = new T.Mesh(new T.CylinderGeometry(w * 0.36, w * 0.36, len, 14, 1, true), fxMat('#ffffff', 0.55, true)); core.material.__fx = true;
-      core.rotation.z = Math.PI / 2; core.position.set((fx.x / UNIT) + dir * len / 2, Math.max(0.5, Y), Z);
-      const halo = new T.Mesh(new T.CylinderGeometry(w, w, len, 14, 1, true), fxMat(c, 0.34, true)); halo.material.__fx = true;
-      halo.rotation.z = Math.PI / 2; halo.position.copy(core.position);
-      const beam = new T.Group(); beam.add(core); beam.add(halo); S.scene.add(beam);
-      return { obj: beam, update: (function (fx, core, halo, w) { return function (p) {
-        const grow = Math.min(1, p / 0.18), fade = p > 0.62 ? Math.max(0, 1 - (p - 0.62) / 0.38) : 1;
-        core.scale.set(1 + Math.sin(p * 34) * 0.12, 1, 1); halo.scale.set(1.0, (1.0 + Math.sin(p * 22) * 0.18), 1.0);
-        core.material.opacity = 0.55 * fade * grow; halo.material.opacity = 0.28 * fade * grow;
-      }; })(fx, core, halo, w), preAdded: true };
+      const cy = Math.max(0.5, Y), x0 = (fx.x / UNIT) + dir * 0.06, x1 = x0 + dir * len;
+      const beam = new T.Group();
+      function layer(rad, color, op, normalBlend) {
+        const mat = normalBlend
+          ? new T.MeshBasicMaterial({ color: new T.Color(color), transparent: true, opacity: op, depthWrite: false, side: T.FrontSide, blending: T.NormalBlending })
+          : fxMat(color, op, true);
+        mat.__fx = true; mat.toneMapped = false;   // 발광 색을 톤매핑에 희석되지 않게 원색 유지
+        const m = new T.Mesh(new T.CylinderGeometry(rad, rad, len, 18, 1, true), mat);
+        m.rotation.z = Math.PI / 2; m.position.set(x0 + dir * len / 2, cy, Z); beam.add(m); return m;
+      }
+      const outer = layer(w * 1.06, c, 0.16);            // 외곽 발광 헤일로(가산)
+      // 에너지 시스: 원 색상의 채도를 올려 또렷한 색 실린더로(흰 코어와 확실히 대비)
+      let sheathCol = c; try { sheathCol = new T.Color(c); sheathCol.offsetHSL(0, 0.2, -0.05); } catch (e) { sheathCol = c; }
+      const sheath = layer(w * 0.68, sheathCol, 0.5, true);
+      const core = layer(w * 0.20, '#ffffff', 0.82);     // 고휘도 흰색 코어
+      // 빔을 따라 흐르는 에너지 링(빔 축과 수직인 토러스)
+      const rings = [];
+      const ringN = fx.big ? 10 : 6;
+      for (let i = 0; i < ringN; i++) {
+        const big = i % 2 === 0;
+        const rm = fxMat(i % 4 === 0 ? '#ffffff' : c, 0.9, true); rm.__fx = true; rm.toneMapped = false;
+        const ring = new T.Mesh(new T.TorusGeometry(w * (big ? 0.96 : 0.72), Math.max(0.016, w * (big ? 0.07 : 0.052)), 6, 22), rm);
+        ring.rotation.y = Math.PI / 2; ring.userData.phase = i / ringN; beam.add(ring); rings.push(ring);
+      }
+      // 총구 스파크
+      const muzzle = new T.Mesh(new T.SphereGeometry(w * 0.9, 12, 10), fxMat(c, 0.85, true)); muzzle.material.__fx = true; muzzle.position.set(x0, cy, Z); beam.add(muzzle);
+      const muzzleCore = new T.Mesh(new T.SphereGeometry(w * 0.42, 10, 8), fxMat('#ffffff', 0.95, true)); muzzleCore.material.__fx = true; muzzleCore.position.set(x0, cy, Z); beam.add(muzzleCore);
+      // 착탄 스파크: 중심 섬광 + 방사형 스파이크 6개 + 퍼지는 충격 링
+      const hitGlow = new T.Mesh(new T.SphereGeometry(w * 0.62, 14, 10), fxMat('#ffffff', 0.9, true)); hitGlow.material.__fx = true; hitGlow.position.set(x1, cy, Z); beam.add(hitGlow);
+      const hitRing = new T.Mesh(new T.TorusGeometry(w * 0.75, Math.max(0.016, w * 0.07), 6, 24), fxMat(c, 0.8, true)); hitRing.material.__fx = true; hitRing.rotation.y = Math.PI / 2; hitRing.position.set(x1, cy, Z); beam.add(hitRing);
+      const spikes = [];
+      const spikeGeo = new T.ConeGeometry(Math.max(0.03, w * 0.14), w * 1.5, 6); spikeGeo.translate(0, w * 0.75, 0);
+      for (let i = 0; i < 6; i++) {
+        const sp = new T.Mesh(spikeGeo, fxMat(i % 2 ? c : '#ffffff', 0.85, true)); sp.material.__fx = true;
+        sp.rotation.x = i / 6 * Math.PI * 2 + 0.26; sp.position.set(x1, cy, Z); beam.add(sp); spikes.push(sp);
+      }
+      S.scene.add(beam);
+      return { obj: beam, update: (function (parts, rings, spikes, len, dir, x0) { return function (p) {
+        const grow = Math.min(1, p / 0.16), fade = p > 0.62 ? Math.max(0, 1 - (p - 0.62) / 0.38) : 1;
+        const vis = fade * grow, t = S.time;
+        const flick = 1 + Math.sin(t * 46) * 0.07;
+        parts.core.material.opacity = 0.85 * vis; parts.core.scale.set(flick, 1, flick);
+        const sp1 = 0.88 + 0.12 * Math.sin(t * 31);
+        parts.sheath.material.opacity = (0.44 + 0.1 * Math.sin(t * 27)) * vis; parts.sheath.scale.set(sp1, 1 + 0.03 * Math.sin(t * 22), sp1);
+        parts.outer.material.opacity = 0.14 * vis * flick; const so = 1.05 + 0.09 * Math.sin(t * 19); parts.outer.scale.set(so, 1, so);
+        // 흐르는 에너지 링: 총구 → 착탄점으로 이동하며 중간에서 가장 밝게
+        for (let i = 0; i < rings.length; i++) {
+          const r = rings[i], ph = (r.userData.phase + t * (fx.big ? 1.1 : 1.7)) % 1;
+          r.position.set(x0 + dir * ph * len, parts.cy, parts.z);
+          r.scale.setScalar(0.72 + 0.38 * Math.sin(ph * Math.PI));
+          r.material.opacity = vis * Math.sin(ph * Math.PI) * 0.95;
+        }
+        // 총구 스파크
+        parts.muzzle.scale.setScalar(0.85 + 0.3 * Math.sin(t * 52)); parts.muzzle.material.opacity = 0.8 * vis;
+        parts.muzzleCore.scale.setScalar(0.85 + 0.25 * Math.sin(t * 60 + 1)); parts.muzzleCore.material.opacity = 0.95 * vis;
+        // 착탄 스파크: 섬광 펄스 + 방사형 스파이크 + 퍼지는 링
+        parts.hitGlow.scale.setScalar(0.75 + 0.45 * Math.abs(Math.sin(t * 40)) + 0.3 * grow); parts.hitGlow.material.opacity = 0.92 * vis;
+        const rp = (t * 3.2) % 1; parts.hitRing.scale.setScalar(0.55 + rp * 1.2); parts.hitRing.material.opacity = vis * (1 - rp) * 0.85;
+        for (let i = 0; i < spikes.length; i++) {
+          const sp = spikes[i], k = 0.75 + 0.45 * Math.abs(Math.sin(t * 34 + i * 1.1));
+          sp.scale.set(k, 0.8 + 0.5 * Math.abs(Math.sin(t * 28 + i)), k); sp.material.opacity = 0.85 * vis;
+        }
+      }; })({ core: core, sheath: sheath, outer: outer, muzzle: muzzle, muzzleCore: muzzleCore, hitGlow: hitGlow, hitRing: hitRing, cy: cy, z: Z }, rings, spikes, len, dir, x0), preAdded: true };
     } else if (kind === 'magicCircle') {
       const d = flatDisc(c, 0.8, false, runeTex()); d.material.__fx = true; d.position.y = 0.06; g.add(d);
       const r = flatRing(c, 0.75, false); r.material.__fx = true; r.position.y = 0.05; g.add(r);
@@ -605,8 +744,8 @@
       const py = wy(p.y != null ? p.y : 55) + (p.kind === 'missile' ? 0.2 : 0);
       m.position.set(wx(p.x), py, wz(p.depth));
       if (p.kind === 'shield' || p.kind === 'hammer') { m.rotation.y = (p.spin || 0); }
+      else if (p.kind === 'missile') { updateMissileMesh(p, m, dt, wx(p.x), py, wz(p.depth)); }
       else { m.rotation.y = (p.vx || 1) >= 0 ? 0 : Math.PI; m.rotation.z = clamp(Math.atan2((p.vd || 0) * DEPTH_Z * 100, Math.abs(p.vx || 800)), -1.2, 1.2) * ((p.vx || 1) >= 0 ? 1 : -1); }
-      if (p.kind === 'missile') m.rotation.y = Math.atan2(-(p.vd || 0) * DEPTH_Z, (p.vx || 0.01)) * 1;
     }
     S.projMeshes.forEach(function (m, p) {
       if (!seenP.has(p)) { S.scene.remove(m); disposeObj(m); S.projMeshes.delete(p); }
@@ -739,16 +878,29 @@
   }
 
   // 화면 비율별 카메라 프로파일: 가로(≥1:1) 기준 → 세로 모바일(≈0.46)일수록 뒤로·위로·넓게
-  function camProfile(aspect) {
+  // - 와이드(기본 시야): 초와이드 — 가로 z 12.5 / 세로 모바일(≈0.46) z 22.0 (좌우 전장 약 1,400~1,700 논리px)
+  // - 기본(battleCam='normal'): 직전 와이드 수준 — 가로 z 8.6 / 세로 z 14.0
+  function camProfile(aspect, basic) {
     const port = clamp((1.0 - aspect) / 0.54, 0, 1);
+    if (basic) {
+      return {
+        port: port,
+        z: 8.6 + port * 5.4,        // 가로 8.6 → 세로 14.0 (약 1.63배)
+        y: 4.5 + port * 2.1,        // 가로 4.5 → 세로 6.6
+        fov: 49 + port * 13,        // 49° → 62°
+        ahead: 2.2 - port * 0.6,    // 진행 방향(적 방향) 선행 2.2 → 1.6
+        lookY: 1.25 - port * 0.15,
+        side: 1.25 + port * 0.55    // 3/4 대각 측면 오프셋
+      };
+    }
     return {
       port: port,
-      z: 8.6 + port * 5.4,        // 가로 8.6 → 세로 14.0 (약 1.63배)
-      y: 4.5 + port * 2.1,        // 가로 4.5 → 세로 6.6
-      fov: 49 + port * 13,        // 49° → 62°
-      ahead: 2.2 - port * 0.6,    // 진행 방향(적 방향) 선행 2.2 → 1.6
+      z: 12.5 + port * 9.5,       // 가로 12.5 → 세로 22.0 (약 1.76배)
+      y: 6.2 + port * 3.8,        // 가로 6.2 → 세로 10.0
+      fov: 54 + port * 14,        // 54° → 68°
+      ahead: 3.2 - port * 0.6,    // 진행 방향(적 방향) 선행 3.2 → 2.6
       lookY: 1.25 - port * 0.15,
-      side: 1.25 + port * 0.55    // 3/4 대각 측면 오프셋
+      side: 1.3 + port * 0.6      // 3/4 대각 측면 오프셋
     };
   }
 
@@ -760,16 +912,16 @@
       const e = list[i];
       if (e.dead || e.spawnT > 0) continue;
       const dx = e.x - h.x;
-      if (dx < -520 || dx > 980) continue;
+      if (dx < -760 || dx > 1400) continue;   // 초와이드 시야 기준으로 혼잡도 감지 범위 확장
       if (dx > -80) { ahead++; ex += e.x; en++; }
-      if (e.anim === 'RUN' && dx > -200 && dx < 760) runners++;
-      if (e.windup > 0 && dx > -120 && dx < 760) windups++;
+      if (e.anim === 'RUN' && dx > -300 && dx < 1100) runners++;
+      if (e.windup > 0 && dx > -180 && dx < 1100) windups++;
     }
     let eproj = 0;
     const pl = B.projectiles || [];
     for (let i = 0; i < pl.length; i++) {
       const p = pl[i];
-      if (p.owner === 'enemy' && Math.abs(p.x - h.x) < 900) eproj++;
+      if (p.owner === 'enemy' && Math.abs(p.x - h.x) < 1300) eproj++;
     }
     const bossCharge = (B.boss && !B.boss.dead && B.boss.charge) ? 1 : 0;
     const combo = clamp((B.combo || 0) / 40, 0, 1);
@@ -784,16 +936,20 @@
     let tx, ty, tz, lx, ly, lz, fov = 48, mode = 'normal', speed = 7;
     const boss = B.boss;
     const aspect = S.W / Math.max(1, S.H);
-    const base = camProfile(aspect);
-    const port = base.port;
-    const portrait = aspect < 1.0;
     const view = camViewSetting();
     cam.view = view;
     const tight = view === 'normal';
-    const bz = base.z * (tight ? 0.68 : 1);
-    const by = base.y * (tight ? 0.72 : 1);
-    const bfov = base.fov + (tight ? -7 : 0);
-    const bahead = base.ahead * (tight ? 0.8 : 1);
+    const base = camProfile(aspect, tight);
+    const port = base.port;
+    const portrait = aspect < 1.0;
+    const bz = base.z, by = base.y, bfov = base.fov, bahead = base.ahead;
+    // 원거리 카메라에 맞춰 안개 시작·끝 거리도 함께 밀어냄(스카이라인·바닥 원근감 유지)
+    if (S.scene && S.scene.fog) {
+      const td = S.theme && S.theme.d3;
+      const fn = (td && td.near != null) ? td.near : 30, ff = (td && td.far != null) ? td.far : 80;
+      const shift = Math.max(0, bz - (tight ? 14.0 : 12.5)) * 0.95;
+      S.scene.fog.near = fn + shift; S.scene.fog.far = ff + shift;
+    }
 
     // 전장 혼잡도 스무딩: 넓어질 때는 빠르게, 복귀는 천천히
     const hinfo = battleHeat(B, h);
@@ -806,8 +962,9 @@
       mode = 'bossIntro';
       const bx = wx(boss.x), bdz = wz(boss.depth);
       const k = clamp(1 - (B.introT || 0) / 2.7, 0, 1);
-      tx = bx - (portrait ? 1.8 : 3.2) - k * 1.2; ty = 1.8 + k * 0.4; tz = bdz + (portrait ? 9.0 : 6.8) - k * 0.9;
-      lx = bx; ly = 2.8; lz = bdz; fov = portrait ? 51 : 45; speed = 4;
+      // 초와이드 프로파일에 비례: 와이드 z의 0.62배(세로)·0.80배(가로) 거리에서 보스 쪽으로 푸시인
+      tx = bx - (portrait ? 2.4 : 3.8) - k * 1.2; ty = 1.9 + k * 0.4; tz = bdz + bz * (portrait ? 0.62 : 0.80) - k * 0.9;
+      lx = bx; ly = 2.8 + port * 0.3; lz = bdz; fov = bfov - (portrait ? 11 : 6); speed = 4;
     } else if (isUlt) {
       mode = 'ult';
       const dir = B.ultAnim.dir || facing;
@@ -817,11 +974,12 @@
       // 3D 클로즈업: 와이드 시야에서 영웅 쪽으로 확 당겨진 뒤 빔 방향으로 이동, 종료 후 와이드로 복귀
       tx = hx + dir * (0.2 + close * (portrait ? 0.3 : 0.9)) - dir * k * 0.4;
       ty = (portrait ? 2.8 : 2.0) + close * 0.8 - (h.id === 'hulkman' ? Math.min(1, Math.max(0, (ut - 0.34) / 0.6)) * 0.5 : 0);
-      tz = hz + (portrait ? 8.8 : 6.2) - close * 1.5 + Math.sin(ut * 2.2) * 0.3;
+      // 궁극기 클로즈업 거리도 와이드 프로파일에 비례(와이드 z의 0.60배 세로 / 0.72배 가로) → 종료 후 새 와이드로 복귀
+      tz = hz + bz * (portrait ? 0.60 : 0.72) - close * 1.5 + Math.sin(ut * 2.2) * 0.3;
       lx = hx + dir * (0.3 + close * (portrait ? 0.25 : 0.8));
       ly = (portrait ? 1.8 : 1.35) + (h.id === 'hulkman' && ut > 0.34 && ut < 1.2 ? 0.5 : 0.1);
       lz = hz;
-      fov = 48 - close * (portrait ? 4 : 7); speed = 14;
+      fov = bfov - close * Math.max(0, bfov - (portrait ? 46 : 44)); speed = 14;
     } else if (B.phase === 'bossDeath' || B.phase === 'victory') {
       mode = 'finish';
       // 승리 연출: 천천히 회전하는 와이드 대각 앵글
@@ -838,7 +996,7 @@
       const bx = wx(boss.x), bdz = wz(boss.depth);
       const mid = (hx + bx) / 2;
       const orbit = Math.sin(t * 0.33);
-      const zoomOut = 1 + 0.12 * dyn;
+      const zoomOut = 1 + 0.09 * dyn;   // 초와이드 기본 거리 기준 비례 줌아웃
       tx = mid + 0.4 - (2.4 + port * 1.4) * (1 - dyn * 0.35) + orbit * (0.9 + port * 0.45);
       tz = (hz + bdz) / 2 + bz * (1.14 + port * 0.06) * zoomOut + Math.cos(t * 0.27) * 0.7;
       ty = by * 1.16 * (1 + 0.10 * dyn) + 0.3 + port * 0.3;
@@ -849,7 +1007,7 @@
       mode = 'normal';
       const osc = Math.sin(t * 0.21);
       const crane = Math.sin(t * 0.16 + 0.7);
-      const zoomOut = 1 + 0.18 * dyn;
+      const zoomOut = 1 + 0.11 * dyn;   // 초와이드 기본 거리 기준 비례 줌아웃
       const lookAhead = bahead + (h.anim === 'RUN' ? facing * (0.35 + port * 0.1) : 0) + hinfo.lead * (0.35 + 0.65 * dyn);
       lx = hx + lookAhead; lz = hz;
       ly = base.lookY + hz * 0.02;
