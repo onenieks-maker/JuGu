@@ -223,6 +223,54 @@ input[type=date]{color-scheme:dark}
 }
 .trow-extra{display:none; font-size:12px; color:var(--quiet)}
 
+/* ============ MV (music video) ============ */
+.trow-mv{display:inline-flex; align-items:center; justify-content:center; gap:3px; min-height:36px; padding:0 11px; border-radius:999px; background:linear-gradient(180deg,#F1F3F6,#C9CED7); color:var(--accent-ink); font-size:12px; font-weight:800; letter-spacing:.01em; white-space:nowrap; flex:none; box-shadow:0 2px 10px rgba(201,206,215,.16); transition:transform .12s, filter .15s}
+.trow-mv:hover{filter:brightness(1.06)}
+.trow-mv:active{transform:scale(.95)}
+.trow-mv:focus-visible{outline:2px solid var(--silver); outline-offset:2px}
+.mv-grid{display:grid; grid-template-columns:1fr; gap:16px}
+@media (min-width:720px){ .mv-grid{grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px} }
+.mv-card{background:var(--card); border-radius:var(--r); overflow:hidden; box-shadow:inset 0 0 0 1px var(--line); min-width:0; display:flex; flex-direction:column}
+.mv-thumb{position:relative; display:block; width:100%; aspect-ratio:16/9; background:#0A0C0F; overflow:hidden; text-align:left}
+.mv-thumb img{width:100%; height:100%; object-fit:cover; transition:transform .35s ease-out}
+.mv-card:hover .mv-thumb img{transform:scale(1.035)}
+.mv-thumb::after{content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(0,0,0,.02) 45%, rgba(0,0,0,.68) 100%); pointer-events:none}
+.mv-play{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); z-index:1; width:58px; height:58px; border-radius:50%; background:rgba(10,11,13,.55); border:1.5px solid rgba(255,255,255,.72); color:#fff; display:grid; place-items:center; backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); transition:transform .15s, background .15s}
+.mv-thumb:hover .mv-play{transform:translate(-50%,-50%) scale(1.07); background:rgba(10,11,13,.78)}
+.mv-thumb:active .mv-play{transform:translate(-50%,-50%) scale(.94)}
+.mv-play .ic{width:26px; height:26px; margin-left:3px}
+.mv-dur{position:absolute; right:10px; bottom:10px; z-index:1; font-size:11.5px; font-weight:700; color:#F2F4F7; background:rgba(6,7,9,.74); border:1px solid rgba(255,255,255,.14); padding:2px 7px; border-radius:7px}
+.mv-hd{position:absolute; left:10px; top:10px; z-index:1; font-size:10.5px; letter-spacing:.08em; font-weight:800; color:var(--accent-ink); background:linear-gradient(180deg,#F1F3F6,#C9CED7); padding:3px 8px; border-radius:999px}
+.mv-body{padding:14px 16px 16px; display:flex; flex-direction:column; gap:4px; min-width:0}
+.mv-kicker{font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--silver); font-weight:700}
+.mv-title{font-size:18px; font-weight:800; letter-spacing:-.01em; line-height:1.25}
+.mv-title .ko{color:var(--quiet); font-weight:600; font-size:13px; margin-left:4px}
+.mv-sub{font-size:12.5px; color:var(--quiet); line-height:1.55}
+.mv-actions{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px}
+.mv-actions .btn{min-height:40px}
+#mvModal{position:fixed; inset:0; z-index:210; display:none}
+#mvModal.open{display:block}
+.mv-backdrop{position:absolute; inset:0; background:rgba(2,3,5,.78); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px)}
+.mv-dialog{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:min(1000px, calc(100vw - 20px)); max-height:calc(100dvh - 20px); overflow-y:auto; background:#101216; border-radius:20px; box-shadow:0 24px 80px rgba(0,0,0,.8), inset 0 0 0 1px var(--line2); padding:12px 12px 16px; animation:mvIn .2s ease-out}
+@keyframes mvIn{from{transform:translate(-50%,-47%); opacity:.4}to{transform:translate(-50%,-50%); opacity:1}}
+@media (min-width:700px){ .mv-dialog{padding:18px 20px 20px} }
+.mv-head{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px}
+.mv-head-title{font-size:16px; font-weight:800; letter-spacing:.01em; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.mv-head-sub{color:var(--quiet); font-weight:600; font-size:13px; margin-left:6px}
+.mv-player-wrap{position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:14px; overflow:hidden; box-shadow:0 14px 40px rgba(0,0,0,.55)}
+#mvVideo{width:100%; height:100%; display:block; background:#000; object-fit:contain}
+.mv-video-msg{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; padding:20px; background:rgba(6,7,9,.88); color:var(--silver); font-size:13px; line-height:1.6; text-align:center}
+.mv-video-msg.hidden{display:none}
+.mv-switch{display:flex; gap:8px; flex-wrap:wrap; margin-top:12px}
+.mv-chip{display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:0 14px; border-radius:999px; background:var(--fill); color:var(--quiet); font-size:13px; font-weight:700; white-space:nowrap; transition:background .15s, color .15s, transform .12s}
+.mv-chip:hover{color:var(--text)}
+.mv-chip:active{transform:scale(.97)}
+.mv-chip.on{background:var(--accent); color:var(--accent-ink)}
+.mv-meta{margin-top:12px; display:flex; align-items:baseline; gap:4px 10px; flex-wrap:wrap}
+.mv-meta-title{font-size:18px; font-weight:800; letter-spacing:-.01em}
+.mv-meta-sub{font-size:12.5px; color:var(--quiet)}
+.mv-meta-desc{margin-top:4px; font-size:13px; color:var(--silver); line-height:1.6}
+
 /* ============ home ============ */
 .hero{position:relative; border-radius:24px; overflow:hidden; padding:22px; display:grid; grid-template-columns:1fr; gap:18px; background:
   radial-gradient(600px 300px at 88% 0%, rgba(221,225,232,.14), transparent 60%),
@@ -459,6 +507,7 @@ input[type=range]::-moz-range-thumb{width:16px; height:16px; border-radius:50%; 
     <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></symbol>
     <symbol id="i-disc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.6"/><circle cx="12" cy="12" r=".6" fill="currentColor"/></symbol>
     <symbol id="i-note" viewBox="0 0 24 24"><path d="M9 18V5l10-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/></symbol>
+    <symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9.5h4M3 14.5h4M17 9.5h4M17 14.5h4"/><path d="M10.5 9.2v5.6l4.6-2.8z" fill="currentColor" stroke="none"/></symbol>
     <symbol id="i-list" viewBox="0 0 24 24"><path d="M4 6h16M4 11h16M4 16h8"/><path d="M16 15l5 3-5 3z"/></symbol>
     <symbol id="i-archive" viewBox="0 0 24 24"><path d="M3 7h18v4H3zM5 11v9h14v-9M10 15h4"/></symbol>
     <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></symbol>
@@ -589,6 +638,23 @@ input[type=range]::-moz-range-thumb{width:16px; height:16px; border-radius:50%; 
   </div>
 </div>
 
+<div id="mvModal" role="dialog" aria-modal="true" aria-label="뮤직비디오 플레이어">
+  <div class="mv-backdrop" data-act="closeMV"></div>
+  <div class="mv-dialog">
+    <div class="mv-head">
+      <div class="mv-head-title">🎬 뮤직비디오<span class="mv-head-sub" id="mvHeadSub"></span></div>
+      <button type="button" class="icon-btn" data-act="closeMV" aria-label="뮤직비디오 닫기"><svg class="ic"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="mv-player-wrap">
+      <video id="mvVideo" controls playsinline preload="metadata"></video>
+      <div class="mv-video-msg hidden" id="mvVideoMsg"></div>
+    </div>
+    <div class="mv-switch" id="mvSwitch" aria-label="뮤직비디오 선택"></div>
+    <div class="mv-meta"><span class="mv-meta-title" id="mvMetaTitle"></span><span class="mv-meta-sub" id="mvMetaSub"></span></div>
+    <div class="mv-meta-desc" id="mvMetaDesc"></div>
+  </div>
+</div>
+
 <div id="modalRoot"></div>
 <div id="toasts"></div>
 <audio id="audio" preload="metadata"></audio>
@@ -666,6 +732,19 @@ const BUILTIN_TRACKS = [
   _t2('t2-11', 11, 'Not yet JUGU', 180.00, 'media/t2_11_not_yet_jugu.mp3')
 ];
 
+/* ---------------- music videos (MV) ---------------- */
+/* GitHub Pages 정적 웹·로컬(file://)은 번들 상대 경로, Pickle 미니앱은 30MB 용량 제한 때문에
+   GitHub Pages에 배포된 MP4를 절대 URL로 불러온다. */
+const IS_STATIC_WEB = /github\.io$/i.test(location.hostname) || location.protocol === 'file:';
+const MV_BASE = IS_STATIC_WEB ? './media/' : 'https://onenieks-maker.github.io/JuGu/jg-beat/media/';
+const MUSIC_VIDEOS = [
+  { id: 'level_up', trackId: 't2-02', title: 'Level Up', ko: '레벨업', en: 'LEVEL UP', kicker: 'R2D · 2nd Album · 타이틀곡', dur: 216.4, file: 'mv_level_up.mp4', poster: 'mv_level_up_poster.jpg', desc: '두 번째 정규앨범 R2D 타이틀곡 「Level up」 뮤직비디오.' },
+  { id: 'oh_yeah', trackId: 't2-04', title: 'Oh Yeah', ko: '오예', en: 'OH YEAH', kicker: 'R2D · 2nd Album · Track 04', dur: 163.6, file: 'mv_oh_yeah.mp4', poster: 'mv_oh_yeah_poster.jpg', desc: '두 번째 정규앨범 R2D 수록곡 「Oh Yeah (오예)」 뮤직비디오.' }
+];
+MUSIC_VIDEOS.forEach(m => { m.src = MV_BASE + m.file; m.posterSrc = MV_BASE + m.poster; });
+const MV = id => MUSIC_VIDEOS.find(m => m.id === id) || null;
+const MV_BY_TRACK = {}; MUSIC_VIDEOS.forEach(m => { MV_BY_TRACK[m.trackId] = m; });
+
 const BUILTIN_PLAYLISTS = [
   { id: 'pl-night', title: 'Night Drive', desc: 'R2D의 밤을 닮은 트랙들', cover: '', trackIds: ['t2-02','t2-03','t2-04','t2-10','t2-11'], builtin: true },
   { id: 'pl-best', title: 'Best of 2010–2012', desc: '1집 JUGU Best of Best 하이라이트', cover: '', trackIds: ['t1-04','t1-07','t1-09','t1-12','t1-05'], builtin: true },
@@ -681,6 +760,7 @@ const NAV = [
   { v: 'home', en: 'HOME', ko: '홈', icon: 'home' },
   { v: 'album', en: 'ALBUM', ko: '앨범', icon: 'disc' },
   { v: 'track', en: 'TRACK', ko: '트랙', icon: 'note' },
+  { v: 'mv', en: 'MV', ko: '뮤직비디오', icon: 'film' },
   { v: 'playlist', en: 'PLAYLIST', ko: '플레이리스트', icon: 'list' },
   { v: 'archive', en: 'ARCHIVE', ko: '아카이브', icon: 'archive' },
   { v: 'artist', en: 'ARTIST', ko: '아티스트', icon: 'user' },
@@ -826,7 +906,7 @@ function arcLabel(c) { return ARC[c] || '아카이브'; }
 function allPlaylists() { return MODEL.playlistList; }
 
 /* ---------------- UI state ---------------- */
-const ui = { view: 'home', albumId: null, playlistId: null, trackSearch: '', trackFilter: 'all', archiveCat: 'all' };
+const ui = { view: 'home', albumId: null, playlistId: null, trackSearch: '', trackFilter: 'all', archiveCat: 'all', mvId: null };
 
 /* ---------------- toasts ---------------- */
 function toast(msg, isErr) {
@@ -1078,7 +1158,7 @@ audio.addEventListener('timeupdate', () => {
 });
 audio.addEventListener('loadedmetadata', () => { renderPlayerUI(); });
 audio.addEventListener('durationchange', () => { renderPlayerUI(); });
-audio.addEventListener('play', () => { P.isPlaying = true; renderPlayerUI(); syncPlayingMarkers(); refreshHomeHero(); });
+audio.addEventListener('play', () => { P.isPlaying = true; const mvm = $('#mvModal'); if (mvm && mvm.classList.contains('open')) closeMV(); renderPlayerUI(); syncPlayingMarkers(); refreshHomeHero(); });
 audio.addEventListener('pause', () => { P.isPlaying = false; renderPlayerUI(); syncPlayingMarkers(); refreshHomeHero(); if (STATE.settings.lastSession) saveStateSoon(); });
 audio.addEventListener('ended', () => { goNext(true); });
 audio.addEventListener('error', () => { if (!audio.src) return; const t = currentTrack(); P.isPlaying = false; toast('오디오 파일을 재생할 수 없습니다' + (t ? ': ' + t.title : '') + ' — 파일이 없거나 손상되었습니다.', true); renderPlayerUI(); syncPlayingMarkers(); });
@@ -1111,6 +1191,7 @@ function render(opts) {
     if (ui.view === 'home') html = viewHome();
     else if (ui.view === 'album') html = ui.albumId ? viewAlbumDetail(ui.albumId) : viewAlbumList();
     else if (ui.view === 'track') html = viewTrack();
+    else if (ui.view === 'mv') html = viewMV();
     else if (ui.view === 'playlist') html = ui.playlistId ? viewPlaylistDetail(ui.playlistId) : viewPlaylistList();
     else if (ui.view === 'archive') html = viewArchive();
     else if (ui.view === 'artist') html = viewArtist();
@@ -1140,12 +1221,13 @@ function trowHtml(t, opts) {
   const album = t.albumId ? A(t.albumId) : null;
   const sub = esc(t.artist || 'JU GU') + (opts.showAlbum === false ? '' : ' · ' + esc(album ? album.title : (t.archived ? '아카이브' : '싱글'))) + (opts.showDate && t.releaseDate ? ' · ' + esc(t.releaseDate) : '');
   const badges = badgesHtml(t);
+  const mv = (!t.archived && MV_BY_TRACK[t.id]) ? MV_BY_TRACK[t.id] : null;
   return '<div class="trow' + (cur ? ' on' : '') + '" data-track-id="' + esc(t.id) + '">' +
     '<button class="trow-play" data-act="playTrack" data-id="' + esc(t.id) + '" aria-label="' + (playing ? '일시정지' : '재생') + '"><svg class="ic"><use href="#i-' + (playing ? 'pause' : 'play') + '"/></svg></button>' +
     '<div class="trow-cover">' + coverInner(trackCoverUrl(t)) + '</div>' +
     '<div class="trow-main"><div class="trow-title"><span class="tt">' + esc(t.title) + '</span>' +
     '<span class="eq" style="display:' + (playing ? 'inline-flex' : 'none') + '"><i></i><i></i><i></i></span></div>' +
-    '<div class="trow-sub"><span class="trow-subtxt">' + sub + '</span>' + (badges ? '<span class="trow-badges">' + badges + '</span>' : '') + '</div></div>' +
+    '<div class="trow-sub"><span class="trow-subtxt">' + sub + '</span>' + (badges ? '<span class="trow-badges">' + badges + '</span>' : '') + (mv ? '<button type="button" class="trow-mv" data-act="openMV" data-mv="' + esc(mv.id) + '" aria-label="' + esc(t.title) + ' 뮤직비디오 보기">🎬 MV</button>' : '') + '</div></div>' +
     '<div class="trow-dur">' + fmtTime(t.duration) + '</div>' +
     '<div class="trow-actions">' + (opts.actions || '') +
     '<button class="icon-btn sm' + (t.fav ? ' fav-on' : '') + '" data-act="toggleFav" data-id="' + esc(t.id) + '" aria-label="즐겨찾기"><svg class="ic"><use href="#i-heart"/></svg></button>' +
@@ -1222,6 +1304,9 @@ function viewHome() {
     '<div class="stat"><b>' + favs.length + '</b><span>즐겨찾기</span></div>' +
     '<div class="stat"><b>' + fmtDurLong(totalSec).replace(' ', '') + '</b><span>총 재생시간</span></div></div>';
 
+  h += '<section class="section"><div class="section-head"><div class="section-title">🎬 뮤직비디오</div><button class="section-more" data-act="nav" data-view="mv">🎬 MV 전체 ' + ic('right') + '</button></div>' +
+    '<div class="mv-grid">' + MUSIC_VIDEOS.map(mvCardHtml).join('') + '</div></section>';
+
   h += '<section class="section"><div class="section-head"><div class="section-title">' + ic('disc') + '최신 · 대표 앨범</div><button class="section-more" data-act="nav" data-view="album">전체 앨범 ' + ic('right') + '</button></div>' +
     (albums.length ? '<div class="album-grid">' + albums.slice(0, 6).map(albumCardHtml).join('') + '</div>' : '<div class="empty">앨범이 없습니다.</div>') + '</section>';
 
@@ -1239,6 +1324,76 @@ function viewHome() {
     (pls.length ? '<div class="pl-grid">' + pls.slice(0, 4).map(playlistCardHtml).join('') + '</div>' : '<div class="empty">플레이리스트가 없습니다.</div>') + '</section>';
   return h;
 }
+
+/* ---------------- MV (music video) ---------------- */
+function mvCardHtml(m) {
+  return '<article class="mv-card">' +
+    '<button type="button" class="mv-thumb" data-act="openMV" data-mv="' + esc(m.id) + '" aria-label="' + esc(m.title) + ' 뮤직비디오 재생">' +
+      '<img src="' + esc(m.posterSrc) + '" alt="' + esc(m.title) + ' 뮤직비디오 포스터" loading="lazy">' +
+      '<span class="mv-hd">' + esc(m.en) + '</span>' +
+      '<span class="mv-play">' + ic('play') + '</span>' +
+      '<span class="mv-dur">' + fmtTime(m.dur) + '</span>' +
+    '</button>' +
+    '<div class="mv-body">' +
+      '<div class="mv-kicker">' + esc(m.kicker) + '</div>' +
+      '<div class="mv-title">' + esc(m.title) + '<span class="ko">' + esc(m.ko) + '</span></div>' +
+      '<div class="mv-sub">' + esc(m.desc) + '</div>' +
+      '<div class="mv-actions"><button type="button" class="btn sm primary" data-act="openMV" data-mv="' + esc(m.id) + '">' + ic('play') + '뮤직비디오 재생</button>' +
+      '<button type="button" class="btn sm ghost" data-act="playTrack" data-id="' + esc(m.trackId) + '">' + ic('note') + '음원 듣기</button></div>' +
+    '</div></article>';
+}
+function viewMV() {
+  return '<div class="view-head"><div><h1 class="view-title">🎬 MV</h1><div class="view-sub">JuGu 뮤직비디오 · ' + MUSIC_VIDEOS.length + '편 · 카드를 누르면 바로 재생됩니다</div></div></div>' +
+    '<div class="mv-grid">' + MUSIC_VIDEOS.map(mvCardHtml).join('') + '</div>';
+}
+function mvOpen(id) {
+  const m = MV(id); if (!m) { toast('뮤직비디오를 찾을 수 없습니다', true); return; }
+  const modal = $('#mvModal'), v = $('#mvVideo'); if (!modal || !v) return;
+  // 오디오 트랙과 소리가 겹치지 않게 즉시 일시정지
+  try { if (!audio.paused) audio.pause(); } catch (e) { }
+  closeFullPlayer(); closeSheets(); closeModal(true);
+  ui.mvId = m.id;
+  $('#mvHeadSub').textContent = m.title + ' · ' + m.ko;
+  $('#mvMetaTitle').textContent = m.title + ' (' + m.ko + ')';
+  $('#mvMetaSub').textContent = m.kicker + ' · ' + fmtTime(m.dur);
+  $('#mvMetaDesc').textContent = m.desc;
+  $('#mvSwitch').innerHTML = MUSIC_VIDEOS.map(x => '<button type="button" class="mv-chip' + (x.id === m.id ? ' on' : '') + '" data-act="openMV" data-mv="' + esc(x.id) + '">🎬 ' + esc(x.title) + ' <span style="opacity:.7;font-weight:600">' + esc(x.ko) + '</span></button>').join('') +
+    '<button type="button" class="mv-chip" data-act="playTrack" data-id="' + esc(m.trackId) + '">' + ic('note') + '음원 듣기</button>';
+  const msg = $('#mvVideoMsg'); if (msg) { msg.classList.add('hidden'); msg.innerHTML = ''; }
+  if (v.dataset.mvId !== m.id) {
+    try { v.pause(); } catch (e) { }
+    v.dataset.mvId = m.id;
+    v.poster = m.posterSrc;
+    v.src = m.src;
+    try { v.load(); } catch (e) { }
+  } else {
+    try { v.currentTime = 0; } catch (e) { }
+  }
+  modal.classList.add('open'); document.body.classList.add('no-scroll');
+  const pr = v.play();
+  if (pr && pr.catch) pr.catch(err => {
+    // 자동 재생이 차단되면 컨트롤의 재생 버튼으로 이어서 볼 수 있다.
+    if (err && err.name !== 'AbortError' && err.name !== 'NotAllowedError') console.warn('MV play failed', err);
+  });
+}
+function closeMV() {
+  const modal = $('#mvModal'); if (!modal) return;
+  const v = $('#mvVideo'); if (v && !v.paused) { try { v.pause(); } catch (e) { } }
+  modal.classList.remove('open');
+  if (!document.querySelector('.sheet.open') && !$('#fullPlayer').classList.contains('open') && !$('#modalRoot').classList.contains('open')) document.body.classList.remove('no-scroll');
+}
+(function initMVVideo() {
+  const v = $('#mvVideo'); if (!v) return;
+  v.addEventListener('play', () => { if (!audio.paused) { try { audio.pause(); } catch (e) { } } });
+  v.addEventListener('loadeddata', () => { const msg = $('#mvVideoMsg'); if (msg) msg.classList.add('hidden'); });
+  v.addEventListener('error', () => {
+    const id = v.dataset.mvId; const m = id ? MV(id) : null; const msg = $('#mvVideoMsg');
+    if (msg && m) {
+      msg.innerHTML = '<b style="color:var(--text)">영상 파일을 불러오지 못했습니다.</b><br>네트워크 연결을 확인한 뒤 다시 시도해 주세요.<br><a class="btn sm ghost" style="margin-top:6px" href="' + esc(m.src) + '" target="_blank" rel="noopener">영상 주소 열기</a>';
+      msg.classList.remove('hidden');
+    }
+  });
+})();
 
 /* ---------------- ALBUM ---------------- */
 function viewAlbumList() {
@@ -1880,6 +2035,8 @@ document.addEventListener('click', async e => {
       case 'openAlbum': ui.view = 'album'; ui.albumId = el.dataset.id; render(); window.scrollTo(0, 0); break;
       case 'openPlaylist': ui.view = 'playlist'; ui.playlistId = el.dataset.id; render(); window.scrollTo(0, 0); break;
       case 'playTrack': playTrackNow(el.dataset.id); break;
+      case 'openMV': mvOpen(el.dataset.mv); break;
+      case 'closeMV': closeMV(); break;
       case 'playAlbum': { e.stopPropagation(); const a = A(el.dataset.id); if (a && P.currentId && albumTracks(a.id).some(t => t.id === P.currentId) && P.ctx === a.title) togglePlay(); else playAlbum(el.dataset.id); break; }
       case 'playShuffleAlbum': e.stopPropagation(); playAlbum(el.dataset.id, true); break;
       case 'playPlaylist': { e.stopPropagation(); const p = PL(el.dataset.id); if (p && P.currentId && playlistTracks(p).some(t => t.id === P.currentId) && P.ctx === p.title) togglePlay(); else playPlaylist(el.dataset.id); break; }
@@ -1948,8 +2105,8 @@ document.addEventListener('change', async e => {
 document.addEventListener('keydown', e => {
   const tag = (document.activeElement && document.activeElement.tagName) || '';
   const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
-  if (e.key === 'Escape') { if ($('#modalRoot').classList.contains('open')) closeModal(); else if (document.querySelector('.sheet.open')) closeSheets(); else if ($('#fullPlayer').classList.contains('open')) closeFullPlayer(); return; }
-  if (!typing && e.code === 'Space' && !$('#modalRoot').classList.contains('open')) { e.preventDefault(); togglePlay(); }
+  if (e.key === 'Escape') { if ($('#mvModal') && $('#mvModal').classList.contains('open')) closeMV(); else if ($('#modalRoot').classList.contains('open')) closeModal(); else if (document.querySelector('.sheet.open')) closeSheets(); else if ($('#fullPlayer').classList.contains('open')) closeFullPlayer(); return; }
+  if (!typing && e.code === 'Space' && !$('#modalRoot').classList.contains('open') && !($('#mvModal') && $('#mvModal').classList.contains('open'))) { e.preventDefault(); togglePlay(); }
 });
 window.addEventListener('resize', () => { updateWide(); });
 window.addEventListener('beforeunload', () => { try { if (STATE) { STATE.settings.volume = audio.volume; } } catch (e) { } });
@@ -1981,7 +2138,7 @@ async function boot() {
   }
   updateWide(); render();
   const bootEl = $('#boot'); if (bootEl) { bootEl.classList.add('done'); setTimeout(() => bootEl.remove(), 400); }
-  window.__JG = { P, STATE: () => STATE, MODEL: () => MODEL, playAlbum, playPlaylist, playTrackNow, loadIndex, saveStateNow, exportBackup, openUpdate: () => { }, buildModel };
+  window.__JG = { P, STATE: () => STATE, MODEL: () => MODEL, MUSIC_VIDEOS, playAlbum, playPlaylist, playTrackNow, loadIndex, saveStateNow, exportBackup, openUpdate: () => { }, buildModel, openMV: mvOpen, closeMV: closeMV };
 }
 boot().catch(err => { console.error(err); const b = $('#boot'); if (b) b.innerHTML = '<div style="color:#FF9B9B;padding:20px;text-align:center">초기화 오류: ' + esc(err.message || err) + '</div>'; });
 
