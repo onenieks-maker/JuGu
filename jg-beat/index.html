@@ -741,7 +741,7 @@ const MUSIC_VIDEOS = [
   { id: 'level_up', trackId: 't2-02', title: 'Level Up', ko: '레벨업', en: 'LEVEL UP', kicker: 'R2D · 2nd Album · 타이틀곡', dur: 216.4, file: 'mv_level_up.mp4', poster: 'mv_level_up_poster.jpg', desc: '두 번째 정규앨범 R2D 타이틀곡 「Level up」 뮤직비디오.' },
   { id: 'oh_yeah', trackId: 't2-04', title: 'Oh Yeah', ko: '오예', en: 'OH YEAH', kicker: 'R2D · 2nd Album · Track 04', dur: 163.6, file: 'mv_oh_yeah.mp4', poster: 'mv_oh_yeah_poster.jpg', desc: '두 번째 정규앨범 R2D 수록곡 「Oh Yeah (오예)」 뮤직비디오.' }
 ];
-MUSIC_VIDEOS.forEach(m => { m.src = MV_BASE + m.file; m.posterSrc = MV_BASE + m.poster; });
+MUSIC_VIDEOS.forEach(m => { m.src = MV_BASE + m.file; m.posterSrc = 'media/' + m.poster; });
 const MV = id => MUSIC_VIDEOS.find(m => m.id === id) || null;
 const MV_BY_TRACK = {}; MUSIC_VIDEOS.forEach(m => { MV_BY_TRACK[m.trackId] = m; });
 
