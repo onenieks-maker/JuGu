@@ -31,10 +31,22 @@
     setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 2300);
   };
 
-  UI.closeModal = function () {
+  /* ===== [v3.2] 안드로이드/브라우저 뒤로가기(history) 연동 =====
+   * 서브 화면·모달·전투 진입 시 history.pushState 로 히스토리를 쌓고,
+   * popstate(뒤로가기)에서 히어로즈 내부의 이전 화면 / 모달 닫기 / 전투 일시정지·복귀로 복원한다. */
+  function histState() { try { return global.history.state || null; } catch (e) { return null; } }
+  function histPush(st) { try { global.history.pushState(st, ''); } catch (e) {} }
+  function histReplace(st) { try { global.history.replaceState(st, ''); } catch (e) {} }
+
+  UI.closeModal = function (fromPop) {
     const root = $('modal-root');
+    const wasOpen = root.classList.contains('open');
     root.classList.remove('open');
     root.innerHTML = '';
+    if (!fromPop && wasOpen) {
+      const hs = histState();
+      if (hs && hs.hv && hs.modal) histReplace({ hv: 1, screen: UI.screen, modal: false });
+    }
   };
 
   UI.openModal = function (inner, onMount) {
@@ -46,6 +58,8 @@
     root.querySelectorAll('[data-modal-close]').forEach(function (b) {
       b.addEventListener('click', function () { UI.closeModal(); sfx('back'); });
     });
+    const hs = histState();
+    if (!hs || !hs.modal) histPush({ hv: 1, screen: UI.screen, modal: true });
     if (onMount) onMount(root.querySelector('.modal-box'));
   };
 
@@ -61,7 +75,7 @@
     });
   }
 
-  UI.showScreen = function (name) {
+  function applyScreen(name) {
     UI.screen = name;
     document.querySelectorAll('.screen').forEach(function (s) { s.classList.remove('active'); });
     const target = $('screen-' + name);
@@ -69,13 +83,49 @@
     if (name !== 'battle' && A) A.setTrack(name === 'select' ? 'select' : 'menu');
     if (global.UIv2 && global.UIv2.onScreen) global.UIv2.onScreen(name);
     UI.refresh();
+  }
+  UI.showScreen = function (name) {
+    applyScreen(name);
+    // 히스토리 스택에 현재 화면 기록 (같은 화면이면 중복 푸시하지 않는다)
+    const hs = histState();
+    if (!(hs && hs.hv && hs.screen === name && !hs.modal)) histPush({ hv: 1, screen: name, modal: false });
+  };
+  // 뒤로가기(popstate): 모달 닫기 → 전투 일시정지/복귀 → 이전 화면 복원
+  UI.handlePopState = function (ev) {
+    const root = $('modal-root');
+    const st = (ev && ev.state) || histState() || {};
+    if (root && root.classList.contains('open')) {
+      UI.closeModal(true);
+      const sc = (st && st.hv && st.screen) ? st.screen : UI.screen;
+      if (sc && sc !== 'battle' && sc !== UI.screen) applyScreen(sc);
+      return;
+    }
+    if (global.GameBattle && global.GameBattle.isActive && global.GameBattle.isActive()) {
+      const B = global.GameBattle.state;
+      if (!B.paused && (B.phase === 'fight' || B.phase === 'intro')) {
+        global.GameBattle.pause(false);
+        histPush({ hv: 1, screen: 'battle', modal: false, paused: true });
+        return;
+      }
+      try { global.GameBattle.stop(); } catch (e) {}
+      applyScreen('menu');
+      return;
+    }
+    let target = (st && st.hv && st.screen) ? st.screen : 'menu';
+    if (target === 'battle') target = 'menu';
+    applyScreen(target);
+  };
+  UI.goBack = function (fallback) {
+    const hs = histState();
+    if (hs && hs.hv) { try { global.history.back(); return; } catch (e) {} }
+    UI.showScreen(fallback || 'menu');
   };
 
   UI.refresh = function () {
     refreshCur();
     switch (UI.screen) {
       case 'menu': renderMenu(); break;
-      case 'stages': renderStages(); break;
+      case 'stages': if (global.UniverseUI && global.UniverseUI.renderStages) global.UniverseUI.renderStages(); else renderStages(); break;
       case 'heroes': renderHeroes(); break;
       case 'team': renderTeam(); break;
       case 'equip': renderEquip(); break;
@@ -96,6 +146,7 @@
     const pa = $('menu-profile-avatar'); if (pa) { pa.textContent = prof.avatar; pa.style.background = 'linear-gradient(135deg,' + prof.color + ',#1e293b)'; }
     const pbtn = $('btn-profile-switch'); if (pbtn) pbtn.setAttribute('aria-label', '사용자 프로필 전환 (현재 ' + prof.name + ')');
     const psub = $('menu-stages-sub'); if (psub) psub.textContent = '챕터 1~' + (D.PLAYABLE_CHAPTER_MAX || 6) + ' · ' + Save.totalCleared() + '/' + ((D.PLAYABLE_CHAPTER_MAX || 6) * 10) + ' 클리어';
+    if (global.UniverseUI && global.UniverseUI.refreshMenu) global.UniverseUI.refreshMenu();
     $('menu-power').textContent = '전투력 ' + fmt(Save.teamPower());
     $('menu-gold').textContent = fmt(st.currencies.gold);
     $('menu-evo').textContent = fmt(st.currencies.evoStone);
@@ -1047,9 +1098,13 @@
 
   /* ===================== 초기화 (정적 버튼/이벤트) ===================== */
   function init() {
+    // 뒤로가기 히스토리 초기화
+    histReplace({ hv: 1, screen: 'menu', modal: false });
+    global.addEventListener('popstate', function (ev) { UI.handlePopState(ev); });
     // 메뉴 버튼
     function on(id, fn) { const n = $(id); if (n) n.addEventListener('click', function () { sfx('click'); fn(); }); }
     on('btn-go-stages', function () { UI.showScreen('stages'); });
+    on('btn-doomsday', function () { if (global.UniverseUI && global.UniverseUI.openDoomsday) global.UniverseUI.openDoomsday(); else UI.showScreen('stages'); });
     on('btn-go-heroes', function () { UI.showScreen('heroes'); });
     on('btn-go-select', function () { UI.showScreen('select'); });
     on('btn-go-missions', function () { UI.showScreen('missions'); });
@@ -1064,7 +1119,13 @@
 
     // 뒤로 버튼
     document.querySelectorAll('[data-back]').forEach(function (b) {
-      b.addEventListener('click', function () { sfx('back'); UI.showScreen(b.dataset.back || 'menu'); });
+      b.addEventListener('click', function () {
+        sfx('back');
+        const fb = b.dataset.back || 'menu';
+        const hs = histState();
+        if (hs && hs.hv && UI.screen !== 'menu') { try { global.history.back(); return; } catch (e) {} }
+        UI.showScreen(fb);
+      });
     });
 
     // 메뉴 불티 (CSS 애니메이션)

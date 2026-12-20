@@ -40,7 +40,9 @@
     // ===== v3.1 INFINITY WAR UPDATE =====
     iwTheme: null, iwFinal: false, iwCut: null, iwStats: null, stoneCd: {},
     enemyFreeze: 0, enemyWeaken: 0, heroTimeSlow: 0, heroReverseT: 0, rewindFx: 0, iwStatusT: 0,
-    iwFinalPending: false, iwFinalStarted: false
+    iwFinalPending: false, iwFinalStarted: false,
+    // ===== v3.2 UNIVERSE / DOOMSDAY =====
+    ds: null
   };
 
   let canvas, ctx, imgBg = null, imgBoss = null;
@@ -100,7 +102,8 @@
       'hud-killstreak', 'event-blackout', 'eb-tag', 'eb-title', 'eb-sub',
       'hud-stones', 'hud-iw-status', 'hw-phase', 'stone-bar', 'stone-cut', 'sc-space', 'sc-stars', 'sc-stage',
       'sc-orb', 'sc-orb-core', 'sc-orb-ico', 'sc-halo', 'sc-cap-sub', 'sc-cap-title', 'stone-get-notify',
-      'sgn-tag', 'sgn-stone', 'sgn-name', 'sgn-sub', 'sgn-count', 'iw-status-overlay', 'iw-status-text'];
+      'sgn-tag', 'sgn-stone', 'sgn-name', 'sgn-sub', 'sgn-count', 'iw-status-overlay', 'iw-status-text',
+      'btn-union', 'union-gauge', 'union-cd', 'hud-ds-cycle'];
     ids.forEach(function (id) { el[id] = $(id); });
     if (global.Battle3D) { try { global.Battle3D.init(); } catch (e) {} }
     imgBg = new Image(); imgBg.src = 'assets/bg_city.jpg';
@@ -142,9 +145,9 @@
     B.mode = opts.mode || 'stage';
     B.stageId = opts.stageId || null;
     const IW = (DATA.INFINITY && DATA.INFINITY.STAGE_MAP) ? DATA.INFINITY : null;
-    B.stage = B.mode === 'stage' ? DATA.STAGES_DB[B.stageId] : (B.mode === 'infinity' ? ((IW && IW.STAGE_MAP[B.stageId]) || (IW && IW.FINAL) || null) : null);
+    B.stage = B.mode === 'stage' ? DATA.STAGES_DB[B.stageId] : (B.mode === 'infinity' ? ((IW && IW.STAGE_MAP[B.stageId]) || (IW && IW.FINAL) || null) : (B.mode === 'doomsday' ? ((DATA.UNIVERSE && DATA.UNIVERSE.DOOMSDAY) || null) : null));
     B.chapter = (B.stage && B.stage.chapter) ? B.stage.chapter : 1;
-    B.iwTheme = (B.mode === 'infinity' && B.stage && B.stage.theme) ? B.stage.theme : null;
+    B.iwTheme = (B.stage && B.stage.theme && DATA.CHAPTER_THEMES && DATA.CHAPTER_THEMES[B.stage.theme]) ? B.stage.theme : null;
     B.iwFinal = B.mode === 'infinity' && B.stageId === 'iw-final';
     // 단계별 순차 개방 강제: 잠긴 스테이지는 직접 호출로도 진입할 수 없다.
     if (B.mode === 'infinity' && B.stage) {
@@ -157,6 +160,14 @@
     if (B.mode === 'stage' && B.stage && !Save.isStageUnlocked(B.stageId)) {
       if (global.UI && global.UI.toast) global.UI.toast('🔒 이전 스테이지를 먼저 클리어하세요.', 'error');
       B.active = false; return false;
+    }
+    // [v3.2] PART 4 DOOMSDAY — PART 1~3 완료 후 개방 (잠금 시 사유 표시, 직접 호출도 차단)
+    if (B.mode === 'doomsday') {
+      if (!B.stage) { B.active = false; return false; }
+      if (!(Save.isDoomsdayUnlocked && Save.isDoomsdayUnlocked())) {
+        if (global.UI && global.UI.toast) global.UI.toast((Save.doomsdayLockReason && Save.doomsdayLockReason()) || '🔒 PART 1~3을 완료하면 개방됩니다.', 'error');
+        B.active = false; return false;
+      }
     }
     B.active = true; B.paused = false; B.resultShown = false;
     B.time = 0; B.hitstop = 0; B.timeScale = 1; B.timeScaleT = 0;
@@ -174,11 +185,14 @@
     B.legendaryDrop = false; B.edgeT = 0; B.ultKills = 0; B.slowmoT = 0; B.waveRewardArmed = false;
     B.finalBoss = false; B.bossRaid = false;
     B.iwCut = null; B.iwFinalPending = false; B.iwFinalStarted = false;
+    B.ds = null;
     B.iwStats = { stoneCasts: {}, summon: 0, wideLaser: 0, teleport: 0, clones: 0, magic: 0, timeStop: 0, reverse: 0, rewind: 0, stoneBlast: 0, ultimate: 0, phase2: 0, stones: [] };
     B.stoneCd = {}; B.enemyFreeze = 0; B.enemyWeaken = 0; B.heroTimeSlow = 0; B.heroReverseT = 0; B.rewindFx = 0;
     if (el['stone-cut']) { el['stone-cut'].classList.add('hidden'); el['stone-cut'].className = 'stone-cut hidden'; }
     if (el['stone-get-notify']) el['stone-get-notify'].classList.remove('show');
     if (el['iw-status-overlay']) el['iw-status-overlay'].classList.remove('on');
+    if (el['btn-union']) el['btn-union'].classList.toggle('show', B.mode === 'doomsday');
+    if (el['hud-ds-cycle']) { el['hud-ds-cycle'].classList.toggle('hidden', B.mode !== 'doomsday'); el['hud-ds-cycle'].textContent = ''; }
     if (el['stone-bar']) el['stone-bar'].innerHTML = '';
     if (el['hud-stones']) el['hud-stones'].innerHTML = '';
     if (el['hw-phase']) el['hw-phase'].textContent = '';
@@ -226,6 +240,11 @@
       B.waves = B.stage.waves.map(function (w) { return { at: w.at, enemies: w.enemies.map(function (e) { return { type: e.type, elite: !!e.elite, midBoss: !!e.midBoss }; }) }; });
       B.bossAt = B.stage.boss ? B.stage.boss.at : 0;
       B.autoAdvance = st.settings.autoAdvance !== false;
+    } else if (B.mode === 'doomsday') {
+      B.worldLen = 1500;
+      B.waves = [];
+      B.bossAt = 0;
+      B.autoAdvance = false;
     } else {
       B.worldLen = 1500;
     }
@@ -252,6 +271,10 @@
     } else if (B.mode === 'boss') {
       el['hud-mode-tag'].textContent = 'BOSS';
       el['hud-stage-name'].textContent = '보스 도전 · DESTROYER Lv.' + (1 + st.progress.bossClears);
+      el['hud-gold-val'].textContent = '0';
+    } else if (B.mode === 'doomsday') {
+      el['hud-mode-tag'].textContent = 'DOOMSDAY';
+      el['hud-stage-name'].textContent = 'FINAL DOOM — 최후의 결전';
       el['hud-gold-val'].textContent = '0';
     } else {
       el['hud-mode-tag'].textContent = 'WAVE';
@@ -280,6 +303,10 @@
           A.setBossTheme(null); A.setTrack('battle', true);
         }
       }
+    } else if (B.mode === 'doomsday') {
+      B.introT = 1.6;
+      showBanner('DOOMSDAY — FINAL EVENT', 'FINAL DOOM — 최후의 둠 강림', 1.6);
+      initDoomsday();
     } else {
       B.introT = 1.15;
       showBanner('INFINITE WAVE', '살아남아 최고 기록을 세워라', 1.15);
@@ -292,7 +319,7 @@
 
     // v2: 아이언 둠 선봉 등장 연출 (위압적 강림)
     const leadHero = B.heroes[0];
-    if (leadHero && leadHero.id === 'irondoom' && B.mode !== 'boss') {
+    if (leadHero && leadHero.id === 'irondoom' && B.mode !== 'boss' && B.mode !== 'doomsday') {
       B.introT = Math.max(B.introT || 0, 1.9);
       showBanner('IRON DOOM', '마력 기계 군주 강림', 1.9);
       flashScreen('#7dffb0', 0.28); addShake(12); playSfx('doomCast');
@@ -479,6 +506,7 @@
     tapBtn('btn-ult', function () { tryUlt(); });
     tapBtn('btn-dodge', function () { tryDodge(); });
     tapBtn('btn-skill3', function () { trySkill3(); });
+    tapBtn('btn-union', function () { tryUnion(); });
     if (el['hud-hero-gauge']) {
       el['hud-hero-gauge'].addEventListener('pointerdown', function (ev) {
         ev.preventDefault();
@@ -630,6 +658,7 @@
     h.anim = 'ATTACK'; h.animT = 0; h.animDur = h.id === 'thor' ? 0.44 : (h.id === 'doctorstrange' ? 0.25 : 0.3);
     B.stats.basics++;
     const dir = h.facing;
+    if (isUniHero(h.id)) { uniBasic(h); return; }
     if (h.id === 'mymanman') {
       B.projectiles.push({
         kind: 'arc', x: h.x + 44 * dir, depth: h.depth, y: 66, vx: 1180 * dir, vd: 0, radius: 26,
@@ -758,6 +787,7 @@
     const dir = h.facing;
     h.anim = 'SKILL'; h.animT = 0; h.animDur = 0.55;
     B.stats.actives++; B.skillsUsed++;
+    if (isUniHero(h.id)) { uniActive(h, mult, dir, tgt); return; }
     if (h.id === 'mymanman') {
       const range = 640;
       for (let i = 0; i < B.enemies.length; i++) {
@@ -863,6 +893,7 @@
     if (tgt) h.facing = sgn(tgt.x - h.x);
     h.anim = 'SKILL'; h.animT = 0; h.animDur = 0.7;
     B.stats.specials++; B.skillsUsed++;
+    if (isUniHero(h.id)) { uniSpecial(h, mult, tgt); return; }
     if (h.id === 'mymanman') {
       for (let i = 0; i < 6; i++) {
         schedule(i * 0.085, function () {
@@ -1025,6 +1056,7 @@
     h.skill3Cd = sk.cd * cdr;
     B.stats.specials++; B.skillsUsed++;
     h.anim = 'SKILL'; h.animT = 0; h.animDur = 0.6;
+    if (isUniHero(h.id)) { uniSkill3(h, mult, dir, tgt); return; }
     if (h.id === 'mymanman') {
       for (let i = 0; i < B.enemies.length; i++) { const e = B.enemies[i]; if (e.dead) continue; if (inCircle(e.x, e.depth, h.x, h.depth, 320 + enemyRadius(e) * 0.35)) damageEnemy(e, s.atk * mult, { src: 'skill', kb: 240, launch: 0.6, hitstop: 0.06, shake: 12, color: '#5fe6ff' }); }
       addEffect({ kind: 'ring', x: h.x, depth: h.depth, z: 0, r: 340, life: 0.45, color: '#5fe6ff', big: true });
@@ -1192,6 +1224,7 @@
     B.stats.supports++;
     const s = h.stats;
     addDmgText(h.x, h.depth, 170, h.cfg.support.name, '#ffd166', false, 13);
+    if (isUniHero(h.id)) { uniSupport(h); return; }
     if (h.id === 'mymanman') {
       for (let i = 0; i < 3; i++) {
         (function (k) {
@@ -1354,6 +1387,7 @@
     const h = activeHero();
     const s = h.stats;
     const dir = u.dir;
+    if (isUniHero(u.heroId)) { executeUniUltPulse(u); return; }
     if (u.heroId === 'mymanman') {
       // single huge beam
       let hitAny = false;
@@ -1525,6 +1559,767 @@
       flashScreen('#7dffb0', 0.3); addShake(24);
       playSfx('doomUlt', 100);
     }
+  }
+
+  /* =================================================================
+   * v3.2 UNIVERSE — 신규 영웅 8종 전투 구현 (판타스틱 4 · X-MEN)
+   * ================================================================= */
+  function isUniHero(id) {
+    const U = DATA.UNIVERSE;
+    return !!(U && U.NEW_HERO_IDS && U.NEW_HERO_IDS.indexOf(id) >= 0);
+  }
+
+  function uniBasic(h) {
+    const s = h.stats; const mult = s.skillMults[0] * h.cfg.skills[0].mult;
+    const range = s.range || 240;
+    const dir = h.facing;
+    const atk = s.atk;
+    if (h.id === 'mrfan') {
+      let hitAny = false;
+      for (let i = 0; i < B.enemies.length; i++) {
+        const e = B.enemies[i]; if (e.dead) continue;
+        const dx = (e.x - h.x) * dir, dd = Math.abs(e.depth - h.depth);
+        if (dx >= -30 && dx <= range + 40 + enemyRadius(e) * 0.3 && dd <= 0.3) {
+          damageEnemy(e, atk * mult, { src: 'basic', kb: 120, stun: 0.06, hitstop: 0.03, shake: 3, color: '#7fd8ff' });
+          hitAny = true;
+        }
+      }
+      addEffect({ kind: 'beam', x: h.x + 20 * dir, depth: h.depth, z: 64, dir: dir, len: Math.min(range + 60, 420), w: 22, life: 0.16, color: '#7fd8ff', big: false });
+      addEffect({ kind: 'impact', x: clamp(h.x + (range + 20) * dir, 40, B.worldLen - 40), depth: h.depth, z: 20, r: 60, life: 0.18, color: '#bfe9ff' });
+      if (hitAny) playSfx('heavy', 70); else playSfx('dodge', 70);
+    } else if (h.id === 'invwoman') {
+      B.projectiles.push({ kind: 'vision', x: h.x + 44 * dir, depth: h.depth, y: 66, vx: 1180 * dir, vd: 0, radius: 24, dmg: atk * mult, life: 0.6, pierce: 2, hitSet: {}, owner: 'player', src: 'basic', color: '#bfe9ff', kb: 60, stun: 0, hitstop: 0.02, shake: 2 });
+      addEffect({ kind: 'muzzle', x: h.x + 50 * dir, depth: h.depth, z: 66, dir: dir, life: 0.12, color: '#bfe9ff' });
+      playSfx('shoot', 45);
+    } else if (h.id === 'torcho') {
+      B.projectiles.push({ kind: 'doomorb', x: h.x + 44 * dir, depth: h.depth, y: 64, vx: 1150 * dir, vd: 0, radius: 26, dmg: atk * mult, life: 0.6, pierce: 1, hitSet: {}, owner: 'player', src: 'basic', color: '#ffb347', kb: 70, stun: 0, hitstop: 0.03, shake: 3, explosionColor: '#ff7a3d' });
+      addEffect({ kind: 'muzzle', x: h.x + 50 * dir, depth: h.depth, z: 64, dir: dir, life: 0.12, color: '#ffd166' });
+      spawnSparks(h.x + 52 * dir, h.depth, 62, '#ffb347', 5, 150);
+      playSfx('dsBolt', 40);
+    } else if (h.id === 'thing') {
+      let hitAny = false;
+      for (let i = 0; i < B.enemies.length; i++) {
+        const e = B.enemies[i]; if (e.dead) continue;
+        const dx = (e.x - h.x) * dir, dd = Math.abs(e.depth - h.depth);
+        if (dx >= -34 && dx <= range + 26 + enemyRadius(e) * 0.4 && dd <= 0.34) { damageEnemy(e, atk * mult, { src: 'basic', kb: 250, stun: 0.14, hitstop: 0.05, shake: 8, color: '#ffb347' }); hitAny = true; }
+      }
+      const ix = h.x + 86 * dir;
+      addEffect({ kind: 'impact', x: ix, depth: h.depth, z: 14, r: 96, life: 0.26, color: '#ffb347' });
+      spawnSparks(ix, h.depth, 30, '#ffb347', hitAny ? 10 : 4, 240);
+      playSfx('hulkSwing', 50);
+    } else if (h.id === 'wolverine') {
+      let hitAny = false;
+      for (let i = 0; i < B.enemies.length; i++) {
+        const e = B.enemies[i]; if (e.dead) continue;
+        const dx = (e.x - h.x) * dir, dd = Math.abs(e.depth - h.depth);
+        if (dx >= -30 && dx <= range + 22 + enemyRadius(e) * 0.3 && dd <= 0.32) { damageEnemy(e, atk * mult, { src: 'basic', kb: 90, hitstop: 0.022, shake: 3, color: '#ffe066' }); hitAny = true; }
+      }
+      addEffect({ kind: 'slash', x: h.x + 46 * dir, depth: h.depth, z: 60, dir: dir, r: 96, life: 0.16, color: '#ffe066' });
+      h.slashSeq = (h.slashSeq || 0) + 1;
+      if (h.slashSeq % 3 === 0) addEffect({ kind: 'slash', x: h.x + 58 * dir, depth: h.depth, z: 64, dir: dir, r: 112, life: 0.18, color: '#fff9c4' });
+      playSfx(hitAny ? 'hit' : 'dodge', 45);
+    } else if (h.id === 'cyclops') {
+      const len = range;
+      for (let i = 0; i < B.enemies.length; i++) {
+        const e = B.enemies[i]; if (e.dead) continue;
+        const dx = (e.x - h.x) * dir;
+        if (dx >= -20 && dx <= len + enemyRadius(e) * 0.4 && Math.abs(e.depth - h.depth) <= 0.26) damageEnemy(e, atk * mult, { src: 'basic', kb: 60, hitstop: 0.02, shake: 2, color: '#ff5c5c' });
+      }
+      addEffect({ kind: 'beam', x: h.x + 34 * dir, depth: h.depth, z: 70, dir: dir, len: len, w: 22, life: 0.16, color: '#ff5c5c', big: false });
+      playSfx('visionShot', 55);
+    } else if (h.id === 'storm') {
+      B.projectiles.push({ kind: 'vision', x: h.x + 44 * dir, depth: h.depth, y: 68, vx: 1120 * dir, vd: 0, radius: 24, dmg: atk * mult, life: 0.6, pierce: 1, hitSet: {}, owner: 'player', src: 'basic', color: '#9fe8ff', kb: 60, stun: 0.12, hitstop: 0.025, shake: 2, lightning: true });
+      addEffect({ kind: 'muzzle', x: h.x + 50 * dir, depth: h.depth, z: 66, dir: dir, life: 0.12, color: '#d8f6ff' });
+      playSfx('lightning', 70);
+    } else {
+      B.projectiles.push({ kind: 'mystic', x: h.x + 46 * dir, depth: h.depth, y: 66, vx: 1160 * dir, vd: 0, radius: 24, dmg: atk * mult, life: 0.6, pierce: 2, hitSet: {}, owner: 'player', src: 'basic', color: '#ffb347', kb: 70, stun: 0, hitstop: 0.024, shake: 2 });
+      addEffect({ kind: 'muzzle', x: h.x + 50 * dir, depth: h.depth, z: 66, dir: dir, life: 0.12, color: '#ffb347' });
+      addEffect({ kind: 'magicCircle', x: h.x + 52 * dir, depth: h.depth, z: 64, r: 30, life: 0.16, color: '#ff9a3d' });
+      playSfx('dsBolt', 40);
+    }
+  }
+
+  function uniActive(h, mult, dir, tgt) {
+    const s = h.stats, atk = s.atk;
+    const fx = tgt ? tgt.x : clamp(h.x + 280 * dir, 60, B.worldLen - 60);
+    const fd = tgt ? tgt.depth : h.depth;
+    if (h.id === 'mrfan') {
+      for (let k = 0; k < 3; k++) {
+        (function (kk) {
+          schedule(kk * 0.1, function () {
+            if (!B.active || B.phase !== 'fight') return;
+            const hero = activeHero();
+            for (let i = 0; i < B.enemies.length; i++) {
+              const e = B.enemies[i]; if (e.dead) continue;
+              const dx = (e.x - hero.x) * dir;
+              if (dx >= -30 && dx <= 440 + enemyRadius(e) * 0.4 && Math.abs(e.depth - hero.depth) <= 0.3) {
+                damageEnemy(e, atk * mult / 3, { src: 'skill', kb: kk === 2 ? 240 : 60, stun: kk === 2 ? 0.4 : 0, hitstop: 0.035, shake: kk === 2 ? 9 : 4, color: '#7fd8ff' });
+              }
+            }
+            addEffect({ kind: 'beam', x: hero.x + 20 * dir, depth: hero.depth, z: 64, dir: dir, len: 440, w: 34, life: 0.18, color: kk % 2 ? '#bfe9ff' : '#7fd8ff', big: false });
+            spawnSparks(hero.x + 240 * dir, hero.depth, 58, '#bfe9ff', 8, 220);
+          });
+        })(k);
+      }
+      addShake(7); playSfx('heavy', 70); vibrate(2);
+    } else if (h.id === 'invwoman') {
+      for (let i = 0; i < B.enemies.length; i++) {
+        const e = B.enemies[i]; if (e.dead) continue;
+        const dx = (e.x - h.x) * dir;
+        if (dx >= -40 && dx <= 420 + enemyRadius(e) * 0.4 && Math.abs(e.depth - h.depth) <= 0.34) {
+          damageEnemy(e, atk * mult, { src: 'skill', kb: 320, stun: 0.8, hitstop: 0.05, shake: 9, color: '#bfe9ff' });
+        }
+      }
+      addEffect({ kind: 'beam', x: h.x + 20 * dir, depth: h.depth, z: 60, dir: dir, len: 420, w: 88, life: 0.36, color: '#bfe9ff', big: false });
+      addEffect({ kind: 'ring', x: h.x + 120 * dir, depth: h.depth, z: 0, r: 200, life: 0.36, color: '#a5f3fc', big: false });
+      flashScreen('#bfe9ff', 0.14); addShake(8); playSfx('shield', 70); vibrate(2);
+    } else if (h.id === 'torcho') {
+      for (let i = 0; i < 5; i++) {
+        B.projectiles.push({ kind: 'doomorb', x: h.x + 42 * dir, depth: clamp(h.depth + (i - 2) * 0.06, 0.2, 0.86), y: 62, vx: 980 * dir, vd: (i - 2) * 26, radius: 24, dmg: atk * mult / 4, life: 0.7, pierce: 1, hitSet: {}, owner: 'player', src: 'skill', color: '#ffb347', kb: 90, hitstop: 0.025, shake: 4, explosionColor: '#ff7a3d' });
+      }
+      addEffect({ kind: 'muzzle', x: h.x + 52 * dir, depth: h.depth, z: 64, dir: dir, life: 0.16, color: '#ffd166' });
+      spawnSparks(h.x + 60 * dir, h.depth, 62, '#ffb347', 12, 240);
+      addShake(6); playSfx('dsBlast', 80); vibrate(2);
+    } else if (h.id === 'thing') {
+      const cx = clamp(h.x + 120 * dir, 40, B.worldLen - 40);
+      for (let i = 0; i < B.enemies.length; i++) {
+        const e = B.enemies[i]; if (e.dead) continue;
+        if (inCircle(e.x, e.depth, cx, h.depth, 200 + enemyRadius(e) * 0.35)) damageEnemy(e, atk * mult, { src: 'skill', kb: 300, launch: 0.85, stun: 0.45, hitstop: 0.08, shake: 15, color: '#ffb347' });
+      }
+      addEffect({ kind: 'impact', x: cx, depth: h.depth, z: 12, r: 200, life: 0.34, color: '#ffb347' });
+      addEffect({ kind: 'ring', x: cx, depth: h.depth, z: 0, r: 220, life: 0.42, color: '#f59e0b', big: true });
+      addEffect({ kind: 'cracks', x: cx, depth: h.depth, z: 2, r: 180, life: 0.9, color: '#ffb347' });
+      spawnSparks(cx, h.depth, 18, '#ffd166', 16, 320, { up: 120 });
+      flashScreen('#ffe0a0', 0.14); addShake(15); playSfx('hulkSlam'); vibrate(2);
+    } else if (h.id === 'wolverine') {
+      const startX = h.x;
+      h.invuln = Math.max(h.invuln, 0.3);
+      for (let i = 0; i < B.enemies.length; i++) {
+        const e = B.enemies[i]; if (e.dead) continue;
+        const dx = (e.x - h.x) * dir;
+        if (dx >= -40 && dx <= 360 + enemyRadius(e) * 0.4 && Math.abs(e.depth - h.depth) <= 0.34) damageEnemy(e, atk * mult, { src: 'skill', kb: 280, stun: 0.35, hitstop: 0.06, shake: 11, color: '#ffe066' });
+      }
+      let nx = clamp(h.x + 320 * dir, 50, B.worldLen - 70);
+      if (B.gateLockX != null) nx = Math.min(nx, B.gateLockX);
+      h.x = nx;
+      addEffect({ kind: 'dash', x: startX, depth: h.depth, z: 40, dir: dir, life: 0.3, color: '#ffe066' });
+      addEffect({ kind: 'slash', x: startX + 170 * dir, depth: h.depth, z: 62, dir: dir, r: 170, life: 0.24, color: '#fff9c4' });
+      addEffect({ kind: 'slash', x: startX + 240 * dir, depth: h.depth, z: 66, dir: dir, r: 130, life: 0.28, color: '#ffe066' });
+      spawnSparks(startX + 120 * dir, h.depth, 50, '#fff9c4', 16, 300);
+      addShake(10); vibrate(2); playSfx('heavy', 60);
+    } else if (h.id === 'cyclops') {
+      const targets = B.enemies.filter(function (e) { return !e.dead; }).sort(function (a, b) { return Math.abs(a.x - h.x) - Math.abs(b.x - h.x); }).slice(0, 5);
+      if (targets.length) {
+        targets.forEach(function (e, i) {
+          schedule(i * 0.08, function () {
+            if (!B.active || B.phase !== 'fight' || e.dead) return;
+            const hero = activeHero();
+            const d2 = sgn(e.x - hero.x) || 1;
+            addEffect({ kind: 'beam', x: hero.x + 30 * d2, depth: hero.depth, z: 68, dir: d2, len: Math.abs(e.x - hero.x) + 30, w: 28, life: 0.2, color: '#ff5c5c', big: false });
+            addEffect({ kind: 'impact', x: e.x, depth: e.depth, z: 30, r: 90, life: 0.24, color: '#ffb347' });
+            damageEnemy(e, atk * mult / Math.max(1, targets.length), { src: 'skill', kb: 70, hitstop: 0.03, shake: 5, color: '#ff5c5c' });
+          });
+        });
+        playSfx('beam', 80);
+      } else {
+        addEffect({ kind: 'beam', x: h.x + 30 * dir, depth: h.depth, z: 68, dir: dir, len: 620, w: 30, life: 0.26, color: '#ff5c5c', big: false });
+        playSfx('beam', 80);
+      }
+      addShake(7); vibrate(2);
+    } else if (h.id === 'storm') {
+      const targets = B.enemies.filter(function (e) { return !e.dead; }).slice(0, 5);
+      const hits = targets.length ? targets : [null, null, null];
+      hits.forEach(function (e, i) {
+        const tx = e ? e.x + rand(-30, 30) : clamp(h.x + h.facing * (150 + i * 80), 40, B.worldLen - 40);
+        const td = e ? e.depth : h.depth;
+        addArea({
+          shape: 'circle', x: clamp(tx, 40, B.worldLen - 40), depth: clamp(td, 0.18, 0.9), r: 120, delay: 0.25 + i * 0.1,
+          dmg: atk * mult / hits.length, owner: 'player', src: 'skill', color: '#9fe8ff', stun: 0.35, kb: 100, hitstop: 0.035, shake: 7, telegraph: 'bolt',
+          onTrigger: function (ax, ad) { addEffect({ kind: 'bolt', x: ax, depth: ad, z: 0, r: 120, life: 0.28, color: '#d8f6ff', big: true }); spawnSparks(ax, ad, 26, '#d8f6ff', 10, 260); playSfx('lightning', 50); }
+        });
+      });
+      playSfx('lightning', 60); vibrate(2);
+    } else {
+      const ax = clamp(fx, 40, B.worldLen - 40), ad = clamp(fd, 0.2, 0.88);
+      addArea({
+        shape: 'circle', x: ax, depth: ad, r: 160, delay: 0.3, dmg: atk * mult / 4, owner: 'player', src: 'skill', ticks: 4, interval: 0.28,
+        color: '#ffb347', stun: 0.2, kb: 30, hitstop: 0.03, shake: 6, telegraph: 'rune',
+        onTrigger: function (px, pd) { addEffect({ kind: 'magicCircle', x: px, depth: pd, z: 4, r: 160, life: 0.32, color: '#ff9a3d' }); addEffect({ kind: 'ring', x: px, depth: pd, z: 0, r: 150, life: 0.3, color: '#ffb347', big: false }); spawnSparks(px, pd, 26, '#ffb347', 8, 220); playSfx('dsBolt', 90); }
+      });
+      addEffect({ kind: 'magicCircle', x: ax, depth: ad, z: 4, r: 160, life: 0.4, color: '#ff9a3d' });
+      playSfx('doomCast', 70); vibrate(2);
+    }
+  }
+
+  function uniSpecial(h, mult, tgt) {
+    const s = h.stats, atk = s.atk;
+    const dir = h.facing;
+    const giveShield = function (amt, sec, color) {
+      const smax = Math.round(amt);
+      h.shieldMax = Math.max(h.shieldMax || 0, smax); h.shield = Math.max(h.shield || 0, smax); h.shieldT = Math.max(h.shieldT || 0, sec);
+      addEffect({ kind: 'guard', x: h.x, depth: h.depth, z: 60, life: sec, follow: h, color: color });
+      spawnSparks(h.x, h.depth, 60, color, 12, 200);
+      playSfx('shield', 60); vibrate(2);
+    };
+    if (h.id === 'mrfan') {
+      giveShield(atk * mult * 0.72 + s.maxHp * 0.12, 5.5, '#7fd8ff');
+      addEffect({ kind: 'guard', x: h.x, depth: h.depth, z: 60, life: 4.5, follow: h, color: '#7fd8ff' });
+      addDmgText(h.x, h.depth, 140, '고무 돔 가드!', '#7fd8ff', false, 14);
+      addEffect({ kind: 'ring', x: h.x, depth: h.depth, z: 0, r: 150, life: 0.36, color: '#bfe9ff', big: false });
+    } else if (h.id === 'invwoman') {
+      const smax = Math.round(atk * mult * 0.70 + s.maxHp * 0.14);
+      B.heroes.forEach(function (x) {
+        if (!x || !x.alive) return;
+        x.shieldMax = Math.max(x.shieldMax || 0, smax); x.shield = Math.max(x.shield || 0, smax); x.shieldT = Math.max(x.shieldT || 0, 5.5);
+        addEffect({ kind: 'guard', x: x.x, depth: x.depth, z: 60, life: 5.5, follow: x, color: '#bfe9ff' });
+      });
+      addEffect({ kind: 'magicCircle', x: h.x, depth: h.depth, z: 3, r: 170, life: 0.55, color: '#bfe9ff' });
+      addDmgText(h.x, h.depth, 140, 'INVISIBLE BARRIER ' + smax, '#bfe9ff', false, 13);
+      spawnSparks(h.x, h.depth, 60, '#bfe9ff', 12, 200);
+      playSfx('dsShield', 60); vibrate(2);
+    } else if (h.id === 'torcho') {
+      for (let i = 0; i < 4; i++) {
+        const ax = clamp(h.x + (150 + i * 120) * dir, 40, B.worldLen - 40);
+        addArea({
+          shape: 'circle', x: ax, depth: h.depth, r: 120, delay: 0.25 + i * 0.12, dmg: atk * mult / 4, owner: 'player', src: 'skill', ticks: 3, interval: 0.3,
+          color: '#ff9a3d', stun: 0.1, kb: 40, hitstop: 0.025, shake: 5, telegraph: 'rune',
+          onTrigger: function (px, pd) { addEffect({ kind: 'explosion', x: px, depth: pd, z: 24, r: 110, life: 0.3, color: '#ff9a3d' }); addEffect({ kind: 'magicCircle', x: px, depth: pd, z: 3, r: 110, life: 0.3, color: '#ffb347' }); spawnSparks(px, pd, 24, '#ffb347', 8, 220); playSfx('explosion', 120); }
+        });
+      }
+      playSfx('dsBlast', 80); vibrate(2);
+    } else if (h.id === 'thing') {
+      giveShield(atk * mult * 0.72 + s.maxHp * 0.16, 6.0, '#ffb347');
+      addDmgText(h.x, h.depth, 140, 'ROCK ARMOR ' + Math.round(h.shield), '#ffb347', false, 13);
+      addEffect({ kind: 'ring', x: h.x, depth: h.depth, z: 0, r: 170, life: 0.4, color: '#f59e0b', big: false });
+    } else if (h.id === 'wolverine') {
+      const heal = Math.round(s.maxHp * 0.4 + atk * mult * 0.5);
+      h.hp = Math.min(s.maxHp, h.hp + heal);
+      h.invuln = Math.max(h.invuln, 1.2);
+      addEffect({ kind: 'ring', x: h.x, depth: h.depth, z: 0, r: 120, life: 0.6, color: '#ffe066', big: false });
+      addEffect({ kind: 'magicCircle', x: h.x, depth: h.depth, z: 3, r: 110, life: 0.5, color: '#7dffb0' });
+      addDmgText(h.x, h.depth, 150, 'HEALING FACTOR +' + heal, '#7dffb0', true, 16);
+      spawnSparks(h.x, h.depth, 60, '#7dffb0', 16, 240, { up: 120 });
+      flashScreen('#b8ffda', 0.14); playSfx('evolve', 80); vibrate(2);
+    } else if (h.id === 'cyclops') {
+      const len = 900;
+      for (let i = 0; i < B.enemies.length; i++) {
+        const e = B.enemies[i]; if (e.dead) continue;
+        const dx = (e.x - h.x) * dir;
+        if (dx >= -30 && dx <= len + enemyRadius(e) * 0.5 && Math.abs(e.depth - h.depth) <= 0.36) damageEnemy(e, atk * mult, { src: 'skill', kb: 220, stun: 0.25, hitstop: 0.06, shake: 12, color: '#ff5c5c' });
+      }
+      addEffect({ kind: 'beam', x: h.x + 40 * dir, depth: h.depth, z: 66, dir: dir, len: len, w: 132, life: 0.5, color: '#ff5c5c', big: false });
+      spawnSparks(h.x + 260 * dir, h.depth, 62, '#ffb347', 16, 320);
+      flashScreen('#ff6b6b', 0.18); addShake(12); playSfx('beam', 90); vibrate(2);
+    } else if (h.id === 'storm') {
+      const cx = clamp(h.x + 200 * dir, 60, B.worldLen - 60);
+      addArea({
+        shape: 'circle', x: cx, depth: h.depth, r: 230, delay: 0.3, dmg: atk * mult / 5, owner: 'player', src: 'skill', ticks: 5, interval: 0.3,
+        color: '#9fe8ff', stun: 0.45, kb: 30, hitstop: 0.03, shake: 7, telegraph: 'bolt',
+        onTrigger: function (px, pd) { addEffect({ kind: 'ring', x: px, depth: pd, z: 0, r: 220, life: 0.34, color: '#d8f6ff', big: true }); addEffect({ kind: 'bolt', x: px, depth: pd, z: 0, r: 160, life: 0.24, color: '#d8f6ff', big: false }); spawnSparks(px, pd, 30, '#d8f6ff', 10, 240); playSfx('lightning', 80); }
+      });
+      addEffect({ kind: 'magicCircle', x: cx, depth: h.depth, z: 3, r: 230, life: 0.6, color: '#9fe8ff' });
+      flashScreen('#bfefff', 0.14); playSfx('timeStop', 120); vibrate(2);
+    } else {
+      giveShield(atk * mult * 0.72 + s.maxHp * 0.13, 5.5, '#ffb347');
+      addDmgText(h.x, h.depth, 140, 'TELEKINETIC BARRIER ' + Math.round(h.shield), '#ffb347', false, 13);
+      addEffect({ kind: 'magicCircle', x: h.x, depth: h.depth, z: 3, r: 130, life: 0.55, color: '#ff9a3d' });
+      playSfx('dsShield', 60); vibrate(2);
+    }
+  }
+
+  function uniSkill3(h, mult, dir, tgt) {
+    const s = h.stats, atk = s.atk;
+    const fx = tgt ? tgt.x : clamp(h.x + 260 * dir, 60, B.worldLen - 60);
+    const fd = tgt ? tgt.depth : h.depth;
+    if (h.id === 'mrfan') {
+      const ax = clamp(fx, 40, B.worldLen - 40), ad = clamp(fd, 0.2, 0.88);
+      for (let i = 0; i < B.enemies.length; i++) {
+        const e = B.enemies[i]; if (e.dead) continue;
+        if (inCircle(e.x, e.depth, ax, ad, 230 + enemyRadius(e) * 0.35)) {
+          damageEnemy(e, atk * mult, { src: 'skill', kb: 0, stun: 1.2, launch: 0.5, hitstop: 0.07, shake: 12, color: '#7fd8ff' });
+        }
+      }
+      addEffect({ kind: 'ring', x: ax, depth: ad, z: 0, r: 230, life: 0.44, color: '#7fd8ff', big: true });
+      addEffect({ kind: 'impact', x: ax, depth: ad, z: 24, r: 170, life: 0.36, color: '#bfe9ff' });
+      addDmgText(ax, ad, 160, 'FANTASTIC BIND!', '#7fd8ff', true, 18);
+      spawnSparks(ax, ad, 40, '#bfe9ff', 16, 300);
+      playSfx('heavy', 80); addShake(11); vibrate(2);
+    } else if (h.id === 'invwoman') {
+      const startX = h.x, startD = h.depth;
+      addEffect({ kind: 'spawn', x: startX, depth: startD, z: 40, life: 0.34, color: '#bfe9ff' });
+      let nx, nd;
+      if (tgt) { nx = clamp(tgt.x + (Math.random() < 0.5 ? -120 : 120), 50, B.worldLen - 70); nd = clamp(tgt.depth, 0.2, 0.88); }
+      else { nx = clamp(h.x + 300 * dir, 50, B.worldLen - 70); nd = h.depth; }
+      if (B.gateLockX != null) nx = Math.min(nx, B.gateLockX);
+      h.x = nx; h.depth = nd; h.facing = tgt ? sgn(tgt.x - h.x) : dir;
+      h.invuln = Math.max(h.invuln, 0.9);
+      addEffect({ kind: 'dash', x: startX, depth: startD, z: 40, dir: sgn(nx - startX) || dir, life: 0.28, color: '#bfe9ff' });
+      addEffect({ kind: 'spawn', x: nx, depth: nd, z: 40, life: 0.36, color: '#bfe9ff' });
+      addEffect({ kind: 'ring', x: nx, depth: nd, z: 0, r: 170, life: 0.36, color: '#bfe9ff', big: false });
+      for (let i = 0; i < B.enemies.length; i++) {
+        const e = B.enemies[i]; if (e.dead) continue;
+        if (inCircle(e.x, e.depth, nx, nd, 190 + enemyRadius(e) * 0.35)) damageEnemy(e, atk * mult, { src: 'skill', kb: 220, stun: 0.4, hitstop: 0.06, shake: 10, color: '#bfe9ff' });
+      }
+      addDmgText(h.x, h.depth, 150, 'INVISIBLE STRIKE!', '#bfe9ff', true, 16);
+      spawnSparks(nx, nd, 44, '#bfe9ff', 16, 280);
+      flashScreen('#bfe9ff', 0.16); addShake(9); playSfx('dodge', 40); playSfx('dsHit', 90); vibrate(2);
+    } else if (h.id === 'torcho') {
+      const startX = h.x;
+      h.invuln = Math.max(h.invuln, 0.3);
+      let nx = clamp(h.x + 320 * dir, 50, B.worldLen - 70);
+      if (B.gateLockX != null) nx = Math.min(nx, B.gateLockX);
+      for (let i = 0; i < B.enemies.length; i++) {
+        const e = B.enemies[i]; if (e.dead) continue;
+        const lo = Math.min(startX, nx) - 40, hi = Math.max(startX, nx) + 60;
+        if (e.x >= lo && e.x <= hi && Math.abs(e.depth - h.depth) <= 0.34) damageEnemy(e, atk * mult, { src: 'skill', kb: 200, stun: 0.3, hitstop: 0.06, shake: 10, color: '#ffb347' });
+      }
+      h.x = nx;
+      addEffect({ kind: 'dash', x: startX, depth: h.depth, z: 46, dir: dir, life: 0.32, color: '#ffb347' });
+      for (let k = 0; k < 4; k++) addEffect({ kind: 'explosion', x: startX + (nx - startX) * (k + 0.5) / 4, depth: h.depth, z: 30, r: 84, life: 0.32, color: k % 2 ? '#ffb347' : '#ff7a3d' });
+      spawnSparks(nx, h.depth, 52, '#ffb347', 18, 320);
+      addDmgText(nx, h.depth, 150, 'FLAME DASH!', '#ffb347', true, 16);
+      flashScreen('#ffb347', 0.16); addShake(10); playSfx('dashFire', 80); vibrate(2);
+    } else if (h.id === 'thing') {
+      const R = 340;
+      for (let i = 0; i < B.enemies.length; i++) {
+        const e = B.enemies[i]; if (e.dead) continue;
+        if (inCircle(e.x, e.depth, h.x, h.depth, R + enemyRadius(e) * 0.35)) damageEnemy(e, atk * mult, { src: 'skill', kb: 300, stun: 1.1, launch: 0.4, hitstop: 0.09, shake: 17, color: '#ffb347' });
+      }
+      addEffect({ kind: 'ring', x: h.x, depth: h.depth, z: 0, r: R, life: 0.5, color: '#f59e0b', big: true });
+      addEffect({ kind: 'impact', x: h.x, depth: h.depth, z: 20, r: 250, life: 0.4, color: '#ffb347' });
+      addEffect({ kind: 'cracks', x: h.x, depth: h.depth, z: 2, r: 260, life: 0.9, color: '#ffb347' });
+      spawnSparks(h.x, h.depth, 40, '#ffd166', 22, 400, { up: 120 });
+      addDmgText(h.x, h.depth, 160, 'EARTHQUAKE STOMP!', '#ffb347', true, 18);
+      flashScreen('#ffe0a0', 0.18); addShake(18); playSfx('hulkSlam'); vibrate(2);
+    } else if (h.id === 'wolverine') {
+      for (let k = 0; k < 2; k++) {
+        (function (kk) {
+          schedule(kk * 0.16, function () {
+            if (!B.active || B.phase !== 'fight') return;
+            const hero = activeHero();
+            for (let i = 0; i < B.enemies.length; i++) {
+              const e = B.enemies[i]; if (e.dead) continue;
+              if (inCircle(e.x, e.depth, hero.x, hero.depth, 250 + enemyRadius(e) * 0.35)) damageEnemy(e, atk * mult / 2, { src: 'skill', kb: 160, hitstop: 0.04, shake: 8, color: '#ffe066' });
+            }
+            addEffect({ kind: 'slash', x: hero.x, depth: hero.depth, z: 62, dir: hero.facing, r: 220, life: 0.2, color: kk % 2 ? '#fff9c4' : '#ffe066' });
+            addEffect({ kind: 'ring', x: hero.x, depth: hero.depth, z: 0, r: 240, life: 0.28, color: '#ffe066', big: false });
+            spawnSparks(hero.x, hero.depth, 46, '#fff9c4', 16, 320);
+            playSfx('slash', 60);
+          });
+        })(k);
+      }
+      addShake(10); vibrate(2);
+    } else if (h.id === 'cyclops') {
+      const len = 800;
+      for (let i = 0; i < B.enemies.length; i++) {
+        const e = B.enemies[i]; if (e.dead) continue;
+        const dx = (e.x - h.x) * dir;
+        if (dx >= -30 && dx <= len + enemyRadius(e) * 0.5 && Math.abs(e.depth - h.depth) <= 0.3) damageEnemy(e, atk * mult, { src: 'skill', kb: 180, hitstop: 0.06, shake: 11, color: '#ff5c5c' });
+      }
+      addEffect({ kind: 'beam', x: h.x + 40 * dir, depth: h.depth, z: 66, dir: dir, len: len, w: 78, life: 0.46, color: '#ff5c5c', big: false });
+      addEffect({ kind: 'impact', x: clamp(h.x + 420 * dir, 40, B.worldLen - 40), depth: h.depth, z: 40, r: 120, life: 0.3, color: '#ffb347' });
+      spawnSparks(h.x + 220 * dir, h.depth, 62, '#ffb347', 14, 280);
+      flashScreen('#ff6b6b', 0.16); addShake(11); playSfx('visionBeam', 90); vibrate(2);
+    } else if (h.id === 'storm') {
+      const startX = h.x;
+      h.invuln = Math.max(h.invuln, 0.3);
+      let nx = clamp(h.x + 340 * dir, 50, B.worldLen - 70);
+      if (B.gateLockX != null) nx = Math.min(nx, B.gateLockX);
+      for (let i = 0; i < B.enemies.length; i++) {
+        const e = B.enemies[i]; if (e.dead) continue;
+        const lo = Math.min(startX, nx) - 40, hi = Math.max(startX, nx) + 70;
+        if (e.x >= lo && e.x <= hi && Math.abs(e.depth - h.depth) <= 0.34) damageEnemy(e, atk * mult, { src: 'skill', kb: 220, stun: 0.3, hitstop: 0.06, shake: 10, color: '#9fe8ff' });
+      }
+      h.x = nx;
+      addEffect({ kind: 'dash', x: startX, depth: h.depth, z: 46, dir: dir, life: 0.32, color: '#9fe8ff' });
+      addEffect({ kind: 'ring', x: nx, depth: h.depth, z: 0, r: 200, life: 0.36, color: '#d8f6ff', big: false });
+      spawnSparks(nx, h.depth, 50, '#d8f6ff', 18, 320);
+      addDmgText(nx, h.depth, 150, 'WIND DASH!', '#9fe8ff', true, 16);
+      flashScreen('#bfefff', 0.14); addShake(9); playSfx('dodge', 40); playSfx('lightning', 80); vibrate(2);
+    } else {
+      const heal = Math.round(s.maxHp * 0.3);
+      h.hp = Math.min(s.maxHp, h.hp + heal);
+      for (let i = 0; i < B.enemies.length; i++) {
+        const e = B.enemies[i]; if (e.dead) continue;
+        if (inCircle(e.x, e.depth, h.x, h.depth, 300 + enemyRadius(e) * 0.35)) damageEnemy(e, atk * mult, { src: 'skill', kb: 200, launch: 0.4, stun: 0.3, hitstop: 0.07, shake: 13, color: '#ffb347' });
+      }
+      addEffect({ kind: 'ring', x: h.x, depth: h.depth, z: 0, r: 320, life: 0.5, color: '#ffb347', big: true });
+      addEffect({ kind: 'impact', x: h.x, depth: h.depth, z: 30, r: 220, life: 0.4, color: '#ff9a3d' });
+      addEffect({ kind: 'magicCircle', x: h.x, depth: h.depth, z: 3, r: 200, life: 0.6, color: '#ff9a3d' });
+      spawnSparks(h.x, h.depth, 50, '#ffb347', 22, 380, { up: 140 });
+      addDmgText(h.x, h.depth, 160, 'PHOENIX REBIRTH +' + heal, '#ffb347', true, 17);
+      flashScreen('#ffb347', 0.2); addShake(12); playSfx('dsUltPulse', 90); vibrate(2);
+    }
+  }
+
+  function executeUniUltPulse(u) {
+    const h = activeHero();
+    const s = h.stats, atk = s.atk, dir = u.dir;
+    const total = u.heroId === 'storm' ? 3 : 4;
+    const share = 1 / total;
+    const hitAll = function (R, opts) {
+      for (let i = 0; i < B.enemies.length; i++) {
+        const e = B.enemies[i]; if (e.dead) continue;
+        if (inCircle(e.x, e.depth, h.x, h.depth, R + enemyRadius(e) * 0.45)) damageEnemy(e, atk * u.mult * share, Object.assign({ src: 'ult', ignoreShield: true, kb: 200, hitstop: 0.05, shake: 16, color: '#ffb347' }, opts || {}));
+      }
+    };
+    if (u.heroId === 'mrfan') {
+      hitAll(520, { launch: u.pulses === total - 1 ? 0.8 : 0.3, color: '#7fd8ff' });
+      addEffect({ kind: 'orbit', x: h.x, depth: h.depth, z: 0, r: 220 + u.pulses * 60, life: 0.4, color: '#7fd8ff' });
+      addEffect({ kind: 'ring', x: h.x, depth: h.depth, z: 0, r: 520, life: 0.44, color: '#bfe9ff', big: true });
+      spawnSparks(h.x, h.depth, 55, '#bfe9ff', 22, 420);
+      flashScreen('#bfe9ff', 0.2); addShake(18); playSfx('heavy', 60);
+      if (u.pulses === 0) addDmgText(h.x, h.depth, 200, 'ELASTIC TORNADO!', '#7fd8ff', true, 24);
+    } else if (u.heroId === 'invwoman') {
+      hitAll(540, { stun: 0.4, launch: 0.35, color: '#bfe9ff' });
+      addEffect({ kind: 'ring', x: h.x, depth: h.depth, z: 0, r: 540, life: 0.46, color: '#bfe9ff', big: true });
+      addEffect({ kind: 'ring', x: h.x, depth: h.depth, z: 0, r: 380, life: 0.4, color: '#a5f3fc', big: true });
+      addEffect({ kind: 'impact', x: h.x, depth: h.depth, z: 34, r: 300, life: 0.4, color: '#bfe9ff' });
+      spawnSparks(h.x, h.depth, 55, '#bfe9ff', 24, 440);
+      flashScreen('#dff6ff', 0.24); addShake(16); playSfx('shield', 60); playSfx('explosion', 110);
+      if (u.pulses === 0) addDmgText(h.x, h.depth, 200, 'FORCE FIELD NOVA!', '#bfe9ff', true, 24);
+    } else if (u.heroId === 'torcho') {
+      hitAll(620, { color: '#ffb347' });
+      for (let k = 0; k < 3; k++) {
+        const ax = clamp(h.x + rand(-360, 380) * dir, 40, B.worldLen - 40);
+        const ad = clamp(h.depth + rand(-0.28, 0.28), 0.2, 0.88);
+        addEffect({ kind: 'explosion', x: ax, depth: ad, z: 40, r: 150, life: 0.42, color: k % 2 ? '#ffb347' : '#ff7a3d' });
+        addEffect({ kind: 'ring', x: ax, depth: ad, z: 0, r: 190, life: 0.4, color: '#ffd166', big: false });
+        spawnSparks(ax, ad, 34, '#ffd166', 12, 300);
+      }
+      addEffect({ kind: 'ring', x: h.x, depth: h.depth, z: 0, r: 500, life: 0.44, color: '#ffb347', big: true });
+      flashScreen('#ffb347', 0.28); addShake(22); playSfx('explosion', 80); playSfx('dsBlast', 100);
+      if (u.pulses === 0) addDmgText(h.x, h.depth, 200, 'SUPERNOVA!', '#ffd166', true, 26);
+    } else if (u.heroId === 'thing') {
+      const R = u.pulses === 0 ? 520 : 360;
+      hitAll(R, { launch: u.pulses === 0 ? 1.1 : 0.5, stun: 0.5, color: '#ffb347' });
+      addEffect({ kind: 'ring', x: h.x, depth: h.depth, z: 0, r: R, life: 0.5, color: '#ffb347', big: true });
+      addEffect({ kind: 'impact', x: h.x, depth: h.depth, z: 20, r: R * 0.7, life: 0.4, color: '#ffd166' });
+      addEffect({ kind: 'cracks', x: h.x, depth: h.depth, z: 2, r: R * 0.62, life: 1.1, color: '#ffb347' });
+      spawnSparks(h.x, h.depth, 40, '#ffd166', 18, 420, { up: 140 });
+      flashScreen('#ffe0a0', 0.26); addShake(24); playSfx('hulkSlam', 60);
+      if (u.pulses === 0) addDmgText(h.x, h.depth, 200, 'CLOBBERING TIME!', '#ffd166', true, 26);
+    } else if (u.heroId === 'wolverine') {
+      hitAll(420, { color: '#ffe066' });
+      addEffect({ kind: 'slash', x: h.x + 40 * dir, depth: h.depth, z: 62, dir: dir, r: 260, life: 0.22, color: '#ffe066' });
+      addEffect({ kind: 'slash', x: h.x - 40 * dir, depth: h.depth, z: 66, dir: -dir, r: 260, life: 0.22, color: '#fff9c4' });
+      addEffect({ kind: 'ring', x: h.x, depth: h.depth, z: 0, r: 420, life: 0.4, color: '#ffe066', big: true });
+      spawnSparks(h.x, h.depth, 50, '#fff9c4', 22, 420, { streak: true });
+      flashScreen('#fff2a0', 0.22); addShake(16); playSfx('slash', 50); playSfx('heavy', 90);
+      if (u.pulses === 0) addDmgText(h.x, h.depth, 200, 'FERAL RAMPAGE!', '#ffe066', true, 24);
+    } else if (u.heroId === 'cyclops') {
+      const len = 1600, w = 110 + u.pulses * 60;
+      for (let i = 0; i < B.enemies.length; i++) {
+        const e = B.enemies[i]; if (e.dead) continue;
+        const dx = (e.x - h.x) * dir;
+        if (dx >= -40 && dx <= len && Math.abs(e.depth - h.depth) <= 0.4) damageEnemy(e, atk * u.mult * share, { src: 'ult', ignoreShield: true, kb: 200, hitstop: 0.08, shake: 18, color: '#ff5c5c' });
+      }
+      addEffect({ kind: 'beam', x: h.x + 40 * dir, depth: h.depth, z: 66, dir: dir, len: len, w: w, life: 0.6, color: '#ff5c5c', big: true });
+      spawnSparks(h.x + 240 * dir, h.depth, 66, '#ffb347', 24, 420);
+      flashScreen('#ff6b6b', 0.3); addShake(20); playSfx('visionBeam', 60); playSfx('explosion', 120);
+      if (u.pulses === 0) addDmgText(h.x, h.depth, 200, 'OPTIC DEVASTATION!', '#ff5c5c', true, 24);
+    } else if (u.heroId === 'storm') {
+      const alive = B.enemies.filter(function (e) { return !e.dead; });
+      for (let i = 0; i < 4; i++) {
+        (function (k) {
+          const pick = alive.length ? alive[(u.pulses * 4 + k) % alive.length] : null;
+          const tx = pick ? pick.x + rand(-50, 50) : clamp(h.x + dir * (220 + rand(-220, 220)), 40, B.worldLen - 40);
+          const td = pick ? pick.depth : clamp(h.depth + rand(-0.25, 0.25), 0.2, 0.88);
+          addArea({
+            shape: 'circle', x: clamp(tx, 30, B.worldLen - 30), depth: td, r: 145, delay: 0.14, dmg: atk * u.mult / 12, owner: 'player', src: 'ult', ignoreShield: true,
+            color: '#9fe8ff', stun: 0.35, launch: 0.45, kb: 120, hitstop: 0.04, shake: 14, telegraph: 'bolt',
+            onTrigger: function (ax, ad) { addEffect({ kind: 'bolt', x: ax, depth: ad, z: 0, r: 145, life: 0.3, color: '#d8f6ff', big: true }); addEffect({ kind: 'ring', x: ax, depth: ad, z: 0, r: 150, life: 0.3, color: '#9fe8ff', big: false }); spawnSparks(ax, ad, 30, '#d8f6ff', 12, 320); flashScreen('#bfefff', 0.2); playSfx('lightning', 40); }
+          });
+        })(i);
+      }
+      addShake(12);
+      if (u.pulses === 0) addDmgText(h.x, h.depth, 200, 'TEMPEST!', '#9fe8ff', true, 24);
+    } else {
+      hitAll(500 + u.pulses * 60, { color: u.pulses % 2 ? '#ff9a3d' : '#ffb347', launch: u.pulses === total - 1 ? 0.8 : 0.3, stun: 0.3 });
+      addEffect({ kind: 'ring', x: h.x, depth: h.depth, z: 0, r: 500 + u.pulses * 60, life: 0.44, color: u.pulses % 2 ? '#ff9a3d' : '#ffb347', big: true });
+      addEffect({ kind: 'magicCircle', x: h.x, depth: h.depth, z: 4, r: 240 + u.pulses * 30, life: 0.54, color: '#ff9a3d' });
+      addEffect({ kind: 'impact', x: h.x, depth: h.depth, z: 34, r: 260, life: 0.38, color: '#ffd166' });
+      spawnSparks(h.x, h.depth, 56, u.pulses % 2 ? '#ff9a3d' : '#ffd166', 24, 460, { up: 120 });
+      flashScreen(u.pulses % 2 ? '#ff9a3d' : '#ffb347', 0.26); addShake(20); playSfx('explosion', 90); playSfx('dsUltPulse', 120);
+      if (u.pulses === 0) addDmgText(h.x, h.depth, 200, 'PHOENIX FORCE!', '#ffb347', true, 26);
+    }
+  }
+
+  function uniSupport(h) {
+    const s = h.stats, atk = s.atk, dir = h.facing;
+    const alive = B.enemies.filter(function (e) { return !e.dead; });
+    if (!alive.length) return;
+    if (h.id === 'mrfan') {
+      for (let i = 0; i < B.enemies.length; i++) { const e = B.enemies[i]; if (e.dead) continue; const dx = (e.x - h.x) * dir; if (dx >= -20 && dx <= 420 && Math.abs(e.depth - h.depth) <= 0.3) damageEnemy(e, atk * 0.95, { src: 'support', kb: 160, hitstop: 0.03, shake: 6, color: '#7fd8ff' }); }
+      addEffect({ kind: 'beam', x: h.x + 20 * dir, depth: h.depth, z: 64, dir: dir, len: 420, w: 30, life: 0.24, color: '#7fd8ff', big: false });
+      playSfx('heavy', 70);
+    } else if (h.id === 'invwoman') {
+      for (let i = 0; i < B.enemies.length; i++) { const e = B.enemies[i]; if (e.dead) continue; const dx = (e.x - h.x) * dir; if (dx >= -30 && dx <= 320 && Math.abs(e.depth - h.depth) <= 0.32) damageEnemy(e, atk * 0.85, { src: 'support', kb: 280, stun: 0.5, hitstop: 0.03, shake: 6, color: '#bfe9ff' }); }
+      addEffect({ kind: 'ring', x: h.x + 110 * dir, depth: h.depth, z: 0, r: 200, life: 0.36, color: '#bfe9ff', big: false });
+      addEffect({ kind: 'beam', x: h.x + 20 * dir, depth: h.depth, z: 60, dir: dir, len: 300, w: 60, life: 0.28, color: '#bfe9ff', big: false });
+      playSfx('shield', 70);
+    } else if (h.id === 'torcho') {
+      alive.slice(0, 3).forEach(function (t, k) {
+        addArea({ shape: 'circle', x: clamp(t.x, 40, B.worldLen - 40), depth: t.depth, r: 100 + enemyRadius(t) * 0.3, delay: 0.1 + k * 0.1, dmg: atk * 0.62, owner: 'player', src: 'support', color: '#ffb347', stun: 0.15, kb: 80, hitstop: 0.025, shake: 5, telegraph: 'rune', onTrigger: function (ax, ad) { addEffect({ kind: 'explosion', x: ax, depth: ad, z: 24, r: 100, life: 0.3, color: '#ff9a3d' }); spawnSparks(ax, ad, 20, '#ffd166', 8, 240); playSfx('explosion', 120); } });
+      });
+      playSfx('dsBlast', 80);
+    } else if (h.id === 'thing') {
+      for (let i = 0; i < B.enemies.length; i++) { const e = B.enemies[i]; if (e.dead) continue; if (inCircle(e.x, e.depth, h.x, h.depth, 240 + enemyRadius(e) * 0.35)) damageEnemy(e, atk * 1.05, { src: 'support', kb: 280, launch: 0.55, stun: 0.3, hitstop: 0.06, shake: 12, color: '#ffb347' }); }
+      addEffect({ kind: 'ring', x: h.x, depth: h.depth, z: 0, r: 250, life: 0.42, color: '#ffb347', big: true });
+      addEffect({ kind: 'impact', x: h.x, depth: h.depth, z: 16, r: 200, life: 0.34, color: '#ffd166' });
+      addEffect({ kind: 'cracks', x: h.x, depth: h.depth, z: 2, r: 190, life: 0.8, color: '#ffb347' });
+      addShake(12); playSfx('hulkSlam', 60);
+    } else if (h.id === 'wolverine') {
+      for (let k = 0; k < 3; k++) {
+        (function (kk) {
+          schedule(kk * 0.08, function () {
+            if (!B.active || B.phase !== 'fight') return;
+            const hero = activeHero();
+            for (let i = 0; i < B.enemies.length; i++) { const e = B.enemies[i]; if (e.dead) continue; const dx = (e.x - hero.x) * dir; if (dx >= -20 && dx <= 300 + enemyRadius(e) * 0.3 && Math.abs(e.depth - hero.depth) <= 0.32) damageEnemy(e, atk * 0.4, { src: 'support', kb: 80, hitstop: 0.025, shake: 4, color: '#ffe066' }); }
+            addEffect({ kind: 'slash', x: hero.x + 46 * dir, depth: hero.depth, z: 60, dir: dir, r: 150, life: 0.18, color: '#fff9c4' });
+          });
+        })(k);
+      }
+      playSfx('slash', 50);
+    } else if (h.id === 'cyclops') {
+      for (let k = 0; k < 2; k++) {
+        (function (kk) {
+          schedule(kk * 0.1, function () {
+            if (!B.active || B.phase !== 'fight') return;
+            const hero = activeHero();
+            const len = 520;
+            for (let i = 0; i < B.enemies.length; i++) { const e = B.enemies[i]; if (e.dead) continue; const dx = (e.x - hero.x) * dir; if (dx >= -20 && dx <= len + enemyRadius(e) * 0.4 && Math.abs(e.depth - hero.depth) <= 0.28) damageEnemy(e, atk * 0.62, { src: 'support', kb: 100, hitstop: 0.03, shake: 5, color: '#ff5c5c' }); }
+            addEffect({ kind: 'beam', x: hero.x + 34 * dir, depth: hero.depth, z: 68, dir: dir, len: len, w: 34, life: 0.24, color: '#ff5c5c', big: false });
+          });
+        })(k);
+      }
+      playSfx('beam', 80);
+    } else if (h.id === 'storm') {
+      alive.slice(0, 3).forEach(function (t, k) {
+        addArea({ shape: 'circle', x: clamp(t.x, 40, B.worldLen - 40), depth: t.depth, r: 105 + enemyRadius(t) * 0.3, delay: 0.1 + k * 0.12, dmg: atk * 0.72, owner: 'player', src: 'support', color: '#9fe8ff', stun: 0.3, kb: 100, hitstop: 0.03, shake: 6, telegraph: 'bolt', onTrigger: function (ax, ad) { addEffect({ kind: 'bolt', x: ax, depth: ad, z: 0, r: 105, life: 0.26, color: '#d8f6ff', big: true }); spawnSparks(ax, ad, 22, '#d8f6ff', 8, 240); playSfx('lightning', 60); } });
+      });
+    } else {
+      alive.slice(0, 3).forEach(function (t, k) {
+        addArea({ shape: 'circle', x: clamp(t.x, 40, B.worldLen - 40), depth: t.depth, r: 85 + enemyRadius(t) * 0.3, delay: 0.1 + k * 0.08, dmg: atk * 0.8, owner: 'player', src: 'support', color: '#ffb347', stun: 0.35, kb: 90, hitstop: 0.03, shake: 5, telegraph: 'rune', onTrigger: function (ax, ad) { addEffect({ kind: 'magicCircle', x: ax, depth: ad, z: 3, r: 90, life: 0.32, color: '#ff9a3d' }); addEffect({ kind: 'explosion', x: ax, depth: ad, z: 26, r: 80, life: 0.28, color: '#ffb347' }); spawnSparks(ax, ad, 20, '#ffb347', 8, 240); playSfx('dsBlast', 60); } });
+      });
+    }
+  }
+
+  /* =================================================================
+   * v3.2 UNIVERSE — PART 4. DOOMSDAY · FINAL DOOM
+   *   - 전 영웅 참전(합동 공격) · 3페이즈 외형/패턴 변화 · 페이즈별 공략 요소
+   *   - 일반 플레이 기준 주요 공격 사이클(합동 공격 주기) 7~8회 클리어 밸런스
+   * ================================================================= */
+  function calcDoomsdayHp() {
+    // [v3.2] FINAL DOOM 밸런스 — '주요 공격 사이클(합동 공격 주기 15초)' 동안의 실제 평균 피해량을 추정해
+    //        cycleFactor(7.5) × 사이클 피해량 = 체력. (1~2방 처치 불가 · 체력 뻥튀기 없음)
+    //        실제 전투에서는 액티브 영웅 1명의 순환 + 전 영웅 합동 공격이 피해의 대부분을 차지한다.
+    const U = DATA.UNIVERSE; const DS = U.DOOMSDAY;
+    const win = DS.jointChargeSec || 15;
+    let rotSum = 0, critSum = 0, nHero = 0;
+    B.heroes.forEach(function (h) {
+      if (!h || !h.stats || !h.cfg || !h.cfg.skills) return;
+      const s = h.stats, sk = h.cfg.skills, sm = s.skillMults || [];
+      const baseSpd = (h.cfg.base && h.cfg.base.atkSpd) || s.atkSpd || 1;
+      const atkIv = Math.max(0.14, (sk[0].cd || 0.5) / Math.max(0.1, (s.atkSpd || 1) / baseSpd));
+      const basics = Math.floor(win / atkIv);
+      let rot = s.atk * (sm[0] || 1) * (sk[0].mult || 1) * basics;
+      if (sk[1]) rot += s.atk * (sm[1] || 1) * (sk[1].mult || 1) * Math.max(1, Math.ceil(win / Math.max(1, sk[1].cd || 5)));
+      if (sk[2]) rot += s.atk * (sm[2] || 1) * (sk[2].mult || 1) * Math.max(1, Math.ceil(win / Math.max(1, sk[2].cd || 9)));
+      if (sk[4]) rot += s.atk * (sm[4] || 1) * (sk[4].mult || 1) * Math.max(1, Math.ceil(win / Math.max(1, sk[4].cd || 8)));
+      if (sk[3]) rot += s.atk * (sm[3] || 1) * (sk[3].mult || 1) * 1.0;
+      rotSum += rot; critSum += (s.crit || 0); nHero++;
+    });
+    const avgRot = nHero ? (rotSum / nHero) : 0;
+    const avgCrit = nHero ? (critSum / nHero) : 0;
+    let union = 0;
+    (B.heroes || []).forEach(function (h) { if (h && h.stats) union += h.stats.atk * 1.8; });
+    (B.ds && B.ds.roster ? B.ds.roster : []).forEach(function (m) { union += (m.atk || 0) * 2.2; });
+    const cycle = avgRot * (1 + avgCrit * 0.75) + union * 1.1;
+    const hp = Math.round(cycle * (DS.cycleFactor || 7.5));
+    B.ds.cycleDamage = Math.round(cycle);
+    B.ds.breakdown = { avgRot: Math.round(avgRot), avgCrit: Math.round(avgCrit * 100) / 100, union: Math.round(union) };
+    return Math.max(5000, hp);
+  }
+
+  function initDoomsday() {
+    const U = DATA.UNIVERSE; const DS = U.DOOMSDAY;
+    const teamSet = {}; B.heroes.forEach(function (h) { if (h) teamSet[h.id] = true; });
+    const all = Save.universeRoster ? Save.universeRoster() : [];
+    const roster = all.filter(function (m) { return !teamSet[m.id]; });
+    B.ds = { cycles: 0, joint: 0, jointCount: 0, roster: roster, total: roster.length + 3, endingStarted: false, phaseLog: [] };
+    const hp = calcDoomsdayHp();
+    const boss = spawnBoss(1, 1, DS.boss.type);
+    boss.maxHp = hp; boss.hp = hp;
+    boss.dsPhase = 1; boss.dsArmorBreak = false; boss.dsArmorT = 0; boss.dsBarrier = 0; boss.dsStaggerT = 0; boss.dsBarrierCd = 0;
+    if (el['hud-ds-cycle']) el['hud-ds-cycle'].textContent = 'CYCLE 0 / 8 · JOINT 0% · 참전 ' + B.ds.total + '명';
+    showPhaseToast('<small>DOOMSDAY — FINAL EVENT</small>FINAL DOOM — 최후의 결전 (주요 공격 사이클 7~8회)');
+    beginBossIntro();
+  }
+
+  function updateDoomsday(dt) {
+    const ds = B.ds; if (!ds) return;
+    const boss = B.boss; const U = DATA.UNIVERSE; const DS = U.DOOMSDAY;
+    ds.joint = Math.min(100, ds.joint + dt * (100 / (DS.jointChargeSec || 15)));
+    if (boss && !boss.dead) {
+      if (boss.dsStaggerT > 0) boss.dsStaggerT = Math.max(0, boss.dsStaggerT - dt);
+      if (boss.dsArmorBreak && boss.dsArmorT > 0) {
+        boss.dsArmorT -= dt;
+        if (boss.dsArmorT <= 0) { boss.dsArmorBreak = false; addDmgText(boss.x, boss.depth, 210, '둠 아머 재생성', '#7dffb0', false, 16); }
+      }
+      if (boss.dsPhase === 2) {
+        boss.dsBarrierCd = (boss.dsBarrierCd == null ? 8 : boss.dsBarrierCd) - dt;
+        if (boss.dsBarrierCd <= 0 && (boss.dsBarrier || 0) <= 0) {
+          boss.dsBarrierCd = 18;
+          boss.dsBarrier = Math.round(boss.maxHp * ((boss.cfg.dsBarrierMul) || 0.08));
+          showPhaseToast('<small>PHASE 2 — 코스믹 둠</small>코스믹 배리어 전개! 합동 공격·스톤 능력으로 파괴하라');
+          addEffect({ kind: 'ring', x: boss.x, depth: boss.depth, z: 0, r: 260, life: 0.6, color: '#c084fc', big: true });
+          playSfx('shield', 120);
+        }
+      }
+    }
+  }
+
+  function doomsdayJointEffect(boss) {
+    if (!boss || !boss.cfg || !boss.cfg.dsBoss) return;
+    const dsPhase = boss.dsPhase || 1;
+    if (dsPhase === 1) {
+      if (!boss.dsArmorBreak) {
+        boss.dsArmorBreak = true; boss.dsArmorT = 14;
+        showPhaseToast('<small>PHASE 1 — 둠 아머 파괴</small>14초간 둠 아머 무력화 — 지금 총공세!');
+        evBanner('ARMOR BREAK', '둠 아머 파괴! 14초간 방어 무력화', '#7dffb0', 1.8);
+        addEffect({ kind: 'charge', x: boss.x, depth: boss.depth, z: 0, life: 0.5, color: '#7dffb0' });
+      } else boss.dsArmorT = 14;
+    } else if (dsPhase === 2) {
+      if (boss.dsBarrier > 0) {
+        boss.dsBarrier = 0; boss.dsBarrierCd = 18;
+        showPhaseToast('<small>PHASE 2 — 코스믹 배리어 붕괴</small>배리어 파괴! 지금이 공격 찬스!');
+        evBanner('BARRIER BREAK', '코스믹 배리어 붕괴!', '#c084fc', 1.8);
+        addEffect({ kind: 'ring', x: boss.x, depth: boss.depth, z: 0, r: 320, life: 0.6, color: '#c084fc', big: true });
+      }
+      boss.dsStaggerT = Math.max(boss.dsStaggerT || 0, 4);
+    } else if (dsPhase === 3) {
+      boss.dsStaggerT = Math.max(boss.dsStaggerT || 0, 8);
+      showPhaseToast('<small>PHASE 3 — 파이널 폼</small>스태거! 8초간 받는 피해 +30%');
+      evBanner('STAGGER', 'FINAL DOOM 스태거 — 8초간 피해 +30%', '#ff5c7a', 1.8);
+    }
+  }
+
+  function doomsdayStoneSynergy(id) {
+    if (B.mode !== 'doomsday' || !B.boss || B.boss.dead || !B.boss.cfg || !B.boss.cfg.dsBoss) return;
+    const boss = B.boss;
+    if (boss.dsPhase === 2 && boss.dsBarrier > 0) {
+      boss.dsBarrier = 0; boss.dsBarrierCd = 18;
+      showPhaseToast('<small>PHASE 2 — 코스믹 배리어 붕괴</small>인피니티 스톤 능력으로 배리어를 무너뜨렸다!');
+      evBanner('STONE BREAK', '스톤 능력으로 코스믹 배리어 붕괴!', '#c084fc', 1.6);
+    }
+    if (boss.dsPhase === 1 && !boss.dsArmorBreak) {
+      boss.dsArmorBreak = true; boss.dsArmorT = 10;
+      showPhaseToast('<small>PHASE 1 — 둠 아머 균열</small>스톤 능력으로 아머에 균열! 10초간 방어 무력화');
+    }
+  }
+
+  function doomsdayPhaseChange(boss, phase) {
+    const cfg = boss.cfg;
+    const dsp = (cfg.dsPhases && cfg.dsPhases[phase - 1]) || {};
+    boss.dsPhase = phase; boss.phase2 = phase >= 2; boss.enraged = phase === 3;
+    boss.dsArmorBreak = false; boss.dsArmorT = 0; boss.dsStaggerT = 0; boss.dsBarrierCd = 6;
+    boss.dsBarrier = phase === 2 ? Math.round(boss.maxHp * ((cfg.dsBarrierMul) || 0.08)) : 0;
+    if (dsp.coreCol) cfg.coreCol = dsp.coreCol;
+    if (dsp.bodyCol) cfg.bodyCol = dsp.bodyCol;
+    if (dsp.accentCol) cfg.accentCol = dsp.accentCol;
+    if (dsp.scale) cfg.scale = dsp.scale;
+    if (global.Battle3D && global.Battle3D.refreshEnemy) { try { global.Battle3D.refreshEnemy(boss.id); } catch (e) {} }
+    const pinfo = (cfg.phases && cfg.phases[phase - 1]) || { name: 'PHASE ' + phase, desc: '', color: '#7dffb0' };
+    el['boss-phase-label'].textContent = 'PHASE ' + phase;
+    addShake(30); flashScreen(pinfo.color || '#7dffb0', 0.45); vibrate(5); edgeFlash(pinfo.color || '#7dffb0', 1);
+    for (let r = 0; r < 3; r++) addEffect({ kind: 'ring', x: boss.x, depth: boss.depth, z: 0, r: 260 + r * 160, life: 0.6 + r * 0.2, color: r === 1 ? '#ffffff' : (pinfo.color || '#7dffb0'), big: true });
+    addEffect({ kind: 'explosion', x: boss.x, depth: boss.depth, z: 100, r: 280, life: 0.6, color: pinfo.color || '#7dffb0' });
+    addEffect({ kind: 'charge', x: boss.x, depth: boss.depth, z: 0, life: 0.8, color: pinfo.color || '#7dffb0' });
+    spawnSparks(boss.x, boss.depth, 140, pinfo.color || '#7dffb0', 46, 560, { up: 220 });
+    playSfx('bossPhase2'); playSfx('bossAlarm', 260);
+    showBanner('PHASE ' + phase + ' 전환!', (cfg.name || 'FINAL DOOM') + ' — ' + pinfo.name, 2.2);
+    evBanner('FINAL DOOM — PHASE ' + phase, pinfo.name + ' — ' + pinfo.desc, pinfo.color || '#7dffb0', 2.6);
+    showBlackout('WARNING', 'PHASE ' + phase + ' — ' + pinfo.name, pinfo.desc, 1500);
+    if (B.ds) B.ds.phaseLog.push(phase);
+    addDmgText(boss.x, boss.depth, 240, 'PHASE ' + phase + ' — ' + pinfo.name, pinfo.color || '#7dffb0', true, 24);
+  }
+
+  function tryUnion(auto) {
+    if (B.mode !== 'doomsday' || !B.active || B.phase !== 'fight' || !B.ds) return false;
+    const boss = B.boss;
+    if (!boss || boss.dead) return false;
+    if (B.ds.joint < 100) {
+      if (!auto) { playSfx('error', 200); const hv = activeHero(); if (hv) addDmgText(hv.x, hv.depth, 150, '합동 게이지 충전 중', '#b8ffda', false, 13); }
+      return false;
+    }
+    const ds = B.ds;
+    ds.joint = 0; ds.cycles += 1; ds.jointCount += 1;
+    const cyc = ds.cycles;
+    showBanner('ALL HEROES ASSEMBLE', '합동 공격 — 참전 영웅 ' + ds.total + '명 총공세! (CYCLE ' + cyc + ')', 1.7);
+    evBanner('JOINT ATTACK — CYCLE ' + cyc, '전 영웅 합동 공격!', '#7dffb0', 2.0);
+    showPhaseToast('<small>DOOMSDAY CYCLE ' + cyc + '</small>합동 공격 — 어벤져스 · 판타스틱 4 · X-MEN 총공세!');
+    flashScreen('#7dffb0', 0.32); edgeFlash('#7dffb0', 1); addShake(22); vibrate(4);
+    playSfx('ultCastSfx'); playSfx('explodeSfx', 90);
+    B.heroes.forEach(function (h, i) {
+      if (!h || !h.alive || !h.stats) return;
+      schedule(0.06 + i * 0.09, function () {
+        if (!B.active || B.phase !== 'fight' || !B.boss || B.boss.dead) return;
+        const col = h.cfg.glow || '#9fe8ff';
+        addEffect({ kind: 'ring', x: clamp(B.boss.x + rand(-90, 90), 40, B.worldLen - 40), depth: B.boss.depth, z: 0, r: 150, life: 0.4, color: col, big: false });
+        damageEnemy(B.boss, h.stats.atk * 1.8, { src: 'union', ult: true, ignoreShield: true, color: col, hitstop: 0.03, shake: 6 });
+      });
+    });
+    const roster = ds.roster || [];
+    roster.forEach(function (m, i) {
+      schedule(0.18 + i * 0.06, function () {
+        if (!B.active || B.phase !== 'fight' || !B.boss || B.boss.dead) return;
+        const bx = clamp(B.boss.x + rand(-120, 120), 60, B.worldLen - 60);
+        const bd = clamp(B.boss.depth + rand(-0.16, 0.16), 0.22, 0.86);
+        addEffect({ kind: 'explosion', x: bx, depth: bd, z: rand(60, 140), r: 90, life: 0.34, color: m.glow });
+        if (i % 2 === 0) addEffect({ kind: 'beam', x: clamp(B.boss.x - 420, 40, B.worldLen - 40), depth: bd, z: 64, dir: 1, len: 520, w: 26, life: 0.26, color: m.glow, big: false });
+        damageEnemy(B.boss, (m.atk || 0) * 2.2, { src: 'union', ult: true, ignoreShield: true, color: m.glow, hitstop: 0.015, shake: 3 });
+      });
+    });
+    doomsdayJointEffect(boss);
+    return true;
+  }
+
+  function onDoomsdayBossDefeated(e) {
+    B.phase = 'bossDeath'; B.timeScale = 0.32; B.victoryT = 3.0;
+    B.isBossIntro = false;
+    endBossIntroOverlay();
+    B.enemies.forEach(function (en) { if (en !== e && !en.dead) { en.dead = true; en.deadT = 0; } });
+    B.projectiles = B.projectiles.filter(function (p) { return p.owner === 'player'; });
+    B.areas = B.areas.filter(function (ar) { return ar.owner === 'player'; });
+    playSfx('bossDown'); playSfx('explodeSfx', 150); playSfx('winFanfare', 650);
+    addShake(34); flashScreen('#ffffff', 0.92); vibrate(5); edgeFlash('#7dffb0', 1);
+    B.legendaryDrop = true; B.ultKills = 0;
+    el['boss-hp-fill'].style.width = '0%';
+    showBanner('FINAL DOOM DOWN', 'DOOMSDAY — 최후의 결전 종료', 2.4);
+    evBanner('FINAL DOOM DEFEATED', '모든 차원의 종말이 막혔다!', '#7dffb0', 2.8);
+    showPhaseToast('<small>DOOMSDAY — FINAL EVENT</small>👑 FINAL DOOM 격파! CYCLE ' + (B.ds ? B.ds.cycles : 0));
+    for (let k = 0; k < 8; k++) {
+      const bx = e.x + rand(-220, 220), bd = e.depth + rand(-0.14, 0.14);
+      addEffect({ kind: 'explosion', x: bx, depth: bd, z: rand(60, 260), r: rand(180, 320), life: 0.78, color: k % 2 ? '#7dffb0' : '#c084fc' });
+      addEffect({ kind: 'ring', x: bx, depth: bd, z: 0, r: 380, life: 0.85, color: k % 3 === 0 ? '#ffffff' : '#7dffb0', big: true });
+    }
+    addEffect({ kind: 'crater', x: e.x, depth: e.depth, z: 0, r: 220, life: 2.8, color: '#7dffb0' });
+    addEffect({ kind: 'impact', x: e.x, depth: e.depth, z: 20, r: 320, life: 0.6, color: '#b8ffda' });
+    addEffect({ kind: 'legendaryDrop', x: e.x, depth: e.depth, z: 0, r: 150, life: 2.2, color: '#7dffb0' });
+    spawnSparks(e.x, e.depth, 140, '#b8ffda', 64, 640, { up: 220 });
+    if (B.ev) B.ev.totalTriggered.bossVictory = (B.ev.totalTriggered.bossVictory || 0) + 1;
+    if (A) { A.duck(false); A.setBossTheme(null); A.setTrack('victory', true); }
+  }
+
+  function finishDoomsday() {
+    if (B.resultShown) return { ok: true, already: true };
+    B.resultShown = true; B.phase = 'result';
+    const rw = buildRewards(true);
+    rw.doomsdayCleared = true; rw.dsCycles = B.ds ? B.ds.cycles : 0; rw.dsTime = (typeof elapsedSec === 'function') ? elapsedSec() : 0;
+    const res = Save.applyBattleRewards(rw);
+    showResult(true, res, rw);
+    return { ok: true, res: res, rw: rw };
   }
 
   /* ===================== 적 / 보스 ===================== */
@@ -1753,8 +2548,23 @@
       else if (opts.src === 'skill' || opts.src === 'support') { d *= 0.65; shieldBlock = true; }
     }
     if (e.air && opts.src === 'basic' && h && (h.id === 'captain' || h.id === 'thor')) d *= 0.6;
+    // [v3.2] DOOMSDAY — FINAL DOOM 페이즈별 방어(둠 아머 · 코스믹 배리어 · 스태거)
+    if (e.isBoss && e.cfg && e.cfg.dsBoss) {
+      if (e.dsPhase === 1 && !e.dsArmorBreak) d *= (e.cfg.dsArmor != null ? e.cfg.dsArmor : 0.5);
+      else if (e.dsPhase === 2 && e.dsBarrier > 0) d *= 0.6;
+      if (e.dsStaggerT > 0) d *= (e.cfg.dsStaggerMul || 1.3);
+    }
     d = Math.max(1, Math.round(d));
     e.hp -= d;
+    if (e.isBoss && e.cfg && e.cfg.dsBoss && e.dsPhase === 2 && e.dsBarrier > 0) {
+      e.dsBarrier = Math.max(0, e.dsBarrier - d);
+      if (e.dsBarrier <= 0) {
+        e.dsBarrierCd = 18;
+        addDmgText(e.x, e.depth, 230, '코스믹 배리어 붕괴!', '#c084fc', true, 18);
+        evBanner('BARRIER BREAK', '코스믹 배리어 붕괴 — 총공세!', '#c084fc', 1.4);
+        playSfx('shield', 90);
+      }
+    }
     e.hitFlash = 0.14;
     B.damageDealt += d;
     B.stats.hits++;
@@ -1867,6 +2677,7 @@
   function onBossDefeated(e) {
     if (e.random) { onRandomBossDefeated(e); return; }
     if (B.mode === 'infinity') { onInfinityBossDefeated(e); return; }
+    if (B.mode === 'doomsday') { onDoomsdayBossDefeated(e); return; }
     B.phase = 'bossDeath'; B.victoryT = 2.3; B.timeScale = 0.4;
     B.isBossIntro = false;
     endBossIntroOverlay();
@@ -2191,6 +3002,7 @@
       showPhaseToast('<small>SOUL STONE</small>체력 회복 및 부활 — 소울 리바이브! (회복 ' + healed + ' · 부활 ' + revived + ')');
       playSfx('evolve');
     }
+    doomsdayStoneSynergy(id);
     refreshStoneUI();
     return true;
   }
@@ -2571,9 +3383,11 @@
     const ahb = activeHero();
     boss.atk = (boss.baseAtk || boss.atk) * ((ahb && ahb.id === 'irondoom' && Math.abs(ahb.x - boss.x) < 280) ? 0.85 : 1) * (B.enemyWeaken > 0 ? 0.5 : 1);
     const frac = boss.hp / boss.maxHp;
-    const isIw = !!(boss.cfg && boss.cfg.iw);
-    // INFINITY WAR 빌런 보스: 체력 30% 이하에서 2차 페이즈 변신
-    const phase = isIw ? (frac > 0.30 ? 1 : 2) : (frac > 0.70 ? 1 : frac > 0.40 ? 2 : frac > 0.10 ? 3 : 4);
+    const isDs = !!(boss.cfg && boss.cfg.dsBoss);
+    const isIw = !isDs && !!(boss.cfg && boss.cfg.iw);
+    // INFINITY WAR 빌런 보스: 체력 30% 이하에서 2차 페이즈 변신 / DOOMSDAY FINAL DOOM: 3페이즈(66%·33%)
+    const dsCuts = (DATA.UNIVERSE && DATA.UNIVERSE.DOOMSDAY && DATA.UNIVERSE.DOOMSDAY.phaseCuts) || [0.66, 0.33];
+    const phase = isDs ? (frac > dsCuts[0] ? 1 : frac > dsCuts[1] ? 2 : 3) : (isIw ? (frac > 0.30 ? 1 : 2) : (frac > 0.70 ? 1 : frac > 0.40 ? 2 : frac > 0.10 ? 3 : 4));
     if (phase > boss.phase) {
       boss.phase = phase;
       boss.actionT = 1.5;
@@ -2585,7 +3399,10 @@
       addShake(18); flashScreen(phase === 4 ? '#ff5c7a' : '#ffd166', 0.35);
       addEffect({ kind: 'ring', x: boss.x, depth: boss.depth, z: 0, r: 420, life: 0.5, color: (pinfo.color || '#ffd166'), big: true });
       playSfx('bossAlarm', 300);
-      if (isIw) {
+      if (isDs) {
+        // DOOMSDAY — 페이즈별 외형(색·크기)·패턴 변화 + 페이즈별 공략 요소
+        doomsdayPhaseChange(boss, phase);
+      } else if (isIw) {
         // 2차 페이즈 변신 — 거대화 · 색·광채 변화 · 강한 화면 흔들림 · 변신 연출
         boss.enraged = true; boss.phase2 = true; boss.actionT = 2.0; boss.patternIdx = 0;
         if (B.iwStats) B.iwStats.phase2 += 1;
@@ -2639,7 +3456,7 @@
     boss.actionT -= dt * (phase === 3 ? 1.25 : phase === 4 ? 1.5 : 1) * (B.enemyWeaken > 0 ? 0.55 : 1);
     if (boss.actionT <= 0 && !boss.charge) {
       chooseBossPattern(boss, phase);
-      const baseIv = bossInterval(phase);
+      const baseIv = isDs ? (phase === 1 ? 2.5 : phase === 2 ? 2.1 : 1.6) : bossInterval(phase);
       boss.actionT = (isIw ? Math.max(1.3, baseIv * (phase === 2 ? 0.8 : 0.95) * (B.enemyWeaken > 0 ? 1.8 : 1)) : baseIv) + rand(-0.15, 0.15);
     }
   }
@@ -3251,6 +4068,11 @@
         if (u.heroId === 'irondoom' && u.fired && u.pulses < 3) {
           if (u.t >= u.nextPulse) { u.pulses++; executeUltPulse(u); u.nextPulse += 0.28; }
         }
+        if (isUniHero(u.heroId) && u.fired) {
+          const cfgU = DATA.HEROES_DB[u.heroId];
+          const maxP = (cfgU && cfgU.ultPulses ? cfgU.ultPulses : 4) - 1;
+          if (u.pulses < maxP && u.t >= u.nextPulse) { u.pulses++; executeUltPulse(u); u.nextPulse += 0.26; }
+        }
         if (u.t >= u.dur) {
           B.ultAnim = null; B.cam.zoomTarget = 1; B.timeScale = 1; B.lastUltEndT = B.time;
           const h = activeHero(); if (h) { h.anim = 'IDLE'; h.animDur = 0; }
@@ -3340,6 +4162,8 @@
           B.infTimer = aliveCount > 0 ? 3.0 : 1.6;
         }
         if (B.waveRewardArmed && aliveCount === 0 && B.infWave > 0) { B.waveRewardArmed = false; waveRewardEvent(); }
+      } else if (B.mode === 'doomsday') {
+        updateDoomsday(dt);
       }
     } else if (B.phase === 'victory' || B.phase === 'bossDeath' || B.phase === 'defeat') {
       B.victoryT -= realDt;
@@ -3365,6 +4189,14 @@
       updateCamera(dt);
       if (B.victoryT <= 0) {
         if (B.phase === 'defeat') finishDefeat();
+        else if (B.phase === 'bossDeath' && B.mode === 'doomsday') {
+          if (!B.ds || !B.ds.endingStarted) {
+            if (B.ds) B.ds.endingStarted = true;
+            B.phase = 'finale';
+            if (global.UniverseUI && global.UniverseUI.playEnding) global.UniverseUI.playEnding(function () { finishDoomsday(); });
+            else finishDoomsday();
+          }
+        }
         else if (B.phase === 'bossDeath' && B.mode === 'infinity' && B.iwFinalPending) {
           if (!B.iwFinalStarted) {
             B.iwFinalStarted = true; B.phase = 'finale';
@@ -3448,6 +4280,18 @@
         rw.items.push(rollItemSpec(10 + n, true));
         rw.items.push(rollItemSpec(8 + n, false));
       } else { rw.gold = 60; rw.exp = 60; }
+    } else if (B.mode === 'doomsday') {
+      const DS = (DATA.UNIVERSE && DATA.UNIVERSE.DOOMSDAY) || { rewards: { gold: 50000, exp: 12000, evo: 40, core: 30, shards: 50 } };
+      const rb = DS.rewards;
+      if (victory) {
+        rw.gold = rb.gold; rw.exp = rb.exp; rw.evo = rb.evo; rw.core = rb.core; rw.shards = rb.shards;
+        rw.items.push({ slot: DATA.SLOTS[Math.floor(Math.random() * DATA.SLOTS.length)].id, rarity: 'mythic', lvl: 90, enh: 0 });
+        rw.items.push({ slot: 'accessory', rarity: 'mythic', lvl: 95, enh: 2 });
+        rw.dsCycles = B.ds ? B.ds.cycles : 0; rw.dsTime = elapsedSec();
+        rw.dsJoints = B.ds ? B.ds.jointCount : 0; rw.dsPhases = B.ds ? B.ds.phaseLog.slice() : [];
+      } else {
+        rw.gold = Math.round(rb.gold * 0.1); rw.exp = Math.round(rb.exp * 0.15);
+      }
     } else if (B.mode === 'infinity') {
       const stg = B.stage || {};
       const rwBase = stg.rewards || { gold: 600, exp: 240, evo: 2, core: 1, shards: 4 };
@@ -3527,6 +4371,7 @@
     if (B.mode === 'stage') { sub = (win ? '스테이지 클리어 — ' : '작전 실패 — ') + B.stageId + ' ' + B.stage.name; }
     else if (B.mode === 'infinity') { sub = (win ? (B.iwFinal ? 'THE FINAL SNAP — 최종 결전 완료' : ('STAGE ' + B.stage.num + ' 클리어 — ')) : '작전 실패 — ') + (B.stage.title || B.stage.name || ''); }
     else if (B.mode === 'boss') { sub = win ? 'DESTROYER 격파!' : '보스 도전 실패'; }
+    else if (B.mode === 'doomsday') { sub = win ? 'DOOMSDAY — 최후의 결전 완료 · FINAL DOOM 격파!' : '작전 실패 — FINAL DOOM'; }
     else { title = 'WAVE ' + B.infWave; sub = '무한 웨이브 종료'; }
 
     let html = '';
@@ -3536,6 +4381,7 @@
     if (win) html += '<div class="victory-ceremony-badge">🏆 VICTORY CEREMONY · 보상 세레모니' + (B.legendaryDrop ? ' · ⭐ LEGENDARY DROP' : '') + '</div>';
     if (B.mode === 'boss' && win) html += '<div class="boss-result-badge">💀 BOSS DEFEATED — DESTROYER</div>';
     if (B.mode === 'infinity' && win) html += '<div class="boss-result-badge iw">💎 ' + ((B.stage.boss && DATA.INFINITY.BOSSES[B.stage.boss.type]) ? DATA.INFINITY.BOSSES[B.stage.boss.type].name : 'BOSS') + ' 격파 — ' + (B.stage.title || '') + '</div>';
+    if (B.mode === 'doomsday' && win) html += '<div class="boss-result-badge" style="border-color:rgba(125,255,176,.6);color:#b8ffda;background:rgba(125,255,176,.12)">👑 FINAL DOOM 격파 — CYCLE ' + (rw.dsCycles || 0) + ' · ' + timeStr + '</div>';
     html += '<div class="result-stats">';
     html += '<div class="result-stat"><span>처치 수</span><b>' + rw.kills + '</b></div>';
     html += '<div class="result-stat"><span>최대 콤보</span><b>' + rw.maxCombo + '</b></div>';
@@ -3581,6 +4427,11 @@
     if (res.unlockedChapter) html += '<div class="unlock-note">🔓 CHAPTER ' + res.unlockedChapter + ' 개방! — 스테이지 ' + res.unlockedChapter + '-1 도전 가능</div>';
     if (res.unlockedStageId) html += '<div class="unlock-note">🔓 스테이지 ' + res.unlockedStageId + ' 해금!</div>';
     if (res.unlockedInfinity) html += '<div class="unlock-note iw">💎 STAGE ' + res.unlockedInfinity.replace('iw-', '') + ' 개방! — 인피니티 워에서 도전 가능</div>';
+    if (res.stoneReward && res.stoneReward.id && DATA.INFINITY && DATA.INFINITY.STONES[res.stoneReward.id]) { const SS = DATA.INFINITY.STONES[res.stoneReward.id]; html += '<div class="unlock-note iw">💎 ' + SS.name + ' ' + (res.stoneReward.added ? '획득! — 스톤 능력 「' + SS.abilityName + '」 해금' : '이미 보유 중') + '</div>'; }
+    if (res.joinedHeroes && res.joinedHeroes.length) html += '<div class="unlock-note iw">🦸 신규 영웅 합류 — ' + res.joinedHeroes.map(function (h) { return h.name; }).join(' · ') + '</div>';
+    if (res.partUnlocked) { const PP = DATA.UNIVERSE && DATA.UNIVERSE.PART_BY_NUM && DATA.UNIVERSE.PART_BY_NUM[res.partUnlocked]; html += '<div class="unlock-note iw">🌌 ' + (PP ? (PP.title + ' · ' + PP.subtitle + ' 개방! — ' + PP.name) : ('PART ' + res.partUnlocked + ' 개방!')) + '</div>'; }
+    if (res.doomsdayOpened) html += '<div class="unlock-note iw">👑 PART 4 DOOMSDAY — FINAL EVENT 개방! 전 영웅이 집결하라!</div>';
+    if (res.doomsdayCleared) html += '<div class="unlock-note iw">🏆 HEROES UNIVERSE CAMPAIGN COMPLETE — DOOMSDAY 클리어! (CYCLE ' + (res.dsCycles != null ? res.dsCycles : '-') + ')</div>';
     if (res.finalSnapOpened) html += '<div class="unlock-note iw">🌌 INFINITY EVENT — THE FINAL SNAP 개방! 6보석이 모두 모였다!</div>';
     if (res.eventCleared) html += '<div class="unlock-note iw">🏆 INFINITY EVENT COMPLETE — THE FINAL SNAP 클리어!</div>';
     if (res.newBest) html += '<div class="unlock-note">🏆 신기록! ' + res.newBest + '</div>';
@@ -3664,7 +4515,7 @@
     if (el['joy-knob']) el['joy-knob'].style.transform = 'translate(0px,0px)';
     const overlay = el['battle-overlay'];
     overlay.innerHTML = '<div class="result-panel pause-panel"><h3>일시정지</h3>' +
-      '<p class="muted">' + (B.stage ? B.stageId + ' ' + B.stage.name : (B.mode === 'boss' ? '보스 도전 — DESTROYER' : '무한 웨이브')) + '</p>' +
+      '<p class="muted">' + (B.mode === 'doomsday' ? 'DOOMSDAY — FINAL DOOM' : (B.stage ? B.stageId + ' ' + B.stage.name : (B.mode === 'boss' ? '보스 도전 — DESTROYER' : '무한 웨이브'))) + '</p>' +
       '<button class="btn primary" data-p="resume">계속하기</button>' +
       '<button class="btn ghost" data-p="restart">다시 시작</button>' +
       '<button class="btn danger" data-p="quit">전투 포기 (메인 메뉴)</button></div>';
@@ -3735,7 +4586,18 @@
     else if (B.mode === 'wave') prog = 0;
     else prog = 1;
     setWidth(el['hud-progress-fill'], prog * 100);
-    setText(el['hud-progress-label'], B.mode === 'boss' ? 'BOSS' : B.mode === 'wave' ? '∞' : Math.round(prog * 100) + '%');
+    setText(el['hud-progress-label'], B.mode === 'boss' ? 'BOSS' : B.mode === 'doomsday' ? 'FINAL' : B.mode === 'wave' ? '∞' : Math.round(prog * 100) + '%');
+    if (B.mode === 'doomsday' && B.ds) {
+      setWidth(el['union-gauge'], B.ds.joint);
+      const uReady = B.ds.joint >= 99.5 && B.phase === 'fight';
+      setClass(el['btn-union'], 'ready', uReady);
+      setText(el['union-cd'], uReady ? '' : Math.floor(B.ds.joint) + '%');
+      setClass(el['union-cd'], 'show', !uReady);
+      if (el['hud-ds-cycle']) {
+        const cycTxt = 'CYCLE ' + (B.ds.cycles || 0) + ' / 8 · JOINT ' + Math.floor(B.ds.joint) + '% · 참전 ' + B.ds.total + '명';
+        if (el['hud-ds-cycle'].textContent !== cycTxt) el['hud-ds-cycle'].textContent = cycTxt;
+      }
+    }
 
     // 팀 체력
     let hp = 0, mx = 0;
@@ -3975,7 +4837,7 @@
 
   function chapterTheme() {
     const TH = DATA.CHAPTER_THEMES || {};
-    if (B.mode === 'infinity' && B.iwTheme && TH[B.iwTheme]) return TH[B.iwTheme];
+    if (B.iwTheme && TH[B.iwTheme]) return TH[B.iwTheme];
     return TH[B.chapter] || TH[1] || {
       sky: ['#050916', '#141a38', '#3d1f3a', '#6a2f2a'], moonRGB: '255,90,60', moonSolid: 'rgba(255,150,120,0.5)',
       skyFar: '#0b1228', winFar: 'rgba(255,190,120,0.35)', skyMid: '#111a30', winMid: 'rgba(255,210,120,0.55)',
@@ -5880,6 +6742,30 @@
       return true;
     },
     setBossPhase2: function () { if (B.boss) { B.boss.hp = Math.max(1, Math.round(B.boss.maxHp * 0.28)); } return true; },
+    // ===== v3.2 UNIVERSE / DOOMSDAY 테스트 훅 =====
+    union: function () { return tryUnion(); },
+    setJoint: function (v) { if (B.ds) B.ds.joint = clamp(v, 0, 100); return true; },
+    skipEnding: function () {
+      if (global.UniverseUI && global.UniverseUI.skipEnding) { const okk = global.UniverseUI.skipEnding(); if (okk) return true; }
+      if (B.phase === 'finale') { finishDoomsday(); return true; }
+      return false;
+    },
+    dsInfo: function () {
+      const boss = B.boss;
+      return JSON.parse(JSON.stringify({
+        mode: B.mode, phase: B.phase, cycles: B.ds ? B.ds.cycles : 0, joint: B.ds ? B.ds.joint : 0,
+        jointCount: B.ds ? B.ds.jointCount : 0, total: B.ds ? B.ds.total : 0, roster: B.ds ? B.ds.roster.map(function (m) { return m.name; }) : [],
+        boss: boss ? { name: boss.cfg && boss.cfg.name, hp: boss.hp, maxHp: boss.maxHp, phase: boss.phase, dsPhase: boss.dsPhase || 1, armorBreak: !!boss.dsArmorBreak, armorT: boss.dsArmorT || 0, barrier: boss.dsBarrier || 0, stagger: boss.dsStaggerT || 0, scale: boss.cfg && boss.cfg.scale, coreCol: boss.cfg && boss.cfg.coreCol, dead: !!boss.dead } : null,
+        endingStarted: B.ds ? !!B.ds.endingStarted : false, resultShown: !!B.resultShown,
+        unionBtnVisible: el['btn-union'] ? el['btn-union'].classList.contains('show') : false,
+        stageTheme: B.iwTheme, hudTag: el['hud-mode-tag'] ? el['hud-mode-tag'].textContent : '', hudName: el['hud-stage-name'] ? el['hud-stage-name'].textContent : '',
+        bgm: A && A.nowPlaying ? A.nowPlaying() : null
+      }));
+    },
+    doomsdayStart: function () { return start({ mode: 'doomsday', stageId: 'doomsday' }); },
+    forceBossHp: function (pct) { if (B.boss) { B.boss.hp = Math.max(1, Math.round(B.boss.maxHp * pct)); } return true; },
+    bossHpPct: function () { return B.boss ? Math.round(B.boss.hp / B.boss.maxHp * 1000) / 10 : 0; },
+    refreshUnionBtn: function () { if (el['btn-union']) el['btn-union'].classList.toggle('show', B.mode === 'doomsday'); return true; },
     iwInfo: function () {
       return JSON.parse(JSON.stringify({
         mode: B.mode, stageId: B.stageId, iwTheme: B.iwTheme, iwFinal: B.iwFinal, phase: B.phase,
@@ -5897,6 +6783,7 @@
   global.GameBattle = {
     start: start, stop: stop, pause: pause, resume: resume,
     castStone: tryStone, finishFinalSnap: finishFinalSnapEvent, refreshStoneUI: refreshStoneUI,
+    tryUnion: tryUnion, finishDoomsday: finishDoomsday,
     debug: debug,
     get state() { return B; },
     isActive: function () { return B.active; }

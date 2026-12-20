@@ -52,6 +52,10 @@
       heroes[id] = { owned: true, level: 1, exp: 0, evolution: 1, skillLv: [1, 1, 1, 1, 1] };
       shards[id] = 10;
     });
+    // [v3.2 UNIVERSE] 판타스틱 4 · X-MEN 신규 영웅은 파트 개방 시 순차 합류(기본 잠김)
+    if (D.UNIVERSE && D.UNIVERSE.NEW_HERO_IDS) {
+      D.UNIVERSE.NEW_HERO_IDS.forEach(function (id) { if (heroes[id]) heroes[id].owned = false; });
+    }
     return {
       game: 'HEROES_ROL', version: SAVE_VERSION,
       createdAt: Date.now(), updatedAt: Date.now(),
@@ -74,8 +78,103 @@
         vibrate: true, autoAim: true, autoAdvance: true, autoAttack: false, render3d: true, battleCam: 'wide'
       },
       infinity: { cleared: {}, stones: {}, eventSeen: false, eventCleared: false, eventClearedAt: null, totalStoneGrants: 0 },
+      // [v3.2 UNIVERSE] 4부작 캠페인 진행(추가 필드) — 기존 progress.cleared 를 그대로 쓰고 DOOMSDAY 기록만 보관
+      universe: { doomsday: { cleared: false, clearedAt: null, count: 0, bestTime: null, bestCycles: null }, heroesJoined: {} },
       v2Seen: false
     };
+  }
+
+  /* ---------------- v3.2 UNIVERSE 캠페인 도우미 ---------------- */
+  function uniCfg() { return D.UNIVERSE || null; }
+  function isNewHeroId(id) { const U = uniCfg(); return !!(U && U.NEW_HERO_IDS && U.NEW_HERO_IDS.indexOf(id) >= 0); }
+  function chapterCompleteIn(cleared, chId) {
+    const ch = D.CHAPTERS_DB[chId - 1];
+    if (!ch || !Array.isArray(ch.stages) || !ch.stages.length) return false;
+    for (let i = 0; i < ch.stages.length; i++) if (!cleared[ch.stages[i].id]) return false;
+    return true;
+  }
+  function partRange(partNum) {
+    const U = uniCfg();
+    if (!U) return [1, 6];
+    if (partNum === 1) return [1, 30];
+    if (partNum === 2) return [31, 35];
+    if (partNum === 3) return [36, 40];
+    return [41, 40];
+  }
+  function partUnlockedIn(cleared, partNum) {
+    if (partNum <= 1) return true;
+    if (partNum === 2) return chapterCompleteIn(cleared, 30);
+    if (partNum === 3) return chapterCompleteIn(cleared, 35);
+    if (partNum === 4) return chapterCompleteIn(cleared, 40);
+    return false;
+  }
+  function syncUniverseUnlocks(s) {
+    const U = uniCfg(); if (!U || !s || !s.progress) return;
+    const cleared = s.progress.cleared || {};
+    if (!s.universe || typeof s.universe !== 'object') s.universe = { doomsday: { cleared: false, clearedAt: null, count: 0, bestTime: null, bestCycles: null }, heroesJoined: {} };
+    if (!s.universe.doomsday) s.universe.doomsday = { cleared: false, clearedAt: null, count: 0, bestTime: null, bestCycles: null };
+    if (!s.universe.heroesJoined) s.universe.heroesJoined = {};
+    U.NEW_HERO_IDS.forEach(function (id) {
+      const part = U.HERO_UNLOCK_PART[id] || 0;
+      if (part && partUnlockedIn(cleared, part) && s.heroes[id]) s.heroes[id].owned = true;
+    });
+  }
+  function isChapterComplete(chId) { return !!(state && chapterCompleteIn(state.progress.cleared || {}, parseInt(chId, 10))); }
+  function isPartUnlocked(partNum) {
+    if (!state) return partNum <= 1;
+    if (partNum <= 1) return true;
+    return partUnlockedIn(state.progress.cleared || {}, partNum);
+  }
+  function partProgress(partNum) {
+    const r = partRange(partNum); const cleared = (state && state.progress.cleared) || {};
+    let done = 0, total = 0;
+    for (let ch = r[0]; ch <= r[1]; ch++) {
+      const c = D.CHAPTERS_DB[ch - 1]; if (!c || !c.stages) continue;
+      c.stages.forEach(function (st) { total++; if (cleared[st.id]) done++; });
+    }
+    return { done: done, total: total, pct: total ? Math.round(done / total * 100) : 0 };
+  }
+  function partLockReason(partNum) {
+    const U = uniCfg(); const p = U && U.PART_BY_NUM && U.PART_BY_NUM[partNum];
+    const prev = { 2: 'PART 1 (CHAPTER 30)', 3: 'PART 2 (CHAPTER 35)', 4: 'PART 3 (CHAPTER 40)' }[partNum] || '';
+    const prog = partProgress(partNum - 1);
+    return '🔒 PART ' + partNum + ' 개방 조건 — ' + prev + ' 클리어 필요 (현재 PART ' + (partNum - 1) + ' ' + prog.done + '/' + prog.total + ')';
+  }
+  function doomsdayLockReason() {
+    if (!state) return '🔒 PART 1~3 클리어 필요';
+    const parts = [];
+    [1, 2, 3].forEach(function (n) {
+      if (partUnlockedIn(state.progress.cleared || {}, n + 1)) return;
+      const pr = partProgress(n);
+      parts.push('PART ' + n + ' ' + (chapterCompleteIn(state.progress.cleared || {}, partRange(n)[1]) ? '완료' : ('미완료 ' + pr.done + '/' + pr.total)));
+    });
+    if (!parts.length) return '';
+    return '🔒 ' + parts.join(' · ') + ' — PART 1~3의 모든 챕터를 클리어하면 개방';
+  }
+  function isDoomsdayUnlocked() { return isPartUnlocked(4); }
+  function isHeroUnlocked(id) {
+    if (!isNewHeroId(id)) return true;
+    const U = uniCfg(); const part = U.HERO_UNLOCK_PART[id] || 0;
+    return part ? isPartUnlocked(part) : false;
+  }
+  function universeRoster() {
+    // [v3.2] DOOMSDAY 합동 공격 참전 영웅 — 보유 중인 모든 캠페인 영웅의 현재 육성 스탯
+    if (!state) return [];
+    const out = [];
+    D.PLAYABLE_HERO_IDS.forEach(function (id) {
+      const hs = state.heroes[id]; const cfg = D.HEROES_DB[id];
+      if (!hs || !hs.owned || !cfg) return;
+      const stats = heroStats(id);
+      if (!stats) return;
+      out.push({ id: id, name: cfg.name, atk: stats.atk, hp: stats.maxHp, level: hs.level || 1, color: cfg.color || '#7fd8ff', glow: cfg.glow || '#9fe8ff', group: cfg.group || 'avengers' });
+    });
+    return out;
+  }
+  function ensureUniverse() {
+    if (!state.universe || typeof state.universe !== 'object') state.universe = { doomsday: { cleared: false, clearedAt: null, count: 0, bestTime: null, bestCycles: null }, heroesJoined: {} };
+    if (!state.universe.doomsday) state.universe.doomsday = { cleared: false, clearedAt: null, count: 0, bestTime: null, bestCycles: null };
+    if (!state.universe.heroesJoined) state.universe.heroesJoined = {};
+    return state.universe;
   }
 
   let state = null;
@@ -623,6 +722,25 @@
       s.infinity.eventClearedAt = (typeof ri.eventClearedAt === 'number' && isFinite(ri.eventClearedAt)) ? ri.eventClearedAt : null;
       s.infinity.totalStoneGrants = clamp(int(ri.totalStoneGrants, 0), 0, 999);
     }
+    // [v3.2 UNIVERSE] DOOMSDAY 기록(추가 필드) 보존 — 없으면 기본값
+    if (raw.universe && typeof raw.universe === 'object') {
+      const ru = raw.universe;
+      if (ru.doomsday && typeof ru.doomsday === 'object') {
+        const rd = ru.doomsday;
+        s.universe.doomsday = {
+          cleared: rd.cleared === true,
+          clearedAt: (typeof rd.clearedAt === 'number' && isFinite(rd.clearedAt)) ? rd.clearedAt : null,
+          count: clamp(int(rd.count, 0), 0, 99999),
+          bestTime: (typeof rd.bestTime === 'number' && isFinite(rd.bestTime)) ? rd.bestTime : null,
+          bestCycles: (typeof rd.bestCycles === 'number' && isFinite(rd.bestCycles)) ? rd.bestCycles : null
+        };
+      }
+      if (ru.heroesJoined && typeof ru.heroesJoined === 'object') {
+        D.PLAYABLE_HERO_IDS.forEach(function (id) { if (ru.heroesJoined[id] === true) s.universe.heroesJoined[id] = true; });
+      }
+    }
+    // 파트 개방 상태에 따른 신규 영웅 합류(보유 처리) — 기존 7영웅·육성 데이터는 건드리지 않는다.
+    syncUniverseUnlocks(s);
     return s;
   }
 
@@ -1087,6 +1205,9 @@
       const parts = String(rw.stageId).split('-');
       const chNum = parseInt(parts[0], 10) || 1;
       const num = parseInt(parts[1], 10) || 1;
+      const U = uniCfg();
+      const joinedBefore = {}; D.PLAYABLE_HERO_IDS.forEach(function (id) { joinedBefore[id] = !!(state.heroes[id] && state.heroes[id].owned); });
+      const partBefore = {}; [2, 3, 4].forEach(function (n) { partBefore[n] = partUnlockedIn(state.progress.cleared || {}, n); });
       // 순번 해금 알림 판정 — 클리어 기록 반영 직전 상태 기준
       const nextSame = num < 10 ? (chNum + '-' + (num + 1)) : ((chNum + 1) + '-1');
       const nextSameStage = D.STAGES_DB[nextSame];
@@ -1108,6 +1229,33 @@
       if (num === 10) {
         const nxtCh = chNum + 1;
         if (nxtCh <= (D.PLAYABLE_CHAPTER_MAX || 6) && !wasNextChapterOpen && isChapterUnlocked(nxtCh)) out.unlockedChapter = nxtCh;
+      }
+      // [v3.2 UNIVERSE] 챕터 보스(10스테이지) 첫 클리어 — 인피니티 스톤·스톤 능력 순차 해금 + 파트 개방/영웅 합류
+      if (U) {
+        if (num === 10 && out.firstClear && U.STONE_CHAPTERS[chNum]) {
+          const sid = U.STONE_CHAPTERS[chNum];
+          const sr = grantStone(sid);
+          out.stoneReward = { id: sid, added: !!sr.added, duplicate: !!sr.duplicate };
+        }
+        if (num === 10) {
+          ensureUniverse();
+          syncUniverseUnlocks(state);
+          const joined = [];
+          D.PLAYABLE_HERO_IDS.forEach(function (id) {
+            if (!joinedBefore[id] && state.heroes[id] && state.heroes[id].owned) {
+              state.universe.heroesJoined[id] = true;
+              const cfg = D.HEROES_DB[id];
+              joined.push({ id: id, name: cfg ? cfg.name : id, group: (cfg && cfg.group) || 'avengers' });
+            }
+          });
+          if (joined.length) out.joinedHeroes = joined;
+          [2, 3, 4].forEach(function (n) {
+            if (!partBefore[n] && partUnlockedIn(state.progress.cleared || {}, n)) {
+              out.partUnlocked = n;
+              if (n === 4) out.doomsdayOpened = true;
+            }
+          });
+        }
       }
     }
     if (rw.mode === 'boss' && rw.victory) {
@@ -1142,6 +1290,23 @@
       out.evo = rw.victory ? (rw.evo || 0) : 0;
       out.core = rw.victory ? (rw.core || 0) : 0;
       out.shards = rw.victory ? (rw.shards || 0) : 0;
+    }
+    if (rw.mode === 'doomsday') {
+      out.gold = rw.gold || 0; out.exp = rw.exp || 0;
+      out.evo = rw.victory ? (rw.evo || 0) : 0; out.core = rw.victory ? (rw.core || 0) : 0; out.shards = rw.victory ? (rw.shards || 0) : 0;
+      if (rw.victory) {
+        const u = ensureUniverse();
+        const d = u.doomsday;
+        d.count = (d.count || 0) + 1;
+        d.cleared = true;
+        if (d.clearedAt == null) d.clearedAt = Date.now();
+        if (rw.dsTime != null && (d.bestTime == null || rw.dsTime < d.bestTime)) d.bestTime = rw.dsTime;
+        if (rw.dsCycles != null && (d.bestCycles == null || rw.dsCycles < d.bestCycles)) d.bestCycles = rw.dsCycles;
+        p.bossClears += 1;
+        out.doomsdayCleared = true; out.campaignComplete = true;
+        out.dsCycles = rw.dsCycles != null ? rw.dsCycles : null;
+        out.dsTime = rw.dsTime != null ? rw.dsTime : null;
+      }
     }
     if (rw.mode === 'wave') {
       if ((rw.wave || 0) > p.bestWave) { p.bestWave = rw.wave || 0; out.newBest = '무한 웨이브 최고 기록'; }
@@ -1245,6 +1410,12 @@
     equipItem: equipItem, unequipItem: unequipItem, enhanceItem: enhanceItem,
     gainExp: gainExp, applyBattleRewards: applyBattleRewards,
     exportJSON: exportJSON, importJSON: importJSON, resetAll: resetAll,
+    // [v3.2 UNIVERSE] 4부작 캠페인
+    isPartUnlocked: isPartUnlocked, partProgress: partProgress, partLockReason: partLockReason,
+    isChapterComplete: isChapterComplete, isHeroUnlocked: isHeroUnlocked, isNewHeroId: isNewHeroId,
+    isDoomsdayUnlocked: isDoomsdayUnlocked, doomsdayLockReason: doomsdayLockReason,
+    universeRoster: universeRoster, syncUniverseUnlocks: function () { syncUniverseUnlocks(state); },
+    get universe() { return state ? ensureUniverse() : null; },
     // INFINITY WAR
     SAVE_VERSION: SAVE_VERSION,
     hasStone: hasStone, ownedStoneIds: ownedStoneIds, stonesCount: stonesCount, grantStone: grantStone,

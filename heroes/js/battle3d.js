@@ -141,6 +141,12 @@
     if (!T || !H3) return false;
     S.canvas = document.getElementById('battle3d-canvas');
     if (!S.canvas) return false;
+    // [v3.2] WebGL 미지원 기기 — THREE.WebGLRenderer 생성 전에 감지 (콘솔 에러 없이 2D 전투로 폴백)
+    try {
+      const probe = document.createElement('canvas');
+      const g = probe.getContext('webgl2') || probe.getContext('webgl') || probe.getContext('experimental-webgl');
+      if (!g) return false;
+    } catch (e) { return false; }
     try {
       S.renderer = new T.WebGLRenderer({ canvas: S.canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
     } catch (e) { try { S.renderer = null; } catch (e2) {} }
@@ -682,7 +688,7 @@
     S.time = B.time;
     S.stats.frames++;
     // 챕터별 배경·조명 테마 적용 (챕터 1~5 + INFINITY WAR 스테이지 테마)
-    const chap = (B.mode === 'infinity' && B.iwTheme) ? B.iwTheme : (B.chapter || 1);
+    const chap = B.iwTheme ? B.iwTheme : (B.chapter || 1);
     if (S.themeId !== chap) applyTheme(chap);
     // 품질 설정 반영
     const q = (B.quality || 'high');
@@ -769,7 +775,7 @@
       r.root.rotation.y = eFacing > 0 ? Math.PI / 2 : -Math.PI / 2;
       // 보스는 살짝 거대하게, 피격 시 스케일 펄스 (+ INFINITY WAR 2차 페이즈 변신 거대화)
       const flash = e.hitFlash > 0 ? 1 : 0;
-      const p2k = (e.isBoss && e.phase2) ? (1.16 + 0.03 * Math.sin(B.time * 8)) : 1;
+      const p2k = (e.isBoss && e.cfg && e.cfg.dsBoss) ? (1 + 0.16 * ((e.dsPhase || 1) - 1) + 0.02 * Math.sin(B.time * 8)) : ((e.isBoss && e.phase2) ? (1.16 + 0.03 * Math.sin(B.time * 8)) : 1);
       r.root.scale.setScalar(baseScale * (1 + flash * 0.025) * p2k);
       H3.animate(r, {
         anim: e.dead ? 'DEATH' : (e.launchT > 0 ? 'HIT' : (e.anim || 'IDLE')),
@@ -1137,8 +1143,15 @@
     };
   }
 
+  // [v3.2] 보스 페이즈 변화(외형/색) 시 3D 리그 재생성 요청
+  function refreshEnemy(id) {
+    try {
+      const r = S.enemyRigs.get(id);
+      if (r) { S.scene.remove(r.root); S.enemyRigs.delete(id); }
+    } catch (e) {}
+  }
   global.Battle3D = {
-    init: init, resize: resize, reset: reset, render: render, getInfo: getInfo,
+    init: init, resize: resize, reset: reset, render: render, getInfo: getInfo, refreshEnemy: refreshEnemy,
     available: function () { return init(); },
     isActive: function () { return S.supported && S.active; },
     _state: S

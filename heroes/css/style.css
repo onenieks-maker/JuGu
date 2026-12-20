@@ -1762,3 +1762,157 @@ button.btn { min-height: 44px; }
 .iwe-end-credit .credit-sub { font-family: "Barlow Condensed", sans-serif; letter-spacing: 0.14em; color: #9f8fd0; font-size: 11px; margin-top: 2px; }
 .iwe-end-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 4px; }
 .iwe-end-actions .btn { min-height: 46px; padding: 0 18px; }
+
+/* =====================================================================
+ * v3.2 UNIVERSE EXPANSION — PARTS / DOOMSDAY / 합동 공격 / 엔딩
+ * ===================================================================== */
+.menu-btn.doomsday {
+  border-color: rgba(125, 255, 176, 0.55);
+  background: linear-gradient(135deg, rgba(10, 44, 36, 0.95), rgba(48, 16, 60, 0.92));
+  box-shadow: 0 8px 24px rgba(125, 255, 176, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+.menu-btn.doomsday .mb-ico { background: rgba(125, 255, 176, 0.14); border-color: rgba(125, 255, 176, 0.5); filter: drop-shadow(0 0 8px rgba(125, 255, 176, 0.75)); }
+.menu-btn.doomsday b { color: #b8ffda; font-family: "Barlow Condensed", "Do Hyeon", sans-serif; letter-spacing: 0.06em; font-size: 17px; }
+.menu-btn.doomsday small { color: #b9e8d4; }
+.menu-btn.doomsday.locked { opacity: 0.78; }
+.menu-btn.doomsday.open { border-color: rgba(125, 255, 176, 0.85); box-shadow: 0 0 0 1px rgba(125, 255, 176, 0.3), 0 8px 26px rgba(125, 255, 176, 0.28); }
+
+/* ---- 작전 선택: PART 탭 ---- */
+.part-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-bottom: 10px; }
+@media (min-width: 760px) { .part-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; } }
+.part-tab {
+  position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+  min-height: 62px; padding: 9px 11px; border-radius: 12px; text-align: left;
+  border: 1.5px solid rgba(120, 175, 255, 0.25); background: rgba(10, 18, 34, 0.82);
+  color: #dfe9ff; transition: border-color .15s, box-shadow .15s, transform .12s;
+}
+.part-tab .pt-num { font-family: "Barlow Condensed", sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.16em; color: var(--cyan); }
+.part-tab .pt-name { font-family: "Do Hyeon", Pretendard, sans-serif; font-size: 16px; letter-spacing: 0.02em; line-height: 1.15; }
+.part-tab .pt-tag { font-size: 10px; color: #9fb3d6; }
+.part-tab .pt-state { font-size: 10px; font-weight: 700; color: #ffd166; margin-top: 2px; }
+.part-tab.active { border-color: var(--cyan); box-shadow: 0 0 0 1px rgba(69, 227, 255, 0.45), 0 8px 20px rgba(0, 0, 0, 0.35); background: linear-gradient(160deg, rgba(18, 44, 68, 0.95), rgba(12, 18, 34, 0.92)); }
+.part-tab.locked { opacity: 0.72; }
+.part-tab.locked .pt-num { color: #ffd166; }
+.part-tab.cleared .pt-state { color: #7dffb0; }
+.part-tab[data-part="4"] { border-color: rgba(125, 255, 176, 0.4); }
+.part-tab[data-part="4"].active { border-color: #7dffb0; box-shadow: 0 0 0 1px rgba(125, 255, 176, 0.45), 0 8px 20px rgba(0, 0, 0, 0.35); }
+.part-tab[data-part="4"] .pt-num { color: #7dffb0; }
+
+.part-hero { border-color: rgba(125, 190, 255, 0.3); }
+.part-hero.p2 { background: radial-gradient(120% 90% at 15% 0%, rgba(14, 78, 132, 0.5), rgba(10, 15, 32, 0.92) 62%); border-color: rgba(56, 189, 248, 0.4); }
+.part-hero.p3 { background: radial-gradient(120% 90% at 15% 0%, rgba(92, 66, 10, 0.5), rgba(10, 15, 32, 0.92) 62%); border-color: rgba(250, 204, 21, 0.4); }
+.part-hero.p4 { background: radial-gradient(120% 90% at 15% 0%, rgba(10, 66, 52, 0.58), rgba(10, 15, 32, 0.92) 62%); border-color: rgba(125, 255, 176, 0.45); }
+.part-hero .ph-title { font-family: "Do Hyeon", Pretendard, sans-serif; font-weight: 400; font-size: 24px; letter-spacing: 0.02em; }
+.part-hero .ph-title small { font-family: "Barlow Condensed", sans-serif; font-size: 13.5px; color: #9fd9ff; letter-spacing: 0.1em; margin-left: 6px; }
+.part-hero .ph-desc { font-size: 12.5px; color: #c3d2ea; line-height: 1.5; margin: 6px 0 8px; word-break: keep-all; }
+.part-hero .ph-progress { display: flex; flex-wrap: wrap; gap: 6px; }
+.ph-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 999px; background: rgba(8, 14, 28, 0.8); border: 1px solid rgba(120, 175, 255, 0.3); color: #dfe9ff; white-space: nowrap; }
+.ph-chip.hero { border-color: rgba(255, 209, 102, 0.5); color: #ffe9a8; }
+.ph-chip.stone { border-color: rgba(192, 132, 252, 0.55); color: #e9d5ff; }
+.ph-chip.done { border-color: rgba(125, 255, 176, 0.55); color: #b8ffda; }
+.ph-chip.lock { border-color: rgba(255, 209, 102, 0.4); color: #ffd166; }
+
+.chapter-part-tag { display: inline-block; font-size: 9px; font-weight: 800; letter-spacing: 0.08em; padding: 1px 5px; border-radius: 4px; background: rgba(69, 227, 255, 0.14); border: 1px solid rgba(69, 227, 255, 0.35); color: #9fe8ff; margin-left: 4px; vertical-align: middle; }
+.chapter-part-tag.p2 { background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.4); color: #bae6fd; }
+.chapter-part-tag.p3 { background: rgba(250, 204, 21, 0.12); border-color: rgba(250, 204, 21, 0.4); color: #fde68a; }
+
+/* ---- DOOMSDAY 패널 ---- */
+.ds-panel { border-color: rgba(125, 255, 176, 0.42); background: radial-gradient(120% 90% at 15% 0%, rgba(10, 62, 50, 0.55), rgba(10, 15, 32, 0.94) 62%); }
+.ds-panel.locked { border-color: rgba(255, 209, 102, 0.36); background: rgba(12, 16, 30, 0.9); }
+.ds-title { font-family: "Do Hyeon", Pretendard, sans-serif; font-weight: 400; font-size: 26px; color: #c8ffe2; letter-spacing: 0.02em; }
+.ds-title small { font-family: "Barlow Condensed", sans-serif; font-size: 13px; color: #9fd9ff; letter-spacing: 0.1em; margin-left: 6px; }
+.ds-desc { font-size: 12.5px; color: #c3d2ea; line-height: 1.55; margin: 6px 0 8px; word-break: keep-all; }
+.ds-roster { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0 4px; }
+.ds-roster .rs-chip { font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 999px; border: 1px solid rgba(125, 255, 176, 0.3); background: rgba(8, 16, 26, 0.8); color: #d6ffe9; white-space: nowrap; }
+.ds-roster .rs-chip.f4 { border-color: rgba(56, 189, 248, 0.45); color: #bae6fd; }
+.ds-roster .rs-chip.xm { border-color: rgba(250, 204, 21, 0.45); color: #fde68a; }
+.ds-phase-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin: 8px 0; }
+.ds-phase-item { padding: 8px 10px; border-radius: 10px; background: rgba(6, 12, 22, 0.72); border: 1px solid rgba(125, 255, 176, 0.22); }
+.ds-phase-item b { display: block; font-size: 12.5px; }
+.ds-phase-item span { font-size: 11px; color: #b9cbe6; }
+.ds-cycle-note { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.ds-final-lock { margin: 8px 0 2px; padding: 10px 12px; border-radius: 10px; border: 1px dashed rgba(255, 209, 102, 0.45); background: rgba(255, 209, 102, 0.07); font-size: 12px; color: #ffd166; font-weight: 700; line-height: 1.45; word-break: keep-all; }
+.ds-clear-badge { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; font-weight: 800; color: #7dffb0; }
+
+/* ---- 전투: 합동 공격 버튼 ---- */
+#btn-union.union-btn {
+  display: none; position: absolute; z-index: 23;
+  left: 10px; bottom: calc(252px + var(--safe-b));
+  width: 64px; height: 64px; border-radius: 50%;
+  border: 1.5px solid rgba(125, 255, 176, 0.7);
+  background: radial-gradient(circle at 34% 26%, #1f5c46, #0a1f18 78%);
+  color: #d9ffee; box-shadow: 0 5px 16px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  flex-direction: column; align-items: center; justify-content: center; gap: 1px; overflow: hidden;
+  touch-action: manipulation; padding: 0;
+}
+#btn-union.union-btn.show { display: flex; }
+#btn-union .ub-ico { font-size: 15px; line-height: 1; }
+#btn-union .ub-name { font-size: 8.5px; font-weight: 800; white-space: nowrap; }
+#btn-union .cb-gauge { position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: rgba(0, 0, 0, 0.5); }
+#btn-union .cb-gauge i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #22c55e, #7dffb0); }
+#btn-union .cb-cd { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(2, 5, 12, 0.62); font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 16px; color: #fff; opacity: 0; pointer-events: none; }
+#btn-union .cb-cd.show { opacity: 1; }
+#btn-union.ready { border-color: #7dffb0; box-shadow: 0 0 22px rgba(125, 255, 176, 0.85), inset 0 0 12px rgba(125, 255, 176, 0.4); animation: unionReadyPulse 0.9s ease-in-out infinite alternate; }
+#btn-union.pressed { transform: scale(0.93); filter: brightness(1.25); }
+@keyframes unionReadyPulse { from { filter: brightness(1); } to { filter: brightness(1.35); } }
+@media (min-width: 760px) {
+  #btn-union.union-btn { left: 26px; bottom: calc(212px + var(--safe-b)); width: 76px; height: 76px; }
+  #btn-union .ub-name { font-size: 10px; }
+  #btn-union .cb-cd { font-size: 18px; }
+}
+@media (max-height: 460px) and (orientation: landscape) {
+  #btn-union.union-btn { left: 10px; bottom: calc(112px + var(--safe-b)); width: 52px; height: 52px; }
+}
+.hud-ds-cycle {
+  position: absolute; top: calc(170px + var(--safe-t)); left: 10px; z-index: 12;
+  font-family: "Barlow Condensed", "Pretendard", sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 0.06em;
+  color: #d6ffe9; background: rgba(6, 12, 22, 0.82); border: 1px solid rgba(125, 255, 176, 0.45);
+  border-radius: 999px; padding: 3px 10px; white-space: nowrap;
+}
+@media (min-width: 760px) { .hud-ds-cycle { top: calc(176px + var(--safe-t)); left: 22px; } }
+@media (max-height: 460px) and (orientation: landscape) { .hud-ds-cycle { top: calc(140px + var(--safe-t)); left: 10px; } }
+.hud-ds-cycle.hidden { display: none; }
+
+/* ---- DOOMSDAY: 집결 컷신 & 엔딩 ---- */
+.ds-overlay { position: absolute; inset: 0; z-index: 88; overflow: hidden; color: #fff; display: none; background: radial-gradient(circle at 50% 40%, #0f2e26 0%, #06110e 58%, #020705 100%); }
+.ds-overlay.show { display: block; }
+.ds-overlay canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ds-ov-wrap { position: relative; z-index: 2; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px 18px calc(70px + var(--safe-b)); gap: 10px; }
+.ds-ov-tag { font-family: "Barlow Condensed", sans-serif; font-size: 13px; letter-spacing: 0.26em; color: #7dffb0; font-weight: 700; }
+.ds-ov-title { font-family: "Do Hyeon", Pretendard, sans-serif; font-weight: 400; font-size: clamp(30px, 8vw, 62px); letter-spacing: 0.03em; text-shadow: 0 0 26px rgba(125, 255, 176, 0.65), 0 4px 14px #000; line-height: 1.05; }
+.ds-ov-sub { font-family: "Barlow Condensed", sans-serif; font-size: clamp(14px, 3.6vw, 22px); letter-spacing: 0.22em; color: #ffd166; font-weight: 700; }
+.ds-ov-roster { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 640px; margin-top: 4px; }
+.ds-ov-hero { font-size: 11px; font-weight: 800; padding: 4px 9px; border-radius: 999px; border: 1px solid rgba(125, 255, 176, 0.45); background: rgba(6, 20, 16, 0.78); color: #d6ffe9; animation: dsHeroIn 0.42s both; }
+.ds-ov-hero.f4 { border-color: rgba(56, 189, 248, 0.55); color: #bae6fd; }
+.ds-ov-hero.xm { border-color: rgba(250, 204, 21, 0.55); color: #fde68a; }
+@keyframes dsHeroIn { from { opacity: 0; transform: translateY(10px) scale(0.86); } to { opacity: 1; transform: none; } }
+.ds-ov-desc { font-size: 13px; color: #c9e8da; line-height: 1.55; max-width: 560px; word-break: keep-all; min-height: 40px; }
+.ds-ov-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
+.ds-ov-stat-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 4px 0; }
+.ds-ov-stat { padding: 8px 14px; border-radius: 12px; background: rgba(6, 18, 14, 0.8); border: 1px solid rgba(125, 255, 176, 0.35); text-align: center; }
+.ds-ov-stat b { display: block; font-family: "Do Hyeon", sans-serif; font-size: 22px; color: #b8ffda; }
+.ds-ov-stat span { font-size: 10.5px; color: #9fb3c8; letter-spacing: 0.04em; }
+#ds-ending { background: radial-gradient(circle at 50% 30%, #123a2e 0%, #07130f 58%, #020705 100%); }
+#ds-ending .ds-ov-title { color: #eafff5; }
+.ds-end-credit { font-size: 11px; color: #8fb3a2; letter-spacing: 0.06em; line-height: 1.6; }
+ds-ending-heroes { display: block; }
+
+/* ---- 영웅 선택 3D: WebGL 미지원 폴백 정리 ---- */
+.gl-hint.hidden { display: none !important; }
+.gl-badge.fallback { color: #ffd166; border-color: rgba(255, 209, 102, 0.45); }
+
+/* ---- v3.2 UNIVERSE: 모바일에서 PART/DOOMSDAY 패널 제목 줄바꿈(가로 잘림 방지) ---- */
+.part-hero .panel-title, .ds-panel .panel-title { flex-wrap: wrap; align-items: flex-start; gap: 4px 8px; }
+.part-hero .panel-title > span, .ds-panel .panel-title > span { white-space: normal; flex: 1 1 100%; min-width: 0; }
+.part-hero .panel-title > small, .ds-panel .panel-title > small { white-space: normal; text-align: left; line-height: 1.3; }
+.part-hero .ph-title, .ds-title { font-size: clamp(16px, 4.3vw, 24px); line-height: 1.2; overflow-wrap: anywhere; }
+.part-hero .ph-title small, .ds-title small { display: inline-block; font-size: clamp(11px, 3vw, 13.5px); margin-left: 4px; letter-spacing: 0.06em; }
+.part-hero .ph-desc, .ds-desc { overflow-wrap: anywhere; }
+.ds-roster .rs-chip { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 480px) {
+  .chapter-panel .panel-title { flex-wrap: wrap; }
+  .chapter-panel .panel-title > span { white-space: normal; flex: 1 1 100%; }
+  .chapter-panel .panel-title > small { text-align: left; }
+  .roadmap-nav { flex-wrap: wrap; gap: 6px !important; }
+  .roadmap-nav .btn.sm { font-size: 11px; padding: 0 9px; min-height: 34px; }
+}

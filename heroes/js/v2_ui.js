@@ -123,6 +123,8 @@
     let strip = '';
     D.PLAYABLE_HERO_IDS.forEach(function (id) {
       const h = D.HEROES_DB[id];
+      const hs0 = Save.state.heroes[id];
+      if (!h || !hs0 || !hs0.owned) return; // [v3.2] 미합류 신규 영웅은 선택 목록에서 제외
       const wpn = Save.weaponStats(id);
       strip += '<button class="sel-hero-btn" data-sel-hero="' + id + '">' +
         (h.art
@@ -159,10 +161,11 @@
   function refreshGL() {
     const heroId = UIv2.selectHero;
     const wpn = Save.weaponStats(heroId);
-    if (UIv2.gl) {
+    if (UIv2.gl && UIv2.gl.setHero) {
       UIv2.gl.setHero(heroId, wpn.tier);
-      UIv2.gl.resetView();
+      if (UIv2.gl.resetView) UIv2.gl.resetView();
     }
+    syncPreviewChrome();
   }
 
   function updateSelectDynamic() {
@@ -180,8 +183,22 @@
     const info = $('sel-info-col'); if (info) info.innerHTML = selInfoHTML(id);
     const stc = $('sel-stats-col'); if (stc) stc.innerHTML = selStatsHTML(id);
     bindSelectInfo();
+    syncPreviewChrome();
     const qTag = $('gl-mode-tag');
     if (qTag) { const q = Save.state.settings.quality; qTag.textContent = q === 'low' ? 'LOW' : q === 'medium' ? 'MED' : 'HIGH'; }
+  }
+
+  // [v3.2] 3D 미리보기 폴백 UI 정리 — WebGL 미지원 기기에서는 '드래그로 회전' 라벨을 숨기고 2D 미리보기 배지 표시
+  function syncPreviewChrome() {
+    const fallback = !!(UIv2.gl && UIv2.gl.webgl === false);
+    const hint = document.querySelector('.gl-hint');
+    if (hint) hint.classList.toggle('hidden', fallback);
+    const badge = document.querySelector('.gl-badge');
+    if (badge) {
+      badge.classList.toggle('fallback', fallback);
+      if (fallback) badge.textContent = '◈ 2D PREVIEW · WEBGL 미지원';
+      else if (badge.textContent.indexOf('2D PREVIEW') >= 0) badge.innerHTML = '◈ 3D WEBGL <span id="gl-mode-tag">HIGH</span>';
+    }
   }
 
   function bindSelectInfo() {
@@ -233,7 +250,10 @@
   }
 
   UIv2.renderSelect = function () {
-    if (D.PLAYABLE_HERO_IDS.indexOf(UIv2.selectHero) < 0) UIv2.selectHero = D.PLAYABLE_HERO_IDS[0];
+    const ownedHero = function (id) { const hs = Save.state.heroes[id]; return !!(hs && hs.owned); };
+    if (D.PLAYABLE_HERO_IDS.indexOf(UIv2.selectHero) < 0 || !ownedHero(UIv2.selectHero)) {
+      UIv2.selectHero = D.PLAYABLE_HERO_IDS.filter(ownedHero)[0] || D.PLAYABLE_HERO_IDS[0];
+    }
     let body = $('select-body');
     if (!body) return;
     if (!$('hero3d-canvas')) buildSelectSkeleton();

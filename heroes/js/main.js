@@ -37,6 +37,9 @@
     battle: global.GameBattle,
     audio: A,
     gl: global.HeroGL,
-    infinity: global.InfinityUI
+    infinity: global.InfinityUI,
+    universe: global.UniverseUI,
+    battle3d: global.Battle3D,
+    hero3d: global.Hero3D
   };
 })(window);

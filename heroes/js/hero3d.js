@@ -84,7 +84,16 @@
     hulkman:  { body: '#2e9e4f', accent: '#5c2e91', dark: '#2f7d3f', glow: '#9dff7a', eye: '#d9ff9c', skin: '#34b45a', metal: 0.14, rough: 0.68, bodyMetal: 0.12, bodyRough: 0.7 },
     doctorstrange:{ body: '#1e3a66', accent: '#c9a227', dark: '#101c33', glow: '#ff9a3d', eye: '#ffd166', metal: 0.38, rough: 0.52, bodyMetal: 0.32, bodyRough: 0.55 },
     visionx:  { body: '#0e8f8f', accent: '#b91c5c', dark: '#0a3b3f', glow: '#7df9ff', eye: '#eaffff', metal: 0.6, rough: 0.3, bodyMetal: 0.6, bodyRough: 0.28 },
-    irondoom: { body: '#1f6f4a', accent: '#6d28d9', dark: '#0d2c22', glow: '#7dffb0', eye: '#b8ffd6', metal: 0.85, rough: 0.22, bodyMetal: 0.86, bodyRough: 0.22 }
+    irondoom: { body: '#1f6f4a', accent: '#6d28d9', dark: '#0d2c22', glow: '#7dffb0', eye: '#b8ffd6', metal: 0.85, rough: 0.22, bodyMetal: 0.86, bodyRough: 0.22 },
+    /* ----- v3.2 UNIVERSE: FANTASTIC FOUR · X-MEN ----- */
+    mrfan:     { body: '#1f5fc4', accent: '#7fd8ff', dark: '#0d2a5c', glow: '#7fd8ff', eye: '#e6f7ff', metal: 0.25, rough: 0.5, bodyMetal: 0.2, bodyRough: 0.55 },
+    invwoman:  { body: '#2563eb', accent: '#bfe9ff', dark: '#0f2660', glow: '#bfe9ff', eye: '#ffffff', metal: 0.3, rough: 0.45, bodyMetal: 0.25, bodyRough: 0.5 },
+    torcho:    { body: '#f97316', accent: '#facc15', dark: '#7c2d12', glow: '#ffb347', eye: '#fff7cc', metal: 0.2, rough: 0.4, bodyMetal: 0.15, bodyRough: 0.4 },
+    thing:     { body: '#d97706', accent: '#f59e0b', dark: '#5c3a12', glow: '#ffb347', eye: '#fff2cc', metal: 0.1, rough: 0.85, bodyMetal: 0.08, bodyRough: 0.88 },
+    wolverine: { body: '#eab308', accent: '#1d4ed8', dark: '#3f2d05', glow: '#ffe066', eye: '#fff9c4', metal: 0.45, rough: 0.4, bodyMetal: 0.4, bodyRough: 0.42 },
+    cyclops:   { body: '#1e40af', accent: '#facc15', dark: '#0b1a45', glow: '#ff5c5c', eye: '#ffe4e6', metal: 0.35, rough: 0.42, bodyMetal: 0.3, bodyRough: 0.45 },
+    storm:     { body: '#e2e8f0', accent: '#0ea5e9', dark: '#1e293b', glow: '#9fe8ff', eye: '#f0f9ff', metal: 0.3, rough: 0.45, bodyMetal: 0.25, bodyRough: 0.5 },
+    jeangrey:  { body: '#e11d48', accent: '#f97316', dark: '#4c0519', glow: '#ffb347', eye: '#fff1d6', metal: 0.25, rough: 0.45, bodyMetal: 0.2, bodyRough: 0.5 }
   };
 
   /* ---------------- 휴머노이드 기본 리그 ---------------- */
@@ -340,7 +349,92 @@
       add(w, 'tor', '#c9d6e6', { metal: 0.95, rough: 0.2 }, [0, 1.26, 0], [0.34, 0.34, 0.34], [Math.PI / 2, 0, 0]);
       rig.weapon = w;
       rig.orb = w;
+    } else if (heroId === 'mrfan') {
+      rig = buildHumanoid({ body: P.body, accent: P.accent, dark: P.dark, glow: P.glow, eye: P.eye, bulk: 0.98, head: '#e8b98a',
+        bodyMetal: 0.2, bodyRough: 0.55, metal: 0.3, rough: 0.45, arm: '#1f5fc4', fore: '#7fd8ff', hand: '#bfe9ff', leg: '#163a8a', shin: '#7fd8ff', boots: '#0d2a5c' });
+      const J = rig.joints;
+      // 판타스틱 4 엠블럼 + 늘어나는 고무 팔
+      add(J.torso, 'sph', '#e6f7ff', { em: '#bfe9ff', ei: 1.4, noShadow: true }, [0, 0.44, 0.165], [0.15, 0.15, 0.05]);
+      add(J.handR, 'sph', P.glow, { em: P.glow, ei: 2.0, noShadow: true }, [0, -0.05, 0.04], [0.21, 0.21, 0.21]);
+      add(J.handL, 'sph', P.glow, { em: P.glow, ei: 2.0, noShadow: true }, [0, -0.05, 0.04], [0.21, 0.21, 0.21]);
+      add(J.head, 'box', '#3b2a1c', { metal: 0.1, rough: 0.7 }, [0, 0.31, -0.02], [0.32, 0.1, 0.3]);
+    } else if (heroId === 'invwoman') {
+      rig = buildHumanoid({ body: P.body, accent: P.accent, dark: P.dark, glow: P.glow, eye: P.eye, bulk: 0.9, head: '#f1c9a5',
+        bodyMetal: 0.22, bodyRough: 0.5, metal: 0.3, rough: 0.4, arm: '#bfe9ff', fore: '#2563eb', hand: '#ffffff', leg: '#1e3a8a', shin: '#bfe9ff', boots: '#0f2660' });
+      const J = rig.joints;
+      // 백금발 + 포스 필드 링
+      add(J.head, 'sph', '#f8e9b0', { metal: 0.3, rough: 0.5 }, [0, 0.30, -0.07], [0.4, 0.34, 0.36]);
+      add(J.torso, 'torThin', P.glow, { em: P.glow, ei: 1.8, op: 0.75, noShadow: true }, [0, 0.34, 0.24], [0.7, 0.7, 0.7], [Math.PI / 2, 0, 0]);
+      add(J.torso, 'box', '#e6f7ff', { em: '#bfe9ff', ei: 1.2, noShadow: true }, [0, 0.46, 0.165], [0.16, 0.16, 0.04], [0, 0, Math.PI / 4]);
+      const ff = pivot(J.handR, 0, 0.02, 0.2);
+      add(ff, 'torThin', '#bfe9ff', { em: '#bfe9ff', ei: 2.2, op: 0.7, noShadow: true }, [0, 0, 0], [0.42, 0.42, 0.42], [Math.PI / 2, 0, 0]);
+      rig.orb = ff;
+    } else if (heroId === 'torcho') {
+      rig = buildHumanoid({ body: P.body, accent: P.accent, dark: P.dark, glow: P.glow, eye: P.eye, bulk: 0.95, head: '#ffb347',
+        bodyMetal: 0.12, bodyRough: 0.4, metal: 0.15, rough: 0.35, arm: '#fb923c', fore: '#facc15', hand: '#fff1a8', leg: '#c2410c', shin: '#f97316', boots: '#7c2d12' });
+      const J = rig.joints;
+      // 불꽃 머리 + 항성 코어
+      add(J.head, 'cone', '#ffd166', { em: '#ffb347', ei: 2.2, op: 0.85, noShadow: true }, [0, 0.44, 0], [0.3, 0.5, 0.3]);
+      add(J.head, 'cone', '#ff7a3d', { em: '#ff7a3d', ei: 1.6, op: 0.8, noShadow: true }, [-0.16, 0.34, 0], [0.16, 0.32, 0.16], [0, 0, 0.35]);
+      add(J.head, 'cone', '#ff7a3d', { em: '#ff7a3d', ei: 1.6, op: 0.8, noShadow: true }, [0.16, 0.34, 0], [0.16, 0.32, 0.16], [0, 0, -0.35]);
+      add(J.torso, 'sph', '#ffe066', { em: '#ffd166', ei: 2.6, noShadow: true }, [0, 0.44, 0.165], [0.17, 0.17, 0.07]);
+      add(J.handR, 'sph', '#ffd166', { em: '#ffb347', ei: 2.4, noShadow: true }, [0, -0.04, 0.05], [0.2, 0.2, 0.2]);
+      add(J.handL, 'sph', '#ffd166', { em: '#ffb347', ei: 2.4, noShadow: true }, [0, -0.04, 0.05], [0.2, 0.2, 0.2]);
+    } else if (heroId === 'thing') {
+      rig = buildHumanoid({ body: P.body, accent: P.accent, dark: P.dark, glow: P.glow, eye: P.eye, bulk: 1.34, legLen: 0.98, shoulderPad: true, head: '#c26a12',
+        bodyMetal: 0.06, bodyRough: 0.9, metal: 0.1, rough: 0.86, arm: '#b45309', fore: '#d97706', hand: '#92400e', leg: '#92400e', shin: '#b45309', boots: '#5c3a12' });
+      const J = rig.joints;
+      // 바위 판 + 무거운 눈썹
+      for (let i = 0; i < 3; i++) add(J.torso, 'box', i % 2 ? '#b45309' : '#f59e0b', { metal: 0.05, rough: 0.92 }, [-0.2 + i * 0.2, 0.42 - (i % 2) * 0.12, 0.17], [0.2, 0.2, 0.06], [0.1 * (i - 1), 0, 0.12 * (i % 2 ? 1 : -1)]);
+      add(J.head, 'box', '#5c3a12', { metal: 0.05, rough: 0.9 }, [0, 0.27, 0.15], [0.32, 0.07, 0.1]);
+      add(J.handL, 'box', '#92400e', { metal: 0.05, rough: 0.92 }, [0, -0.06, 0], [0.34, 0.3, 0.34]);
+      add(J.handR, 'box', '#92400e', { metal: 0.05, rough: 0.92 }, [0, -0.06, 0], [0.34, 0.3, 0.34]);
+    } else if (heroId === 'wolverine') {
+      rig = buildHumanoid({ body: P.body, accent: P.accent, dark: P.dark, glow: P.glow, eye: P.eye, bulk: 1.02, shoulderPad: true, head: '#f1c9a5',
+        bodyMetal: 0.35, bodyRough: 0.45, metal: 0.4, rough: 0.4, arm: '#eab308', fore: '#1d4ed8', hand: '#1d4ed8', leg: '#1d4ed8', shin: '#eab308', boots: '#3f2d05' });
+      const J = rig.joints;
+      // 검은 머리 + 아다만티움 발톱 3개씩
+      add(J.head, 'cone', '#111827', { metal: 0.1, rough: 0.7 }, [-0.14, 0.42, 0], [0.14, 0.26, 0.14], [0, 0, 0.55]);
+      add(J.head, 'cone', '#111827', { metal: 0.1, rough: 0.7 }, [0.14, 0.42, 0], [0.14, 0.26, 0.14], [0, 0, -0.55]);
+      ['L', 'R'].forEach(function (sd) {
+        for (let i = 0; i < 3; i++) add(J['hand' + sd], 'box', '#e5e7eb', { em: '#ffffff', ei: 0.5, metal: 0.95, rough: 0.12, noShadow: true }, [-0.06 + i * 0.06, -0.04, 0.3], [0.035, 0.035, 0.62]);
+      });
+      add(J.torso, 'box', '#1d4ed8', { metal: 0.3, rough: 0.5 }, [0, 0.44, 0.165], [0.4, 0.14, 0.04]);
+    } else if (heroId === 'cyclops') {
+      rig = buildHumanoid({ body: P.body, accent: P.accent, dark: P.dark, glow: P.glow, eye: P.eye, bulk: 0.96, shoulderPad: true, head: '#e8b98a',
+        bodyMetal: 0.32, bodyRough: 0.45, metal: 0.38, rough: 0.4, arm: '#1e40af', fore: '#facc15', hand: '#1e3a8a', leg: '#1e3a8a', shin: '#1e40af', boots: '#0b1a45' });
+      const J = rig.joints;
+      // 루비 쿼츠 바이저 + 적색 안광
+      add(J.head, 'box', '#7f1d1d', { metal: 0.7, rough: 0.3 }, [0, 0.2, 0.16], [0.42, 0.2, 0.14]);
+      add(J.head, 'box', '#ff5c5c', { em: '#ff5c5c', ei: 3.0, noShadow: true }, [0, 0.2, 0.24], [0.38, 0.09, 0.03]);
+      add(J.head, 'box', '#3b2a1c', { metal: 0.1, rough: 0.7 }, [0, 0.33, -0.01], [0.32, 0.1, 0.3]);
+      add(J.torso, 'box', '#facc15', { metal: 0.5, rough: 0.4 }, [0, 0.56, 0.1], [0.5, 0.07, 0.05]);
+    } else if (heroId === 'storm') {
+      rig = buildHumanoid({ body: P.body, accent: P.accent, dark: P.dark, glow: P.glow, eye: P.eye, bulk: 0.9, head: '#8a5a3c',
+        bodyMetal: 0.25, bodyRough: 0.45, metal: 0.35, rough: 0.4, arm: '#e2e8f0', fore: '#0ea5e9', hand: '#e2e8f0', leg: '#1e293b', shin: '#e2e8f0', boots: '#0ea5e9' });
+      const J = rig.joints;
+      // 백발 + 황금 티아라 + 폭풍 고리
+      add(J.head, 'sph', '#f8fafc', { metal: 0.1, rough: 0.65 }, [0, 0.33, -0.1], [0.44, 0.3, 0.42]);
+      add(J.torso, 'box', '#e2e8f0', { metal: 0.3, rough: 0.5 }, [0, -0.06, -0.22], [0.72, 1.1, 0.06], [0.13, 0, 0]);
+      add(J.head, 'cone', '#facc15', { em: '#9fe8ff', ei: 0.8, metal: 0.9, rough: 0.2 }, [0, 0.46, 0.06], [0.1, 0.12, 0.1]);
+      add(J.torso, 'torThin', P.glow, { em: P.glow, ei: 1.8, op: 0.7, noShadow: true }, [0, 0.5, 0.24], [0.55, 0.55, 0.55], [Math.PI / 2, 0, 0]);
+      add(J.handR, 'sph', '#9fe8ff', { em: '#9fe8ff', ei: 2.4, noShadow: true }, [0, -0.04, 0.05], [0.19, 0.19, 0.19]);
+      add(J.handL, 'sph', '#9fe8ff', { em: '#9fe8ff', ei: 2.4, noShadow: true }, [0, -0.04, 0.05], [0.19, 0.19, 0.19]);
+    } else if (heroId === 'jeangrey') {
+      rig = buildHumanoid({ body: P.body, accent: P.accent, dark: P.dark, glow: P.glow, eye: P.eye, bulk: 0.9, head: '#f1c9a5',
+        bodyMetal: 0.22, bodyRough: 0.45, metal: 0.3, rough: 0.4, arm: '#e11d48', fore: '#f97316', hand: '#ffd166', leg: '#9f1239', shin: '#e11d48', boots: '#4c0519' });
+      const J = rig.joints;
+      // 붉은 머리 + 불사조 후광 + 불꽃 깃
+      add(J.head, 'sph', '#b91c1c', { metal: 0.1, rough: 0.6 }, [0, 0.34, -0.1], [0.44, 0.34, 0.4]);
+      add(J.head, 'cone', '#f97316', { em: '#ffb347', ei: 1.6, op: 0.8, noShadow: true }, [-0.2, 0.46, 0], [0.14, 0.34, 0.14], [0, 0, 0.6]);
+      add(J.head, 'cone', '#f97316', { em: '#ffb347', ei: 1.6, op: 0.8, noShadow: true }, [0.2, 0.46, 0], [0.14, 0.34, 0.14], [0, 0, -0.6]);
+      const halo = pivot(rig.root, 0, 0.2, 0);
+      add(halo, 'torThin', P.glow, { em: P.glow, ei: 2.2, op: 0.8, noShadow: true }, [0, 0, 0], [1.4, 1.4, 1.4], [Math.PI / 2, 0, 0]);
+      rig.halo = halo; rig.hover = 0.12;
+      add(J.torso, 'box', '#f97316', { em: '#ffb347', ei: 1.2, op: 0.85, noShadow: true }, [0, 0.44, 0.165], [0.16, 0.22, 0.05], [0, 0, Math.PI / 4]);
+      add(J.handR, 'sph', '#ffb347', { em: '#ffb347', ei: 2.4, noShadow: true }, [0, -0.04, 0.05], [0.2, 0.2, 0.2]);
     }
+    if (!rig) rig = buildHumanoid({ body: P.body, accent: P.accent, dark: P.dark, glow: P.glow, eye: P.eye, bulk: 1.0, shoulderPad: true });
     rig.kind = 'hero'; rig.heroId = heroId;
     rig.baseHipsY = rig.joints.hips.position.y;
     rig.rest = { y: rig.root.position.y };
@@ -538,7 +632,26 @@
       add(J.shoulderL, 'sph', pal.accent, { em: pal.accent, ei: 1.6, noShadow: true }, [-0.1, 0.34, 0], [0.2, 0.2, 0.2]);
       add(J.shoulderR, 'sph', pal.accent, { em: pal.accent, ei: 1.6, noShadow: true }, [0.1, 0.34, 0], [0.2, 0.2, 0.2]);
     }
-    rig.root.scale.setScalar(2.15 * (id === 'celestial_omega' ? 1.1 : id === 'kang' ? 1.07 : id === 'doom_prime' ? 1.06 : (id === 'thanos_final' || id === 'final_threat') ? 1.08 : (id === 'thanos' || id === 'blackorder') ? 1.04 : 1));
+    if (id === 'final_doom') {
+      // FINAL DOOM — 압도적 크기의 후드·가면·망토·어깨 갑판·코스믹 코어
+      add(J.head, 'sph', pal.dark, { metal: 0.35, rough: 0.6 }, [0, 0.32, -0.05], [0.72, 0.66, 0.66]);
+      add(J.head, 'box', pal.accent, { metal: 0.92, rough: 0.2 }, [0, 0.27, 0.21], [0.4, 0.28, 0.1]);
+      add(J.head, 'box', pal.core, { em: pal.core, ei: 2.6, noShadow: true }, [0, 0.24, 0.26], [0.3, 0.05, 0.03]);
+      add(J.head, 'cone', pal.accent, { metal: 0.9, rough: 0.22 }, [-0.26, 0.56, 0], [0.12, 0.42, 0.12], [0, 0, 0.5]);
+      add(J.head, 'cone', pal.accent, { metal: 0.9, rough: 0.22 }, [0.26, 0.56, 0], [0.12, 0.42, 0.12], [0, 0, -0.5]);
+      add(J.torso, 'box', pal.dark, { metal: 0.35, rough: 0.58 }, [0, -0.25, -0.4], [1.42, 1.82, 0.09], [0.12, 0, 0]);
+      add(J.torso, 'box', pal.accent, { metal: 0.86, rough: 0.24 }, [-0.5, 0.76, 0], [0.46, 0.26, 0.5]);
+      add(J.torso, 'box', pal.accent, { metal: 0.86, rough: 0.24 }, [0.5, 0.76, 0], [0.46, 0.26, 0.5]);
+      add(J.torso, 'cone', pal.core, { em: pal.core, ei: 2.0, noShadow: true }, [-0.52, 0.94, 0], [0.1, 0.26, 0.1]);
+      add(J.torso, 'cone', pal.core, { em: pal.core, ei: 2.0, noShadow: true }, [0.52, 0.94, 0], [0.1, 0.26, 0.1]);
+      add(J.torso, 'sph', pal.core, { em: pal.core, ei: 3.0, noShadow: true }, [0, 0.46, 0.32], [0.34, 0.34, 0.14]);
+      add(J.torso, 'tor', '#e2e8f0', { metal: 0.95, rough: 0.18 }, [0, 0.46, 0.32], [0.5, 0.5, 0.5], [Math.PI / 2, 0, 0]);
+      // 양손 둠 건틀릿 + 차원 구체
+      add(J.handL, 'box', pal.accent, { metal: 0.9, rough: 0.2 }, [0, -0.05, 0], [0.42, 0.36, 0.42]);
+      add(J.handR, 'box', pal.accent, { metal: 0.9, rough: 0.2 }, [0, -0.05, 0], [0.42, 0.36, 0.42]);
+      add(J.torso, 'tor', pal.core, { em: pal.core, ei: 1.6, op: 0.55, noShadow: true }, [0, 0.1, -0.3], [1.5, 1.5, 0.06], [Math.PI / 2, 0, 0]);
+    }
+    rig.root.scale.setScalar(2.15 * (id === 'final_doom' ? 1.34 : id === 'celestial_omega' ? 1.1 : id === 'kang' ? 1.07 : id === 'doom_prime' ? 1.06 : (id === 'thanos_final' || id === 'final_threat') ? 1.08 : (id === 'thanos' || id === 'blackorder') ? 1.04 : 1));
     rig.kind = 'boss'; rig.bossId = id; rig.isBoss = true;
     rig.baseHipsY = J.hips.position.y;
     return rig;
@@ -783,6 +896,12 @@
    * ================================================================= */
   function mountPreview(canvas, opts) {
     opts = opts || {};
+    // [v3.2] WebGL 미지원 기기에서는 THREE.WebGLRenderer 생성 전에 감지해 콘솔 에러 없이 2D 폴백으로 넘긴다
+    try {
+      const probe = document.createElement('canvas');
+      const g = probe.getContext('webgl2') || probe.getContext('webgl') || probe.getContext('experimental-webgl');
+      if (!g) return null;
+    } catch (e) { return null; }
     let renderer;
     try {
       renderer = new T.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });

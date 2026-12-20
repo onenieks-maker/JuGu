@@ -494,22 +494,66 @@
     if (!R) {
       // 2D 포스터 폴백
       ctl.webgl = false;
-      ctl.setHero = function (id, tier) { ctl.heroId = id; ctl.tier = tier || 0; drawPoster(); };
+      ctl.setHero = function (id, tier) { ctl.heroId = id; ctl.tier = tier || 0; const cfg0 = (global.GAME_DATA && global.GAME_DATA.HEROES_DB && global.GAME_DATA.HEROES_DB[id]) || {}; posterLoaded = false; if (cfg0.art) posterImg.src = cfg0.art; drawPoster(); };
       ctl.setQuality = function () {};
+      ctl.resetView = function () {};
       ctl.start = function () { drawPoster(); };
       ctl.stop = function () {};
       ctl.resize = function () { drawPoster(); };
       ctl.dispose = function () {};
+
+      // [v3.2] 2D 포스터 폴백 — 초상화(아트) 또는 이니셜 엠블럼 + 상단 캡션(하단 라벨과 겹침 없음)
+      const posterImg = new Image();
+      let posterLoaded = false;
+      posterImg.onload = function () { posterLoaded = true; try { drawPoster(); } catch (e) {} };
       function drawPoster() {
         const ctx = canvas.getContext('2d'); if (!ctx) return;
-        const W = canvas.clientWidth || 320, H = canvas.clientHeight || 320;
-        canvas.width = W; canvas.height = H;
-        const g = ctx.createRadialGradient(W / 2, H * 0.45, 10, W / 2, H * 0.45, W * 0.6);
-        const col = ({ mymanman: '#e53935', captain: '#1e56d6', thor: '#8fa6c4', hulkman: '#2e9e4f', doctorstrange: '#ff9a3d', visionx: '#0ea5a5', irondoom: '#1f6f4a' })[ctl.heroId] || '#3b82f6';
+        const W = Math.max(120, canvas.clientWidth || 320), H = Math.max(120, canvas.clientHeight || 320);
+        if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+        ctx.clearRect(0, 0, W, H);
+        const cfg = (global.GAME_DATA && global.GAME_DATA.HEROES_DB && global.GAME_DATA.HEROES_DB[ctl.heroId]) || {};
+        const col = cfg.color || ({ mymanman: '#e53935', captain: '#1e56d6', thor: '#8fa6c4', hulkman: '#2e9e4f', doctorstrange: '#ff9a3d', visionx: '#0ea5a5', irondoom: '#1f6f4a' })[ctl.heroId] || '#3b82f6';
+        const glow = cfg.glow || '#9fe8ff';
+        const g = ctx.createRadialGradient(W / 2, H * 0.46, 10, W / 2, H * 0.46, Math.max(W, H) * 0.62);
         g.addColorStop(0, col); g.addColorStop(1, 'rgba(5,8,15,0)');
         ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-        ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.font = '700 16px Pretendard, sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText('3D 미리보기 (WebGL 미지원 기기)', W / 2, H - 18);
+        if (cfg.art && posterLoaded && posterImg.naturalWidth) {
+          const sc = Math.max(W / posterImg.naturalWidth, H / posterImg.naturalHeight);
+          const dw = posterImg.naturalWidth * sc, dh = posterImg.naturalHeight * sc;
+          ctx.save();
+          ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip();
+          ctx.globalAlpha = 0.92;
+          ctx.drawImage(posterImg, (W - dw) / 2, Math.max(-H * 0.06, (H - dh) * 0.2), dw, dh);
+          ctx.restore();
+          const fade = ctx.createLinearGradient(0, H * 0.55, 0, H);
+          fade.addColorStop(0, 'rgba(5,8,18,0)'); fade.addColorStop(1, 'rgba(5,8,18,0.86)');
+          ctx.fillStyle = fade; ctx.fillRect(0, H * 0.5, W, H * 0.5);
+        } else {
+          const r = Math.min(W, H) * 0.2;
+          ctx.save();
+          ctx.beginPath(); ctx.arc(W / 2, H * 0.46, r * 1.28, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(6,12,24,0.6)'; ctx.fill();
+          ctx.lineWidth = 3; ctx.strokeStyle = glow; ctx.stroke();
+          ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.font = '900 ' + Math.round(r * 1.12) + 'px "Black Han Sans", Pretendard, sans-serif';
+          ctx.shadowColor = glow; ctx.shadowBlur = 26;
+          ctx.fillText(String(cfg.name || '?').slice(0, 1), W / 2, H * 0.46 + 4);
+          ctx.restore();
+          ctx.fillStyle = 'rgba(255,255,255,0.82)'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+          ctx.font = '700 12px Pretendard, sans-serif';
+          const sub2 = (cfg.title || cfg.role || '') + (cfg.element ? ' · ' + cfg.element : '');
+          if (sub2) ctx.fillText(sub2, W / 2, H * 0.46 + r * 1.28 + 24);
+        }
+        // 상단 중앙 캡션 — 하단 라벨(숨김)·네임플레이트와 겹치지 않는다
+        ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+        ctx.font = '700 12px Pretendard, sans-serif';
+        const cap = '2D 미리보기 (WebGL 미지원 기기)';
+        const tw = ctx.measureText(cap).width + 20;
+        ctx.fillStyle = 'rgba(4,10,22,0.72)';
+        const cx0 = Math.max(4, W / 2 - tw / 2), cy0 = 42;
+        ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(cx0, cy0, tw, 22, 11); else ctx.rect(cx0, cy0, tw, 22); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.9)';
+        ctx.fillText(cap, W / 2, cy0 + 15);
       }
       return ctl;
     }
