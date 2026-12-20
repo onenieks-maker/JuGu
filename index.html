@@ -2,8 +2,8 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<meta name="theme-color" content="#0b1020" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+<meta name="theme-color" content="#03060e" />
 <meta name="description" content="JuGu Portal — ECO INTELLIGENCE · JUGU · JG:BEAT · GAME(study) · BRIEFING · SUVIOL E-ENGINE · SUVIOL AI RULES" />
 <title>JuGu 통합 포털 · ECO INTELLIGENCE</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%BF%3C/text%3E%3C/svg%3E" />
@@ -260,10 +260,323 @@
     .folder-tab[aria-selected="true"] { background: #1d3158; }
     .folder-tab[aria-selected="true"] .tab-ico { background: rgba(124,196,255,0.25); }
   }
+
+  /* ══════════ 시네마틱 대문 잠금 화면 (GATE) ══════════ */
+  html.gate-locked { overflow: hidden; }
+  html.gate-open .gate { display: none !important; }
+  .gate {
+    position: fixed; inset: 0; z-index: 9999;
+    height: var(--vvh, 100dvh);
+    background:
+      radial-gradient(1000px 560px at 50% 44%, #071630 0%, rgba(4,8,18,0) 68%),
+      #03060e;
+    overflow: hidden;
+    overflow: clip;
+    -webkit-user-select: none; user-select: none;
+  }
+  .gate[hidden] { display: none; }
+  .gate-stage {
+    position: absolute; left: 50%; top: 50%;
+    width: max(100vw, calc(100dvh * 1.7768));
+    aspect-ratio: 1672 / 941;
+    transform: translate(-50%, -50%);
+    container-type: size;
+    animation: gateZoom 1.25s cubic-bezier(.16,.9,.24,1) both;
+  }
+  .gate-art {
+    display: block; width: 100%; height: 100%;
+    pointer-events: none;
+    -webkit-user-drag: none;
+  }
+
+  /* ── 시네마틱 라이브 FX: 크리스탈 호흡 글로우 · 바닥 링 · 스윈 · 먼지 입자 ── */
+  .gate-fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; overflow: clip; }
+  .gate-fx > * { will-change: opacity, transform; }
+  .fx-core {
+    position: absolute; left: 49%; top: 36%; width: 52%; height: 88%;
+    transform: translate(-50%, -50%); border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(108,195,255,.44) 0%, rgba(72,155,255,.24) 42%, rgba(40,110,255,.07) 68%, transparent 82%);
+    mix-blend-mode: screen; filter: blur(.75cqw); opacity: .3;
+    animation: fxCore 5.6s ease-in-out infinite;
+  }
+  @keyframes fxCore {
+    0%, 100% { opacity: .24; transform: translate(-50%, -50%) scale(.975); }
+    50%      { opacity: .85; transform: translate(-50%, -50%) scale(1.035); }
+  }
+  .fx-apex {
+    position: absolute; left: 62.6%; top: 6%; width: 18%; height: 14%;
+    transform: translate(-50%, -50%); border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(176,228,255,.62) 0%, rgba(104,188,255,.3) 40%, transparent 78%);
+    mix-blend-mode: screen; filter: blur(.6cqw); opacity: .3;
+    animation: fxApex 4.2s ease-in-out infinite;
+  }
+  @keyframes fxApex {
+    0%, 100% { opacity: .22; transform: translate(-50%, -50%) scale(.9); }
+    50%      { opacity: .9; transform: translate(-50%, -50%) scale(1.12); }
+  }
+  .fx-tip {
+    position: absolute; left: 44%; top: 71%; width: 16%; height: 12%;
+    transform: translate(-50%, -50%); border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(150,215,255,.5) 0%, rgba(88,170,255,.22) 45%, transparent 80%);
+    mix-blend-mode: screen; filter: blur(.55cqw); opacity: .25;
+    animation: fxTip 4.8s ease-in-out -2.1s infinite;
+  }
+  @keyframes fxTip {
+    0%, 100% { opacity: .16; transform: translate(-50%, -50%) scale(.92); }
+    50%      { opacity: .72; transform: translate(-50%, -50%) scale(1.1); }
+  }
+  .fx-floor {
+    position: absolute; left: 50%; top: 75%; width: 56%; height: 15%;
+    transform: translate(-50%, -50%); border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(120,205,255,0) 44%, rgba(120,205,255,.2) 62%, rgba(120,205,255,.34) 72%, rgba(120,205,255,.12) 82%, transparent 90%);
+    mix-blend-mode: screen; filter: blur(.55cqw); opacity: .3;
+    animation: fxFloor 4.8s ease-in-out infinite;
+  }
+  @keyframes fxFloor { 0%, 100% { opacity: .16; } 50% { opacity: .78; } }
+  .fx-sheen {
+    position: absolute; top: -12%; bottom: -12%; left: 0; width: 30%;
+    background: linear-gradient(100deg, rgba(150,215,255,0) 0%, rgba(160,222,255,.1) 35%, rgba(204,240,255,.32) 50%, rgba(160,222,255,.1) 65%, rgba(150,215,255,0) 100%);
+    mix-blend-mode: screen; filter: blur(.5cqw);
+    transform: translateX(-140%) skewX(-12deg);
+    animation: fxSheen 7.2s cubic-bezier(.45,.05,.3,1) infinite;
+  }
+  @keyframes fxSheen {
+    0% { transform: translateX(-140%) skewX(-12deg); opacity: 0; }
+    8% { opacity: .95; }
+    40% { transform: translateX(480%) skewX(-12deg); opacity: .95; }
+    48%, 100% { transform: translateX(480%) skewX(-12deg); opacity: 0; }
+  }
+  .fx-p {
+    position: absolute; width: .32cqw; height: .32cqw; border-radius: 50%;
+    background: rgba(176,228,255,.9);
+    box-shadow: 0 0 .7cqw rgba(110,196,255,.85);
+    opacity: 0;
+    animation: fxP 12s linear infinite;
+  }
+  .fx-p:nth-child(6) { left: 38%; top: 62%; animation-duration: 11s; animation-delay: 0s; }
+  .fx-p:nth-child(7) { left: 46%; top: 70%; animation-duration: 14s; animation-delay: 2.4s; }
+  .fx-p:nth-child(8) { left: 55%; top: 64%; animation-duration: 12.5s; animation-delay: 4.1s; }
+  .fx-p:nth-child(9) { left: 61%; top: 56%; animation-duration: 15s; animation-delay: 1.2s; }
+  .fx-p:nth-child(10) { left: 43%; top: 48%; animation-duration: 13s; animation-delay: 6.3s; }
+  .fx-p:nth-child(11) { left: 58%; top: 44%; animation-duration: 16s; animation-delay: 3.2s; }
+  @keyframes fxP {
+    0% { opacity: 0; transform: translate3d(0, 0, 0) scale(.7); }
+    15% { opacity: .75; }
+    70% { opacity: .45; }
+    100% { opacity: 0; transform: translate3d(.9cqw, -9cqw, 0) scale(1.1); }
+  }
+  @keyframes gateZoom {
+    from { opacity: 0; scale: 1.06; }
+    to   { opacity: 1; scale: 1; }
+  }
+  .gate-enter .gate-form { animation: gateFormIn .8s cubic-bezier(.16,.9,.24,1) .55s backwards; }
+  @keyframes gateFormIn {
+    from { opacity: 0; transform: translateY(1.1cqw); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  .gate-form {
+    position: absolute;
+    left: 34.33%; top: 54.2%;
+    width: 31.34%; height: 8.29%;
+    margin: 0;
+    display: flex; align-items: center;
+    padding: 0 0.42cqw 0 1.67cqw;
+    border-radius: 1.45cqw;
+    background: linear-gradient(180deg, #081120 0%, #040a16 100%);
+    border: 1px solid rgba(124,198,255,.62);
+    box-shadow:
+      0 0 1.25cqw rgba(70,165,255,.48),
+      0 0 3.2cqw rgba(40,110,255,.2),
+      inset 0 0 .9cqw rgba(120,190,255,.28);
+    font-size: 1.62cqw;
+  }
+  .gate-form::after {
+    content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none;
+    border: 1px solid rgba(160,226,255,.92);
+    box-shadow: 0 0 1.9cqw rgba(112,198,255,.72), 0 0 4.2cqw rgba(70,150,255,.36), inset 0 0 1.1cqw rgba(130,208,255,.3);
+    opacity: .25;
+    animation: gatePulse 2.8s ease-in-out infinite;
+  }
+  @keyframes gatePulse { 0%, 100% { opacity: .2; } 50% { opacity: 1; } }
+  .gate-sheen { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; }
+  .gate-sheen::before {
+    content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 22%;
+    background: linear-gradient(100deg, rgba(140,210,255,0) 0%, rgba(180,230,255,.16) 50%, rgba(140,210,255,0) 100%);
+    transform: translateX(-160%) skewX(-14deg);
+    animation: gateSheen 5.2s cubic-bezier(.45,.05,.3,1) infinite;
+  }
+  @keyframes gateSheen {
+    0% { transform: translateX(-160%) skewX(-14deg); opacity: 0; }
+    10% { opacity: .9; }
+    52% { transform: translateX(560%) skewX(-14deg); opacity: .9; }
+    62%, 100% { transform: translateX(560%) skewX(-14deg); opacity: 0; }
+  }
+  .gate-lock {
+    flex: none; display: block;
+    width: 1.98cqw; height: 2.6cqw;
+    color: #eef6ff;
+    filter: drop-shadow(0 0 .5cqw rgba(160,215,255,.55));
+    animation: gateLockPulse 3.4s ease-in-out infinite;
+  }
+  @keyframes gateLockPulse {
+    0%, 100% { filter: drop-shadow(0 0 .3cqw rgba(160,215,255,.4)); }
+    50%      { filter: drop-shadow(0 0 .85cqw rgba(170,225,255,.95)); }
+  }
+  .gate-lock svg { display: block; width: 100%; height: 100%; }
+  .gate-input {
+    flex: 1; min-width: 0; height: 100%;
+    padding: 0 0 0 1.8cqw; margin: 0;
+    background: transparent; border: 0; outline: 0;
+    color: #f2f8ff; caret-color: #7cc4ff;
+    font-family: inherit;
+    font-size: max(1.62cqw, 16px);
+    font-weight: 600; letter-spacing: .15em;
+    -webkit-user-select: text; user-select: text;
+  }
+  .gate-input::placeholder { color: rgba(216,233,255,.86); opacity: 1; letter-spacing: .15em; font-weight: 600; }
+  .gate-input:focus { outline: none; }
+  .gate-go {
+    position: relative; flex: none;
+    width: 4.43cqw; height: calc(100% - 1cqw);
+    display: grid; place-items: center;
+    padding: 0; margin: 0;
+    border-radius: 1.15cqw;
+    border: 1px solid rgba(136,206,255,.62);
+    background: linear-gradient(135deg, rgba(72,160,255,.36) 0%, rgba(24,66,148,.28) 100%);
+    color: #f2f8ff; cursor: pointer;
+    box-shadow: inset 0 0 .6cqw rgba(140,205,255,.25);
+    transition: background .16s ease, box-shadow .16s ease, transform .1s ease;
+  }
+  .gate-go svg { width: 2.15cqw; height: 2.15cqw; display: block; filter: drop-shadow(0 0 .4cqw rgba(160,220,255,.6)); }
+  .gate-go:hover { background: linear-gradient(135deg, rgba(96,182,255,.52) 0%, rgba(34,86,180,.42) 100%); box-shadow: 0 0 1.2cqw rgba(96,176,255,.55), inset 0 0 .6cqw rgba(160,215,255,.35); }
+  .gate-go:active { transform: scale(.96); }
+  .gate-go:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .gate-go::after { content: ""; position: absolute; inset: -0.35cqw; }
+  .gate-go::before {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    box-shadow: 0 0 1.4cqw rgba(90,180,255,.7), inset 0 0 .7cqw rgba(160,220,255,.4);
+    opacity: .2;
+    animation: gatePulse 2.8s ease-in-out infinite;
+    animation-delay: -.5s;
+  }
+
+  .gate-err {
+    position: absolute; left: 33.5%; width: 33%; top: 63.6%;
+    margin: 0; text-align: center;
+    font-size: max(1.12cqw, 12.5px); font-weight: 700; letter-spacing: .01em;
+    color: #ff9cab;
+    text-shadow: 0 0 .9cqw rgba(255,60,90,.75), 0 1px 2px rgba(0,0,0,.8);
+    opacity: 0; transform: translateY(-.35cqw);
+    transition: opacity .18s ease, transform .18s ease;
+    pointer-events: none;
+  }
+  .gate-err.show { opacity: 1; transform: none; }
+
+  .gate-form.shake {
+    animation: gateShake .46s cubic-bezier(.36,.07,.19,.97) both;
+    border-color: rgba(255,128,148,.9);
+    box-shadow: 0 0 1.5cqw rgba(255,80,110,.55), 0 0 3.2cqw rgba(255,50,90,.25), inset 0 0 .9cqw rgba(255,130,150,.3);
+  }
+  @keyframes gateShake {
+    10%, 90% { transform: translateX(-0.3cqw); }
+    20%, 80% { transform: translateX(0.5cqw); }
+    30%, 50%, 70% { transform: translateX(-0.72cqw); }
+    40%, 60% { transform: translateX(0.72cqw); }
+  }
+  .gate.gate-out { animation: gateOut .34s ease forwards; }
+  @keyframes gateOut { to { opacity: 0; } }
+
+  .gate-foot { display: none; }
+  .portal-in { animation: portalIn .5s ease both; }
+  @keyframes portalIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  @media (max-width: 768px) and (orientation: portrait) {
+    .gate-stage {
+      top: calc(var(--vvh, 100dvh) * 0.056);
+      transform: translateX(-50%);
+      width: 280vw;
+      transition: width .28s ease, top .28s ease;
+    }
+    .gate-art {
+      -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 70%, rgba(0,0,0,.72) 76%, rgba(0,0,0,.2) 81%, transparent 84%);
+      mask-image: linear-gradient(to bottom, #000 0%, #000 70%, rgba(0,0,0,.72) 76%, rgba(0,0,0,.2) 81%, transparent 84%);
+    }
+    .gate.typing .gate-stage { top: 6px; width: 220vw; }
+    .gate.typing .gate-foot { opacity: 0; }
+    .gate-form { top: 53.7%; height: 9.6%; }
+    .gate-err { top: 64.4%; }
+    .gate-go { min-width: 44px; }
+    .gate-foot {
+      display: block; position: absolute; left: 0; right: 0;
+      bottom: calc(26px + env(safe-area-inset-bottom));
+      text-align: center;
+      transition: opacity .2s ease;
+    }
+    .gf-sub {
+      margin: 0 0 7px;
+      font-size: .6rem; font-weight: 700;
+      letter-spacing: .36em; text-indent: .36em;
+      color: rgba(124,196,255,.74);
+    }
+    .gf-copy {
+      margin: 0;
+      font-size: .72rem; font-weight: 600;
+      letter-spacing: .1em; text-indent: .1em;
+      color: #c9d5ef;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .gate-stage, .gate-art, .gate-fx *, .gate-form, .gate-form::after, .gate-sheen::before, .gate-err, .gate-go, .gate-go::before, .gate-lock, .gate-foot { animation: none !important; transition: none !important; }
+  }
 </style>
+<script>
+  /* 같은 탭에서 이미 잠금 해제된 세션이면 잠금 화면을 그리지 않는다 */
+  try { if (sessionStorage.getItem('jugu.gate.v1') === '1') document.documentElement.classList.add('gate-open'); } catch (e) {}
+</script>
+<noscript><style>#portal[hidden] { display: block !important; } .gate { display: none !important; }</style></noscript>
 </head>
 <body>
-<div class="wrap">
+<!-- ══════════ 시네마틱 대문 잠금 화면 ══════════ -->
+<div class="gate" id="gate" role="dialog" aria-modal="true" aria-label="JuGu 대문 잠금 화면">
+  <div class="gate-stage">
+    <img class="gate-art" src="./assets/portal-gate.jpg" width="1672" height="941" alt="JuGu — MY DIGITAL UNIVERSE" draggable="false" />
+    <div class="gate-fx" aria-hidden="true">
+      <span class="fx-core"></span>
+      <span class="fx-apex"></span>
+      <span class="fx-tip"></span>
+      <span class="fx-floor"></span>
+      <span class="fx-sheen"></span>
+      <i class="fx-p"></i><i class="fx-p"></i><i class="fx-p"></i><i class="fx-p"></i><i class="fx-p"></i><i class="fx-p"></i>
+    </div>
+    <form class="gate-form" id="gate-form" autocomplete="off" novalidate>
+      <span class="gate-sheen" aria-hidden="true"></span>
+      <span class="gate-lock" aria-hidden="true">
+        <svg viewBox="0 0 24 30" focusable="false">
+          <path d="M7.2 13V9.1a4.8 4.8 0 0 1 9.6 0V13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+          <rect x="3.2" y="12.2" width="17.6" height="15.2" rx="3.4" fill="currentColor"/>
+          <path d="M12 17.2a2 2 0 0 1 1.05 3.7v2.5h-2.1v-2.5A2 2 0 0 1 12 17.2z" fill="#061226"/>
+        </svg>
+      </span>
+      <input class="gate-input" id="gate-code" name="code" type="password" placeholder="ACCESS CODE" maxlength="64" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="액세스 코드" />
+      <button class="gate-go" id="gate-go" type="submit" aria-label="액세스 코드 확인">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </form>
+    <p class="gate-err" id="gate-err" role="alert" aria-live="assertive"></p>
+  </div>
+  <div class="gate-foot" aria-hidden="true">
+    <p class="gf-sub">ECO INTELLIGENCE</p>
+    <p class="gf-copy">© 2027 JuGu. All Rights Reserved.</p>
+  </div>
+</div>
+
+<div class="wrap" id="portal" hidden>
   <header class="head">
     <div class="logo" aria-hidden="true">🌿</div>
     <div>
@@ -438,6 +751,185 @@
     });
   });
   if (location.hash === '#game') select('game');
+})();
+</script>
+<script>
+(function () {
+  'use strict';
+  var GATE_KEY = 'jugu.gate.v1';
+  /* SHA-256(액세스 코드, 소문자 정규화) — 평문 코드는 소스에 저장하지 않는다 */
+  var CODE_HASH = '536567b9a9c52a330727e5108c7dddc62f7175f9fc2508ac06864f642aaaafe9';
+  var gate = document.getElementById('gate');
+  var portal = document.getElementById('portal');
+  var form = document.getElementById('gate-form');
+  var input = document.getElementById('gate-code');
+  var err = document.getElementById('gate-err');
+  if (!gate || !form || !input || !portal) return;
+
+  function isUnlocked() {
+    try { return sessionStorage.getItem(GATE_KEY) === '1'; } catch (e) { return false; }
+  }
+
+  function showPortal(animate) {
+    gate.hidden = true;
+    gate.classList.remove('gate-out', 'gate-enter', 'typing');
+    document.documentElement.classList.add('gate-open');
+    document.documentElement.classList.remove('gate-locked');
+    portal.hidden = false;
+    if (animate) {
+      portal.classList.add('portal-in');
+      setTimeout(function () { portal.classList.remove('portal-in'); }, 600);
+    }
+  }
+
+  function showGate() {
+    document.documentElement.classList.remove('gate-open');
+    document.documentElement.classList.add('gate-locked');
+    portal.hidden = true;
+    gate.hidden = false;
+    gate.classList.add('gate-enter');
+    fitViewport();
+    var fine = !!(window.matchMedia && window.matchMedia('(pointer: fine)').matches);
+    if (fine) setTimeout(function () { try { input.focus({ preventScroll: true }); } catch (e) { try { input.focus(); } catch (e2) {} } }, 950);
+  }
+
+  /* ── SHA-256 (WebCrypto 우선, 미지원 환경은 내장 구현) ── */
+  function utf8Bytes(s) {
+    var out = [], i, c;
+    for (i = 0; i < s.length; i++) {
+      c = s.charCodeAt(i);
+      if (c < 0x80) out.push(c);
+      else if (c < 0x800) { out.push(0xC0 | (c >> 6), 0x80 | (c & 63)); }
+      else if (c >= 0xD800 && c <= 0xDBFF && i + 1 < s.length) {
+        var c2 = s.charCodeAt(++i);
+        var cp = 0x10000 + ((c - 0xD800) << 10) + (c2 - 0xDC00);
+        out.push(0xF0 | (cp >> 18), 0x80 | ((cp >> 12) & 63), 0x80 | ((cp >> 6) & 63), 0x80 | (cp & 63));
+      } else { out.push(0xE0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63)); }
+    }
+    return out;
+  }
+  function sha256HexSync(str) {
+    var K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+      0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+      0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+      0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+      0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+      0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+      0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+      0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+    var H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+    var bytes = utf8Bytes(str);
+    var bitLen = bytes.length * 8;
+    bytes.push(0x80);
+    while (bytes.length % 64 !== 56) bytes.push(0);
+    var hi = Math.floor(bitLen / 4294967296);
+    bytes.push((hi >>> 24) & 255, (hi >>> 16) & 255, (hi >>> 8) & 255, hi & 255);
+    bytes.push((bitLen >>> 24) & 255, (bitLen >>> 16) & 255, (bitLen >>> 8) & 255, bitLen & 255);
+    var w = new Array(64), i, off;
+    for (off = 0; off < bytes.length; off += 64) {
+      for (i = 0; i < 16; i++) w[i] = (bytes[off + i * 4] << 24) | (bytes[off + i * 4 + 1] << 16) | (bytes[off + i * 4 + 2] << 8) | bytes[off + i * 4 + 3];
+      for (i = 16; i < 64; i++) {
+        var s0 = ((w[i-15] >>> 7) | (w[i-15] << 25)) ^ ((w[i-15] >>> 18) | (w[i-15] << 14)) ^ (w[i-15] >>> 3);
+        var s1 = ((w[i-2] >>> 17) | (w[i-2] << 15)) ^ ((w[i-2] >>> 19) | (w[i-2] << 13)) ^ (w[i-2] >>> 10);
+        w[i] = (w[i-16] + s0 + w[i-7] + s1) | 0;
+      }
+      var a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+      for (i = 0; i < 64; i++) {
+        var S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
+        var ch = (e & f) ^ (~e & g);
+        var t1 = (h + S1 + ch + K[i] + w[i]) | 0;
+        var S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
+        var maj = (a & b) ^ (a & c) ^ (b & c);
+        var t2 = (S0 + maj) | 0;
+        h = g; g = f; f = e; e = (d + t1) | 0;
+        d = c; c = b; b = a; a = (t1 + t2) | 0;
+      }
+      H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0; H[2] = (H[2] + c) | 0; H[3] = (H[3] + d) | 0;
+      H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
+    }
+    var hex = '';
+    for (i = 0; i < 8; i++) hex += ('00000000' + (H[i] >>> 0).toString(16)).slice(-8);
+    return hex;
+  }
+  function sha256Hex(str) {
+    if (window.crypto && crypto.subtle && crypto.subtle.digest && window.TextEncoder) {
+      try {
+        return crypto.subtle.digest('SHA-256', new TextEncoder().encode(str)).then(function (buf) {
+          var b = new Uint8Array(buf), s = '';
+          for (var i = 0; i < b.length; i++) s += ('0' + b[i].toString(16)).slice(-2);
+          return s;
+        }).catch(function () { return sha256HexSync(str); });
+      } catch (e) {}
+    }
+    return Promise.resolve(sha256HexSync(str));
+  }
+
+  /* ── 오류 / 흔들림 ── */
+  function setError(msg) {
+    if (msg) { err.textContent = msg; err.classList.add('show'); }
+    else { err.classList.remove('show'); err.textContent = ''; }
+  }
+  function wrong(msg) {
+    setError(msg);
+    gate.classList.remove('gate-enter');
+    form.classList.remove('shake');
+    void form.offsetWidth;
+    form.classList.add('shake');
+  }
+
+  var busy = false;
+  form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    if (busy) return;
+    var raw = input.value.replace(/^\s+|\s+$/g, '');
+    if (!raw) { wrong('액세스 코드를 입력해 주세요.'); input.focus(); return; }
+    busy = true;
+    sha256Hex(raw.toLowerCase()).then(function (h) {
+      busy = false;
+      if (h === CODE_HASH) {
+        setError('');
+        try { sessionStorage.setItem(GATE_KEY, '1'); } catch (e) {}
+        input.value = '';
+        try { input.blur(); } catch (e) {}
+        gate.classList.add('gate-out');
+        setTimeout(function () { showPortal(true); }, 320);
+      } else {
+        wrong('액세스 코드가 올바르지 않습니다.');
+        try { input.select(); } catch (e) {}
+      }
+    }).catch(function () {
+      busy = false;
+      wrong('확인 중 오류가 발생했습니다. 다시 시도해 주세요.');
+    });
+  });
+
+  input.addEventListener('input', function () { if (err.classList.contains('show')) setError(''); });
+  input.addEventListener('focus', function () { gate.classList.add('typing'); fitViewport(); });
+  input.addEventListener('blur', function () { gate.classList.remove('typing'); fitViewport(); });
+
+  form.addEventListener('animationend', function (e) {
+    if (e.target !== form) return;
+    if (e.animationName === 'gateShake') form.classList.remove('shake');
+    else if (e.animationName === 'gateFormIn') gate.classList.remove('gate-enter');
+  });
+
+  /* ── 모바일 가상 키보드: 보이는 영역(visualViewport)을 기준으로 맞춘다 ── */
+  var vv = window.visualViewport;
+  function fitViewport() {
+    if (!gate || gate.hidden) return;
+    var h = vv ? vv.height : window.innerHeight;
+    var top = vv ? vv.offsetTop : 0;
+    gate.style.setProperty('--vvh', Math.round(h) + 'px');
+    gate.style.top = Math.round(top) + 'px';
+  }
+  if (vv) { vv.addEventListener('resize', fitViewport); vv.addEventListener('scroll', fitViewport); }
+  window.addEventListener('resize', fitViewport);
+  window.addEventListener('orientationchange', function () { setTimeout(fitViewport, 150); });
+
+  if (isUnlocked()) showPortal(false);
+  else showGate();
+
+  window.addEventListener('pageshow', function () { if (isUnlocked()) showPortal(false); });
 })();
 </script>
 </body>
