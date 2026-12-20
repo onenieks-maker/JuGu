@@ -86,7 +86,7 @@
     const ids = ['hud-mode-tag', 'hud-stage-name', 'hud-progress-fill', 'hud-progress-label', 'hud-gold-val',
       'hud-teamhp-fill', 'hud-teamhp-lag', 'hud-teamhp-text', 'boss-bar', 'boss-name', 'boss-phase-label',
       'boss-hp-fill', 'boss-hp', 'hud-combo', 'hud-combo-num', 'hud-wave', 'hud-banner', 'hud-phase-toast',
-      'swap-bar', 'btn-pause', 'btn-dodge', 'btn-auto-adv', 'btn-auto-atk', 'joystick', 'joy-knob',
+      'swap-bar', 'btn-pause', 'btn-dodge', 'btn-auto-adv', 'btn-auto-atk', 'btn-cam-view', 'joystick', 'joy-knob',
       'btn-ult', 'btn-active', 'btn-special', 'btn-attack', 'ult-gauge', 'active-cd', 'special-cd', 'ult-cd',
       'lbl-active', 'lbl-special', 'lbl-basic', 'dodge-cd', 'ult-cutin', 'cutin-img', 'cutin-name', 'cutin-sub',
       'boss-intro', 'battle-overlay', 'battle-flash', 'boss-intro-img', 'btn-skill3', 'skill3-cd', 'lbl-skill3',
@@ -202,6 +202,7 @@
     el['btn-auto-adv'].classList.toggle('on', B.autoAdvance);
     el['btn-auto-atk'].textContent = '자동 공격 ' + (B.autoAttack ? 'ON' : 'OFF');
     el['btn-auto-atk'].classList.toggle('on', B.autoAttack);
+    syncCamChip();
 
     // HUD 타이틀
     if (B.mode === 'stage') {
@@ -304,14 +305,21 @@
       btn.className = 'swap-btn';
       btn.dataset.idx = String(i);
       btn.setAttribute('aria-label', h.cfg.name + ' 교체');
-      btn.innerHTML = (h.cfg.art ? '<img src="' + h.cfg.art + '" alt="" loading="lazy">' : '<span class="sb-fallback" style="background:linear-gradient(160deg,' + (h.cfg.color || '#1e3a8a') + ',' + (h.cfg.color2 || '#0b1220') + ')">' + esc(String(h.cfg.name || '').slice(0, 1)) + '</span>') +
-        '<span class="sb-key">' + (i + 1) + '</span>' +
-        '<span class="sb-name">' + h.cfg.name + '</span>' +
-        '<span class="sb-hp"><i></i></span>' +
+      btn.innerHTML = '<span class="sb-thumb">' + (h.cfg.art ? '<img src="' + h.cfg.art + '" alt="" loading="lazy">' : '<span class="sb-fallback" style="background:linear-gradient(160deg,' + (h.cfg.color || '#1e3a8a') + ',' + (h.cfg.color2 || '#0b1220') + ')">' + esc(String(h.cfg.name || '').slice(0, 1)) + '</span>') + '</span>' +
+        '<span class="sb-info"><span class="sb-top"><span class="sb-key">' + (i + 1) + '</span><span class="sb-name">' + h.cfg.name + '</span></span>' +
+        '<span class="sb-hp"><i></i></span></span>' +
         '<span class="sb-cd"></span>';
       btn.addEventListener('pointerdown', function (ev) { ev.preventDefault(); trySwap(i); });
       bar.appendChild(btn);
     });
+  }
+
+  function syncCamChip() {
+    const b = el['btn-cam-view'];
+    if (!b) return;
+    const wide = !(Save.state && Save.state.settings && Save.state.settings.battleCam === 'normal');
+    b.textContent = wide ? '시야 와이드' : '시야 기본';
+    b.classList.toggle('on', wide);
   }
 
   function updateSkillLabels() {
@@ -435,6 +443,12 @@
       el['btn-auto-atk'].classList.toggle('on', B.autoAttack);
       if (Save.state) { Save.state.settings.autoAttack = B.autoAttack; Save.commit(); }
       playSfx('click');
+    });
+    if (el['btn-cam-view']) el['btn-cam-view'].addEventListener('click', function () {
+      if (!Save.state) return;
+      Save.state.settings.battleCam = Save.state.settings.battleCam === 'normal' ? 'wide' : 'normal';
+      Save.commit(); syncCamChip(); playSfx('click');
+      if (global.UI && UI.toast) UI.toast('전투 카메라 시야: ' + (Save.state.settings.battleCam === 'wide' ? '와이드' : '기본'), 'ok');
     });
   }
 
@@ -3117,13 +3131,13 @@
     Object.keys(clsMap).forEach(function (k) { box.classList.toggle(clsMap[k], gt === k); });
     if (gt === 'rage') {
       setWidth(el['hg-fill'], h.enrageT > 0 ? 100 : clamp((h.rage || 0) / 100, 0, 1) * 100);
-      setText(el['hg-label'], h.enrageT > 0 ? '분노 폭발! ' + h.enrageT.toFixed(1) + 's' : '분노 게이지 (U: 분노 폭발)');
+      setText(el['hg-label'], h.enrageT > 0 ? '분노 폭발! ' + h.enrageT.toFixed(1) + 's' : '분노 게이지 · 분노 폭발');
       setText(el['hg-val'], h.enrageT > 0 ? 'MAX' : Math.floor(h.rage || 0) + '%');
       setClass(el['hg-fill'], 'enraged', h.enrageT > 0);
       if (el['hg-pips']) el['hg-pips'].innerHTML = '';
     } else if (gt === 'arrow') {
       const names = ['일반', '폭발', '전기', '다중'];
-      setText(el['hg-label'], '화살 모드: ' + names[h.arrowMode || 0] + ' (탭/T 전환)');
+      setText(el['hg-label'], '화살 모드: ' + names[h.arrowMode || 0] + ' · 탭 전환');
       setText(el['hg-val'], '연속 x' + (h.hitStreak || 0));
       setWidth(el['hg-fill'], Math.min(100, (h.hitStreak || 0) / 15 * 100));
       setClass(el['hg-fill'], 'enraged', false);

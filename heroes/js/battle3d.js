@@ -19,7 +19,7 @@
     projMeshes: new Map(), areaMeshes: new Map(), fxObjs: new Map(), fxSeq: 0,
     keyLight: null, rimLight: null, heroLight: null, hemi: null, skyMats: null, themeId: 0, ground: null, skyline: null, moon: null,
     particles: null, pGeo: null, pPos: null, pCol: null, pMax: 500,
-    cam: { x: 0, y: 4.2, z: 8, lx: 2, ly: 1.3, lz: 0, fov: 48, mode: 'normal', init: false },
+    cam: { x: 0, y: 4.2, z: 8, lx: 2, ly: 1.3, lz: 0, fov: 48, mode: 'normal', init: false, dyn: 0, view: 'wide' },
     W: 1, H: 1, dpr: 1, quality: 'high', time: 0, lastInfo: {},
     hulkStepT: 0, hulkDust: [], extraShake: 0, shadowsOn: true,
     texCache: {}, matBasic: {},
@@ -246,7 +246,7 @@
     S.areaMeshes.forEach(function (a) { S.scene.remove(a.mesh); disposeObj(a.mesh); if (a.extra) { S.scene.remove(a.extra); disposeObj(a.extra); } }); S.areaMeshes.clear();
     S.fxObjs.forEach(function (f) { S.scene.remove(f.obj); disposeObj(f.obj); }); S.fxObjs.clear();
     S.dmgPool.forEach(function (d) { d.style.display = 'none'; });
-    S.cam.init = false; S.cam.mode = 'normal';
+    S.cam.init = false; S.cam.mode = 'normal'; S.cam.dyn = 0;
     S.hulkStepT = 0; S.extraShake = 0; S.charges = [];
     S.stats.frames = 0; S.stats.fxPeak = 0;
   }
@@ -559,10 +559,12 @@
         if (e.isBoss) r = H3.createRig('boss', e.cfg.id || e.type, { cfg: e.cfg });
         else r = H3.createRig('enemy', e.type, { elite: !!e.elite });
         r.root.traverse(function (o) { if (o.isMesh) { o.castShadow = !r.isBoss || S.quality !== 'low'; o.receiveShadow = S.quality !== 'low'; } });
+        // 피격 스케일 펄스의 기준값을 최초 1회만 캡처 (매 프레임 root.scale.x 를 읽으면 누적 증폭 버그)
+        r.baseScale = r.root.scale.x || 1;
         S.enemyRigs.set(e.id, r); S.scene.add(r.root);
       }
       const eFacing = e.facing || -1;
-      const baseScale = r.root.scale.x;
+      const baseScale = r.baseScale || 1;
       let ey = wy(e.z || 0) + (r.hover || 0);
       if (e.dead) { r.root.rotation.x = -1.2 * Math.min(1, (e.deadT || 0) * 2.2); ey = Math.max(0, ey - Math.min(0.3, (e.deadT || 0) * 0.4)); }
       else r.root.rotation.x = 0;
@@ -727,59 +729,136 @@
   }
 
   /* ---------------- 카메라 연출 ---------------- */
+  function camViewSetting() {
+    try {
+      const sv = global.GameSave || global.Save || (global.__HEROES__ && global.__HEROES__.save);
+      const st = sv && sv.state && sv.state.settings;
+      if (st && st.battleCam === 'normal') return 'normal';
+    } catch (e) {}
+    return 'wide';
+  }
+
+  // 화면 비율별 카메라 프로파일: 가로(≥1:1) 기준 → 세로 모바일(≈0.46)일수록 뒤로·위로·넓게
+  function camProfile(aspect) {
+    const port = clamp((1.0 - aspect) / 0.54, 0, 1);
+    return {
+      port: port,
+      z: 8.6 + port * 5.4,        // 가로 8.6 → 세로 14.0 (약 1.63배)
+      y: 4.5 + port * 2.1,        // 가로 4.5 → 세로 6.6
+      fov: 49 + port * 13,        // 49° → 62°
+      ahead: 2.2 - port * 0.6,    // 진행 방향(적 방향) 선행 2.2 → 1.6
+      lookY: 1.25 - port * 0.15,
+      side: 1.25 + port * 0.55    // 3/4 대각 측면 오프셋
+    };
+  }
+
+  // 전장 혼잡도(0..1)와 적 무리 방향 리드: 다수 적·돌진·공격 예고·적 투사체·콤보·보스 돌진
+  function battleHeat(B, h) {
+    let ahead = 0, runners = 0, windups = 0, ex = 0, en = 0;
+    const list = B.enemies || [];
+    for (let i = 0; i < list.length; i++) {
+      const e = list[i];
+      if (e.dead || e.spawnT > 0) continue;
+      const dx = e.x - h.x;
+      if (dx < -520 || dx > 980) continue;
+      if (dx > -80) { ahead++; ex += e.x; en++; }
+      if (e.anim === 'RUN' && dx > -200 && dx < 760) runners++;
+      if (e.windup > 0 && dx > -120 && dx < 760) windups++;
+    }
+    let eproj = 0;
+    const pl = B.projectiles || [];
+    for (let i = 0; i < pl.length; i++) {
+      const p = pl[i];
+      if (p.owner === 'enemy' && Math.abs(p.x - h.x) < 900) eproj++;
+    }
+    const bossCharge = (B.boss && !B.boss.dead && B.boss.charge) ? 1 : 0;
+    const combo = clamp((B.combo || 0) / 40, 0, 1);
+    const heat = clamp((ahead - 2) * 0.16 + runners * 0.09 + windups * 0.10 + eproj * 0.05 + combo * 0.08 + bossCharge * 0.45, 0, 1);
+    const lead = en ? clamp((ex / en - h.x) / 100 * 0.26, 0, 1.6) : 0;
+    return { heat: heat, lead: lead };
+  }
+
   function updateCamera(B, h, rig, dt, isUlt, ultT, facing) {
     const cam = S.cam;
     const hx = wx(h.x), hz = wz(h.depth);
     let tx, ty, tz, lx, ly, lz, fov = 48, mode = 'normal', speed = 7;
     const boss = B.boss;
     const aspect = S.W / Math.max(1, S.H);
-    const narrow = aspect < 0.8; // 세로형 모바일 화면: 카메라 거리 확보 + 영웅을 화면 안쪽으로
+    const base = camProfile(aspect);
+    const port = base.port;
+    const portrait = aspect < 1.0;
+    const view = camViewSetting();
+    cam.view = view;
+    const tight = view === 'normal';
+    const bz = base.z * (tight ? 0.68 : 1);
+    const by = base.y * (tight ? 0.72 : 1);
+    const bfov = base.fov + (tight ? -7 : 0);
+    const bahead = base.ahead * (tight ? 0.8 : 1);
+
+    // 전장 혼잡도 스무딩: 넓어질 때는 빠르게, 복귀는 천천히
+    const hinfo = battleHeat(B, h);
+    cam.dyn += (hinfo.heat - cam.dyn) * Math.min(1, dt * (hinfo.heat > cam.dyn ? 2.4 : 1.0));
+    if (cam.dyn < 0.001) cam.dyn = 0;
+    const dyn = cam.dyn;
+    const t = B.time;
 
     if (B.phase === 'intro' && B.isBossIntro && boss) {
       mode = 'bossIntro';
-      const bx = wx(boss.x), bz = wz(boss.depth);
+      const bx = wx(boss.x), bdz = wz(boss.depth);
       const k = clamp(1 - (B.introT || 0) / 2.7, 0, 1);
-      tx = bx - 3.2 - k * 1.2; ty = 1.6 + k * 0.4; tz = bz + 7.2 - k * 0.9;
-      lx = bx; ly = 2.9; lz = bz; fov = 44; speed = 4;
+      tx = bx - (portrait ? 1.8 : 3.2) - k * 1.2; ty = 1.8 + k * 0.4; tz = bdz + (portrait ? 9.0 : 6.8) - k * 0.9;
+      lx = bx; ly = 2.8; lz = bdz; fov = portrait ? 51 : 45; speed = 4;
     } else if (isUlt) {
       mode = 'ult';
       const dir = B.ultAnim.dir || facing;
-      const t = B.ultAnim.t;
-      const k = clamp(t / Math.max(0.4, B.ultAnim.dur), 0, 1);
-      const close = Math.min(1, t / 0.34);
-      // 3D 클로즈업: 정면 3/4 각도에서 영웅을 비추고 빔 방향으로 살짝 이동
-      tx = hx + dir * (0.2 + close * (narrow ? 0.3 : 0.9)) - dir * k * 0.4;
-      ty = (narrow ? 2.3 : 1.75) + close * 0.75 - (h.id === 'hulkman' ? Math.min(1, Math.max(0, (t - 0.34) / 0.6)) * 0.5 : 0);
-      tz = hz + (narrow ? 8.4 : 5.6) - close * 1.5 + Math.sin(t * 2.2) * 0.3;
-      lx = hx + dir * (0.3 + close * (narrow ? 0.25 : 0.8)); ly = (narrow ? 1.55 : 1.25) + (h.id === 'hulkman' && t > 0.34 && t < 1.2 ? 0.5 : 0.1); lz = hz;
-      fov = 46 - close * (narrow ? 2 : 6); speed = 14;
+      const ut = B.ultAnim.t;
+      const k = clamp(ut / Math.max(0.4, B.ultAnim.dur), 0, 1);
+      const close = Math.min(1, ut / 0.34);
+      // 3D 클로즈업: 와이드 시야에서 영웅 쪽으로 확 당겨진 뒤 빔 방향으로 이동, 종료 후 와이드로 복귀
+      tx = hx + dir * (0.2 + close * (portrait ? 0.3 : 0.9)) - dir * k * 0.4;
+      ty = (portrait ? 2.8 : 2.0) + close * 0.8 - (h.id === 'hulkman' ? Math.min(1, Math.max(0, (ut - 0.34) / 0.6)) * 0.5 : 0);
+      tz = hz + (portrait ? 8.8 : 6.2) - close * 1.5 + Math.sin(ut * 2.2) * 0.3;
+      lx = hx + dir * (0.3 + close * (portrait ? 0.25 : 0.8));
+      ly = (portrait ? 1.8 : 1.35) + (h.id === 'hulkman' && ut > 0.34 && ut < 1.2 ? 0.5 : 0.1);
+      lz = hz;
+      fov = 48 - close * (portrait ? 4 : 7); speed = 14;
     } else if (B.phase === 'bossDeath' || B.phase === 'victory') {
       mode = 'finish';
-      const t = B.time;
+      // 승리 연출: 천천히 회전하는 와이드 대각 앵글
       const bx = boss ? wx(boss.x) : hx;
-      const bz = boss ? wz(boss.depth) : hz;
-      tx = bx - 3.6 + Math.sin(t * 0.5) * 0.8; ty = 2.6; tz = bz + 7.8; lx = bx; ly = 2.2; lz = bz; fov = 46; speed = 3;
+      const bdz = boss ? wz(boss.depth) : hz;
+      tx = bx - (2.6 + port * 1.0) + Math.sin(t * 0.45) * 1.2; ty = by * 0.95; tz = bdz + bz * 0.95 + Math.cos(t * 0.4) * 0.8;
+      lx = bx; ly = 2.0; lz = bdz; fov = bfov; speed = 3;
     } else if (B.phase === 'defeat') {
       mode = 'defeat';
-      tx = hx + 2.2; ty = 4.6; tz = hz + 8.2; lx = hx; ly = 0.8; lz = hz; fov = 50; speed = 3;
+      tx = hx + 2.4; ty = by * 1.05; tz = hz + bz * 1.0; lx = hx; ly = 0.8; lz = hz; fov = bfov; speed = 3;
+    } else if (boss && !boss.dead) {
+      // 보스전: 웅장한 대각 앵글 + 느린 궤도 유영 + 돌진 시 다이내믹 줌아웃
+      mode = 'boss';
+      const bx = wx(boss.x), bdz = wz(boss.depth);
+      const mid = (hx + bx) / 2;
+      const orbit = Math.sin(t * 0.33);
+      const zoomOut = 1 + 0.12 * dyn;
+      tx = mid + 0.4 - (2.4 + port * 1.4) * (1 - dyn * 0.35) + orbit * (0.9 + port * 0.45);
+      tz = (hz + bdz) / 2 + bz * (1.14 + port * 0.06) * zoomOut + Math.cos(t * 0.27) * 0.7;
+      ty = by * 1.16 * (1 + 0.10 * dyn) + 0.3 + port * 0.3;
+      lx = mid + 0.5; ly = 1.65 + port * 0.85; lz = (hz + bdz) / 2;
+      fov = bfov + 2 + dyn * 3; speed = 4.2;
     } else {
-      // 일반 추격 카메라: 3/4 측면 뷰 + 보스 등장 시 프레이밍 확장
-      const zm = B.cam.zoomMul || 1;
-      let lookAhead = 2.2;
-      if (boss && !boss.dead) {
-        const bx = wx(boss.x), bz = wz(boss.depth);
-        const mid = (hx + bx) / 2;
-        tx = mid + 0.6; tz = (hz + bz) / 2 + (narrow ? 11.5 : 7.6) / zm; ty = narrow ? 4.8 : 3.7; lx = mid + 0.4; ly = 1.7; lz = (hz + bz) / 2;
-        fov = narrow ? 54 : 49; speed = 4.5;
-      } else {
-        const ahead = narrow ? 0.5 : 1.35;
-        tx = hx + ahead; tz = hz + (narrow ? 8.8 : 6.3) / zm; ty = (narrow ? 4.1 : 3.35) / Math.max(1, zm * 0.94);
-        lx = hx + ahead + (h.anim === 'RUN' ? facing * (narrow ? 0.2 : 0.45) : 0); ly = narrow ? 1.55 : 1.28; lz = hz * 0.35;
-        fov = narrow ? 52 : 46; speed = 6;
-      }
-      // 영웅의 깊이 이동(depth)에 따라 카메라도 부드럽게 상하 각도 변화
-      ty += (hz * -0.05);
-      if (rig.isHulk) { /* 헐크는 키가 크므로 시선 상향 + 거리 확보 */ ly += 0.55; ty += 0.45; tz += narrow ? 2.4 : 1.2; }
+      // 일반 추격: 3/4 대각 와이드 + 느린 유영 + 적 다수·돌진 시 다이내믹 줌아웃
+      mode = 'normal';
+      const osc = Math.sin(t * 0.21);
+      const crane = Math.sin(t * 0.16 + 0.7);
+      const zoomOut = 1 + 0.18 * dyn;
+      const lookAhead = bahead + (h.anim === 'RUN' ? facing * (0.35 + port * 0.1) : 0) + hinfo.lead * (0.35 + 0.65 * dyn);
+      lx = hx + lookAhead; lz = hz;
+      ly = base.lookY + hz * 0.02;
+      // 카메라를 전장 왼쪽 위에 두고 오른쪽(적 방향)을 비스듬히 내려다보는 구도
+      tx = lx - (base.side + port * 0.25) * (1 - dyn * 0.55) + osc * (0.55 + port * 0.2);
+      tz = hz + bz * zoomOut + crane * 0.35;
+      ty = by * (1 + 0.13 * dyn) + crane * 0.25 + hz * -0.05;
+      fov = bfov + 4 * dyn; speed = 6;
+      if (rig.isHulk) { ly += 0.55; ty += 0.45; tz += 0.9 + port * 0.9; }
     }
 
     if (!cam.init) { cam.x = tx; cam.y = ty; cam.z = tz; cam.lx = lx; cam.ly = ly; cam.lz = lz; cam.fov = fov; cam.init = true; }
@@ -836,7 +915,8 @@
       heroId: S.heroId, heroMeshes: S.stats.heroMeshes, hulkRendered: S.stats.hulkRendered, hulkHeight: S.stats.hulkHeight || 0,
       enemyRigs: S.enemyRigs.size, fx: S.fxObjs.size, fxPeak: S.stats.fxPeak, camMode: S.cam.mode,
       canvas: { w: S.canvas ? S.canvas.width : 0, h: S.canvas ? S.canvas.height : 0 },
-      renderer: S.renderer ? (S.renderer.info && S.renderer.info.render ? { calls: S.renderer.info.render.calls, triangles: S.renderer.info.render.triangles } : null) : null
+      renderer: S.renderer ? (S.renderer.info && S.renderer.info.render ? { calls: S.renderer.info.render.calls, triangles: S.renderer.info.render.triangles } : null) : null,
+      cam: S.camera ? { x: S.camera.position.x, y: S.camera.position.y, z: S.camera.position.z, fov: S.camera.fov, lx: S.cam.lx, ly: S.cam.ly, lz: S.cam.lz, dyn: S.cam.dyn, view: S.cam.view, aspect: S.W / Math.max(1, S.H) } : null
     };
   }
 

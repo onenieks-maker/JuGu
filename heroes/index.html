@@ -71,11 +71,11 @@
         </button>
         <button class="menu-btn" id="btn-go-heroes">
           <span class="mb-ico">🦸</span>
-          <span class="mb-txt"><b>영웅 관리</b><small>레벨업 · 장비 · 진화 · 스킬 · 특성</small></span>
+          <span class="mb-txt"><b>영웅 관리</b><small>레벨업 · 장비 · 특성</small></span>
         </button>
         <button class="menu-btn premium" id="btn-go-select">
           <span class="mb-ico">🧊</span>
-          <span class="mb-txt"><b>영웅 선택 · 3D</b><small>회전 3D 미리보기 · 무기 · 능력치 비교</small></span>
+          <span class="mb-txt"><b>영웅 선택 · 3D</b><small>3D 미리보기 · 무기</small></span>
         </button>
         <button class="menu-btn" id="btn-go-missions">
           <span class="mb-ico">📋</span>
@@ -91,11 +91,11 @@
         </button>
         <button class="menu-btn" id="btn-go-codex">
           <span class="mb-ico">📖</span>
-          <span class="mb-txt"><b>도감</b><small>영웅 30 · 보스 15 · 챕터 10</small></span>
+          <span class="mb-txt"><b>도감</b><small>영웅 · 보스 · 챕터 도감</small></span>
         </button>
         <button class="menu-btn danger boss-btn" id="btn-boss">
           <span class="mb-ico">💀</span>
-          <span class="mb-txt"><b>보스 도전</b><small>DESTROYER · 4단계 패턴</small></span>
+          <span class="mb-txt"><b>보스 도전</b><small>DESTROYER · 4페이즈</small></span>
         </button>
         <button class="menu-btn" id="btn-wave">
           <span class="mb-ico">🌊</span>
@@ -103,11 +103,11 @@
         </button>
         <button class="menu-btn premium" id="btn-go-music">
           <span class="mb-ico">🎼</span>
-          <span class="mb-txt"><b>음악 라이브러리 · Suno AI</b><small>오케스트라 BGM 10종 · 캐릭터 테마 · Suno 업로드</small></span>
+          <span class="mb-txt"><b>음악 · Suno AI</b><small>BGM 10종 · 캐릭터 테마</small></span>
         </button>
         <button class="menu-btn" id="btn-go-settings">
           <span class="mb-ico">⚙</span>
-          <span class="mb-txt"><b>설정</b><small>그래픽 · 사운드 · 백업/복원</small></span>
+          <span class="mb-txt"><b>설정</b><small>그래픽 · 사운드 · 백업</small></span>
         </button>
       </nav>
 
@@ -133,7 +133,7 @@
     <div class="page">
       <header class="page-head">
         <button class="btn-back" data-back="menu" aria-label="뒤로">←</button>
-        <h2>영웅 선택 · 3D 미리보기</h2>
+        <h2>영웅 선택 · 3D</h2>
         <div class="page-cur" id="cur-select"></div>
       </header>
       <div class="page-body" id="select-body"></div>
@@ -205,7 +205,7 @@
     <div class="page">
       <header class="page-head">
         <button class="btn-back" data-back="menu" aria-label="뒤로">←</button>
-        <h2>음악 라이브러리 · Suno AI 연계</h2>
+        <h2>음악 · BGM</h2>
         <div class="page-cur" id="cur-music"></div>
       </header>
       <div class="page-body" id="music-body"></div>
@@ -289,8 +289,11 @@
         </div>
         <div class="ctl-left-col">
           <button id="btn-dodge" class="ctl-pill" aria-label="회피">회피<kbd>Space</kbd><span class="cd" id="dodge-cd"></span></button>
-          <button id="btn-auto-adv" class="ctl-chip on">자동 전진 ON</button>
-          <button id="btn-auto-atk" class="ctl-chip">자동 공격 OFF</button>
+          <div class="ctl-chips">
+            <button id="btn-auto-adv" class="ctl-chip on">자동 전진 ON</button>
+            <button id="btn-auto-atk" class="ctl-chip">자동 공격 OFF</button>
+            <button id="btn-cam-view" class="ctl-chip on" aria-label="카메라 시야 전환">시야 와이드</button>
+          </div>
         </div>
       </div>
 

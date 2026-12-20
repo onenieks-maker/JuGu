@@ -868,6 +868,10 @@
       '<div class="seg" id="seg-quality">' +
       ['high', 'medium', 'low'].map(function (q) { return '<button data-q="' + q + '" class="' + (s.quality === q ? 'active' : '') + '">' + ({ high: '높음', medium: '중간', low: '낮음' })[q] + '</button>'; }).join('') +
       '</div></div>' +
+      '<div class="set-row"><div class="sr-label"><b>전투 카메라 시야</b><small>와이드: 한 단계 더 멀리서 전장 전체 · 기본: 가까운 클래식 시야 · 상황별 자동 구도 연출 포함</small></div>' +
+      '<div class="seg" id="seg-camview">' +
+      ['wide', 'normal'].map(function (v) { return '<button data-v="' + v + '" class="' + ((s.battleCam === 'normal' ? 'normal' : 'wide') === v ? 'active' : '') + '">' + ({ wide: '와이드', normal: '기본' })[v] + '</button>'; }).join('') +
+      '</div></div>' +
       '<div class="set-row"><div class="sr-label"><b>3D 전투 렌더 (Three.js)</b><small>' + (typeof WebGLRenderingContext !== 'undefined' ? 'ON: 실제 3D 전투 무대 · OFF/미지원: 2D 캔버스 폴백' : 'WebGL 미지원 기기 — 2D 폴백 유지') + '</small></div><button class="switch ' + (s.render3d !== false ? 'on' : '') + '" id="sw-3d" aria-label="3D 전투"><i></i></button></div></div>';
 
     html += '<div class="panel"><div class="panel-title"><span>사운드</span><small>오케스트라 BGM 10종 · 크로스페이드 · 덕킹 · 10종 입체 효과음</small></div>' +
@@ -927,6 +931,12 @@
       b.addEventListener('click', function () {
         st.settings.quality = b.dataset.q; Save.commit(); sfx('click');
         UI.toast('그래픽 품질을 ' + b.textContent + '(으)로 설정했습니다.', 'ok'); renderSettings();
+      });
+    });
+    body.querySelectorAll('#seg-camview button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        st.settings.battleCam = b.dataset.v === 'normal' ? 'normal' : 'wide'; Save.commit(); sfx('click');
+        UI.toast('전투 카메라 시야를 ' + b.textContent + '(으)로 설정했습니다.', 'ok'); renderSettings();
       });
     });
     const btnMusic = body.querySelector('#btn-open-music');

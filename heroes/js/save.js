@@ -68,7 +68,7 @@
       achievements: { unlocked: {}, claimed: {} },
       settings: {
         quality: 'high', bgm: true, sfx: true, volume: 0.8, bgmVol: 0.55, sfxVol: 0.9,
-        vibrate: true, autoAim: true, autoAdvance: true, autoAttack: false, render3d: true
+        vibrate: true, autoAim: true, autoAdvance: true, autoAttack: false, render3d: true, battleCam: 'wide'
       },
       v2Seen: false
     };
@@ -588,6 +588,7 @@
       s.settings.autoAdvance = st.autoAdvance !== false;
       s.settings.autoAttack = st.autoAttack === true;
       s.settings.render3d = st.render3d !== false;
+      s.settings.battleCam = st.battleCam === 'normal' ? 'normal' : 'wide';
     }
     s.v2Seen = raw.v2Seen === true;
     return s;

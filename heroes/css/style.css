@@ -1242,3 +1242,266 @@ input[type="range"].rng { width: 130px; accent-color: #22d3ee; }
 .profile-row .pr-go { font-size: 12px; font-weight: 700; color: #d7e8ff; border: 1px solid rgba(120, 190, 255, 0.4); border-radius: 999px; padding: 4px 10px; flex: none; }
 @media (max-width: 360px) { .profile-btn .profile-switch-ico { display: none; } }
 @media (max-width: 420px) { .profile-btn { padding: 4px 10px 4px 5px; gap: 7px; } .profile-btn .profile-avatar { width: 30px; height: 30px; font-size: 16px; } .profile-btn .profile-name { font-size: 13px; } }
+
+/* =====================================================================
+   v5.0 WIDE CAMERA · ACTION-RPG HUD POLISH
+   전투 HUD 슬림화 · 영웅 교체 미니카드 · 터치 키힌트 숨김 · 컨트롤 정돈
+   ===================================================================== */
+
+/* ---- 상단 HUD: 슬림 글래스 ---- */
+.hud-top { top: calc(8px + var(--safe-t)); left: 10px; right: 10px; gap: 6px; }
+.hud-btn {
+  width: 36px; height: 36px; flex: 0 0 36px; border-radius: 10px; font-size: 12px;
+  border: 1px solid rgba(150, 190, 255, 0.22); background: rgba(8, 14, 28, 0.55);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+.hud-stage {
+  border-radius: 10px; padding: 4px 9px 5px;
+  border: 1px solid rgba(150, 190, 255, 0.22); background: rgba(8, 14, 28, 0.55);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+.hud-stage-name { font-size: 11px; line-height: 1.2; }
+.progress-track { height: 5px; margin-top: 3px; background: rgba(255, 255, 255, 0.1); }
+#hud-progress-label { font-size: 8px; right: 3px; }
+.hud-gold {
+  padding: 6px 9px; border-radius: 10px; font-size: 13px; gap: 3px;
+  border: 1px solid rgba(150, 190, 255, 0.22); background: rgba(8, 14, 28, 0.55);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+
+.hud-teamhp { top: calc(50px + var(--safe-t)); left: 10px; right: 10px; gap: 6px; }
+.hud-label { font-size: 9.5px; color: #a9bede; }
+.hpbar { height: 8px; border-radius: 4px; border-color: rgba(255, 255, 255, 0.12); background: rgba(4, 8, 16, 0.6); }
+.hpbar .fill, #hud-teamhp-fill, .hpbar .lag, #hud-teamhp-lag { border-radius: 3px; }
+.hud-num { font-size: 11px; }
+
+.hero-gauge {
+  top: calc(68px + var(--safe-t)); left: 10px; width: min(330px, 76%);
+  display: grid; grid-template-columns: auto minmax(36px, 1fr) auto; grid-template-areas: "label bar val" "pips pips pips";
+  align-items: center; column-gap: 6px; row-gap: 2px;
+  padding: 4px 8px; border-radius: 9px;
+  background: rgba(8, 14, 28, 0.55); border: 1px solid rgba(150, 190, 255, 0.22);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+.hero-gauge .hg-top { display: contents; }
+.hero-gauge .hg-label { grid-area: label; min-width: 0; max-width: 150px; font-size: 9.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hero-gauge .hg-val { grid-area: val; font-size: 11.5px; }
+.hero-gauge .hg-bar { grid-area: bar; height: 5px; margin-top: 0; border: 0; border-radius: 3px; }
+.hero-gauge .hg-pips { grid-area: pips; margin-top: 0; gap: 3px; }
+.hero-gauge .hg-pips:empty { display: none; }
+.hero-gauge .hg-pips i { height: 3px; }
+
+.boss-bar { top: calc(96px + var(--safe-t)); left: 10px; right: 10px; padding: 4px 9px 6px; border-radius: 10px; }
+.boss-bar-top { margin-bottom: 3px; font-size: 10.5px; }
+.boss-bar-top b { font-size: 13.5px; }
+.boss-hp { height: 9px; border-radius: 4px; }
+.hud-wave { top: calc(96px + var(--safe-t)); font-size: 13px; padding: 3px 12px; }
+.hud-combo { top: calc(96px + var(--safe-t)); right: 12px; }
+.hud-combo b { font-size: 30px; }
+.hud-combo span { font-size: 10.5px; }
+#hud-event-chips { top: calc(100px + var(--safe-t)); left: 10px; gap: 4px; }
+.ev-chip { padding: 3px 9px; font-size: 10px; }
+.hud-killstreak { top: calc(138px + var(--safe-t)); font-size: 12.5px; right: 12px; }
+.hud-event-banner { top: max(calc(96px + var(--safe-t)), 13%); padding: 6px 16px 8px; }
+
+@media (min-width: 760px) {
+  .hud-top { left: 16px; right: 16px; top: calc(10px + var(--safe-t)); gap: 8px; }
+  .hud-btn { width: 40px; height: 40px; flex-basis: 40px; }
+  .hud-stage { padding: 5px 12px 6px; }
+  .hud-stage-name { font-size: 12.5px; }
+  .hud-gold { padding: 7px 11px; font-size: 15px; }
+  .hud-teamhp { left: 16px; right: 16px; top: calc(58px + var(--safe-t)); }
+  .hud-label { font-size: 10.5px; }
+  .hpbar { height: 9px; }
+  .hud-num { font-size: 12.5px; }
+  .hero-gauge { left: 16px; top: calc(80px + var(--safe-t)); width: 330px; padding: 5px 10px; }
+  .hero-gauge .hg-label { max-width: 190px; font-size: 10.5px; }
+  .hero-gauge .hg-val { font-size: 12.5px; }
+  .hero-gauge .hg-bar { height: 6px; }
+  .boss-bar { left: 16px; right: 16px; top: calc(116px + var(--safe-t)); }
+  .hud-wave, .hud-combo { top: calc(116px + var(--safe-t)); }
+  .hud-combo { right: 18px; }
+  .hud-combo b { font-size: 36px; }
+  .hud-killstreak { top: calc(168px + var(--safe-t)); right: 18px; font-size: 15px; }
+  #hud-event-chips { top: calc(126px + var(--safe-t)); left: 16px; }
+  .hud-event-banner { top: max(calc(126px + var(--safe-t)), 15%); }
+}
+
+/* ---- 영웅 교체: 컴팩트 미니 카드 (모바일 = 좌측 상단 스택 / PC = 하단 중앙) ---- */
+.swap-bar {
+  left: 10px; bottom: calc(142px + var(--safe-b)); transform: none;
+  flex-direction: column; gap: 4px; padding: 4px; border-radius: 12px;
+  background: rgba(6, 11, 22, 0.42); border: 1px solid rgba(150, 190, 255, 0.18);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+.swap-btn {
+  position: relative; display: flex; align-items: center; gap: 4px;
+  width: 98px; height: 30px; padding: 3px 5px 3px 3px; border-radius: 8px; overflow: hidden;
+  border: 1px solid rgba(150, 190, 255, 0.18); background: rgba(12, 20, 38, 0.72);
+  text-align: left; transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+}
+.swap-btn::after { display: none; }
+.swap-btn .sb-thumb {
+  position: relative; width: 22px; height: 22px; flex: 0 0 22px; border-radius: 6px; overflow: hidden; background: #0a1120;
+}
+.swap-btn .sb-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 14%; display: block; }
+.swap-btn .sb-fallback {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  font-family: "Black Han Sans", "Do Hyeon", sans-serif; font-size: 12px; color: #fff;
+}
+.swap-btn .sb-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.swap-btn .sb-key, .swap-btn .sb-name, .swap-btn .sb-hp { position: static; left: auto; right: auto; top: auto; bottom: auto; }
+.swap-btn .sb-top { display: flex; align-items: center; gap: 3px; min-width: 0; }
+.swap-btn .sb-key {
+  flex: 0 0 auto; font-family: "Barlow Condensed", sans-serif; font-size: 8.5px; font-weight: 700;
+  line-height: 1.25; padding: 0 3px; border-radius: 3px;
+  background: rgba(69, 227, 255, 0.14); border: 1px solid rgba(69, 227, 255, 0.3); color: #9fe8ff;
+}
+.swap-btn .sb-name { font-size: 9px; font-weight: 800; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.swap-btn .sb-hp { display: block; height: 2.5px; border-radius: 2px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+.swap-btn .sb-hp i { display: block; height: 100%; width: 100%; background: #4ade80; border-radius: 2px; }
+.swap-btn .sb-cd {
+  position: absolute; inset: 0; z-index: 4; background: rgba(2, 5, 12, 0.7); display: none;
+  align-items: center; justify-content: center; font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 14px; color: #fff;
+}
+.swap-btn .sb-cd.show { display: flex; }
+.swap-btn.active {
+  border-color: rgba(69, 227, 255, 0.85); background: rgba(16, 38, 64, 0.86); transform: none;
+  box-shadow: 0 0 0 1px rgba(69, 227, 255, 0.32), 0 0 12px rgba(69, 227, 255, 0.25);
+}
+.swap-btn.dead { filter: grayscale(1) brightness(0.6); }
+.swap-btn.dead::before {
+  content: "✕"; position: absolute; inset: 0; z-index: 4; display: grid; place-items: center;
+  font-size: 14px; color: #ff6b81; background: rgba(2, 5, 12, 0.4);
+}
+@media (min-width: 760px) {
+  .swap-bar { left: 50%; transform: translateX(-50%); bottom: calc(18px + var(--safe-b)); flex-direction: row; gap: 6px; padding: 5px; }
+  .swap-btn { width: 118px; height: 34px; }
+  .swap-btn .sb-thumb { width: 26px; height: 26px; flex-basis: 26px; }
+  .swap-btn .sb-name { font-size: 10.5px; }
+}
+
+/* ---- 하단 컨트롤: 통일된 반투명 글래스 ---- */
+.ctl-left { left: 10px; bottom: calc(10px + var(--safe-b)); gap: 7px; align-items: flex-end; }
+.joystick {
+  width: 94px; height: 94px; border: 1.5px solid rgba(160, 200, 255, 0.3);
+  background: radial-gradient(circle at 50% 45%, rgba(30, 52, 92, 0.5), rgba(8, 14, 28, 0.62));
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+}
+.joy-base { inset: 16px; border: 1px dashed rgba(160, 200, 255, 0.18); }
+.joy-knob {
+  width: 40px; height: 40px; background: radial-gradient(circle at 35% 30%, #d7f6ff, #3aa8d8 58%, #165a85);
+  border: 1.5px solid rgba(220, 246, 255, 0.75);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45), 0 0 14px rgba(69, 227, 255, 0.35);
+}
+.ctl-left-col { gap: 5px; align-items: flex-start; padding-bottom: 0; }
+.ctl-pill {
+  min-height: 38px; padding: 0 12px; font-size: 11.5px; border-radius: 12px;
+  border: 1px solid rgba(160, 200, 255, 0.28); background: rgba(10, 18, 34, 0.62);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+}
+.ctl-chips { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+.ctl-chip {
+  min-height: 24px; padding: 0 9px; font-size: 9.5px; border-radius: 8px; letter-spacing: 0.01em;
+  border: 1px solid rgba(160, 200, 255, 0.22); background: rgba(10, 18, 34, 0.6); color: #9db1cf;
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+}
+.ctl-chip.on {
+  color: #04131c; background: linear-gradient(120deg, #38d6ee, #8be8c0);
+  border-color: rgba(200, 255, 235, 0.55); box-shadow: 0 0 10px rgba(69, 227, 255, 0.22);
+}
+
+.ctl-right { right: 10px; bottom: calc(10px + var(--safe-b)); gap: 7px; grid-template-columns: 52px 52px 68px; grid-template-rows: 52px 68px; }
+.ctl-btn {
+  border-width: 1.5px; border-color: rgba(150, 195, 255, 0.4);
+  background: radial-gradient(circle at 34% 26%, rgba(64, 104, 176, 0.92), rgba(13, 24, 48, 0.95));
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+.ctl-btn .cb-ico { font-size: 15px; }
+.ctl-btn .cb-name { font-size: 9px; margin-top: 1px; letter-spacing: -0.01em; }
+.ctl-btn.attack { border-color: rgba(255, 176, 140, 0.65); }
+.ctl-btn.attack .cb-ico { font-size: 21px; }
+.ctl-btn.attack .cb-name { font-size: 10.5px; }
+.ctl-btn.active { border-color: rgba(110, 220, 255, 0.65); background: radial-gradient(circle at 34% 26%, #3aa8d8, #134e6b 72%); }
+.ctl-btn.special { border-color: rgba(190, 160, 255, 0.65); background: radial-gradient(circle at 34% 26%, #8b7bf0, #4b2ea8 72%); }
+.ctl-btn.skill3 { border-color: rgba(125, 249, 255, 0.6); background: radial-gradient(circle at 34% 26%, #2aa8c8, #134e6b 72%); }
+.ctl-btn.ult { border-color: rgba(255, 209, 102, 0.6); }
+.ctl-btn .cb-gauge { height: 4px; }
+.ctl-btn .cb-cd { font-size: 16px; background: rgba(2, 5, 12, 0.78); }
+
+/* 모바일/터치: PC 키보드 힌트(kbd) 숨김 — 아이콘 + 짧은 스킬명/쿨타임만 */
+@media (max-width: 768px), (hover: none) and (pointer: coarse) {
+  #battle-controls kbd { display: none !important; }
+  .ctl-pill { padding: 0 14px; min-height: 40px; }
+}
+@media (min-width: 760px) {
+  .ctl-left { left: 18px; bottom: calc(16px + var(--safe-b)); }
+  .joystick { width: 108px; height: 108px; }
+  .joy-knob { width: 46px; height: 46px; }
+  .ctl-left-col { gap: 6px; }
+  .ctl-chip { min-height: 26px; font-size: 10.5px; padding: 0 10px; }
+  .ctl-pill { min-height: 42px; font-size: 12.5px; }
+  .ctl-right { right: 18px; bottom: calc(16px + var(--safe-b)); }
+}
+
+/* 가로(landscape) 저높이 — 844x390 */
+@media (max-height: 460px) and (orientation: landscape) {
+  .hud-top { top: calc(4px + var(--safe-t)); }
+  .hud-btn { width: 32px; height: 32px; flex-basis: 32px; }
+  .hud-teamhp { top: calc(40px + var(--safe-t)); }
+  .hero-gauge { top: calc(54px + var(--safe-t)); width: 220px; padding: 3px 7px 4px; }
+  .boss-bar { top: calc(84px + var(--safe-t)); }
+  .hud-wave, .hud-combo { top: calc(84px + var(--safe-t)); }
+  .hud-combo b { font-size: 26px; }
+  #hud-event-chips { top: calc(84px + var(--safe-t)); }
+  .hud-killstreak { top: calc(116px + var(--safe-t)); }
+  .swap-bar { left: 50%; transform: translateX(-50%); bottom: calc(8px + var(--safe-b)); flex-direction: row; padding: 3px; gap: 4px; }
+  .swap-btn { width: 94px; height: 28px; }
+  .swap-btn .sb-thumb { width: 22px; height: 22px; flex-basis: 22px; }
+  .swap-btn .sb-name { font-size: 9px; }
+  .ctl-left { left: 10px; bottom: calc(8px + var(--safe-b)); }
+  .joystick { width: 84px; height: 84px; }
+  .joy-knob { width: 36px; height: 36px; }
+  .ctl-pill { min-height: 36px; font-size: 10.5px; }
+  .ctl-chip { min-height: 22px; padding: 0 7px; font-size: 9px; }
+  .ctl-right { right: 10px; bottom: calc(8px + var(--safe-b)); gap: 5px; grid-template-columns: 46px 46px 60px; grid-template-rows: 46px 60px; }
+  .ctl-btn.attack { width: 60px; height: 60px; }
+  .ctl-btn.active, .ctl-btn.special, .ctl-btn.ult, .ctl-btn.skill3 { width: 46px; height: 46px; }
+}
+
+/* ---- 토스트: 하단 교체바·컨트롤을 가리지 않도록 상단 중앙으로 ---- */
+#toast-root { bottom: auto; top: calc(66px + var(--safe-t)); }
+
+/* ---- 메뉴 · 설정 미세 정돈 ---- */
+.menu-btn small { line-height: 1.25; }
+@media (max-width: 759px) {
+  .menu-lineup { margin-top: 2px; }
+  .lineup-card { height: 104px; }
+}
+.set-row .sr-label { min-width: 0; flex: 1; }
+.set-row .sr-label small { display: block; line-height: 1.35; }
+.panel-title > span { white-space: nowrap; flex: none; }
+.panel-title small { text-align: right; line-height: 1.3; }
+.seg { flex: none; }
+.seg button { min-height: 36px; padding: 0 11px; }
+@media (max-width: 360px) {
+  .seg button { padding: 0 8px; font-size: 11.5px; }
+}
+
+/* ---- v5 추가: 화면별 줄바꿈/쏠림 정돈 ---- */
+.team-slot .ts-name, .team-slot .ts-role { display: block; }
+.team-slot .ts-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.btn { white-space: nowrap; }
+.mr-info small { word-break: keep-all; }
+.music-now-row .btn { flex: none; }
+.music-row .btn, .mc-controls .btn { white-space: nowrap; }
+@media (max-width: 420px) {
+  .page-head { gap: 8px; padding-left: 10px; padding-right: 10px; }
+  .page-head h2 { font-size: 19px; }
+  .page-cur { gap: 4px; }
+  .page-cur .cur { padding: 2px 7px; gap: 3px; }
+  .page-cur .cur b { font-size: 13px; }
+  .page-cur .cur i { font-size: 12px; }
+}
