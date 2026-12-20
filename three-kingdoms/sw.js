@@ -1,8 +1,8 @@
 /* 삼국지: 천하무쌍 — 오프라인 캐시 서비스 워커
    · HTML/내비게이션: 네트워크 우선(새 빌드 즉시 반영) → 실패 시 캐시
    · 해시된 정적 자산: 캐시 우선
-*/
-const CACHE = 'tkd-v3'
+   · install: CORE + index.html 이 참조하는 해시 자산(js/css)까지 프리캐시 */
+const CACHE = 'tkd-v4'
 const CORE = [
   './',
   './index.html',
@@ -15,13 +15,22 @@ const CORE = [
   './assets/audio/bgm_boss.mp3',
 ]
 
+async function precache() {
+  const cache = await caches.open(CACHE)
+  // 항목별로 실패를 흡수해 하나가 빠져도 전체 프리캐시가 무효화되지 않게 한다
+  await Promise.all(CORE.map((u) => cache.add(u).catch(() => undefined)))
+  try {
+    const res = await fetch('./index.html', { cache: 'reload' })
+    if (res && res.ok) {
+      const html = await res.clone().text()
+      const refs = html.match(/\.\/assets\/[^"')\s]+\.(?:js|css)/g) || []
+      await Promise.all(refs.map((u) => cache.add(u).catch(() => undefined)))
+    }
+  } catch (e) {}
+}
+
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches
-      .open(CACHE)
-      .then((cache) => cache.addAll(CORE).catch(() => undefined))
-      .then(() => self.skipWaiting()),
-  )
+  event.waitUntil(precache().then(() => self.skipWaiting()))
 })
 
 self.addEventListener('activate', (event) => {

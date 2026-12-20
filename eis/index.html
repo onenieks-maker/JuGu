@@ -2551,7 +2551,8 @@ function chartBiz(){
   const trackX = labW, trackW = Math.max(40, W - labW - 42);
   const maxLab = Math.max(6, Math.floor(labW/10.4));
   const max = Math.max(1, ...biz.map(b=>b.signal||0));
-  let out = svgOpen(W,H) + '<defs><linearGradient id="gbiz" x1="0" x2="1">'
+  const gid = 'gbiz-' + (chartBiz._n = (chartBiz._n || 0) + 1);
+  let out = svgOpen(W,H) + '<defs><linearGradient id="' + gid + '" x1="0" x2="1">'
     + '<stop offset="0" stop-color="#0b7a5b"/><stop offset="1" stop-color="#31d3a3"/></linearGradient></defs>';
   biz.forEach((b,i)=>{
     const y = i*rh + 3;
@@ -2559,7 +2560,7 @@ function chartBiz(){
     const w = Math.round(v/max*trackW);
     out += '<text x="0" y="'+(y+13)+'" style="font-size:10.5px;fill:var(--ink)">'+esc(cut((i+1)+'. '+b.name, maxLab))+'</text>';
     out += '<rect x="'+trackX+'" y="'+(y+3)+'" width="'+trackW+'" height="12" rx="4" fill="var(--panel3)"/>';
-    if(v) out += '<rect x="'+trackX+'" y="'+(y+3)+'" width="'+Math.max(3,w)+'" height="12" rx="4" fill="url(#gbiz)"/>';
+    if(v) out += '<rect x="'+trackX+'" y="'+(y+3)+'" width="'+Math.max(3,w)+'" height="12" rx="4" fill="url(#' + gid + ')"/>';
     out += '<text x="'+(trackX+w+5)+'" y="'+(y+13)+'" style="font-size:10.5px;fill:var(--dim);font-family:var(--cond)">'+v+'건</text>';
   });
   return out + '</svg>';
