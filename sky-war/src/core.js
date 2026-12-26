@@ -3,7 +3,7 @@
   'use strict';
   var SW = window.SW = window.SW || {};
 
-  SW.VERSION = '0.5.0-3specials-microvibe-1226';
+  SW.VERSION = '0.5.1-heroes-haptic-1227';
   SW.TAU = Math.PI * 2;
   SW.VIEW_H = 100;                 // 화면 세로 = 100 월드 유닛 (가로는 화면 비율에 따라)
   SW.DEG = Math.PI / 180;
@@ -20,23 +20,64 @@
   SW.easeOut = function (t) { t = SW.clamp(t, 0, 1); return 1 - (1 - t) * (1 - t); };
   SW.now = function () { return (window.performance && performance.now) ? performance.now() : Date.now(); };
 
-  /* ============ 미세 진동 (햅틱) — 필살기 발동 시 짧고 약한 진동만 ============
-   * · navigator.vibrate 는 길거나 강한 패턴을 쓰지 않는다.
-   *   초필살기(ult) = [10, 18, 10] (총 38ms) · 전술(tac)/지원(sup) = 12ms 단발
+  /* ============ 햅틱(진동) — HEROES: RISE OF LEGENDS 와 같은 계열의 체감 패턴 ============
+   * · HEROES(heroes/js/battle.js VIB_PATTERNS)의 실제 진동 패턴을 그대로 쓴다(6단계).
+   *     [8] 일반 명중 · [14,10,12] 연속 격파/피격 · [24,14,24] 강타격·전술 EMP
+   *     [34,20,40] 크리티컬·지원 드론 · [55,30,90,30,140] 필살기·보스 등장
+   *     [80,50,160,50,240,60,320] 보스 처치·페이즈 전환·초레어 시네마틱
+   * · 특수기(전술/지원/필살)는 발동 순간마다 반드시 1회 재생한다(micro · 스로틀 없음).
+   * · 명중·격파·피격·게이지 알림 같은 잦은 이벤트는 event(kind) 로 gap(ms) 스로틀 +
+   *   특수기 여운(G.calmT) 동안 억제해 강한 패턴을 잔진동이 덮어쓰지 않게 한다.
    * · 미지원 환경/차단된 경우 조용히 무시하고, QA 검증용 호출 기록을 남긴다.
    * ===================================================================== */
-  SW.HAPTIC_PATTERNS = { ult: [10, 18, 10], tac: 12, sup: 12, cinematic: [10, 18, 10] };
+  SW.HAPTIC_PATTERNS = {
+    hit:       [8],                                /* HEROES tier0 — 일반 명중 */
+    combo:     [14, 10, 12],                       /* HEROES tier1 — 연속 격파 */
+    damage:    [14, 10, 12],                       /* HEROES tier1 — 피격(vibrate(1,60)) */
+    ready:     [14, 10, 12],                       /* HEROES tier1 — 궁극기 게이지 100%(vibrate(1,50)) */
+    tac:       [24, 14, 24],                       /* HEROES tier2 — 전술 EMP */
+    heavy:     [24, 14, 24],                       /* HEROES tier2 — 강타격 */
+    sup:       [34, 20, 40],                       /* HEROES tier3 — 지원 드론·회복·방어막 */
+    crit:      [34, 20, 40],                       /* HEROES tier3 — 크리티컬·보스 강타 */
+    ult:       [55, 30, 90, 30, 140],              /* HEROES tier4 — 필살(궁극기) 발동 */
+    bossIn:    [55, 30, 90, 30, 140],              /* HEROES tier4 — 보스 등장 */
+    clear:     [80, 50, 160, 50, 240, 60, 320],    /* HEROES tier5 — 보스 처치·페이즈 전환 */
+    cinematic: [80, 50, 160, 50, 240, 60, 320]     /* HEROES tier5 — 5% 초레어 시네마틱 */
+  };
+  SW.HAPTIC_LABELS = {
+    hit: '일반 명중', combo: '연속 격파', damage: '피격', ready: '궁극기 준비', tac: '전술 EMP', heavy: '강타격',
+    sup: '지원 드론', crit: '크리티컬', ult: '필살기', bossIn: '보스 등장', clear: '보스 처치·페이즈', cinematic: '초레어 시네마틱'
+  };
+  SW.HAPTIC_GAP = { hit: 200, combo: 90, damage: 120, ready: 500, heavy: 160, crit: 200 };   /* 잦은 이벤트 스로틀(ms) */
+  SW.HAPTIC_MINOR = { hit: 1, combo: 1, damage: 1, ready: 1, heavy: 1, crit: 1 };            /* 여운(calmT) 중 억제 대상 */
   SW.haptic = {
-    log: [],
-    micro: function (kind) {
-      var pattern = SW.HAPTIC_PATTERNS[kind] || 12;
+    log: [], lastAt: {},
+    micro: function (kind) { return SW.haptic.fire(kind || 'tac', 0, 'special'); },
+    event: function (kind, gapMs) {
+      var gap = (gapMs != null) ? gapMs : (SW.HAPTIC_GAP[kind] || 0);
+      return SW.haptic.fire(kind, gap, 'event');
+    },
+    fire: function (kind, gapMs, src) {
+      kind = kind || 'tac';
+      var now = SW.now();
+      if (SW.HAPTIC_MINOR[kind]) {
+        var g = SW.game && SW.game.G;
+        if (g && g.calmT > 0) return null;                 /* 특수기·필살기 패턴이 울리는 동안은 잔진동을 내지 않는다 */
+        if (gapMs && SW.haptic.lastAt[kind] && (now - SW.haptic.lastAt[kind]) < gapMs) return null;
+      }
+      SW.haptic.lastAt[kind] = now;
+      var pattern = SW.HAPTIC_PATTERNS[kind] || SW.HAPTIC_PATTERNS.hit;
+      var total = 0;
+      if (typeof pattern === 'number') total = pattern;
+      else for (var i = 0; i < pattern.length; i++) total += pattern[i];
       var supported = (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function');
-      var rec = { t: Math.round(SW.now()), kind: kind || 'spec', pattern: pattern, supported: supported, ok: false };
+      var rec = { t: Math.round(now), kind: kind, label: SW.HAPTIC_LABELS[kind] || kind, pattern: pattern, totalMs: total, src: src || 'special', supported: supported, ok: false };
       if (supported) { try { rec.ok = navigator.vibrate(pattern) !== false; } catch (e) { rec.ok = false; } }
       SW.haptic.log.push(rec);
-      if (SW.haptic.log.length > 32) SW.haptic.log.shift();
+      if (SW.haptic.log.length > 48) SW.haptic.log.shift();
       return rec;
-    }
+    },
+    reset: function () { SW.haptic.log.length = 0; SW.haptic.lastAt = {}; }
   };
 
   /* 날짜 문자열 (랭킹 기록용) */

@@ -1,4 +1,4 @@
-# HEROES: SKY WAR — v0.5.0 (아케이드 슈팅 · 50스테이지 · 필살기 3종 차별화 🔺 · 미세진동 · 초레어 3D 시네마틱 · 멀티 어댑터 · 5단계 Suno BGM)
+# HEROES: SKY WAR — v0.5.1 (아케이드 슈팅 · 50스테이지 · 필살기 3종 차별화 🔺 · HEROES 수준 진동(햅틱+미세진동) · 초레어 3D 시네마틱 · 멀티 어댑터 · 5단계 Suno BGM)
 
 1942/1943 스타일의 **종스크롤 아케이드 슈팅**. `JuGu` 저장소 안에서 **독립 폴더**(`tmp/JuGu/sky-war/`)로만 작업한다.
 (`heroes/` · `jg-tube/` · `jg-beat/` · `index.html`(대문)은 건드리지 않는다)
@@ -34,7 +34,7 @@ sky-war/
     ui.js               ← 타이틀·격납고·50스테이지 작전 구역·HUD(🔺 필살기 3버튼)·모달·시네마·브리핑·멀티 로비 미리보기·인앱 히스토리 스택(뒤로가기)
   test/
     qa_v4.py            ← v0.4.0 종합 QA (PC·MO): 50스테이지/난이도/필살기 3종 🔺/5% 시네마틱/멀티 어댑터/폴백/세이브/뒤로가기
-    qa_specials.py      ← v0.5.0 필살기 3종 차별화 + 미세진동 QA (PC·MO): 필살(기체별 시그니처)/전술(EMP+슬로우+유도 살보)/지원(드론 편대+HULL 회복+방어막)/미세진동/폴백/스크린샷
+    qa_specials.py      ← v0.5.1 필살기 3종 차별화 + HEROES 수준 진동 QA (PC·MO): 필살(기체별 시그니처)/전술(EMP+슬로우+유도 살보)/지원(드론 편대+HULL 회복+방어막)/미세진동·햅틱(HEROES VIB_PATTERNS 대조)/폴백/스크린샷
     portal_mock.html    ← 뒤로가기 QA용 직전 페이지(포털) 목
     qa.py               ← 기존 종합 QA (PC 1280×800 / MO 390×844 / 5테마·5기체 / 2D 폴백 / 자연 진행) — 스토리 게이트 대응 패치
     qa_upgrade.py       ← 3단계 업그레이드 QA (스토리 영상·3D 기체·5단계 BGM·세이브 보존·2D 폴백·콘솔 오류 0) — PC/MO 각 66항목
@@ -158,6 +158,35 @@ cd tmp/JuGu/sky-war && python3 build.py     # → index.html (5.27MB, sha256 앞
 - 프로필마다 점수·해금 기체·스테이지 클리어·설정(sfx/bgm)·선택 기체/스테이지가 완전히 분리된다. 전환 시 현재 프로필을 먼저 저장하고 새 프로필을 로드한다.
 - 검증: `qa_jugu_full_20261226/test_skywar_profiles.py` **PC 34/34 · MO 34/34 PASS** — 기존 `skw_save_v1` 원문 불변 승계, 3프로필 독립 키 분리, 새로고침 후 활성 프로필 유지, 인게임 전환(출격 종료→타이틀), 모달 전환.
 
+## v0.5.1 — HEROES 수준 진동 튜닝: 필살기 3종 구분 햅틱 + 타격·클리어·보스 햅틱 (2026-12-27)
+
+사용자 요청 "스카이워도 히어로즈 레전같은 진동이 느껴졌으면해" 반영. `heroes/js/battle.js` 의 실제 진동 구현(`VIB_PATTERNS` 6단계 · `vibrate(tier, gapMs)`)을 전수 확인하고, SKY WAR 의 햅틱을 **HEROES 와 같은 패턴 계열**로 올렸다(v0.5.0 의 `navigator.vibrate(12)` 단발은 안드로이드 기기에서 거의 체감되지 않았다).
+
+### 1) HEROES 실제 패턴 ↔ SKY WAR 적용 비교
+| 상황 | HEROES (`heroes/js/battle.js`) | SKY WAR (`src/core.js SW.HAPTIC_PATTERNS`) |
+|---|---|---|
+| 일반 명중 | tier0 `[8]` — `vibrate(0, 55)` | `hit` `[8]` — 스로틀 200ms |
+| 연속 콤보 | tier1 `[14,10,12]` — `vibrate(1, 55)` | `combo` `[14,10,12]` — 적 격파, 스로틀 90ms |
+| 피격 | `vibrate(1, 60)` → `[14,10,12]` | `damage` `[14,10,12]` — 스로틀 120ms |
+| 궁극기 게이지 100% | `vibrate(1, 50)` → `[14,10,12]` | `ready` `[14,10,12]` — 스로틀 500ms |
+| 강공격 | tier2 `[24,14,24]` — `vibrate(2, 55)` | `heavy` `[24,14,24]`(28+ 피해, 160ms) · **`tac` 전술 EMP `[24,14,24]`** |
+| 크리티컬 | tier3 `[34,20,40]` — `vibrate(3, 90)` | `crit` `[34,20,40]`(보스 28+ 피해, 200ms) · **`sup` 지원 드론·회복 `[34,20,40]`** |
+| 필살기(궁극기) 발동 | tier4 `[55,30,90,30,140]` — `vibrate(4)` | **`ult` 필살 발동 `[55,30,90,30,140]`** · `bossIn` 보스 등장 `[55,30,90,30,140]` |
+| 보스 처치·페이즈 전환 | tier5 `[80,50,160,50,240,60,320]` — `vibrate(5)` | `clear` `[80,50,160,50,240,60,320]`(보스 격파 · 2페이즈 격노) · `cinematic` 5% 초레어 `[80,50,160,50,240,60,320]` |
+
+### 2) 바뀐 점 (`src/core.js`, `src/game.js`, `src/gfx2d.js`, `src/gfx3d.js`)
+- **전술·지원·필살 3종 햅틱 리듬 분리**: 전술 `[24,14,24]`(62ms·짧은 두 번) / 지원 `[34,20,40]`(94ms·묵직한 두 번) / 필살 `[55,30,90,30,140]`(345ms·점점 커지는 세 번) — HEROES tier2·tier3·tier4 와 같은 값.
+- **미세 화면 떨림(tremor) 소폭 보강**: 진폭 2.0~3.5px · 지속 120~220ms (전술 2.4px/150ms · 지원 2.6px/160ms · 필살 3.2px/200ms · 초레어 시네마틱 3.4px/220ms). `G.shake` 대형 흔들림은 v0.5.0 처럼 쓰지 않는다(발동 순간 `G.shake` 증가 0).
+- **타격·클리어·보스 햅틱 추가(스로틀)**: `SW.haptic.event(kind)` — gap(ms) 스로틀(HEROES `vibrate(tier, gapMs)` 방식) + `G.calmT` 여운 가드로 특수기·필살 패턴이 울리는 동안 잔진동이 덮어쓰지 않게 했다. 적 격파 `combo` · 28+ 피해 `heavy` · 보스 28+ 피해 `crit` · 피격 `damage` · 방패 파괴 `heavy` · 궁극기 준비 `ready` · 보스 등장 `bossIn` · 보스 2페이즈/격파 `clear` · 5% 초레어 `cinematic`.
+- 미지원 환경은 조용히 무시(기존과 동일). `SW.haptic.log` 레코드에 `label·totalMs·src(special|event)` 추가, `SW.debug.clearVibeLog()` 는 로그+스로틀 시계를 함께 초기화. 버전 `SW.VERSION = '0.5.1-heroes-haptic-1227'`.
+
+### 3) v0.5.1 QA
+- `python3 qa_specials.py pc|mo` → **PC 92/92 · MO 92/92 PASS (FAIL 0)** — `heroes/js/battle.js` 의 `VIB_PATTERNS` 원문을 직접 읽어 SKY WAR 패턴과 일치 확인, 전술/지원/필살 tremor(진폭·지속)·패턴 구분, 모든 `navigator.vibrate` 호출이 HEROES 패턴 집합 안인지, `G.shake` 증가 0, 3D 카메라 변위 ≤3.5px.
+- `qa_v4.py` → **PC 131/131 PASS** · MO 130/131 (초레어 시네마틱 arc 카메라 타이밍 플레이크 — v0.5.0 과 동일한 기존 현상)
+- `test_skywar_touch.py local mo` → **16/16 PASS**
+- `tools/ci/verify_site.py` → **PASS 235 · FAIL 0 · WARN 0**
+- 최종 빌드 `index.html` 5.38MB · **sha256 앞 12자리 `71779e23f213`**
+
 ## v0.5.0 — 필살기 3종(필살 / 전술 / 지원) 차별화 + 발동 시 미세진동 (2026-12-26)
 
 사용자 요청 "스카이워 필살기 각각 다르게 구현하고 발동시 미세진동만 발현됐음 좋겠어" 반영. 세 버튼의 역할을 완전히 분리하고, 발동 순간의 화면 흔들림을 얕은 미세 진동(1.5~3px · 120~180ms)으로만 낸다.
@@ -194,7 +223,7 @@ cd tmp/JuGu/sky-war && python3 build.py     # → index.html (5.27MB, sha256 앞
 ### 5) 발동 시 미세진동만 (`src/core.js SW.haptic`, `src/game.js microVibe`, `src/gfx3d.js`, `src/gfx2d.js`)
 - **화면**: 대형 `G.shake` 대신 별도의 **`G.tremor`** — 진폭 **1.5~3px**(전술 2.0 · 지원 2.2 · 필살 2.6px) · 지속 **120~180ms**(전술 130 · 지원 140 · 필살 150ms) 짧은 감쇠. 3D 카메라는 px 진폭을 월드 단위로 환산(`2·camDist·tan(fov/2)/뷰포트높이`)해 좌우/상하 1px 미만~3px만 흔들고, 2D 캔버스(폴백·오버레이)는 같은 px 진폭으로 translate 한다. 실시간(tick)으로 감쇠해 슬로우모션·시네마틱 중에도 창 안에 끝난다.
 - **발동 순간의 `G.shake`(대형 흔들림)는 제거**했다: tryUlt/trySpecial/titan 파동/초레어 시네마틱(`rareBlast`·`triggerCinematic`)이 모두 `microVibe` 로 대체. 발동 후 1.1초~궁극기 지속시간 동안은 `G.calmT` 로 킬 셰이크 누적도 막는다(발동 직후 대량 격추로 화면이 흔들리지 않게).
-- **햅틱**: `SW.haptic.micro(kind)` → `navigator.vibrate` **짧고 약한 패턴만** — 초필살기 `[10, 18, 10]`(총 38ms) · 전술/지원 `12`(12ms 단발) · 시네마틱 `[10, 18, 10]`. 미지원/차단 환경은 조용히 무시, `SW.haptic.log` 에 호출 기록, `SW.debug.vibration()`/`SW.debug.clearVibeLog()` 테스트 훅.
+- **햅틱**: `SW.haptic.micro(kind)` → `navigator.vibrate` **짧고 약한 패턴만** — 초필살기 `[10, 18, 10]`(총 38ms) · 전술/지원 `12`(12ms 단발) · 시네마틱 `[10, 18, 10]`. 미지원/차단 환경은 조용히 무시, `SW.haptic.log` 에 호출 기록, `SW.debug.vibration()`/`SW.debug.clearVibeLog()` 테스트 훅. *(v0.5.0 당시 기록 — v0.5.1 에서 위 v0.5.1 절의 HEROES 패턴 계열로 교체)*
 - 검증: `test/qa_specials.py` 가 발동 순간 `G.shake` 증가 ≤0.01 · `G.tremor` 진폭 1.5~3px/지속 0.12~0.18s · 3D 카메라 변위 ≤3.2px · `navigator.vibrate` 호출이 `12` 또는 `[10,18,10]` 뿐임을 실측(PC·MO 각 86항목 PASS).
 
 ### 6) 보존 확인
@@ -214,12 +243,12 @@ cd tmp/JuGu/sky-war && python3 build.py     # → index.html (5.27MB, sha256 앞
 ```bash
 cd tmp/JuGu/sky-war/test
 python3 qa_v4.py all   # v0.4.0 종합 QA (PC·MO: 50스테이지·난이도·필살기 3종 🔺·5% 시네마틱·멀티 어댑터·폴백·세이브·뒤로가기)
-python3 qa_specials.py all  # v0.5.0 필살기 3종 차별화 + 미세진동 QA (PC·MO: 전술 EMP/슬로우/유도 살보 · 지원 드론/회복/방어막 · 필살 5기 시그니처 · 미세진동 · 2D 폴백)
+python3 qa_specials.py all  # v0.5.1 필살기 3종 차별화 + HEROES 수준 진동 QA (PC·MO: 전술 EMP/슬로우/유도 살보 · 지원 드론/회복/방어막 · 필살 5기 시그니처 · 미세진동·햅틱(HEROES 대조) · 2D 폴백)
 python3 qa_upgrade.py pc|mo|all   # 3단계(5스테이지 시절) 업그레이드 QA — 아카이브용, v0.4 UI 변경으로 일부 미대응
 python3 qa.py pc|mo|themes|fallback|full   # 1~2단계(5스테이지 시절) QA — 아카이브용
 ```
 
-- **v0.5.0 최종 빌드 `sha256:8b748f30550f` (index.html 5.38MB)** — `qa_specials.py` PC 86/86 · MO 86/86 PASS, `qa_v4.py` PC 131/131 · MO 131/131 PASS, `verify_site.py` PASS 235 · FAIL 0 · WARN 0
+- **v0.5.0 빌드 `sha256:8b748f30550f` (index.html 5.38MB)** — `qa_specials.py` PC 86/86 · MO 86/86 PASS, `qa_v4.py` PC 131/131 · MO 131/131 PASS, `verify_site.py` PASS 235 · FAIL 0 · WARN 0 · **v0.5.1 에서 햅틱을 HEROES 수준으로 상향(위 v0.5.1 절 참고 · 최신 빌드 `sha256:71779e23f213`)**
   · 이전 빌드: `sha256:c6199228419c` → `4a915da3fbe1` → `f539769c4118` (v0.4.0+보강, 5.36MB)
   - `qa_v4.py`: PC **131 / 131 PASS** · MO 130 / 131 (초레어 시네마틱 arc 1건은 부하 시 카메라 타이밍 플레이크 — 수정 전 HEAD 빌드에서도 동일 재현)
   - 2026-12-26 보강 QA: 필살기 터치 16/16 · 3-프로필 34/34(PC·MO) PASS

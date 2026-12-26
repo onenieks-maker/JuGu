@@ -318,17 +318,18 @@
   }
 
   /* ============================================================
-   *  미세 진동 — 필살기·전술·지원 발동 순간의 아주 짧고 약한 화면 떨림 + 햅틱
-   *   · 화면: 1.5~3px 진폭, 100~180ms 감쇠 (기존 대형 G.shake 흔들림과 별개)
-   *   · 햅틱: navigator.vibrate(12) 또는 vibrate([10,18,10]) — 짧고 약한 진동만
+   *  미세 진동 — 필살기·전술·지원 발동 순간의 장면 떨림 + HEROES 수준 햅틱
+   *   · 화면: 2.0~3.5px 진폭, 120~220ms 감쇠 (대형 G.shake 흔들림과 별개 · G.shake 난사 없음)
+   *   · 햅틱: HEROES(heroes/js/battle.js VIB_PATTERNS)와 같은 계열의 패턴
+   *           전술 [24,14,24] · 지원 [34,20,40] · 필살 [55,30,90,30,140] · 초레어 시네마틱 [80,50,160,50,240,60,320]
    * ============================================================ */
   function microVibe(ampPx, ms, kind, haptic) {
     if (!G) return;
-    ampPx = SW.clamp(+ampPx || 2, 1.5, 3);
-    ms = SW.clamp(+ms || 140, 120, 180);
+    ampPx = SW.clamp(+ampPx || 2.4, 2, 3.5);
+    ms = SW.clamp(+ms || 150, 120, 220);
     G.tremor = { t: ms / 1000, dur: ms / 1000, amp: ampPx, kind: kind || 'spec' };
     G.calmT = Math.max(G.calmT || 0, ms / 1000 + 0.12);
-    if (haptic !== false && SW.haptic) SW.haptic.micro(kind || 'spec');
+    if (haptic !== false && SW.haptic) SW.haptic.micro(kind || 'tac');
   }
 
   /* ============================================================
@@ -338,7 +339,7 @@
     var p = G.player; if (!p.alive) return;
     if (p.ult >= 100) return;
     p.ult = Math.min(100, p.ult + v);
-    if (p.ult >= 100) { SW.audio.sfx('ult_ready'); floater(p.x, p.y + 6, 'ULT READY', '#c07bff', 3.4); }
+    if (p.ult >= 100) { SW.audio.sfx('ult_ready'); floater(p.x, p.y + 6, 'ULT READY', '#c07bff', 3.4); if (SW.haptic) SW.haptic.event('ready'); }
   }
 
   game.tryUlt = function () {
@@ -350,7 +351,7 @@
     G.specCast.ult++;
     SW.audio.sfx('ult');
     G.flash = Math.max(G.flash, 0.7);
-    microVibe(2.6, 150, 'ult');
+    microVibe(3.2, 200, 'ult');
     if (id === 'arc') {
       /* ARC — 초대형 궤도 레이저 스윕: 화면 전체 높이의 거대 빔이 좌우로 쓸어버린다 */
       p.ultDur = 2.8; G.ultSweepT = 0;
@@ -406,7 +407,7 @@
     G.specCast[slot === 1 ? 'tac' : 'sup']++;
     SW.audio.sfx(slot === 1 ? 'spec_tac' : 'spec_sup');
     G.flash = Math.max(G.flash, slot === 1 ? 0.34 : 0.42);
-    microVibe(slot === 1 ? 2.0 : 2.2, slot === 1 ? 130 : 140, slot === 1 ? 'tac' : 'sup');
+    microVibe(slot === 1 ? 2.4 : 2.6, slot === 1 ? 150 : 160, slot === 1 ? 'tac' : 'sup');
     if (slot === 1) castTactical(sp, p); else castSupport(sp, p);
     floater(p.x, p.y + 6, sp.name, sp.color || '#ffe9a8', 3.0);
     triggerCinematic();
@@ -509,7 +510,7 @@
     for (i = 0; i < G.enemies.length; i++) { e = G.enemies[i]; if (!e.dead) damageEnemy(e, 280, { ult: true, color: '#ffffff' }); }
     if (G.boss && !G.boss.dead) damageBoss(G.boss, dmgB, { ult: true });
     clearBullets(true);
-    G.flash = Math.max(G.flash, 0.8); microVibe(2.4, 140, 'ult', false);
+    G.flash = Math.max(G.flash, 0.8); microVibe(2.8, 170, 'ult', false);
   }
 
   var CINE_FX = {
@@ -682,7 +683,7 @@
     var p = G.player;
     G.cine = { t: cin.dur, dur: cin.dur, id: cin.id, ship: G.ship.id, name: cin.name };
     G.slowT = Math.max(G.slowT, 2.4);
-    G.flash = Math.max(G.flash, 0.85); microVibe(3.0, 160, 'cinematic', false);
+    G.flash = Math.max(G.flash, 0.85); microVibe(3.4, 220, 'cinematic');
     SW.audio.sfx('cinematic');
     if (SW.hooks.onCinematic) { try { SW.hooks.onCinematic(cin, G.ship); } catch (e0) { } }
     if (SW.g3 && SW.g3.startCineCam) { try { SW.g3.startCineCam(cin.dur, cin.cam || 1); } catch (e1) { } }
@@ -749,7 +750,7 @@
         G.ultWaveT -= dt;
         if (G.ultWaveT <= 0) {
           G.ultWave++; G.ultWaveT = 0.78;
-          G.flash = Math.max(G.flash, 0.65); microVibe(1.6, 120, 'ult', false);
+          G.flash = Math.max(G.flash, 0.65); microVibe(2.0, 130, 'ult', false);
           G.shocks.push({ x: p.x, y: p.y, r: 0, maxR: 78, t: 0, dur: 0.9, dmg: 140, color: '#ffb347', hit: {}, bossHit: false, ult: true });
           fx3('ring', { x: p.x, y: p.y, r0: 4, r1: 78, dur: 0.9, color: 0xffb347 });
           fx3('flash', { x: p.x, y: p.y, r: 5, dur: 0.35, color: 0xffd27a });
@@ -1138,6 +1139,7 @@
     };
     G.boss = b; G.mode = 'boss'; G.modeT = 0;
     if (SW.g3 && SW.g3.mode === '3d') SW.g3.addBoss(b);
+    if (SW.haptic) SW.haptic.event('bossIn', 0);            /* HEROES 보스 등장 vibrate(4) 계열 */
     if (SW.hooks.onBossStart) SW.hooks.onBossStart(bd);
   }
 
@@ -1279,11 +1281,13 @@
     b.hp -= dmg; b.hitT = 0.08; G.hits++;
     addUlt(Math.min(0.6, dmg * 0.012));
     if (b.hp <= 0) { b.hp = 0; killBoss(b); return; }
+    if (SW.haptic) SW.haptic.event(dmg >= 28 ? 'crit' : 'heavy');   /* 보스 타격 — HEROES 강공격·크리티컬 계열(스로틀) */
     if (b.phase === 0 && b.hp <= b.maxHp * 0.5) {
       b.phase = 1; b.enraged = true; b.atkIdx = 0; b.state = 'idle'; b.idleT = 1.0;
       if (b.beam) { removeBeam(b.beam); b.beam = null; }
       G.flash = Math.max(G.flash, 0.75); G.shake = Math.max(G.shake, 2.0);
       SW.audio.sfx('phase');
+      if (SW.haptic) SW.haptic.event('clear', 0);           /* HEROES 페이즈 전환 vibrate(5) 계열 */
       clearBullets(true);
       floater(b.x, b.y - b.ry - 5, 'PHASE 2 — ENRAGED', '#ff5c7a', 4.2);
       if (SW.hooks.onBossPhase) SW.hooks.onBossPhase(b);
@@ -1298,6 +1302,7 @@
     G.score += b.def.score;
     addUlt(10);
     SW.audio.sfx('explode_boss');
+    if (SW.haptic) SW.haptic.event('clear', 0);             /* HEROES 보스 처치 vibrate(5) 계열 */
     G.shake = 4; G.flash = 0.9;
     for (var di = 0; di < 16; di++) {
       (function (ii) {
@@ -1412,6 +1417,12 @@
     if (opt.ult && G.ship.id === 'titan') dmg *= 1.6;
     e.hp -= dmg; e.hitT = 0.08;
     if (!opt.silent) hitSpark(e.x, e.y, opt.color || '#ffe6a0');
+    if (!opt.silent && !opt.ult && SW.haptic) {
+      /* HEROES 타격 햅틱 계열(스로틀): 격파 [14,10,12] · 강타 [24,14,24] · 일반 명중 [8] */
+      if (e.hp <= 0) SW.haptic.event('combo');
+      else if (dmg >= 28) SW.haptic.event('heavy');
+      else SW.haptic.event('hit');
+    }
     if (e.hp <= 0) killEnemy(e);
   }
 
@@ -1480,6 +1491,7 @@
       clearBulletsRadius(p.x, p.y, 10);
       floater(p.x, p.y + 5, 'SHIELD BREAK', '#5fd8ff', 3.0);
       G.shake = Math.max(G.shake, 1.2);
+      if (SW.haptic) SW.haptic.event('heavy');
       return;
     }
     if (G.ship.id === 'titan') dmg *= 0.85;
@@ -1488,6 +1500,7 @@
     p.hp -= dmg; p.inv = 1.5; G.dmgTaken += dmg;
     G.shake = Math.min(4, G.shake + 1.3); G.flash = Math.max(G.flash, 0.3);
     SW.audio.sfx('damage');
+    if (SW.haptic) SW.haptic.event('damage');            /* HEROES 피격 vibrate(1,60) 계열 */
     explodeFx(p.x, p.y, 0.9, ['#ff5c7a', '#ffb14a']);
     if (p.hp <= 0) { p.hp = 0; playerDie(); }
   }
@@ -1729,7 +1742,7 @@
     fireSpecial: function (slot) { return game.trySpecial(slot); },
     resetSpecials: function () { if (G) { G.player.sp1 = 0; G.player.sp2 = 0; } },
     vibration: function () { return { log: SW.haptic ? SW.haptic.log.slice() : [], tremor: G && G.tremor ? { t: +G.tremor.t.toFixed(3), dur: G.tremor.dur, amp: G.tremor.amp, kind: G.tremor.kind } : null, shake: G ? +G.shake.toFixed(3) : null }; },
-    clearVibeLog: function () { if (SW.haptic) SW.haptic.log.length = 0; },
+    clearVibeLog: function () { if (SW.haptic) SW.haptic.reset(); },
     grantUlt: function () { if (G) G.player.ult = 100; },
     setUlt: function (n) { if (G) G.player.ult = SW.clamp(+n || 0, 0, 100); },
     setHp: function (n) { if (G) G.player.hp = SW.clamp(+n || 0, 1, G.player.maxHp); },
