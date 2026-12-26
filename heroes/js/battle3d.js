@@ -933,6 +933,9 @@
         const sp = new T.Mesh(spikeGeo, fxMat(i % 2 ? c : '#ffffff', 0.85, true)); sp.material.__fx = true;
         sp.rotation.x = i / 6 * Math.PI * 2 + 0.26; sp.position.set(x1, cy, Z); beam.add(sp); spikes.push(sp);
       }
+      // [v7.13] 빔은 전용 지오메트리(실린더 3 + 토러스 10 + 스파크)를 만들고 일찍 return하느라 markFxGeo를 건너뛰었다
+      //  → 필살기마다 지오메트리가 GPU에 쌓여(유니빔 1회 ≈ 17개, 변형 4연사 ≈ 136개) 느려지다 결국 WebGL 컨텍스트가 날아갔다. 제거 시 함께 해제한다.
+      markFxGeo(beam);
       S.scene.add(beam);
       return { obj: beam, update: (function (parts, rings, spikes, len, dir, x0) { return function (p) {
         const grow = Math.min(1, p / 0.16), fade = p > 0.62 ? Math.max(0, 1 - (p - 0.62) / 0.38) : 1;
@@ -1052,11 +1055,12 @@
       const m = new T.Mesh(new T.CylinderGeometry(0.035, 0.035, len, 6), fxMat(c, 0.95, true)); m.material.__fx = true;
       m.position.copy(p1).add(p2).multiplyScalar(0.5);
       m.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), p2.clone().sub(p1).normalize());
-      const grp = new T.Group(); grp.add(m); S.scene.add(grp);
+      const grp = new T.Group(); grp.add(m); markFxGeo(grp); S.scene.add(grp);
       return { obj: grp, update: function (p) { m.material.opacity = (1 - p) * 0.95; }, preAdded: true };
     } else if (kind === 'guard') {
       const sp = new T.Mesh(new T.SphereGeometry(1, 18, 12), fxMat(c, 0.22, true)); sp.material.__fx = true; sp.scale.setScalar(1.35); sp.position.y = 1.1; g.add(sp);
       const wr = new T.Mesh(new T.TorusGeometry(1.25, 0.03, 6, 36), fxMat(c, 0.8, true)); wr.material.__fx = true; wr.rotation.x = Math.PI / 2; wr.position.y = 1.0; g.add(wr);
+      markFxGeo(g);
       return { obj: g, follow: fx.follow, update: function (p, dt) { wr.rotation.z += dt * 2; sp.material.opacity = 0.16 + Math.abs(Math.sin(S.time * 4)) * 0.1; } };
     } else if (kind === 'dash') {
       const dir = fx.dir || 1;
@@ -1715,6 +1719,38 @@
     antman: { key: 'quake', y1: 1.3, z1p: 5.6, z1l: 4.2, fov1: 44, roll: -0.12, extra: 'quake' }
   };
   function ultProfileFor(heroId) { return ULT_PROFILES[heroId] || { key: 'nova', y1: 2.0, z1p: 6.0, z1l: 4.4, fov1: 46, roll: -0.06, extra: 'nova' }; }
+  /* [v7.13] 필살기 변형별 영웅 3D 도약·부양 높이(유닛) — render()와 카메라(updateCamera·playUltCinematic)가 같은 값을 쓴다.
+   *  · 컷인 영상 구간(ultT<0)에는 0으로 고정 → 음수 높이(땅 밑으로 꺼짐)·NaN 없음
+   *  · 스카이빔 계열(omega 포함)은 도약(2.8) 후 1.9s부터 0.22s 착지 */
+  const SKY_ULT_VARIANTS = { skybeam: 1, skybolt: 1, omega: 1, arcnova: 1, arcnova2: 1 };
+  function isSkyUltVariant(v) { return !!SKY_ULT_VARIANTS[v]; }
+  function ultHeroLift(heroId, ultV, ultT) {
+    const t = Math.max(0, +ultT || 0);
+    if (heroId === 'hulkman' && ultV === 'classic') {
+      return (t >= 0.34 && t < 0.95) ? Math.sin(((t - 0.34) / 0.61) * Math.PI) * 4.2 : 0;
+    }
+    if (ultV === 'skyslam' || ultV === 'worldbreaker' || ultV === 'vibranium' || ultV === 'vibranium2') {
+      const t0 = 0.34;
+      if (t < t0) return Math.pow(t / t0, 0.8) * 4.8;
+      return Math.max(0, 1 - (t - t0) / 0.08) * 4.8 + Math.max(0, Math.sin(((t - t0) * 2.6) * Math.PI)) * 0.9 * Math.max(0, 1 - (t - t0) / 1.2);
+    }
+    if (SKY_ULT_VARIANTS[ultV]) {
+      if (t < 0.12) return (t / 0.12) * 2.8;
+      if (t < 1.9) return 2.8 + Math.sin((t - 0.12) * 4.2) * 0.32;
+      const k = (t - 1.9) / 0.22;                    // 착지(0.22s)
+      if (k < 1) return (2.8 + Math.sin((1.9 - 0.12) * 4.2) * 0.32) * (1 - k) * (1 - k);
+      return 0;
+    }
+    if (ultV === 'dash') return t <= 0 ? 0 : 0.55 + Math.sin(t * 22) * 0.08;
+    if (ultV === 'domain' || ultV === 'barrage' || ultV === 'sovereign' || ultV === 'doomsday' || ultV === 'doomsday2') {
+      if (t < 0.15) return (t / 0.15) * 1.5;
+      if (t < 2.1) return 1.5 + Math.sin(t * 3.4) * 0.22;
+      const k = (t - 2.1) / 0.2;
+      if (k < 1) return (1.5 + Math.sin(2.1 * 3.4) * 0.22) * (1 - k) * (1 - k);
+      return 0;
+    }
+    return 0;
+  }
   /* [v6.0] 경쾌한 3D 시네마틱 타이밍 — 필살기 카메라 총 ~0.92초, 보스 등장 팬 ~1.45초 */
   const ULT_CINE_DUR = 0.92;        // 필살기 슬로우 줌인 + 짧은 궤도 회전 → 전투 시점 복귀 (real sec)
   const ULT_CAM_END = 0.56;         // 이 시간 이후 updateCamera 의 'ult' 클로즈업 기준을 끄고 전투 카메라로 복귀 블렌딩
@@ -1809,9 +1845,11 @@
     // [v5.0] 랜덤 필살기 패턴 전용 3D 이펙트 (도약 후 빔 · 번개 폭풍 · 슬램 · 대시 · 폭격 · 도메인)
     try {
       if (V === 'skybeam' || V === 'omega' || V === 'arcnova' || V === 'arcnova2') {
-        spawnPillar3d(hx + d * 0.4, hz, col, 9.0, 1.8);
-        spawnShockwave3d(hx + d * 3.2, hz, col, 6.8, 0.9, 2.6);
-        addTimedFx(0.9, function (p) { if (p > 0.3 && !S._v2) { S._v2 = true; spawnPillar3d(hx + d * 4.4, hz, '#ffffff', 8.0, 1.5); spawnBurst3d(hx + d * 4.4, 1.4, hz, col, 46, 6.0, { life: 0.6 }); spawnShockwave3d(hx + d * 4.4, hz, '#ffffff', 7.2, 0.85, 2.4); } }, function () { S._v2 = false; });
+        // [v7.13] 스카이빔 계열 — 9m 기둥·6.8/7.2 대형 충격파를 겹쳐 쏘면 화면이 백색으로 포화돼 정작 유니빔이 묻히던 문제 수정.
+        //  → 공중 영웅 발밑에는 가느다란 기둥 + 작은 충격파, 발사 시점에는 착탄 지점 공중 버스트만
+        spawnPillar3d(hx + d * 0.1, hz, col, 5.0, 1.0);
+        spawnShockwave3d(hx, hz, col, 3.0, 0.65, 1.4);
+        addTimedFx(0.9, function (p) { if (p > 0.3 && !S._v2) { S._v2 = true; spawnPillar3d(hx + d * 4.4, hz, col, 4.6, 0.9); spawnBurst3d(hx + d * 4.4, 3.4, hz, col, 34, 5.2, { life: 0.5 }); spawnShockwave3d(hx + d * 4.4, hz, col, 3.6, 0.7, 1.5); } }, function () { S._v2 = false; });
       } else if (V === 'skybolt') {
         for (let i = 0; i < 5; i++) spawnPillar3d(hx + d * (i * 1.4 - 0.6), hz + (i % 2 ? 0.6 : -0.5), i % 2 ? '#ffffff' : col, 7.6, 1.2);
         addTimedFx(0.7, function () { spawnShockwave3d(hx + d * 2.2, hz, col, 7.4, 0.9, 2.6); spawnBurst3d(hx + d * 2.2, 2.4, hz, '#ffffff', 52, 6.5, { life: 0.5 }); }, null);
@@ -1841,9 +1879,11 @@
       const r0 = Math.max(4.5, Math.hypot(curX - hx, curZ - hz));
       const th0 = Math.atan2(curX - hx, curZ - hz);
       const dTh = (portrait ? 0.30 : 0.38) * d;                       // 짧은 궤도 회전 (~17°~22°)
-      const r1 = Math.max(4.2, Math.min(r0 * 0.62, base.z * (portrait ? 0.68 : 0.62)));
-      const y1 = Math.max(1.6, prof.y1 + (portrait ? 0.55 : 0.35));
-      const lxT = hx + d * (portrait ? 0.30 : 0.55), lyT = portrait ? 1.72 : 1.52, lzT = hz;
+      // [v7.13] 스카이빔 도약 높이만큼 카메라 프레임·시선도 함께 상승 — 도약한 영웅이 화면 위로 잘리지 않게
+      const skyLift = isSkyUltVariant(V) ? 2.8 : 0;
+      const r1 = Math.max(4.2, Math.min(r0 * 0.62, base.z * (portrait ? 0.68 : 0.62)) + skyLift * 0.5);
+      const y1 = Math.max(1.6, prof.y1 + (portrait ? 0.55 : 0.35) + skyLift * 0.55);
+      const lxT = hx + d * (portrait ? 0.30 : 0.55), lyT = (portrait ? 1.72 : 1.52) + skyLift * 0.85, lzT = hz;
       const mkShot = function (th, r, y, fov, roll, amt) {
         return { x: hx + Math.sin(th) * r, y: y, z: hz + Math.cos(th) * r, lx: lxT, ly: lyT, lz: lzT, fov: Math.max(33, fov), roll: roll, amt: amt };
       };
@@ -2181,26 +2221,8 @@
     /* ---- 영웅 포즈 ---- */
     const facing = h.facing || 1;
     let hY = wy(h.z) + (rig.hover || 0);
-    if (isUlt && rig.heroId === 'hulkman' && B.ultAnim.heroId === 'hulkman' && (B.ultAnim.v || 'classic') === 'classic') {
-      if (ultT >= 0.34 && ultT < 0.95) hY += Math.sin(((ultT - 0.34) / 0.61) * Math.PI) * 4.2;
-    }
-    // [v5.0] 랜덤 필살기 패턴별 영웅 궤적 — 도약(스카이슬램/스카이빔) · 대시 · 부양(도메인/폭격)
-    if (isUlt && B.ultAnim.heroId === h.id) {
-      const ultV = B.ultAnim.v || 'classic';
-      if (ultV === 'skyslam' || ultV === 'worldbreaker' || ultV === 'vibranium' || ultV === 'vibranium2') {
-        const t0 = 0.34;
-        if (ultT < t0) hY += Math.pow(ultT / t0, 0.8) * 4.8;
-        else hY += Math.max(0, 1 - (ultT - t0) / 0.08) * 4.8 + Math.max(0, Math.sin(((ultT - 0.34) * 2.6) * Math.PI)) * 0.9 * Math.max(0, 1 - (ultT - 0.34) / 1.2);
-      } else if (ultV === 'skybeam' || ultV === 'skybolt' || ultV === 'arcnova' || ultV === 'arcnova2') {
-        if (ultT < 0.12) hY += (ultT / 0.12) * 2.8;
-        else if (ultT < 1.9) hY += 2.8 + Math.sin((ultT - 0.12) * 4.2) * 0.32;
-      } else if (ultV === 'dash') {
-        hY += 0.55 + Math.sin(ultT * 22) * 0.08;
-      } else if (ultV === 'domain' || ultV === 'barrage' || ultV === 'sovereign' || ultV === 'doomsday' || ultV === 'doomsday2') {
-        if (ultT < 0.15) hY += (ultT / 0.15) * 1.5;
-        else if (ultT < 2.1) hY += 1.5 + Math.sin(ultT * 3.4) * 0.22;
-      }
-    }
+    // [v7.13] 필살기 도약·부양 궤적 — 컷인(ultT<0) 구간은 0으로 고정(땅 밑 꺼짐·NaN 방지), omega도 스카이빔 계열로 도약
+    if (isUlt && B.ultAnim.heroId === h.id) hY += ultHeroLift(h.id, B.ultAnim.v || 'classic', ultT);
     rig.root.position.set(wx(h.x), hY, wz(h.depth));
     rig.root.rotation.y = facing > 0 ? Math.PI / 2 : -Math.PI / 2;
     // [v7.12] 퀀텀 앤트 — 축소/거대화 스케일 변화 연출 (GLB·절차 리그 공통, 부드러운 보간)
@@ -2575,7 +2597,8 @@
       S.ultChargeFx.sp.scale.setScalar(0.42 + p * 1.05);
       S.ultChargeFx.sp.material.opacity = 0.14 + p * 0.24 + Math.sin(B.time * 30) * 0.04;
       S.ultChargeFx.r1.scale.setScalar(2.7 - p * 1.25); S.ultChargeFx.r1.material.opacity = 0.5 + p * 0.3;
-      S.ultChargeFx.obj.visible = bt < 0.62;
+      // [v7.13] 스카이빔 계열은 첫 발사(0.34s) 직후 충전 글로우를 끈다 — 연사 중 공중의 영웅 주변에 흰 구가 겹쳐 빔이 뮹게 됨
+      S.ultChargeFx.obj.visible = bt >= 0 && bt < (isSkyUltVariant(B.ultAnim.v || 'classic') ? 0.36 : 0.62);
     } else if (S.ultChargeFx) { S.scene.remove(S.ultChargeFx.obj); S.ultChargeFx = null; }
 
     /* ---- 파티클 ---- */
@@ -2790,6 +2813,8 @@
     if (cam.dyn < 0.001) cam.dyn = 0;
     const dyn = cam.dyn;
     const t = B.time;
+    // [v7.13] 필살기 도약(스카이빔 등) 중에는 카메라도 영웅 높이를 따라간다 — 도약한 영웅이 화면 위로 잘리지 않게
+    const ultLift = (isUlt && ultT >= 0) ? ultHeroLift(h.id, B.ultAnim.v || 'classic', ultT) : 0;
 
     if (B.phase === 'intro' && B.isBossIntro && boss && (B.introT || 0) > 1.35) {
       mode = 'bossIntro';
@@ -2811,11 +2836,11 @@
       const close = clamp(ut / 0.34, 0, 1);
       // 3D 클로즈업: 와이드 시야에서 영웅 쪽으로 확 당겨진 뒤 빔 방향으로 이동, 종료 후 와이드로 복귀
       tx = hx + dir * (0.2 + close * (portrait ? 0.3 : 0.9)) - dir * k * 0.4;
-      ty = (portrait ? 2.8 : 2.0) + close * 0.8 - (h.id === 'hulkman' ? Math.min(1, Math.max(0, (ut - 0.34) / 0.6)) * 0.5 : 0);
+      ty = (portrait ? 2.8 : 2.0) + close * 0.8 + ultLift * 0.55 - (h.id === 'hulkman' ? Math.min(1, Math.max(0, (ut - 0.34) / 0.6)) * 0.5 : 0);
       // 궁극기 클로즈업 거리도 와이드 프로파일에 비례(와이드 z의 0.60배 세로 / 0.72배 가로) → 종료 후 새 와이드로 복귀
-      tz = hz + bz * (portrait ? 0.60 : 0.72) - close * 1.5 + Math.sin(ut * 2.2) * 0.3;
+      tz = hz + bz * (portrait ? 0.60 : 0.72) - close * 1.5 + Math.sin(ut * 2.2) * 0.3 + ultLift * 0.25;
       lx = hx + dir * (0.3 + close * (portrait ? 0.25 : 0.8));
-      ly = (portrait ? 1.8 : 1.35) + (h.id === 'hulkman' && ut > 0.34 && ut < 1.2 ? 0.5 : 0.1);
+      ly = (portrait ? 1.8 : 1.35) + (h.id === 'hulkman' && ut > 0.34 && ut < 1.2 ? 0.5 : 0.1) + ultLift * 0.85;
       lz = hz;
       fov = bfov - close * Math.max(0, bfov - (portrait ? 46 : 44)); speed = 14;
     } else if (B.phase === 'bossDeath' || B.phase === 'victory') {
@@ -2840,8 +2865,8 @@
       const hitZoom = cam.pulse * 0.9;
       tx = mid + 0.4 - (2.4 + port * 1.4) * (1 - dyn * 0.35) + orbit * (0.9 + port * 0.45) - hitZoom * 0.35;
       tz = (hz + bdz) / 2 + bz * (1.14 + port * 0.06) * zoomOut + Math.cos(t * 0.27) * 0.7 - hitZoom * 0.75;
-      ty = by * 1.16 * (1 + 0.10 * dyn) + 0.3 + port * 0.3;
-      lx = mid + 0.5; ly = 1.65 + port * 0.85 + wy(h.z || 0) * 0.4; lz = (hz + bdz) / 2;
+      ty = by * 1.16 * (1 + 0.10 * dyn) + 0.3 + port * 0.3 + ultLift * 0.3;
+      lx = mid + 0.5; ly = 1.65 + port * 0.85 + wy(h.z || 0) * 0.4 + ultLift * 0.62; lz = (hz + bdz) / 2;
       fov = bfov + 2 + dyn * 3 - cam.pulse * 4.5; speed = 4.2;
     } else {
       // 일반 추격: 3/4 대각 와이드 + 느린 유영 + 적 다수·돌진 시 다이내믹 줌아웃
@@ -2860,6 +2885,8 @@
       // [REBORN MAX] 점프 공격·공중 콤보 시 카메라가 영웅 높이를 따라 상승, 강타 피니셔 순간 줌 펄스
       const airH = wy(h.z || 0);
       if (airH > 0.01) { ly += airH * 0.5; ty += airH * 0.22; tz += airH * 0.35; }
+      // [v7.13] 필살기 스카이 도약 중(공중 유니빔 3~4연사) — 전투 카메라도 도약한 영웅을 프레임 안에 유지
+      if (ultLift > 0.01) { ly += ultLift * 0.62; ty += ultLift * 0.35; tz += ultLift * 0.3; }
       const heavyK = (h.anim === 'ATTACK' && h.strikeKind === 'heavy') ? 0.55 : 0;
       if (heavyK > 0) { tz -= heavyK * 0.7; fov -= heavyK * 2.5; ly += heavyK * 0.12; }
       if (rig.isHulk) { ly += 0.55; ty += 0.45; tz += 0.9 + port * 0.9; }
@@ -2937,6 +2964,15 @@
     }
   }
 
+  /* [v7.13] 현재 3D 영웅의 아크 리액터(가슴) 월드 높이(유닛) — battle.js가 유니빔 높이를 맞추는 데 쓴다.
+   *  도약 중이면 루트 높이(root.y)가 함께 올라간 값이 나온다. */
+  function heroChestWorldY() {
+    const r = S.heroRig;
+    if (!r || !r.root) return 1.25;
+    const sc = r.root.scale ? (Math.abs(r.root.scale.y) || 1) : 1;
+    return r.root.position.y + 1.2 * sc;
+  }
+
   function getInfo() {
     let pools = { enemy: 0, proj: 0, tele: 0 };
     try { Object.keys(S.enemyRigPool).forEach(function (k) { pools.enemy += S.enemyRigPool[k].length; }); Object.keys(S.projPool).forEach(function (k) { pools.proj += S.projPool[k].length; }); pools.tele = (S.telePool || []).length; } catch (e) {}
@@ -2998,6 +3034,10 @@
     spawnShockwave: spawnShockwave, spawnShockwave3d: spawnShockwave3d, spawnPillar3d: spawnPillar3d, spawnBurst3d: spawnBurst3d,
     lightShift: lightShift, forceContextLoss: function () { try { const gl = S.renderer && S.renderer.getContext && S.renderer.getContext(); if (!gl) return false; if (!S._loseExt) S._loseExt = gl.getExtension('WEBGL_lose_context'); const ext = S._loseExt; if (ext) { ext.loseContext(); return true; } } catch (e) {} return false; },
     forceContextRestore: function () { try { const gl = S.renderer && S.renderer.getContext && S.renderer.getContext(); const ext = S._loseExt || (gl && gl.getExtension('WEBGL_lose_context')); if (!ext) return false; S._loseExt = ext; ext.restoreContext(); return true; } catch (e) {} return false; },
-    _state: S
+    _state: S,
+    // [v7.13] 유니빔 높이 동기화 · 테스트용 노출
+    getHeroChestY: heroChestWorldY,
+    getHeroY: function () { return (S.heroRig && S.heroRig.root) ? S.heroRig.root.position.y : 0; },
+    ultHeroLift: ultHeroLift
   };
 })(window);

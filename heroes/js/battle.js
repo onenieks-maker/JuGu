@@ -2606,6 +2606,19 @@
     if (Save.state) Save.state.progress.totalUltimates++;
   }
 
+  /* [v7.13] 3D 아이언맨 유니빔 발사 높이 — Battle3D의 실제 가슴(아크 리액터) 월드 Y를 논리 z(px)로 환산.
+   *  스카이빔 계열(skybeam·omega·arcnova·arcnova2)은 도약 중이므로 영웅이 공중에 있을 때 빔도 가슴 높이로 따라 올라간다.
+   *  (2D 폴백에서는 호출부가 넘긴 기존 값을 그대로 쓴다) */
+  function mymanBeamZ(fallbackZ) {
+    if (B.use3d && global.Battle3D && global.Battle3D.getHeroChestY) {
+      try {
+        const y = global.Battle3D.getHeroChestY();
+        if (isFinite(y) && y > 0.3) return Math.round(y * 100);
+      } catch (e) {}
+    }
+    return fallbackZ != null ? fallbackZ : 124;
+  }
+
   function executeUltPulse(u) {
     if (u.def && u.def.v && u.def.v !== 'classic') { executeUltVariantPulse(u); return; }
     const h = activeHero();
@@ -2630,7 +2643,7 @@
           hitAny = true;
         }
       }
-      addEffect({ kind: 'beam', x: h.x + 46 * dir, depth: h.depth, z: 66, dir: dir, len: 1700, w: 200, life: 1.15, color: '#7ff0ff', big: true });
+      addEffect({ kind: 'beam', x: h.x + 46 * dir, depth: h.depth, z: mymanBeamZ(66), dir: dir, len: 1700, w: 200, life: 1.15, color: '#7ff0ff', big: true });
       spawnSparks(h.x + 200 * dir, h.depth, 70, '#bff6ff', 30, 420);
       flashScreen('#bff6ff', 0.36); edgeFlash('#7ff0ff', 1);
       addShake(22);
@@ -3471,7 +3484,10 @@
       try { const tt = aimAtEnemy(820); if (tt) { u.dir = sgn(tt.x - h.x) || u.dir; h.facing = u.dir; } } catch (e) {}
     }
     const dir = u.dir || h.facing || 1;
-    addEffect({ kind: 'shockwave', x: h.x, depth: h.depth, z: 0, r: v === 'dash' ? 320 : 480, color: col, life: 0.62, big: true, h: 1.9 });
+    // [v7.13] 스카이빔 계열은 공중에서 쏘는 빔 — 펄스마다 지면 4.8m 충격파 원반을 겹쳐 쏘면 화면이 백색으로 포화돼 빔이 묻힌다(수정 전 확인한 원인).
+    //  → 지면 충격파는 발동 시 1회(startUltAction)만 남기고, 펄스별로는 빔·링·착탄 섬광만
+    const _skyBeam = (v === 'skybeam' || v === 'omega' || v === 'arcnova' || v === 'arcnova2');
+    if (!_skyBeam) addEffect({ kind: 'shockwave', x: h.x, depth: h.depth, z: 0, r: v === 'dash' ? 320 : 480, color: col, life: 0.62, big: true, h: 1.9 });
     // [v6.0] 영웅 특성 3D 이펙트 — 캡틴 회전 방패 · 스파이더맨 거미줄 3D 구속
     if (h.id === 'captain') addEffect({ kind: 'ultShield', x: h.x, depth: h.depth, z: 70, life: 0.72, color: '#9fd0ff' });
     if (h.id === 'spiderman') addEffect({ kind: 'web', x: clamp(h.x + (v === 'dash' ? 150 : 0) * dir, 40, B.worldLen - 40), depth: h.depth, z: 40, r: 130, life: 0.62, color: '#ffffff', color2: '#ff5c5c' });
@@ -3497,17 +3513,21 @@
     };
     if (v === 'skybeam' || v === 'omega' || v === 'arcnova' || v === 'arcnova2') {
       const bw = 186 + (k === 0 ? 70 : 0);
+      // [v7.13] 유니빔 높이 — 3D에서는 실제 가슴(아크 리액터) 위치를 따라간다(도약 중엔 공중 높이). 기존에는 지면(0.92)에 고정돼 발밑에서 나갔다.
+      const cz = mymanBeamZ(92);
       hitLane(h.x, h.x + 1700 * dir, h.depth, { kb: 320, launch: isLast ? 0.8 : 0 });
       hitCircle(h.x, h.depth, 230, { kb: 240 });
-      addEffect({ kind: 'beam', x: h.x + 40 * dir, depth: h.depth, z: 92, dir: dir, len: 1700, w: bw, life: 0.84, color: col, big: true });
-      addEffect({ kind: 'beam', x: h.x + 30 * dir, depth: h.depth, z: 96, dir: dir, len: 1700, w: Math.max(36, bw * 0.42), life: 0.64, color: col2, big: false });
-      addEffect({ kind: 'ring', x: h.x, depth: h.depth, z: 0, r: 360 + k * 90, life: 0.46, color: col, big: true });
-      addEffect({ kind: 'ring', x: h.x, depth: h.depth, z: 0, r: 250 + k * 70, life: 0.38, color: col2, big: true });
-      addEffect({ kind: 'impact', x: clamp(h.x + 420 * dir, 40, B.worldLen - 40), depth: h.depth, z: 40, r: 190, life: 0.34, color: col });
-      addEffect({ kind: 'explosion', x: clamp(h.x + 520 * dir, 40, B.worldLen - 40), depth: clamp(h.depth + rand(-0.1, 0.1), 0.2, 0.88), z: 48, r: 150, life: 0.42, color: col2 });
-      spawnSparks(h.x + 120 * dir, h.depth, 66, col2, 42, 470, { up: 150 });
-      spawnSparks(clamp(h.x + 460 * dir, 40, B.worldLen - 40), h.depth, 50, col, 32, 420);
-      flashScreen(col2, 0.3); edgeFlash(col, 1); addShake(28);
+      // [v7.13] 3~4연사가 겹치며 화면이 백색으로 포화되지 않도록 빔 수명을 펄스 간격에 맞춰 짧게
+      addEffect({ kind: 'beam', x: h.x + 40 * dir, depth: h.depth, z: cz, dir: dir, len: 1700, w: bw, life: 0.46, color: col, big: true });
+      addEffect({ kind: 'beam', x: h.x + 30 * dir, depth: h.depth, z: cz + 4, dir: dir, len: 1700, w: Math.max(36, bw * 0.42), life: 0.34, color: col2, big: false });
+      addEffect({ kind: 'ring', x: h.x, depth: h.depth, z: 0, r: 360 + k * 90, life: 0.42, color: col, big: true });
+      addEffect({ kind: 'ring', x: h.x, depth: h.depth, z: 0, r: 250 + k * 70, life: 0.34, color: col2, big: true });
+      addEffect({ kind: 'impact', x: clamp(h.x + 420 * dir, 40, B.worldLen - 40), depth: h.depth, z: Math.round(cz * 0.6), r: 190, life: 0.34, color: col });
+      addEffect({ kind: 'explosion', x: clamp(h.x + 520 * dir, 40, B.worldLen - 40), depth: clamp(h.depth + rand(-0.1, 0.1), 0.2, 0.88), z: Math.round(cz * 0.6), r: 150, life: 0.42, color: col2 });
+      spawnSparks(h.x + 120 * dir, h.depth, cz, col2, 42, 470, { up: 150 });
+      spawnSparks(clamp(h.x + 460 * dir, 40, B.worldLen - 40), h.depth, Math.round(cz * 0.8), col, 32, 420);
+      // [v7.13] 펄스마다 흰 전체화면 플래시를 켜면 연사 내내 화면이 하얗게 덮이므로 첫 펄스만 강하게, 이후는 약하게
+      flashScreen(k === 0 ? col2 : col, k === 0 ? 0.22 : 0.1); edgeFlash(col, 1); addShake(k === 0 ? 24 : 14);
       playSfx(def.sfx || 'beam'); playSfx(def.sfx2 || 'explodeSfx', 60);
       if (k === 0) addDmgText(h.x, h.depth, 220, def.name, col2, true, 26);
       if (isLast) {
@@ -6415,6 +6435,8 @@
         if (!u.fired && u.t >= 0.34) {
           u.fired = true;
           executeUltPulse(u);
+          // [v7.13] 첫 펄스 직후 다음 펄스 간격 보장 — 초기 nextPulse(0.32)가 0.34보다 작아 첫 펄스가 같은 순간에 두 번 발사되던 문제 수정
+          if (u.def) u.nextPulse = 0.34 + (u.def.gap || 0.26);
         }
         if (u.def) {
           // [v5.0] 랜덤 다중 패턴 — 패턴별 펄스 수/간격
