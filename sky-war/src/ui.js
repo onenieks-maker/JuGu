@@ -21,7 +21,7 @@
       'btnUlt', 'ultRing', 'ultPct', 'btnSp1', 'btnSp2', 'sp1Ring', 'sp2Ring', 'sp1Val', 'sp2Val', 'specTri',
       'scrTitle', 'scrHangar', 'scrStage', 'hgBack', 'hgCount', 'hgCards', 'hgDetail', 'btnHgNext', 'stBack', 'stChip',
       'stList', 'stTabs', 'chInfo', 'stDetail', 'btnDeploy', 'modalRoot', 'toastRoot', 'boot', 'bootMsg', 'bootFatal', 'btnStart', 'btnRank', 'btnHelp', 'btnSfx',
-      'btnStory', 'btnBgm', 'btnMulti', 'ttBack', 'tBest', 'tRec', 'tVer',
+      'btnStory', 'btnBgm', 'btnMulti', 'ttBack', 'tBest', 'tRec', 'tVer', 'tProfiles',
       'rareBanner', 'rbKick', 'rbName', 'rbSub'].forEach(function (id) { el[id] = $(id); });
     el.hpBar = el.hHpFill.parentNode;
     el.wpPips = el.hWpPips.children;
@@ -140,6 +140,68 @@
     setTxt(el.btnBgm, bgOn ? 'BGM ON' : 'BGM OFF');
     el.btnBgm.setAttribute('aria-pressed', bgOn ? 'true' : 'false');
     setTxt(el.tVer, 'v' + SW.VERSION.split('-')[0]);
+    renderProfiles();
+  }
+
+  /* ============================================================
+   *  사용자 프로필 (지후 · 아빠 · 게스트) — 타이틀 선택 칩 · 프로필 모달
+   * ============================================================ */
+  function renderProfiles() {
+    if (!el.tProfiles || !SW.profileSummaries) return;
+    var list = SW.profileSummaries(), html = '';
+    for (var i = 0; i < list.length; i++) {
+      var p = list[i];
+      html += '<button class="pchip' + (p.active ? ' on' : '') + '" type="button" role="tab" aria-selected="' + (p.active ? 'true' : 'false') + '" data-profile="' + p.id + '" style="--pc:' + p.color + '" aria-label="' + p.name + ' 프로필' + (p.active ? ' (현재)' : '로 전환') + '">' +
+        '<span class="pc-av" aria-hidden="true">' + p.avatar + '</span>' +
+        '<span class="pc-tx"><b>' + p.name + '</b><i>' + (p.hasData ? ('BEST ' + SW.fmt(p.best)) : '새 프로필') + '</i></span>' +
+        '</button>';
+    }
+    el.tProfiles.innerHTML = html;
+  }
+  function profileRowHtml(p) {
+    var info = p.hasData
+      ? ('BEST ' + SW.fmt(p.best) + ' · 출격 ' + p.runs + '회 · 격추 ' + p.kills + ' · 최고 STAGE ' + SW.pad(Math.min(SW.STAGE_COUNT, p.bestStage + 1), 2) + ' · 클리어 ' + p.cleared + '/' + SW.STAGE_COUNT + ' · 기체 ' + p.ships + '/5')
+      : '새 프로필 — 출격 기록 없음';
+    return '<button class="profile-row' + (p.active ? ' active' : '') + '" type="button" data-act="profile" data-profile="' + p.id + '" style="--pc:' + p.color + '"' + (p.active ? ' aria-current="true"' : '') + '>' +
+      '<span class="pr-av" aria-hidden="true">' + p.avatar + '</span>' +
+      '<span class="pr-tx"><b>' + p.badge + '</b><i>' + info + '</i></span>' +
+      (p.active ? '<span class="pr-now">현재</span>' : '<span class="pr-go">전환</span>') +
+      '</button>';
+  }
+  function profileModalHtml() {
+    var inPlay = (state === 'play');
+    return '<div class="m-kicker">USER PROFILE</div><h3 class="m-title">사용자 프로필</h3>' +
+      '<p class="m-sub">지후 · 아빠 · 게스트는 각각 독립된 저장 슬롯을 사용합니다. 전환해도 다른 프로필의 점수·해금·스테이지 진행도는 그대로 유지됩니다.</p>' +
+      '<div class="profile-list">' + SW.profileSummaries().map(profileRowHtml).join('') + '</div>' +
+      (inPlay ? '<p class="m-note">전투 중 프로필을 전환하면 이번 출격은 종료되고 타이틀로 돌아갑니다.</p>' : '') +
+      (inPlay
+        ? '<div class="m-actions"><button class="btn primary big" data-act="resume"><span>계속하기</span><i>RESUME</i></button><div class="row"><button class="btn ghost" data-act="close">닫기</button></div></div>'
+        : '<div class="m-actions"><button class="btn primary big" data-act="close"><span>닫기</span><i>CLOSE</i></button></div>');
+  }
+  function openProfileModal() {
+    openModal(profileModalHtml(), 'profile');
+  }
+  function switchToProfile(id) {
+    var cur = SW.currentProfile();
+    if (!id || id === cur.id) return false;
+    var inPlay = (state === 'play');
+    var r = SW.switchProfile(id);
+    if (!r.ok) { toast(r.msg || '프로필을 전환할 수 없습니다', 2600); return false; }
+    /* 새 프로필의 저장값으로 선택 기체·스테이지 기준을 다시 맞춘다 */
+    ui.selShip = (SW.save.lastShip && SW.save.unlockedShips.indexOf(SW.save.lastShip) >= 0) ? SW.save.lastShip : 'arc';
+    ui.selStage = (SW.save.lastStage != null && SW.save.lastStage >= 0 && SW.save.lastStage < SW.STAGE_COUNT && SW.stageUnlocked(SW.save.lastStage)) ? SW.save.lastStage : 0;
+    ui.selChapter = SW.chapterOf(ui.selStage);
+    applySfx();
+    SW.audio.sfx('confirm');
+    closeModal();
+    if (inPlay) {
+      SW.game.stop();                 /* 전투 중 전환 → 이번 출격 종료 후 타이틀 */
+      showTitle();
+    } else if (state === 'hangar') { renderHangar(); updateTitleInfo(); }
+    else if (state === 'stage') { showStageSelect(); updateTitleInfo(); }
+    else { updateTitleInfo(); }
+    toast(r.profile.badge + ' 프로필로 전환했습니다 — 점수·해금·스테이지는 프로필별로 따로 저장됩니다.', 3600);
+    return true;
   }
 
   /* 타이틀 진입(내부) — 히스토리 스택은 건드리지 않는다 */
@@ -562,6 +624,21 @@
     doDeploy();
   }
 
+  function pauseModalHtml(G) {
+    var p = G.player;
+    return '<div class="m-kicker">PAUSED</div>' +
+      '<h3 class="m-title">일시정지</h3>' +
+      '<p class="m-sub">STAGE ' + G.stage.no + ' · ' + G.stage.name + ' · ' + G.ship.code + ' · ' + SW.currentProfile().badge + '</p>' +
+      '<div class="m-grid">' +
+      '<div class="m-cell"><span>SCORE</span><b>' + SW.fmt(G.score) + '</b></div>' +
+      '<div class="m-cell"><span>KILLS</span><b>' + G.kills + '</b></div>' +
+      '<div class="m-cell"><span>HULL</span><b>' + Math.ceil(p.hp) + '/' + p.maxHp + '</b></div>' +
+      '</div>' +
+      '<div class="m-actions">' +
+      '<button class="btn primary big" data-act="resume"><span>계속하기</span><i>RESUME</i></button>' +
+      '<div class="row"><button class="btn ghost" data-act="restart">재시작</button><button class="btn ghost" data-act="profileModal">👤 프로필</button><button class="btn ghost" data-act="toTitle">기지로</button></div>' +
+      '</div>';
+  }
   function togglePause(force) {
     var G = SW.game.G;
     if (!G || !G.active || state !== 'play') return;
@@ -571,20 +648,7 @@
     SW.input.keys = {}; SW.input.ptr.down = false;
     if (want) {
       SW.audio.pauseBgm();
-      var p = G.player;
-      openModal(
-        '<div class="m-kicker">PAUSED</div>' +
-        '<h3 class="m-title">일시정지</h3>' +
-        '<p class="m-sub">STAGE ' + G.stage.no + ' · ' + G.stage.name + ' · ' + G.ship.code + '</p>' +
-        '<div class="m-grid">' +
-        '<div class="m-cell"><span>SCORE</span><b>' + SW.fmt(G.score) + '</b></div>' +
-        '<div class="m-cell"><span>KILLS</span><b>' + G.kills + '</b></div>' +
-        '<div class="m-cell"><span>HULL</span><b>' + Math.ceil(p.hp) + '/' + p.maxHp + '</b></div>' +
-        '</div>' +
-        '<div class="m-actions">' +
-        '<button class="btn primary big" data-act="resume"><span>계속하기</span><i>RESUME</i></button>' +
-        '<div class="row"><button class="btn ghost" data-act="restart">재시작</button><button class="btn ghost" data-act="toTitle">기지로</button></div>' +
-        '</div>', 'pause');
+      openModal(pauseModalHtml(G), 'pause');
     } else { closeModal(); SW.audio.resumeBgm(); }
   }
 
@@ -792,8 +856,10 @@
       if (n >= 0 && n < SW.STAGES.length && SW.stageUnlocked(n)) { ui.selStage = n; deploy(); }
     }
     else if (act === 'toTitle') { closeModal(); SW.game.stop(); showTitle(); }
-    else if (act === 'close') { closeModal(); }
+    else if (act === 'close') { closeModal(); reopenPauseIfNeeded(); }
     else if (act === 'help') { openModal(helpHtml(), 'help'); }
+    else if (act === 'profileModal') { openProfileModal(); }
+    else if (act === 'profile') { switchToProfile(btn.getAttribute('data-profile')); return; }
     else if (act === 'storyPlay') { openStory(parseInt(btn.getAttribute('data-ep'), 10), false); }
     else if (act === 'storySkip') { storySkip(); }
     else if (act === 'storyList') { openCinema(); }
@@ -968,11 +1034,14 @@
   }
 
   /* Esc 키·폴백용 내부 뒤로가기 (히스토리 없이도 동작) */
+  function reopenPauseIfNeeded() {
+    if (state === 'play' && SW.game.G && SW.game.G.active && SW.game.G.paused && !modal.back) openModal(pauseModalHtml(SW.game.G), 'pause');
+  }
   function goBack() {
     if (modal.back) {
       if (modal.kind === 'pause') { togglePause(false); return true; }
       if (modal.kind === 'clear' || modal.kind === 'over' || modal.kind === 'ending') return true;  // 결과 모달은 뒤로가기로 닫지 않음
-      closeModal(); return true;
+      closeModal(); reopenPauseIfNeeded(); return true;
     }
     if (state === 'play') { togglePause(true); return true; }
     if (state === 'stage') { showHangar(); return true; }
@@ -1002,11 +1071,47 @@
     el.btnHgNext.addEventListener('click', function () { showStageSelect(); });
     el.btnDeploy.addEventListener('click', function () { deploy(); });
     el.btnPause.addEventListener('click', function () { SW.audio.sfx('ui'); togglePause(); });
-    /* 필살기 3종 버튼 — 위(초필살기) · 아래 좌우(전술·지원) */
+    /* 타이틀 프로필 선택 칩 (지후 · 아빠 · 게스트) — 한 번 누르면 바로 전환, 현재 칩을 누르면 상세 모달 */
+    if (el.tProfiles) el.tProfiles.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('[data-profile]') : null;
+      if (!b) return;
+      SW.audio.onGesture(); SW.audio.sfx('ui');
+      var pid = b.getAttribute('data-profile');
+      if (pid === SW.currentProfile().id) { openProfileModal(); return; }
+      switchToProfile(pid);
+    });
+    /* 필살기 3종 버튼 — 위(초필살기) · 아래 좌우(전술·지원)
+       · 모바일에서 한 손으로 기체를 드래그하는 중에도 다른 손가락으로 '닿는 순간' 즉시 발동한다.
+       · pointerdown(마우스·터치·펜) + touchstart(구형 WebView 폴백)에서 stopPropagation + preventDefault 로
+         캔버스 드래그(pointerId)와 분리하고, 같은 탭에서 뒤따라오는 이벤트는 120ms 디듀프로 한 번만 발동.
+       · 키보드(Enter/Space → detail 0 click)만 click 폴백으로 동작. */
     [['btnSp1', 1], ['btnSp2', 2], ['btnUlt', 3]].forEach(function (pair) {
-      el[pair[0]].addEventListener('click', function (e) {
-        SW.audio.init(); SW.audio.resume();
-        SW.game.trySpecial(pair[1]);
+      var btn = el[pair[0]], slot = pair[1];
+      var lastFire = 0;
+      function fireSpecial() {
+        var now = performance.now();
+        if (now - lastFire < 120) return false;
+        lastFire = now;
+        if (SW.audio.onGesture) SW.audio.onGesture(); else { SW.audio.init(); SW.audio.resume(); }
+        SW.game.trySpecial(slot);
+        return true;
+      }
+      function pressStart(e) {
+        if (e.type === 'pointerdown' && e.pointerType === 'mouse' && e.button !== 0) return;
+        if (e.cancelable) e.preventDefault();
+        e.stopPropagation();
+        btn.classList.add('down');
+        fireSpecial();
+      }
+      btn.addEventListener('pointerdown', pressStart, { passive: false });
+      btn.addEventListener('touchstart', pressStart, { passive: false });
+      btn.addEventListener('pointerup', function () { btn.classList.remove('down'); }, { passive: true });
+      btn.addEventListener('pointercancel', function () { btn.classList.remove('down'); }, { passive: true });
+      btn.addEventListener('pointerleave', function () { btn.classList.remove('down'); }, { passive: true });
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        /* 포인터·터치로 이미 눌렀으면 중복 발동 금지 — 키보드(detail===0) click 만 폴백 */
+        if (e.detail === 0) fireSpecial();
         try { e.currentTarget.blur(); } catch (er) { }
       });
     });
@@ -1188,6 +1293,7 @@
       },
       g3: SW.g3.stats ? SW.g3.stats() : null,
       selShip: ui.selShip, selStage: ui.selStage, selChapter: ui.selChapter, stageCount: SW.STAGE_COUNT,
+      profile: SW.currentProfile().id, profileName: SW.currentProfile().name, profileKey: SW.profileKey(), profiles: SW.profileSummaries ? SW.profileSummaries() : [],
       save: { best: SW.save.best, totalScore: SW.save.totalScore, unlockedShips: SW.save.unlockedShips.slice(), clearedStages: SW.save.clearedStages.slice(), runs: SW.save.runs, bgm: SW.save.bgm !== false, sfx: SW.save.sfx !== false, storySeen: (SW.save.storySeen || []).slice(), bestStage: SW.save.bestStage, lastStage: SW.save.lastStage },
       bgm: SW.audio.bgmState ? SW.audio.bgmState() : null,
       story: SW.ui.storyState ? SW.ui.storyState() : null,
@@ -1226,6 +1332,9 @@
   SW.ui.selectChapter = selectChapter;
   SW.ui.selectStage = selectStage;
   SW.ui.showStageSelect = showStageSelect;
+  SW.ui.switchProfile = switchToProfile;
+  SW.ui.openProfileModal = openProfileModal;
+  SW.ui.currentProfile = function () { return SW.currentProfile(); };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();

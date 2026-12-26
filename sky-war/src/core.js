@@ -3,7 +3,7 @@
   'use strict';
   var SW = window.SW = window.SW || {};
 
-  SW.VERSION = '0.4.0-50stage-3specials-multi-1226';
+  SW.VERSION = '0.4.0-50stage-3specials-profiles-1226';
   SW.TAU = Math.PI * 2;
   SW.VIEW_H = 100;                 // 화면 세로 = 100 월드 유닛 (가로는 화면 비율에 따라)
   SW.DEG = Math.PI / 180;
@@ -30,6 +30,67 @@
   var KEY = 'skw_save_v1';
   SW.KEY = KEY;
 
+  /* ============ 3-프로필 저장 슬롯 (지후 · 아빠 · 게스트) ============
+   * · 지후 = 기존 키(skw_save_v1) 그대로 승계 → 기존 세이브 100% 보존(마이그레이션 불필요)
+   * · 아빠·게스트 = 독립 키 · 활성 프로필은 skw_active_profile_v1 에 저장(없으면 '지후')
+   * ============================================================ */
+  SW.ACTIVE_PROFILE_KEY = 'skw_active_profile_v1';
+  SW.PROFILES = [
+    { id: 'jihu',  name: '지후',   badge: '👤 지후',   avatar: '지', color: '#ff3b5c', key: KEY },
+    { id: 'dad',   name: '아빠',   badge: '👤 아빠',   avatar: '아', color: '#38bdf8', key: 'skw_save_profile_dad_v1' },
+    { id: 'guest', name: '게스트', badge: '👤 게스트', avatar: '게', color: '#4ade80', key: 'skw_save_profile_guest_v1' }
+  ];
+  var activeProfileId = null;
+  SW.findProfile = function (id) {
+    for (var i = 0; i < SW.PROFILES.length; i++) if (SW.PROFILES[i].id === id) return SW.PROFILES[i];
+    return SW.PROFILES[0];
+  };
+  SW.initProfile = function () {
+    var saved = null;
+    try { saved = localStorage.getItem(SW.ACTIVE_PROFILE_KEY); } catch (e) { }
+    activeProfileId = SW.findProfile(saved).id;
+    return activeProfileId;
+  };
+  SW.currentProfile = function () {
+    if (!activeProfileId) SW.initProfile();
+    return SW.findProfile(activeProfileId);
+  };
+  SW.profileKey = function (id) { return SW.findProfile(id || activeProfileId || SW.initProfile()).key; };
+  SW.switchProfile = function (id) {
+    var target = SW.findProfile(id);
+    if (!target || target.id !== id) return { ok: false, changed: false, msg: '프로필을 찾을 수 없습니다.' };
+    if (!activeProfileId) SW.initProfile();
+    if (target.id === activeProfileId) return { ok: true, changed: false, profile: target };
+    SW.writeSave();                    /* 현재 프로필을 먼저 저장한 뒤 전환 */
+    activeProfileId = target.id;
+    try { localStorage.setItem(SW.ACTIVE_PROFILE_KEY, target.id); } catch (e) { }
+    var s = SW.loadSave();
+    SW.writeSave();                    /* 새 프로필이면 기본 세이브를 즉시 생성해 둔다 */
+    return { ok: true, changed: true, profile: target, save: s };
+  };
+  SW.profileSummaries = function () {
+    if (!activeProfileId) SW.initProfile();
+    return SW.PROFILES.map(function (p) {
+      var o = null;
+      if (p.id === activeProfileId && SW.save) o = SW.save;
+      else {
+        try { var raw = localStorage.getItem(p.key); if (raw) o = JSON.parse(raw); } catch (e) { o = null; }
+      }
+      if (o && typeof o !== 'object') o = null;
+      var hasData = !!(o && ((Number(o.runs) || 0) > 0 || (Number(o.best) || 0) > 0 || (Array.isArray(o.clearedStages) && o.clearedStages.length > 0) || (Array.isArray(o.unlockedShips) && o.unlockedShips.length > 1)));
+      return {
+        id: p.id, name: p.name, badge: p.badge, avatar: p.avatar, color: p.color, key: p.key,
+        active: p.id === activeProfileId, hasData: hasData,
+        best: o ? Math.max(0, Number(o.best) || 0) : 0,
+        runs: o ? Math.max(0, Number(o.runs) || 0) : 0,
+        kills: o ? Math.max(0, Number(o.kills) || 0) : 0,
+        bestStage: o ? Math.max(0, Number(o.bestStage) || 0) : 0,
+        cleared: o && Array.isArray(o.clearedStages) ? o.clearedStages.length : 0,
+        ships: o && Array.isArray(o.unlockedShips) && o.unlockedShips.length ? o.unlockedShips.length : 1
+      };
+    });
+  };
+
   SW.defaultSave = function () {
     return {
       v: 1, best: 0, totalScore: 0, runs: 0, kills: 0, bestStage: 0, playSec: 0,
@@ -39,9 +100,10 @@
   };
 
   SW.loadSave = function () {
+    if (!activeProfileId) SW.initProfile();
     var s = SW.defaultSave();
     try {
-      var raw = localStorage.getItem(KEY);
+      var raw = localStorage.getItem(SW.profileKey());
       if (raw) {
         var o = JSON.parse(raw);
         if (o && typeof o === 'object') {
@@ -75,12 +137,13 @@
     } catch (e) { /* 사생활 보호 모드 등 저장 불가 → 기본값으로 계속 */ }
     if (s.unlockedShips.indexOf('arc') < 0) s.unlockedShips.unshift('arc');
     SW.save = s;
+    SW.profile = SW.currentProfile();
     return s;
   };
 
   SW.writeSave = function () {
     if (!SW.save) return;
-    try { localStorage.setItem(KEY, JSON.stringify(SW.save)); } catch (e) { /* 무시 */ }
+    try { localStorage.setItem(SW.profileKey(), JSON.stringify(SW.save)); } catch (e) { /* 무시 */ }
   };
 
   /* 누적 점수·클리어 기록으로 기체 해금 판정 */

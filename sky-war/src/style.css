@@ -70,14 +70,17 @@ body{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 
 /* 필살기 3종 — 원형 버튼 3개를 삼각형(위 1 · 아래 좌우 2)으로 배치 */
 .spec-tri{position:absolute;right:10px;bottom:calc(6px + var(--safe-b));width:112px;height:110px;pointer-events:none;z-index:2}
-.spec-btn{position:absolute;width:52px;height:52px;border-radius:50%;pointer-events:auto;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;color:var(--dim);background:radial-gradient(circle at 50% 38%,rgba(34,46,80,.92),rgba(10,14,28,.96));box-shadow:0 0 0 1px rgba(255,255,255,.12),0 6px 16px rgba(0,0,0,.55)}
+.spec-btn{position:absolute;width:52px;height:52px;border-radius:50%;pointer-events:auto;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;color:var(--dim);background:radial-gradient(circle at 50% 38%,rgba(34,46,80,.92),rgba(10,14,28,.96));box-shadow:0 0 0 1px rgba(255,255,255,.12),0 6px 16px rgba(0,0,0,.55);touch-action:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;transition:transform .06s ease,filter .06s ease}
+/* 터치 히트 영역 확장 — 보이는 원(52px)보다 5px 넓은 62px 원으로 손가락이 살짝 벗어나도 닿는다 */
+.spec-btn::after{content:'';position:absolute;inset:-5px;border-radius:50%;pointer-events:auto}
+.spec-btn.down{transform:scale(.94);filter:brightness(1.3)}
 .spec-btn svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);pointer-events:none}
 .spec-bg{fill:none;stroke:rgba(255,255,255,.13);stroke-width:6}
 .spec-fg{fill:none;stroke-width:6;stroke-linecap:round;stroke-dasharray:270.18;stroke-dashoffset:270.18;transition:stroke-dashoffset .12s linear}
 .spec-word{font:700 10px/1 var(--f-num);letter-spacing:1.2px;color:var(--dim);position:relative;z-index:1;transform:translateY(1px)}
 .spec-btn b{font:700 15px/1 var(--f-num);color:#fff;position:relative;z-index:1;margin-top:2px;font-variant-numeric:tabular-nums}
 .spec-btn.ready b{font-size:10px;letter-spacing:.5px}
-.spec-btn:active{transform:scale(.94)}
+.spec-btn:active,.spec-btn.down{transform:scale(.94);filter:brightness(1.3)}
 .sp-ult{left:30px;top:0}
 .sp-tac{left:0;bottom:0}
 .sp-sup{right:0;bottom:0}
@@ -166,6 +169,30 @@ body{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .t-best span{font:700 11px/1 var(--f-num);letter-spacing:2px;color:var(--gold)}
 .t-best b{font:700 22px/1 var(--f-num);color:#fff}
 .t-rec{font-size:11px;color:var(--dim)}
+
+/* ===================== 사용자 프로필 (지후 · 아빠 · 게스트) ===================== */
+.t-profiles{display:flex;gap:6px;width:100%;max-width:420px;align-self:center;margin-top:10px}
+.pchip{flex:1 1 0;min-width:0;min-height:46px;display:flex;align-items:center;gap:6px;padding:5px 7px;border-radius:12px;border:1px solid var(--line2);background:rgba(10,16,30,.86);color:var(--dim);cursor:pointer;text-align:left;touch-action:manipulation}
+.pchip:active{transform:scale(.97)}
+.pchip .pc-av{flex:0 0 auto;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font:700 13px/1 var(--f-num);color:#0a0f1c;background:var(--pc,#ff3b5c)}
+.pchip .pc-tx{min-width:0;display:flex;flex-direction:column;gap:1px}
+.pchip .pc-tx b{font:700 12.5px/1.1 var(--f-num);color:#dfe8f7;white-space:nowrap}
+.pchip .pc-tx i{font:600 9px/1.1 var(--f-num);letter-spacing:.2px;color:var(--dim);font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pchip.on{border-color:var(--pc,#ff3b5c);box-shadow:0 0 0 1px var(--pc,#ff3b5c),0 0 14px rgba(255,194,74,.25);background:rgba(18,26,48,.94)}
+.pchip.on .pc-tx b{color:#fff}
+.profile-list{display:flex;flex-direction:column;gap:7px;margin:8px 0}
+.profile-row{display:flex;align-items:center;gap:9px;width:100%;min-height:56px;padding:8px 10px;border-radius:12px;border:1px solid var(--line2);background:rgba(11,18,34,.9);color:var(--txt);cursor:pointer;text-align:left}
+.profile-row:active{transform:scale(.985)}
+.profile-row.active{border-color:var(--pc,#ff3b5c);box-shadow:0 0 0 1px var(--pc,#ff3b5c)}
+.pr-av{flex:0 0 auto;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font:700 16px/1 var(--f-num);color:#0a0f1c;background:var(--pc,#ff3b5c)}
+.pr-tx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.pr-tx b{font:700 14px/1.1 var(--f-num);color:#fff}
+.pr-tx i{font:600 10.5px/1.3 var(--f-num);font-style:normal;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pr-now,.pr-go{flex:0 0 auto;font:700 10px/1 var(--f-num);padding:5px 8px;border-radius:999px}
+.pr-now{color:#0a0f1c;background:var(--pc,#ff3b5c)}
+.pr-go{color:#dfe8f7;border:1px solid var(--line2)}
+@media (max-width:520px){.t-profiles{max-width:420px}}
+@media (max-height:620px){.t-profiles{margin-top:4px}.pchip{min-height:38px}.pchip .pc-tx i{display:none}}
 
 /* ===================== 격납고 ===================== */
 #scrHangar{background:linear-gradient(180deg,rgba(3,6,14,.92),rgba(3,6,14,.84) 40%,rgba(3,6,14,.97))}

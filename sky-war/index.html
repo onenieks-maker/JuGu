@@ -79,14 +79,17 @@ body{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 
 /* 필살기 3종 — 원형 버튼 3개를 삼각형(위 1 · 아래 좌우 2)으로 배치 */
 .spec-tri{position:absolute;right:10px;bottom:calc(6px + var(--safe-b));width:112px;height:110px;pointer-events:none;z-index:2}
-.spec-btn{position:absolute;width:52px;height:52px;border-radius:50%;pointer-events:auto;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;color:var(--dim);background:radial-gradient(circle at 50% 38%,rgba(34,46,80,.92),rgba(10,14,28,.96));box-shadow:0 0 0 1px rgba(255,255,255,.12),0 6px 16px rgba(0,0,0,.55)}
+.spec-btn{position:absolute;width:52px;height:52px;border-radius:50%;pointer-events:auto;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;color:var(--dim);background:radial-gradient(circle at 50% 38%,rgba(34,46,80,.92),rgba(10,14,28,.96));box-shadow:0 0 0 1px rgba(255,255,255,.12),0 6px 16px rgba(0,0,0,.55);touch-action:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;transition:transform .06s ease,filter .06s ease}
+/* 터치 히트 영역 확장 — 보이는 원(52px)보다 5px 넓은 62px 원으로 손가락이 살짝 벗어나도 닿는다 */
+.spec-btn::after{content:'';position:absolute;inset:-5px;border-radius:50%;pointer-events:auto}
+.spec-btn.down{transform:scale(.94);filter:brightness(1.3)}
 .spec-btn svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);pointer-events:none}
 .spec-bg{fill:none;stroke:rgba(255,255,255,.13);stroke-width:6}
 .spec-fg{fill:none;stroke-width:6;stroke-linecap:round;stroke-dasharray:270.18;stroke-dashoffset:270.18;transition:stroke-dashoffset .12s linear}
 .spec-word{font:700 10px/1 var(--f-num);letter-spacing:1.2px;color:var(--dim);position:relative;z-index:1;transform:translateY(1px)}
 .spec-btn b{font:700 15px/1 var(--f-num);color:#fff;position:relative;z-index:1;margin-top:2px;font-variant-numeric:tabular-nums}
 .spec-btn.ready b{font-size:10px;letter-spacing:.5px}
-.spec-btn:active{transform:scale(.94)}
+.spec-btn:active,.spec-btn.down{transform:scale(.94);filter:brightness(1.3)}
 .sp-ult{left:30px;top:0}
 .sp-tac{left:0;bottom:0}
 .sp-sup{right:0;bottom:0}
@@ -175,6 +178,30 @@ body{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .t-best span{font:700 11px/1 var(--f-num);letter-spacing:2px;color:var(--gold)}
 .t-best b{font:700 22px/1 var(--f-num);color:#fff}
 .t-rec{font-size:11px;color:var(--dim)}
+
+/* ===================== 사용자 프로필 (지후 · 아빠 · 게스트) ===================== */
+.t-profiles{display:flex;gap:6px;width:100%;max-width:420px;align-self:center;margin-top:10px}
+.pchip{flex:1 1 0;min-width:0;min-height:46px;display:flex;align-items:center;gap:6px;padding:5px 7px;border-radius:12px;border:1px solid var(--line2);background:rgba(10,16,30,.86);color:var(--dim);cursor:pointer;text-align:left;touch-action:manipulation}
+.pchip:active{transform:scale(.97)}
+.pchip .pc-av{flex:0 0 auto;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font:700 13px/1 var(--f-num);color:#0a0f1c;background:var(--pc,#ff3b5c)}
+.pchip .pc-tx{min-width:0;display:flex;flex-direction:column;gap:1px}
+.pchip .pc-tx b{font:700 12.5px/1.1 var(--f-num);color:#dfe8f7;white-space:nowrap}
+.pchip .pc-tx i{font:600 9px/1.1 var(--f-num);letter-spacing:.2px;color:var(--dim);font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pchip.on{border-color:var(--pc,#ff3b5c);box-shadow:0 0 0 1px var(--pc,#ff3b5c),0 0 14px rgba(255,194,74,.25);background:rgba(18,26,48,.94)}
+.pchip.on .pc-tx b{color:#fff}
+.profile-list{display:flex;flex-direction:column;gap:7px;margin:8px 0}
+.profile-row{display:flex;align-items:center;gap:9px;width:100%;min-height:56px;padding:8px 10px;border-radius:12px;border:1px solid var(--line2);background:rgba(11,18,34,.9);color:var(--txt);cursor:pointer;text-align:left}
+.profile-row:active{transform:scale(.985)}
+.profile-row.active{border-color:var(--pc,#ff3b5c);box-shadow:0 0 0 1px var(--pc,#ff3b5c)}
+.pr-av{flex:0 0 auto;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font:700 16px/1 var(--f-num);color:#0a0f1c;background:var(--pc,#ff3b5c)}
+.pr-tx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.pr-tx b{font:700 14px/1.1 var(--f-num);color:#fff}
+.pr-tx i{font:600 10.5px/1.3 var(--f-num);font-style:normal;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pr-now,.pr-go{flex:0 0 auto;font:700 10px/1 var(--f-num);padding:5px 8px;border-radius:999px}
+.pr-now{color:#0a0f1c;background:var(--pc,#ff3b5c)}
+.pr-go{color:#dfe8f7;border:1px solid var(--line2)}
+@media (max-width:520px){.t-profiles{max-width:420px}}
+@media (max-height:620px){.t-profiles{margin-top:4px}.pchip{min-height:38px}.pchip .pc-tx i{display:none}}
 
 /* ===================== 격납고 ===================== */
 #scrHangar{background:linear-gradient(180deg,rgba(3,6,14,.92),rgba(3,6,14,.84) 40%,rgba(3,6,14,.97))}
@@ -502,6 +529,8 @@ body{-webkit-user-select:none;user-select:none;touch-action:manipulation}
       <h1 class="t-logo"><span class="l1">HEROES</span><span class="l2">SKY WAR</span></h1>
       <p class="t-tag">5기의 비행선, 50개 스테이지, 끝없는 탄막.</p>
     </div>
+    <!-- 사용자 프로필 선택 (지후 · 아빠 · 게스트) — 독립 저장 슬롯 -->
+    <div class="t-profiles" id="tProfiles" role="tablist" aria-label="사용자 프로필 선택 (지후 · 아빠 · 게스트)"></div>
     <div class="t-menu">
       <button id="btnStart" class="btn primary big"><span>출격 개시</span><i>START MISSION</i></button>
       <button id="btnMulti" class="multi-card" type="button" aria-label="MULTIPLAYER — COMING SOON · Google Play 확장 예정">
@@ -53631,7 +53660,7 @@ window.SW_MEDIA = {"_story_00_opening.jpg":"data:image/jpeg;base64,/9j//gAPTGF2Y
   'use strict';
   var SW = window.SW = window.SW || {};
 
-  SW.VERSION = '0.4.0-50stage-3specials-multi-1226';
+  SW.VERSION = '0.4.0-50stage-3specials-profiles-1226';
   SW.TAU = Math.PI * 2;
   SW.VIEW_H = 100;                 // 화면 세로 = 100 월드 유닛 (가로는 화면 비율에 따라)
   SW.DEG = Math.PI / 180;
@@ -53658,6 +53687,67 @@ window.SW_MEDIA = {"_story_00_opening.jpg":"data:image/jpeg;base64,/9j//gAPTGF2Y
   var KEY = 'skw_save_v1';
   SW.KEY = KEY;
 
+  /* ============ 3-프로필 저장 슬롯 (지후 · 아빠 · 게스트) ============
+   * · 지후 = 기존 키(skw_save_v1) 그대로 승계 → 기존 세이브 100% 보존(마이그레이션 불필요)
+   * · 아빠·게스트 = 독립 키 · 활성 프로필은 skw_active_profile_v1 에 저장(없으면 '지후')
+   * ============================================================ */
+  SW.ACTIVE_PROFILE_KEY = 'skw_active_profile_v1';
+  SW.PROFILES = [
+    { id: 'jihu',  name: '지후',   badge: '👤 지후',   avatar: '지', color: '#ff3b5c', key: KEY },
+    { id: 'dad',   name: '아빠',   badge: '👤 아빠',   avatar: '아', color: '#38bdf8', key: 'skw_save_profile_dad_v1' },
+    { id: 'guest', name: '게스트', badge: '👤 게스트', avatar: '게', color: '#4ade80', key: 'skw_save_profile_guest_v1' }
+  ];
+  var activeProfileId = null;
+  SW.findProfile = function (id) {
+    for (var i = 0; i < SW.PROFILES.length; i++) if (SW.PROFILES[i].id === id) return SW.PROFILES[i];
+    return SW.PROFILES[0];
+  };
+  SW.initProfile = function () {
+    var saved = null;
+    try { saved = localStorage.getItem(SW.ACTIVE_PROFILE_KEY); } catch (e) { }
+    activeProfileId = SW.findProfile(saved).id;
+    return activeProfileId;
+  };
+  SW.currentProfile = function () {
+    if (!activeProfileId) SW.initProfile();
+    return SW.findProfile(activeProfileId);
+  };
+  SW.profileKey = function (id) { return SW.findProfile(id || activeProfileId || SW.initProfile()).key; };
+  SW.switchProfile = function (id) {
+    var target = SW.findProfile(id);
+    if (!target || target.id !== id) return { ok: false, changed: false, msg: '프로필을 찾을 수 없습니다.' };
+    if (!activeProfileId) SW.initProfile();
+    if (target.id === activeProfileId) return { ok: true, changed: false, profile: target };
+    SW.writeSave();                    /* 현재 프로필을 먼저 저장한 뒤 전환 */
+    activeProfileId = target.id;
+    try { localStorage.setItem(SW.ACTIVE_PROFILE_KEY, target.id); } catch (e) { }
+    var s = SW.loadSave();
+    SW.writeSave();                    /* 새 프로필이면 기본 세이브를 즉시 생성해 둔다 */
+    return { ok: true, changed: true, profile: target, save: s };
+  };
+  SW.profileSummaries = function () {
+    if (!activeProfileId) SW.initProfile();
+    return SW.PROFILES.map(function (p) {
+      var o = null;
+      if (p.id === activeProfileId && SW.save) o = SW.save;
+      else {
+        try { var raw = localStorage.getItem(p.key); if (raw) o = JSON.parse(raw); } catch (e) { o = null; }
+      }
+      if (o && typeof o !== 'object') o = null;
+      var hasData = !!(o && ((Number(o.runs) || 0) > 0 || (Number(o.best) || 0) > 0 || (Array.isArray(o.clearedStages) && o.clearedStages.length > 0) || (Array.isArray(o.unlockedShips) && o.unlockedShips.length > 1)));
+      return {
+        id: p.id, name: p.name, badge: p.badge, avatar: p.avatar, color: p.color, key: p.key,
+        active: p.id === activeProfileId, hasData: hasData,
+        best: o ? Math.max(0, Number(o.best) || 0) : 0,
+        runs: o ? Math.max(0, Number(o.runs) || 0) : 0,
+        kills: o ? Math.max(0, Number(o.kills) || 0) : 0,
+        bestStage: o ? Math.max(0, Number(o.bestStage) || 0) : 0,
+        cleared: o && Array.isArray(o.clearedStages) ? o.clearedStages.length : 0,
+        ships: o && Array.isArray(o.unlockedShips) && o.unlockedShips.length ? o.unlockedShips.length : 1
+      };
+    });
+  };
+
   SW.defaultSave = function () {
     return {
       v: 1, best: 0, totalScore: 0, runs: 0, kills: 0, bestStage: 0, playSec: 0,
@@ -53667,9 +53757,10 @@ window.SW_MEDIA = {"_story_00_opening.jpg":"data:image/jpeg;base64,/9j//gAPTGF2Y
   };
 
   SW.loadSave = function () {
+    if (!activeProfileId) SW.initProfile();
     var s = SW.defaultSave();
     try {
-      var raw = localStorage.getItem(KEY);
+      var raw = localStorage.getItem(SW.profileKey());
       if (raw) {
         var o = JSON.parse(raw);
         if (o && typeof o === 'object') {
@@ -53703,12 +53794,13 @@ window.SW_MEDIA = {"_story_00_opening.jpg":"data:image/jpeg;base64,/9j//gAPTGF2Y
     } catch (e) { /* 사생활 보호 모드 등 저장 불가 → 기본값으로 계속 */ }
     if (s.unlockedShips.indexOf('arc') < 0) s.unlockedShips.unshift('arc');
     SW.save = s;
+    SW.profile = SW.currentProfile();
     return s;
   };
 
   SW.writeSave = function () {
     if (!SW.save) return;
-    try { localStorage.setItem(KEY, JSON.stringify(SW.save)); } catch (e) { /* 무시 */ }
+    try { localStorage.setItem(SW.profileKey(), JSON.stringify(SW.save)); } catch (e) { /* 무시 */ }
   };
 
   /* 누적 점수·클리어 기록으로 기체 해금 판정 */
@@ -58933,7 +59025,7 @@ window.SW_MEDIA = {"_story_00_opening.jpg":"data:image/jpeg;base64,/9j//gAPTGF2Y
       'btnUlt', 'ultRing', 'ultPct', 'btnSp1', 'btnSp2', 'sp1Ring', 'sp2Ring', 'sp1Val', 'sp2Val', 'specTri',
       'scrTitle', 'scrHangar', 'scrStage', 'hgBack', 'hgCount', 'hgCards', 'hgDetail', 'btnHgNext', 'stBack', 'stChip',
       'stList', 'stTabs', 'chInfo', 'stDetail', 'btnDeploy', 'modalRoot', 'toastRoot', 'boot', 'bootMsg', 'bootFatal', 'btnStart', 'btnRank', 'btnHelp', 'btnSfx',
-      'btnStory', 'btnBgm', 'btnMulti', 'ttBack', 'tBest', 'tRec', 'tVer',
+      'btnStory', 'btnBgm', 'btnMulti', 'ttBack', 'tBest', 'tRec', 'tVer', 'tProfiles',
       'rareBanner', 'rbKick', 'rbName', 'rbSub'].forEach(function (id) { el[id] = $(id); });
     el.hpBar = el.hHpFill.parentNode;
     el.wpPips = el.hWpPips.children;
@@ -59052,6 +59144,68 @@ window.SW_MEDIA = {"_story_00_opening.jpg":"data:image/jpeg;base64,/9j//gAPTGF2Y
     setTxt(el.btnBgm, bgOn ? 'BGM ON' : 'BGM OFF');
     el.btnBgm.setAttribute('aria-pressed', bgOn ? 'true' : 'false');
     setTxt(el.tVer, 'v' + SW.VERSION.split('-')[0]);
+    renderProfiles();
+  }
+
+  /* ============================================================
+   *  사용자 프로필 (지후 · 아빠 · 게스트) — 타이틀 선택 칩 · 프로필 모달
+   * ============================================================ */
+  function renderProfiles() {
+    if (!el.tProfiles || !SW.profileSummaries) return;
+    var list = SW.profileSummaries(), html = '';
+    for (var i = 0; i < list.length; i++) {
+      var p = list[i];
+      html += '<button class="pchip' + (p.active ? ' on' : '') + '" type="button" role="tab" aria-selected="' + (p.active ? 'true' : 'false') + '" data-profile="' + p.id + '" style="--pc:' + p.color + '" aria-label="' + p.name + ' 프로필' + (p.active ? ' (현재)' : '로 전환') + '">' +
+        '<span class="pc-av" aria-hidden="true">' + p.avatar + '</span>' +
+        '<span class="pc-tx"><b>' + p.name + '</b><i>' + (p.hasData ? ('BEST ' + SW.fmt(p.best)) : '새 프로필') + '</i></span>' +
+        '</button>';
+    }
+    el.tProfiles.innerHTML = html;
+  }
+  function profileRowHtml(p) {
+    var info = p.hasData
+      ? ('BEST ' + SW.fmt(p.best) + ' · 출격 ' + p.runs + '회 · 격추 ' + p.kills + ' · 최고 STAGE ' + SW.pad(Math.min(SW.STAGE_COUNT, p.bestStage + 1), 2) + ' · 클리어 ' + p.cleared + '/' + SW.STAGE_COUNT + ' · 기체 ' + p.ships + '/5')
+      : '새 프로필 — 출격 기록 없음';
+    return '<button class="profile-row' + (p.active ? ' active' : '') + '" type="button" data-act="profile" data-profile="' + p.id + '" style="--pc:' + p.color + '"' + (p.active ? ' aria-current="true"' : '') + '>' +
+      '<span class="pr-av" aria-hidden="true">' + p.avatar + '</span>' +
+      '<span class="pr-tx"><b>' + p.badge + '</b><i>' + info + '</i></span>' +
+      (p.active ? '<span class="pr-now">현재</span>' : '<span class="pr-go">전환</span>') +
+      '</button>';
+  }
+  function profileModalHtml() {
+    var inPlay = (state === 'play');
+    return '<div class="m-kicker">USER PROFILE</div><h3 class="m-title">사용자 프로필</h3>' +
+      '<p class="m-sub">지후 · 아빠 · 게스트는 각각 독립된 저장 슬롯을 사용합니다. 전환해도 다른 프로필의 점수·해금·스테이지 진행도는 그대로 유지됩니다.</p>' +
+      '<div class="profile-list">' + SW.profileSummaries().map(profileRowHtml).join('') + '</div>' +
+      (inPlay ? '<p class="m-note">전투 중 프로필을 전환하면 이번 출격은 종료되고 타이틀로 돌아갑니다.</p>' : '') +
+      (inPlay
+        ? '<div class="m-actions"><button class="btn primary big" data-act="resume"><span>계속하기</span><i>RESUME</i></button><div class="row"><button class="btn ghost" data-act="close">닫기</button></div></div>'
+        : '<div class="m-actions"><button class="btn primary big" data-act="close"><span>닫기</span><i>CLOSE</i></button></div>');
+  }
+  function openProfileModal() {
+    openModal(profileModalHtml(), 'profile');
+  }
+  function switchToProfile(id) {
+    var cur = SW.currentProfile();
+    if (!id || id === cur.id) return false;
+    var inPlay = (state === 'play');
+    var r = SW.switchProfile(id);
+    if (!r.ok) { toast(r.msg || '프로필을 전환할 수 없습니다', 2600); return false; }
+    /* 새 프로필의 저장값으로 선택 기체·스테이지 기준을 다시 맞춘다 */
+    ui.selShip = (SW.save.lastShip && SW.save.unlockedShips.indexOf(SW.save.lastShip) >= 0) ? SW.save.lastShip : 'arc';
+    ui.selStage = (SW.save.lastStage != null && SW.save.lastStage >= 0 && SW.save.lastStage < SW.STAGE_COUNT && SW.stageUnlocked(SW.save.lastStage)) ? SW.save.lastStage : 0;
+    ui.selChapter = SW.chapterOf(ui.selStage);
+    applySfx();
+    SW.audio.sfx('confirm');
+    closeModal();
+    if (inPlay) {
+      SW.game.stop();                 /* 전투 중 전환 → 이번 출격 종료 후 타이틀 */
+      showTitle();
+    } else if (state === 'hangar') { renderHangar(); updateTitleInfo(); }
+    else if (state === 'stage') { showStageSelect(); updateTitleInfo(); }
+    else { updateTitleInfo(); }
+    toast(r.profile.badge + ' 프로필로 전환했습니다 — 점수·해금·스테이지는 프로필별로 따로 저장됩니다.', 3600);
+    return true;
   }
 
   /* 타이틀 진입(내부) — 히스토리 스택은 건드리지 않는다 */
@@ -59474,6 +59628,21 @@ window.SW_MEDIA = {"_story_00_opening.jpg":"data:image/jpeg;base64,/9j//gAPTGF2Y
     doDeploy();
   }
 
+  function pauseModalHtml(G) {
+    var p = G.player;
+    return '<div class="m-kicker">PAUSED</div>' +
+      '<h3 class="m-title">일시정지</h3>' +
+      '<p class="m-sub">STAGE ' + G.stage.no + ' · ' + G.stage.name + ' · ' + G.ship.code + ' · ' + SW.currentProfile().badge + '</p>' +
+      '<div class="m-grid">' +
+      '<div class="m-cell"><span>SCORE</span><b>' + SW.fmt(G.score) + '</b></div>' +
+      '<div class="m-cell"><span>KILLS</span><b>' + G.kills + '</b></div>' +
+      '<div class="m-cell"><span>HULL</span><b>' + Math.ceil(p.hp) + '/' + p.maxHp + '</b></div>' +
+      '</div>' +
+      '<div class="m-actions">' +
+      '<button class="btn primary big" data-act="resume"><span>계속하기</span><i>RESUME</i></button>' +
+      '<div class="row"><button class="btn ghost" data-act="restart">재시작</button><button class="btn ghost" data-act="profileModal">👤 프로필</button><button class="btn ghost" data-act="toTitle">기지로</button></div>' +
+      '</div>';
+  }
   function togglePause(force) {
     var G = SW.game.G;
     if (!G || !G.active || state !== 'play') return;
@@ -59483,20 +59652,7 @@ window.SW_MEDIA = {"_story_00_opening.jpg":"data:image/jpeg;base64,/9j//gAPTGF2Y
     SW.input.keys = {}; SW.input.ptr.down = false;
     if (want) {
       SW.audio.pauseBgm();
-      var p = G.player;
-      openModal(
-        '<div class="m-kicker">PAUSED</div>' +
-        '<h3 class="m-title">일시정지</h3>' +
-        '<p class="m-sub">STAGE ' + G.stage.no + ' · ' + G.stage.name + ' · ' + G.ship.code + '</p>' +
-        '<div class="m-grid">' +
-        '<div class="m-cell"><span>SCORE</span><b>' + SW.fmt(G.score) + '</b></div>' +
-        '<div class="m-cell"><span>KILLS</span><b>' + G.kills + '</b></div>' +
-        '<div class="m-cell"><span>HULL</span><b>' + Math.ceil(p.hp) + '/' + p.maxHp + '</b></div>' +
-        '</div>' +
-        '<div class="m-actions">' +
-        '<button class="btn primary big" data-act="resume"><span>계속하기</span><i>RESUME</i></button>' +
-        '<div class="row"><button class="btn ghost" data-act="restart">재시작</button><button class="btn ghost" data-act="toTitle">기지로</button></div>' +
-        '</div>', 'pause');
+      openModal(pauseModalHtml(G), 'pause');
     } else { closeModal(); SW.audio.resumeBgm(); }
   }
 
@@ -59704,8 +59860,10 @@ window.SW_MEDIA = {"_story_00_opening.jpg":"data:image/jpeg;base64,/9j//gAPTGF2Y
       if (n >= 0 && n < SW.STAGES.length && SW.stageUnlocked(n)) { ui.selStage = n; deploy(); }
     }
     else if (act === 'toTitle') { closeModal(); SW.game.stop(); showTitle(); }
-    else if (act === 'close') { closeModal(); }
+    else if (act === 'close') { closeModal(); reopenPauseIfNeeded(); }
     else if (act === 'help') { openModal(helpHtml(), 'help'); }
+    else if (act === 'profileModal') { openProfileModal(); }
+    else if (act === 'profile') { switchToProfile(btn.getAttribute('data-profile')); return; }
     else if (act === 'storyPlay') { openStory(parseInt(btn.getAttribute('data-ep'), 10), false); }
     else if (act === 'storySkip') { storySkip(); }
     else if (act === 'storyList') { openCinema(); }
@@ -59880,11 +60038,14 @@ window.SW_MEDIA = {"_story_00_opening.jpg":"data:image/jpeg;base64,/9j//gAPTGF2Y
   }
 
   /* Esc 키·폴백용 내부 뒤로가기 (히스토리 없이도 동작) */
+  function reopenPauseIfNeeded() {
+    if (state === 'play' && SW.game.G && SW.game.G.active && SW.game.G.paused && !modal.back) openModal(pauseModalHtml(SW.game.G), 'pause');
+  }
   function goBack() {
     if (modal.back) {
       if (modal.kind === 'pause') { togglePause(false); return true; }
       if (modal.kind === 'clear' || modal.kind === 'over' || modal.kind === 'ending') return true;  // 결과 모달은 뒤로가기로 닫지 않음
-      closeModal(); return true;
+      closeModal(); reopenPauseIfNeeded(); return true;
     }
     if (state === 'play') { togglePause(true); return true; }
     if (state === 'stage') { showHangar(); return true; }
@@ -59914,11 +60075,47 @@ window.SW_MEDIA = {"_story_00_opening.jpg":"data:image/jpeg;base64,/9j//gAPTGF2Y
     el.btnHgNext.addEventListener('click', function () { showStageSelect(); });
     el.btnDeploy.addEventListener('click', function () { deploy(); });
     el.btnPause.addEventListener('click', function () { SW.audio.sfx('ui'); togglePause(); });
-    /* 필살기 3종 버튼 — 위(초필살기) · 아래 좌우(전술·지원) */
+    /* 타이틀 프로필 선택 칩 (지후 · 아빠 · 게스트) — 한 번 누르면 바로 전환, 현재 칩을 누르면 상세 모달 */
+    if (el.tProfiles) el.tProfiles.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('[data-profile]') : null;
+      if (!b) return;
+      SW.audio.onGesture(); SW.audio.sfx('ui');
+      var pid = b.getAttribute('data-profile');
+      if (pid === SW.currentProfile().id) { openProfileModal(); return; }
+      switchToProfile(pid);
+    });
+    /* 필살기 3종 버튼 — 위(초필살기) · 아래 좌우(전술·지원)
+       · 모바일에서 한 손으로 기체를 드래그하는 중에도 다른 손가락으로 '닿는 순간' 즉시 발동한다.
+       · pointerdown(마우스·터치·펜) + touchstart(구형 WebView 폴백)에서 stopPropagation + preventDefault 로
+         캔버스 드래그(pointerId)와 분리하고, 같은 탭에서 뒤따라오는 이벤트는 120ms 디듀프로 한 번만 발동.
+       · 키보드(Enter/Space → detail 0 click)만 click 폴백으로 동작. */
     [['btnSp1', 1], ['btnSp2', 2], ['btnUlt', 3]].forEach(function (pair) {
-      el[pair[0]].addEventListener('click', function (e) {
-        SW.audio.init(); SW.audio.resume();
-        SW.game.trySpecial(pair[1]);
+      var btn = el[pair[0]], slot = pair[1];
+      var lastFire = 0;
+      function fireSpecial() {
+        var now = performance.now();
+        if (now - lastFire < 120) return false;
+        lastFire = now;
+        if (SW.audio.onGesture) SW.audio.onGesture(); else { SW.audio.init(); SW.audio.resume(); }
+        SW.game.trySpecial(slot);
+        return true;
+      }
+      function pressStart(e) {
+        if (e.type === 'pointerdown' && e.pointerType === 'mouse' && e.button !== 0) return;
+        if (e.cancelable) e.preventDefault();
+        e.stopPropagation();
+        btn.classList.add('down');
+        fireSpecial();
+      }
+      btn.addEventListener('pointerdown', pressStart, { passive: false });
+      btn.addEventListener('touchstart', pressStart, { passive: false });
+      btn.addEventListener('pointerup', function () { btn.classList.remove('down'); }, { passive: true });
+      btn.addEventListener('pointercancel', function () { btn.classList.remove('down'); }, { passive: true });
+      btn.addEventListener('pointerleave', function () { btn.classList.remove('down'); }, { passive: true });
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        /* 포인터·터치로 이미 눌렀으면 중복 발동 금지 — 키보드(detail===0) click 만 폴백 */
+        if (e.detail === 0) fireSpecial();
         try { e.currentTarget.blur(); } catch (er) { }
       });
     });
@@ -60100,6 +60297,7 @@ window.SW_MEDIA = {"_story_00_opening.jpg":"data:image/jpeg;base64,/9j//gAPTGF2Y
       },
       g3: SW.g3.stats ? SW.g3.stats() : null,
       selShip: ui.selShip, selStage: ui.selStage, selChapter: ui.selChapter, stageCount: SW.STAGE_COUNT,
+      profile: SW.currentProfile().id, profileName: SW.currentProfile().name, profileKey: SW.profileKey(), profiles: SW.profileSummaries ? SW.profileSummaries() : [],
       save: { best: SW.save.best, totalScore: SW.save.totalScore, unlockedShips: SW.save.unlockedShips.slice(), clearedStages: SW.save.clearedStages.slice(), runs: SW.save.runs, bgm: SW.save.bgm !== false, sfx: SW.save.sfx !== false, storySeen: (SW.save.storySeen || []).slice(), bestStage: SW.save.bestStage, lastStage: SW.save.lastStage },
       bgm: SW.audio.bgmState ? SW.audio.bgmState() : null,
       story: SW.ui.storyState ? SW.ui.storyState() : null,
@@ -60138,6 +60336,9 @@ window.SW_MEDIA = {"_story_00_opening.jpg":"data:image/jpeg;base64,/9j//gAPTGF2Y
   SW.ui.selectChapter = selectChapter;
   SW.ui.selectStage = selectStage;
   SW.ui.showStageSelect = showStageSelect;
+  SW.ui.switchProfile = switchToProfile;
+  SW.ui.openProfileModal = openProfileModal;
+  SW.ui.currentProfile = function () { return SW.currentProfile(); };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();

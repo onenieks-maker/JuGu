@@ -142,6 +142,21 @@ cd tmp/JuGu/sky-war && python3 build.py     # → index.html (5.27MB, sha256 앞
 - **해금**: STAGE 01 클리어 또는 15,000점 → AEGIS-02 / 45,000 → STORM-03 / 90,000 → VIBRA-04 / 160,000 → TITAN-05. 다음 스테이지는 이전 스테이지 클리어로 개방
 - **2D 폴백**: `webglcontextlost` 시 `SW.g3.mode='2d'`, `gfx2d.js` 가 배경·기체·탄막·보스까지 전부 Canvas 2D 로 렌더
 
+## 2026-12-26 보강 — 모바일 필살기 3버튼 즉발 터치 · 3-프로필 저장
+
+### 1) 모바일 필살기 버튼(`#btnUlt` · `#btnSp1` · `#btnSp2`) 즉발 터치 (`src/ui.js`, `src/style.css`)
+- 기존: `click` 리스너만 있어 손가락을 **떼야** 발동(드래그 중 두 번째 손가락 탭은 click 이 취소될 수 있음).
+- 변경: `pointerdown`(마우스·터치·펜) + `touchstart`(구형 WebView 폴백)에서 `stopPropagation()` + `preventDefault()` 로 캔버스 드래그(`pointerId`)와 분리하고 **닿는 순간 같은 태스크에서 즉시 `SW.game.trySpecial(slot)` 호출**(실측 0.0~0.2ms).
+- 중복 발동 방지: 같은 탭에서 뒤따라오는 touchstart·pointerdown·click 은 120ms 디듀프로 1회만 발동. `click` 은 키보드(Enter/Space → `detail===0`) 폴백으로만 사용.
+- 히트 영역: `.spec-btn::after` 로 보이는 원(52px)보다 5px 큰 **62px 원**까지 터치 인정. `touch-action:none`, `-webkit-tap-highlight-color:transparent`, 누를 때 `.down` 시각 피드백.
+- 검증: `qa_jugu_full_20261226/test_skywar_touch.py` (CDP 멀티터치: 한 손가락 드래그 중 다른 손가락으로 즉발 · touchEnd 이전 발동 · 중복 0 · 키보드 폴백) **16/16 PASS**.
+
+### 2) 사용자 프로필 3종 — 지후 · 아빠 · 게스트 (`src/core.js`, `src/ui.js`, `src/template.html`, `src/style.css`)
+- **저장 슬롯**: 지후 = 기존 키 `skw_save_v1` 그대로 승계(기존 세이브 100% 보존 · 마이그레이션 불필요) / 아빠 = `skw_save_profile_dad_v1` / 게스트 = `skw_save_profile_guest_v1`. 활성 프로필은 `skw_active_profile_v1` (없으면 `지후`).
+- **전환 UI**: 타이틀 화면에 3개 프로필 칩(현재 프로필 강조 · BEST 표시) — 한 번 누르면 바로 전환, 현재 칩을 누르면 프로필 상세 모달. **일시정지 모달**에 `👤 프로필` 버튼 → 프로필 모달(전환하면 이번 출격 종료 후 타이틀 · `계속하기`로 복귀 가능).
+- 프로필마다 점수·해금 기체·스테이지 클리어·설정(sfx/bgm)·선택 기체/스테이지가 완전히 분리된다. 전환 시 현재 프로필을 먼저 저장하고 새 프로필을 로드한다.
+- 검증: `qa_jugu_full_20261226/test_skywar_profiles.py` **PC 34/34 · MO 34/34 PASS** — 기존 `skw_save_v1` 원문 불변 승계, 3프로필 독립 키 분리, 새로고침 후 활성 프로필 유지, 인게임 전환(출격 종료→타이틀), 모달 전환.
+
 ## QA
 
 ```bash
@@ -151,7 +166,9 @@ python3 qa_upgrade.py pc|mo|all   # 3단계(5스테이지 시절) 업그레이�
 python3 qa.py pc|mo|themes|fallback|full   # 1~2단계(5스테이지 시절) QA — 아카이브용
 ```
 
-- **최종 빌드 `sha256:b1f17c73b1eb` (index.html 5.27MB)**
+- **최종 빌드 `sha256:c6199228419c` → `4a915da3fbe1` → `f539769c4118` (index.html 5.36MB)**
+  - `qa_v4.py`: PC **131 / 131 PASS** · MO 130 / 131 (초레어 시네마틱 arc 1건은 부하 시 카메라 타이밍 플레이크 — 수정 전 HEAD 빌드에서도 동일 재현)
+  - 2026-12-26 보강 QA: 필살기 터치 16/16 · 3-프로필 34/34(PC·MO) PASS
   - `qa_upgrade.py`: **PC 66 / 66 PASS · MO 66 / 66 PASS (FAIL 0)** — 스토리(시네마 목록 5편·854×480 영상 재생/자막/스킵/storySeen·브리핑 게이트) · 3D(5기 모델 메시·트라이앵글·로터/화염/링/환경맵·적 7 shape·보스 부위·뱅킹 롤 양방향·draw calls) · BGM(타이틀→일반전→보스전→최종전→엔딩, 중복 재생 방지, 일시정지/재개, BGM 토글, visibilitychange, SFX OFF 와 독립) · 구버전 세이브 보존 · 2D 폴백 · 콘솔 오류 0
   - `qa.py`: PC 67 / 67 · MO 65 / 65 · 5테마·5기체 16 / 16 · 2D 폴백 8 / 8 · 자연 진행 5 / 5 (총 161 / 161)
   - 자연 진행(스테이지 01, 스킵 없이): 웨이브→보스→클리어 정상, 탄막 상한 유지
