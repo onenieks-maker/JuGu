@@ -1,0 +1,57 @@
+{
+ "when": "2026-12-26 12:07:27",
+ "mode": "fallback",
+ "pass": 8,
+ "total": 8,
+ "fails": [],
+ "results": [
+  {
+   "vp": "fallback",
+   "check": "폴백 전 3D 동작",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "fallback",
+   "check": "컨텍스트 손실 감지 → 2D 모드",
+   "ok": true,
+   "detail": "(True, {'mode': '2d', 'ok': True, 'lost': True, 'theme': 0, 'calls': 44, 'tris': 2244, 'geos': 52, 'tex': 7, 'err': ''})"
+  },
+  {
+   "vp": "fallback",
+   "check": "2D 폴백에서도 게임 진행",
+   "ok": true,
+   "detail": "(1.6, 7.56)"
+  },
+  {
+   "vp": "fallback",
+   "check": "2D 폴백 자동 연사",
+   "ok": true,
+   "detail": "18"
+  },
+  {
+   "vp": "fallback",
+   "check": "2D 폴백 드래그 이동",
+   "ok": true,
+   "detail": "(0, 7.11)"
+  },
+  {
+   "vp": "fallback",
+   "check": "2D 폴백 보스전 동작",
+   "ok": true,
+   "detail": "15"
+  },
+  {
+   "vp": "fallback",
+   "check": "2D 폴백 클리어 모달",
+   "ok": true,
+   "detail": "clear"
+  },
+  {
+   "vp": "fallback",
+   "check": "폴백 콘솔 오류 0",
+   "ok": true,
+   "detail": "[]"
+  }
+ ]
+}

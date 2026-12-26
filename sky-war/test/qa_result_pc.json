@@ -1,0 +1,411 @@
+{
+ "when": "2026-12-26 12:03:05",
+ "mode": "pc",
+ "pass": 67,
+ "total": 67,
+ "fails": [],
+ "results": [
+  {
+   "vp": "PC",
+   "check": "타이틀 로드 · ready",
+   "ok": true,
+   "detail": "title"
+  },
+  {
+   "vp": "PC",
+   "check": "타이틀 화면 표시",
+   "ok": true,
+   "detail": "title"
+  },
+  {
+   "vp": "PC",
+   "check": "Three.js 3D 모드",
+   "ok": true,
+   "detail": "{'mode': '3d', 'ok': True, 'lost': False, 'theme': 0, 'calls': 34, 'tris': 1874, 'geos': 41, 'tex': 7, 'err': ''}"
+  },
+  {
+   "vp": "PC",
+   "check": "가로 넘침 없음(타이틀)",
+   "ok": true,
+   "detail": "False"
+  },
+  {
+   "vp": "PC",
+   "check": "타이틀 보임",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "PC",
+   "check": "기록 텍스트 존재",
+   "ok": true,
+   "detail": "— 출격 기록 없음 —"
+  },
+  {
+   "vp": "PC",
+   "check": "격납고 진입",
+   "ok": true,
+   "detail": "hangar"
+  },
+  {
+   "vp": "PC",
+   "check": "기체 카드 5장",
+   "ok": true,
+   "detail": "5"
+  },
+  {
+   "vp": "PC",
+   "check": "초기 해금 1기(ARC) · 잠금 4기",
+   "ok": true,
+   "detail": "[{'id': 'arc', 'locked': False, 'sel': True}, {'id': 'aegis', 'locked': True, 'sel': False}, {'id': 'storm', 'locked': True, 'sel': False}, {'id': 'vibra', 'locked': True, 'sel': False}, {'id': 'titan', 'locked': True, 'sel': False}]"
+  },
+  {
+   "vp": "PC",
+   "check": "잠긴 기체 선택 시 출격 버튼 비활성",
+   "ok": true,
+   "detail": "잠긴 기체 — 해금 필요\nNEXT"
+  },
+  {
+   "vp": "PC",
+   "check": "ARC 선택 → 버튼 활성",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "PC",
+   "check": "가로 넘침 없음(격납고)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "PC",
+   "check": "작전 구역 진입",
+   "ok": true,
+   "detail": "stage"
+  },
+  {
+   "vp": "PC",
+   "check": "스테이지 5개 · 잠금 4개",
+   "ok": true,
+   "detail": "[{'idx': 0, 'locked': False, 'sel': True}, {'idx': 1, 'locked': True, 'sel': False}, {'idx': 2, 'locked': True, 'sel': False}, {'idx': 3, 'locked': True, 'sel': False}, {'idx': 4, 'locked': True, 'sel': False}]"
+  },
+  {
+   "vp": "PC",
+   "check": "잠긴 스테이지 클릭 무시",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "vp": "PC",
+   "check": "가로 넘침 없음(작전구역)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "PC",
+   "check": "전투 화면 진입",
+   "ok": true,
+   "detail": "('play', 'waves')"
+  },
+  {
+   "vp": "PC",
+   "check": "HUD 표시",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "PC",
+   "check": "자동 연사 (탄환 생성)",
+   "ok": true,
+   "detail": "21"
+  },
+  {
+   "vp": "PC",
+   "check": "플레이어 상단 한계 — HUD 아래",
+   "ok": true,
+   "detail": "(130, 98)"
+  },
+  {
+   "vp": "PC",
+   "check": "플레이어 하단 한계 — 조작영역 위",
+   "ok": true,
+   "detail": "(685.2, 714)"
+  },
+  {
+   "vp": "PC",
+   "check": "y 최대/최소 클램프",
+   "ok": true,
+   "detail": "(-35.65, {'w': 1280, 'h': 800, 'scale': 8, 'playHalf': 30, 'topU': 12.25, 'botU': 10.75, 'minY': -35.65, 'maxY': 33.75})"
+  },
+  {
+   "vp": "PC",
+   "check": "드래그 이동 — 오른쪽",
+   "ok": true,
+   "detail": "8.75"
+  },
+  {
+   "vp": "PC",
+   "check": "드래그 이동 — 위쪽",
+   "ok": true,
+   "detail": "(-35.65, -28.15)"
+  },
+  {
+   "vp": "PC",
+   "check": "드래그 중 탄환 유지",
+   "ok": true,
+   "detail": "25"
+  },
+  {
+   "vp": "PC",
+   "check": "키보드 ← 이동",
+   "ok": true,
+   "detail": "(8.75, -27.8)"
+  },
+  {
+   "vp": "PC",
+   "check": "리사이즈 반응형 (800x620)",
+   "ok": true,
+   "detail": "{'w': 800, 'h': 620, 'scale': 6.2, 'playHalf': 30, 'topU': 15.81, 'botU': 11.61, 'minY': -34.79, 'maxY': 30.19}"
+  },
+  {
+   "vp": "PC",
+   "check": "리사이즈 후 플레이어 클램프",
+   "ok": true,
+   "detail": "(-27.8, 2.85, {'w': 800, 'h': 620, 'scale': 6.2, 'playHalf': 30, 'topU': 15.81, 'botU': 11.61, 'minY': -34.79, 'maxY': 30.19})"
+  },
+  {
+   "vp": "PC",
+   "check": "적 격파 · 점수 획득",
+   "ok": true,
+   "detail": "(15, 1920)"
+  },
+  {
+   "vp": "PC",
+   "check": "W 아이템 → 무기 강화",
+   "ok": true,
+   "detail": "(2, 3)"
+  },
+  {
+   "vp": "PC",
+   "check": "M 아이템 → 보조무기 +1",
+   "ok": true,
+   "detail": "(1, 2)"
+  },
+  {
+   "vp": "PC",
+   "check": "S 아이템 → 방어막 +1",
+   "ok": true,
+   "detail": "(0, 1)"
+  },
+  {
+   "vp": "PC",
+   "check": "G 아이템 → 윙맨 편대",
+   "ok": true,
+   "detail": "27.6"
+  },
+  {
+   "vp": "PC",
+   "check": "U 아이템 → 궁극 게이지 증가",
+   "ok": true,
+   "detail": "(5, 55)"
+  },
+  {
+   "vp": "PC",
+   "check": "H 아이템 → 기체 수리",
+   "ok": true,
+   "detail": "(70, 88)"
+  },
+  {
+   "vp": "PC",
+   "check": "방어막이 피격 1회 흡수",
+   "ok": true,
+   "detail": "({'shield': 1, 'hp': 88}, 0, 88)"
+  },
+  {
+   "vp": "PC",
+   "check": "ULT 버튼 ready 상태",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "PC",
+   "check": "궁극기 발동 (ULT 버튼)",
+   "ok": true,
+   "detail": "(True, 2.2)"
+  },
+  {
+   "vp": "PC",
+   "check": "궁극기 발동 (Space)",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "vp": "PC",
+   "check": "보스 등장",
+   "ok": true,
+   "detail": "{'name': '하이브 마더십 VEX-01', 'hp': 4016, 'maxHp': 4800, 'state': 'idle', 'phase': 0, 'dead': False, 'x': 14, 'y': 30.7}"
+  },
+  {
+   "vp": "PC",
+   "check": "보스 HP 바 표시",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "PC",
+   "check": "보스 HP 바 이름",
+   "ok": true,
+   "detail": "하이브 마더십 VEX-01"
+  },
+  {
+   "vp": "PC",
+   "check": "보스 탄막 발사",
+   "ok": true,
+   "detail": "10"
+  },
+  {
+   "vp": "PC",
+   "check": "보스 PHASE 2 전환",
+   "ok": true,
+   "detail": "{'name': '하이브 마더십 VEX-01', 'hp': 2018, 'maxHp': 4800, 'state': 'idle', 'phase': 1, 'dead': False, 'x': -5.4, 'y': 27.9}"
+  },
+  {
+   "vp": "PC",
+   "check": "보스 HP 감소 반영",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "PC",
+   "check": "스테이지 클리어 모달",
+   "ok": true,
+   "detail": "clear"
+  },
+  {
+   "vp": "PC",
+   "check": "저장: 클리어 기록·해금·베스트",
+   "ok": true,
+   "detail": "{'best': 31500, 'totalScore': 31500, 'unlockedShips': ['arc', 'aegis'], 'clearedStages': [0], 'runs': 1, 'bgm': True, 'sfx': True, 'storySeen': [0]}"
+  },
+  {
+   "vp": "PC",
+   "check": "클리어 모달 내용",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "PC",
+   "check": "다음 스테이지(02) 진입",
+   "ok": true,
+   "detail": "(1, 'play')"
+  },
+  {
+   "vp": "PC",
+   "check": "테마 전환 theme=1",
+   "ok": true,
+   "detail": "{'mode': '3d', 'ok': True, 'lost': False, 'theme': 1, 'calls': 54, 'tris': 2700, 'geos': 116, 'tex': 7, 'err': ''}"
+  },
+  {
+   "vp": "PC",
+   "check": "HUD 스테이지 표기",
+   "ok": true,
+   "detail": "STAGE 02"
+  },
+  {
+   "vp": "PC",
+   "check": "일시정지 모달",
+   "ok": true,
+   "detail": "('pause', True)"
+  },
+  {
+   "vp": "PC",
+   "check": "일시정지 중 시간 정지",
+   "ok": true,
+   "detail": "(4.98, 4.98)"
+  },
+  {
+   "vp": "PC",
+   "check": "계속하기",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "PC",
+   "check": "Esc → 일시정지",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "PC",
+   "check": "Esc → 재개",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "PC",
+   "check": "게임오버 모달",
+   "ok": true,
+   "detail": "over"
+  },
+  {
+   "vp": "PC",
+   "check": "랭킹표 표시",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "PC",
+   "check": "다시 출격",
+   "ok": true,
+   "detail": "(1, 100)"
+  },
+  {
+   "vp": "PC",
+   "check": "기지로 → 타이틀",
+   "ok": true,
+   "detail": "('title', '')"
+  },
+  {
+   "vp": "PC",
+   "check": "타이틀 BEST 갱신",
+   "ok": true,
+   "detail": "31,500"
+  },
+  {
+   "vp": "PC",
+   "check": "랭킹 모달",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "PC",
+   "check": "조작법 모달",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "PC",
+   "check": "SFX 토글",
+   "ok": true,
+   "detail": "('SFX ON', 'SFX OFF')"
+  },
+  {
+   "vp": "PC",
+   "check": "격납고 뒤로가기 → 타이틀",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "PC",
+   "check": "콘솔 오류 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "vp": "PC",
+   "check": "가로 넘침 없음(최종)",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

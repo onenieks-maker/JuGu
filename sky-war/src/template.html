@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#050912">
+<title>HEROES: SKY WAR</title>
+<style>
+/*__CSS__*/
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <div id="vignette" aria-hidden="true"></div>
+
+  <!-- ===================== 인게임 HUD (상단) ===================== -->
+  <header id="hudTop" class="hud off" aria-hidden="true">
+    <div class="hud-r1">
+      <div class="h-score"><span class="lbl">SCORE</span><b id="hScore">0</b></div>
+      <div class="h-stage"><span class="s-no" id="hStageNo">STAGE 01</span><span class="s-nm" id="hStageName">메트로 상공</span></div>
+      <button id="btnPause" class="icon-btn" aria-label="일시정지" title="일시정지 (P / Esc)"><i></i><i></i></button>
+    </div>
+    <div class="hud-r2">
+      <div class="h-hp">
+        <span class="lbl">HULL</span>
+        <div class="bar hp"><i id="hHpFill"></i></div>
+        <b id="hHpNum">100</b>
+      </div>
+      <div class="h-ult">
+        <span class="lbl">ULT</span>
+        <div class="bar ult"><i id="hUltFill"></i></div>
+      </div>
+      <div class="h-wp" id="hWpPips" aria-label="무기 레벨"><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="h-buff" id="hBuff"></div>
+    </div>
+    <div class="hud-boss idle" id="hBossWrap">
+      <div class="boss-line"><span id="hBossName">BOSS</span><em id="hBossPct">100%</em></div>
+      <div class="bar boss"><i id="hBossFill"></i><u></u></div>
+    </div>
+  </header>
+
+  <!-- ===================== 인게임 HUD (하단 조작 영역) ===================== -->
+  <footer id="hudBottom" class="hud off" aria-hidden="true">
+    <div class="bb-left">
+      <div class="bb-ship"><span id="hShipCode">ARC-01</span><em id="hShipName">아크 스트라이커</em></div>
+      <div class="bb-hint" id="hHint">화면을 드래그해 이동 · 자동 연사</div>
+    </div>
+    <div class="bb-right">
+      <button id="btnUlt" class="ult-btn" aria-label="궁극기 발동" title="궁극기 (Space / Z)">
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <circle class="ult-bg" cx="50" cy="50" r="43"></circle>
+          <circle id="ultRing" class="ult-fg" cx="50" cy="50" r="43"></circle>
+        </svg>
+        <span class="ult-word">ULT</span>
+        <b id="ultPct">0%</b>
+      </button>
+    </div>
+  </footer>
+
+  <!-- 보스 경고 · 스테이지 배너 -->
+  <div id="bossWarn" class="boss-warn hidden" aria-hidden="true">
+    <div class="bw-stripe"></div>
+    <div class="bw-tag">WARNING</div>
+    <div class="bw-name" id="bwName">BOSS</div>
+    <div class="bw-sub">MASSIVE SIGNATURE APPROACHING</div>
+    <div class="bw-stripe"></div>
+  </div>
+  <div id="banner" class="banner hidden" aria-hidden="true">
+    <div class="bn-no" id="bnNo">STAGE 01</div>
+    <div class="bn-nm" id="bnNm">메트로 상공</div>
+    <div class="bn-code" id="bnCode">METRO SKYLINE</div>
+  </div>
+
+  <!-- ===================== 타이틀 ===================== -->
+  <section id="scrTitle" class="screen scr-title">
+    <div class="t-top">
+      <span class="t-badge">ARCADE VERTICAL SHOOTER</span>
+      <span class="t-ver" id="tVer">PROTO 0.1</span>
+    </div>
+    <div class="t-hero">
+      <div class="t-kicker">JG STUDIO · 1942-STYLE SKY COMBAT</div>
+      <h1 class="t-logo"><span class="l1">HEROES</span><span class="l2">SKY WAR</span></h1>
+      <p class="t-tag">5기의 비행선, 5개 전선, 끝없는 탄막.</p>
+    </div>
+    <div class="t-menu">
+      <button id="btnStart" class="btn primary big"><span>출격 개시</span><i>START MISSION</i></button>
+      <div class="t-row">
+        <button id="btnStory" class="btn"><span class="btn-play">▶</span>스토리 영상</button>
+        <button id="btnRank" class="btn">랭킹</button>
+        <button id="btnHelp" class="btn">조작법</button>
+      </div>
+      <div class="t-row">
+        <button id="btnSfx" class="btn" aria-pressed="true">SFX ON</button>
+        <button id="btnBgm" class="btn" aria-pressed="true">BGM ON</button>
+      </div>
+    </div>
+    <div class="t-foot">
+      <div class="t-best"><span>BEST SCORE</span><b id="tBest">0</b></div>
+      <div class="t-rec" id="tRec">— 출격 기록 없음 —</div>
+    </div>
+  </section>
+
+  <!-- ===================== 격납고 (기체 선택) ===================== -->
+  <section id="scrHangar" class="screen hidden">
+    <header class="scr-head">
+      <button class="back-btn" id="hgBack" aria-label="뒤로">‹</button>
+      <div class="sh-t"><h2>격납고</h2><p>비행선 선택 — 5기 중 1기</p></div>
+      <span class="scr-chip" id="hgCount">1 / 5</span>
+    </header>
+    <div class="hg-carousel" id="hgCards"></div>
+    <div class="hg-detail" id="hgDetail"></div>
+    <footer class="scr-foot">
+      <button id="btnHgNext" class="btn primary big"><span>작전 구역 선택</span><i>NEXT</i></button>
+    </footer>
+  </section>
+
+  <!-- ===================== 작전 구역 선택 ===================== -->
+  <section id="scrStage" class="screen hidden">
+    <header class="scr-head">
+      <button class="back-btn" id="stBack" aria-label="뒤로">‹</button>
+      <div class="sh-t"><h2>작전 구역</h2><p>5개 전선 — 클리어하면 다음 구역 개방</p></div>
+      <span class="scr-chip" id="stChip">01 / 05</span>
+    </header>
+    <div class="st-list" id="stList"></div>
+    <footer class="scr-foot">
+      <div class="st-detail" id="stDetail"></div>
+      <button id="btnDeploy" class="btn primary big"><span>작전 개시</span><i>DEPLOY</i></button>
+    </footer>
+  </section>
+
+  <div id="modalRoot"></div>
+  <div id="toastRoot" aria-live="polite"></div>
+
+  <div id="boot">
+    <div class="boot-mark">HEROES: SKY WAR</div>
+    <div class="boot-spin"></div>
+    <p id="bootMsg">비행선 기동 준비 중…</p>
+    <pre id="bootFatal"></pre>
+  </div>
+</div>
+<script>
+/*__THREE__*/
+</script>
+<script>
+/*__MEDIA__*/
+</script>
+<script>
+/*__SRC__*/
+</script>
+</body>
+</html>

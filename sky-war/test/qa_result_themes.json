@@ -1,0 +1,105 @@
+{
+ "when": "2026-12-26 12:06:59",
+ "mode": "themes",
+ "pass": 16,
+ "total": 16,
+ "fails": [],
+ "results": [
+  {
+   "vp": "theme",
+   "check": "기체 arc · STAGE 01 테마 진입",
+   "ok": true,
+   "detail": "('arc', 0)"
+  },
+  {
+   "vp": "theme",
+   "check": "기체 arc 자동 연사",
+   "ok": true,
+   "detail": "20"
+  },
+  {
+   "vp": "theme",
+   "check": "기체 arc 궁극기 발동",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "vp": "theme",
+   "check": "기체 aegis · STAGE 02 테마 진입",
+   "ok": true,
+   "detail": "('aegis', 1)"
+  },
+  {
+   "vp": "theme",
+   "check": "기체 aegis 자동 연사",
+   "ok": true,
+   "detail": "33"
+  },
+  {
+   "vp": "theme",
+   "check": "기체 aegis 궁극기 발동",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "vp": "theme",
+   "check": "기체 storm · STAGE 03 테마 진입",
+   "ok": true,
+   "detail": "('storm', 2)"
+  },
+  {
+   "vp": "theme",
+   "check": "기체 storm 자동 연사",
+   "ok": true,
+   "detail": "8"
+  },
+  {
+   "vp": "theme",
+   "check": "기체 storm 궁극기 발동",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "vp": "theme",
+   "check": "기체 vibra · STAGE 04 테마 진입",
+   "ok": true,
+   "detail": "('vibra', 3)"
+  },
+  {
+   "vp": "theme",
+   "check": "기체 vibra 자동 연사",
+   "ok": true,
+   "detail": "10"
+  },
+  {
+   "vp": "theme",
+   "check": "기체 vibra 궁극기 발동",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "vp": "theme",
+   "check": "기체 titan · STAGE 05 테마 진입",
+   "ok": true,
+   "detail": "('titan', 4)"
+  },
+  {
+   "vp": "theme",
+   "check": "기체 titan 자동 연사",
+   "ok": true,
+   "detail": "7"
+  },
+  {
+   "vp": "theme",
+   "check": "기체 titan 궁극기 발동",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "vp": "theme",
+   "check": "테마 순회 콘솔 오류 0",
+   "ok": true,
+   "detail": "[]"
+  }
+ ]
+}

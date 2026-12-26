@@ -1,0 +1,39 @@
+{
+ "when": "2026-12-26 12:08:11",
+ "mode": "full",
+ "pass": 5,
+ "total": 5,
+ "fails": [],
+ "results": [
+  {
+   "vp": "play",
+   "check": "웨이브 → 보스 자연 진입",
+   "ok": true,
+   "detail": "{'stageTime': 45.1, 'kills': 86, 'score': 13140, 'weapon': 3}"
+  },
+  {
+   "vp": "play",
+   "check": "보스 격파 → 클리어 모달",
+   "ok": true,
+   "detail": "{'score': 37620, 'mode': 'clear'}"
+  },
+  {
+   "vp": "play",
+   "check": "보스전 시간 합리적(<150초 sim)",
+   "ok": true,
+   "detail": "17.3"
+  },
+  {
+   "vp": "play",
+   "check": "탄막 상한 유지(<=560)",
+   "ok": true,
+   "detail": "67"
+  },
+  {
+   "vp": "play",
+   "check": "자연 진행 콘솔 오류 0",
+   "ok": true,
+   "detail": "[]"
+  }
+ ]
+}

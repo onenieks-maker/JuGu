@@ -1,0 +1,403 @@
+{
+ "total": 66,
+ "passed": 66,
+ "fails": [],
+ "checks": [
+  {
+   "vp": "MO",
+   "check": "로드 · 3D 모드",
+   "ok": true,
+   "detail": "{'mode': '3d', 'ok': True, 'lost': False, 'theme': 0, 'calls': 35, 'tris': 1876, 'geos': 41, 'tex': 7, 'err': ''}"
+  },
+  {
+   "vp": "MO",
+   "check": "타이틀 스토리·BGM 버튼 표시",
+   "ok": true,
+   "detail": "('▶\\n스토리 영상', 'BGM ON')"
+  },
+  {
+   "vp": "MO",
+   "check": "타이틀 BGM 재생(bgm_title)",
+   "ok": true,
+   "detail": "{'on': True, 'want': 'title', 'key': 'title', 'playing': True, 't': 3.48, 'dur': 160, 'vol': 0.55, 'src': 'file:///workspace/tmp/JuGu/sky-war/audio/bgm_title.mp3', 'pausedByGame': False, 'hiddenPaused': False, 'lastErr': '', 'loaded': ['title']}"
+  },
+  {
+   "vp": "MO",
+   "check": "BGM 시간 진행",
+   "ok": true,
+   "detail": "4.12"
+  },
+  {
+   "vp": "MO",
+   "check": "시네마 모달 열림",
+   "ok": true,
+   "detail": "cinema"
+  },
+  {
+   "vp": "MO",
+   "check": "스토리 5편 목록",
+   "ok": true,
+   "detail": "5"
+  },
+  {
+   "vp": "MO",
+   "check": "시네마 진입 시 BGM 일시정지",
+   "ok": true,
+   "detail": "{'on': True, 'want': 'title', 'key': 'title', 'playing': False, 't': 0, 'dur': 160, 'vol': 0, 'src': 'file:///workspace/tmp/JuGu/sky-war/audio/bgm_title.mp3', 'pausedByGame': True, 'hiddenPaused': False, 'lastErr': '', 'loaded': ['title']}"
+  },
+  {
+   "vp": "MO",
+   "check": "가로 넘침 없음(시네마)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "MO",
+   "check": "스토리 영상 재생 시작(EP.01)",
+   "ok": true,
+   "detail": "{'idx': 0, 'mode': 'cinema', 'done': False, 'hasVideo': True, 'src': 'data:video/mp4;base64,AAAAIGZ0eXBpc29tAA', 'paused': False, 't': 1.48, 'dur': 12.03, 'cap': '2142년. 수도권 상공에 정체불명의 보라색 균열이 열렸다.', 'mediaCount': 10}"
+  },
+  {
+   "vp": "MO",
+   "check": "비디오 854×480 · 오류 0 · 재생 중",
+   "ok": true,
+   "detail": "{'rs': 4, 'err': 0, 'vw': 854, 'vh': 480, 'paused': False, 't': 1.49}"
+  },
+  {
+   "vp": "MO",
+   "check": "영상 자막 표시",
+   "ok": true,
+   "detail": "2142년. 수도권 상공에 정체불명의 보라색 균열이 열렸다."
+  },
+  {
+   "vp": "MO",
+   "check": "SKIP 즉시 스킵 → 브리핑 유지",
+   "ok": true,
+   "detail": "{'idx': 0, 'mode': 'cinema', 'done': True, 'hasVideo': True, 'src': 'data:video/mp4;base64,AAAAIGZ0eXBpc29tAA', 'paused': True, 't': 3.7, 'dur': 12.03, 'cap': '외계 하이브 함대 VEX — 첫 침공 편대가 도시를 삼키기 시작한다.', 'mediaCount': 10}"
+  },
+  {
+   "vp": "MO",
+   "check": "시청 기록 저장(storySeen=[0])",
+   "ok": true,
+   "detail": "[0]"
+  },
+  {
+   "vp": "MO",
+   "check": "목록 복귀 · WATCHED 갱신",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "MO",
+   "check": "시네마 닫힘 · 타이틀 BGM 복귀",
+   "ok": true,
+   "detail": "{'on': True, 'want': 'title', 'key': 'title', 'playing': True, 't': 1.23, 'dur': 160, 'vol': 0.25, 'src': 'file:///workspace/tmp/JuGu/sky-war/audio/bgm_title.mp3', 'pausedByGame': False, 'hiddenPaused': False, 'lastErr': '', 'loaded': ['title']}"
+  },
+  {
+   "vp": "MO",
+   "check": "격납고 진입 · BGM 타이틀 유지",
+   "ok": true,
+   "detail": "{'on': True, 'want': 'title', 'key': 'title', 'playing': True, 't': 3.92, 'dur': 160, 'vol': 0.55, 'src': 'file:///workspace/tmp/JuGu/sky-war/audio/bgm_title.mp3', 'pausedByGame': False, 'hiddenPaused': False, 'lastErr': '', 'loaded': ['title']}"
+  },
+  {
+   "vp": "MO",
+   "check": "작전 구역 진입",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "MO",
+   "check": "첫 출격 → 스토리 브리핑 모달",
+   "ok": true,
+   "detail": "story"
+  },
+  {
+   "vp": "MO",
+   "check": "브리핑 영상 재생 중",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "MO",
+   "check": "브리핑 중 게임 미시작",
+   "ok": true,
+   "detail": "stage"
+  },
+  {
+   "vp": "MO",
+   "check": "SKIP→출격 개시: 전투 진입",
+   "ok": true,
+   "detail": "('play', 'waves')"
+  },
+  {
+   "vp": "MO",
+   "check": "일반전 BGM 전환(bgm_battle)",
+   "ok": true,
+   "detail": "{'on': True, 'want': 'battle', 'key': 'battle', 'playing': True, 't': 1.11, 'dur': 136, 'vol': 0.31, 'src': 'file:///workspace/tmp/JuGu/sky-war/audio/bgm_battle.mp3', 'pausedByGame': False, 'hiddenPaused': False, 'lastErr': '', 'loaded': ['title', 'battle']}"
+  },
+  {
+   "vp": "MO",
+   "check": "전투 BGM 재생 중",
+   "ok": true,
+   "detail": "{'on': True, 'want': 'battle', 'key': 'battle', 'playing': True, 't': 1.93, 'dur': 136, 'vol': 0.4, 'src': 'file:///workspace/tmp/JuGu/sky-war/audio/bgm_battle.mp3', 'pausedByGame': False, 'hiddenPaused': False, 'lastErr': '', 'loaded': ['title', 'battle']}"
+  },
+  {
+   "vp": "MO",
+   "check": "플레이어 모델 디테일(베이크 메시·트라이앵글)",
+   "ok": true,
+   "detail": "{'meshes': 12, 'tris': 1654}"
+  },
+  {
+   "vp": "MO",
+   "check": "동적 파트: 로터·화염·플래시·환경맵",
+   "ok": true,
+   "detail": "{'rotors': 2, 'rings': 0, 'flames': 2, 'flash': 1}"
+  },
+  {
+   "vp": "MO",
+   "check": "적 7 shape 템플릿 생성",
+   "ok": true,
+   "detail": "['vex_dart', 'vex_wasp', 'hive_carrier', 'totem_turret', 'sentinel', 'arc_lancer', 'omega_relay']"
+  },
+  {
+   "vp": "MO",
+   "check": "적 모델 메시·트라이앵글(전 shape)",
+   "ok": true,
+   "detail": "{'vex_dart': {'meshes': 10, 'tris': 922}, 'vex_wasp': {'meshes': 10, 'tris': 1367}, 'hive_carrier': {'meshes': 10, 'tris': 1472}, 'totem_turret': {'meshes': 7, 'tris': 1372}, 'sentinel': {'meshes': 6, 'tris': 1168}, 'arc_lancer': {'meshes': 8, 'tris': 753}, 'omega_relay': {'meshes': 7, 'tris': 1982}}"
+  },
+  {
+   "vp": "MO",
+   "check": "적 모델 메시 수 경량(<=16)",
+   "ok": true,
+   "detail": "{'vex_dart': 10, 'vex_wasp': 10, 'hive_carrier': 10, 'totem_turret': 7, 'sentinel': 6, 'arc_lancer': 8, 'omega_relay': 7}"
+  },
+  {
+   "vp": "MO",
+   "check": "적 7종 동시 화면 draw calls 경량(<=220)",
+   "ok": true,
+   "detail": "{'calls': 94, 'tris': 10008}"
+  },
+  {
+   "vp": "MO",
+   "check": "우측 이동 → 음의 롤(뱅킹)",
+   "ok": true,
+   "detail": "{'bank': 0.54, 'rotZ': -0.383}"
+  },
+  {
+   "vp": "MO",
+   "check": "좌측 이동 → 양의 롤(뱅킹)",
+   "ok": true,
+   "detail": "{'bank': -0.55, 'rotZ': 0.549}"
+  },
+  {
+   "vp": "MO",
+   "check": "보스 등장",
+   "ok": true,
+   "detail": "{'name': '하이브 마더십 VEX-01', 'hp': 4800, 'maxHp': 4800, 'state': 'attack', 'phase': 0, 'dead': False, 'x': 10.3, 'y': 31.1}"
+  },
+  {
+   "vp": "MO",
+   "check": "보스전 BGM 전환(bgm_boss)",
+   "ok": true,
+   "detail": "{'on': True, 'want': 'boss', 'key': 'boss', 'playing': True, 't': 7.42, 'dur': 182.4, 'vol': 0.55, 'src': 'file:///workspace/tmp/JuGu/sky-war/audio/bgm_boss.mp3', 'pausedByGame': False, 'hiddenPaused': False, 'lastErr': '', 'loaded': ['title', 'battle', 'boss']}"
+  },
+  {
+   "vp": "MO",
+   "check": "보스 BGM 재생 중",
+   "ok": true,
+   "detail": "{'on': True, 'want': 'boss', 'key': 'boss', 'playing': True, 't': 8.31, 'dur': 182.4, 'vol': 0.55, 'src': 'file:///workspace/tmp/JuGu/sky-war/audio/bgm_boss.mp3', 'pausedByGame': False, 'hiddenPaused': False, 'lastErr': '', 'loaded': ['title', 'battle', 'boss']}"
+  },
+  {
+   "vp": "MO",
+   "check": "보스 모델 부위 디테일(메시·트라이앵글)",
+   "ok": true,
+   "detail": "{'meshes': 14, 'tris': 4938}"
+  },
+  {
+   "vp": "MO",
+   "check": "보스 동적 파트(링·화염·코어)",
+   "ok": true,
+   "detail": "{'rotors': 2, 'rings': 2, 'flames': 4, 'cores': 1, 'flash': 1}"
+  },
+  {
+   "vp": "MO",
+   "check": "보스전 draw calls 경량(<=260)",
+   "ok": true,
+   "detail": "{'calls': 66, 'tris': 8753}"
+  },
+  {
+   "vp": "MO",
+   "check": "일시정지 모달",
+   "ok": true,
+   "detail": "pause"
+  },
+  {
+   "vp": "MO",
+   "check": "일시정지 중 BGM 정지",
+   "ok": true,
+   "detail": "{'on': True, 'want': 'boss', 'key': 'boss', 'playing': False, 't': 0, 'dur': 182.4, 'vol': 0, 'src': 'file:///workspace/tmp/JuGu/sky-war/audio/bgm_boss.mp3', 'pausedByGame': True, 'hiddenPaused': False, 'lastErr': '', 'loaded': ['title', 'battle', 'boss']}"
+  },
+  {
+   "vp": "MO",
+   "check": "재개 시 BGM 복귀",
+   "ok": true,
+   "detail": "{'on': True, 'want': 'boss', 'key': 'boss', 'playing': True, 't': 1.16, 'dur': 182.4, 'vol': 0.25, 'src': 'file:///workspace/tmp/JuGu/sky-war/audio/bgm_boss.mp3', 'pausedByGame': False, 'hiddenPaused': False, 'lastErr': '', 'loaded': ['title', 'battle', 'boss']}"
+  },
+  {
+   "vp": "MO",
+   "check": "스테이지 05 출격",
+   "ok": true,
+   "detail": "4"
+  },
+  {
+   "vp": "MO",
+   "check": "최종전 BGM 전환(bgm_final)",
+   "ok": true,
+   "detail": "{'on': True, 'want': 'final', 'key': 'final', 'playing': True, 't': 0.22, 'dur': 205, 'vol': 0.18, 'src': 'file:///workspace/tmp/JuGu/sky-war/audio/bgm_final.mp3', 'pausedByGame': False, 'hiddenPaused': False, 'lastErr': '', 'loaded': ['title', 'battle', 'boss', 'final']}"
+  },
+  {
+   "vp": "MO",
+   "check": "최종 보스 — BGM final 유지",
+   "ok": true,
+   "detail": "final"
+  },
+  {
+   "vp": "MO",
+   "check": "최종 보스 모델(타이탄 리바이어던)",
+   "ok": true,
+   "detail": "({'meshes': 23, 'tris': 5830}, {'rotors': 4, 'rings': 2, 'flames': 6, 'cores': 1, 'flash': 1})"
+  },
+  {
+   "vp": "MO",
+   "check": "최종전 클리어 → 엔딩 모달",
+   "ok": true,
+   "detail": "ending"
+  },
+  {
+   "vp": "MO",
+   "check": "기지 복귀 · 타이틀 BGM",
+   "ok": true,
+   "detail": "{'on': True, 'want': 'title', 'key': 'title', 'playing': True, 't': 1.65, 'dur': 160, 'vol': 0.55, 'src': 'file:///workspace/tmp/JuGu/sky-war/audio/bgm_title.mp3', 'pausedByGame': False, 'hiddenPaused': False, 'lastErr': '', 'loaded': ['title', 'battle', 'boss', 'final']}"
+  },
+  {
+   "vp": "MO",
+   "check": "BGM OFF 토글",
+   "ok": true,
+   "detail": "{'on': False, 'want': 'title', 'key': 'title', 'playing': False, 't': 0, 'dur': 160, 'vol': 0, 'src': 'file:///workspace/tmp/JuGu/sky-war/audio/bgm_title.mp3', 'pausedByGame': False, 'hiddenPaused': False, 'lastErr': '', 'loaded': ['title', 'battle', 'boss', 'final']}"
+  },
+  {
+   "vp": "MO",
+   "check": "BGM ON 토글 → 재생 복귀",
+   "ok": true,
+   "detail": "{'on': True, 'want': 'title', 'key': 'title', 'playing': True, 't': 1.28, 'dur': 160, 'vol': 0.31, 'src': 'file:///workspace/tmp/JuGu/sky-war/audio/bgm_title.mp3', 'pausedByGame': False, 'hiddenPaused': False, 'lastErr': '', 'loaded': ['title', 'battle', 'boss', 'final']}"
+  },
+  {
+   "vp": "MO",
+   "check": "같은 곡 중복 호출 시 재시작 없음",
+   "ok": true,
+   "detail": "(1.41, 1.92)"
+  },
+  {
+   "vp": "MO",
+   "check": "로드된 BGM 소스 1개만 활성",
+   "ok": true,
+   "detail": "ace/tmp/JuGu/sky-war/audio/bgm_title.mp3"
+  },
+  {
+   "vp": "MO",
+   "check": "탭 숨김 → BGM 정지",
+   "ok": true,
+   "detail": "{'on': True, 'want': 'title', 'key': 'title', 'playing': False, 't': 2.44, 'dur': 160, 'vol': 0.55, 'src': 'file:///workspace/tmp/JuGu/sky-war/audio/bgm_title.mp3', 'pausedByGame': False, 'hiddenPaused': True, 'lastErr': '', 'loaded': ['title', 'battle', 'boss', 'final']}"
+  },
+  {
+   "vp": "MO",
+   "check": "탭 복귀 → BGM 재개",
+   "ok": true,
+   "detail": "{'on': True, 'want': 'title', 'key': 'title', 'playing': True, 't': 3.16, 'dur': 160, 'vol': 0.55, 'src': 'file:///workspace/tmp/JuGu/sky-war/audio/bgm_title.mp3', 'pausedByGame': False, 'hiddenPaused': False, 'lastErr': '', 'loaded': ['title', 'battle', 'boss', 'final']}"
+  },
+  {
+   "vp": "MO",
+   "check": "기체 arc 3D 모델",
+   "ok": true,
+   "detail": "({'meshes': 12, 'tris': 1654}, {'rotors': 2, 'rings': 0, 'flames': 2, 'flash': 1})"
+  },
+  {
+   "vp": "MO",
+   "check": "기체 aegis 3D 모델",
+   "ok": true,
+   "detail": "({'meshes': 14, 'tris': 3242}, {'rotors': 2, 'rings': 2, 'flames': 2, 'flash': 1})"
+  },
+  {
+   "vp": "MO",
+   "check": "기체 storm 3D 모델",
+   "ok": true,
+   "detail": "({'meshes': 15, 'tris': 2390}, {'rotors': 2, 'rings': 2, 'flames': 2, 'flash': 1})"
+  },
+  {
+   "vp": "MO",
+   "check": "기체 vibra 3D 모델",
+   "ok": true,
+   "detail": "({'meshes': 13, 'tris': 996}, {'rotors': 2, 'rings': 0, 'flames': 2, 'flash': 1})"
+  },
+  {
+   "vp": "MO",
+   "check": "기체 titan 3D 모델",
+   "ok": true,
+   "detail": "({'meshes': 19, 'tris': 2840}, {'rotors': 5, 'rings': 0, 'flames': 4, 'flash': 1})"
+  },
+  {
+   "vp": "MO",
+   "check": "구버전 세이브 100% 보존",
+   "ok": true,
+   "detail": "{'best': 54321, 'total': 77777, 'runs': 9, 'kills': 450, 'unlocked': ['arc', 'aegis', 'storm'], 'cleared': [0, 1], 'rank': 1, 'sfx': False, 'bgm': True, 'storySeen': [], 'lastShip': 'aegis'}"
+  },
+  {
+   "vp": "MO",
+   "check": "구버전 세이브 → 새 필드 기본값(bgm on·storySeen [])",
+   "ok": true,
+   "detail": "{'best': 54321, 'total': 77777, 'runs': 9, 'kills': 450, 'unlocked': ['arc', 'aegis', 'storm'], 'cleared': [0, 1], 'rank': 1, 'sfx': False, 'bgm': True, 'storySeen': [], 'lastShip': 'aegis'}"
+  },
+  {
+   "vp": "MO",
+   "check": "세이브 유지 상태로 부팅 · SFX OFF",
+   "ok": true,
+   "detail": "('SFX OFF', 'aegis')"
+  },
+  {
+   "vp": "MO",
+   "check": "SFX OFF 여도 BGM 은 재생",
+   "ok": true,
+   "detail": "{'on': True, 'want': 'title', 'key': 'title', 'playing': True, 't': 3.36, 'dur': 160, 'vol': 0.55, 'src': 'file:///workspace/tmp/JuGu/sky-war/audio/bgm_title.mp3', 'pausedByGame': False, 'hiddenPaused': False, 'lastErr': '', 'loaded': ['title']}"
+  },
+  {
+   "vp": "MO",
+   "check": "폴백 전 3D 전투",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "MO",
+   "check": "컨텍스트 손실 → 2D 모드",
+   "ok": true,
+   "detail": "{'mode': '2d', 'ok': True, 'lost': True, 'theme': 0, 'calls': 39, 'tris': 3944, 'geos': 46, 'tex': 7, 'err': ''}"
+  },
+  {
+   "vp": "MO",
+   "check": "2D 폴백에서도 게임·탄환 진행",
+   "ok": true,
+   "detail": "(2.03, 3.65, 36)"
+  },
+  {
+   "vp": "MO",
+   "check": "2D 폴백 BGM 유지",
+   "ok": true,
+   "detail": "{'on': True, 'want': 'battle', 'key': 'battle', 'playing': True, 't': 3.42, 'dur': 136, 'vol': 0.55, 'src': 'file:///workspace/tmp/JuGu/sky-war/audio/bgm_battle.mp3', 'pausedByGame': False, 'hiddenPaused': False, 'lastErr': '', 'loaded': ['title', 'battle']}"
+  },
+  {
+   "vp": "MO",
+   "check": "콘솔 오류 0",
+   "ok": true,
+   "detail": "[]"
+  }
+ ]
+}

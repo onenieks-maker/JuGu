@@ -1,0 +1,1644 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#07070a">
+<meta name="description" content="JG:TUBE — YOUR TASTE. YOUR TUBE. PERSONAL AI VIDEO PLATFORM">
+<title>JG:TUBE</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2307070a'/%3E%3Cpath d='M24 17v30l23-15z' fill='%238b7cf6'/%3E%3C/svg%3E">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --bg:#07070a; --bg2:#0b0b11; --card:#111118; --card2:#16161f; --fill:#1c1c27; --fill2:#252533;
+  --line:rgba(255,255,255,.07); --line2:rgba(255,255,255,.14);
+  --text:#f2f1f7; --muted:#a5a2b6; --faint:#716e84;
+  --accent:#8b7cf6; --accent-2:#a99cff; --accent-soft:rgba(139,124,246,.15); --accent-line:rgba(139,124,246,.42);
+  --ok:#4ade80; --ok-soft:rgba(74,222,128,.12); --danger:#f87171; --warn:#fbbf24;
+  --r:20px; --r-md:14px; --r-sm:10px;
+  --sans:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --topbar-h:58px; --bottombar-h:64px;
+}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.45;-webkit-tap-highlight-color:transparent;max-width:100%;overflow-x:clip}
+html{scroll-behavior:smooth}
+body{min-height:100dvh;background:
+  radial-gradient(1000px 480px at 82% -6%, rgba(139,124,246,.16), transparent 62%),
+  radial-gradient(760px 420px at -8% 12%, rgba(139,124,246,.08), transparent 60%),
+  var(--bg);
+  font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:anywhere}
+img{max-width:100%;display:block}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+a{color:var(--accent-2);text-decoration:none}
+h1,h2,h3,h4{margin:0;font-weight:800;letter-spacing:-.02em}
+p{margin:0}
+ol{margin:0;padding:0;list-style:none}
+.hidden{display:none!important}
+.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.ic.fill{fill:currentColor;stroke:none}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);border-radius:8px}
+
+/* ── top bar ── */
+.topbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:10px;height:var(--topbar-h);padding:0 12px;
+  background:linear-gradient(180deg, rgba(7,7,10,.96), rgba(7,7,10,.80));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line)}
+.icon-btn{display:grid;place-items:center;width:44px;height:44px;border-radius:13px;border:1px solid var(--line);background:var(--card);color:var(--text);transition:background .15s,border-color .15s,transform .08s}
+.icon-btn:hover{background:var(--card2);border-color:var(--line2)}
+.icon-btn:active{transform:scale(.95)}
+.brand{display:flex;align-items:center;gap:9px;min-width:0;flex:1;border-radius:12px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.brand:hover .brand-txt h1{color:var(--accent-2)}
+.brand:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.brand-mark{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(150deg,#2a2550,#16161f);border:1px solid var(--accent-line);color:var(--accent-2)}
+.brand-mark svg{width:15px;height:15px}
+.brand-txt{min-width:0}
+.brand-txt h1{font-size:1.06rem;font-weight:900;letter-spacing:.01em;line-height:1.05;white-space:nowrap}
+.brand-txt p{margin-top:2px;font-size:.58rem;letter-spacing:.17em;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sync-chip{flex:none;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--muted);font-size:.72rem;font-weight:700;letter-spacing:.04em;display:flex;align-items:center;gap:6px}
+.sync-chip i{width:7px;height:7px;border-radius:50%;background:var(--faint);display:block}
+.sync-chip.on{color:var(--ok);border-color:rgba(74,222,128,.35);background:var(--ok-soft)}
+.sync-chip.on i{background:var(--ok);box-shadow:0 0 8px rgba(74,222,128,.8)}
+.sync-chip:active{transform:scale(.97)}
+
+/* ── layout ── */
+.main{max-width:980px;margin:0 auto;padding:14px 14px calc(var(--bottombar-h) + 34px + env(safe-area-inset-bottom))}
+.hero-card{margin:2px 2px 14px;padding:16px 16px 14px;border-radius:var(--r);border:1px solid var(--line);
+  background:linear-gradient(150deg, rgba(139,124,246,.12) 0%, rgba(17,17,24,.9) 46%, var(--card) 100%)}
+.hero-title{font-size:1.18rem;font-weight:900;letter-spacing:.01em}
+.hero-sub{margin-top:3px;font-size:.72rem;letter-spacing:.2em;color:var(--muted)}
+.hero-tags{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.tag{display:inline-flex;align-items:center;padding:5px 10px;border-radius:999px;font-size:.66rem;font-weight:800;letter-spacing:.04em;background:var(--fill);color:var(--muted);border:1px solid var(--line)}
+.tag.green{background:var(--ok-soft);color:var(--ok);border-color:rgba(74,222,128,.3)}
+
+/* ── player ── */
+.player-card{border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:var(--card);box-shadow:0 22px 54px rgba(0,0,0,.5)}
+.stage{position:relative;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden}
+.stage-poster{position:absolute;inset:0;display:flex;align-items:flex-end;cursor:pointer}
+.stage-bg{position:absolute;inset:0;background:linear-gradient(140deg,#1d1b33 0%,#0c0c13 62%,#0a0a10 100%);background-size:cover;background-position:center;opacity:.72;transition:opacity .3s}
+.stage-veil{position:absolute;inset:0;background:linear-gradient(180deg, rgba(7,7,10,.12) 0%, rgba(7,7,10,.42) 46%, rgba(7,7,10,.94) 100%)}
+.stage-play{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:74px;height:74px;border-radius:50%;
+  display:grid;place-items:center;background:rgba(139,124,246,.92);color:#0b0b12;border:2px solid rgba(255,255,255,.22);
+  box-shadow:0 10px 34px rgba(139,124,246,.45);transition:transform .12s,background .15s;z-index:2}
+.stage-play:hover{transform:translate(-50%,-50%) scale(1.05)}
+.stage-play:active{transform:translate(-50%,-50%) scale(.96)}
+.stage-play svg{width:28px;height:28px;margin-left:3px}
+.stage-play.loading{background:rgba(139,124,246,.5)}
+.stage-cap{position:relative;z-index:1;padding:14px 16px 14px;width:100%}
+.stage-cap h2{font-size:1.04rem;line-height:1.32;text-shadow:0 2px 14px rgba(0,0,0,.7);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.stage-cap p{margin-top:4px;font-size:.78rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stage-player{position:absolute;inset:0;background:#000}
+.stage-player iframe{width:100%;height:100%;border:0;display:block}
+.cat-chip{display:inline-flex;align-items:center;padding:4px 9px;border-radius:999px;font-size:.62rem;font-weight:800;letter-spacing:.08em;background:var(--accent-soft);color:var(--accent-2);border:1px solid var(--accent-line)}
+.now-bar{padding:10px 14px 12px}
+.now-progress{height:4px;border-radius:4px;background:var(--fill);overflow:hidden}
+.now-progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));border-radius:4px;transition:width .35s linear}
+.now-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px}
+.now-info{display:flex;align-items:center;gap:8px;min-width:0;flex:1 1 auto}
+.now-status{font-size:.72rem;font-weight:700;color:var(--muted);white-space:nowrap}
+.now-meta{font-size:.72rem;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.now-actions{display:flex;gap:6px;flex-wrap:wrap}
+.act{display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:0 11px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--muted);font-size:.76rem;font-weight:700;transition:background .15s,border-color .15s,color .15s,transform .08s}
+.act:hover{background:var(--fill);color:var(--text)}
+.act:active{transform:scale(.96)}
+.act.on{color:var(--accent-2);border-color:var(--accent-line);background:var(--accent-soft)}
+.act.on.like{color:var(--ok);border-color:rgba(74,222,128,.4);background:var(--ok-soft)}
+.act.on.dislike{color:var(--danger);border-color:rgba(248,113,113,.4);background:rgba(248,113,113,.1)}
+.act .ic{width:17px;height:17px}
+@media (max-width:520px){ .act span{display:none} .act{padding:0 12px} }
+
+/* ── 전체화면 · 가로 확장 플레이어 ── */
+.stage-fs{position:absolute;right:10px;top:10px;z-index:6;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;
+  border:1px solid rgba(255,255,255,.18);background:rgba(7,7,10,.62);color:#f2f1f7;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  transition:background .15s,border-color .15s,color .15s,transform .08s}
+.stage-fs:hover{background:rgba(22,22,31,.92);border-color:var(--accent-line);color:var(--accent-2)}
+.stage-fs:active{transform:scale(.95)}
+.stage-fs:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.stage-fs svg{width:20px;height:20px;display:block}
+html.fs-lock,html.fs-lock body{overflow:hidden!important}
+.player-card.fs-active{position:fixed;inset:0;z-index:1000;width:100vw;height:100vh;height:100dvh;border-radius:0;border:0;box-shadow:none;background:#000;display:flex;flex-direction:column}
+.player-card.fs-active .stage{flex:1 1 auto;min-height:0;height:auto;aspect-ratio:auto}
+.player-card.fs-active .now-bar{flex:none;background:#07070a;border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+.player-card.fs-active .now-actions{display:none}
+.player-card.fs-active .stage-fs{top:calc(10px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right))}
+/* 가로 방향 고정이 막힌 모바일 브라우저: 세로 화면에서 90° 회전해 100vw×100vh 가로 확장 */
+.player-card.fs-active.fs-rotate{inset:auto;left:50%;top:50%;width:100vh;height:100vw;width:100dvh;height:100dvw;transform:translate(-50%,-50%) rotate(90deg);transform-origin:center center}
+
+/* ── section heads / view titles ── */
+.view{padding-top:18px}
+.view-title{font-size:1.08rem;display:flex;align-items:center;gap:8px}
+.view-title.mt{margin-top:22px}
+.count{display:inline-flex;align-items:center;justify-content:center;min-width:26px;padding:1px 8px;border-radius:999px;font-size:.74rem;font-weight:800;background:var(--accent-soft);color:var(--accent-2);border:1px solid var(--accent-line)}
+.sec-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.sec-sub{margin-top:5px;font-size:.78rem;color:var(--muted);line-height:1.45}
+.ghost-btn{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--muted);font-size:.78rem;font-weight:700}
+.ghost-btn:hover{color:var(--text);border-color:var(--line2)}
+.ghost-btn:active{transform:scale(.97)}
+
+/* ── category chips ── */
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 4px;margin:0 -2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--muted);font-size:.78rem;font-weight:700;letter-spacing:.01em;white-space:nowrap;transition:background .15s,color .15s,border-color .15s}
+.chip[aria-selected="true"]{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent-2)}
+.chip:active{transform:scale(.97)}
+
+/* ── cards grid ── */
+.cards{display:grid;grid-template-columns:1fr;gap:12px;margin-top:10px}
+@media (min-width:640px){ .cards{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (min-width:980px){ .cards{grid-template-columns:repeat(3,minmax(0,1fr))} }
+.vcard{display:flex;flex-direction:column;min-width:0;border-radius:var(--r-md);overflow:hidden;border:1px solid var(--line);background:var(--card);transition:border-color .15s,transform .1s;cursor:pointer}
+.vcard:hover{border-color:var(--line2)}
+.vcard:active{transform:scale(.99)}
+.vcard.now{border-color:var(--accent-line);box-shadow:0 0 0 1px var(--accent-line)}
+.vthumb{position:relative;width:100%;aspect-ratio:16/9;background:linear-gradient(140deg,#221f3d 0%,#11111a 70%);overflow:hidden}
+.vthumb img{width:100%;height:100%;object-fit:cover;display:block}
+.vthumb .fallback{position:absolute;inset:0;display:grid;place-items:center;font-size:.7rem;font-weight:800;letter-spacing:.12em;color:var(--accent-2);opacity:.8}
+.vbadge{position:absolute;right:8px;bottom:8px;padding:2px 7px;border-radius:8px;background:rgba(7,7,10,.82);font-size:.68rem;font-weight:700;color:#e9e7f4}
+.vmatch{position:absolute;left:8px;top:8px;padding:2px 8px;border-radius:8px;background:rgba(139,124,246,.88);color:#0d0b16;font-size:.68rem;font-weight:900;letter-spacing:.02em}
+.vorder{position:absolute;left:8px;bottom:8px;width:24px;height:24px;border-radius:8px;display:grid;place-items:center;background:rgba(7,7,10,.82);font-size:.7rem;font-weight:800;color:var(--muted)}
+.vbody{padding:10px 12px 11px;display:flex;flex-direction:column;gap:5px;min-width:0;flex:1}
+.vtitle{font-size:.9rem;font-weight:700;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.vmeta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:.72rem;color:var(--faint)}
+.vmeta .sep{opacity:.6}
+.vmeta .cc{color:var(--accent-2);font-weight:700}
+.vreason{margin-top:auto;display:flex;align-items:center;gap:6px;font-size:.68rem;color:var(--muted)}
+.vreason .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);display:block;flex:none}
+
+/* ── rows (queue/saved/history) ── */
+.rows{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.row{display:flex;align-items:center;gap:10px;min-width:0;padding:8px;border-radius:var(--r-md);border:1px solid var(--line);background:var(--card)}
+.row-th{flex:none;width:104px;aspect-ratio:16/9;border-radius:9px;overflow:hidden;background:linear-gradient(140deg,#221f3d,#11111a);position:relative}
+.row-th img{width:100%;height:100%;object-fit:cover}
+.row-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.row-main .t{font-size:.84rem;font-weight:700;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.row-main .m{font-size:.7rem;color:var(--faint);display:flex;gap:6px;flex-wrap:wrap}
+.row-main .m b{color:var(--accent-2);font-weight:700}
+.row-ops{display:flex;flex-direction:column;gap:4px;flex:none}
+.mini-btn{min-width:40px;min-height:40px;padding:0 9px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--muted);font-size:.72rem;font-weight:700;display:grid;place-items:center}
+.mini-btn:hover{color:var(--text);background:var(--fill)}
+.mini-btn.play{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent-2)}
+.row-ops-inline{display:flex;gap:4px;flex:none}
+.mini-btn .ic{width:16px;height:16px}
+.empty{padding:22px 14px;border:1px dashed var(--line2);border-radius:var(--r-md);text-align:center;color:var(--faint);font-size:.8rem}
+
+/* ── search ── */
+.search-form{display:flex;gap:8px;margin-top:12px;min-width:0}
+.search-form input{flex:1;min-width:0;min-height:48px;padding:0 14px;border-radius:13px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:16px;outline:none}
+.search-form input:focus{border-color:var(--accent-line);box-shadow:0 0 0 3px var(--accent-soft)}
+.search-form button{flex:none;min-height:48px;padding:0 18px;border-radius:13px;border:1px solid var(--accent-line);background:var(--accent-soft);color:var(--accent-2);font-weight:800}
+
+/* ── dashboard ── */
+.stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+@media (min-width:700px){ .stat-grid{grid-template-columns:repeat(4,minmax(0,1fr))} }
+.stat{padding:13px 14px;border-radius:var(--r-md);border:1px solid var(--line);background:var(--card);min-width:0}
+.stat .k{font-size:.68rem;color:var(--muted);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat .v{margin-top:4px;font-size:1.42rem;font-weight:900;letter-spacing:-.02em}
+.stat .v small{font-size:.72rem;font-weight:700;color:var(--muted);margin-left:2px}
+.dash-card{margin-top:12px;padding:14px;border-radius:var(--r-md);border:1px solid var(--line);background:var(--card)}
+.dash-card h3{font-size:.9rem;margin-bottom:10px}
+.bars{display:flex;flex-direction:column;gap:9px}
+.bar-row{display:grid;grid-template-columns:118px 1fr 52px;align-items:center;gap:8px;min-width:0}
+.bar-row .lbl{font-size:.76rem;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar-track{height:10px;border-radius:99px;background:var(--fill);overflow:hidden;min-width:0}
+.bar-track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .5s ease}
+.bar-row .val{font-size:.76rem;color:var(--muted);text-align:right;font-weight:700}
+.model-rows{display:flex;flex-direction:column;gap:8px}
+.model-row{display:grid;grid-template-columns:1fr auto;gap:8px;padding:9px 11px;border-radius:11px;background:var(--bg2);border:1px solid var(--line)}
+.model-row .n{font-size:.8rem;font-weight:700}
+.model-row .d{font-size:.68rem;color:var(--faint);margin-top:1px}
+.model-row .w{font-size:.95rem;font-weight:900;color:var(--accent-2)}
+.dash-note{margin-top:9px;font-size:.7rem;color:var(--faint)}
+.week-bars{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:120px}
+.week-col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;height:100%;min-width:0}
+.week-col .bar{width:100%;max-width:30px;border-radius:7px 7px 3px 3px;background:linear-gradient(180deg,var(--accent-2),var(--accent));min-height:4px}
+.week-col .d{font-size:.62rem;color:var(--faint);white-space:nowrap}
+.week-col .n{font-size:.64rem;color:var(--muted);font-weight:700}
+
+/* ── bottom nav ── */
+.bottombar{position:fixed;left:0;right:0;bottom:0;z-index:45;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;
+  padding:5px 6px calc(5px + env(safe-area-inset-bottom));background:rgba(9,9,14,.94);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line)}
+.nav-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:50px;border-radius:12px;color:var(--faint);font-size:.62rem;font-weight:700;letter-spacing:.01em}
+.nav-btn .ic{width:21px;height:21px}
+.nav-btn[aria-current="page"]{color:var(--accent-2);background:var(--accent-soft)}
+.nav-btn:active{transform:scale(.95)}
+.nav-btn.back{color:var(--muted)}
+
+/* ── modal ── */
+.modal{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(4,4,8,.72);backdrop-filter:blur(6px)}
+.modal-card{position:relative;width:100%;max-width:410px;padding:20px 18px 16px;border-radius:22px;border:1px solid var(--line2);background:var(--card);box-shadow:0 30px 80px rgba(0,0,0,.65)}
+.modal-x{position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:12px;color:var(--muted);font-size:1rem;display:grid;place-items:center}
+.modal-card h3{font-size:1.1rem}
+.modal-sub{margin-top:6px;font-size:.78rem;color:var(--muted);line-height:1.5}
+#auth-form{margin-top:14px;display:flex;flex-direction:column;gap:11px}
+#auth-form label{display:flex;flex-direction:column;gap:5px;font-size:.74rem;color:var(--muted);font-weight:700}
+#auth-form input{min-height:48px;padding:0 13px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--text);font-size:16px;outline:none}
+#auth-form input:focus{border-color:var(--accent-line);box-shadow:0 0 0 3px var(--accent-soft)}
+.auth-err{min-height:16px;font-size:.74rem;color:var(--danger);font-weight:700}
+.primary-btn{min-height:50px;border-radius:13px;background:linear-gradient(135deg,var(--accent),#7361f0);color:#0b0912;font-weight:900;font-size:.92rem;letter-spacing:.01em}
+.primary-btn:active{transform:scale(.98)}
+.modal-foot{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.modal-foot .ghost-btn{flex:1}
+
+/* ── toast ── */
+.toast{position:fixed;left:50%;bottom:calc(var(--bottombar-h) + 18px + env(safe-area-inset-bottom));transform:translate(-50%,14px);z-index:90;
+  max-width:min(92vw,440px);padding:11px 16px;border-radius:14px;border:1px solid var(--line2);background:rgba(26,26,38,.97);color:var(--text);
+  font-size:.8rem;font-weight:600;box-shadow:0 14px 40px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (prefers-reduced-motion:reduce){ *{transition:none!important;animation:none!important} }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="topbar">
+    <button class="icon-btn" id="btn-back" type="button" aria-label="뒤로 가기">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <div class="brand" id="brand-home" role="button" tabindex="0" aria-label="JG:TUBE 홈으로 이동">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5-12-7.5z" fill="currentColor"/></svg></span>
+      <div class="brand-txt">
+        <h1>JG:TUBE</h1>
+        <p>YOUR TASTE. YOUR TUBE.</p>
+      </div>
+    </div>
+    <button class="sync-chip" id="btn-auth" type="button" aria-label="동기화 상태 · 로그인"><i aria-hidden="true"></i><span id="sync-label">LOCAL</span></button>
+  </header>
+
+  <main class="main">
+    <section class="hero-card" aria-label="JG:TUBE 소개">
+      <p class="hero-title">PERSONAL AI VIDEO PLATFORM</p>
+      <p class="hero-sub">DISCOVER · LEARN · PLAY</p>
+      <div class="hero-tags">
+        <span class="tag green">AI CURATED</span>
+        <span class="tag">PERSONAL CHANNEL</span>
+        <span class="tag" id="tag-quota">QUOTA SAFE · CACHE</span>
+      </div>
+    </section>
+
+    <section class="player-card" id="player-card" aria-label="시네마틱 영상 플레이어">
+      <div class="stage" id="stage">
+        <div class="stage-poster" id="stage-poster" role="button" tabindex="0" aria-label="추천 영상 재생">
+          <div class="stage-bg" id="stage-bg" aria-hidden="true"></div>
+          <div class="stage-veil" aria-hidden="true"></div>
+          <button class="stage-play" id="btn-play" type="button" aria-label="지금 재생">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5-12-7.5z" fill="currentColor"/></svg>
+          </button>
+          <div class="stage-cap">
+            <span class="cat-chip" id="stage-cat">LOADING</span>
+            <h2 id="stage-title">오늘의 추천을 준비하는 중…</h2>
+            <p id="stage-sub">잠시만요 — 취향을 학습해 20편을 편성합니다</p>
+          </div>
+        </div>
+        <div class="stage-player hidden" id="stage-player"><div id="yt-player"></div></div>
+        <button class="stage-fs" id="btn-fs" type="button" aria-label="전체화면 · 가로 확대" aria-pressed="false" title="전체화면 · 가로 확대 (ESC 또는 뒤로가기로 종료)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+        </button>
+      </div>
+      <div class="now-bar">
+        <div class="now-progress" aria-hidden="true"><i id="now-progress"></i></div>
+        <div class="now-row">
+          <div class="now-info">
+            <span class="now-status" id="now-status">대기 중</span>
+            <span class="now-meta" id="now-meta">추천 영상을 누르면 유튜브 공식 플레이어로 재생됩니다</span>
+          </div>
+          <div class="now-actions" id="now-actions">
+            <button class="act" data-act="like" type="button" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10v10H4V10h3zm3 10h7.2a2 2 0 0 0 2-1.6l1.1-6A2 2 0 0 0 18.3 10H14l.7-3.4A1.9 1.9 0 0 0 12.9 4L10 9.4V20z"/></svg><span>좋아요</span></button>
+            <button class="act" data-act="dislike" type="button" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 14V4h3v10h-3zm-3-10H6.8a2 2 0 0 0-2 1.6l-1.1 6A2 2 0 0 0 5.7 14H10l-.7 3.4A1.9 1.9 0 0 0 11.1 20L14 14.6V4z"/></svg><span>싫어요</span></button>
+            <button class="act" data-act="not_interested" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 5.3A9.9 9.9 0 0 1 12 5c5 0 8.3 4.4 9.5 6.3.1.2.1.4 0 .6-.5.8-1.3 1.9-2.4 3M6.2 6.7C4.4 8 3.1 9.9 2.5 10.9a.7.7 0 0 0 0 .6C3.7 13.4 7 18 12 18c1.3 0 2.5-.3 3.6-.8M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg><span>관심 없음</span></button>
+            <button class="act" data-act="queue" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h12M4 12h12M4 18h8M19 13v7M15.5 16.5h7"/></svg><span>대기열</span></button>
+            <button class="act" data-act="save" type="button" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12a1 1 0 0 1 1 1v15l-7-4-7 4V5a1 1 0 0 1 1-1z"/></svg><span>저장</span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 홈: 오늘의 추천 -->
+    <section class="view" id="view-home" aria-label="오늘의 추천">
+      <div class="sec-head">
+        <div>
+          <h2 class="view-title">오늘의 추천 <span class="count" id="rec-count">20</span></h2>
+          <p class="sec-sub">가중치 모델 자동 편성 — 기존 관심 분야 30% · 시청 완료율 25% · 좋아요/저장 20% · 최근 관심사 15% · 탐색 10%</p>
+        </div>
+      </div>
+      <div class="chips" id="cat-chips" role="tablist" aria-label="관심 분야 필터"></div>
+      <ol class="cards" id="rec-list"></ol>
+    </section>
+
+    <!-- 검색 -->
+    <section class="view hidden" id="view-search" aria-label="검색">
+      <h2 class="view-title">검색</h2>
+      <form class="search-form" id="search-form" autocomplete="off">
+        <input id="search-input" type="search" placeholder="검색 — 예: 힙합, 폐수처리, 영화 예고편" maxlength="80" aria-label="검색어">
+        <button type="submit" id="search-btn">검색</button>
+      </form>
+      <p class="sec-sub" id="search-note">YouTube Data API v3 실시간 검색 — 결과는 12시간 캐시로 할당량을 보호합니다. 로그인 없이도 검색되며, 로그인하면 시청 기록·취향이 클라우드 동기화됩니다.</p>
+      <div class="chips" id="search-cats" role="tablist" aria-label="검색 분야"></div>
+      <ol class="cards" id="search-list"></ol>
+    </section>
+
+    <!-- 대기열 · 저장 -->
+    <section class="view hidden" id="view-queue" aria-label="재생 대기열과 저장한 영상">
+      <h2 class="view-title">재생 대기열 <span class="count" id="queue-count">0</span></h2>
+      <p class="sec-sub">영상이 끝나면 대기열 맨 앞 영상이 자동으로 이어서 재생됩니다.</p>
+      <ol class="rows" id="queue-list"></ol>
+      <h2 class="view-title mt">저장한 영상 <span class="count" id="saved-count">0</span></h2>
+      <ol class="rows" id="saved-list"></ol>
+    </section>
+
+    <!-- 취향 분석 대시보드 -->
+    <section class="view hidden" id="view-dashboard" aria-label="취향 분석 대시보드">
+      <h2 class="view-title">취향 분석 대시보드</h2>
+      <p class="sec-sub" id="dash-sub">시청·완료율·좋아요·저장 데이터로 학습한 결과입니다.</p>
+      <div class="stat-grid" id="stat-grid"></div>
+      <div class="dash-card">
+        <h3>관심 분야 가중치</h3>
+        <div class="bars" id="cat-bars"></div>
+      </div>
+      <div class="dash-card">
+        <h3>추천 가중치 모델</h3>
+        <div class="model-rows" id="model-rows"></div>
+        <p class="dash-note">이 점수는 초기 설계값이며, 실제 이용 데이터를 보며 조정합니다.</p>
+      </div>
+      <div class="dash-card">
+        <h3>최근 7일 시청 활동</h3>
+        <div class="week-bars" id="week-bars"></div>
+      </div>
+      <div class="dash-card">
+        <h3>최근 시청 완료율</h3>
+        <ol class="rows" id="dash-recent"></ol>
+      </div>
+    </section>
+
+    <!-- 시청 기록 -->
+    <section class="view hidden" id="view-history" aria-label="시청 기록">
+      <div class="sec-head">
+        <div>
+          <h2 class="view-title">시청 기록</h2>
+          <p class="sec-sub" id="hist-sub">아직 시청 기록이 없습니다. 영상을 끝까지 보면 완료율이 기록됩니다.</p>
+        </div>
+        <button class="ghost-btn" id="btn-clear-history" type="button">기록 지우기</button>
+      </div>
+      <ol class="rows" id="history-list"></ol>
+    </section>
+  </main>
+
+  <nav class="bottombar" aria-label="하단 메뉴">
+    <button class="nav-btn" type="button" data-nav="home" aria-current="page"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1v-8z"/></svg><span>홈</span></button>
+    <button class="nav-btn" type="button" data-nav="search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>검색</span></button>
+    <button class="nav-btn" type="button" data-nav="queue"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h14M4 12h14M4 18h9M19 13v7M15.5 16.5h7"/></svg><span>대기열</span></button>
+    <button class="nav-btn" type="button" data-nav="dashboard"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span>취향</span></button>
+    <button class="nav-btn" type="button" data-nav="history"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>기록</span></button>
+    <button class="nav-btn back" type="button" id="btn-back-bottom"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>뒤로</span></button>
+  </nav>
+
+  <div class="modal hidden" id="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+    <div class="modal-card">
+      <button class="modal-x" id="auth-close" type="button" aria-label="닫기">✕</button>
+      <h3 id="auth-title">JG:TUBE 동기화</h3>
+      <p class="modal-sub" id="auth-sub">Supabase 계정으로 로그인하면 시청 기록·취향·오늘의 추천이 기기를 넘어 동기화됩니다. YouTube 실시간 검색은 로그인 없이도 동작합니다. 비밀번호는 Pickle 금고(<b>JGTUBE_USER_PW</b>)에 저장돼 있습니다.</p>
+      <form id="auth-form">
+        <label>이메일<input id="auth-email" type="email" autocomplete="username" value="onenieks@gmail.com" required></label>
+        <label>비밀번호<input id="auth-pw" type="password" autocomplete="current-password" required></label>
+        <p class="auth-err" id="auth-err" role="alert"></p>
+        <button class="primary-btn" id="auth-submit" type="submit">로그인</button>
+      </form>
+      <div class="modal-foot">
+        <button class="ghost-btn" id="auth-later" type="button">로컬 모드로 계속</button>
+        <button class="ghost-btn hidden" id="auth-logout" type="button">로그아웃</button>
+      </div>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ════════════════════ 0. 상수 · 설정 ════════════════════ */
+  var SUPA = { url: 'https://ndtjtslkgtiecocvzdmw.supabase.co', key: 'sb_publishable_CZtyUaKyk6QluhF_Fz880A_P_3sbxCI' }; /* placeholder — replaced at build */
+  var CATS = [
+    { id: 'hiphop', label: 'HIP-HOP', full: 'HIP-HOP / RAP / MUSIC', ko: '랩 · 비트 · 음악' },
+    { id: 'ai', label: 'AI·TECH', full: 'AI / AGI / FUTURE TECH', ko: 'AI · AGI · 미래기술' },
+    { id: 'env', label: 'ENVIRONMENT', full: 'ENVIRONMENT / ENGINEERING', ko: '환경 · 공학 · 산업' },
+    { id: 'cinema', label: 'CINEMA', full: 'CINEMA / MOVIES', ko: '영화 · 예고편 · 영상미' },
+    { id: 'travel', label: 'TRAVEL', full: 'TRAVEL / EXPLORATION', ko: '여행 · 도시 · 탐험' },
+    { id: 'sports', label: 'SPORTS', full: 'SPORTS', ko: '스포츠 · 경기 · 하이라이트' }
+  ];
+  var CAT_IDS = CATS.map(function (c) { return c.id; });
+  var CAT_MAP = {}; CATS.forEach(function (c) { CAT_MAP[c.id] = c; });
+  var DEFAULT_SEED = { hiphop: 0.20, ai: 0.20, env: 0.15, cinema: 0.20, travel: 0.15, sports: 0.10 };
+  var MODEL = [
+    { id: 'interest', name: '기존 관심 분야 일치', desc: '관심 분야 가중치 × 영상 분야', w: 30 },
+    { id: 'completion', name: '시청 완료율', desc: '분야별 평균 시청 완료율(%)', w: 25 },
+    { id: 'feedback', name: '좋아요 및 저장', desc: '좋아요·저장(+) / 싫어요·관심 없음(−)', w: 20 },
+    { id: 'recent', name: '최근 관심사', desc: '최근 14일 시청·반응 비중', w: 15 },
+    { id: 'explore', name: '새로운 분야 탐색', desc: '비중이 낮은 분야에 탐색 기회 부여', w: 10 }
+  ];
+  var RECENT_DAYS = 14, TARGET_COUNT = 20, MAX_PER_CAT = 5;
+  /* 초기 큐레이션 시드 — YouTube oEmbed 로 제목·채널 검증 완료(2026-12-26), 86편 */
+  var SEED_ROWS = [["tvTRZJ-4EyI","Kendrick Lamar - HUMBLE.","KendrickLamarVEVO","hiphop",0,0],["XbGs_qK2PQA","Eminem - Rap God (Explicit)","EminemVEVO","hiphop",0,0],["_CL6n0FJZpk","Dr. Dre - Still D.R.E. ft. Snoop Dogg","DrDreVEVO","hiphop",0,0],["9bZkp7q19f0","PSY - GANGNAM STYLE(강남스타일) M/V","officialpsy","hiphop",0,0],["gdZLi9oWNZg","BTS (방탄소년단) 'Dynamite' Official MV","HYBE LABELS","hiphop",0,0],["IHNzOHi8sJs","BLACKPINK - ‘뚜두뚜두 (DDU-DU DDU-DU)’ M/V","BLACKPINK","hiphop",0,0],["fJ9rUzIMcZQ","Queen – Bohemian Rhapsody (Official Video Remastered)","Queen Official","hiphop",0,0],["kJQP7kiw5Fk","Luis Fonsi - Despacito ft. Daddy Yankee","LuisFonsiVEVO","hiphop",0,0],["OPf0YbXqDm0","Mark Ronson - Uptown Funk (Official Video) ft. Bruno Mars","MarkRonsonVEVO","hiphop",0,0],["hTWKbfoikeg","Nirvana - Smells Like Teen Spirit (Official Music Video)","NirvanaVEVO","hiphop",0,0],["e-ORhEE9VVg","Taylor Swift - Blank Space","Taylor Swift","hiphop",0,0],["ZbZSe6N_BXs","Pharrell Williams - Happy (Official Video)","PharrellWilliamsVEVO","hiphop",0,0],["QcIy9NiNbmo","Taylor Swift - Bad Blood ft. Kendrick Lamar","Taylor Swift","hiphop",0,0],["6Ejga4kJUts","The Cranberries - Zombie (Official Music Video)","TheCranberriesVEVO","hiphop",0,0],["hT_nvWreIhg","OneRepublic - Counting Stars","OneRepublicVEVO","hiphop",0,0],["ktvTqknDobU","Imagine Dragons - Radioactive","ImagineDragonsVEVO","hiphop",0,0],["7wtfhZwyrcc","Imagine Dragons - Believer (Official Music Video)","ImagineDragonsVEVO","hiphop",0,0],["09R8_2nJtjg","Maroon 5 - Sugar (Official Music Video)","Maroon5VEVO","hiphop",0,0],["YQHsXMglC9A","Adele - Hello (Official Music Video)","Adele","hiphop",0,0],["rYEDA3JcQqw","Adele - Rolling in the Deep (Official Music Video)","Adele","hiphop",0,0],["v2AC41dglnM","AC/DC - Thunderstruck (Official Video)","acdcVEVO","hiphop",0,0],["1w7OgIMMRc4","Guns N' Roses - Sweet Child O' Mine (Official Music Video)","GunsNRosesVEVO","hiphop",0,0],["djV11Xbc914","a-ha - Take On Me (Official Video) [4K]","a-ha","hiphop",0,0],["aircAruvnKk","But what is a neural network? | Deep learning chapter 1","3Blue1Brown","ai",0,0],["IHZwWFHWa-w","Gradient descent, how neural networks learn | Deep Learning Chapter 2","3Blue1Brown","ai",0,0],["eMlx5fFNoYc","Attention in transformers, step-by-step | Deep Learning Chapter 6","3Blue1Brown","ai",0,0],["094y1Z2wpJg","The Simplest Math Problem No One Can Solve - Collatz Conjecture","Veritasium","ai",0,0],["h6fcK_fRYaI","The Egg - A Short Story","Kurzgesagt – In a Nutshell","ai",0,0],["7Pq-S557XQU","Humans Need Not Apply","CGP Grey","ai",0,0],["tF4DML7FIWk","Atlas | Partners in Parkour","Boston Dynamics","ai",0,0],["fn3KWM1kuAw","Do You Love Me?","Boston Dynamics","ai",0,0],["5sLYAQS9sWQ","How Large Language Models Work","IBM Technology","ai",0,0],["2ePf9rue1Ao","What is Artificial Intelligence? In 5 minutes.(Part 2 link in Description)","Dr. Raj Ramesh","ai",0,0],["UpHOkHxpTvQ","How Sewers Work (feat. Fake Poop)","Practical Engineering","env",0,0],["WhCNpX3s-D8","How Water Recycling Works","Practical Engineering","env",0,0],["Seb3lULQruE","HEAVY CONSTRUCTION of a Sewage Pump Station - Ep 5","Practical Engineering","env",0,0],["JAhdb7dKQpU","How Do You Steer a Drill Below The Earth?","Practical Engineering","env",0,0],["vFAaXef49U0","HEAVY CONSTRUCTION of a Sewage Pump Station - Ep 2","Practical Engineering","env",0,0],["yiw6_JakZFc","Can YOU Fix Climate Change?","Kurzgesagt – In a Nutshell","env",0,0],["wbR-5mHI6bo","Is It Too Late To Stop Climate Change? Well, it's Complicated.","Kurzgesagt – In a Nutshell","env",0,0],["LxgMdjyw8uw","We WILL Fix Climate Change!","Kurzgesagt – In a Nutshell","env",0,0],["ipVxxxqwBQw","Who Is Responsible For Climate Change? – Who Needs To Fix It?","Kurzgesagt – In a Nutshell","env",0,0],["EhAemz1v7dQ","Do we Need Nuclear Energy to Stop Climate Change?","Kurzgesagt – In a Nutshell","env",0,0],["TcMBFSGVi1c","Marvel Studios' Avengers: Endgame - Official Trailer","Marvel Entertainment","cinema",0,0],["6ZfuNTqbHE8","Marvel Studios' Avengers: Infinity War Official Trailer","Marvel Entertainment","cinema",0,0],["zSWdZVtXT7E","Interstellar - Trailer - Official Warner Bros. UK","Warner Bros. UK & Ireland","cinema",0,0],["YoHD9XEInc0","Inception (2010) Official Trailer #1 - Christopher Nolan Movie HD","Rotten Tomatoes Classic Trailers","cinema",0,0],["vKQi3bBA1y8","The Matrix (1999) Official Trailer #1 - Sci-Fi Action Movie","Rotten Tomatoes Classic Trailers","cinema",0,0],["Way9Dexny3w","Dune: Part Two | Official Trailer","Warner Bros.","cinema",0,0],["qSqVVswa420","Top Gun: Maverick - Official Trailer (2022) - Paramount Pictures","Paramount Pictures","cinema",0,0],["8g18jFHCLXk","Dune | Official Main Trailer","Warner Bros.","cinema",0,0],["JfVOs4VSpmA","SPIDER-MAN: NO WAY HOME - Official Trailer (HD)","Sony Pictures Entertainment","cinema",0,0],["d9MyW72ELq0","Avatar: The Way of Water | Official Trailer","Avatar","cinema",0,0],["uYPbbksJxIg","Oppenheimer | New Trailer","Universal Pictures","cinema",0,0],["mqqft2x_Aa4","THE BATMAN – Main Trailer","Warner Bros.","cinema",0,0],["qEVUtrk8_B4","John Wick: Chapter 4 (2023 Movie) Official Trailer – Keanu Reeves, Donnie Yen, Bill Skarsgård","Lionsgate Movies","cinema",0,0],["zAGVQLHvwOY","JOKER - Final Trailer - Now Playing In Theaters","Warner Bros.","cinema",0,0],["5xH0HfJHsaY","Parasite - Official Trailer (2019) Bong Joon Ho Film","IGN","cinema",0,0],["L3pk_TBkihU","TENET - NEW TRAILER","Warner Bros.","cinema",0,0],["kVxTrhojpFI","Switzerland 4K - Scenic Relaxation Film With Calming Music","Scenic Relaxation","travel",0,0],["5EcycU41Y3U","Switzerland 4K - Relaxing Travel Video with Calming Nature Music","RelaxingTravel4K","travel",0,0],["GVTO-kH3Nhg","Switzerland 4K -  Beautiful Places With Relaxation Music","Scenic Scenes","travel",0,0],["lDgp2j_KdV4","SWITZERLAND • 4K Relaxation Film • Peaceful Relaxing Music • Nature 4K Video UltraHD","Relaxation Film","travel",0,0],["bDcCFpmo3ZM","Switzerland 4K • Relaxation Film with Peaceful Meditation Music","Relaxation Film","travel",0,0],["zyY1S9qIJ1o","Flying over Iceland: Nature Scenery with Ambient Music (4K UHD Drone Film)","Relaxation Channel - OneSmallPlanet","travel",0,0],["WicmMIDip7g","FLYING OVER ICELAND II: Summer in Golden Circle 4K Aerial Nature Film + Relax Moods Music UHD 1 HR","Nature Relaxation Films","travel",0,0],["Ww4SUvS28Uo","⭐️ FLYING OVER ICELAND (4K Cinematic Drone & FPV) AMAZING LANDSCAPES / Fagradalsfjall / NATURE","Stefan Zimmermann","travel",0,0],["o0x6KsPO_Q8","Flying over Fairytale Iceland(4K UHD): Nature Scenery+ Relaxing Music","4K Relax Experience","travel",0,0],["Ze42hH2GzHc","Tokyo, Japan 4K Walking Tour - Captions & Immersive Sound [4K Ultra HD/60fps]","HP Walking Tours","travel",0,0],["28ZjrtD_iL0","Tokyo, Japan 4K HDR Walking Tour 🇯🇵 Day & Night Street Views in 60fps","World Wanderings: 4K Walking Tours","travel",0,0],["cLpIEwInr-c","Tokyo Walking Tour 2026 [4K, 60fps]","HP Walking Tours","travel",0,0],["94S3w376w90","Seoul Night Walk from Namsan to Myeongdong Street | 4K HDR","Seoul Walker","travel",0,0],["ca9uN3QyDmQ","[4K] Seoul Nightlife Walking Tour - BEST Street Food, Night Markets, and Party Districts.","World Wanderings: 4K Walking Tours","travel",0,0],["V1TgtpAzvRc","[South Korea] Seoul Han River 4K Walking Tour | Ttukseom Hangang Park Night Walk","ZEROBIG SEOUL WALKING TOUR","travel",0,0],["a9HYrwhGA_w","Autumn in Rural Japan 🍂 A Magical Walk Through Ancient Villages, Temples & Persimmon Orchards (4K)","World Wanderings: 4K Walking Tours","travel",0,0],["zhEWqfP6V_w","THE GREATEST FINAL EVER?! | Argentina v France | FIFA World Cup Qatar 2022 Highlights","FIFA","sports",0,0],["jcB7QA5N7CE","THANK YOU PARIS! Closing Ceremony Highlights | #Paris2024","Olympic Games","sports",0,0],["V3aeiR7plQw","Sydney McLaughlin-Levrone 👑 - Women's 400m hurdles Olympic champion! | #Paris2024 Highlights","Olympic Games","sports",0,0],["EMdLySCAwY8","WHAT A RACE! 🤯 | Men's 100m Final | #Paris2024 Highlights","Olympic Games","sports",0,0],["UjJyA19URHY","HIGHLIGHTS | SPURS 5-0 BURNLEY | ft. Heung-min Son's wonder goal!","Tottenham Hotspur","sports",0,0],["IVDPzxYIF2k","SPURS 2-1 BRIGHTON | HIGHLIGHTS | Heung-Min Son scores 100th Premier League goal!","Tottenham Hotspur","sports",0,0],["2CTRvwAoZ0k","Heung-Min Son scores TWICE in HUGE London derby win! | HIGHLIGHTS | Spurs 3-1 West Ham","Tottenham Hotspur","sports",0,0],["VOp2519v274","Spain beat France 5-3 after extra time to win Olympic men’s football final 🥇 | #Paris2024 Highlights","TNT Sports","sports",152,425250],["MCWJNOfJoSM","Argentina v France: Full Penalty Shoot-out | 2022 #FIFAWorldCup Final","FIFA","sports",0,0],["RgqKdplLIk4","FULL MATCH: Argentina v France | 2022 FIFA World Cup Final","FIFA","sports",0,0],["IipmpVcISXE","Argentina v France: 2022 #FIFAWorldCup Final Highlights","FIFA","sports",0,0]];
+  var STORE = { session: 'jgtube.v1.session', videos: 'jgtube.v1.videos', feedback: 'jgtube.v1.feedback', history: 'jgtube.v1.history', playlists: 'jgtube.v1.playlists', weights: 'jgtube.v1.weights', curation: 'jgtube.v1.curation', last: 'jgtube.v1.last' };
+
+  /* ════════════════════ 1. 유틸 ════════════════════ */
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (ch) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]; }); }
+  function load(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+  function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function uid(prefix) { return prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function kstDate(offsetDays) { return new Date(Date.now() + 9 * 3600 * 1000 + (offsetDays || 0) * 86400 * 1000).toISOString().slice(0, 10); }
+  function hash32(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function jitter(s) { return (hash32(s) % 1000) / 1000; }
+  function fmtDur(sec) {
+    sec = Math.max(0, Math.round(Number(sec) || 0));
+    if (!sec) return '';
+    var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+    if (h) return h + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+    return m + ':' + String(s).padStart(2, '0');
+  }
+  function fmtViews(n) {
+    n = Number(n) || 0; if (!n) return '';
+    if (n >= 1e8) return (n / 1e8).toFixed(1) + '억회';
+    if (n >= 1e4) return (n / 1e4).toFixed(n >= 1e6 ? 0 : 1) + '만회';
+    return n + '회';
+  }
+  function fmtAgo(iso) {
+    var t = Date.parse(iso); if (!t) return '';
+    var d = Math.max(0, Date.now() - t) / 1000;
+    if (d < 3600) return Math.max(1, Math.round(d / 60)) + '분 전';
+    if (d < 86400) return Math.round(d / 3600) + '시간 전';
+    if (d < 86400 * 30) return Math.round(d / 86400) + '일 전';
+    return new Date(t).toISOString().slice(0, 10);
+  }
+  var toastTimer = null;
+  function toast(msg) {
+    var el = $('#toast'); if (!el) return;
+    el.textContent = msg; el.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2600);
+  }
+
+  /* ════════════════════ 2. 상태 ════════════════════ */
+  var state = {
+    videos: new Map(),
+    feedback: {},
+    history: [],
+    playlists: { queue: [], saved: [] },
+    weights: null,
+    curation: null,
+    session: null,
+    cloud: false,
+    current: null,
+    context: null,        /* { name, list: [ids] } */
+    watch: null,
+    player: null,
+    ytState: 'idle',      /* idle | loading | ready | failed */
+    blocked: {},
+    filterCat: 'all',
+    searchCat: 'all',
+    searchResults: [],
+    lastSearch: '',
+    booting: true,
+    view: 'home'
+  };
+
+  function initStore() {
+    SEED_ROWS.forEach(function (r) {
+      state.videos.set(r[0], { id: r[0], title: r[1], channel: r[2], category: r[3], duration_sec: r[4] || 0, view_count: r[5] || 0, thumbnail: 'https://i.ytimg.com/vi/' + r[0] + '/mqdefault.jpg', source: 'seed' });
+    });
+    var storedVideos = load(STORE.videos, {});
+    Object.keys(storedVideos || {}).forEach(function (id) { if (id && storedVideos[id]) state.videos.set(id, storedVideos[id]); });
+    state.feedback = load(STORE.feedback, {}) || {};
+    state.history = load(STORE.history, []) || [];
+    var pl = load(STORE.playlists, null) || {};
+    state.playlists = { queue: Array.isArray(pl.queue) ? pl.queue.filter(function (id) { return !!id; }) : [], saved: Array.isArray(pl.saved) ? pl.saved.filter(function (id) { return !!id; }) : [] };
+    state.weights = load(STORE.weights, null);
+    state.curation = load(STORE.curation, null);
+    state.session = load(STORE.session, null);
+    state.current = load(STORE.last, null);
+  }
+  function saveCatalog() {
+    var o = {}; state.videos.forEach(function (v, id) { o[id] = v; });
+    save(STORE.videos, o);
+  }
+  function savePlaylists() { save(STORE.playlists, state.playlists); saveWeightsLocal(); }
+  function saveWeightsLocal() {
+    var prof = evaluateProfile();
+    var w = { categoryWeights: prof.categoryWeights, updated_at: new Date().toISOString() };
+    state.weights = w; save(STORE.weights, w);
+    return prof;
+  }
+  function vById(id) { return state.videos.get(id) || null; }
+  function queueItems() { return state.playlists.queue.map(vById).filter(Boolean); }
+  function savedItems() { return state.playlists.saved.map(vById).filter(Boolean); }
+
+  /* ════════════════════ 3. 취향 프로필 · 추천 엔진 ════════════════════ */
+  function normMap(m) {
+    var sum = 0; CAT_IDS.forEach(function (c) { sum += Math.max(0, Number(m[c]) || 0); });
+    if (sum <= 0) { var d = {}; CAT_IDS.forEach(function (c) { d[c] = DEFAULT_SEED[c]; }); return d; }
+    var out = {}; CAT_IDS.forEach(function (c) { out[c] = Math.max(0, Number(m[c]) || 0) / sum; });
+    return out;
+  }
+  function evaluateProfile() {
+    var like = {}, dislike = {}, notInt = {}, savedByCat = {}, recentCount = {};
+    var savedSet = {}, queueSet = {};
+    state.playlists.saved.forEach(function (id) { savedSet[id] = true; var v = vById(id); if (v) savedByCat[v.category] = (savedByCat[v.category] || 0) + 1; });
+    state.playlists.queue.forEach(function (id) { queueSet[id] = true; });
+    var recentFrom = Date.now() - RECENT_DAYS * 86400 * 1000;
+    Object.keys(state.feedback).forEach(function (id) {
+      var r = state.feedback[id]; var v = vById(id); if (!v) return;
+      var c = v.category;
+      if (r === 'like') like[c] = (like[c] || 0) + 1;
+      else if (r === 'dislike') dislike[c] = (dislike[c] || 0) + 1;
+      else if (r === 'not_interested') notInt[c] = (notInt[c] || 0) + 1;
+    });
+    var compSum = {}, compN = {}, completedRecent = {};
+    var totalWatchSec = 0, pctSum = 0, today = kstDate();
+    state.history.forEach(function (h) {
+      var c = h.category; if (!CAT_MAP[c]) return;
+      var pct = Math.max(0, Math.min(100, Number(h.completion_pct) || 0));
+      compSum[c] = (compSum[c] || 0) + pct; compN[c] = (compN[c] || 0) + 1;
+      totalWatchSec += Number(h.watched_sec) || 0; pctSum += pct;
+      if (Date.parse(h.started_at) >= recentFrom) {
+        recentCount[c] = (recentCount[c] || 0) + 1;
+        if (pct >= 85) completedRecent[h.video_id] = true;
+      }
+    });
+    Object.keys(state.feedback).forEach(function (id) {
+      var v = vById(id); if (!v) return;
+      var h = state.history.find(function (x) { return x.video_id === id; });
+      if (h && Date.parse(h.started_at) >= recentFrom) { /* counted via history */ }
+    });
+    var seedRaw = {};
+    CAT_IDS.forEach(function (c) { seedRaw[c] = Math.max(0.01, Number((state.weights && state.weights.seedWeights && state.weights.seedWeights[c]) || DEFAULT_SEED[c])); });
+    var seedWeights = normMap(seedRaw);
+    var learnedRaw = {};
+    CAT_IDS.forEach(function (c) {
+      learnedRaw[c] = Math.max(0.05, (seedWeights[c] || 0.1) + 0.5 * (like[c] || 0) + 0.25 * (savedByCat[c] || 0) - 0.5 * (dislike[c] || 0) - 0.8 * (notInt[c] || 0));
+    });
+    var categoryWeights = normMap(learnedRaw);
+    var maxW = 0; CAT_IDS.forEach(function (c) { maxW = Math.max(maxW, categoryWeights[c] || 0); });
+    var completionAvg = {};
+    CAT_IDS.forEach(function (c) { completionAvg[c] = compN[c] ? (compSum[c] / compN[c]) / 100 : 0.5; });
+    var recentTotal = 0; Object.keys(recentCount).forEach(function (k) { recentTotal += recentCount[k]; });
+    var recentShare = {};
+    CAT_IDS.forEach(function (c) { recentShare[c] = recentTotal ? ((recentCount[c] || 0) / recentTotal) : categoryWeights[c]; });
+    return {
+      like: like, dislike: dislike, notInt: notInt, savedByCat: savedByCat, savedSet: savedSet, queueSet: queueSet,
+      recentCount: recentCount, recentTotal: recentTotal, recentFrom: recentFrom, completedRecent: completedRecent,
+      compSum: compSum, compN: compN, completionAvg: completionAvg,
+      totalWatchSec: totalWatchSec, pctSum: pctSum,
+      seedWeights: seedWeights, categoryWeights: categoryWeights, maxW: maxW, recentShare: recentShare,
+      totalWatched: state.history.length, avgCompletionPct: state.history.length ? +(pctSum / state.history.length).toFixed(1) : 0,
+      likes: Object.keys(state.feedback).filter(function (k) { return state.feedback[k] === 'like'; }).length,
+      dislikes: Object.keys(state.feedback).filter(function (k) { return state.feedback[k] === 'dislike'; }).length,
+      notInterested: Object.keys(state.feedback).filter(function (k) { return state.feedback[k] === 'not_interested'; }).length,
+      saved: state.playlists.saved.length,
+      today: today
+    };
+  }
+  function computeCurationLocal() {
+    var prof = evaluateProfile();
+    var date = kstDate();
+    var scored = [];
+    state.videos.forEach(function (v) {
+      var cat = v.category; if (!CAT_MAP[cat]) return;
+      var reaction = state.feedback[v.id];
+      if (reaction === 'dislike' || reaction === 'not_interested') return;
+      if (prof.completedRecent[v.id]) return;
+      var interest = prof.categoryWeights[cat] || 0.05;
+      var completion = prof.completionAvg[cat] == null ? 0.5 : prof.completionAvg[cat];
+      var affRaw = ((prof.like[cat] || 0) * 1.0 + (prof.savedByCat[cat] || 0) * 0.6 - (prof.dislike[cat] || 0) * 0.8 - (prof.notInt[cat] || 0) * 1.2) / 2;
+      var affinity = (Math.tanh(affRaw) + 1) / 2;
+      var recent = prof.recentShare[cat] == null ? interest : prof.recentShare[cat];
+      var exploreBase = prof.maxW > 0 ? Math.max(0, 1 - interest / prof.maxW) : 0.5;
+      var explore = Math.max(0, Math.min(1, exploreBase + jitter(v.id + date) * 0.25));
+      var score = 0.30 * interest + 0.25 * completion + 0.20 * affinity + 0.15 * recent + 0.10 * explore;
+      if (reaction === 'like') score += 0.12;
+      if (prof.savedSet[v.id]) score += 0.08;
+      if (prof.queueSet[v.id]) score += 0.04;
+      score += Math.min(0.03, (Math.log10((Number(v.view_count) || 0) + 1) / 10) * 0.03);
+      score += jitter(v.id + date) * 0.02;
+      score = Math.max(0, Math.min(1, score));
+      var dur = Number(v.duration_sec) || 0;
+      var lenPen = dur > 3600 ? 0.06 : dur > 1800 ? 0.03 : 0;
+      scored.push({ v: v, score: score, play_score: score - lenPen, factors: { interest: +interest.toFixed(3), completion: +completion.toFixed(3), feedback: +affinity.toFixed(3), recent: +recent.toFixed(3), explore: +explore.toFixed(3) } });
+    });
+    scored.sort(function (a, b) { return b.score - a.score; });
+    var picked = [], pickedIds = {}, perCat = {};
+    CAT_IDS.forEach(function (c) { perCat[c] = 0; });
+    CAT_IDS.forEach(function (c) {
+      for (var i = 0; i < scored.length; i++) { if (scored[i].v.category === c && !pickedIds[scored[i].v.id]) { picked.push(scored[i]); pickedIds[scored[i].v.id] = true; perCat[c]++; break; } }
+    });
+    scored.forEach(function (s) { if (picked.length < TARGET_COUNT && !pickedIds[s.v.id] && perCat[s.v.category] < MAX_PER_CAT) { picked.push(s); pickedIds[s.v.id] = true; perCat[s.v.category]++; } });
+    scored.forEach(function (s) { if (picked.length < TARGET_COUNT && !pickedIds[s.v.id]) { picked.push(s); pickedIds[s.v.id] = true; } });
+    picked.sort(function (a, b) { return b.play_score - a.play_score; });
+    var learned = state.history.length > 0 || Object.keys(state.feedback).length > 0;
+    var items = picked.map(function (s, i) {
+      var v = s.v;
+      return { id: v.id, title: v.title, channel: v.channel, thumbnail: v.thumbnail, category: v.category, duration_sec: Number(v.duration_sec) || 0, view_count: Number(v.view_count) || 0, order: i + 1, score: +s.score.toFixed(4), matchPct: Math.round(s.score * 100), reason: learned ? '취향 학습 반영' : '초기 큐레이션 시드', factors: s.factors };
+    });
+    return { date: date, items: items, source: 'local', generatedAt: new Date().toISOString() };
+  }
+  function recomputeCuration() {
+    var cur = computeCurationLocal();
+    state.curation = cur; save(STORE.curation, cur);
+    saveWeightsLocal();
+    renderHome(); renderDashboard();
+    if (state.cloud) { pushWeightsCloud(); }
+  }
+
+  /* ════════════════════ 4. 렌더 ════════════════════ */
+  function catLabel(id) { return CAT_MAP[id] ? CAT_MAP[id].label : (id || 'OTHER').toUpperCase(); }
+  function thumbHtml(v, cls) {
+    return '<div class="' + (cls || 'vthumb') + '"><img loading="lazy" alt="" src="' + esc(v.thumbnail || ('https://i.ytimg.com/vi/' + v.id + '/mqdefault.jpg')) + '" onerror="this.style.display=\'none\';var f=this.parentNode.querySelector(\'.fallback\');if(f)f.style.display=\'grid\'"><span class="fallback" style="display:none">' + esc(catLabel(v.category)) + '</span></div>';
+  }
+  function renderSyncChip() {
+    var chip = $('#btn-auth'), label = $('#sync-label');
+    if (state.cloud && state.session) { chip.classList.add('on'); label.textContent = 'SYNCED'; chip.setAttribute('aria-label', '동기화됨 · 계정 메뉴'); }
+    else { chip.classList.remove('on'); label.textContent = 'LOCAL'; chip.setAttribute('aria-label', '로컬 모드 · 로그인'); }
+  }
+  function renderStage() {
+    var cur = state.current;
+    var bg = $('#stage-bg'), cat = $('#stage-cat'), title = $('#stage-title'), sub = $('#stage-sub'), playBtn = $('#btn-play');
+    var recs = state.curation && state.curation.items ? state.curation.items : [];
+    var show = cur || recs[0] || null;
+    if (!show) { title.textContent = '추천 영상을 불러오는 중…'; return; }
+    if (cur) {
+      cat.textContent = catLabel(cur.category);
+      title.textContent = cur.title;
+      sub.textContent = (cur.channel || '') + (cur.category ? ' · ' + (CAT_MAP[cur.category] ? CAT_MAP[cur.category].full : cur.category) : '');
+      bg.style.backgroundImage = 'url("' + (cur.thumbnail || ('https://i.ytimg.com/vi/' + cur.id + '/hqdefault.jpg')) + '")';
+    } else {
+      cat.textContent = catLabel(show.category);
+      title.textContent = show.title;
+      sub.textContent = '오늘의 추천 1위 · ' + (show.channel || '') + ' — 재생 버튼을 누르면 시작합니다';
+      bg.style.backgroundImage = 'url("' + (show.thumbnail || ('https://i.ytimg.com/vi/' + show.id + '/hqdefault.jpg')) + '")';
+    }
+    var playing = state.watch && !state.watch.finalized && state.player;
+    $('#stage-poster').classList.toggle('hidden', !!playing);
+    $('#stage-player').classList.toggle('hidden', !playing);
+    if (playBtn) playBtn.classList.toggle('loading', state.ytState === 'loading');
+  }
+  function renderNowActions() {
+    var v = state.current;
+    var fb = v ? state.feedback[v.id] : null;
+    $$('#now-actions .act').forEach(function (b) {
+      var act = b.getAttribute('data-act');
+      b.classList.toggle('on', (act === 'like' && fb === 'like') || (act === 'dislike' && fb === 'dislike') || (act === 'not_interested' && fb === 'not_interested') || (act === 'save' && v && state.playlists.saved.indexOf(v.id) >= 0) || (act === 'queue' && v && state.playlists.queue.indexOf(v.id) >= 0));
+      if (act === 'like' || act === 'dislike' || act === 'save') b.setAttribute('aria-pressed', b.classList.contains('on') ? 'true' : 'false');
+    });
+    var st = $('#now-status'), meta = $('#now-meta');
+    if (state.watch && state.watch.video && !state.watch.finalized && state.player) {
+      var dur = state.watch.duration || (state.watch.video.duration_sec || 0);
+      st.textContent = '재생 중 · 시청 완료율 ' + (dur ? Math.min(100, Math.round(state.watch.maxPos / dur * 100)) + '%' : '측정 중');
+      meta.textContent = (state.watch.video.channel || '') + (dur ? ' · ' + fmtDur(dur) : '');
+    } else if (v) {
+      st.textContent = '선택됨';
+      meta.textContent = (v.channel || '') + (v.duration_sec ? ' · ' + fmtDur(v.duration_sec) : '');
+    } else {
+      st.textContent = '대기 중';
+      meta.textContent = '추천 영상을 누르면 유튜브 공식 플레이어로 재생됩니다';
+    }
+  }
+  function renderChips() {
+    var html = '<button class="chip" type="button" role="tab" data-cat="all" aria-selected="' + (state.filterCat === 'all') + '">전체</button>';
+    CATS.forEach(function (c) {
+      html += '<button class="chip" type="button" role="tab" data-cat="' + c.id + '" aria-selected="' + (state.filterCat === c.id) + '">' + esc(c.label) + '</button>';
+    });
+    $('#cat-chips').innerHTML = html;
+    var sh = '<button class="chip" type="button" data-scat="all" aria-selected="' + (state.searchCat === 'all') + '">전체</button>';
+    CATS.forEach(function (c) { sh += '<button class="chip" type="button" data-scat="' + c.id + '" aria-selected="' + (state.searchCat === c.id) + '">' + esc(c.label) + '</button>'; });
+    $('#search-cats').innerHTML = sh;
+  }
+  function renderHome() {
+    var items = state.curation && state.curation.items ? state.curation.items : [];
+    $('#rec-count').textContent = String(items.length);
+    var list = items.filter(function (it) { return state.filterCat === 'all' || it.category === state.filterCat; });
+    var html = '';
+    list.forEach(function (it) {
+      var isNow = state.current && state.current.id === it.id;
+      var dur = fmtDur(it.duration_sec);
+      var views = fmtViews(it.view_count);
+      html += '<li><div class="vcard' + (isNow ? ' now' : '') + '" role="button" tabindex="0" data-play="' + esc(it.id) + '" data-ctx="rec">' +
+        '<div class="vthumb"><img loading="lazy" alt="" src="' + esc(it.thumbnail) + '" onerror="this.style.display=\'none\';var f=this.parentNode.querySelector(\'.fallback\');if(f)f.style.display=\'grid\'"><span class="fallback" style="display:none">' + esc(catLabel(it.category)) + '</span>' +
+        '<span class="vmatch">' + (it.matchPct != null ? it.matchPct + '%' : 'AI') + '</span>' +
+        '<span class="vorder">' + esc(it.order) + '</span>' +
+        (dur ? '<span class="vbadge">' + dur + '</span>' : '') + '</div>' +
+        '<div class="vbody"><p class="vtitle">' + esc(it.title) + '</p>' +
+        '<div class="vmeta"><span class="cc">' + esc(catLabel(it.category)) + '</span><span class="sep">·</span><span>' + esc(it.channel || '') + '</span>' + (views ? '<span class="sep">·</span><span>' + views + '</span>' : '') + '</div>' +
+        '<div class="vreason"><i class="dot" aria-hidden="true"></i>' + esc(it.reason || '취향 학습 반영') + ' · 관심 ' + Math.round((it.factors ? it.factors.interest : 0) * 100) + '%</div>' +
+        '</div></div></li>';
+    });
+    if (!list.length) html = '<li><div class="empty">이 분야의 추천 후보가 아직 없습니다. 다른 분야를 보거나 로그인 후 YouTube 검색으로 채워 보세요.</div></li>';
+    $('#rec-list').innerHTML = html;
+    renderStage(); renderNowActions();
+  }
+  function renderQueue() {
+    var q = queueItems(), s = savedItems();
+    $('#queue-count').textContent = String(q.length);
+    $('#saved-count').textContent = String(s.length);
+    var html = '';
+    q.forEach(function (v, i) {
+      html += '<li class="row"><div class="row-th">' + thumbHtml(v, '') + '</div>' +
+        '<div class="row-main"><span class="t">' + esc(v.title) + '</span><span class="m"><b>' + esc(catLabel(v.category)) + '</b>' + (v.duration_sec ? ' · ' + fmtDur(v.duration_sec) : '') + ' · ' + (i === 0 ? '다음 재생' : (i + 1) + '번째') + '</span></div>' +
+        '<div class="row-ops"><button class="mini-btn play" type="button" data-qplay="' + esc(v.id) + '" aria-label="바로 재생">▶</button>' +
+        '<div class="row-ops-inline"><button class="mini-btn" type="button" data-qmove="' + esc(v.id) + '" data-dir="-1" aria-label="위로">▲</button><button class="mini-btn" type="button" data-qmove="' + esc(v.id) + '" data-dir="1" aria-label="아래로">▼</button>' +
+        '<button class="mini-btn" type="button" data-qdel="' + esc(v.id) + '" aria-label="대기열에서 빼기">✕</button></div></div></li>';
+    });
+    if (!q.length) html = '<li><div class="empty">대기열이 비어 있습니다. 추천 카드나 플레이어 아래 <b>대기열</b> 버튼으로 추가하세요.</div></li>';
+    $('#queue-list').innerHTML = html;
+    var sh = '';
+    s.forEach(function (v) {
+      sh += '<li class="row"><div class="row-th">' + thumbHtml(v, '') + '</div>' +
+        '<div class="row-main"><span class="t">' + esc(v.title) + '</span><span class="m"><b>' + esc(catLabel(v.category)) + '</b> · ' + esc(v.channel || '') + (v.duration_sec ? ' · ' + fmtDur(v.duration_sec) : '') + '</span></div>' +
+        '<div class="row-ops"><button class="mini-btn play" type="button" data-qplay="' + esc(v.id) + '" data-ctx="saved" aria-label="재생">▶</button>' +
+        '<button class="mini-btn" type="button" data-unsave="' + esc(v.id) + '" aria-label="저장 해제">✕</button></div></li>';
+    });
+    if (!s.length) sh = '<li><div class="empty">저장한 영상이 없습니다. 플레이어 아래 <b>저장</b> 버튼으로 담아 두세요.</div></li>';
+    $('#saved-list').innerHTML = sh;
+  }
+  function barRow(label, pct, valText) {
+    return '<div class="bar-row"><span class="lbl">' + esc(label) + '</span><span class="bar-track"><i style="width:' + Math.max(2, Math.round(pct * 100)) + '%"></i></span><span class="val">' + esc(valText) + '</span></div>';
+  }
+  function renderDashboard() {
+    var prof = evaluateProfile();
+    var mins = Math.round(prof.totalWatchSec / 60);
+    $('#stat-grid').innerHTML =
+      '<div class="stat"><div class="k">총 시청 영상</div><div class="v">' + prof.totalWatched + '<small>편</small></div></div>' +
+      '<div class="stat"><div class="k">평균 시청 완료율</div><div class="v">' + prof.avgCompletionPct + '<small>%</small></div></div>' +
+      '<div class="stat"><div class="k">총 시청 시간</div><div class="v">' + mins + '<small>분</small></div></div>' +
+      '<div class="stat"><div class="k">좋아요 / 저장</div><div class="v">' + prof.likes + '<small>/ ' + prof.saved + '</small></div></div>';
+    $('#dash-sub').textContent = '시청 ' + prof.totalWatched + '편 · 좋아요 ' + prof.likes + ' · 싫어요 ' + prof.dislikes + ' · 관심 없음 ' + prof.notInterested + ' · 저장 ' + prof.saved + ' — 이 데이터로 취향 가중치를 학습합니다.';
+    var bars = '';
+    CATS.forEach(function (c) {
+      var w = prof.categoryWeights[c.id] || 0;
+      bars += barRow(c.full, w, Math.round(w * 100) + '%');
+    });
+    $('#cat-bars').innerHTML = bars;
+    var mr = '';
+    MODEL.forEach(function (m) {
+      mr += '<div class="model-row"><div><div class="n">' + esc(m.name) + '</div><div class="d">' + esc(m.desc) + '</div></div><div class="w">' + m.w + '%</div></div>';
+    });
+    $('#model-rows').innerHTML = mr;
+    /* 최근 7일 시청 활동 */
+    var days = [];
+    for (var i = 6; i >= 0; i--) days.push(kstDate(-i));
+    var cnt = {}; days.forEach(function (d) { cnt[d] = 0; });
+    state.history.forEach(function (h) { var d = String(h.started_at || '').slice(0, 10); if (cnt[d] != null) cnt[d]++; });
+    var maxN = 1; days.forEach(function (d) { maxN = Math.max(maxN, cnt[d]); });
+    var wb = '';
+    days.forEach(function (d) {
+      var h = Math.round((cnt[d] / maxN) * 88) + (cnt[d] ? 8 : 2);
+      wb += '<div class="week-col"><span class="n">' + (cnt[d] ? cnt[d] : '') + '</span><span class="bar" style="height:' + h + 'px"></span><span class="d">' + d.slice(5).replace('-', '/') + '</span></div>';
+    });
+    $('#week-bars').innerHTML = wb;
+    var recent = state.history.slice(0, 5);
+    var rh = '';
+    recent.forEach(function (h) {
+      var v = vById(h.video_id) || { id: h.video_id, title: h.title, category: h.category, channel: h.channel };
+      rh += '<li class="row"><div class="row-th">' + thumbHtml(v, '') + '</div><div class="row-main"><span class="t">' + esc(h.title || v.title) + '</span>' +
+        '<span class="m"><b>' + esc(catLabel(h.category)) + '</b> · 완료율 ' + Number(h.completion_pct || 0) + '% · ' + esc(fmtAgo(h.started_at)) + '</span>' +
+        '<span class="bar-track" style="height:6px"><i style="width:' + Math.min(100, Number(h.completion_pct || 0)) + '%"></i></span></div></li>';
+    });
+    if (!rh) rh = '<li><div class="empty">아직 시청 기록이 없습니다.</div></li>';
+    $('#dash-recent').innerHTML = rh;
+  }
+  function renderHistory() {
+    var hs = state.history;
+    $('#hist-sub').textContent = hs.length ? ('총 ' + hs.length + '건 · 최근 시청부터 표시 · 완료율 85% 이상을 "완료"로 기록합니다.') : '아직 시청 기록이 없습니다. 영상을 끝까지 보면 완료율이 기록됩니다.';
+    var html = '';
+    hs.forEach(function (h) {
+      var v = vById(h.video_id) || { id: h.video_id, title: h.title, category: h.category, channel: h.channel, thumbnail: h.thumbnail };
+      var fb = state.feedback[h.video_id] || '';
+      html += '<li class="row"><div class="row-th">' + thumbHtml(v, '') + '</div>' +
+        '<div class="row-main"><span class="t">' + esc(h.title || v.title) + '</span>' +
+        '<span class="m"><b>' + esc(catLabel(h.category)) + '</b> · 완료율 ' + Number(h.completion_pct || 0) + '%' + (h.completed ? ' ✓' : '') + ' · ' + esc(fmtAgo(h.started_at)) + (fb ? ' · ' + (fb === 'like' ? '좋아요' : fb === 'dislike' ? '싫어요' : '관심 없음') : '') + '</span>' +
+        '<span class="bar-track" style="height:6px"><i style="width:' + Math.min(100, Number(h.completion_pct || 0)) + '%"></i></span></div>' +
+        '<div class="row-ops"><button class="mini-btn play" type="button" data-play="' + esc(h.video_id) + '" data-ctx="history" aria-label="다시 재생">▶</button></div></li>';
+    });
+    if (!html) html = '<li><div class="empty">아직 시청 기록이 없습니다. 추천 영상을 눌러 재생해 보세요.</div></li>';
+    $('#history-list').innerHTML = html;
+  }
+  function renderSearch() {
+    var q = state.searchResults;
+    var html = '';
+    q.forEach(function (it) {
+      var v = vById(it.id) || it;
+      var dur = fmtDur(v.duration_sec);
+      html += '<li><div class="vcard" role="button" tabindex="0" data-play="' + esc(it.id) + '" data-ctx="search">' +
+        '<div class="vthumb"><img loading="lazy" alt="" src="' + esc(v.thumbnail) + '" onerror="this.style.display=\'none\';var f=this.parentNode.querySelector(\'.fallback\');if(f)f.style.display=\'grid\'"><span class="fallback" style="display:none">' + esc(catLabel(v.category)) + '</span>' +
+        (dur ? '<span class="vbadge">' + dur + '</span>' : '') + '</div>' +
+        '<div class="vbody"><p class="vtitle">' + esc(v.title) + '</p>' +
+        '<div class="vmeta"><span class="cc">' + esc(catLabel(v.category)) + '</span><span class="sep">·</span><span>' + esc(v.channel || '') + '</span>' + (fmtViews(v.view_count) ? '<span class="sep">·</span><span>' + fmtViews(v.view_count) + '</span>' : '') + '</div></div></div></li>';
+    });
+    if (!html) html = '<li><div class="empty">' + (state.lastSearch ? '검색 결과가 없습니다.' : '검색어를 입력해 보세요.') + '</div></li>';
+    $('#search-list').innerHTML = html;
+  }
+
+  /* ════════════════════ 5. 내비게이션 ════════════════════ */
+  var VIEW_TITLES = { home: '홈', search: '검색', queue: '대기열', dashboard: '취향', history: '기록' };
+  function applyView(view) {
+    state.view = view;
+    ['home', 'search', 'queue', 'dashboard', 'history'].forEach(function (v) {
+      var el = $('#view-' + v); if (el) el.classList.toggle('hidden', v !== view);
+    });
+    /* 홈이 아닌 화면에서는 소개 배너를 숨기고, 재생 중일 때만 플레이어를 남긴다 */
+    var hero = document.querySelector('.hero-card');
+    if (hero) hero.classList.toggle('hidden', view !== 'home');
+    var pc = $('#player-card');
+    var playingNow = !!(state.watch && !state.watch.finalized && state.player);
+    if (pc) pc.classList.toggle('hidden', view !== 'home' && !playingNow);
+    $$('.nav-btn[data-nav]').forEach(function (b) { if (b.getAttribute('data-nav') === view) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    if (view === 'dashboard') renderDashboard();
+    if (view === 'history') renderHistory();
+    if (view === 'queue') renderQueue();
+    if (view === 'search') renderSearch();
+    if (view === 'home') renderHome();
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+  function curStackDepth() { return (history.state && history.state.jgt && history.state.jgt.depth) || 0; }
+  function navTo(view, opts) {
+    opts = opts || {};
+    if (!VIEW_TITLES[view]) return;
+    if (view === state.view) return;
+    try {
+      if (opts.replace) history.replaceState({ jgt: { view: view, depth: 0 } }, '', '#' + view);
+      else history.pushState({ jgt: { view: view, depth: curStackDepth() + 1 } }, '', '#' + view);
+    } catch (e) {}
+    applyView(view);
+  }
+  function goHomeTop() {
+    /* 헤더 ▶ + JG:TUBE 로고 → 홈 이동 + 맨 위로 */
+    if (state.view !== 'home') navTo('home');
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
+  }
+  function goPortal() {
+    /* 최상단 홈(stack.length <= 1)에서만 포털(JuGu 대문)로 이동 */
+    if (location.protocol.indexOf('http') === 0) { location.href = '../'; }
+    else { toast('최상위 화면입니다 — 포털로 돌아갑니다'); }
+  }
+  function backAction() {
+    if (!$('#auth-modal').classList.contains('hidden')) { closeAuth(); return; }
+    if (fs.active) { fsExit(false); return; }
+    var stHistory = history.state && history.state.jgt;
+    var depth = (stHistory && stHistory.depth) || 0;
+    if (depth > 0) { try { history.back(); return; } catch (e) {} }
+    /* 엣지: 최상단(depth 0)이면서 홈이 아니면 포털이 아니라 홈으로 복귀 */
+    if (state.view !== 'home') {
+      try { history.replaceState({ jgt: { view: 'home', depth: 0 } }, '', '#home'); } catch (e) {}
+      applyView('home');
+      return;
+    }
+    goPortal();
+  }
+  window.addEventListener('popstate', function (e) {
+    var st = e.state && e.state.jgt;
+    /* 전체화면·가로 확장 중 뒤로가기 → 뷰를 바꾸지 않고 전체화면만 종료 */
+    if (fs.active) {
+      fsExit(true);
+      if (st && !st.fs && st.view === state.view) return;
+    }
+    if (st && st.fs) return;      /* 전체화면용 히스토리 항목 — 뷰 변경 없음 */
+    if (fsSuppressPop) {
+      fsSuppressPop = false;
+      if (st && st.view === state.view) return;
+    }
+    applyView(st && st.view ? st.view : 'home');
+  });
+
+  /* ════════════════════ 6. 플레이어 (YouTube IFrame Player API) ════════════════════ */
+  var ytCallbacks = [];
+  function ensureYT(cb) {
+    if (window.YT && window.YT.Player) { state.ytState = 'ready'; return cb(null); }
+    if (state.ytState === 'failed') return cb(new Error('yt_unavailable'));
+    ytCallbacks.push(cb);
+    if (state.ytState === 'loading') return;
+    state.ytState = 'loading';
+    var s = document.createElement('script');
+    s.src = 'https://www.youtube.com/iframe_api';
+    s.async = true;
+    s.onerror = function () {
+      state.ytState = 'failed';
+      var cbs = ytCallbacks.splice(0); cbs.forEach(function (f) { try { f(new Error('yt_unavailable')); } catch (e) {} });
+    };
+    document.head.appendChild(s);
+    window.onYouTubeIframeAPIReady = function () {
+      state.ytState = 'ready';
+      var cbs = ytCallbacks.splice(0); cbs.forEach(function (f) { try { f(null); } catch (e) {} });
+    };
+    setTimeout(function () {
+      if (state.ytState === 'loading') {
+        state.ytState = 'failed';
+        var cbs = ytCallbacks.splice(0); cbs.forEach(function (f) { try { f(new Error('yt_timeout')); } catch (e) {} });
+      }
+    }, 9000);
+  }
+  var tickTimer = null;
+  function startTicker() {
+    if (tickTimer) return;
+    tickTimer = setInterval(function () {
+      if (!state.player || !state.watch || state.watch.finalized) return;
+      var pos = 0, dur = 0;
+      try { pos = state.player.getCurrentTime ? state.player.getCurrentTime() : 0; dur = state.player.getDuration ? state.player.getDuration() : 0; } catch (e) {}
+      if (!dur) dur = state.watch.duration || 0;
+      if (dur && state.watch.video && !state.watch.video.duration_sec) {
+        state.watch.video.duration_sec = Math.round(dur);
+        saveCatalog();
+      }
+      state.watch.duration = dur || state.watch.duration;
+      if (pos > state.watch.maxPos) state.watch.maxPos = pos;
+      var pct = dur ? Math.min(100, (pos / dur) * 100) : 0;
+      $('#now-progress').style.width = pct.toFixed(1) + '%';
+      renderNowActions();
+    }, 1000);
+  }
+  function stopTicker() { if (tickTimer) { clearInterval(tickTimer); tickTimer = null; } }
+  function onPlayerState(e) {
+    var YTS = window.YT && window.YT.PlayerState ? window.YT.PlayerState : { ENDED: 0, PLAYING: 1, PAUSED: 2, BUFFERING: 3, CUED: 5 };
+    var st = e && e.data;
+    if (st === YTS.PLAYING) {
+      startTicker();
+      var stEl = $('#now-status');
+      if (state.watch && !state.watch.finalized) {
+        var dur = state.watch.duration || 0;
+        stEl.textContent = '재생 중 · 시청 완료율 ' + (dur ? Math.min(100, Math.round(state.watch.maxPos / dur * 100)) + '%' : '측정 중');
+      }
+    } else if (st === YTS.PAUSED) {
+      stopTicker();
+      if (state.watch && !state.watch.finalized) {
+        var d2 = state.watch.duration || 0;
+        $('#now-status').textContent = '일시정지 · 완료율 ' + (d2 ? Math.min(100, Math.round(state.watch.maxPos / d2 * 100)) + '%' : '0%');
+      }
+    } else if (st === YTS.ENDED) {
+      stopTicker();
+      finalizeWatch(true);
+      setTimeout(function () { nextVideo('ended'); }, 350);
+    } else if (st === YTS.CUED) {
+      $('#now-status').textContent = '재생 준비됨';
+    }
+  }
+  function onPlayerError(e) {
+    var code = e && e.data ? e.data : 0;
+    if (state.current) state.blocked[state.current.id] = true;
+    stopTicker();
+    toast('재생할 수 없는 영상입니다 (오류 ' + code + ') — 다음 영상으로 넘어갑니다');
+    setTimeout(function () { nextVideo('error'); }, 1100);
+  }
+  function scrollToPlayer(smooth) {
+    /* 카드 클릭 시 #player-card 가 상단 sticky 헤더에 가리지 않고 보이도록 부드럽게 스크롤 */
+    var pc = $('#player-card'); if (!pc) return;
+    try {
+      var tb = document.querySelector('.topbar');
+      var off = (tb ? tb.getBoundingClientRect().height : 0) + 6;
+      var y = Math.max(0, Math.round((window.pageYOffset || document.documentElement.scrollTop || 0) + pc.getBoundingClientRect().top - off));
+      if (smooth === false) window.scrollTo(0, y);
+      else window.scrollTo({ top: y, behavior: 'smooth' });
+    } catch (e) {}
+  }
+  function configurePlayerFrame() {
+    /* YouTube IFrame: 전체화면·가로 확대 권한 보장 (allowfullscreen + allow) */
+    var fr = null;
+    try { fr = state.player && state.player.getIframe ? state.player.getIframe() : null; } catch (e) {}
+    if (!fr) fr = document.querySelector('#stage-player iframe');
+    if (!fr) return;
+    fr.setAttribute('allowfullscreen', '');
+    fr.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture; fullscreen');
+    if (!fr.getAttribute('title')) fr.setAttribute('title', 'YouTube 영상 플레이어');
+  }
+  function ensurePlayer(video, autoplay) {
+    return new Promise(function (resolve, reject) {
+      ensureYT(function (err) {
+        if (err) return reject(err);
+        try {
+          if (!state.player) {
+            state.player = new window.YT.Player('yt-player', {
+              width: '100%', height: '100%', videoId: video.id,
+              playerVars: { autoplay: autoplay ? 1 : 0, playsinline: 1, rel: 0, modestbranding: 1, controls: 1, enablejsapi: 1, iv_load_policy: 3, fs: 1, origin: (location.protocol.indexOf('http') === 0 ? location.origin : undefined) },
+              events: {
+                onReady: function (ev) { configurePlayerFrame(); if (autoplay) { try { ev.target.playVideo(); } catch (e) {} } resolve(); },
+                onStateChange: onPlayerState,
+                onError: onPlayerError
+              }
+            });
+            setTimeout(configurePlayerFrame, 0);
+          } else {
+            state.player.loadVideoById(video.id);
+            configurePlayerFrame();
+            if (!autoplay) { try { state.player.pauseVideo(); } catch (e) {} }
+            resolve();
+          }
+        } catch (e) { reject(e); }
+      });
+    });
+  }
+  function playVideo(video, opts) {
+    opts = opts || {};
+    if (!video) return;
+    if (state.current && state.watch && !state.watch.finalized) finalizeWatch(false);
+    stopTicker();
+    state.current = video;
+    save(STORE.last, { id: video.id });
+    var pcEl = $('#player-card'); if (pcEl) pcEl.classList.remove('hidden');
+    state.watch = { video: video, startedAt: Date.now(), maxPos: 0, duration: Number(video.duration_sec) || 0, finalized: false, context: opts.context || 'recommendation' };
+    state.blocked = state.blocked || {};
+    if (opts.list) state.context = { name: opts.context || 'recommendation', list: opts.list.slice() };
+    /* 로컬 저장소에 영상이 없으면(검색 결과) 추가 */
+    if (!state.videos.has(video.id)) { state.videos.set(video.id, video); saveCatalog(); }
+    renderStage(); renderNowActions(); renderHome();
+    $('#now-progress').style.width = '0%';
+    if (!fs.active) scrollToPlayer(true);
+    ensurePlayer(video, opts.autoplay !== false).then(function () {
+      configurePlayerFrame();
+      renderStage(); renderNowActions();
+      if (state.cloud) upsertVideoCloud(video);
+    }).catch(function () {
+      state.watch = null;
+      renderStage(); renderNowActions();
+      toast('YouTube 플레이어를 불러오지 못했습니다. 이 화면(미니앱 등)에서는 외부 재생이 막혀 있을 수 있어요. 브라우저(GitHub Pages)에서 열거나 YouTube에서 보세요.');
+    });
+  }
+  function finalizeWatch(endedAtEnd) {
+    var w = state.watch; if (!w || w.finalized) return;
+    w.finalized = true;
+    stopTicker();
+    if (state.view !== 'home') { var pcEl = $('#player-card'); if (pcEl) pcEl.classList.add('hidden'); }
+    var dur = Math.round(w.duration || w.video.duration_sec || 0);
+    var watched = endedAtEnd ? dur : Math.round(w.maxPos);
+    if (watched < 3 && !endedAtEnd) return;
+    var pct = dur ? Math.min(100, Math.round((watched / dur) * 1000) / 10) : (endedAtEnd ? 100 : 0);
+    var rec = {
+      id: uid('w'), video_id: w.video.id, title: w.video.title, channel: w.video.channel || '', category: w.video.category,
+      thumbnail: w.video.thumbnail, started_at: new Date(w.startedAt).toISOString(), ended_at: new Date().toISOString(),
+      watched_sec: watched, duration_sec: dur, completion_pct: pct, completed: !!endedAtEnd || pct >= 85, context: w.context || 'recommendation'
+    };
+    state.history.unshift(rec);
+    if (state.history.length > 300) state.history.length = 300;
+    save(STORE.history, state.history);
+    if (state.cloud) pushHistoryCloud(rec);
+    recomputeCuration();
+    if (state.view === 'history') renderHistory();
+  }
+  function nextVideo(reason) {
+    var guard = 0;
+    while (guard++ < 12) {
+      var nxt = null;
+      /* 1) 대기열 우선 */
+      while (state.playlists.queue.length) {
+        var qid = state.playlists.queue.shift();
+        savePlaylists();
+        var qv = vById(qid);
+        if (qv && !state.blocked[qv.id]) { nxt = qv; break; }
+      }
+      if (!nxt && state.context && state.context.list && state.current) {
+        var list = state.context.list, i = list.indexOf(state.current.id);
+        for (var j = i + 1; j < list.length; j++) {
+          if (state.blocked[list[j]]) continue;
+          if (state.feedback[list[j]] === 'dislike' || state.feedback[list[j]] === 'not_interested') continue;
+          var cv = vById(list[j]); if (cv) { nxt = cv; break; }
+        }
+      }
+      if (!nxt) { toast('재생할 다음 영상이 없습니다'); return; }
+      playVideo(nxt, { autoplay: true, context: state.context ? state.context.name : 'recommendation', list: state.context ? state.context.list : undefined });
+      return;
+    }
+  }
+
+  /* ════════════════════ 6-b. 전체화면 · 가로 확장 플레이어 ════════════════════ */
+  var fs = { active: false, rotated: false, native: false, fallback: false };
+  var fsSuppressPop = false;
+  var FS_ICON_IN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+  var FS_ICON_OUT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
+  function syncFsUI() {
+    var btn = $('#btn-fs'), pc = $('#player-card');
+    if (btn) {
+      btn.innerHTML = fs.active ? FS_ICON_OUT : FS_ICON_IN;
+      btn.setAttribute('aria-pressed', fs.active ? 'true' : 'false');
+      btn.setAttribute('aria-label', fs.active ? '전체화면 · 가로 확대 종료' : '전체화면 · 가로 확대');
+    }
+    if (pc) {
+      pc.classList.toggle('fs-active', !!fs.active);
+      pc.classList.toggle('fs-rotate', !!(fs.active && fs.rotated));
+    }
+    document.documentElement.classList.toggle('fs-lock', !!fs.active);
+  }
+  function fsApplyRotation() {
+    if (!fs.active) return;
+    /* 가로 고정이 막힌 폴백에서 세로 화면이면 90° 회전(100vw×100vh 가로 확장), 가로 화면이면 회전 해제 */
+    fs.rotated = !!(fs.fallback && window.innerHeight > window.innerWidth);
+    syncFsUI();
+  }
+  function fsEnter() {
+    if (fs.active) return;
+    var pc = $('#player-card'); if (!pc) return;
+    pc.classList.remove('hidden');
+    fs.active = true; fs.rotated = false; fs.native = false; fs.fallback = false;
+    syncFsUI();
+    /* 뒤로가기(popstate/폰 back)로 깔끔히 종료되도록 히스토리 항목 추가 */
+    try { history.pushState({ jgt: { view: state.view, depth: curStackDepth() + 1, fs: true } }, '', '#' + state.view); } catch (e) {}
+    /* 1) 네이티브 전체화면 */
+    var req = pc.requestFullscreen || pc.webkitRequestFullscreen || pc.msRequestFullscreen || null;
+    if (req) {
+      try {
+        var p = req.call(pc);
+        if (p && p.then) {
+          p.then(function () { fs.native = true; })
+            .catch(function () { fs.fallback = true; fsApplyRotation(); });
+        } else { fs.native = true; }
+      } catch (e) { fs.fallback = true; }
+    } else { fs.fallback = true; }
+    /* 2) 가로 방향 고정 시도 — 막히면 CSS 90° 회전 폴백 */
+    try {
+      if (screen.orientation && typeof screen.orientation.lock === 'function') {
+        var lp = screen.orientation.lock('landscape');
+        if (lp && lp.catch) lp.catch(function () { fs.fallback = true; fsApplyRotation(); });
+      } else { fs.fallback = true; }
+    } catch (e) { fs.fallback = true; }
+    fsApplyRotation();
+    toast('전체화면 · 가로 확대 — ESC 또는 뒤로가기로 종료');
+  }
+  function fsExit(fromPop) {
+    if (!fs.active) return;
+    fs.active = false; fs.rotated = false; fs.native = false; fs.fallback = false;
+    syncFsUI();
+    try { if (document.fullscreenElement && document.exitFullscreen) { var ex = document.exitFullscreen(); if (ex && ex.catch) ex.catch(function () {}); } } catch (e) {}
+    try { if (screen.orientation && typeof screen.orientation.unlock === 'function') screen.orientation.unlock(); } catch (e) {}
+    var st = history.state && history.state.jgt;
+    if (!fromPop && st && st.fs) {
+      fsSuppressPop = true;
+      try { history.back(); } catch (e) { fsSuppressPop = false; }
+    } else if (fromPop) fsSuppressPop = false;
+  }
+  function toggleFs() { if (fs.active) fsExit(false); else fsEnter(); }
+  document.addEventListener('fullscreenchange', function () {
+    if (fs.active && !document.fullscreenElement) fsExit(false);
+  });
+  document.addEventListener('webkitfullscreenchange', function () {
+    if (fs.active && !document.webkitFullscreenElement) fsExit(false);
+  });
+  document.addEventListener('keydown', function (ev) {
+    /* ESC → 네이티브 전체화면이든 CSS 가로 확장이든 즉시 종료 */
+    if (ev.key === 'Escape' && fs.active) { ev.preventDefault(); fsExit(false); }
+  });
+  window.addEventListener('resize', function () { if (fs.active) fsApplyRotation(); });
+  window.addEventListener('orientationchange', function () { if (fs.active) setTimeout(fsApplyRotation, 120); });
+
+  /* ════════════════════ 7. 상호작용 ════════════════════ */
+  function setReaction(video, reaction) {
+    if (!video) return;
+    var cur = state.feedback[video.id] || null;
+    var next = cur === reaction ? null : reaction;
+    if (next) state.feedback[video.id] = next; else delete state.feedback[video.id];
+    save(STORE.feedback, state.feedback);
+    if (state.cloud) pushFeedbackCloud(video, next);
+    recomputeCuration(); renderStage(); renderNowActions(); renderHistory(); if (state.view === 'history') renderHistory();
+    if (reaction === 'like') toast(next ? '좋아요 — 취향 가중치가 올라갑니다' : '좋아요를 취소했습니다');
+    else if (reaction === 'dislike') toast(next ? '싫어요 — 이 분야 가중치가 내려갑니다' : '싫어요를 취소했습니다');
+    else if (reaction === 'not_interested') {
+      if (next) {
+        toast('관심 없음 — 추천에서 제외했습니다');
+        if (state.current && state.current.id === video.id) {
+          var ctx = state.context && state.context.list ? state.context.list.filter(function (x) { return x !== video.id; }) : null;
+          finalizeWatch(false); stopTicker();
+          try { if (state.player && state.player.stopVideo) state.player.stopVideo(); } catch (e) {}
+          state.watch = null; renderStage(); renderNowActions();
+          if (ctx) { state.context = { name: state.context.name, list: ctx }; }
+        }
+      } else toast('관심 없음을 취소했습니다');
+    }
+  }
+  function toggleQueue(video) {
+    if (!video) return;
+    var i = state.playlists.queue.indexOf(video.id);
+    if (i >= 0) { state.playlists.queue.splice(i, 1); toast('대기열에서 뺐습니다'); }
+    else { state.playlists.queue.push(video.id); toast('대기열에 추가했습니다 (' + state.playlists.queue.length + '번째)'); }
+    savePlaylists();
+    if (state.cloud) pushPlaylistsCloud();
+    renderNowActions(); renderQueue(); recomputeCuration();
+  }
+  function toggleSave(video) {
+    if (!video) return;
+    var i = state.playlists.saved.indexOf(video.id);
+    if (i >= 0) { state.playlists.saved.splice(i, 1); toast('저장을 해제했습니다'); }
+    else { state.playlists.saved.unshift(video.id); toast('저장한 영상에 담았습니다'); }
+    savePlaylists();
+    if (state.cloud) pushPlaylistsCloud();
+    renderNowActions(); renderQueue(); recomputeCuration();
+  }
+  function contextListFor(ctxName) {
+    if (ctxName === 'rec') return (state.curation && state.curation.items ? state.curation.items : []).filter(function (it) { return state.filterCat === 'all' || it.category === state.filterCat; }).map(function (it) { return it.id; });
+    if (ctxName === 'search') return state.searchResults.map(function (it) { return it.id; });
+    if (ctxName === 'saved') return state.playlists.saved.slice();
+    if (ctxName === 'history') return state.history.map(function (h) { return h.video_id; });
+    if (ctxName === 'queue') return queueItems().map(function (v) { return v.id; });
+    return [];
+  }
+
+  /* ════════════════════ 8. 이벤트 바인딩 ════════════════════ */
+  document.addEventListener('click', function (ev) {
+    var t = ev.target;
+    var el;
+    if ((el = t.closest('[data-play]'))) {
+      var vid = el.getAttribute('data-play');
+      var ctxName = el.getAttribute('data-ctx') || 'recommendation';
+      var v = vById(vid); if (!v) return;
+      if (el.closest('#queue-list') || el.closest('#saved-list')) ctxName = el.getAttribute('data-ctx') || ctxName;
+      playVideo(v, { autoplay: true, context: ctxName, list: contextListFor(ctxName) });
+      return;
+    }
+    if ((el = t.closest('[data-cat]'))) { state.filterCat = el.getAttribute('data-cat'); renderChips(); renderHome(); return; }
+    if ((el = t.closest('[data-scat]'))) { state.searchCat = el.getAttribute('data-scat'); renderChips(); doSearch(state.lastSearch, true); return; }
+    if ((el = t.closest('[data-act]'))) {
+      var act = el.getAttribute('data-act');
+      var cv = state.current || (state.curation && state.curation.items && state.curation.items[0] ? vById(state.curation.items[0].id) : null);
+      if (act === 'like' || act === 'dislike' || act === 'not_interested') { if (cv) setReaction(cv, act); }
+      else if (act === 'queue') toggleQueue(cv);
+      else if (act === 'save') toggleSave(cv);
+      return;
+    }
+    if ((el = t.closest('[data-qplay]'))) {
+      var qv = vById(el.getAttribute('data-qplay')); if (!qv) return;
+      var cName = el.getAttribute('data-ctx') || 'queue';
+      playVideo(qv, { autoplay: true, context: cName, list: contextListFor(cName) });
+      return;
+    }
+    if ((el = t.closest('[data-qmove]'))) {
+      var id = el.getAttribute('data-qmove'), dir = Number(el.getAttribute('data-dir')) || 0;
+      var q = state.playlists.queue, idx = q.indexOf(id);
+      if (idx >= 0 && idx + dir >= 0 && idx + dir < q.length) { var tmp = q[idx]; q[idx] = q[idx + dir]; q[idx + dir] = tmp; savePlaylists(); if (state.cloud) pushPlaylistsCloud(); renderQueue(); }
+      return;
+    }
+    if ((el = t.closest('[data-qdel]'))) {
+      var did = el.getAttribute('data-qdel'); var qi = state.playlists.queue.indexOf(did);
+      if (qi >= 0) { state.playlists.queue.splice(qi, 1); savePlaylists(); if (state.cloud) pushPlaylistsCloud(); renderQueue(); renderNowActions(); }
+      return;
+    }
+    if ((el = t.closest('[data-unsave]'))) {
+      var sid = el.getAttribute('data-unsave'); var si = state.playlists.saved.indexOf(sid);
+      if (si >= 0) { state.playlists.saved.splice(si, 1); savePlaylists(); if (state.cloud) pushPlaylistsCloud(); renderQueue(); renderNowActions(); }
+      return;
+    }
+    if ((el = t.closest('[data-nav]'))) { navTo(el.getAttribute('data-nav')); return; }
+    if ((el = t.closest('#btn-fs'))) { toggleFs(); return; }
+    if ((el = t.closest('#brand-home'))) { goHomeTop(); return; }
+  });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Enter' && ev.key !== ' ') return;
+    var tgt = ev.target;
+    if (tgt && tgt.closest && tgt.closest('#brand-home')) { ev.preventDefault(); goHomeTop(); return; }
+    var el = tgt && tgt.closest ? tgt.closest('[data-play]') : null;
+    if (el) { ev.preventDefault(); el.click(); }
+  });
+  $('#btn-back').addEventListener('click', backAction);
+  $('#btn-back-bottom').addEventListener('click', backAction);
+  $('#stage-poster').addEventListener('click', function (ev) {
+    if (ev.target && ev.target.closest('#btn-play') === null && ev.target.id === 'btn-play') return;
+    startFromStage();
+  });
+  $('#btn-play').addEventListener('click', function (ev) { ev.stopPropagation(); startFromStage(); });
+  function startFromStage() {
+    if (state.player && state.watch && !state.watch.finalized) { return; }
+    var recs = state.curation && state.curation.items ? state.curation.items : [];
+    var v = state.current || (recs.length ? vById(recs[0].id) : null);
+    if (!v) { toast('추천 영상을 준비하는 중입니다'); return; }
+    var ctxList = recs.map(function (it) { return it.id; });
+    playVideo(v, { autoplay: true, context: 'recommendation', list: ctxList });
+  }
+  $('#btn-recurate') && $('#btn-recurate').addEventListener('click', function () {
+    recomputeCuration(); toast('오늘의 추천 20편을 다시 편성했습니다');
+  });
+
+  /* 검색 */
+  function doSearch(query, silent) {
+    query = String(query || '').trim();
+    state.lastSearch = query;
+    var cat = state.searchCat;
+    function localSearch() {
+      var ql = query.toLowerCase();
+      var norm = function (s) { return String(s || '').toLowerCase().replace(/[\s\-_\/·]+/g, ''); };
+      var qn = norm(ql);
+      var pool = [];
+      state.videos.forEach(function (v) { pool.push(v); });
+      pool = pool.filter(function (v) {
+        if (cat !== 'all' && v.category !== cat) return false;
+        if (!ql) return true;
+        var c = CAT_MAP[v.category] ? (CAT_MAP[v.category].label + ' ' + CAT_MAP[v.category].full + ' ' + CAT_MAP[v.category].ko + ' ' + v.category) : v.category;
+        return norm(String(v.title) + ' ' + String(v.channel || '') + ' ' + c).indexOf(qn) >= 0;
+      });
+      pool.sort(function (a, b) { return (Number(b.view_count) || 0) - (Number(a.view_count) || 0); });
+      state.searchResults = pool.slice(0, 40);
+      renderSearch();
+    }
+    if (!query) { state.searchResults = []; renderSearch(); return; }
+    $('#search-note').textContent = 'YouTube 검색 중… (search.list 100유닛 · 결과는 12시간 캐시)';
+    cloudSearch(query, cat).then(function (res) {
+      if (!res || !res.ok) {
+        var code = res && res.error;
+        var msg = code === 'quota_guard' ? '오늘 YouTube API 할당량 한도에 가까워 내 라이브러리에서 검색했습니다.'
+          : code === 'youtube_api_key_missing' ? 'YouTube API 키가 아직 등록되지 않아 내 라이브러리에서 검색했습니다.'
+          : (code === 'network' || code === 'offline') ? '네트워크에 연결하지 못해 내 라이브러리에서 검색했습니다.'
+          : 'YouTube 검색을 못 했습니다 — 내 라이브러리에서 검색했습니다.';
+        localSearch();
+        $('#search-note').textContent = msg;
+        if (!silent) toast(msg);
+        return;
+      }
+      var rows = (res.results || []).map(function (r) {
+        var v = { id: r.id, title: r.title, channel: r.channel, thumbnail: r.thumbnail || ('https://i.ytimg.com/vi/' + r.id + '/mqdefault.jpg'), category: r.category || (cat !== 'all' ? cat : 'other'), duration_sec: r.duration_sec || 0, view_count: r.view_count || 0, published_at: r.published_at || null, source: 'search' };
+        state.videos.set(v.id, v); return v;
+      });
+      saveCatalog();
+      state.searchResults = rows;
+      renderSearch();
+      $('#search-note').textContent = (res.cached ? '캐시 결과(0유닛) · 12시간 이내 재검색은 할당량을 쓰지 않습니다.' : 'YouTube 검색 완료 · ' + (res.quotaUsed || 101) + '유닛 사용' + (res.quotaToday ? ' (오늘 ' + res.quotaToday + '유닛)' : '')) + ' — 필터: ' + (cat === 'all' ? '전체' : catLabel(cat));
+      if (cat !== 'all') { /* 결과 분야가 비어 있으면 지정 분야로 채움 */ rows.forEach(function (v) { if (!CAT_MAP[v.category]) v.category = cat; }); }
+    });
+  }
+  $('#search-form').addEventListener('submit', function (ev) { ev.preventDefault(); doSearch($('#search-input').value, false); });
+  $('#btn-clear-history') && $('#btn-clear-history').addEventListener('click', function () {
+    var btn = this;
+    if (btn.getAttribute('data-armed') !== '1') {
+      btn.setAttribute('data-armed', '1'); btn.textContent = '한 번 더 누르면 지워집니다';
+      setTimeout(function () { btn.removeAttribute('data-armed'); btn.textContent = '기록 지우기'; }, 4000);
+      return;
+    }
+    btn.removeAttribute('data-armed'); btn.textContent = '기록 지우기';
+    state.history = []; save(STORE.history, state.history);
+    if (state.cloud) clearHistoryCloud();
+    recomputeCuration(); renderHistory();
+    toast('시청 기록을 지웠습니다');
+  });
+
+  window.addEventListener('pagehide', function () { if (state.watch && !state.watch.finalized) finalizeWatch(false); });
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'hidden' && state.player && state.player.getCurrentTime) {
+      try { var pos = state.player.getCurrentTime(); if (state.watch && pos > state.watch.maxPos) state.watch.maxPos = pos; } catch (e) {}
+    }
+  });
+
+  /* ════════════════════ 9. Supabase Auth · 동기화 · Edge Functions ════════════════════ */
+  function sbHeaders(extra) {
+    var h = { apikey: SUPA.key, 'Content-Type': 'application/json' };
+    if (state.session && state.session.access_token) h.Authorization = 'Bearer ' + state.session.access_token;
+    return Object.assign(h, extra || {});
+  }
+  function sbUrl(path) { return SUPA.url + path; }
+  function saveSession(s) { state.session = s; if (s) save(STORE.session, s); else { try { localStorage.removeItem(STORE.session); } catch (e) {} } }
+  function sessionValid() { return !!(state.session && state.session.access_token && state.session.user && (!state.session.expires_at || state.session.expires_at > Date.now() + 30000)); }
+  function refreshSession() {
+    if (!state.session || !state.session.refresh_token) return Promise.reject(new Error('no_refresh'));
+    return fetch(sbUrl('/auth/v1/token?grant_type=refresh_token'), { method: 'POST', headers: { apikey: SUPA.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: state.session.refresh_token }) })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j }; }); })
+      .then(function (res) {
+        if (!res.ok) throw new Error('refresh_failed');
+        var j = res.body; var s = state.session || {};
+        s.access_token = j.access_token; s.refresh_token = j.refresh_token || s.refresh_token; s.expires_at = Date.now() + (Number(j.expires_in) || 3600) * 1000;
+        if (j.user && j.user.id) s.user = { id: j.user.id, email: j.user.email };
+        saveSession(s); return s;
+      });
+  }
+  function sbFetch(path, opts) {
+    opts = opts || {};
+    function go() {
+      var o = { method: opts.method || 'GET', headers: sbHeaders(opts.headers) };
+      if (opts.body !== undefined) o.body = JSON.stringify(opts.body);
+      if (opts.keepalive) o.keepalive = true;
+      return fetch(sbUrl(path), o);
+    }
+    if (!sessionValid()) {
+      return refreshSession().then(go).catch(function () { return null; });
+    }
+    return go();
+  }
+  function signIn(email, pw) {
+    return fetch(sbUrl('/auth/v1/token?grant_type=password'), { method: 'POST', headers: { apikey: SUPA.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email, password: pw }) })
+      .then(function (r) { return r.json().then(function (j) { return { status: r.status, ok: r.ok, body: j }; }); })
+      .then(function (res) {
+        if (!res.ok) { var e = new Error('signin_failed'); e.status = res.status; e.body = res.body; throw e; }
+        var j = res.body;
+        var s = { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: Date.now() + (Number(j.expires_in) || 3600) * 1000, user: { id: j.user && j.user.id, email: j.user && j.user.email } };
+        saveSession(s);
+        return s;
+      });
+  }
+  function pullCloudState() {
+    return Promise.all([
+      sbFetch('/rest/v1/videos?select=id,title,channel,thumbnail,category,duration_sec,view_count,published_at,source&limit=1000'),
+      sbFetch('/rest/v1/feedback?select=video_id,reaction'),
+      sbFetch('/rest/v1/watch_history?select=video_id,title,channel,category,thumbnail,started_at,ended_at,watched_sec,duration_sec,completion_pct,completed,context&order=started_at.desc&limit=200'),
+      sbFetch('/rest/v1/playlists?select=kind,name,items'),
+      sbFetch('/rest/v1/user_weights?select=category_weights,stats&limit=1')
+    ]).then(function (rs) {
+      return Promise.all(rs.map(function (r) { return r && r.ok ? r.json() : []; }));
+    }).then(function (arr) {
+      var vids = arr[0] || [], fbs = arr[1] || [], his = arr[2] || [], pls = arr[3] || [], wts = arr[4] || [];
+      vids.forEach(function (v) { if (v && v.id && !state.videos.has(v.id)) state.videos.set(v.id, v); });
+      /* 로컬에만 있는 데이터는 비파괴로 유지하고, 클라우드를 병합 */
+      fbs.forEach(function (f) { if (f && f.video_id && f.reaction && !state.feedback[f.video_id]) state.feedback[f.video_id] = f.reaction; });
+      var seen = {}; his.forEach(function (h) { if (h && h.started_at) seen[h.video_id + '|' + h.started_at] = true; });
+      var merged = his.concat(state.history.filter(function (h) { return !seen[h.video_id + '|' + h.started_at]; }));
+      merged.sort(function (a, b) { return Date.parse(b.started_at) - Date.parse(a.started_at); });
+      state.history = merged.slice(0, 300);
+      pls.forEach(function (p) {
+        if (!p || !Array.isArray(p.items)) return;
+        var ids = p.items.map(function (it) { return it && it.id; }).filter(Boolean);
+        p.items.forEach(function (it) { if (it && it.id && !state.videos.has(it.id)) state.videos.set(it.id, it); });
+        if (p.kind === 'queue' && ids.length) state.playlists.queue = ids.concat(state.playlists.queue.filter(function (x) { return ids.indexOf(x) < 0; }));
+        if (p.kind === 'saved' && ids.length) state.playlists.saved = ids.concat(state.playlists.saved.filter(function (x) { return ids.indexOf(x) < 0; }));
+      });
+      saveCatalog(); save(STORE.feedback, state.feedback); save(STORE.history, state.history); save(STORE.playlists, state.playlists);
+      if (wts.length && wts[0].category_weights) { state.weights = { categoryWeights: wts[0].category_weights, seedWeights: state.weights ? state.weights.seedWeights : null, updated_at: new Date().toISOString() }; save(STORE.weights, state.weights); }
+      return true;
+    });
+  }
+  function upsertVideoCloud(v) {
+    if (!v) return Promise.resolve();
+    return sbFetch('/rest/v1/videos?on_conflict=id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: [videoRow(v)] }).catch(function () {});
+  }
+  function videoRow(v) {
+    return { id: v.id, title: v.title || '', channel: v.channel || '', thumbnail: v.thumbnail || '', category: v.category || 'other', duration_sec: Number(v.duration_sec) || 0, view_count: Number(v.view_count) || 0, source: v.source || 'search' };
+  }
+  function pushFeedbackCloud(video, reaction) {
+    var uidv = state.session && state.session.user ? state.session.user.id : null;
+    if (!uidv) return;
+    upsertVideoCloud(video).then(function () {
+      if (!reaction) return sbFetch('/rest/v1/feedback?user_id=eq.' + uidv + '&video_id=eq.' + encodeURIComponent(video.id), { method: 'DELETE' });
+      return sbFetch('/rest/v1/feedback?on_conflict=user_id,video_id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: { user_id: uidv, video_id: video.id, category: video.category || 'other', reaction: reaction, updated_at: new Date().toISOString() } });
+    }).catch(function () {});
+  }
+  function pushHistoryCloud(rec, keepalive) {
+    if (!state.cloud) return;
+    var row = { video_id: rec.video_id, title: rec.title || '', channel: rec.channel || '', thumbnail: rec.thumbnail || '', category: rec.category, started_at: rec.started_at, ended_at: rec.ended_at, watched_sec: rec.watched_sec, duration_sec: rec.duration_sec, completion_pct: rec.completion_pct, completed: rec.completed, context: rec.context };
+    var v = vById(rec.video_id);
+    upsertVideoCloud(v).then(function () {
+      return sbFetch('/rest/v1/watch_history', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: row, keepalive: !!keepalive });
+    }).catch(function () {});
+  }
+  function pushPlaylistsCloud() {
+    if (!state.cloud) return;
+    upsertVideoCloudSafe(queueItems().concat(savedItems()));
+    var q = queueItems().map(videoRow), s = savedItems().map(videoRow);
+    sbFetch('/rest/v1/playlists?on_conflict=user_id,kind,name', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: [
+      { name: '대기열', kind: 'queue', items: q, updated_at: new Date().toISOString() },
+      { name: '저장한 영상', kind: 'saved', items: s, updated_at: new Date().toISOString() }
+    ] }).catch(function () {});
+  }
+  function upsertVideoCloudSafe(items) {
+    if (!items || !items.length) return Promise.resolve();
+    var seen = {}, rows = [];
+    items.forEach(function (v) { if (v && v.id && !seen[v.id]) { seen[v.id] = 1; rows.push(videoRow(v)); } });
+    return sbFetch('/rest/v1/videos?on_conflict=id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: rows }).catch(function () {});
+  }
+  function pushWeightsCloud() {
+    if (!state.cloud || !state.session) return;
+    var prof = evaluateProfile();
+    var uidv = state.session.user ? state.session.user.id : null; if (!uidv) return;
+    var stats = { totalWatched: prof.totalWatched, avgCompletionPct: prof.avgCompletionPct, totalWatchSec: prof.totalWatchSec, likes: prof.likes, dislikes: prof.dislikes, notInterested: prof.notInterested, saved: prof.saved, lastCurationDate: kstDate() };
+    sbFetch('/rest/v1/user_weights?on_conflict=user_id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: { user_id: uidv, category_weights: prof.categoryWeights, seed_weights: prof.seedWeights, model: { interest: 30, completion: 25, feedback: 20, recent: 15, explore: 10 }, stats: stats } }).catch(function () {});
+  }
+  function clearHistoryCloud() {
+    if (!state.cloud || !state.session || !state.session.user) return;
+    sbFetch('/rest/v1/watch_history?user_id=eq.' + state.session.user.id, { method: 'DELETE' }).catch(function () {});
+  }
+  function edgeSearchOnce(query, cat, token) {
+    /* apikey 헤더에는 항상 publishable key — 로그인 상태면 Authorization 에 사용자 JWT, 비로그인이면 Authorization 생략 */
+    var headers = { apikey: SUPA.key, 'Content-Type': 'application/json' };
+    if (token) headers.Authorization = 'Bearer ' + token;
+    return fetch(sbUrl('/functions/v1/youtube-search'), {
+      method: 'POST', headers: headers,
+      body: JSON.stringify({ query: query, category: cat === 'all' ? undefined : cat, maxResults: 15 })
+    }).then(function (r) {
+      return r.json().catch(function () { return { ok: false, error: 'parse' }; }).then(function (j) {
+        if (!j || typeof j !== 'object') j = { ok: false, error: 'parse' };
+        if (r.status) j.status = r.status;
+        return j;
+      });
+    }).catch(function () { return { ok: false, error: 'network' }; });
+  }
+  /* 로그인 전(LOCAL)에도 publishable key(apikey)로 Edge Function 실시간 검색 호출 — 시청 기록·취향 동기화만 로그인 시 */
+  function cloudSearch(query, cat) {
+    var tok = (state.cloud && state.session && state.session.access_token) ? state.session.access_token : '';
+    return edgeSearchOnce(query, cat, tok).then(function (res) {
+      if (tok && res && (res.status === 401 || res.error === 'unauthorized')) return edgeSearchOnce(query, cat, '');
+      return res;
+    });
+  }
+  function fetchCloudCuration() {
+    if (!state.cloud) return Promise.resolve(null);
+    return sbFetch('/functions/v1/daily-curation', { method: 'POST', body: {} })
+      .then(function (r) { if (!r || !r.ok) return null; return r.json(); })
+      .then(function (j) {
+        if (!j || !j.ok || !Array.isArray(j.items) || !j.items.length) return null;
+        /* Edge Function 결과(오늘의 추천 20편)를 그대로 채택 — 로컬 영상 메타와 병합 */
+        var items = j.items.map(function (it) {
+          var lv = vById(it.id);
+          if (lv && it.duration_sec && !lv.duration_sec) { lv.duration_sec = it.duration_sec; }
+          if (!lv) { state.videos.set(it.id, { id: it.id, title: it.title, channel: it.channel, thumbnail: it.thumbnail, category: it.category, duration_sec: it.duration_sec || 0, view_count: it.view_count || 0, source: 'curation' }); }
+          return it;
+        });
+        saveCatalog();
+        state.curation = { date: j.date || kstDate(), items: items, source: 'cloud', generatedAt: j.generatedAt || new Date().toISOString() };
+        save(STORE.curation, state.curation);
+        if (j.categoryWeights) { state.weights = { categoryWeights: j.categoryWeights, seedWeights: j.seedWeights || null, updated_at: new Date().toISOString() }; save(STORE.weights, state.weights); }
+        renderHome(); renderDashboard();
+        return j;
+      }).catch(function () { return null; });
+  }
+  function enableCloud() {
+    state.cloud = true;
+    renderSyncChip();
+    pullCloudState().then(function () {
+      recomputeCuration();
+      return fetchCloudCuration();
+    }).then(function () {
+      renderAll();
+      toast('동기화 완료 — 시청 기록·취향·오늘의 추천이 연결되었습니다');
+    }).catch(function () { renderAll(); });
+  }
+  function disableCloud() {
+    state.cloud = false; saveSession(null); renderSyncChip(); renderAll();
+  }
+
+  /* Auth modal */
+  function openAuth() {
+    var m = $('#auth-modal'); m.classList.remove('hidden');
+    $('#auth-err').textContent = '';
+    $('#auth-logout').classList.toggle('hidden', !state.cloud);
+    if (state.cloud) { $('#auth-sub').innerHTML = '동기화됨 — <b>' + esc(state.session && state.session.user ? state.session.user.email : '') + '</b> 계정으로 시청 기록·취향이 동기화되고 있습니다.'; $('#auth-form').classList.add('hidden'); }
+    else { $('#auth-form').classList.remove('hidden'); $('#auth-sub').innerHTML = 'Supabase 계정으로 로그인하면 시청 기록·취향·오늘의 추천이 기기를 넘어 동기화됩니다. YouTube 실시간 검색은 로그인 없이도 동작합니다. 비밀번호는 Pickle 금고(<b>JGTUBE_USER_PW</b>)에 저장돼 있습니다.'; setTimeout(function () { try { $('#auth-pw').focus(); } catch (e) {} }, 60); }
+  }
+  function closeAuth() { $('#auth-modal').classList.add('hidden'); }
+  $('#btn-auth').addEventListener('click', openAuth);
+  $('#auth-close').addEventListener('click', closeAuth);
+  $('#auth-later').addEventListener('click', closeAuth);
+  $('#auth-modal').addEventListener('click', function (ev) { if (ev.target === this) closeAuth(); });
+  $('#auth-logout').addEventListener('click', function () { disableCloud(); closeAuth(); toast('로그아웃 — 로컬 모드로 전환했습니다'); });
+  $('#auth-form').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var email = $('#auth-email').value.trim(); var pw = $('#auth-pw').value;
+    $('#auth-err').textContent = '';
+    var btn = $('#auth-submit'); btn.disabled = true; btn.textContent = '로그인 중…';
+    signIn(email, pw).then(function () {
+      $('#auth-pw').value = '';
+      closeAuth();
+      enableCloud();
+    }).catch(function (err) {
+      var stt = err && err.status;
+      $('#auth-err').textContent = stt === 400 ? '이메일 또는 비밀번호가 맞지 않습니다.' : (stt === 429 ? '잠시 후 다시 시도해 주세요 (요청 제한).' : '로그인에 실패했습니다 — 네트워크를 확인해 주세요.');
+    }).then(function () { btn.disabled = false; btn.textContent = '로그인'; });
+  });
+
+  /* ════════════════════ 10. 부팅 ════════════════════ */
+  function renderAll() {
+    renderSyncChip(); renderChips(); renderHome(); renderQueue(); renderDashboard(); renderHistory(); renderSearch(); renderStage(); renderNowActions();
+  }
+  function boot() {
+    initStore();
+    renderChips();
+    /* 오늘의 추천: 오늘 캐시가 있으면 사용, 없으면 로컬 편성 */
+    if (!state.curation || state.curation.date !== kstDate() || !state.curation.items || !state.curation.items.length) {
+      state.curation = computeCurationLocal();
+      save(STORE.curation, state.curation);
+    }
+    /* 저장된 마지막 영상이 있으면 스테이지에 복원 */
+    if (state.current && state.current.id) {
+      var lv = vById(state.current.id); state.current = lv || null;
+    } else state.current = null;
+    /* URL 해시 뷰 복원 */
+    var h = (location.hash || '').replace('#', '');
+    var startView = VIEW_TITLES[h] ? h : 'home';
+    state.view = startView;
+    applyView(startView);
+    try {
+      if (startView === 'home') {
+        history.replaceState({ jgt: { view: 'home', depth: 0 } }, '', '#home');
+      } else {
+        /* 딥링크(예: #search)로 시작해도 스택은 [홈(0), 현재(1)] — 뒤로가기가 먼저 홈으로 돌아온다 */
+        history.replaceState({ jgt: { view: 'home', depth: 0 } }, '', '#home');
+        history.pushState({ jgt: { view: startView, depth: 1 } }, '', '#' + startView);
+      }
+    } catch (e) {}
+    renderAll();
+    /* 클라우드 세션 복구 */
+    if (state.session && state.session.access_token) {
+      state.cloud = true; renderSyncChip();
+      var p = sessionValid() ? Promise.resolve() : refreshSession().catch(function () { return null; });
+      p.then(function (s) {
+        if (!s && !sessionValid()) { disableCloud(); return; }
+        return pullCloudState().then(function () { return fetchCloudCuration(); });
+      }).then(function () { if (state.cloud) { renderAll(); } }).catch(function () {});
+    }
+    state.booting = false;
+  }
+  boot();
+
+  /* QA·디버그 훅 (읽기/시뮬레이션 전용 — UI 우회 경로 아님) */
+  window.__JGT = {
+    state: state, finalizeWatch: finalizeWatch, nextVideo: nextVideo, recomputeCuration: recomputeCuration,
+    setReaction: setReaction, toggleQueue: toggleQueue, toggleSave: toggleSave, doSearch: doSearch, kstDate: kstDate,
+    fs: fs, toggleFs: toggleFs, scrollToPlayer: scrollToPlayer
+  };
+})();
+</script>
+</body>
+</html>

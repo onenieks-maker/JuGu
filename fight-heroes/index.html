@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#04060f" />
+  <meta name="description" content="JU:GU FIGHT HEROES : 대격돌 — 3D 1 VS 1 · 3 VS 3 태그 액션 격투게임 (Three.js r160)" />
+  <title>FIGHT HEROES : 대격돌</title>
+  <meta name="fh-build" content="2026-12-24.2" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A5%8A%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div id="vignette" aria-hidden="true"></div>
+  <div id="flash" aria-hidden="true"></div>
+
+  <!-- ================= 로딩 ================= -->
+  <section id="scr-loading" class="screen active">
+    <div class="loading-box">
+      <div class="loading-kicker">JU:GU</div>
+      <div class="loading-title">FIGHT HEROES</div>
+      <div class="loading-sub">대격돌</div>
+      <div class="loading-bar"><i id="loadFill"></i></div>
+      <div class="loading-text" id="loadText">히어로 데이터 로딩 중… 0%</div>
+    </div>
+  </section>
+
+  <!-- ================= 타이틀 ================= -->
+  <section id="scr-title" class="screen">
+    <header class="title-top">
+      <div class="brand"><b>JU:GU</b><span>FIGHT HEROES</span></div>
+      <div class="title-top-right">
+        <a class="gh-home" href="../" title="JuGu 통합 포털로 이동">🏠 Portal HOME</a>
+      </div>
+    </header>
+    <div class="title-hero">
+      <div class="title-kicker">3D ACTION FIGHTING GAME</div>
+      <h1 class="title-main">FIGHT HEROES</h1>
+      <div class="title-sub">대 <span>격</span> 돌</div>
+    </div>
+    <nav class="title-menu" id="titleMenu" aria-label="메인 메뉴">
+      <button class="menu-item" data-menu="quick"><b>QUICK FIGHT</b><span>퀵 파이트 · 랜덤 매치</span></button>
+      <button class="menu-item" data-menu="1v1"><b>1 VS 1 BATTLE</b><span>일대일 결투 · 3라운드/단판</span></button>
+      <button class="menu-item" data-menu="3v3"><b>3 VS 3 TEAM BATTLE</b><span>삼대삼 태그 대격돌</span></button>
+      <button class="menu-item" data-menu="collection"><b>HERO COLLECTION</b><span>히어로 도감 · 360° 회전</span></button>
+      <button class="menu-item" data-menu="training"><b>TRAINING</b><span>자유 연습 · 무한 체력</span></button>
+      <button class="menu-item" data-menu="settings"><b>GAME SETTINGS</b><span>난이도 · 라운드 · 그래픽 · 사운드</span></button>
+    </nav>
+    <footer class="title-foot">
+      <span id="recordLine">전적 0승 0패</span>
+      <span class="title-ver">v1.0 · Three.js r160</span>
+    </footer>
+  </section>
+
+  <!-- ================= 영웅 선택 ================= -->
+  <section id="scr-select" class="screen">
+    <header class="topbar">
+      <button id="selBack" class="btn-ghost">← 뒤로</button>
+      <div class="topbar-title">
+        <span id="selModeEn">1 VS 1 BATTLE</span>
+        <small id="selHint">영웅을 선택하세요</small>
+      </div>
+      <button id="selGo" class="btn-primary" disabled>다음 →</button>
+    </header>
+    <div class="select-body">
+      <div class="select-stage" id="selectStage">
+        <div class="stage-name" id="stageName"></div>
+        <div class="stage-slots" id="selSlots"></div>
+      </div>
+      <aside class="select-side" id="selSide">
+        <div class="hero-meta">
+          <span class="type-badge" id="selType">TECH</span>
+          <span class="rarity" id="selRarity">신화</span>
+          <h2 id="selName">아이언맨</h2>
+          <div class="hero-title" id="selTitle2">아크 하이브리드</div>
+          <p class="hero-desc" id="selDesc"></p>
+          <div class="hero-trait" id="selTrait"></div>
+        </div>
+        <div class="stats" id="selStats"></div>
+        <div class="skills" id="selSkills"></div>
+      </aside>
+      <div class="hero-grid" id="heroGrid"></div>
+    </div>
+  </section>
+
+  <!-- ================= 경기장 선택 ================= -->
+  <section id="scr-arena" class="screen">
+    <header class="topbar">
+      <button id="arenaBack" class="btn-ghost">← 뒤로</button>
+      <div class="topbar-title">
+        <span>ARENA SELECT</span>
+        <small>경기장을 선택하세요</small>
+      </div>
+      <button id="arenaGo" class="btn-primary">FIGHT! ⚔</button>
+    </header>
+    <div class="arena-body">
+      <div class="arena-side">
+        <div class="vs-card" id="vsCard"></div>
+        <div class="arena-detail" id="arenaDetail"></div>
+        <div class="arena-extra">
+          <button id="rerollBtn" class="btn-ghost">🎲 상대 변경</button>
+          <div class="quick-diff" id="quickDiff">
+            <button data-diff="EASY">EASY</button>
+            <button data-diff="NORMAL">NORMAL</button>
+            <button data-diff="HARD">HARD</button>
+          </div>
+        </div>
+      </div>
+      <div class="arena-grid" id="arenaGrid"></div>
+    </div>
+  </section>
+
+  <!-- ================= 히어로 도감 ================= -->
+  <section id="scr-collection" class="screen">
+    <header class="topbar">
+      <button id="colBack" class="btn-ghost">← 뒤로</button>
+      <div class="topbar-title">
+        <span>HERO COLLECTION</span>
+        <small>드래그로 360° 회전 · 버튼으로 필살기 미리보기</small>
+      </div>
+      <button id="colUlt" class="btn-primary">⚡ 필살기 미리보기</button>
+    </header>
+    <div class="select-body">
+      <div class="select-stage" id="colStage">
+        <div class="stage-name" id="colStageName"></div>
+        <div class="stage-hint">🖱 드래그 / 👆 터치로 회전</div>
+      </div>
+      <aside class="select-side" id="colSide">
+        <div class="hero-meta">
+          <span class="type-badge" id="colType">TECH</span>
+          <span class="rarity" id="colRarity">신화</span>
+          <h2 id="colName">아이언맨</h2>
+          <div class="hero-title" id="colTitle">아크 하이브리드</div>
+          <p class="hero-desc" id="colDesc"></p>
+          <div class="hero-trait" id="colTrait"></div>
+        </div>
+        <div class="stats" id="colStats"></div>
+        <div class="skills" id="colSkills"></div>
+      </aside>
+      <div class="hero-grid" id="colGrid"></div>
+    </div>
+  </section>
+
+  <!-- ================= 설정 ================= -->
+  <section id="scr-settings" class="screen">
+    <div class="settings-panel">
+      <header class="panel-head">
+        <h2>GAME SETTINGS</h2>
+        <button id="setBack" class="btn-ghost">← 뒤로</button>
+      </header>
+      <div class="set-row">
+        <label>CPU 난이도</label>
+        <div class="seg" id="setDiff">
+          <button data-v="EASY">EASY</button><button data-v="NORMAL">NORMAL</button><button data-v="HARD">HARD</button>
+        </div>
+      </div>
+      <div class="set-row">
+        <label>1 VS 1 라운드</label>
+        <div class="seg" id="setRounds">
+          <button data-v="1">단판 승부</button><button data-v="3">3라운드 (2선승)</button>
+        </div>
+      </div>
+      <div class="set-row">
+        <label>그래픽 품질</label>
+        <div class="seg" id="setQuality">
+          <button data-v="LOW">LOW</button><button data-v="MED">MED</button><button data-v="HIGH">HIGH</button>
+        </div>
+      </div>
+      <div class="set-row">
+        <label for="setBgm">배경음악 (BGM)</label>
+        <div class="slider-wrap"><input id="setBgm" type="range" min="0" max="100" step="1" /><span id="setBgmV">55%</span></div>
+      </div>
+      <div class="set-row">
+        <label for="setSfx">효과음 (SFX)</label>
+        <div class="slider-wrap"><input id="setSfx" type="range" min="0" max="100" step="1" /><span id="setSfxV">80%</span></div>
+      </div>
+      <div class="set-row">
+        <label>아나운서 보이스</label>
+        <div class="seg" id="setAnn">
+          <button data-v="1">ON</button><button data-v="0">OFF</button>
+        </div>
+      </div>
+      <div class="set-row">
+        <label>그림자</label>
+        <div class="seg" id="setShadow">
+          <button data-v="1">ON</button><button data-v="0">OFF</button>
+        </div>
+      </div>
+      <div class="set-foot">
+        <button id="setReset" class="btn-ghost">전적 기록 초기화</button>
+        <span id="setSaved">저장됨</span>
+      </div>
+      <div class="set-keys">
+        <b>PC 조작</b> WASD 이동 · 마우스 드래그 시점 · 휠 줌 · <kbd>J</kbd> 약공격 · <kbd>K</kbd> 강공격 · <kbd>L</kbd> 특수기 · <kbd>Space</kbd> 점프 · <kbd>Shift</kbd> 회피 · <kbd>I</kbd> 방어(홀드) · <kbd>U</kbd> 궁극기 · <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> 3v3 교체 · <kbd>E</kbd> 연계 · <kbd>Esc</kbd> 일시정지
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 결과 ================= -->
+  <section id="scr-result" class="screen">
+    <div class="result-panel">
+      <div class="result-kicker" id="resKicker">VICTORY</div>
+      <h2 class="result-title" id="resTitle">WIN</h2>
+      <div class="result-vs" id="resVs"></div>
+      <div class="result-stats" id="resStats"></div>
+      <div class="result-actions">
+        <button id="resRematch" class="btn-primary">REMATCH ↻</button>
+        <button id="resChange" class="btn-ghost">CHANGE HERO</button>
+        <button id="resMenu" class="btn-ghost">MAIN MENU</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 일시정지 ================= -->
+  <section id="scr-pause" class="screen">
+    <div class="pause-panel">
+      <h2>PAUSED</h2>
+      <div class="pause-actions">
+        <button id="pauseResume" class="btn-primary">▶ RESUME</button>
+        <button id="pauseSettings" class="btn-ghost">⚙ SETTINGS</button>
+        <button id="pauseRetry" class="btn-ghost">↻ RESTART</button>
+        <button id="pauseQuit" class="btn-ghost">✕ QUIT TO MENU</button>
+      </div>
+      <div class="pause-keys">
+        <kbd>J</kbd> 약 · <kbd>K</kbd> 강 · <kbd>L</kbd> 특수 · <kbd>Space</kbd> 점프 · <kbd>Shift</kbd> 회피 · <kbd>I</kbd> 방어 · <kbd>U</kbd> 궁극기 · <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> 교체 · <kbd>E</kbd> 연계
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 배틀 HUD ================= -->
+  <div id="hud" aria-hidden="true">
+    <div class="hud-top">
+      <div class="hud-side hud-player">
+        <div class="hud-name"><b id="hudPName">아이언맨</b><span id="hudPType">TECH</span></div>
+        <div class="hpbar"><i id="hudPHp" class="hp-fill"></i><i id="hudPHpLag" class="hp-lag"></i></div>
+        <div class="gaugebar"><i id="hudPGauge" class="gauge-fill"></i><span class="gauge-label">ULT</span></div>
+        <div class="guardbar"><i id="hudPGuard" class="guard-fill"></i></div>
+        <div class="heatbar" id="hudPHeat"><i id="hudPHeatFill" class="heat-fill"></i></div>
+        <div class="team-strip" id="hudPTeam"></div>
+      </div>
+      <div class="hud-center">
+        <div class="hud-timer" id="hudTimer">60</div>
+        <div class="hud-round" id="hudRound">ROUND 1</div>
+        <div class="round-pips" id="hudPips"></div>
+      </div>
+      <div class="hud-side hud-enemy">
+        <div class="hud-name"><span id="hudEType">POWER</span><b id="hudEName">캡틴 아메리카</b></div>
+        <div class="hpbar"><i id="hudEHp" class="hp-fill"></i><i id="hudEHpLag" class="hp-lag"></i></div>
+        <div class="gaugebar"><i id="hudEGauge" class="gauge-fill"></i><span class="gauge-label">ULT</span></div>
+        <div class="guardbar"><i id="hudEGuard" class="guard-fill"></i></div>
+        <div class="team-strip" id="hudETeam"></div>
+      </div>
+    </div>
+    <div id="hudCombo"><b id="hudComboNum">0</b><span>HIT COMBO</span></div>
+    <div id="hudTrain">
+      <div>DMG <b id="trainDmg">0</b></div>
+      <div>MAX COMBO <b id="trainCombo">0</b></div>
+    </div>
+    <div id="announce"></div>
+    <div id="ultCut"><div class="ult-cut-hero" id="ultCutHero">IRON MAN</div><div class="ult-cut-name" id="ultCutName">유니빔 오버드라이브</div></div>
+    <div id="popups"></div>
+    <button id="btnPause" class="hud-pause" title="일시정지 (Esc)">⏸</button>
+    <div id="hudHint">WASD 이동 · J 약 · K 강 · L 특수 · Space 점프(꾹 누르면 호버·활공) · Shift 회피 · I 방어 · U 궁극기</div>
+  </div>
+
+  <!-- ================= 모바일 터치 조작 ================= -->
+  <div id="touch" aria-hidden="true">
+    <div id="stickBase"><div id="stickKnob"></div><span class="stick-label">이동</span></div>
+    <div id="touchRight">
+      <button type="button" class="tbtn t-light" data-btn="light" aria-label="공격">
+        <svg class="tb-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19L19 5"/><path d="M11 5h8v8"/></svg>
+        <span class="tb-lbl">공격</span><span class="tb-cd" aria-hidden="true"></span><span class="tb-ring" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="tbtn t-heavy" data-btn="heavy" aria-label="강타">
+        <svg class="tb-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M19.1 4.9l-2.8 2.8M7.7 16.3l-2.8 2.8"/></svg>
+        <span class="tb-lbl">강타</span><span class="tb-cd" aria-hidden="true"></span><span class="tb-ring" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="tbtn t-special" data-btn="special" aria-label="특수">
+        <svg class="tb-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7L12 3z"/></svg>
+        <span class="tb-lbl">특수</span><span class="tb-cd" aria-hidden="true"></span><span class="tb-ring" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="tbtn t-jump" data-btn="jump" aria-label="점프">
+        <svg class="tb-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5"/><path d="M5 12l7-7 7 7"/></svg>
+        <span class="tb-lbl">점프</span><span class="tb-cd" aria-hidden="true"></span><span class="tb-ring" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="tbtn t-dodge" data-btn="dodge" aria-label="회피">
+        <svg class="tb-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6l6 6-6 6"/><path d="M13 6l6 6-6 6"/></svg>
+        <span class="tb-lbl">회피</span><span class="tb-cd" aria-hidden="true"></span><span class="tb-ring" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="tbtn t-block" data-btn="block" aria-label="방어">
+        <svg class="tb-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.6 7.8-8 9-4.4-1.2-8-4-8-9V6l8-3z"/></svg>
+        <span class="tb-lbl">방어</span><span class="tb-cd" aria-hidden="true"></span><span class="tb-ring" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="tbtn t-ult" data-btn="ultimate" aria-label="궁극">
+        <svg class="tb-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>
+        <span class="tb-lbl">궁극</span><span class="tb-cd" aria-hidden="true"></span><span class="tb-ring" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="tbtn t-swap" data-btn="swap" aria-label="교체">
+        <svg class="tb-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h15l-3.5-3.5"/><path d="M20 16H5l3.5 3.5"/></svg>
+        <span class="tb-lbl">교체</span><span class="tb-cd" aria-hidden="true"></span><span class="tb-ring" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="tbtn t-assist" data-btn="assist" aria-label="지원">
+        <svg class="tb-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/></svg>
+        <span class="tb-lbl">지원</span><span class="tb-cd" aria-hidden="true"></span><span class="tb-ring" aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+  <div id="glLost" role="alert" aria-live="assertive"><div class="gl-card"><div class="gl-spin" aria-hidden="true"></div><b>3D 그래픽 복구 중…</b>그래픽 장치 연결이 잠시 끊겼습니다.<br />자동으로 복구를 시도하고 있습니다.</div></div>
+
+  <script src="./js/vendor/three.min.js"></script>
+  <script src="./js/vendor/gltfloader.js"></script>
+  <script src="./js/data.js"></script>
+  <script src="./js/glb_data.js"></script>
+  <script src="./js/storage.js"></script>
+  <script src="./js/audio.js"></script>
+  <script src="./js/fx.js"></script>
+  <script src="./js/rig.js"></script>
+  <script src="./js/arena.js"></script>
+  <script src="./js/camera.js"></script>
+  <script src="./js/ai.js"></script>
+  <script src="./js/combat.js"></script>
+  <script src="./js/ui.js"></script>
+  <script src="./js/render2d.js"></script>
+  <script src="./js/game.js"></script>
+  <style>.gh-home[hidden]{display:none!important}</style>
+  <script>
+  /* [뒤로가기 통일] 🏠 Portal HOME — 정적 웹(GitHub Pages·file://)에서만 표시, 타이틀(루트)에서 클릭 시 직전 페이지가 있으면 history.back() 아니면 포털 ../ */
+  (function () {
+    var isStatic = false;
+    try { isStatic = /github\.io$/i.test(location.hostname) || location.protocol === 'file:'; } catch (e) { }
+    document.querySelectorAll('.gh-home').forEach(function (a) {
+      if (!isStatic) { a.hidden = true; return; }
+      a.addEventListener('click', function (ev) {
+        if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button === 1) return;
+        try { if (history.length > 1) { ev.preventDefault(); history.back(); } } catch (e) { }
+      });
+    });
+  })();
+  </script>
+</body>
+</html>

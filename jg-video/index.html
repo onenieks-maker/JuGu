@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#07070a">
+<meta name="description" content="JG:VIDEO — STORY TO SCREEN. EPILOGUE #01 · STILL FUNNY (이러지도 저러지도) 제작기 파일럿과 작품 아카이브, 기획·제작 5단계 파이프라인 보드">
+<title>JG:VIDEO</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2307070a'/%3E%3Cpath d='M14 20h36v8H14zM14 36h36v8H14z' fill='%238b7cf6'/%3E%3Cpath d='M20 14l8 10M32 14l8 10M44 14l8 10' stroke='%23e8b56e' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --bg:#07070a; --bg2:#0b0b11; --card:#111118; --card2:#16161f; --fill:#1c1c27; --fill2:#252533;
+  --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.15);
+  --text:#f2f1f7; --muted:#a8a5ba; --faint:#7b7890;
+  --accent:#8b7cf6; --accent-2:#a99cff; --accent-soft:rgba(139,124,246,.15); --accent-line:rgba(139,124,246,.45);
+  --amber:#e8b56e; --amber-soft:#f6d9a4; --amber-bg:rgba(232,181,110,.13); --amber-line:rgba(232,181,110,.42);
+  --ok:#4ade80; --ok-soft:rgba(74,222,128,.12); --danger:#f87171;
+  --r:20px; --r-md:14px; --r-sm:10px;
+  --sans:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace;
+  --topbar-h:58px; --bottombar-h:64px;
+}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.45;-webkit-tap-highlight-color:transparent;max-width:100%;overflow-x:clip}
+html{scroll-behavior:smooth}
+body{min-height:100dvh;background:
+  radial-gradient(1000px 480px at 84% -6%, rgba(139,124,246,.17), transparent 62%),
+  radial-gradient(760px 420px at -8% 10%, rgba(232,181,110,.07), transparent 60%),
+  var(--bg);
+  font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:anywhere}
+img{max-width:100%;display:block}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+a{color:var(--accent-2);text-decoration:none}
+h1,h2,h3,h4{margin:0;font-weight:800;letter-spacing:-.02em}
+p{margin:0}
+ol{margin:0;padding:0;list-style:none}
+.hidden{display:none!important}
+.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);border-radius:8px}
+
+/* ── top bar ── */
+.topbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:10px;height:var(--topbar-h);padding:0 12px;
+  background:linear-gradient(180deg, rgba(7,7,10,.96), rgba(7,7,10,.82));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line)}
+.icon-btn{display:grid;place-items:center;width:44px;height:44px;border-radius:13px;border:1px solid var(--line);background:var(--card);color:var(--text);transition:background .15s,border-color .15s,transform .08s}
+.icon-btn:hover{background:var(--card2);border-color:var(--line2)}
+.icon-btn:active{transform:scale(.95)}
+.brand{display:flex;align-items:center;gap:9px;min-width:0;flex:1;border-radius:12px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.brand:hover .brand-txt h1{color:var(--accent-2)}
+.brand:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.brand-mark{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(150deg,#2a2550,#16161f);border:1px solid var(--accent-line);color:var(--accent-2)}
+.brand-mark svg{width:18px;height:18px}
+.brand-txt{min-width:0}
+.brand-txt h1{font-size:1.06rem;font-weight:900;letter-spacing:.01em;line-height:1.05;white-space:nowrap}
+.brand-txt p{margin-top:2px;font-size:.58rem;letter-spacing:.16em;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ep-chip{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 11px;border-radius:999px;border:1px solid var(--amber-line);background:var(--amber-bg);color:var(--amber-soft);font-size:.68rem;font-weight:800;letter-spacing:.06em;white-space:nowrap}
+.ep-chip i{width:6px;height:6px;border-radius:50%;background:var(--amber);display:block;box-shadow:0 0 8px rgba(232,181,110,.9)}
+@media (max-width:400px){ .ep-chip{padding:0 8px;font-size:.6rem} }
+
+/* ── layout ── */
+.main{max-width:980px;margin:0 auto;padding:14px 14px calc(var(--bottombar-h) + 34px + env(safe-area-inset-bottom))}
+.view{display:block}
+.view-title{font-size:1.08rem;font-weight:900;letter-spacing:-.01em}
+.view-title .count{display:inline-block;margin-left:4px;font-size:.72rem;font-weight:800;color:var(--accent-2);vertical-align:2px}
+.sec-sub{margin-top:4px;font-size:.78rem;color:var(--muted)}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:2px 2px 12px;flex-wrap:wrap}
+.ghost-btn{min-height:40px;padding:0 13px;border-radius:11px;border:1px solid var(--line);background:var(--card);color:var(--muted);font-size:.76rem;font-weight:700}
+.ghost-btn:hover{background:var(--card2);color:var(--text);border-color:var(--line2)}
+.ghost-btn:active{transform:scale(.97)}
+
+/* ── hero ── */
+.hero-card{margin:2px 2px 12px;padding:16px 16px 14px;border-radius:var(--r);border:1px solid var(--line);
+  background:linear-gradient(150deg, rgba(232,181,110,.14) 0%, rgba(17,17,24,.92) 48%, var(--card) 100%)}
+.hero-eyebrow{font-size:.64rem;font-weight:800;letter-spacing:.2em;color:var(--amber);margin-bottom:6px}
+.hero-title{font-size:1.22rem;font-weight:900;letter-spacing:-.01em;line-height:1.28}
+.hero-title span{color:var(--amber-soft)}
+.hero-sub{margin-top:4px;font-size:.8rem;color:var(--muted)}
+.hero-tags{display:flex;gap:7px;margin-top:11px;flex-wrap:wrap}
+.tag{display:inline-flex;align-items:center;padding:5px 10px;border-radius:999px;font-size:.66rem;font-weight:800;letter-spacing:.03em;background:var(--fill);color:var(--muted);border:1px solid var(--line)}
+.tag.amber{background:var(--amber-bg);color:var(--amber-soft);border-color:var(--amber-line)}
+.tag.violet{background:var(--accent-soft);color:var(--accent-2);border-color:var(--accent-line)}
+.tag.green{background:var(--ok-soft);color:var(--ok);border-color:rgba(74,222,128,.32)}
+
+/* ── player ── */
+.player-card{border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:var(--card);box-shadow:0 22px 54px rgba(0,0,0,.5)}
+.stage{position:relative;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden}
+.video-el{display:block;width:100%;height:100%;background:#000;object-fit:contain}
+.stage-fs{position:absolute;right:10px;top:10px;z-index:6;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;
+  border:1px solid rgba(255,255,255,.2);background:rgba(7,7,10,.62);color:#f2f1f7;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  transition:background .15s,border-color .15s,color .15s,transform .08s}
+.stage-fs:hover{background:rgba(22,22,31,.92);border-color:var(--accent-line);color:var(--accent-2)}
+.stage-fs:active{transform:scale(.95)}
+.stage-fs:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.stage-fs svg{width:20px;height:20px;display:block}
+html.fs-lock,html.fs-lock body{overflow:hidden!important}
+.player-card.fs-active{position:fixed;inset:0;z-index:1000;width:100vw;height:100vh;height:100dvh;border-radius:0;border:0;box-shadow:none;background:#000;display:flex;flex-direction:column}
+.player-card.fs-active .stage{flex:1 1 auto;min-height:0;height:auto;aspect-ratio:auto}
+.player-card.fs-active .now-bar{flex:none;background:#07070a;border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+.player-card.fs-active .now-actions{display:none}
+.player-card.fs-active .stage-fs{top:calc(10px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right))}
+.player-card.fs-active.fs-rotate{inset:auto;left:50%;top:50%;width:100vh;height:100vw;width:100dvh;height:100dvw;transform:translate(-50%,-50%) rotate(90deg);transform-origin:center center}
+.now-bar{padding:10px 14px 12px}
+.media-notice{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;border-top:1px solid var(--amber-line);background:var(--amber-bg);color:var(--amber-soft);font-size:.8rem;line-height:1.5}
+.media-notice b{font-weight:800}
+.media-notice span{flex:1 1 220px;min-width:0;color:var(--text);opacity:.86}
+.media-notice a{flex:none;display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:10px;background:var(--amber);color:#1a1208;font-weight:900;font-size:.78rem;white-space:nowrap}
+.now-progress{height:4px;border-radius:4px;background:var(--fill);overflow:hidden}
+.now-progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--amber),var(--accent-2));border-radius:4px;transition:width .25s linear}
+.now-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:9px}
+.now-info{display:flex;align-items:center;gap:8px;min-width:0;flex:1 1 auto}
+.now-status{flex:none;display:inline-flex;align-items:center;gap:5px;font-size:.7rem;font-weight:800;color:var(--amber-soft);white-space:nowrap}
+.now-status i{width:7px;height:7px;border-radius:50%;background:var(--faint);display:block}
+.now-status.on i{background:var(--ok);box-shadow:0 0 8px rgba(74,222,128,.85)}
+.now-meta{font-size:.74rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.now-actions{display:flex;gap:6px;flex-wrap:wrap}
+.act{display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--muted);font-size:.76rem;font-weight:700;transition:background .15s,border-color .15s,color .15s,transform .08s}
+.act:hover{background:var(--fill);color:var(--text);border-color:var(--line2)}
+.act:active{transform:scale(.96)}
+.act .ic{width:16px;height:16px}
+.act.amber{color:var(--amber-soft);border-color:var(--amber-line);background:var(--amber-bg)}
+@media (max-width:520px){ .act span{display:none} .act{padding:0 12px} }
+
+/* ── 작품 정보 카드 ── */
+.film-card{margin-top:12px;padding:15px 16px;border-radius:var(--r-md);border:1px solid var(--line);background:var(--card)}
+.film-card h3{font-size:.98rem;line-height:1.35}
+.film-card .film-ep{font-size:.64rem;font-weight:800;letter-spacing:.16em;color:var(--amber);margin-bottom:4px}
+.film-card p.desc{margin-top:6px;font-size:.82rem;color:var(--muted);line-height:1.55}
+.film-card .credit{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:.72rem;color:var(--faint);line-height:1.55}
+.film-card .film-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+
+/* ── 아카이브 카드 ── */
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.vcard{display:flex;flex-direction:column;width:100%;text-align:left;border-radius:var(--r-md);overflow:hidden;border:1px solid var(--line);background:var(--card);transition:transform .12s,border-color .15s,box-shadow .15s}
+.vcard:hover{border-color:var(--amber-line);transform:translateY(-2px);box-shadow:0 12px 26px rgba(0,0,0,.45)}
+.vcard:active{transform:scale(.99)}
+.vcard:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.vthumb{position:relative;width:100%;aspect-ratio:16/9;background:linear-gradient(150deg,#221d40,#0d0d14 70%);overflow:hidden}
+.vthumb img{width:100%;height:100%;object-fit:cover}
+.vthumb .vfallback{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:.7rem;font-weight:800;letter-spacing:.12em;color:var(--accent-2);text-align:center;padding:8px}
+.vthumb .vfallback.show{display:flex}
+.vdur{position:absolute;right:8px;bottom:8px;padding:3px 7px;border-radius:7px;background:rgba(7,7,10,.82);color:#f2f1f7;font-size:.64rem;font-weight:800;font-variant-numeric:tabular-nums}
+.vplay{position:absolute;left:8px;top:8px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:rgba(139,124,246,.92);color:#0b0b12}
+.vplay svg{width:13px;height:13px;margin-left:2px}
+.vbody{display:flex;flex-direction:column;gap:5px;padding:11px 12px 13px;min-width:0}
+.vbadge{align-self:flex-start;display:inline-flex;align-items:center;padding:3px 8px;border-radius:999px;font-size:.6rem;font-weight:800;letter-spacing:.06em;background:var(--accent-soft);color:var(--accent-2);border:1px solid var(--accent-line)}
+.vbadge.amber{background:var(--amber-bg);color:var(--amber-soft);border-color:var(--amber-line)}
+.vtitle{font-size:.92rem;font-weight:800;letter-spacing:-.01em;line-height:1.3}
+.vsub{font-size:.74rem;color:var(--muted);line-height:1.4}
+.vstate{margin-top:2px;font-size:.66rem;font-weight:800;color:var(--faint);letter-spacing:.04em}
+.vcard.playing{border-color:var(--amber-line);box-shadow:0 0 0 2px rgba(232,181,110,.18),0 12px 26px rgba(0,0,0,.4)}
+.vcard.playing .vstate{color:var(--amber-soft)}
+.vcard.unavailable{opacity:.62}
+@media (max-width:640px){ .cards{grid-template-columns:1fr} }
+
+/* ── 파이프라인 보드 ── */
+.board-progress{height:8px;border-radius:8px;background:var(--fill);overflow:hidden;margin:0 2px 14px}
+.board-progress i{display:block;height:100%;width:0;border-radius:8px;background:linear-gradient(90deg,var(--amber),var(--accent));transition:width .3s ease}
+.stages{display:flex;flex-direction:column;gap:12px}
+.pstage{border-radius:var(--r-md);border:1px solid var(--line);background:var(--card);overflow:hidden}
+.pstage.done{border-color:rgba(74,222,128,.34)}
+.pstage-head{display:flex;align-items:center;gap:11px;width:100%;padding:13px 14px;text-align:left}
+.pstage-no{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:.86rem;font-weight:900;letter-spacing:.02em;background:var(--fill);color:var(--amber-soft);border:1px solid var(--amber-line);font-variant-numeric:tabular-nums}
+.pstage.done .pstage-no{background:var(--ok-soft);color:var(--ok);border-color:rgba(74,222,128,.4)}
+.pstage-tt{flex:1;min-width:0}
+.pstage-tt b{display:block;font-size:.96rem;font-weight:800}
+.pstage-tt small{display:block;margin-top:1px;font-size:.64rem;font-weight:800;letter-spacing:.14em;color:var(--faint)}
+.pstage-cnt{flex:none;font-size:.74rem;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums}
+.pstage.done .pstage-cnt{color:var(--ok)}
+.pstage-caret{flex:none;width:18px;height:18px;color:var(--faint);transition:transform .18s}
+.pstage.open .pstage-caret{transform:rotate(180deg)}
+.pstage-body{display:none;padding:0 14px 14px;border-top:1px solid var(--line)}
+.pstage.open .pstage-body{display:block}
+.checks{display:flex;flex-direction:column;gap:2px;margin-top:8px}
+.check{display:flex;align-items:flex-start;gap:10px;min-height:44px;padding:8px 2px;cursor:pointer;user-select:none}
+.check input{position:absolute;opacity:0;width:1px;height:1px}
+.box{flex:none;width:24px;height:24px;border-radius:8px;border:1.6px solid var(--line2);background:var(--bg2);display:grid;place-items:center;margin-top:1px;transition:background .15s,border-color .15s}
+.box svg{width:14px;height:14px;color:#0b0912;opacity:0;transition:opacity .12s}
+.check input:checked + .box{background:var(--accent-2);border-color:var(--accent-2)}
+.check input:checked + .box svg{opacity:1}
+.check input:focus-visible + .box{outline:2px solid var(--accent);outline-offset:2px}
+.check span.ct{font-size:.84rem;line-height:1.45;color:var(--text);padding-top:1px}
+.check input:checked ~ span.ct{color:var(--muted)}
+.memo-wrap{margin-top:10px}
+.memo-wrap label{display:block;font-size:.7rem;font-weight:800;letter-spacing:.08em;color:var(--faint);margin-bottom:5px}
+.memo{width:100%;min-height:84px;resize:vertical;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--text);font-size:.82rem;line-height:1.55;outline:none}
+.memo:focus{border-color:var(--accent-line);box-shadow:0 0 0 3px var(--accent-soft)}
+.memo::placeholder{color:var(--faint)}
+
+/* ── bottom nav ── */
+.bottombar{position:fixed;left:0;right:0;bottom:0;z-index:45;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;
+  padding:5px 6px calc(5px + env(safe-area-inset-bottom));background:rgba(9,9,14,.94);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line)}
+.nav-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:50px;border-radius:12px;color:var(--faint);font-size:.64rem;font-weight:700;letter-spacing:.01em}
+.nav-btn .ic{width:21px;height:21px}
+.nav-btn[aria-current="page"]{color:var(--accent-2);background:var(--accent-soft)}
+.nav-btn:active{transform:scale(.95)}
+.nav-btn.back{color:var(--muted)}
+
+/* ── toast ── */
+.toast{position:fixed;left:50%;bottom:calc(var(--bottombar-h) + 18px + env(safe-area-inset-bottom));transform:translate(-50%,14px);z-index:90;
+  max-width:min(92vw,440px);padding:11px 16px;border-radius:14px;border:1px solid var(--line2);background:rgba(26,26,38,.97);color:var(--text);
+  font-size:.8rem;font-weight:600;box-shadow:0 14px 40px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){ *{transition:none!important;animation:none!important} }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="topbar">
+    <button class="icon-btn" id="btn-back" type="button" aria-label="뒤로 가기">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <div class="brand" id="brand-home" role="button" tabindex="0" aria-label="JG:VIDEO 홈으로 이동">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M3 11h18M7.5 7l3 4M12.5 7l3 4"/></svg>
+      </span>
+      <div class="brand-txt">
+        <h1>JG:VIDEO</h1>
+        <p>STORY TO SCREEN · VIDEO STUDIO</p>
+      </div>
+    </div>
+    <span class="ep-chip" aria-label="현재 시리즈"><i aria-hidden="true"></i>EPILOGUE #01</span>
+  </header>
+
+  <main class="main">
+    <!-- ═════════ 뷰 1: 플레이어 ═════════ -->
+    <section class="view" id="view-player" aria-label="플레이어">
+      <div class="hero-card">
+        <p class="hero-eyebrow">EPILOGUE #01 · MAKING PILOT</p>
+        <h2 class="hero-title">EPILOGUE #01 · <span>STILL FUNNY (이러지도 저러지도)</span></h2>
+        <p class="hero-sub" id="hero-sub">뮤직비디오가 끝난 뒤에 남겨 보는 1분 제작기 — 가사와 목소리에서 뮤비까지</p>
+        <div class="hero-tags">
+          <span class="tag amber">EPILOGUE #01</span>
+          <span class="tag violet">2D CARTOON</span>
+          <span class="tag">1분 파일럿</span>
+          <span class="tag green" id="tag-now">NOW SHOWING</span>
+        </div>
+      </div>
+
+      <section class="player-card" id="player-card" aria-label="시네마틱 영상 플레이어">
+        <div class="stage" id="stage">
+          <video id="video" class="video-el" controls playsinline preload="metadata"
+                 poster="./media/still_funny_making_poster.jpg"
+                 src="./media/still_funny_making.mp4"></video>
+          <button class="stage-fs" id="btn-fs" type="button" aria-label="전체화면 · 가로 확대" aria-pressed="false" title="전체화면 · 가로 확대 (ESC 또는 뒤로가기로 종료)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+          </button>
+        </div>
+        <div class="media-notice hidden" id="media-notice" role="note">
+          <b>영상 파일(mp4)을 이 화면에서 불러올 수 없어요.</b>
+          <span>미니앱에는 mp4 파일이 함께 담기지 않아요. 웹(JuGu 포털)의 JG:VIDEO에서 바로 재생됩니다.</span>
+          <a href="https://onenieks-maker.github.io/JuGu/jg-video/" target="_blank" rel="noopener">웹에서 보기 →</a>
+        </div>
+        <div class="now-bar">
+          <div class="now-progress" aria-hidden="true"><i id="now-progress"></i></div>
+          <div class="now-row">
+            <div class="now-info">
+              <span class="now-status" id="now-status"><i aria-hidden="true"></i><b id="now-status-txt">READY</b></span>
+              <span class="now-meta" id="now-meta">EPILOGUE #01 · STILL FUNNY (이러지도 저러지도) — 1분 파일럿</span>
+            </div>
+            <div class="now-actions">
+              <button class="act" id="btn-prev" type="button" aria-label="이전 작품"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>이전</span></button>
+              <button class="act" id="btn-next" type="button" aria-label="다음 작품"><span>다음</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+              <a class="act amber" id="btn-beat" href="https://onenieks-maker.github.io/JuGu/jg-beat/" target="_blank" rel="noopener" aria-label="JG:BEAT에서 원곡 듣기"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg><span>원곡</span></a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="film-card" id="film-card" aria-label="작품 정보">
+        <p class="film-ep" id="film-ep">EPILOGUE #01 · STILL FUNNY (이러지도 저러지도)</p>
+        <h3 id="film-title">EPILOGUE #01 · STILL FUNNY (이러지도 저러지도) — 1분 파일럿</h3>
+        <p class="desc" id="film-desc">뮤직비디오가 끝난 뒤 남겨 보는 후일담. 직접 쓴 가사와 목소리에서 시작해 Suno로 곡을 완성하고, 16개 장면의 2D 만화 컷과 움직이는 AI 영상을 박자에 맞춰 편집하기까지의 1분 제작기.</p>
+        <div class="film-tags" id="film-tags"></div>
+        <p class="credit" id="film-credit">내레이션 ko-kr-assistant-5 · BGM Suno AI 「STILL FUNNY (이러지도 저러지도)」 · 1280×720 · 30fps · 57.5초 · H.264 + AAC</p>
+      </section>
+    </section>
+
+    <!-- ═════════ 뷰 2: 아카이브 ═════════ -->
+    <section class="view hidden" id="view-archive" aria-label="작품 아카이브">
+      <div class="sec-head">
+        <div>
+          <h2 class="view-title">작품 아카이브 <span class="count" id="arch-count"></span></h2>
+          <p class="sec-sub">EPILOGUE 시리즈와 JuGu 뮤직비디오 — 카드를 누르면 플레이어에서 바로 재생됩니다.</p>
+        </div>
+      </div>
+      <ol class="cards" id="archive-list"></ol>
+    </section>
+
+    <!-- ═════════ 뷰 3: 파이프라인 보드 ═════════ -->
+    <section class="view hidden" id="view-board" aria-label="기획·제작 5단계 파이프라인 보드">
+      <div class="sec-head">
+        <div>
+          <h2 class="view-title">기획·제작 5단계 파이프라인</h2>
+          <p class="sec-sub" id="board-summary">대본 메모 작성 → 보이스 → Suno BGM → AI 영상 → 유튜브 업로드</p>
+        </div>
+        <button class="ghost-btn" id="btn-board-reset" type="button">기본값으로</button>
+      </div>
+      <div class="board-progress" aria-hidden="true"><i id="board-bar"></i></div>
+      <ol class="stages" id="stage-list"></ol>
+    </section>
+  </main>
+
+  <nav class="bottombar" aria-label="하단 메뉴">
+    <button class="nav-btn" type="button" data-nav="player" aria-current="page"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M10 9l5 3-5 3V9z"/></svg><span>플레이어</span></button>
+    <button class="nav-btn" type="button" data-nav="archive"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="7" height="7" rx="1.6"/><rect x="14" y="4" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="6" rx="1.6"/><rect x="14" y="14" width="7" height="6" rx="1.6"/></svg><span>아카이브</span></button>
+    <button class="nav-btn" type="button" data-nav="board"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/><circle cx="19" cy="18" r="1.6"/></svg><span>제작 보드</span></button>
+    <button class="nav-btn back" type="button" id="btn-back-bottom"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>뒤로</span></button>
+  </nav>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (s) { return document.querySelector(s); };
+  var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+
+  /* ════════════════ 1. 작품 데이터 (EPILOGUE #01 우선 · JG:BEAT 뮤직비디오 아카이브) ════════════════ */
+  var WORKS = [
+    { id: 'ep01', base: 'local', badge: 'EPILOGUE #01', badgeCls: 'amber',
+      title: 'EPILOGUE #01 · STILL FUNNY (이러지도 저러지도)',
+      filmTitle: 'EPILOGUE #01 · STILL FUNNY (이러지도 저러지도) — 1분 파일럿',
+      sub: '1분 제작기 · 2D 만화 뮤직비디오 메이킹 필름',
+      dur: 57.5, cat: 'MAKING FILM',
+      src: './media/still_funny_making.mp4', poster: './media/still_funny_making_poster.jpg',
+      desc: '뮤직비디오가 끝난 뒤 남겨 보는 후일담. 직접 쓴 가사와 목소리에서 시작해 Suno로 곡을 완성하고, 16개 장면의 2D 만화 컷과 움직이는 AI 영상을 박자에 맞춰 편집하기까지의 1분 제작기.',
+      tags: ['EPILOGUE #01', '1분 파일럿', '2D 만화', '제작기'],
+      credit: '내레이션 ko-kr-assistant-5 · BGM Suno AI 「STILL FUNNY (이러지도 저러지도)」 · 1280×720 · 30fps · 57.5초 · H.264 + AAC' },
+    { id: 'sf', base: 'beat', badge: 'MUSIC VIDEO', badgeCls: '',
+      title: 'STILL FUNNY (이러지도 저러지도)',
+      sub: '2D 만화 뮤직비디오 · 싱글 (EPILOGUE #01 본편)', dur: 187.28, cat: 'MUSIC VIDEO',
+      src: '../jg-beat/media/mv_still_funny.mp4', poster: '../jg-beat/media/mv_still_funny_poster.jpg',
+      desc: 'EPILOGUE #01의 본편. 이러지도 저러지도 갈피 못 잡는 하루를 웃음으로 뚫어내는 JuGu의 좌충우돌 2D 만화 뮤직비디오.',
+      tags: ['2D 만화', '싱글', '2026.12.23'], credit: 'STILL FUNNY · Single · 2026.12.23 · 187.3초' },
+    { id: 'gbeat', base: 'beat', badge: 'MUSIC VIDEO', badgeCls: '',
+      title: 'G beat, No title', sub: '노 타이틀 · 싱글 뮤직비디오', dur: 168, cat: 'MUSIC VIDEO',
+      src: '../jg-beat/media/mv_g_beat_no_title.mp4', poster: '../jg-beat/media/mv_g_beat_no_title_poster.jpg',
+      desc: '싱글 「G beat, No title」 타이틀곡 시네마틱 뮤직비디오. 깃펜과 잉크, 네온 이퀄라이저가 검은 화면 위에 NO TITLE을 수놓는 다크 뮤직비디오.',
+      tags: ['싱글', '2026.12.26'], credit: 'G beat, No title · Single · 2026.12.26 · 168초' },
+    { id: 'neowa', base: 'beat', badge: 'MUSIC VIDEO', badgeCls: '',
+      title: '너와 나', sub: 'YOU AND I · 싱글 뮤직비디오', dur: 201.92, cat: 'MUSIC VIDEO',
+      src: '../jg-beat/media/mv_neowa.mp4', poster: '../jg-beat/media/mv_neowa_poster.jpg',
+      desc: '커플에서 부부로, 아들·딸과 네 식구가 되어 황금빛 노을을 함께 걷는 우리 가족 이야기를 네 개의 이야기로 담았다.',
+      tags: ['가족', '2026.12.21'], credit: '너와 나 · Single · 2026.12.21 · 201.9초' },
+    { id: 'jflower', base: 'beat', badge: 'MUSIC VIDEO', badgeCls: '',
+      title: 'J Flower', sub: 'J플라워 · 싱글 뮤직비디오', dur: 186.8, cat: 'MUSIC VIDEO',
+      src: '../jg-beat/media/mv_j_flower.mp4', poster: '../jg-beat/media/mv_j_flower_poster.jpg',
+      desc: '싱글 「J Flower」 타이틀곡 「J Flower (JG ver.)」 뮤직비디오.',
+      tags: ['싱글', '2026.12.20'], credit: 'J Flower · Single · 2026.12.20 · 186.8초' },
+    { id: 'levelup', base: 'beat', badge: 'MUSIC VIDEO', badgeCls: '',
+      title: 'Level Up', sub: '레벨업 · R2D 타이틀곡 뮤직비디오', dur: 216.4, cat: 'MUSIC VIDEO',
+      src: '../jg-beat/media/mv_level_up.mp4', poster: '../jg-beat/media/mv_level_up_poster.jpg',
+      desc: '두 번째 정규앨범 R2D 타이틀곡 「Level up」 뮤직비디오.',
+      tags: ['R2D', '타이틀곡'], credit: 'R2D · 2nd Album · 타이틀곡 · 216.4초' },
+    { id: 'ohyeah', base: 'beat', badge: 'MUSIC VIDEO', badgeCls: '',
+      title: 'Oh Yeah', sub: '오예 · R2D 수록곡 뮤직비디오', dur: 163.6, cat: 'MUSIC VIDEO',
+      src: '../jg-beat/media/mv_oh_yeah.mp4', poster: '../jg-beat/media/mv_oh_yeah_poster.jpg',
+      desc: '두 번째 정규앨범 R2D 수록곡 「Oh Yeah (오예)」 뮤직비디오.',
+      tags: ['R2D', 'Track 04'], credit: 'R2D · 2nd Album · Track 04 · 163.6초' }
+  ];
+  function workById(id) { for (var i = 0; i < WORKS.length; i++) { if (WORKS[i].id === id) return WORKS[i]; } return null; }
+  function fmtDur(s) { s = Math.max(0, Math.round(s || 0)); var m = Math.floor(s / 60), r = s % 60; return m + ':' + (r < 10 ? '0' : '') + r; }
+
+  /* ════════════════ 2. 상태 · 히스토리 스택 (뒤로가기 통일 규칙) ════════════════ */
+  var state = { view: 'player', workId: WORKS[0].id };
+  var NH = { stack: [], idx: 0, ok: true, applying: false };
+  var fs = { active: false, rotated: false, native: false, fallback: false };
+  var available = {};                       /* 작업별 재생 가능 여부 (JG:BEAT 미디어 접근 등) */
+  WORKS.forEach(function (w) { available[w.id] = true; });
+
+  function snap() { return { view: state.view, workId: state.workId }; }
+  function snapKey(s) { return s.view + '|' + s.workId; }
+
+  function navInit() {
+    NH.stack = [{ s: snap() }]; NH.idx = 0;
+    try { history.replaceState({ __jgv: 1, i: 0 }, ''); NH.ok = true; } catch (e) { NH.ok = false; }
+    window.addEventListener('popstate', onPop);
+  }
+  function navPush() {
+    if (NH.applying) return;
+    var s = snap(); var cur = NH.stack[NH.idx];
+    if (cur && snapKey(cur.s) === snapKey(s)) return;
+    var next = NH.idx + 1;
+    NH.stack.length = next; NH.stack[next] = { s: s }; NH.idx = next;
+    if (NH.ok) { try { history.pushState({ __jgv: 1, i: next }, ''); } catch (e) { NH.ok = false; } }
+  }
+  function onPop(e) {
+    var st = e.state;
+    var i = (st && st.__jgv && typeof st.i === 'number') ? st.i : 0;
+    if (fsSuppressPop) {
+      fsSuppressPop = false;
+      if (NH.stack[i] && snapKey(NH.stack[i].s) === snapKey(snap())) return;
+    }
+    if (fs.active) {
+      fsExit(true);
+      if (st && !st.fs && NH.stack[i] && snapKey(NH.stack[i].s) === snapKey(snap())) return;
+    }
+    if (st && st.fs) return;                /* 전체화면용 히스토리 항목 — 뷰 변경 없음 */
+    if (!NH.stack[i]) i = 0;
+    NH.idx = i;
+    applySnap(NH.stack[i].s);
+  }
+  function applySnap(s) {
+    NH.applying = true;
+    var sameWork = (s.workId === state.workId);
+    state.view = s.view; state.workId = s.workId;
+    if (!sameWork) setWork(s.workId, false);
+    applyView(s.view);
+    try { window.scrollTo(0, 0); } catch (e) { }
+    NH.applying = false;
+  }
+  function backAction() {
+    if (fs.active) { fsExit(false); return; }
+    if (NH.idx > 0) { try { history.back(); return; } catch (e) { } NH.idx--; applySnap(NH.stack[NH.idx].s); return; }
+    goPortal();
+  }
+  function goPortal() {
+    var h = location.hostname || '';
+    if ((location.protocol === 'http:' || location.protocol === 'https:') && (/(^|\.)github\.io$/i.test(h) || h === 'localhost' || h === '127.0.0.1')) {
+      location.href = '../';
+    } else { toast('최상위 화면입니다 — 포털은 JuGu 대문에서 열 수 있어요'); }
+  }
+  function navTo(view) {
+    if (view === state.view) { try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { } return; }
+    state.view = view; applyView(view); navPush();
+    try { window.scrollTo(0, 0); } catch (e) { }
+  }
+  function applyView(view) {
+    ['player', 'archive', 'board'].forEach(function (v) {
+      var el = $('#view-' + v); if (el) el.classList.toggle('hidden', v !== view);
+    });
+    $$('.nav-btn[data-nav]').forEach(function (b) {
+      if (b.getAttribute('data-nav') === view) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+    if (view === 'archive') renderArchive();
+    if (view === 'board') renderBoard();
+  }
+
+  /* ════════════════ 3. 플레이어 ════════════════ */
+  var video = $('#video');
+  var current = WORKS[0];
+
+  function updateNowStatus() {
+    var st = $('#now-status'), txt = $('#now-status-txt');
+    var playing = !video.paused && !video.ended;
+    st.classList.toggle('on', playing);
+    if (video.error) txt.textContent = 'LOAD ERROR';
+    else if (playing) txt.textContent = 'PLAYING';
+    else if (video.ended) txt.textContent = 'ENDED';
+    else if (video.currentTime > 0) txt.textContent = 'PAUSED';
+    else txt.textContent = 'READY';
+  }
+  function updateProgress() {
+    var bar = $('#now-progress');
+    var d = video.duration;
+    var pct = (isFinite(d) && d > 0) ? Math.min(100, (video.currentTime / d) * 100) : 0;
+    if (bar) bar.style.width = pct.toFixed(1) + '%';
+  }
+  function setWork(id, autoplay) {
+    var w = workById(id); if (!w) return;
+    current = w; state.workId = w.id;
+    if (video.getAttribute('data-work') !== w.id) {
+      video.pause();
+      video.setAttribute('data-work', w.id);
+      video.setAttribute('poster', w.poster);
+      video.src = w.src;
+      try { video.load(); } catch (e) { }
+      updateProgress();
+      updateNowStatus();
+    }
+    $('#now-meta').textContent = w.title + ' — ' + (w.cat === 'MAKING FILM' ? '1분 파일럿' : fmtDur(w.dur));
+    $('#film-ep').textContent = w.badge === 'EPILOGUE #01' ? 'EPILOGUE #01 · STILL FUNNY (이러지도 저러지도)' : w.badge + ' · JG:BEAT';
+    $('#film-title').textContent = w.filmTitle || w.title;
+    $('#film-desc').textContent = w.desc;
+    $('#film-credit').textContent = w.credit;
+    var tg = $('#film-tags'); tg.innerHTML = '';
+    (w.tags || []).forEach(function (t) {
+      var s = document.createElement('span'); s.className = 'tag' + (t.indexOf('EPILOGUE') === 0 ? ' amber' : ''); s.textContent = t; tg.appendChild(s);
+    });
+    $('#hero-sub').textContent = w.id === 'ep01' ? '뮤직비디오가 끝난 뒤에 남겨 보는 1분 제작기 — 가사와 목소리에서 뮤비까지'
+      : (w.sub + ' — JG:BEAT 뮤직비디오 아카이브');
+    $('#tag-now').textContent = w.id === 'ep01' ? 'NOW SHOWING' : 'ARCHIVE';
+    updateCardPlaying();
+    if (autoplay) {
+      var p = null;
+      try { p = video.play(); } catch (e) { p = null; }
+      if (p && p.catch) p.catch(function () { toast('재생 버튼을 한 번 눌러 주세요'); });
+    }
+  }
+  function pickWork(id) {
+    var w = workById(id); if (!w) return;
+    if (!available[id]) { toast('이 영상은 지금 화면에서 불러올 수 없어요 — JG:BEAT에서 확인해 주세요'); return; }
+    var changed = (state.workId !== id);
+    state.workId = id;
+    if (changed) setWork(id, false);
+    if (state.view !== 'player') { state.view = 'player'; applyView('player'); }
+    navPush();
+    try { window.scrollTo(0, 0); } catch (e) { }
+    var p = null;
+    try { p = video.play(); } catch (e) { p = null; }
+    if (p && p.catch) p.catch(function () { toast('재생 버튼을 한 번 눌러 주세요'); });
+  }
+  function stepWork(dir) {
+    var i = -1;
+    for (var k = 0; k < WORKS.length; k++) if (WORKS[k].id === state.workId) i = k;
+    var n = WORKS.length;
+    for (var step = 1; step <= n; step++) {
+      var j = ((i + dir * step) % n + n) % n;
+      if (available[WORKS[j].id]) { pickWork(WORKS[j].id); return; }
+    }
+    toast('재생할 다음 작품이 없습니다');
+  }
+  ['play', 'playing', 'pause', 'ended', 'emptied', 'abort'].forEach(function (evt) {
+    video.addEventListener(evt, updateNowStatus);
+  });
+  video.addEventListener('timeupdate', updateProgress);
+  video.addEventListener('loadedmetadata', updateProgress);
+  video.addEventListener('error', function () {
+    if (!video.getAttribute('data-work')) return;
+    available[state.workId] = false;
+    updateNowStatus();
+    var mn = $('#media-notice'); if (mn) mn.classList.remove('hidden');
+    toast('이 영상은 지금 위치에서 불러올 수 없어요 — 웹(포털) 또는 JG:BEAT에서 확인해 주세요');
+    renderArchive();
+  });
+  video.addEventListener('ended', function () {
+    updateNowStatus(); updateProgress();
+    /* 끝난 뒤에는 정지 — 다음 작품은 [다음] 버튼으로 이어 본다 */
+    toast('재생 완료 — [다음] 버튼으로 다음 작품을 이어 볼 수 있어요');
+  });
+
+  /* ── 전체화면 · 가로 확장 (네이티브 우선, 막히면 CSS 90° 회전 폴백) ── */
+  var FS_IN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+  var FS_OUT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
+  function syncFsUI() {
+    var btn = $('#btn-fs'), pc = $('#player-card');
+    if (btn) {
+      btn.innerHTML = fs.active ? FS_OUT : FS_IN;
+      btn.setAttribute('aria-pressed', fs.active ? 'true' : 'false');
+      btn.setAttribute('aria-label', fs.active ? '전체화면 · 가로 확대 종료' : '전체화면 · 가로 확대');
+    }
+    if (pc) {
+      pc.classList.toggle('fs-active', !!fs.active);
+      pc.classList.toggle('fs-rotate', !!(fs.active && fs.rotated));
+    }
+    document.documentElement.classList.toggle('fs-lock', !!fs.active);
+  }
+  function fsApplyRotation() {
+    if (!fs.active) return;
+    fs.rotated = !!(fs.fallback && window.innerHeight > window.innerWidth);
+    syncFsUI();
+  }
+  function fsEnter() {
+    if (fs.active) return;
+    var pc = $('#player-card'); if (!pc) return;
+    fs.active = true; fs.rotated = false; fs.native = false; fs.fallback = false;
+    syncFsUI();
+    try { history.pushState({ __jgv: 1, i: NH.idx, fs: 1 }, ''); } catch (e) { }
+    var req = pc.requestFullscreen || pc.webkitRequestFullscreen || pc.msRequestFullscreen || null;
+    if (req) {
+      try {
+        var p = req.call(pc);
+        if (p && p.then) { p.then(function () { fs.native = true; }).catch(function () { fs.fallback = true; fsApplyRotation(); }); }
+        else { fs.native = true; }
+      } catch (e) { fs.fallback = true; }
+    } else { fs.fallback = true; }
+    try {
+      if (screen.orientation && typeof screen.orientation.lock === 'function') {
+        var lp = screen.orientation.lock('landscape');
+        if (lp && lp.catch) lp.catch(function () { fs.fallback = true; fsApplyRotation(); });
+      } else { fs.fallback = true; }
+    } catch (e) { fs.fallback = true; }
+    fsApplyRotation();
+    toast('전체화면 · 가로 확대 — ESC 또는 뒤로가기로 종료');
+  }
+  function fsExit(fromPop) {
+    if (!fs.active) return;
+    fs.active = false; fs.rotated = false; fs.native = false; fs.fallback = false;
+    syncFsUI();
+    try { if (document.fullscreenElement && document.exitFullscreen) { var ex = document.exitFullscreen(); if (ex && ex.catch) ex.catch(function () { }); } } catch (e) { }
+    try { if (screen.orientation && typeof screen.orientation.unlock === 'function') screen.orientation.unlock(); } catch (e) { }
+    var st = history.state;
+    if (!fromPop && st && st.fs) { fsSuppressPop = true; try { history.back(); } catch (e) { fsSuppressPop = false; } }
+    else if (fromPop) fsSuppressPop = false;
+  }
+  function toggleFs() { if (fs.active) fsExit(false); else fsEnter(); }
+  var fsSuppressPop = false;
+  document.addEventListener('fullscreenchange', function () { if (fs.active && !document.fullscreenElement) fsExit(false); });
+  document.addEventListener('webkitfullscreenchange', function () { if (fs.active && !document.webkitFullscreenElement) fsExit(false); });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && fs.active) { ev.preventDefault(); fsExit(false); } });
+  window.addEventListener('resize', function () { if (fs.active) fsApplyRotation(); });
+  window.addEventListener('orientationchange', function () { if (fs.active) setTimeout(fsApplyRotation, 120); });
+
+  /* ════════════════ 4. 아카이브 렌더 ════════════════ */
+  function renderArchive() {
+    var list = $('#archive-list'); if (!list) return;
+    list.innerHTML = '';
+    $('#arch-count').textContent = WORKS.length + '편';
+    WORKS.forEach(function (w) {
+      var li = document.createElement('li');
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'vcard' + (w.id === state.workId ? ' playing' : '') + (available[w.id] ? '' : ' unavailable');
+      b.setAttribute('data-work', w.id);
+      b.setAttribute('aria-label', w.title + ' 재생');
+      b.innerHTML =
+        '<div class="vthumb">' +
+          '<img loading="lazy" alt="" src="' + w.poster + '">' +
+          '<span class="vfallback">' + (w.badge || 'JG:VIDEO') + '</span>' +
+          '<span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5-12-7.5z" fill="currentColor"/></svg></span>' +
+          '<span class="vdur">' + (w.id === 'ep01' ? '1분 파일럿' : fmtDur(w.dur)) + '</span>' +
+        '</div>' +
+        '<div class="vbody">' +
+          '<span class="vbadge ' + (w.badgeCls || '') + '">' + w.badge + '</span>' +
+          '<span class="vtitle">' + w.title + '</span>' +
+          '<span class="vsub">' + w.sub + '</span>' +
+          '<span class="vstate">' + (w.id === state.workId ? '▶ 지금 플레이어에 있음' : (available[w.id] ? '탭하여 재생' : '이 화면에서 불러올 수 없음')) + '</span>' +
+        '</div>';
+      var img = b.querySelector('img');
+      if (img) img.addEventListener('error', function () {
+        img.style.display = 'none';
+        var fb = b.querySelector('.vfallback'); if (fb) fb.classList.add('show');
+        if (w.base === 'beat') { available[w.id] = false; b.classList.add('unavailable'); var vs = b.querySelector('.vstate'); if (vs) vs.textContent = '이 화면에서 불러올 수 없음'; }
+      });
+      li.appendChild(b); list.appendChild(li);
+    });
+  }
+  function updateCardPlaying() {
+    $$('#archive-list .vcard').forEach(function (b) {
+      var on = b.getAttribute('data-work') === state.workId;
+      b.classList.toggle('playing', on);
+      var vs = b.querySelector('.vstate');
+      if (vs) vs.textContent = on ? '▶ 지금 플레이어에 있음' : (b.classList.contains('unavailable') ? '이 화면에서 불러올 수 없음' : '탭하여 재생');
+    });
+  }
+
+  /* ════════════════ 5. 기획·제작 5단계 파이프라인 보드 (localStorage 저장) ════════════════ */
+  var LS = 'jgvideo.v1.';
+  var DEFAULT_MEMO = {
+    s1: 'EPILOGUE #01 · 뮤직비디오가 끝난 뒤의 후일담\n- 도입: "뮤직비디오가 끝나고, 잠깐 이 이야기를 남겨 봅니다."\n- 음악 & 콘셉트: 내 가사 + 내 목소리 → Suno, 2D 만화 컷 스타일\n- 장면 생성 & 편집: 16개 장면, AI 모션 + 스틸 컷, 박자 편집\n- 마무리: "JG:VIDEO에서 계속 이어가 보겠습니다."',
+    s2: 'speech CLI · --voice ko-kr-assistant-5 (차분·따뜻한 에필로그 톤)\n문장 10개로 나눠 생성 → 0.28~0.7초 간격으로 배치\nEQ: 3.2kHz −2.5dB · 200Hz +1.2dB · 내레이션 −16 LUFS',
+    s3: '원곡 「STILL FUNNY (이러지도 저러지도)」 187초\nBGM 구간 46.05~103.55초 · 내레이션 아래 0.125 (−18dB) · 인트로/아웃트로 0.385 (−8dB)\n최종 −14 LUFS · True Peak −1.0dB',
+    s4: '16컷 · 크로스페이드 0.4초 · 1280×720 30fps\n스틸·그래픽 7컷 + 뮤직비디오 5컷 + AI 모션 4컷 = 16컷\n챕터 태그 EPILOGUE #01 × 4 · 하단 캡션 15개',
+    s5: ''
+  };
+  var STAGES = [
+    { id: 's1', no: '01', name: '대본 메모 작성', en: 'SCRIPT · MEMO', memoLabel: '대본 메모',
+      memoPlaceholder: '한 줄 로그라인, 문단별 대본, 자막 큐 메모',
+      items: [
+        { id: 's1a', text: '주제·로그라인 한 줄 정리', def: true },
+        { id: 's1b', text: '도입 → 음악 & 콘셉트 → 장면 생성 & 편집 → 마무리 4문단 대본', def: true },
+        { id: 's1c', text: '문장별 자막 큐·타임코드 분할', def: true }
+      ] },
+    { id: 's2', no: '02', name: '보이스', en: 'VOICE', memoLabel: '보이스 메모',
+      memoPlaceholder: '목소리, 속도, EQ, 무음 구간 메모',
+      items: [
+        { id: 's2a', text: '음성 생성 — ko-kr-assistant-5 (차분·따뜻한 에필로그 톤)', def: true },
+        { id: 's2b', text: '고음 완화 EQ로 톤 다듬기 (3.2kHz −2.5dB · 200Hz +1.2dB)', def: true },
+        { id: 's2c', text: '총 길이 50~58초 확인', def: true }
+      ] },
+    { id: 's3', no: '03', name: 'Suno BGM', en: 'MUSIC', memoLabel: 'BGM 메모',
+      memoPlaceholder: '곡, 사용 구간, 덕킹 레벨 메모',
+      items: [
+        { id: 's3a', text: '내 가사·목소리 기반으로 Suno에서 곡 완성', def: true },
+        { id: 's3b', text: 'BGM 구간 선택 (Hook 46초~) 및 페이드 인/아웃', def: true },
+        { id: 's3c', text: '내레이션 아래 −18dB 덕킹 믹스', def: true }
+      ] },
+    { id: 's4', no: '04', name: 'AI 영상', en: 'FOOTAGE', memoLabel: '영상 메모',
+      memoPlaceholder: '컷 수, 스틸/AI 모션 구성, 전환 메모',
+      items: [
+        { id: 's4a', text: '16개 장면 2D 만화 스틸 생성', def: true },
+        { id: 's4b', text: '움직이는 AI 모션 클립 제작 (4컷)', def: true },
+        { id: 's4c', text: '박자에 맞춰 컷 편집 + 챕터·자막', def: true }
+      ] },
+    { id: 's5', no: '05', name: '유튜브 업로드', en: 'UPLOAD', memoLabel: '업로드 메모',
+      memoPlaceholder: '제목·설명 초안, 태그, 업로드 링크 메모',
+      items: [
+        { id: 's5a', text: '제목·설명·태그 작성 (EPILOGUE #01 · STILL FUNNY 제작기)', def: false },
+        { id: 's5b', text: '썸네일 1280×720 준비', def: false },
+        { id: 's5c', text: '쇼츠용 30초 세로 컷 편집', def: false },
+        { id: 's5d', text: '유튜브 업로드 후 링크 등록', def: false }
+      ] }
+  ];
+  var boardOpen = { s1: true };
+  try { var bo = sessionStorage.getItem('jgvideo.v1.open'); if (bo) boardOpen = JSON.parse(bo); } catch (e) { }
+
+  function lsGet(k, d) { try { var v = localStorage.getItem(LS + k); return v == null ? d : v; } catch (e) { return d; } }
+  function lsSet(k, v) { try { localStorage.setItem(LS + k, v); } catch (e) { } }
+  function lsDel(k) { try { localStorage.removeItem(LS + k); } catch (e) { } }
+  function itemState(stageId, item) {
+    var raw = lsGet('item.' + stageId + '.' + item.id, null);
+    if (raw === null) return !!item.def;
+    return raw === '1';
+  }
+  function memoValue(stageId) {
+    var raw = lsGet('note.' + stageId, null);
+    return raw === null ? (DEFAULT_MEMO[stageId] || '') : raw;
+  }
+  function boardStats() {
+    var total = 0, done = 0;
+    STAGES.forEach(function (st) { st.items.forEach(function (it) { total++; if (itemState(st.id, it)) done++; }); });
+    return { total: total, done: done };
+  }
+  function updateBoardProgress() {
+    var s = boardStats();
+    var pct = s.total ? Math.round((s.done / s.total) * 100) : 0;
+    var bar = $('#board-bar'); if (bar) bar.style.width = pct + '%';
+    var sum = $('#board-summary');
+    if (sum) sum.textContent = s.done + ' / ' + s.total + ' 완료 · ' + pct + '% — 대본 메모 작성 → 보이스 → Suno BGM → AI 영상 → 유튜브 업로드';
+    STAGES.forEach(function (st) {
+      var d = 0; st.items.forEach(function (it) { if (itemState(st.id, it)) d++; });
+      var card = document.querySelector('.pstage[data-stage="' + st.id + '"]');
+      if (!card) return;
+      card.classList.toggle('done', d === st.items.length);
+      var cnt = card.querySelector('.pstage-cnt'); if (cnt) cnt.textContent = d + '/' + st.items.length;
+    });
+  }
+  function renderBoard() {
+    var list = $('#stage-list'); if (!list) return;
+    list.innerHTML = '';
+    STAGES.forEach(function (st) {
+      var li = document.createElement('li');
+      li.className = 'pstage' + (boardOpen[st.id] ? ' open' : '');
+      li.setAttribute('data-stage', st.id);
+      var head = document.createElement('button');
+      head.type = 'button'; head.className = 'pstage-head'; head.setAttribute('aria-expanded', boardOpen[st.id] ? 'true' : 'false');
+      head.innerHTML = '<span class="pstage-no">' + st.no + '</span>' +
+        '<span class="pstage-tt"><b>' + st.name + '</b><small>' + st.en + '</small></span>' +
+        '<span class="pstage-cnt"></span>' +
+        '<svg class="pstage-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+      var body = document.createElement('div');
+      body.className = 'pstage-body';
+      var checks = document.createElement('div'); checks.className = 'checks';
+      st.items.forEach(function (it) {
+        var lab = document.createElement('label'); lab.className = 'check';
+        var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = itemState(st.id, it);
+        cb.setAttribute('data-item', it.id); cb.setAttribute('data-stage', st.id);
+        var box = document.createElement('span'); box.className = 'box'; box.setAttribute('aria-hidden', 'true');
+        box.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+        var ct = document.createElement('span'); ct.className = 'ct'; ct.textContent = it.text;
+        lab.appendChild(cb); lab.appendChild(box); lab.appendChild(ct);
+        checks.appendChild(lab);
+      });
+      body.appendChild(checks);
+      var mw = document.createElement('div'); mw.className = 'memo-wrap';
+      var ml = document.createElement('label'); ml.textContent = st.memoLabel; ml.setAttribute('for', 'memo-' + st.id);
+      var ta = document.createElement('textarea'); ta.className = 'memo'; ta.id = 'memo-' + st.id;
+      ta.placeholder = st.memoPlaceholder; ta.value = memoValue(st.id); ta.setAttribute('data-memo', st.id);
+      mw.appendChild(ml); mw.appendChild(ta);
+      body.appendChild(mw);
+      li.appendChild(head); li.appendChild(body);
+      list.appendChild(li);
+    });
+    updateBoardProgress();
+  }
+  document.addEventListener('change', function (ev) {
+    var t = ev.target;
+    if (t && t.matches && t.matches('input[data-item]')) {
+      lsSet('item.' + t.getAttribute('data-stage') + '.' + t.getAttribute('data-item'), t.checked ? '1' : '0');
+      updateBoardProgress();
+    }
+  });
+  document.addEventListener('input', function (ev) {
+    var t = ev.target;
+    if (t && t.matches && t.matches('textarea[data-memo]')) {
+      lsSet('note.' + t.getAttribute('data-memo'), t.value);
+    }
+  });
+  document.addEventListener('click', function (ev) {
+    var head = ev.target.closest ? ev.target.closest('.pstage-head') : null;
+    if (head) {
+      var li = head.closest('.pstage'); var sid = li.getAttribute('data-stage');
+      var willOpen = !li.classList.contains('open');
+      li.classList.toggle('open', willOpen); head.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      boardOpen[sid] = willOpen;
+      try { sessionStorage.setItem('jgvideo.v1.open', JSON.stringify(boardOpen)); } catch (e) { }
+      return;
+    }
+    var card = ev.target.closest ? ev.target.closest('.vcard') : null;
+    if (card) { pickWork(card.getAttribute('data-work')); return; }
+  });
+
+  /* ════════════════ 6. 이벤트 연결 ════════════════ */
+  var toastTimer = null;
+  function toast(msg) {
+    var el = $('#toast'); if (!el) return;
+    el.textContent = msg; el.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2600);
+  }
+  $('#btn-back').addEventListener('click', backAction);
+  $('#btn-back-bottom').addEventListener('click', backAction);
+  $('#btn-fs').addEventListener('click', function (e) { e.stopPropagation(); toggleFs(); });
+  $('#btn-prev').addEventListener('click', function () { stepWork(-1); });
+  $('#btn-next').addEventListener('click', function () { stepWork(1); });
+  $('#brand-home').addEventListener('click', function () {
+    if (NH.idx > 0) { try { history.back(); return; } catch (e) { } }
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { }
+  });
+  $$('.nav-btn[data-nav]').forEach(function (b) {
+    b.addEventListener('click', function () { navTo(b.getAttribute('data-nav')); });
+  });
+  $('#btn-board-reset').addEventListener('click', function () {
+    STAGES.forEach(function (st) {
+      lsDel('note.' + st.id);
+      st.items.forEach(function (it) { lsDel('item.' + st.id + '.' + it.id); });
+    });
+    renderBoard();
+    toast('파이프라인 보드를 기본값으로 되돌렸습니다');
+  });
+  if ($('#stage-list')) {
+    $('#stage-list').addEventListener('change', function () { });
+  }
+
+  /* ════════════════ 7. 부팅 ════════════════ */
+  function boot() {
+    setWork(WORKS[0].id, false);
+    applyView('player');
+    renderArchive();
+    renderBoard();
+    navInit();
+    updateNowStatus(); updateProgress();
+  }
+  boot();
+  window.__JGVIDEO = { works: WORKS, state: function () { return state; }, nav: { idx: function () { return NH.idx; }, back: backAction },
+    video: video, pickWork: pickWork, fs: fs, boardStats: boardStats };
+})();
+</script>
+</body>
+</html>
