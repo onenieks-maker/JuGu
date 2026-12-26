@@ -318,14 +318,15 @@
   }
 
   /* ============================================================
-   *  미세 진동 — 필살기·전술·지원 발동 순간의 장면 떨림 + HEROES 수준 햅틱
-   *   · 화면: 2.0~3.5px 진폭, 120~220ms 감쇠 (대형 G.shake 흔들림과 별개 · G.shake 난사 없음)
-   *   · 햅틱: HEROES(heroes/js/battle.js VIB_PATTERNS)와 같은 계열의 패턴
-   *           전술 [24,14,24] · 지원 [34,20,40] · 필살 [55,30,90,30,140] · 초레어 시네마틱 [80,50,160,50,240,60,320]
+   *  미세 진동 — 필살기·전술·지원 발동 순간의 장면 떨림 + 햅틱
+   *   · v0.5.2 진동 -40%: tremor 진폭 ×0.60 (1.2~2.1px) · 햅틱 펄스 길이 ×0.60 (core.js SW.HAPTIC_PATTERNS)
+   *   · 화면: 1.2~2.1px 진폭, 120~220ms 감쇠 (대형 G.shake 흔들림과 별개 · G.shake 난사 없음)
+   *   · 햅틱: HEROES VIB_PATTERNS ×0.60
+   *           전술 [14,8,14] · 지원 [20,12,24] · 필살 [33,18,54,18,84] · 초레어 시네마틱 [48,30,96,30,144,36,192]
    * ============================================================ */
   function microVibe(ampPx, ms, kind, haptic) {
     if (!G) return;
-    ampPx = SW.clamp(+ampPx || 2.4, 2, 3.5);
+    ampPx = SW.clamp(+ampPx || 1.44, 1.2, 2.1);
     ms = SW.clamp(+ms || 150, 120, 220);
     G.tremor = { t: ms / 1000, dur: ms / 1000, amp: ampPx, kind: kind || 'spec' };
     G.calmT = Math.max(G.calmT || 0, ms / 1000 + 0.12);
@@ -351,7 +352,7 @@
     G.specCast.ult++;
     SW.audio.sfx('ult');
     G.flash = Math.max(G.flash, 0.7);
-    microVibe(3.2, 200, 'ult');
+    microVibe(1.92, 200, 'ult');
     if (id === 'arc') {
       /* ARC — 초대형 궤도 레이저 스윕: 화면 전체 높이의 거대 빔이 좌우로 쓸어버린다 */
       p.ultDur = 2.8; G.ultSweepT = 0;
@@ -407,7 +408,7 @@
     G.specCast[slot === 1 ? 'tac' : 'sup']++;
     SW.audio.sfx(slot === 1 ? 'spec_tac' : 'spec_sup');
     G.flash = Math.max(G.flash, slot === 1 ? 0.34 : 0.42);
-    microVibe(slot === 1 ? 2.4 : 2.6, slot === 1 ? 150 : 160, slot === 1 ? 'tac' : 'sup');
+    microVibe(slot === 1 ? 1.44 : 1.56, slot === 1 ? 150 : 160, slot === 1 ? 'tac' : 'sup');
     if (slot === 1) castTactical(sp, p); else castSupport(sp, p);
     floater(p.x, p.y + 6, sp.name, sp.color || '#ffe9a8', 3.0);
     triggerCinematic();
@@ -510,7 +511,7 @@
     for (i = 0; i < G.enemies.length; i++) { e = G.enemies[i]; if (!e.dead) damageEnemy(e, 280, { ult: true, color: '#ffffff' }); }
     if (G.boss && !G.boss.dead) damageBoss(G.boss, dmgB, { ult: true });
     clearBullets(true);
-    G.flash = Math.max(G.flash, 0.8); microVibe(2.8, 170, 'ult', false);
+    G.flash = Math.max(G.flash, 0.8); microVibe(1.68, 170, 'ult', false);
   }
 
   var CINE_FX = {
@@ -683,7 +684,7 @@
     var p = G.player;
     G.cine = { t: cin.dur, dur: cin.dur, id: cin.id, ship: G.ship.id, name: cin.name };
     G.slowT = Math.max(G.slowT, 2.4);
-    G.flash = Math.max(G.flash, 0.85); microVibe(3.4, 220, 'cinematic');
+    G.flash = Math.max(G.flash, 0.85); microVibe(2.04, 220, 'cinematic');
     SW.audio.sfx('cinematic');
     if (SW.hooks.onCinematic) { try { SW.hooks.onCinematic(cin, G.ship); } catch (e0) { } }
     if (SW.g3 && SW.g3.startCineCam) { try { SW.g3.startCineCam(cin.dur, cin.cam || 1); } catch (e1) { } }
@@ -750,7 +751,7 @@
         G.ultWaveT -= dt;
         if (G.ultWaveT <= 0) {
           G.ultWave++; G.ultWaveT = 0.78;
-          G.flash = Math.max(G.flash, 0.65); microVibe(2.0, 130, 'ult', false);
+          G.flash = Math.max(G.flash, 0.65); microVibe(1.2, 130, 'ult', false);
           G.shocks.push({ x: p.x, y: p.y, r: 0, maxR: 78, t: 0, dur: 0.9, dmg: 140, color: '#ffb347', hit: {}, bossHit: false, ult: true });
           fx3('ring', { x: p.x, y: p.y, r0: 4, r1: 78, dur: 0.9, color: 0xffb347 });
           fx3('flash', { x: p.x, y: p.y, r: 5, dur: 0.35, color: 0xffd27a });
@@ -936,7 +937,7 @@
   function addEnemy(key, x, y, mv, extra) {
     var def = SW.ENEMIES[key]; if (!def) return null;
     var st = G.stage;
-    var hpMul = st.hpMul != null ? st.hpMul : (1 + G.stageIdx * 0.06);
+    var hpMul = st.hpMul != null ? st.hpMul : (1 + G.stageIdx * 0.06) * (SW.DIFF_SCALE || 1);
     var rMul = st.rateMul != null ? st.rateMul : 1;
     var e = {
       id: G.nextId++, key: key, def: def, x: x, y: y, x0: x, px: x, r: def.r,
@@ -1418,7 +1419,7 @@
     e.hp -= dmg; e.hitT = 0.08;
     if (!opt.silent) hitSpark(e.x, e.y, opt.color || '#ffe6a0');
     if (!opt.silent && !opt.ult && SW.haptic) {
-      /* HEROES 타격 햅틱 계열(스로틀): 격파 [14,10,12] · 강타 [24,14,24] · 일반 명중 [8] */
+      /* HEROES 타격 햅틱 계열 ×0.60(스로틀): 격파 [8,6,7] · 강타 [14,8,14] · 일반 명중 [5] */
       if (e.hp <= 0) SW.haptic.event('combo');
       else if (dmg >= 28) SW.haptic.event('heavy');
       else SW.haptic.event('hit');

@@ -1,6 +1,6 @@
 {
- "total": 262,
- "passed": 262,
+ "total": 264,
+ "passed": 264,
  "fails": [],
  "checks": [
   {
@@ -49,7 +49,7 @@
    "vp": "PC",
    "check": "어댑터 local-preview 연결 · 로비 open",
    "ok": true,
-   "detail": "{'transport': 'local-preview', 'kind': 'preview', 'connected': True, 'registered': ['local-preview'], 'open': True, 'mode': 'coop', 'code': 'SKW-LOCAL', 'slots': [{'index': 0, 'name': '나 (로컬)', 'joined': True, 'ready': False, 'ship': 'arc', 'local': True}, {'index': 1, 'name': '플레이어 2', 'joined': False, 'ready': False, 'ship': '', 'local': False}, {'index': 2, 'name': '플레이어 3', 'joined': False, 'ready': False, 'ship': '', 'local': False}, {'index': 3, 'name': '플레이어 4', 'joined': False, 'ready': False, 'ship': '', 'local': False}], 'logCount': 4, 'log': [{'dir': 'out', 'event': 'lobby:join', 'data': {'slot': 0, 'name': '나 (로컬)', 'ship': 'arc'}, 't': 5258}, {'dir': 'in', 'event': 'lobby:join',"
+   "detail": "{'transport': 'local-preview', 'kind': 'preview', 'connected': True, 'registered': ['local-preview'], 'open': True, 'mode': 'coop', 'code': 'SKW-LOCAL', 'slots': [{'index': 0, 'name': '나 (로컬)', 'joined': True, 'ready': False, 'ship': 'arc', 'local': True}, {'index': 1, 'name': '플레이어 2', 'joined': False, 'ready': False, 'ship': '', 'local': False}, {'index': 2, 'name': '플레이어 3', 'joined': False, 'ready': False, 'ship': '', 'local': False}, {'index': 3, 'name': '플레이어 4', 'joined': False, 'ready': False, 'ship': '', 'local': False}], 'logCount': 4, 'log': [{'dir': 'out', 'event': 'lobby:join', 'data': {'slot': 0, 'name': '나 (로컬)', 'ship': 'arc'}, 't': 4908}, {'dir': 'in', 'event': 'lobby:join',"
   },
   {
    "vp": "PC",
@@ -67,7 +67,7 @@
    "vp": "PC",
    "check": "준비 토글 · 이벤트 로그(lobby:ready)",
    "ok": true,
-   "detail": "[{'dir': 'out', 'event': 'lobby:ready', 'data': {'slot': 0, 'ready': True}, 't': 8746}, {'dir': 'in', 'event': 'lobby:ready', 'data': {'slot': 0, 'ready': True}, 't': 8746}]"
+   "detail": "[{'dir': 'out', 'event': 'lobby:ready', 'data': {'slot': 0, 'ready': True}, 't': 8262}, {'dir': 'in', 'event': 'lobby:ready', 'data': {'slot': 0, 'ready': True}, 't': 8262}]"
   },
   {
    "vp": "PC",
@@ -151,7 +151,7 @@
    "vp": "PC",
    "check": "STAGE 25(중간보스) 상세: 중간보스 · 위협도/배율/웨이브/보상 표시",
    "ok": true,
-   "detail": "STAGE 25 · 통신 중계 위성 (ORBITAL FORTRESS) | 중간보스 오메가 옵저버 (OMEGA OBSERVER) | 위협도 |  적 HP ×2.94 · 탄속 ×1.14 · 웨이브 23 | 보상 클리어 +7,280 · 보스 격파 +23,124 | 브리핑 챕"
+   "detail": "STAGE 25 · 통신 중계 위성 (ORBITAL FORTRESS) | 중간보스 오메가 옵저버 (OMEGA OBSERVER) | 위협도 |  적 HP ×3.53 · 탄속 ×1.37 · 웨이브 23 | 보상 클리어 +7,280 · 보스 격파 +23,124 | 브리핑 챕"
   },
   {
    "vp": "PC",
@@ -163,31 +163,37 @@
    "vp": "PC",
    "check": "STAGE 50 상세: 챕터 보스 타이탄 리바이어던 · 위협도 10",
    "ok": true,
-   "detail": "STAGE 50 · 인피니티 우주 전장 (INFINITY FRONT) | 챕터 보스 타이탄 리바이어던 (TITAN LEVIATHAN) | 위협도 |  적 HP ×5.53 · 탄속 ×1.29 · 웨이브 31 | 보상 클리어 +27,675 · 보스 격파 +99,000 | "
+   "detail": "STAGE 50 · 인피니티 우주 전장 (INFINITY FRONT) | 챕터 보스 타이탄 리바이어던 (TITAN LEVIATHAN) | 위협도 |  적 HP ×6.64 · 탄속 ×1.55 · 웨이브 31 | 보상 클리어 +27,675 · 보스 격파 +99,000 | "
   },
   {
    "vp": "PC",
    "check": "STAGE 41(5전선 첫 구역) 상세: 수호기 보이드 크루저",
    "ok": true,
-   "detail": "STAGE 41 · 균열 최외곽 (INFINITY FRONT) | 스테이지 수호기 보이드 크루저 (VOID CRUISER) | 위협도 |  적 HP ×4.53 · 탄속 ×1.24 · 웨이브 24 | 보상 클리어 +9,450 · 보스 격파 +29,160 | 브리핑 챕터 "
+   "detail": "STAGE 41 · 균열 최외곽 (INFINITY FRONT) | 스테이지 수호기 보이드 크루저 (VOID CRUISER) | 위협도 |  적 HP ×5.44 · 탄속 ×1.49 · 웨이브 24 | 보상 클리어 +9,450 · 보스 격파 +29,160 | 브리핑 챕터 "
   },
   {
    "vp": "PC",
-   "check": "난이도: 적 HP 배율 50단계 단조 증가 (1.00 → 5.53)",
+   "check": "난이도: 적 HP 배율 50단계 단조 증가 (1.20 → 6.64)",
    "ok": true,
-   "detail": "(1, 5.53)"
+   "detail": "(1.2, 6.636)"
   },
   {
    "vp": "PC",
-   "check": "난이도: 적 탄속 배율 단조 증가 (1.00 → 1.29)",
+   "check": "난이도: 적 탄속 배율 단조 증가 (1.20 → 1.55)",
    "ok": true,
-   "detail": "(1, 1.294)"
+   "detail": "(1.2, 1.553)"
   },
   {
    "vp": "PC",
-   "check": "난이도: 적 사격 간격 배율 단조 감소(더 자주 쏨)",
+   "check": "난이도: 적 사격 간격 배율 단조 감소(더 자주 쏨 · 0.833 → 0.621)",
    "ok": true,
-   "detail": ""
+   "detail": "(0.833, 0.621)"
+  },
+  {
+   "vp": "PC",
+   "check": "난이도 v0.5.2 +20%: SW.DIFF_SCALE=1.20 · 적 HP·탄속·사격 빈도·피해·보스 HP 가 v0.5.1 스케일 ×1.20",
+   "ok": true,
+   "detail": "(1.2, 1.2, 1.2, 0.833, 1.2, 1.2)"
   },
   {
    "vp": "PC",
@@ -199,7 +205,7 @@
    "vp": "PC",
    "check": "전선별 웨이브 수·적 수 증가 (각 전선 1→10)",
    "ok": true,
-   "detail": "{'waves': [[17, 23], [19, 26], [21, 27], [22, 28], [24, 31]], 'enemy': [[86, 199], [112, 234], [152, 262], [152, 233], [192, 274]]}"
+   "detail": "{'waves': [[17, 23], [19, 26], [21, 27], [22, 28], [24, 31]], 'enemy': [[103, 234], [131, 290], [181, 317], [175, 276], [227, 328]]}"
   },
   {
    "vp": "PC",
@@ -211,19 +217,19 @@
    "vp": "PC",
    "check": "후반 난이도: 50스테이지 적 수·웨이브·길이 >> 1스테이지",
    "ok": true,
-   "detail": "(86, 274, 17, 31, 32, 49.9)"
+   "detail": "(103, 328, 17, 31, 32, 49.9)"
   },
   {
    "vp": "PC",
    "check": "챕터 보스 HP 5단계 단조 증가 (10→50)",
    "ok": true,
-   "detail": "[7176, 11861, 18165, 25789, 40645]"
+   "detail": "[8611, 14233, 21798, 30947, 48774]"
   },
   {
    "vp": "PC",
    "check": "중간보스 HP > 직전 수호기 (5단위 격상)",
    "ok": true,
-   "detail": "[3274, 5870, 9394, 13710, 22022]"
+   "detail": "[3928, 7044, 11273, 16452, 26426]"
   },
   {
    "vp": "PC",
@@ -241,7 +247,7 @@
    "vp": "PC",
    "check": "STAGE 11 첫 출격 → 스토리 브리핑(EP.02) 모달",
    "ok": true,
-   "detail": "{'idx': 1, 'mode': 'briefing', 'done': False, 'hasVideo': True, 'src': 'data:video/mp4;base64,AAAAIGZ0eXBpc29tAA', 'paused': False, 't': 1.28, 'dur': 8.04, 'cap': 'VEX의 잔존 함대는 정글 요새 계곡으로 후퇴했다.', 'mediaCount': 10}"
+   "detail": "{'idx': 1, 'mode': 'briefing', 'done': False, 'hasVideo': True, 'src': 'data:video/mp4;base64,AAAAIGZ0eXBpc29tAA', 'paused': False, 't': 1.23, 'dur': 8.04, 'cap': 'VEX의 잔존 함대는 정글 요새 계곡으로 후퇴했다.', 'mediaCount': 10}"
   },
   {
    "vp": "PC",
@@ -313,7 +319,7 @@
    "vp": "PC",
    "check": "전술 발동 — 쿨다운 · EMP(empT) · 슬로우(slowT) · 유도 미사일 살보 · 3D FX",
    "ok": true,
-   "detail": "(8.57, {'tac': 1, 'sup': 0, 'ult': 0}, 1.07, 0.97, 9, 8)"
+   "detail": "(8.55, {'tac': 1, 'sup': 0, 'ult': 0}, 1.05, 0.95, 12, 8)"
   },
   {
    "vp": "PC",
@@ -331,7 +337,7 @@
    "vp": "PC",
    "check": "지원 발동 — 드론 편대 4기 · droneT · HULL 회복 · 방어막 · active",
    "ok": true,
-   "detail": "(4, 8.53, 88, 1, 13.53)"
+   "detail": "(4, 8.55, 70, 1, 13.55)"
   },
   {
    "vp": "PC",
@@ -343,7 +349,7 @@
    "vp": "PC",
    "check": "초필살기(오버드라이브 비전) 발동 — ultOn · 게이지 소모 · 스윕 pbeam",
    "ok": true,
-   "detail": "(True, 30, {'tac': 1, 'sup': 1, 'ult': 1}, 1)"
+   "detail": "(True, 40, {'tac': 1, 'sup': 1, 'ult': 1}, 1)"
   },
   {
    "vp": "PC",
@@ -355,7 +361,7 @@
    "vp": "PC",
    "check": "기체 arc 필살기 3종 발동(전술·지원·초필살기) + 3D FX",
    "ok": true,
-   "detail": "{'tac': 1, 'sup': 1, 'ult': 1, 'drones': 4, 'supT': 8.57, 'fx': (31, 39), 'kinds': {'ring': 14, 'dome': 2, 'flash': 19, 'beam': 4}}"
+   "detail": "{'tac': 1, 'sup': 1, 'ult': 1, 'drones': 4, 'supT': 8.6, 'fx': (31, 39), 'kinds': {'ring': 14, 'dome': 2, 'flash': 19, 'beam': 4}}"
   },
   {
    "vp": "PC",
@@ -367,19 +373,19 @@
    "vp": "PC",
    "check": "기체 storm 필살기 3종 발동(전술·지원·초필살기) + 3D FX",
    "ok": true,
-   "detail": "{'tac': 1, 'sup': 1, 'ult': 1, 'drones': 4, 'supT': 7.55, 'fx': (91, 99), 'kinds': {'ring': 38, 'dome': 6, 'flash': 45, 'beam': 10}}"
+   "detail": "{'tac': 1, 'sup': 1, 'ult': 1, 'drones': 4, 'supT': 7.8, 'fx': (88, 96), 'kinds': {'ring': 37, 'dome': 6, 'flash': 44, 'beam': 9}}"
   },
   {
    "vp": "PC",
    "check": "기체 vibra 필살기 3종 발동(전술·지원·초필살기) + 3D FX",
    "ok": true,
-   "detail": "{'tac': 1, 'sup': 1, 'ult': 1, 'drones': 4, 'supT': 7.6, 'fx': (127, 135), 'kinds': {'ring': 52, 'dome': 7, 'flash': 61, 'beam': 10, 'bolt': 5}}"
+   "detail": "{'tac': 1, 'sup': 1, 'ult': 1, 'drones': 4, 'supT': 7.58, 'fx': (141, 149), 'kinds': {'ring': 57, 'dome': 7, 'flash': 66, 'beam': 9, 'bolt': 10}}"
   },
   {
    "vp": "PC",
    "check": "기체 titan 필살기 3종 발동(전술·지원·초필살기) + 3D FX",
    "ok": true,
-   "detail": "{'tac': 1, 'sup': 1, 'ult': 1, 'drones': 4, 'supT': 2.33, 'fx': (159, 167), 'kinds': {'ring': 62, 'dome': 9, 'flash': 76, 'beam': 10, 'bolt': 10}}"
+   "detail": "{'tac': 1, 'sup': 1, 'ult': 1, 'drones': 4, 'supT': 2.07, 'fx': (173, 181), 'kinds': {'ring': 67, 'dome': 9, 'flash': 81, 'beam': 9, 'bolt': 15}}"
   },
   {
    "vp": "PC",
@@ -391,19 +397,19 @@
    "vp": "PC",
    "check": "확률 분포 검증: 20,000회 시도 → 발동률 ≈ 5% (4.0~6.0%)",
    "ok": true,
-   "detail": "0.0489 (978/20000)"
+   "detail": "0.0504 (1008/20000)"
   },
   {
    "vp": "PC",
    "check": "시네마틱 슬로우모션(게임 시간 < 실시간×0.75)",
    "ok": true,
-   "detail": "dt=0.22s / 0.45s real"
+   "detail": "dt=0.23s / 0.45s real"
   },
   {
    "vp": "PC",
    "check": "초레어 시네마틱 [arc] 강제 발동 · 배너 · 3D 카메라 줌/틸트 · 이펙트 · 슬로우모션",
    "ok": true,
-   "detail": "{'trig': (0, 1), 'last': 'arc_orbital', 'exp': 'arc_orbital', 'cine': {'id': 'arc_orbital', 't': 0.97, 'dur': 2.4, 'name': '오비탈 하이퍼 빔'}, 'cam': {'active': True, 't': 1.52, 'dur': 2.4, 'z': 120, 'roll': 0.1, 'fov': 33.4}, 'banner': True, 'fxAdded': 13, 'fxActive': 4, 'slowT': 1.76}"
+   "detail": "{'trig': (0, 1), 'last': 'arc_orbital', 'exp': 'arc_orbital', 'cine': {'id': 'arc_orbital', 't': 1.07, 'dur': 2.4, 'name': '오비탈 하이퍼 빔'}, 'cam': {'active': True, 't': 1.42, 'dur': 2.4, 'z': 118.7, 'roll': 0.105, 'fov': 33.2}, 'banner': True, 'fxAdded': 13, 'fxActive': 4, 'slowT': 1.8}"
   },
   {
    "vp": "PC",
@@ -421,7 +427,7 @@
    "vp": "PC",
    "check": "초레어 시네마틱 [aegis] 강제 발동 · 배너 · 3D 카메라 줌/틸트 · 이펙트 · 슬로우모션",
    "ok": true,
-   "detail": "{'trig': (1, 2), 'last': 'aegis_golddome', 'exp': 'aegis_golddome', 'cine': {'id': 'aegis_golddome', 't': 1.45, 'dur': 2.4, 'name': '골든 트리플 돔'}, 'cam': {'active': True, 't': 1.07, 'dur': 2.4, 'z': 118, 'roll': 0.109, 'fov': 33.1}, 'banner': True, 'fxAdded': 14, 'fxActive': 6, 'slowT': 2}"
+   "detail": "{'trig': (1, 2), 'last': 'aegis_golddome', 'exp': 'aegis_golddome', 'cine': {'id': 'aegis_golddome', 't': 1.65, 'dur': 2.4, 'name': '골든 트리플 돔'}, 'cam': {'active': True, 't': 0.85, 'dur': 2.4, 'z': 120.5, 'roll': 0.099, 'fov': 33.5}, 'banner': True, 'fxAdded': 14, 'fxActive': 6, 'slowT': 2.06}"
   },
   {
    "vp": "PC",
@@ -433,7 +439,7 @@
    "vp": "PC",
    "check": "초레어 시네마틱 [storm] 강제 발동 · 배너 · 3D 카메라 줌/틸트 · 이펙트 · 슬로우모션",
    "ok": true,
-   "detail": "{'trig': (2, 3), 'last': 'storm_vortex', 'exp': 'storm_vortex', 'cine': {'id': 'storm_vortex', 't': 1.72, 'dur': 2.6, 'name': '뇌신 폭풍 소용돌이'}, 'cam': {'active': True, 't': 0.98, 'dur': 2.6, 'z': 119.6, 'roll': 0.103, 'fov': 33.4}, 'banner': True, 'fxAdded': 25, 'fxActive': 9, 'slowT': 2}"
+   "detail": "{'trig': (2, 3), 'last': 'storm_vortex', 'exp': 'storm_vortex', 'cine': {'id': 'storm_vortex', 't': 1.85, 'dur': 2.6, 'name': '뇌신 폭풍 소용돌이'}, 'cam': {'active': True, 't': 0.83, 'dur': 2.6, 'z': 121.9, 'roll': 0.093, 'fov': 33.8}, 'banner': True, 'fxAdded': 22, 'fxActive': 9, 'slowT': 2.06}"
   },
   {
    "vp": "PC",
@@ -445,7 +451,7 @@
    "vp": "PC",
    "check": "초레어 시네마틱 [vibra] 강제 발동 · 배너 · 3D 카메라 줌/틸트 · 이펙트 · 슬로우모션",
    "ok": true,
-   "detail": "{'trig': (3, 4), 'last': 'vibra_shadow5', 'exp': 'vibra_shadow5', 'cine': {'id': 'vibra_shadow5', 't': 1.58, 'dur': 2.4, 'name': '섀도우 파이브'}, 'cam': {'active': True, 't': 0.9, 'dur': 2.4, 'z': 119.7, 'roll': 0.102, 'fov': 33.4}, 'banner': True, 'fxAdded': 25, 'fxActive': 12, 'slowT': 2.04}"
+   "detail": "{'trig': (3, 4), 'last': 'vibra_shadow5', 'exp': 'vibra_shadow5', 'cine': {'id': 'vibra_shadow5', 't': 1.63, 'dur': 2.4, 'name': '섀도우 파이브'}, 'cam': {'active': True, 't': 0.87, 'dur': 2.4, 'z': 120.2, 'roll': 0.1, 'fov': 33.5}, 'banner': True, 'fxAdded': 25, 'fxActive': 12, 'slowT': 2.05}"
   },
   {
    "vp": "PC",
@@ -457,7 +463,7 @@
    "vp": "PC",
    "check": "초레어 시네마틱 [titan] 강제 발동 · 배너 · 3D 카메라 줌/틸트 · 이펙트 · 슬로우모션",
    "ok": true,
-   "detail": "{'trig': (4, 5), 'last': 'titan_orbital', 'exp': 'titan_orbital', 'cine': {'id': 'titan_orbital', 't': 1.67, 'dur': 2.6, 'name': '위성 궤도 포격'}, 'cam': {'active': True, 't': 0.37, 'dur': 2.6, 'z': 133.4, 'roll': 0.047, 'fov': 35.9}, 'banner': True, 'fxAdded': 3, 'fxActive': 3, 'slowT': 2.01}"
+   "detail": "{'trig': (4, 5), 'last': 'titan_orbital', 'exp': 'titan_orbital', 'cine': {'id': 'titan_orbital', 't': 2, 'dur': 2.6, 'name': '위성 궤도 포격'}, 'cam': {'active': True, 't': 0.5, 'dur': 2.6, 'z': 129.5, 'roll': 0.062, 'fov': 35.2}, 'banner': True, 'fxAdded': 16, 'fxActive': 11, 'slowT': 2.13}"
   },
   {
    "vp": "PC",
@@ -475,7 +481,7 @@
    "vp": "PC",
    "check": "스테이지 01 보스(수호기) 등장 · 3D 보스 모델",
    "ok": true,
-   "detail": "{'name': 'VEX 가디언', 'kind': 'guard', 'hp': 993, 'maxHp': 1248, 'state': 'attack', 'phase': 0, 'dead': False, 'x': 10.6, 'y': 32.7}"
+   "detail": "{'name': 'VEX 가디언', 'kind': 'guard', 'hp': 1243, 'maxHp': 1498, 'state': 'attack', 'phase': 0, 'dead': False, 'x': 10.6, 'y': 32.7}"
   },
   {
    "vp": "PC",
@@ -553,7 +559,7 @@
    "vp": "PC",
    "check": "2D 폴백에서도 전투·탄환 진행",
    "ok": true,
-   "detail": "(2.07, 3.36, 17)"
+   "detail": "(1.97, 3.28, 20)"
   },
   {
    "vp": "PC",
@@ -793,7 +799,7 @@
    "vp": "MO",
    "check": "부팅 · 3D 모드 · ready",
    "ok": true,
-   "detail": "{'mode': '3d', 'ok': True, 'lost': False, 'theme': 0, 'calls': 34, 'tris': 1874, 'geos': 41, 'tex': 7, 'err': ''}"
+   "detail": "{'mode': '3d', 'ok': True, 'lost': False, 'theme': 0, 'calls': 35, 'tris': 1876, 'geos': 41, 'tex': 7, 'err': ''}"
   },
   {
    "vp": "MO",
@@ -835,7 +841,7 @@
    "vp": "MO",
    "check": "어댑터 local-preview 연결 · 로비 open",
    "ok": true,
-   "detail": "{'transport': 'local-preview', 'kind': 'preview', 'connected': True, 'registered': ['local-preview'], 'open': True, 'mode': 'coop', 'code': 'SKW-LOCAL', 'slots': [{'index': 0, 'name': '나 (로컬)', 'joined': True, 'ready': False, 'ship': 'arc', 'local': True}, {'index': 1, 'name': '플레이어 2', 'joined': False, 'ready': False, 'ship': '', 'local': False}, {'index': 2, 'name': '플레이어 3', 'joined': False, 'ready': False, 'ship': '', 'local': False}, {'index': 3, 'name': '플레이어 4', 'joined': False, 'ready': False, 'ship': '', 'local': False}], 'logCount': 4, 'log': [{'dir': 'out', 'event': 'lobby:join', 'data': {'slot': 0, 'name': '나 (로컬)', 'ship': 'arc'}, 't': 6858}, {'dir': 'in', 'event': 'lobby:join',"
+   "detail": "{'transport': 'local-preview', 'kind': 'preview', 'connected': True, 'registered': ['local-preview'], 'open': True, 'mode': 'coop', 'code': 'SKW-LOCAL', 'slots': [{'index': 0, 'name': '나 (로컬)', 'joined': True, 'ready': False, 'ship': 'arc', 'local': True}, {'index': 1, 'name': '플레이어 2', 'joined': False, 'ready': False, 'ship': '', 'local': False}, {'index': 2, 'name': '플레이어 3', 'joined': False, 'ready': False, 'ship': '', 'local': False}, {'index': 3, 'name': '플레이어 4', 'joined': False, 'ready': False, 'ship': '', 'local': False}], 'logCount': 4, 'log': [{'dir': 'out', 'event': 'lobby:join', 'data': {'slot': 0, 'name': '나 (로컬)', 'ship': 'arc'}, 't': 6379}, {'dir': 'in', 'event': 'lobby:join',"
   },
   {
    "vp": "MO",
@@ -853,7 +859,7 @@
    "vp": "MO",
    "check": "준비 토글 · 이벤트 로그(lobby:ready)",
    "ok": true,
-   "detail": "[{'dir': 'out', 'event': 'lobby:ready', 'data': {'slot': 0, 'ready': True}, 't': 11196}, {'dir': 'in', 'event': 'lobby:ready', 'data': {'slot': 0, 'ready': True}, 't': 11196}]"
+   "detail": "[{'dir': 'out', 'event': 'lobby:ready', 'data': {'slot': 0, 'ready': True}, 't': 10389}, {'dir': 'in', 'event': 'lobby:ready', 'data': {'slot': 0, 'ready': True}, 't': 10389}]"
   },
   {
    "vp": "MO",
@@ -937,7 +943,7 @@
    "vp": "MO",
    "check": "STAGE 25(중간보스) 상세: 중간보스 · 위협도/배율/웨이브/보상 표시",
    "ok": true,
-   "detail": "STAGE 25 · 통신 중계 위성 (ORBITAL FORTRESS) | 중간보스 오메가 옵저버 (OMEGA OBSERVER) | 위협도 |  적 HP ×2.94 · 탄속 ×1.14 · 웨이브 23 | 보상 클리어 +7,280 · 보스 격파 +23,124 | 브리핑 챕"
+   "detail": "STAGE 25 · 통신 중계 위성 (ORBITAL FORTRESS) | 중간보스 오메가 옵저버 (OMEGA OBSERVER) | 위협도 |  적 HP ×3.53 · 탄속 ×1.37 · 웨이브 23 | 보상 클리어 +7,280 · 보스 격파 +23,124 | 브리핑 챕"
   },
   {
    "vp": "MO",
@@ -949,31 +955,37 @@
    "vp": "MO",
    "check": "STAGE 50 상세: 챕터 보스 타이탄 리바이어던 · 위협도 10",
    "ok": true,
-   "detail": "STAGE 50 · 인피니티 우주 전장 (INFINITY FRONT) | 챕터 보스 타이탄 리바이어던 (TITAN LEVIATHAN) | 위협도 |  적 HP ×5.53 · 탄속 ×1.29 · 웨이브 31 | 보상 클리어 +27,675 · 보스 격파 +99,000 | "
+   "detail": "STAGE 50 · 인피니티 우주 전장 (INFINITY FRONT) | 챕터 보스 타이탄 리바이어던 (TITAN LEVIATHAN) | 위협도 |  적 HP ×6.64 · 탄속 ×1.55 · 웨이브 31 | 보상 클리어 +27,675 · 보스 격파 +99,000 | "
   },
   {
    "vp": "MO",
    "check": "STAGE 41(5전선 첫 구역) 상세: 수호기 보이드 크루저",
    "ok": true,
-   "detail": "STAGE 41 · 균열 최외곽 (INFINITY FRONT) | 스테이지 수호기 보이드 크루저 (VOID CRUISER) | 위협도 |  적 HP ×4.53 · 탄속 ×1.24 · 웨이브 24 | 보상 클리어 +9,450 · 보스 격파 +29,160 | 브리핑 챕터 "
+   "detail": "STAGE 41 · 균열 최외곽 (INFINITY FRONT) | 스테이지 수호기 보이드 크루저 (VOID CRUISER) | 위협도 |  적 HP ×5.44 · 탄속 ×1.49 · 웨이브 24 | 보상 클리어 +9,450 · 보스 격파 +29,160 | 브리핑 챕터 "
   },
   {
    "vp": "MO",
-   "check": "난이도: 적 HP 배율 50단계 단조 증가 (1.00 → 5.53)",
+   "check": "난이도: 적 HP 배율 50단계 단조 증가 (1.20 → 6.64)",
    "ok": true,
-   "detail": "(1, 5.53)"
+   "detail": "(1.2, 6.636)"
   },
   {
    "vp": "MO",
-   "check": "난이도: 적 탄속 배율 단조 증가 (1.00 → 1.29)",
+   "check": "난이도: 적 탄속 배율 단조 증가 (1.20 → 1.55)",
    "ok": true,
-   "detail": "(1, 1.294)"
+   "detail": "(1.2, 1.553)"
   },
   {
    "vp": "MO",
-   "check": "난이도: 적 사격 간격 배율 단조 감소(더 자주 쏨)",
+   "check": "난이도: 적 사격 간격 배율 단조 감소(더 자주 쏨 · 0.833 → 0.621)",
    "ok": true,
-   "detail": ""
+   "detail": "(0.833, 0.621)"
+  },
+  {
+   "vp": "MO",
+   "check": "난이도 v0.5.2 +20%: SW.DIFF_SCALE=1.20 · 적 HP·탄속·사격 빈도·피해·보스 HP 가 v0.5.1 스케일 ×1.20",
+   "ok": true,
+   "detail": "(1.2, 1.2, 1.2, 0.833, 1.2, 1.2)"
   },
   {
    "vp": "MO",
@@ -985,7 +997,7 @@
    "vp": "MO",
    "check": "전선별 웨이브 수·적 수 증가 (각 전선 1→10)",
    "ok": true,
-   "detail": "{'waves': [[17, 23], [19, 26], [21, 27], [22, 28], [24, 31]], 'enemy': [[86, 199], [112, 234], [152, 262], [152, 233], [192, 274]]}"
+   "detail": "{'waves': [[17, 23], [19, 26], [21, 27], [22, 28], [24, 31]], 'enemy': [[103, 234], [131, 290], [181, 317], [175, 276], [227, 328]]}"
   },
   {
    "vp": "MO",
@@ -997,19 +1009,19 @@
    "vp": "MO",
    "check": "후반 난이도: 50스테이지 적 수·웨이브·길이 >> 1스테이지",
    "ok": true,
-   "detail": "(86, 274, 17, 31, 32, 49.9)"
+   "detail": "(103, 328, 17, 31, 32, 49.9)"
   },
   {
    "vp": "MO",
    "check": "챕터 보스 HP 5단계 단조 증가 (10→50)",
    "ok": true,
-   "detail": "[7176, 11861, 18165, 25789, 40645]"
+   "detail": "[8611, 14233, 21798, 30947, 48774]"
   },
   {
    "vp": "MO",
    "check": "중간보스 HP > 직전 수호기 (5단위 격상)",
    "ok": true,
-   "detail": "[3274, 5870, 9394, 13710, 22022]"
+   "detail": "[3928, 7044, 11273, 16452, 26426]"
   },
   {
    "vp": "MO",
@@ -1027,7 +1039,7 @@
    "vp": "MO",
    "check": "STAGE 11 첫 출격 → 스토리 브리핑(EP.02) 모달",
    "ok": true,
-   "detail": "{'idx': 1, 'mode': 'briefing', 'done': False, 'hasVideo': True, 'src': 'data:video/mp4;base64,AAAAIGZ0eXBpc29tAA', 'paused': False, 't': 1.29, 'dur': 8.04, 'cap': 'VEX의 잔존 함대는 정글 요새 계곡으로 후퇴했다.', 'mediaCount': 10}"
+   "detail": "{'idx': 1, 'mode': 'briefing', 'done': False, 'hasVideo': True, 'src': 'data:video/mp4;base64,AAAAIGZ0eXBpc29tAA', 'paused': False, 't': 1.26, 'dur': 8.04, 'cap': 'VEX의 잔존 함대는 정글 요새 계곡으로 후퇴했다.', 'mediaCount': 10}"
   },
   {
    "vp": "MO",
@@ -1099,13 +1111,13 @@
    "vp": "MO",
    "check": "전술 발동 — 쿨다운 · EMP(empT) · 슬로우(slowT) · 유도 미사일 살보 · 3D FX",
    "ok": true,
-   "detail": "(8.6, {'tac': 1, 'sup': 0, 'ult': 0}, 1.1, 1, 8, 8)"
+   "detail": "(8.6, {'tac': 1, 'sup': 0, 'ult': 0}, 1.1, 1, 11, 8)"
   },
   {
    "vp": "MO",
    "check": "전술 버튼 쿨다운 표시(READY 해제 · 남은 초)",
    "ok": true,
-   "detail": "('spec-btn sp-tac', '8')"
+   "detail": "('spec-btn sp-tac', '9')"
   },
   {
    "vp": "MO",
@@ -1117,7 +1129,7 @@
    "vp": "MO",
    "check": "지원 발동 — 드론 편대 4기 · droneT · HULL 회복 · 방어막 · active",
    "ok": true,
-   "detail": "(4, 8.6, 70, 1, 13.6)"
+   "detail": "(4, 8.6, 58, 1, 13.6)"
   },
   {
    "vp": "MO",
@@ -1129,7 +1141,7 @@
    "vp": "MO",
    "check": "초필살기(오버드라이브 비전) 발동 — ultOn · 게이지 소모 · 스윕 pbeam",
    "ok": true,
-   "detail": "(True, 30, {'tac': 1, 'sup': 1, 'ult': 1}, 1)"
+   "detail": "(True, 40, {'tac': 1, 'sup': 1, 'ult': 1}, 1)"
   },
   {
    "vp": "MO",
@@ -1147,25 +1159,25 @@
    "vp": "MO",
    "check": "기체 aegis 필살기 3종 발동(전술·지원·초필살기) + 3D FX",
    "ok": true,
-   "detail": "{'tac': 1, 'sup': 1, 'ult': 1, 'drones': 4, 'supT': 2.82, 'fx': (56, 73), 'kinds': {'ring': 25, 'dome': 4, 'flash': 35, 'beam': 6, 'bolt': 3}}"
+   "detail": "{'tac': 1, 'sup': 1, 'ult': 1, 'drones': 4, 'supT': 2.6, 'fx': (56, 64), 'kinds': {'ring': 24, 'dome': 3, 'flash': 31, 'beam': 6}}"
   },
   {
    "vp": "MO",
    "check": "기체 storm 필살기 3종 발동(전술·지원·초필살기) + 3D FX",
    "ok": true,
-   "detail": "{'tac': 1, 'sup': 1, 'ult': 1, 'drones': 4, 'supT': 7.6, 'fx': (103, 111), 'kinds': {'ring': 38, 'dome': 7, 'flash': 51, 'beam': 9, 'bolt': 6}}"
+   "detail": "{'tac': 1, 'sup': 1, 'ult': 1, 'drones': 4, 'supT': 7.6, 'fx': (88, 96), 'kinds': {'ring': 37, 'dome': 6, 'flash': 44, 'beam': 9}}"
   },
   {
    "vp": "MO",
    "check": "기체 vibra 필살기 3종 발동(전술·지원·초필살기) + 3D FX",
    "ok": true,
-   "detail": "{'tac': 1, 'sup': 1, 'ult': 1, 'drones': 4, 'supT': 7.6, 'fx': (139, 147), 'kinds': {'ring': 52, 'dome': 8, 'flash': 67, 'beam': 9, 'bolt': 11}}"
+   "detail": "{'tac': 1, 'sup': 1, 'ult': 1, 'drones': 4, 'supT': 7.6, 'fx': (124, 132), 'kinds': {'ring': 51, 'dome': 7, 'flash': 60, 'beam': 9, 'bolt': 5}}"
   },
   {
    "vp": "MO",
    "check": "기체 titan 필살기 3종 발동(전술·지원·초필살기) + 3D FX",
    "ok": true,
-   "detail": "{'tac': 1, 'sup': 1, 'ult': 1, 'drones': 4, 'supT': 2.1, 'fx': (171, 179), 'kinds': {'ring': 62, 'dome': 10, 'flash': 82, 'beam': 9, 'bolt': 16}}"
+   "detail": "{'tac': 1, 'sup': 1, 'ult': 1, 'drones': 4, 'supT': 2.1, 'fx': (156, 164), 'kinds': {'ring': 61, 'dome': 9, 'flash': 75, 'beam': 9, 'bolt': 10}}"
   },
   {
    "vp": "MO",
@@ -1177,19 +1189,19 @@
    "vp": "MO",
    "check": "확률 분포 검증: 20,000회 시도 → 발동률 ≈ 5% (4.0~6.0%)",
    "ok": true,
-   "detail": "0.0481 (962/20000)"
+   "detail": "0.0512 (1023/20000)"
   },
   {
    "vp": "MO",
    "check": "시네마틱 슬로우모션(게임 시간 < 실시간×0.75)",
    "ok": true,
-   "detail": "dt=0.18s / 0.45s real"
+   "detail": "dt=0.23s / 0.45s real"
   },
   {
    "vp": "MO",
    "check": "초레어 시네마틱 [arc] 강제 발동 · 배너 · 3D 카메라 줌/틸트 · 이펙트 · 슬로우모션",
    "ok": true,
-   "detail": "{'trig': (0, 1), 'last': 'arc_orbital', 'exp': 'arc_orbital', 'cine': {'id': 'arc_orbital', 't': 1.22, 'dur': 2.4, 'name': '오비탈 하이퍼 빔'}, 'cam': {'active': True, 't': 1.13, 'dur': 2.4, 'z': 117.7, 'roll': 0.11, 'fov': 33}, 'banner': True, 'fxAdded': 3, 'fxActive': 3, 'slowT': 1.95}"
+   "detail": "{'trig': (0, 1), 'last': 'arc_orbital', 'exp': 'arc_orbital', 'cine': {'id': 'arc_orbital', 't': 0.63, 'dur': 2.4, 'name': '오비탈 하이퍼 빔'}, 'cam': {'active': True, 't': 1.08, 'dur': 2.4, 'z': 117.9, 'roll': 0.109, 'fov': 33.1}, 'banner': True, 'fxAdded': 2, 'fxActive': 1, 'slowT': 1.63}"
   },
   {
    "vp": "MO",
@@ -1207,7 +1219,7 @@
    "vp": "MO",
    "check": "초레어 시네마틱 [aegis] 강제 발동 · 배너 · 3D 카메라 줌/틸트 · 이펙트 · 슬로우모션",
    "ok": true,
-   "detail": "{'trig': (1, 2), 'last': 'aegis_golddome', 'exp': 'aegis_golddome', 'cine': {'id': 'aegis_golddome', 't': 1.25, 'dur': 2.4, 'name': '골든 트리플 돔'}, 'cam': {'active': True, 't': 1.27, 'dur': 2.4, 'z': 117.7, 'roll': 0.109, 'fov': 33}, 'banner': True, 'fxAdded': 14, 'fxActive': 5, 'slowT': 2}"
+   "detail": "{'trig': (1, 2), 'last': 'aegis_golddome', 'exp': 'aegis_golddome', 'cine': {'id': 'aegis_golddome', 't': 1.25, 'dur': 2.4, 'name': '골든 트리플 돔'}, 'cam': {'active': True, 't': 1.28, 'dur': 2.4, 'z': 117.8, 'roll': 0.109, 'fov': 33}, 'banner': True, 'fxAdded': 14, 'fxActive': 5, 'slowT': 2}"
   },
   {
    "vp": "MO",
@@ -1219,7 +1231,7 @@
    "vp": "MO",
    "check": "초레어 시네마틱 [storm] 강제 발동 · 배너 · 3D 카메라 줌/틸트 · 이펙트 · 슬로우모션",
    "ok": true,
-   "detail": "{'trig': (2, 3), 'last': 'storm_vortex', 'exp': 'storm_vortex', 'cine': {'id': 'storm_vortex', 't': 1.4, 'dur': 2.6, 'name': '뇌신 폭풍 소용돌이'}, 'cam': {'active': True, 't': 1.33, 'dur': 2.6, 'z': 117.6, 'roll': 0.11, 'fov': 33}, 'banner': True, 'fxAdded': 25, 'fxActive': 4, 'slowT': 2}"
+   "detail": "{'trig': (2, 3), 'last': 'storm_vortex', 'exp': 'storm_vortex', 'cine': {'id': 'storm_vortex', 't': 1.58, 'dur': 2.6, 'name': '뇌신 폭풍 소용돌이'}, 'cam': {'active': True, 't': 1.13, 'dur': 2.6, 'z': 118.2, 'roll': 0.108, 'fov': 33.1}, 'banner': True, 'fxAdded': 25, 'fxActive': 7, 'slowT': 2}"
   },
   {
    "vp": "MO",
@@ -1231,7 +1243,7 @@
    "vp": "MO",
    "check": "초레어 시네마틱 [vibra] 강제 발동 · 배너 · 3D 카메라 줌/틸트 · 이펙트 · 슬로우모션",
    "ok": true,
-   "detail": "{'trig': (3, 4), 'last': 'vibra_shadow5', 'exp': 'vibra_shadow5', 'cine': {'id': 'vibra_shadow5', 't': 1.22, 'dur': 2.4, 'name': '섀도우 파이브'}, 'cam': {'active': True, 't': 1.3, 'dur': 2.4, 'z': 117.9, 'roll': 0.109, 'fov': 33}, 'banner': True, 'fxAdded': 25, 'fxActive': 11, 'slowT': 2}"
+   "detail": "{'trig': (3, 4), 'last': 'vibra_shadow5', 'exp': 'vibra_shadow5', 'cine': {'id': 'vibra_shadow5', 't': 1.32, 'dur': 2.4, 'name': '섀도우 파이브'}, 'cam': {'active': True, 't': 1.2, 'dur': 2.4, 'z': 117.6, 'roll': 0.11, 'fov': 33}, 'banner': True, 'fxAdded': 25, 'fxActive': 11, 'slowT': 2}"
   },
   {
    "vp": "MO",
@@ -1243,7 +1255,7 @@
    "vp": "MO",
    "check": "초레어 시네마틱 [titan] 강제 발동 · 배너 · 3D 카메라 줌/틸트 · 이펙트 · 슬로우모션",
    "ok": true,
-   "detail": "{'trig': (4, 5), 'last': 'titan_orbital', 'exp': 'titan_orbital', 'cine': {'id': 'titan_orbital', 't': 1.42, 'dur': 2.6, 'name': '위성 궤도 포격'}, 'cam': {'active': True, 't': 1.32, 'dur': 2.6, 'z': 117.6, 'roll': 0.11, 'fov': 33}, 'banner': True, 'fxAdded': 19, 'fxActive': 3, 'slowT': 2}"
+   "detail": "{'trig': (4, 5), 'last': 'titan_orbital', 'exp': 'titan_orbital', 'cine': {'id': 'titan_orbital', 't': 1.48, 'dur': 2.6, 'name': '위성 궤도 포격'}, 'cam': {'active': True, 't': 1.25, 'dur': 2.6, 'z': 117.7, 'roll': 0.11, 'fov': 33}, 'banner': True, 'fxAdded': 19, 'fxActive': 3, 'slowT': 2}"
   },
   {
    "vp": "MO",
@@ -1261,7 +1273,7 @@
    "vp": "MO",
    "check": "스테이지 01 보스(수호기) 등장 · 3D 보스 모델",
    "ok": true,
-   "detail": "{'name': 'VEX 가디언', 'kind': 'guard', 'hp': 988, 'maxHp': 1248, 'state': 'attack', 'phase': 0, 'dead': False, 'x': 10.6, 'y': 33.3}"
+   "detail": "{'name': 'VEX 가디언', 'kind': 'guard', 'hp': 1243, 'maxHp': 1498, 'state': 'attack', 'phase': 0, 'dead': False, 'x': 10.6, 'y': 33.3}"
   },
   {
    "vp": "MO",
@@ -1333,13 +1345,13 @@
    "vp": "MO",
    "check": "컨텍스트 손실 → 2D 폴백 모드",
    "ok": true,
-   "detail": "{'mode': '2d', 'ok': True, 'lost': True, 'theme': 0, 'calls': 35, 'tris': 1876, 'geos': 42, 'tex': 7, 'err': ''}"
+   "detail": "{'mode': '2d', 'ok': True, 'lost': True, 'theme': 0, 'calls': 33, 'tris': 1872, 'geos': 42, 'tex': 7, 'err': ''}"
   },
   {
    "vp": "MO",
    "check": "2D 폴백에서도 전투·탄환 진행",
    "ok": true,
-   "detail": "(1.95, 3.26, 20)"
+   "detail": "(2.03, 3.33, 20)"
   },
   {
    "vp": "MO",

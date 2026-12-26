@@ -7,8 +7,8 @@
    C. 지원(SUP, #btnSp2) — 드론 편대 4기 소환(지속 편대 사격 · 3D 드론 모델) · HULL 회복 · 방어막 +1 (+ 기체별 보호 필드)
    D. 필살(ULT, #btnUlt) — 기체별 시그니처 메커니즘
         ARC 스윕 궤도 레이저 / AEGIS 전화면 플라즈마 폭격 / STORM 추적 연쇄 낙뢰 / VIBRA 분신 연쇄 참격 / TITAN 중력파 + 방어막
-   E. 미세진동 — 발동 순간 G.shake(대형 흔들림) 없음 · G.tremor 진폭 2.0~3.5px · 지속 140~220ms · 3D 카메라 변위 ≤ 3.5px
-                  · navigator.vibrate 는 HEROES VIB_PATTERNS 계열과 동일: 전술 [24,14,24] · 지원 [34,20,40] · 필살 [55,30,90,30,140]
+   E. 미세진동 — 발동 순간 G.shake(대형 흔들림) 없음 · G.tremor 진폭 1.2~2.1px · 지속 140~220ms · 3D 카메라 변위 ≤ 2.2px
+                  · v0.5.2 진동 -40%: HEROES VIB_PATTERNS 각 펄스 ×0.60 → 전술 [14,8,14] · 지원 [20,12,24] · 필살 [33,18,54,18,84]
    F. 2D 폴백에서도 3종 발동 · 드론/빔/폭격 표시 · 콘솔/페이지 오류 0
    G. 스크린샷(필살/전술/지원 발동 모습 · PC/MO)
 """
@@ -41,8 +41,11 @@ def heroes_vib_patterns():
 
 
 HEROES_VIB = heroes_vib_patterns()
-EXPECT_TREMOR = {'tac': (2.4, 0.15), 'sup': (2.6, 0.16), 'ult': (3.2, 0.20)}
-EXPECT_HAP = {'tac': [24, 14, 24], 'sup': [34, 20, 40], 'ult': [55, 30, 90, 30, 140]}
+# v0.5.2 진동 -40%: v0.5.1 대비 tremor 진폭 ×0.60 · 햅틱 펄스 길이 Math.round(v × 0.60)
+VIBE_SCALE = 0.60
+VIBS_SCALED = [[int(round(v * VIBE_SCALE)) for v in p] for p in HEROES_VIB] if HEROES_VIB else None
+EXPECT_TREMOR = {'tac': (1.44, 0.15), 'sup': (1.56, 0.16), 'ult': (1.92, 0.20)}
+EXPECT_HAP = {'tac': [14, 8, 14], 'sup': [20, 12, 24], 'ult': [33, 18, 54, 18, 84]}
 KIND_ORDER = ['tac', 'sup', 'ult']
 
 
@@ -173,12 +176,13 @@ def run_vp(pw, w, h, tag, dsf, touch, pre):
     page.evaluate(HOOKS_JS)
     u = page.evaluate('SW.ui.state()')
     check(tag, '부팅 · 3D 모드 · ready', u['ready'] and u['g3']['mode'] == '3d', u['g3'])
-    check(tag, '버전 · 필살기 3종 차별화 + HEROES 수준 진동 빌드(v0.5.1)', page.evaluate('SW.VERSION').startswith('0.5.1'), page.evaluate('SW.VERSION'))
+    check(tag, '버전 · 필살기 3종 차별화 + HEROES 진동 계열 ×0.60 빌드(v0.5.2)', page.evaluate('SW.VERSION').startswith('0.5.2'), page.evaluate('SW.VERSION'))
     swp = page.evaluate('SW.HAPTIC_PATTERNS')
-    check(tag, '햅틱 — SKY WAR 패턴이 HEROES VIB_PATTERNS(tier0~5) 와 동일 · 전술=tier2 · 지원=tier3 · 필살=tier4 · 클리어=tier5',
-          bool(HEROES_VIB) and len(HEROES_VIB) == 6 and all(swp.get(k) in HEROES_VIB for k in ('hit', 'combo', 'tac', 'heavy', 'sup', 'crit', 'ult', 'bossIn', 'clear', 'cinematic', 'damage', 'ready'))
-          and swp['hit'] == HEROES_VIB[0] and swp['combo'] == HEROES_VIB[1] and swp['tac'] == HEROES_VIB[2] and swp['sup'] == HEROES_VIB[3] and swp['ult'] == HEROES_VIB[4] and swp['clear'] == HEROES_VIB[5],
-          {'SKY_WAR': swp, 'HEROES': HEROES_VIB})
+    check(tag, '햅틱 — SKY WAR 패턴이 HEROES VIB_PATTERNS(tier0~5) ×0.60 (진동 -40%) · 전술=tier2 · 지원=tier3 · 필살=tier4 · 클리어=tier5',
+          bool(HEROES_VIB) and len(HEROES_VIB) == 6 and all(swp.get(k) in VIBS_SCALED for k in ('hit', 'combo', 'tac', 'heavy', 'sup', 'crit', 'ult', 'bossIn', 'clear', 'cinematic', 'damage', 'ready'))
+          and swp['hit'] == VIBS_SCALED[0] and swp['combo'] == VIBS_SCALED[1] and swp['tac'] == VIBS_SCALED[2] and swp['sup'] == VIBS_SCALED[3] and swp['ult'] == VIBS_SCALED[4] and swp['clear'] == VIBS_SCALED[5]
+          and abs(page.evaluate('SW.VIBE_SCALE') - VIBE_SCALE) < 1e-9,
+          {'SKY_WAR': swp, 'HEROES': HEROES_VIB, 'SCALED': VIBS_SCALED})
     check(tag, '5% 초레어 시네마틱 확률 상수 보존(0.05)', abs(page.evaluate('SW.cinematic.chance') - 0.05) < 1e-9, page.evaluate('SW.cinematic.chance'))
     check(tag, '세 버튼 라벨(필살/전술/지원) · aria/title 에 역할 설명', all(x in page.get_attribute('#btnUlt', 'title') for x in ('필살', '궁극기')) and 'EMP' in page.get_attribute('#btnSp1', 'title') and '드론' in page.get_attribute('#btnSp2', 'title'),
           (page.get_attribute('#btnUlt', 'title'), page.get_attribute('#btnSp1', 'title'), page.get_attribute('#btnSp2', 'title')))
@@ -327,7 +331,7 @@ def run_vp(pw, w, h, tag, dsf, touch, pre):
 
         # ===== E. 미세진동: 이번 기체 3회 발동 이벤트 =====
         evs = page.evaluate('window.__qaVib.events.slice(-3)')
-        trem_ok = len(evs) == 3 and all(e['tremor'] and 2.0 <= e['tremor']['amp'] <= 3.5 and 0.14 <= e['tremor']['dur'] <= 0.22 for e in evs)
+        trem_ok = len(evs) == 3 and all(e['tremor'] and 1.2 - 1e-9 <= e['tremor']['amp'] <= 2.1 + 1e-9 and 0.14 <= e['tremor']['dur'] <= 0.22 for e in evs)
         shake_ok = all(e.get('shakeDelta', e['shake']) <= 0.01 for e in evs)
         # 전술/지원/필살 각각 다른 tremor(진폭·지속) + 다른 햅틱 리듬(HEROES tier2/3/4)
         sp_log = page.evaluate("() => SW.haptic.log.filter(r => r.src === 'special').slice(-3).map(r => ({ kind: r.kind, pattern: r.pattern, totalMs: r.totalMs, label: r.label }))")
@@ -338,13 +342,13 @@ def run_vp(pw, w, h, tag, dsf, touch, pre):
         hap_ok = (len(sp_log) == 3 and [(r['kind'], r['pattern']) for r in sp_log] == [(k, EXPECT_HAP[k]) for k in KIND_ORDER]
                   and all(r['totalMs'] == sum(EXPECT_HAP[r['kind']]) for r in sp_log)
                   and len({tuple(r['pattern']) for r in sp_log}) == 3)
-        vib_ok = is_subseq([EXPECT_HAP[k] for k in KIND_ORDER], calls) and bool(HEROES_VIB) and all(c in HEROES_VIB for c in calls)
-        check(tag, '[%s] 미세진동 — tremor 진폭 2.0~3.5px · 140~220ms 이내 (전술/지원/필살)' % ship, trem_ok,
+        vib_ok = is_subseq([EXPECT_HAP[k] for k in KIND_ORDER], calls) and bool(VIBS_SCALED) and all(c in VIBS_SCALED for c in calls)
+        check(tag, '[%s] 미세진동 — tremor 진폭 1.2~2.1px · 140~220ms 이내 (전술/지원/필살)' % ship, trem_ok,
               [(e['tremor']['amp'] if e['tremor'] else None, e['tremor']['dur'] if e['tremor'] else None, e['tremor']['kind'] if e['tremor'] else None) for e in evs])
-        check(tag, '[%s] 미세진동 — 전술(2.4px/150ms) · 지원(2.6px/160ms) · 필살(3.2px/200ms) 구분' % ship, trem_kind_ok,
+        check(tag, '[%s] 미세진동 — 전술(1.44px/150ms) · 지원(1.56px/160ms) · 필살(1.92px/200ms) 구분' % ship, trem_kind_ok,
               [(e['tremor']['kind'], e['tremor']['amp'], e['tremor']['dur']) if e['tremor'] else None for e in evs])
         check(tag, '[%s] 미세진동 — 발동 순간 대형 화면 흔들림 G.shake 증가 없음 (Δ≤0.01)' % ship, shake_ok, [round(e.get('shakeDelta', e['shake']), 3) for e in evs])
-        check(tag, '[%s] 햅틱 — 전술 [24,14,24] · 지원 [34,20,40] · 필살 [55,30,90,30,140] (HEROES tier2/3/4) · 모든 vibrate 호출이 HEROES 패턴' % ship,
+        check(tag, '[%s] 햅틱 — 전술 [14,8,14] · 지원 [20,12,24] · 필살 [33,18,54,18,84] (HEROES tier2/3/4 ×0.60) · 모든 vibrate 호출이 HEROES×0.60 패턴' % ship,
               hap_ok and vib_ok, {'specialLog': sp_log, 'calls': calls[-8:]})
 
         # 3D 카메라 실측: 발동 직후 카메라 변위가 3px 이내인지 (전술 1회 샘플)
@@ -363,8 +367,8 @@ def run_vp(pw, w, h, tag, dsf, touch, pre):
         })""")
         wpp = (2 * 145.2 * math.tan(math.radians(38 / 2.0))) / h
         cam_px = max(cam['x'], cam['y']) / wpp
-        check(tag, '[%s] 미세진동 — 3D 카메라 변위가 3.5px 이내의 아주 작은 떨림으로만 발현' % ship,
-              0.02 < cam_px <= 3.6 and cam['n'] >= 2,
+        check(tag, '[%s] 미세진동 — 3D 카메라 변위가 2.2px 이내의 아주 작은 떨림으로만 발현' % ship,
+              0.02 < cam_px <= 2.2 and cam['n'] >= 2,
               {'camWorldMax': (round(cam['x'], 4), round(cam['y'], 4)), 'px': round(cam_px, 2), 'frames': cam['n']})
         page.wait_for_timeout(500)
         # 소멸 확인: 220ms 안에 tremor 끝

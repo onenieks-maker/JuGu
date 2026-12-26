@@ -255,14 +255,22 @@ def run_flow(pw, w, h, tag, dsf, touch, pre):
       for (let c = 0; c < 5; c++) for (let t = 1; t < 10; t++) { totalPairs++; if (S[c*10+t].enemyTotal >= S[c*10+t-1].enemyTotal) enemyIncPairs++; }
       const mid = [4,14,24,34,44].map(i => ({hp: S[i].boss.hp, prev: S[i-1].boss.hp, kind: S[i].boss.kind}));
       const guard0 = S[0].boss.hp, mid4 = S[4].boss.hp;
-      return { hpMono, spdMono, rateMono, waveSorted, waveInRange, chEnemy, chWaves, bossHp, enemyIncPairs, totalPairs, mid, guard0, mid4,
-               hp0: S[0].hpMul, hp49: S[49].hpMul, spd0: S[0].spdMul, spd49: S[49].spdMul, en0: S[0].enemyTotal, en49: S[49].enemyTotal,
+      const D = SW.DIFF_SCALE, near = (a, b) => Math.abs(a - b) < 1e-2;
+      const scaleV052 = near(D, 1.2) && near(S[0].hpMul, 1.0 * D) && near(S[49].hpMul, (1 + 49 * 0.07 + 1.1) * D)
+        && near(S[0].spdMul, D) && near(S[49].spdMul, (1 + 49 * 0.006) * D)
+        && near(S[0].rateMul, 1 / D) && near(S[49].rateMul, 1 / ((1 + 49 * 0.007) * D))
+        && near(S[0].dmgMul, D) && near(S[49].dmgMul, (1 + 49 * 0.004) * D);
+      const bossDiff = S[49].boss.hp / Math.round(11000 * (1 + 49 * 0.055));
+      return { hpMono, spdMono, rateMono, waveSorted, waveInRange, chEnemy, chWaves, bossHp, enemyIncPairs, totalPairs, mid, guard0, mid4, scaleV052, bossDiff,
+               diff: D, hp0: S[0].hpMul, hp49: S[49].hpMul, spd0: S[0].spdMul, spd49: S[49].spdMul, en0: S[0].enemyTotal, en49: S[49].enemyTotal,
+               rate0: S[0].rateMul, rate49: S[49].rateMul, dmg0: S[0].dmgMul, dmg49: S[49].dmgMul,
                w0: S[0].waveCount, w49: S[49].waveCount, len0: S[0].length, len49: S[49].length, boss0: S[0].boss.hp, boss49: S[49].boss.hp,
                midsHp: mid.map(m => m.hp), bossHpChain: bossHp };
     }""")
-    check(tag, '난이도: 적 HP 배율 50단계 단조 증가 (1.00 → %.2f)' % d['hp49'], d['hpMono'] and abs(d['hp0'] - 1.0) < 1e-6 and d['hp49'] >= 3.0, (d['hp0'], d['hp49']))
-    check(tag, '난이도: 적 탄속 배율 단조 증가 (1.00 → %.2f)' % d['spd49'], d['spdMono'] and d['spd49'] >= 1.2, (d['spd0'], d['spd49']))
-    check(tag, '난이도: 적 사격 간격 배율 단조 감소(더 자주 쏨)', d['rateMono'])
+    check(tag, '난이도: 적 HP 배율 50단계 단조 증가 (%.2f → %.2f)' % (d['hp0'], d['hp49']), d['hpMono'] and abs(d['hp0'] - 1.2) < 1e-6 and d['hp49'] >= 3.6, (d['hp0'], d['hp49']))
+    check(tag, '난이도: 적 탄속 배율 단조 증가 (%.2f → %.2f)' % (d['spd0'], d['spd49']), d['spdMono'] and abs(d['spd0'] - 1.2) < 1e-6 and d['spd49'] >= 1.44, (d['spd0'], d['spd49']))
+    check(tag, '난이도: 적 사격 간격 배율 단조 감소(더 자주 쏨 · %.3f → %.3f)' % (d['rate0'], d['rate49']), d['rateMono'], (d['rate0'], d['rate49']))
+    check(tag, '난이도 v0.5.2 +20%%: SW.DIFF_SCALE=%.2f · 적 HP·탄속·사격 빈도·피해·보스 HP 가 v0.5.1 스케일 ×1.20' % d['diff'], bool(d['scaleV052']) and 1.19 <= d['bossDiff'] <= 1.21, (d['diff'], d['hp0'], d['spd0'], d['rate0'], d['dmg0'], round(d['bossDiff'], 4)))
     check(tag, '웨이브 시간 정렬 · 스테이지 길이 범위 내', d['waveSorted'] and d['waveInRange'])
     check(tag, '전선별 웨이브 수·적 수 증가 (각 전선 1→10)', all(b[1] > b[0] for b in d['chWaves']) and all(b[1] > b[0] for b in d['chEnemy']), {'waves': d['chWaves'], 'enemy': d['chEnemy']})
     check(tag, '웨이브 구성: 스테이지 내 적 수 비감소(≥90% 쌍)', d['enemyIncPairs'] / d['totalPairs'] >= 0.9, '%d/%d' % (d['enemyIncPairs'], d['totalPairs']))
@@ -298,11 +306,13 @@ def run_flow(pw, w, h, tag, dsf, touch, pre):
     check(tag, '필살기 버튼 라벨(필살/전술/지원)', '필살' in bx['btnUlt']['txt'] and '전술' in bx['btnSp1']['txt'] and '지원' in bx['btnSp2']['txt'], (bx['btnUlt']['txt'], bx['btnSp1']['txt'], bx['btnSp2']['txt']))
     shot(page, pre + 'v4_07_combat_tri')
     # 전술 특수기 — 전술 EMP + 슬로우 모션 + 정밀 유도 미사일 살보 (v0.5 차별화)
+    #  · 유도 미사일 수는 발동 순간(trySpecial 반환 직후)에 센다 — 220ms 뒤에는 빠른 유도탄이 이미 적에게 닿아 사라질 수 있음(부하 타이밍 플레이크 방지)
     fx0 = page.evaluate('SW.g3.debugFx().count')
+    page.evaluate("() => { window.__tacHoming = null; const origTS = SW.game.trySpecial; SW.game.trySpecial = function (slot) { const r = origTS.apply(this, arguments); if (r && slot === 1) { const G = SW.game.G; window.__tacHoming = G ? G.pbullets.filter(b => b.homing > 0).length : 0; } return r; }; }")
     page.click('#btnSp1'); page.wait_for_timeout(220)
     s = st(page)
     fx1 = page.evaluate('SW.g3.debugFx()')
-    homing = page.evaluate('SW.game.G.pbullets.filter(b => b.homing > 0).length')
+    homing = page.evaluate('window.__tacHoming != null ? window.__tacHoming : SW.game.G.pbullets.filter(b => b.homing > 0).length')
     check(tag, '전술 발동 — 쿨다운 · EMP(empT) · 슬로우(slowT) · 유도 미사일 살보 · 3D FX', s['sp1'] > 0 and s['specCast']['tac'] == 1 and s['empT'] > 0 and s['slowT'] > 0 and homing >= 8 and fx1['count'] > fx0, (s['sp1'], s['specCast'], s['empT'], s['slowT'], homing, fx1['count']))
     check(tag, '전술 버튼 쿨다운 표시(READY 해제 · 남은 초)', 'ready' not in page.get_attribute('#btnSp1', 'class') and page.inner_text('#sp1Val').isdigit(), (page.get_attribute('#btnSp1', 'class'), page.inner_text('#sp1Val')))
     shot(page, pre + 'v4_08_special_fired')

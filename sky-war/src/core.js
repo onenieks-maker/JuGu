@@ -3,7 +3,7 @@
   'use strict';
   var SW = window.SW = window.SW || {};
 
-  SW.VERSION = '0.5.1-heroes-haptic-1227';
+  SW.VERSION = '0.5.2-diff20-vibe60-1227';
   SW.TAU = Math.PI * 2;
   SW.VIEW_H = 100;                 // 화면 세로 = 100 월드 유닛 (가로는 화면 비율에 따라)
   SW.DEG = Math.PI / 180;
@@ -20,34 +20,35 @@
   SW.easeOut = function (t) { t = SW.clamp(t, 0, 1); return 1 - (1 - t) * (1 - t); };
   SW.now = function () { return (window.performance && performance.now) ? performance.now() : Date.now(); };
 
-  /* ============ 햅틱(진동) — HEROES: RISE OF LEGENDS 와 같은 계열의 체감 패턴 ============
-   * · HEROES(heroes/js/battle.js VIB_PATTERNS)의 실제 진동 패턴을 그대로 쓴다(6단계).
-   *     [8] 일반 명중 · [14,10,12] 연속 격파/피격 · [24,14,24] 강타격·전술 EMP
-   *     [34,20,40] 크리티컬·지원 드론 · [55,30,90,30,140] 필살기·보스 등장
-   *     [80,50,160,50,240,60,320] 보스 처치·페이즈 전환·초레어 시네마틱
+  /* ============ 햅틱(진동) — HEROES: RISE OF LEGENDS 계열 ×0.60 (v0.5.2 진동 -40%) ============
+   * · v0.5.1 의 HEROES VIB_PATTERNS(6단계) 각 펄스 길이를 ×0.60(진동 -40%) 한 값이다.
+   *     HEROES tier0 [8] → [5] · tier1 [14,10,12] → [8,6,7] · tier2 [24,14,24] → [14,8,14]
+   *     tier3 [34,20,40] → [20,12,24] · tier4 [55,30,90,30,140] → [33,18,54,18,84]
+   *     tier5 [80,50,160,50,240,60,320] → [48,30,96,30,144,36,192]
    * · 특수기(전술/지원/필살)는 발동 순간마다 반드시 1회 재생한다(micro · 스로틀 없음).
    * · 명중·격파·피격·게이지 알림 같은 잦은 이벤트는 event(kind) 로 gap(ms) 스로틀 +
    *   특수기 여운(G.calmT) 동안 억제해 강한 패턴을 잔진동이 덮어쓰지 않게 한다.
    * · 미지원 환경/차단된 경우 조용히 무시하고, QA 검증용 호출 기록을 남긴다.
    * ===================================================================== */
   SW.HAPTIC_PATTERNS = {
-    hit:       [8],                                /* HEROES tier0 — 일반 명중 */
-    combo:     [14, 10, 12],                       /* HEROES tier1 — 연속 격파 */
-    damage:    [14, 10, 12],                       /* HEROES tier1 — 피격(vibrate(1,60)) */
-    ready:     [14, 10, 12],                       /* HEROES tier1 — 궁극기 게이지 100%(vibrate(1,50)) */
-    tac:       [24, 14, 24],                       /* HEROES tier2 — 전술 EMP */
-    heavy:     [24, 14, 24],                       /* HEROES tier2 — 강타격 */
-    sup:       [34, 20, 40],                       /* HEROES tier3 — 지원 드론·회복·방어막 */
-    crit:      [34, 20, 40],                       /* HEROES tier3 — 크리티컬·보스 강타 */
-    ult:       [55, 30, 90, 30, 140],              /* HEROES tier4 — 필살(궁극기) 발동 */
-    bossIn:    [55, 30, 90, 30, 140],              /* HEROES tier4 — 보스 등장 */
-    clear:     [80, 50, 160, 50, 240, 60, 320],    /* HEROES tier5 — 보스 처치·페이즈 전환 */
-    cinematic: [80, 50, 160, 50, 240, 60, 320]     /* HEROES tier5 — 5% 초레어 시네마틱 */
+    hit:       [5],                                /* HEROES tier0 ×0.60 — 일반 명중 */
+    combo:     [8, 6, 7],                          /* HEROES tier1 ×0.60 — 연속 격파 */
+    damage:    [8, 6, 7],                          /* HEROES tier1 ×0.60 — 피격(vibrate(1,60)) */
+    ready:     [8, 6, 7],                          /* HEROES tier1 ×0.60 — 궁극기 게이지 100%(vibrate(1,50)) */
+    tac:       [14, 8, 14],                        /* HEROES tier2 ×0.60 — 전술 EMP */
+    heavy:     [14, 8, 14],                        /* HEROES tier2 ×0.60 — 강타격 */
+    sup:       [20, 12, 24],                       /* HEROES tier3 ×0.60 — 지원 드론·회복·방어막 */
+    crit:      [20, 12, 24],                       /* HEROES tier3 ×0.60 — 크리티컬·보스 강타 */
+    ult:       [33, 18, 54, 18, 84],               /* HEROES tier4 ×0.60 — 필살(궁극기) 발동 */
+    bossIn:    [33, 18, 54, 18, 84],               /* HEROES tier4 ×0.60 — 보스 등장 */
+    clear:     [48, 30, 96, 30, 144, 36, 192],     /* HEROES tier5 ×0.60 — 보스 처치·페이즈 전환 */
+    cinematic: [48, 30, 96, 30, 144, 36, 192]      /* HEROES tier5 ×0.60 — 5% 초레어 시네마틱 */
   };
   SW.HAPTIC_LABELS = {
     hit: '일반 명중', combo: '연속 격파', damage: '피격', ready: '궁극기 준비', tac: '전술 EMP', heavy: '강타격',
     sup: '지원 드론', crit: '크리티컬', ult: '필살기', bossIn: '보스 등장', clear: '보스 처치·페이즈', cinematic: '초레어 시네마틱'
   };
+  SW.VIBE_SCALE = 0.60;                                                                      /* v0.5.2 진동 -40% (HEROES 펄스·tremor 진폭 ×0.60) */
   SW.HAPTIC_GAP = { hit: 200, combo: 90, damage: 120, ready: 500, heavy: 160, crit: 200 };   /* 잦은 이벤트 스로틀(ms) */
   SW.HAPTIC_MINOR = { hit: 1, combo: 1, damage: 1, ready: 1, heavy: 1, crit: 1 };            /* 여운(calmT) 중 억제 대상 */
   SW.haptic = {

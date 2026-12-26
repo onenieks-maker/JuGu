@@ -48,7 +48,7 @@
       var t = SW.now();
       ctx.translate(Math.sin(t * 0.087) * G.shake * 0.32 * s, Math.cos(t * 0.103) * G.shake * 0.32 * s);
     }
-    /* 미세 진동 — 필살기·전술·지원 발동 순간 아주 짧고 작은 떨림(2~3.5px, 120~220ms) */
+    /* 미세 진동 — 필살기·전술·지원 발동 순간 아주 짧고 작은 떨림(v0.5.2 1.2~2.1px, 120~220ms) */
     if (G && G.tremor && G.tremor.t > 0) {
       var tr = G.tremor, tk = Math.max(0, tr.t / tr.dur), amp = tr.amp * tk, tt = SW.now();
       ctx.translate(Math.sin(tt * 0.12) * amp, Math.cos(tt * 0.14) * amp);

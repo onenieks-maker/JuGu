@@ -1313,7 +1313,7 @@
       g.camera.position.x = Math.sin(SW.now() * 0.09) * shk * 0.32;
       g.camera.position.y = Math.cos(SW.now() * 0.11) * shk * 0.32;
     } else if (trk > 0) {
-      /* 미세 진동 — 화면 px 진폭(2~3.5px)을 월드 단위로 환산해 카메라를 아주 살짝 떤다 */
+      /* 미세 진동 — 화면 px 진폭(v0.5.2 1.2~2.1px)을 월드 단위로 환산해 카메라를 아주 살짝 떤다 */
       var wpp = (2 * g.camDist * Math.tan((g.fov * SW.DEG) / 2)) / Math.max(1, SW.view.h || 800);
       var tms = SW.now();
       g.camera.position.x = Math.sin(tms * 0.12) * trm.amp * trk * wpp;

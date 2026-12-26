@@ -53663,7 +53663,7 @@ window.SW_MEDIA = {"_story_00_opening.jpg":"data:image/jpeg;base64,/9j//gAPTGF2Y
   'use strict';
   var SW = window.SW = window.SW || {};
 
-  SW.VERSION = '0.5.1-heroes-haptic-1227';
+  SW.VERSION = '0.5.2-diff20-vibe60-1227';
   SW.TAU = Math.PI * 2;
   SW.VIEW_H = 100;                 // 화면 세로 = 100 월드 유닛 (가로는 화면 비율에 따라)
   SW.DEG = Math.PI / 180;
@@ -53680,34 +53680,35 @@ window.SW_MEDIA = {"_story_00_opening.jpg":"data:image/jpeg;base64,/9j//gAPTGF2Y
   SW.easeOut = function (t) { t = SW.clamp(t, 0, 1); return 1 - (1 - t) * (1 - t); };
   SW.now = function () { return (window.performance && performance.now) ? performance.now() : Date.now(); };
 
-  /* ============ 햅틱(진동) — HEROES: RISE OF LEGENDS 와 같은 계열의 체감 패턴 ============
-   * · HEROES(heroes/js/battle.js VIB_PATTERNS)의 실제 진동 패턴을 그대로 쓴다(6단계).
-   *     [8] 일반 명중 · [14,10,12] 연속 격파/피격 · [24,14,24] 강타격·전술 EMP
-   *     [34,20,40] 크리티컬·지원 드론 · [55,30,90,30,140] 필살기·보스 등장
-   *     [80,50,160,50,240,60,320] 보스 처치·페이즈 전환·초레어 시네마틱
+  /* ============ 햅틱(진동) — HEROES: RISE OF LEGENDS 계열 ×0.60 (v0.5.2 진동 -40%) ============
+   * · v0.5.1 의 HEROES VIB_PATTERNS(6단계) 각 펄스 길이를 ×0.60(진동 -40%) 한 값이다.
+   *     HEROES tier0 [8] → [5] · tier1 [14,10,12] → [8,6,7] · tier2 [24,14,24] → [14,8,14]
+   *     tier3 [34,20,40] → [20,12,24] · tier4 [55,30,90,30,140] → [33,18,54,18,84]
+   *     tier5 [80,50,160,50,240,60,320] → [48,30,96,30,144,36,192]
    * · 특수기(전술/지원/필살)는 발동 순간마다 반드시 1회 재생한다(micro · 스로틀 없음).
    * · 명중·격파·피격·게이지 알림 같은 잦은 이벤트는 event(kind) 로 gap(ms) 스로틀 +
    *   특수기 여운(G.calmT) 동안 억제해 강한 패턴을 잔진동이 덮어쓰지 않게 한다.
    * · 미지원 환경/차단된 경우 조용히 무시하고, QA 검증용 호출 기록을 남긴다.
    * ===================================================================== */
   SW.HAPTIC_PATTERNS = {
-    hit:       [8],                                /* HEROES tier0 — 일반 명중 */
-    combo:     [14, 10, 12],                       /* HEROES tier1 — 연속 격파 */
-    damage:    [14, 10, 12],                       /* HEROES tier1 — 피격(vibrate(1,60)) */
-    ready:     [14, 10, 12],                       /* HEROES tier1 — 궁극기 게이지 100%(vibrate(1,50)) */
-    tac:       [24, 14, 24],                       /* HEROES tier2 — 전술 EMP */
-    heavy:     [24, 14, 24],                       /* HEROES tier2 — 강타격 */
-    sup:       [34, 20, 40],                       /* HEROES tier3 — 지원 드론·회복·방어막 */
-    crit:      [34, 20, 40],                       /* HEROES tier3 — 크리티컬·보스 강타 */
-    ult:       [55, 30, 90, 30, 140],              /* HEROES tier4 — 필살(궁극기) 발동 */
-    bossIn:    [55, 30, 90, 30, 140],              /* HEROES tier4 — 보스 등장 */
-    clear:     [80, 50, 160, 50, 240, 60, 320],    /* HEROES tier5 — 보스 처치·페이즈 전환 */
-    cinematic: [80, 50, 160, 50, 240, 60, 320]     /* HEROES tier5 — 5% 초레어 시네마틱 */
+    hit:       [5],                                /* HEROES tier0 ×0.60 — 일반 명중 */
+    combo:     [8, 6, 7],                          /* HEROES tier1 ×0.60 — 연속 격파 */
+    damage:    [8, 6, 7],                          /* HEROES tier1 ×0.60 — 피격(vibrate(1,60)) */
+    ready:     [8, 6, 7],                          /* HEROES tier1 ×0.60 — 궁극기 게이지 100%(vibrate(1,50)) */
+    tac:       [14, 8, 14],                        /* HEROES tier2 ×0.60 — 전술 EMP */
+    heavy:     [14, 8, 14],                        /* HEROES tier2 ×0.60 — 강타격 */
+    sup:       [20, 12, 24],                       /* HEROES tier3 ×0.60 — 지원 드론·회복·방어막 */
+    crit:      [20, 12, 24],                       /* HEROES tier3 ×0.60 — 크리티컬·보스 강타 */
+    ult:       [33, 18, 54, 18, 84],               /* HEROES tier4 ×0.60 — 필살(궁극기) 발동 */
+    bossIn:    [33, 18, 54, 18, 84],               /* HEROES tier4 ×0.60 — 보스 등장 */
+    clear:     [48, 30, 96, 30, 144, 36, 192],     /* HEROES tier5 ×0.60 — 보스 처치·페이즈 전환 */
+    cinematic: [48, 30, 96, 30, 144, 36, 192]      /* HEROES tier5 ×0.60 — 5% 초레어 시네마틱 */
   };
   SW.HAPTIC_LABELS = {
     hit: '일반 명중', combo: '연속 격파', damage: '피격', ready: '궁극기 준비', tac: '전술 EMP', heavy: '강타격',
     sup: '지원 드론', crit: '크리티컬', ult: '필살기', bossIn: '보스 등장', clear: '보스 처치·페이즈', cinematic: '초레어 시네마틱'
   };
+  SW.VIBE_SCALE = 0.60;                                                                      /* v0.5.2 진동 -40% (HEROES 펄스·tremor 진폭 ×0.60) */
   SW.HAPTIC_GAP = { hit: 200, combo: 90, damage: 120, ready: 500, heavy: 160, crit: 200 };   /* 잦은 이벤트 스로틀(ms) */
   SW.HAPTIC_MINOR = { hit: 1, combo: 1, damage: 1, ready: 1, heavy: 1, crit: 1 };            /* 여운(calmT) 중 억제 대상 */
   SW.haptic = {
@@ -54333,8 +54334,11 @@ window.SW_MEDIA = {"_story_00_opening.jpg":"data:image/jpeg;base64,/9j//gAPTGF2Y
    *   · tier 5         : 중간보스 (MID BOSS)
    *   · tier 10        : 챕터 보스 (CHAPTER BOSS)
    *   · 적 HP·탄속·탄막 밀도·웨이브 수/구성이 i(0~49)에 따라 단조 증가
+   *   · v0.5.2 — SW.DIFF_SCALE = 1.20: v0.5.1 난이도 스케일 대비 +20%
+   *     (적 HP · 적 탄속 · 적 사격 빈도 · 적 피해 · 웨이브 수량/추가 웨이브/간격 · 보스 HP·탄속·발사 간격·피해)
    * ============================================================ */
   SW.STAGE_COUNT = 50;
+  SW.DIFF_SCALE = 1.20;             /* v0.5.2 난이도 +20% — 스테이지·적·보스 모든 난이도 계수에 곱한다 */
   SW.CHAPTERS = [];
   SW.STAGES = [];
 
@@ -54360,9 +54364,10 @@ window.SW_MEDIA = {"_story_00_opening.jpg":"data:image/jpeg;base64,/9j//gAPTGF2Y
 
   function makeBoss(ch, i, tier, kind) {
     var base = ch.boss;
-    var sm = 1 + i * 0.004;              // 보스 탄속 1.00 → 1.20배
-    var rm = 1 / (1 + i * 0.005);        // 발사 간격 1.00 → 0.80배
-    var dm = 1 + i * 0.008;              // 피해 1.00 → 1.39배
+    var D = SW.DIFF_SCALE;               // v0.5.2 난이도 +20% (보스 탄속·발사 간격·피해·HP ×1.20)
+    var sm = (1 + i * 0.004) * D;        // 보스 탄속 1.20 → 1.44배
+    var rm = 1 / ((1 + i * 0.005) * D);  // 발사 간격 0.83 → 0.67배 (20% 더 자주)
+    var dm = (1 + i * 0.008) * D;        // 피해 1.20 → 1.67배
     var hpF, scF, sc, rx, ry, r, nm, cd, sh, att, att2;
     if (kind === 'chapter') {
       hpF = 1 + i * 0.055; sc = 1; scF = 1;
@@ -54383,7 +54388,7 @@ window.SW_MEDIA = {"_story_00_opening.jpg":"data:image/jpeg;base64,/9j//gAPTGF2Y
     return {
       kind: kind, chapter: ch.idx, tier: tier, scale: sc,
       code: cd, name: nm, short: sh,
-      hp: Math.max(200, Math.round(base.hp * hpF)),
+      hp: Math.max(200, Math.round(base.hp * hpF * D)),
       rx: rx, ry: ry, r: r,
       score: Math.round(base.score * scF * (1 + i * 0.02)),
       attacks: att, attacks2: att2
@@ -54400,17 +54405,19 @@ window.SW_MEDIA = {"_story_00_opening.jpg":"data:image/jpeg;base64,/9j//gAPTGF2Y
   }
 
   function scaleCount(kind, role, n, boost, tier, c) {
+    var D = SW.DIFF_SCALE;                            // v0.5.2 난이도 +20%
     if (role === 'c') {
-      return Math.min(4, n + Math.floor(tier / 4) + Math.floor(c * 0.5));
+      return Math.min(4, Math.round((n + Math.floor(tier / 4) + Math.floor(c * 0.5)) * D));
     }
-    var cap = role === 'b' ? 9 : 14;
+    var cap = role === 'b' ? Math.round(9 * D) : Math.round(14 * D);   // 수량 상한 9→11(b) · 14→17(a)
     return Math.max(1, Math.min(cap, Math.round(n * boost)));
   }
 
   function genWaves(ch, i, tier, length) {
     var src = ch.waves;
-    var boost = 1 + tier * 0.08 + ch.idx * 0.17;      // 수량 배율 1.00 → 2.4배
-    var gapMul = Math.max(0.62, 1 - i * 0.008);        // 스트림 간격 압축
+    var D = SW.DIFF_SCALE;                            // v0.5.2 난이도 +20%
+    var boost = (1 + tier * 0.08 + ch.idx * 0.17) * D; // 수량 배율 1.20 → 2.88배
+    var gapMul = Math.max(0.52, (1 - i * 0.008) / D);  // 스트림 간격 압축(0.83 → 0.52배 · 20% 촘촘)
     var list = [];
     var k, w, d;
     for (k = 0; k < src.length; k++) {
@@ -54419,7 +54426,7 @@ window.SW_MEDIA = {"_story_00_opening.jpg":"data:image/jpeg;base64,/9j//gAPTGF2Y
       list.push(d);
     }
     var lastT = src[src.length - 1][0];
-    var extraN = Math.round(tier * 0.7 + ch.idx * 1.3);   // 0 → 최대 ~12개 추가 웨이브
+    var extraN = Math.round(tier * 0.7 + ch.idx * 1.3);   // 0 → 최대 ~12개 추가 웨이브 (웨이브 수 구조 유지)
     for (k = 0; k < extraN; k++) {
       var e = ch.extras[k % ch.extras.length];
       var t = 1.1 + (lastT - 1.1) * (k + 0.5) / extraN;
@@ -54436,6 +54443,7 @@ window.SW_MEDIA = {"_story_00_opening.jpg":"data:image/jpeg;base64,/9j//gAPTGF2Y
   }
 
   (function buildStages() {
+    var D = SW.DIFF_SCALE;                            // v0.5.2 난이도 +20%
     for (var c = 0; c < CHAPTERS.length; c++) {
       var ch = CHAPTERS[c];
       SW.CHAPTERS.push({
@@ -54453,10 +54461,10 @@ window.SW_MEDIA = {"_story_00_opening.jpg":"data:image/jpeg;base64,/9j//gAPTGF2Y
           total += waves[w][3];
           if (waves[w][2] === 'c') maxHeavy += waves[w][3];
         }
-        var hpMul = roundTo(1 + i * 0.07 + Math.pow(i / 49, 2) * 1.1, 3);
-        var spdMul = roundTo(1 + i * 0.006, 3);
-        var rateMul = roundTo(1 / (1 + i * 0.007), 3);
-        var dmgMul = roundTo(1 + i * 0.004, 3);
+        var hpMul = roundTo((1 + i * 0.07 + Math.pow(i / 49, 2) * 1.1) * D, 3);   // 적 HP 1.20 → 6.64배
+        var spdMul = roundTo((1 + i * 0.006) * D, 3);                               // 적 탄속 1.20 → 1.55배
+        var rateMul = roundTo(1 / ((1 + i * 0.007) * D), 3);                         // 적 사격 간격 0.83 → 0.62배 (20% 더 자주)
+        var dmgMul = roundTo((1 + i * 0.004) * D, 3);                               // 적 피해 1.20 → 1.44배
         var kindLabel = kind === 'chapter' ? '챕터 보스' : (kind === 'mid' ? '중간보스' : '전초 구역');
         SW.STAGES.push({
           idx: i, no: pad2(i + 1), chapter: c, chapterStage: tier + 1, tier: tier,
@@ -56722,7 +56730,7 @@ window.SW_MEDIA = {"_story_00_opening.jpg":"data:image/jpeg;base64,/9j//gAPTGF2Y
       g.camera.position.x = Math.sin(SW.now() * 0.09) * shk * 0.32;
       g.camera.position.y = Math.cos(SW.now() * 0.11) * shk * 0.32;
     } else if (trk > 0) {
-      /* 미세 진동 — 화면 px 진폭(2~3.5px)을 월드 단위로 환산해 카메라를 아주 살짝 떤다 */
+      /* 미세 진동 — 화면 px 진폭(v0.5.2 1.2~2.1px)을 월드 단위로 환산해 카메라를 아주 살짝 떤다 */
       var wpp = (2 * g.camDist * Math.tan((g.fov * SW.DEG) / 2)) / Math.max(1, SW.view.h || 800);
       var tms = SW.now();
       g.camera.position.x = Math.sin(tms * 0.12) * trm.amp * trk * wpp;
@@ -56952,7 +56960,7 @@ window.SW_MEDIA = {"_story_00_opening.jpg":"data:image/jpeg;base64,/9j//gAPTGF2Y
       var t = SW.now();
       ctx.translate(Math.sin(t * 0.087) * G.shake * 0.32 * s, Math.cos(t * 0.103) * G.shake * 0.32 * s);
     }
-    /* 미세 진동 — 필살기·전술·지원 발동 순간 아주 짧고 작은 떨림(2~3.5px, 120~220ms) */
+    /* 미세 진동 — 필살기·전술·지원 발동 순간 아주 짧고 작은 떨림(v0.5.2 1.2~2.1px, 120~220ms) */
     if (G && G.tremor && G.tremor.t > 0) {
       var tr = G.tremor, tk = Math.max(0, tr.t / tr.dur), amp = tr.amp * tk, tt = SW.now();
       ctx.translate(Math.sin(tt * 0.12) * amp, Math.cos(tt * 0.14) * amp);
@@ -57864,14 +57872,15 @@ window.SW_MEDIA = {"_story_00_opening.jpg":"data:image/jpeg;base64,/9j//gAPTGF2Y
   }
 
   /* ============================================================
-   *  미세 진동 — 필살기·전술·지원 발동 순간의 장면 떨림 + HEROES 수준 햅틱
-   *   · 화면: 2.0~3.5px 진폭, 120~220ms 감쇠 (대형 G.shake 흔들림과 별개 · G.shake 난사 없음)
-   *   · 햅틱: HEROES(heroes/js/battle.js VIB_PATTERNS)와 같은 계열의 패턴
-   *           전술 [24,14,24] · 지원 [34,20,40] · 필살 [55,30,90,30,140] · 초레어 시네마틱 [80,50,160,50,240,60,320]
+   *  미세 진동 — 필살기·전술·지원 발동 순간의 장면 떨림 + 햅틱
+   *   · v0.5.2 진동 -40%: tremor 진폭 ×0.60 (1.2~2.1px) · 햅틱 펄스 길이 ×0.60 (core.js SW.HAPTIC_PATTERNS)
+   *   · 화면: 1.2~2.1px 진폭, 120~220ms 감쇠 (대형 G.shake 흔들림과 별개 · G.shake 난사 없음)
+   *   · 햅틱: HEROES VIB_PATTERNS ×0.60
+   *           전술 [14,8,14] · 지원 [20,12,24] · 필살 [33,18,54,18,84] · 초레어 시네마틱 [48,30,96,30,144,36,192]
    * ============================================================ */
   function microVibe(ampPx, ms, kind, haptic) {
     if (!G) return;
-    ampPx = SW.clamp(+ampPx || 2.4, 2, 3.5);
+    ampPx = SW.clamp(+ampPx || 1.44, 1.2, 2.1);
     ms = SW.clamp(+ms || 150, 120, 220);
     G.tremor = { t: ms / 1000, dur: ms / 1000, amp: ampPx, kind: kind || 'spec' };
     G.calmT = Math.max(G.calmT || 0, ms / 1000 + 0.12);
@@ -57897,7 +57906,7 @@ window.SW_MEDIA = {"_story_00_opening.jpg":"data:image/jpeg;base64,/9j//gAPTGF2Y
     G.specCast.ult++;
     SW.audio.sfx('ult');
     G.flash = Math.max(G.flash, 0.7);
-    microVibe(3.2, 200, 'ult');
+    microVibe(1.92, 200, 'ult');
     if (id === 'arc') {
       /* ARC — 초대형 궤도 레이저 스윕: 화면 전체 높이의 거대 빔이 좌우로 쓸어버린다 */
       p.ultDur = 2.8; G.ultSweepT = 0;
@@ -57953,7 +57962,7 @@ window.SW_MEDIA = {"_story_00_opening.jpg":"data:image/jpeg;base64,/9j//gAPTGF2Y
     G.specCast[slot === 1 ? 'tac' : 'sup']++;
     SW.audio.sfx(slot === 1 ? 'spec_tac' : 'spec_sup');
     G.flash = Math.max(G.flash, slot === 1 ? 0.34 : 0.42);
-    microVibe(slot === 1 ? 2.4 : 2.6, slot === 1 ? 150 : 160, slot === 1 ? 'tac' : 'sup');
+    microVibe(slot === 1 ? 1.44 : 1.56, slot === 1 ? 150 : 160, slot === 1 ? 'tac' : 'sup');
     if (slot === 1) castTactical(sp, p); else castSupport(sp, p);
     floater(p.x, p.y + 6, sp.name, sp.color || '#ffe9a8', 3.0);
     triggerCinematic();
@@ -58056,7 +58065,7 @@ window.SW_MEDIA = {"_story_00_opening.jpg":"data:image/jpeg;base64,/9j//gAPTGF2Y
     for (i = 0; i < G.enemies.length; i++) { e = G.enemies[i]; if (!e.dead) damageEnemy(e, 280, { ult: true, color: '#ffffff' }); }
     if (G.boss && !G.boss.dead) damageBoss(G.boss, dmgB, { ult: true });
     clearBullets(true);
-    G.flash = Math.max(G.flash, 0.8); microVibe(2.8, 170, 'ult', false);
+    G.flash = Math.max(G.flash, 0.8); microVibe(1.68, 170, 'ult', false);
   }
 
   var CINE_FX = {
@@ -58229,7 +58238,7 @@ window.SW_MEDIA = {"_story_00_opening.jpg":"data:image/jpeg;base64,/9j//gAPTGF2Y
     var p = G.player;
     G.cine = { t: cin.dur, dur: cin.dur, id: cin.id, ship: G.ship.id, name: cin.name };
     G.slowT = Math.max(G.slowT, 2.4);
-    G.flash = Math.max(G.flash, 0.85); microVibe(3.4, 220, 'cinematic');
+    G.flash = Math.max(G.flash, 0.85); microVibe(2.04, 220, 'cinematic');
     SW.audio.sfx('cinematic');
     if (SW.hooks.onCinematic) { try { SW.hooks.onCinematic(cin, G.ship); } catch (e0) { } }
     if (SW.g3 && SW.g3.startCineCam) { try { SW.g3.startCineCam(cin.dur, cin.cam || 1); } catch (e1) { } }
@@ -58296,7 +58305,7 @@ window.SW_MEDIA = {"_story_00_opening.jpg":"data:image/jpeg;base64,/9j//gAPTGF2Y
         G.ultWaveT -= dt;
         if (G.ultWaveT <= 0) {
           G.ultWave++; G.ultWaveT = 0.78;
-          G.flash = Math.max(G.flash, 0.65); microVibe(2.0, 130, 'ult', false);
+          G.flash = Math.max(G.flash, 0.65); microVibe(1.2, 130, 'ult', false);
           G.shocks.push({ x: p.x, y: p.y, r: 0, maxR: 78, t: 0, dur: 0.9, dmg: 140, color: '#ffb347', hit: {}, bossHit: false, ult: true });
           fx3('ring', { x: p.x, y: p.y, r0: 4, r1: 78, dur: 0.9, color: 0xffb347 });
           fx3('flash', { x: p.x, y: p.y, r: 5, dur: 0.35, color: 0xffd27a });
@@ -58482,7 +58491,7 @@ window.SW_MEDIA = {"_story_00_opening.jpg":"data:image/jpeg;base64,/9j//gAPTGF2Y
   function addEnemy(key, x, y, mv, extra) {
     var def = SW.ENEMIES[key]; if (!def) return null;
     var st = G.stage;
-    var hpMul = st.hpMul != null ? st.hpMul : (1 + G.stageIdx * 0.06);
+    var hpMul = st.hpMul != null ? st.hpMul : (1 + G.stageIdx * 0.06) * (SW.DIFF_SCALE || 1);
     var rMul = st.rateMul != null ? st.rateMul : 1;
     var e = {
       id: G.nextId++, key: key, def: def, x: x, y: y, x0: x, px: x, r: def.r,
@@ -58964,7 +58973,7 @@ window.SW_MEDIA = {"_story_00_opening.jpg":"data:image/jpeg;base64,/9j//gAPTGF2Y
     e.hp -= dmg; e.hitT = 0.08;
     if (!opt.silent) hitSpark(e.x, e.y, opt.color || '#ffe6a0');
     if (!opt.silent && !opt.ult && SW.haptic) {
-      /* HEROES 타격 햅틱 계열(스로틀): 격파 [14,10,12] · 강타 [24,14,24] · 일반 명중 [8] */
+      /* HEROES 타격 햅틱 계열 ×0.60(스로틀): 격파 [8,6,7] · 강타 [14,8,14] · 일반 명중 [5] */
       if (e.hp <= 0) SW.haptic.event('combo');
       else if (dmg >= 28) SW.haptic.event('heavy');
       else SW.haptic.event('hit');

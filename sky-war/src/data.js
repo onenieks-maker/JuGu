@@ -386,8 +386,11 @@
    *   · tier 5         : 중간보스 (MID BOSS)
    *   · tier 10        : 챕터 보스 (CHAPTER BOSS)
    *   · 적 HP·탄속·탄막 밀도·웨이브 수/구성이 i(0~49)에 따라 단조 증가
+   *   · v0.5.2 — SW.DIFF_SCALE = 1.20: v0.5.1 난이도 스케일 대비 +20%
+   *     (적 HP · 적 탄속 · 적 사격 빈도 · 적 피해 · 웨이브 수량/추가 웨이브/간격 · 보스 HP·탄속·발사 간격·피해)
    * ============================================================ */
   SW.STAGE_COUNT = 50;
+  SW.DIFF_SCALE = 1.20;             /* v0.5.2 난이도 +20% — 스테이지·적·보스 모든 난이도 계수에 곱한다 */
   SW.CHAPTERS = [];
   SW.STAGES = [];
 
@@ -413,9 +416,10 @@
 
   function makeBoss(ch, i, tier, kind) {
     var base = ch.boss;
-    var sm = 1 + i * 0.004;              // 보스 탄속 1.00 → 1.20배
-    var rm = 1 / (1 + i * 0.005);        // 발사 간격 1.00 → 0.80배
-    var dm = 1 + i * 0.008;              // 피해 1.00 → 1.39배
+    var D = SW.DIFF_SCALE;               // v0.5.2 난이도 +20% (보스 탄속·발사 간격·피해·HP ×1.20)
+    var sm = (1 + i * 0.004) * D;        // 보스 탄속 1.20 → 1.44배
+    var rm = 1 / ((1 + i * 0.005) * D);  // 발사 간격 0.83 → 0.67배 (20% 더 자주)
+    var dm = (1 + i * 0.008) * D;        // 피해 1.20 → 1.67배
     var hpF, scF, sc, rx, ry, r, nm, cd, sh, att, att2;
     if (kind === 'chapter') {
       hpF = 1 + i * 0.055; sc = 1; scF = 1;
@@ -436,7 +440,7 @@
     return {
       kind: kind, chapter: ch.idx, tier: tier, scale: sc,
       code: cd, name: nm, short: sh,
-      hp: Math.max(200, Math.round(base.hp * hpF)),
+      hp: Math.max(200, Math.round(base.hp * hpF * D)),
       rx: rx, ry: ry, r: r,
       score: Math.round(base.score * scF * (1 + i * 0.02)),
       attacks: att, attacks2: att2
@@ -453,17 +457,19 @@
   }
 
   function scaleCount(kind, role, n, boost, tier, c) {
+    var D = SW.DIFF_SCALE;                            // v0.5.2 난이도 +20%
     if (role === 'c') {
-      return Math.min(4, n + Math.floor(tier / 4) + Math.floor(c * 0.5));
+      return Math.min(4, Math.round((n + Math.floor(tier / 4) + Math.floor(c * 0.5)) * D));
     }
-    var cap = role === 'b' ? 9 : 14;
+    var cap = role === 'b' ? Math.round(9 * D) : Math.round(14 * D);   // 수량 상한 9→11(b) · 14→17(a)
     return Math.max(1, Math.min(cap, Math.round(n * boost)));
   }
 
   function genWaves(ch, i, tier, length) {
     var src = ch.waves;
-    var boost = 1 + tier * 0.08 + ch.idx * 0.17;      // 수량 배율 1.00 → 2.4배
-    var gapMul = Math.max(0.62, 1 - i * 0.008);        // 스트림 간격 압축
+    var D = SW.DIFF_SCALE;                            // v0.5.2 난이도 +20%
+    var boost = (1 + tier * 0.08 + ch.idx * 0.17) * D; // 수량 배율 1.20 → 2.88배
+    var gapMul = Math.max(0.52, (1 - i * 0.008) / D);  // 스트림 간격 압축(0.83 → 0.52배 · 20% 촘촘)
     var list = [];
     var k, w, d;
     for (k = 0; k < src.length; k++) {
@@ -472,7 +478,7 @@
       list.push(d);
     }
     var lastT = src[src.length - 1][0];
-    var extraN = Math.round(tier * 0.7 + ch.idx * 1.3);   // 0 → 최대 ~12개 추가 웨이브
+    var extraN = Math.round(tier * 0.7 + ch.idx * 1.3);   // 0 → 최대 ~12개 추가 웨이브 (웨이브 수 구조 유지)
     for (k = 0; k < extraN; k++) {
       var e = ch.extras[k % ch.extras.length];
       var t = 1.1 + (lastT - 1.1) * (k + 0.5) / extraN;
@@ -489,6 +495,7 @@
   }
 
   (function buildStages() {
+    var D = SW.DIFF_SCALE;                            // v0.5.2 난이도 +20%
     for (var c = 0; c < CHAPTERS.length; c++) {
       var ch = CHAPTERS[c];
       SW.CHAPTERS.push({
@@ -506,10 +513,10 @@
           total += waves[w][3];
           if (waves[w][2] === 'c') maxHeavy += waves[w][3];
         }
-        var hpMul = roundTo(1 + i * 0.07 + Math.pow(i / 49, 2) * 1.1, 3);
-        var spdMul = roundTo(1 + i * 0.006, 3);
-        var rateMul = roundTo(1 / (1 + i * 0.007), 3);
-        var dmgMul = roundTo(1 + i * 0.004, 3);
+        var hpMul = roundTo((1 + i * 0.07 + Math.pow(i / 49, 2) * 1.1) * D, 3);   // 적 HP 1.20 → 6.64배
+        var spdMul = roundTo((1 + i * 0.006) * D, 3);                               // 적 탄속 1.20 → 1.55배
+        var rateMul = roundTo(1 / ((1 + i * 0.007) * D), 3);                         // 적 사격 간격 0.83 → 0.62배 (20% 더 자주)
+        var dmgMul = roundTo((1 + i * 0.004) * D, 3);                               // 적 피해 1.20 → 1.44배
         var kindLabel = kind === 'chapter' ? '챕터 보스' : (kind === 'mid' ? '중간보스' : '전초 구역');
         SW.STAGES.push({
           idx: i, no: pad2(i + 1), chapter: c, chapterStage: tier + 1, tier: tier,
