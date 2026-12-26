@@ -3,7 +3,7 @@
 1942/1943 스타일의 **종스크롤 아케이드 슈팅**. `JuGu` 저장소 안에서 **독립 폴더**(`tmp/JuGu/sky-war/`)로만 작업한다.
 (`heroes/` · `jg-tube/` · `jg-beat/` · `index.html`(대문)은 건드리지 않는다)
 
-- 실행 파일: **`index.html`** (단일 자가완결 HTML — Three.js r160 · CSS · JS · 스토리 영상(MP4 data URI) 인라인, 약 **5.27MB**)
+- 실행 파일: **`index.html`** (단일 자가완결 HTML — Three.js r160 · CSS · JS · 스토리 영상(MP4 data URI) 인라인, 약 **5.39MB** — 5,646,724 bytes · 5.39 MiB)
 - 오리지널 코드네임(저작권 우회): 기체 `ARC-01 / AEGIS-02 / STORM-03(MJOLNIR-X) / VIBRA-04 / TITAN-05`, 스테이지 `METRO SKYLINE / VERDANT VALLEY / ORBITAL FORTRESS / AETHER TEMPLE / INFINITY FRONT`, 보스 `HIVE MOTHERSHIP VEX-01 / IRONMAUL WARLORD / OMEGA CORE / AETHER GENERAL FROST / TITAN LEVIATHAN`
 - 스토리 세계관: 2142년, VEX 하이브 함대의 침공 — 완전 오리지널 SF (마블 등 외부 상표·이름 미사용)
 
@@ -46,7 +46,7 @@ sky-war/
 ## 빌드
 
 ```bash
-cd tmp/JuGu/sky-war && python3 build.py     # → index.html (5.27MB, sha256 앞 12자리 출력)
+cd tmp/JuGu/sky-war && python3 build.py     # → index.html (약 5.39MB, sha256 앞 12자리 출력)
 ```
 
 - `build.py` 는 `media/story_*.mp4`(854×480 · 12초/8초)와 포스터 JPG 를 **data URI 로 index.html 에 내장**(`window.SW_MEDIA`).
@@ -113,7 +113,7 @@ cd tmp/JuGu/sky-war && python3 build.py     # → index.html (5.27MB, sha256 앞
 ### 4) Google Play 멀티플레이 확장 어댑터 (`src/net.js`)
 - `SW.net`: 전송 어댑터 레지스트리(`register/use/connect/send/on/disconnect/status`) — 지금은 오프라인 **`local-preview`** 루프백 어댑터만 등록. 출시 시 `SW.net.register('playgames', factory)` 또는 `SW.multiplayer.attachTransport('playgames', factory)` 로 Play Games Services 실시간 어댑터를 끼우면 됨
 - `SW.multiplayer`: 로비 상태(open/mode coop·versus/code/slots 4) · 플레이어 슬롯(로컬/준비/기체/팀) · 동기화 이벤트 상수(`lobby:join·leave·ready·mode·ship·start`, `sync:state·input·event·score`, `net:ping`) · 이벤트 로그 · 15Hz 상태 스냅샷 훅(`syncFrame(G, dt)` — realtime 어댑터가 붙었을 때만 동작) · 원격 상태(`remotePlayers()`)
-- **타이틀 카드**: `MULTIPLAYER — COMING SOON · Google Play 확장 예정` → 미리보기 모달(CO-OP/VERSUS 전환 · 4슬롯 · 준비 토글 · 게스트 미리보기 · ROOM CODE · 이벤트 로그 · 어댑터 상태)
+- **타이틀 카드(2026-12-27 문구 정리)**: `MULTIPLAYER — 준비 중 · 미리보기만 가능 (실서버 미연결)` → 미리보기 모달(모달 제목 `멀티플레이 로비 (미리보기)` · "실제 서버에 연결되지 않아 다른 기기와 함께 플레이할 수 없습니다" 안내 · CO-OP/VERSUS 전환 · 4슬롯 · 준비 토글 · 게스트 미리보기 · ROOM CODE · 이벤트 로그 · 어댑터 상태). 이전 문구 `COMING SOON · Google Play 확장 예정` 은 목업을 실제 출시 예정 기능처럼 보여줘 정리.
 
 ### 5) 뒤로가기 — 인앱 히스토리 스택 (`src/ui.js`)
 - 화면/모달이 바뀔 때마다 `history.pushState` 로 한 단계씩 쌓는다(110ms 폴 + 클릭/키 이벤트 즉시 폴, hyper-dodge와 같은 패턴)
@@ -305,6 +305,7 @@ python3 qa_upgrade.py pc|mo|all   # 3단계(5스테이지 시절) 업그레이�
 python3 qa.py pc|mo|themes|fallback|full   # 1~2단계(5스테이지 시절) QA — 아카이브용
 ```
 
+- **v0.5.2 문구·가독성 정리 재빌드 `sha256:23475561ef87` (2026-12-27 · index.html 5.65MB/5.39MiB)** — MULTIPLAYER 목업 문구 정리, 뒤로가기 소형 버튼 44px·소형 라벨 11px. 난이도(+20%)·진동(-40%) 로직은 v0.5.2 와 동일(src/data.js·core.js·game.js 무변경)
 - **v0.5.2 빌드 `sha256:79e4d137218a` (index.html 5.38MB · 난이도 +20% · 진동 -40%)** — `qa_specials.py` PC 92/92 · MO 92/92 PASS, `qa_v4.py` PC 132/132 · MO 132/132 PASS, `test_skywar_touch.py local mo` 16/16 PASS, `verify_site.py` PASS 235 · FAIL 0 · WARN 0 (위 v0.5.2 절 참고)
 - **v0.5.0 빌드 `sha256:8b748f30550f` (index.html 5.38MB)** — `qa_specials.py` PC 86/86 · MO 86/86 PASS, `qa_v4.py` PC 131/131 · MO 131/131 PASS, `verify_site.py` PASS 235 · FAIL 0 · WARN 0 · v0.5.1 에서 햅틱을 HEROES 수준으로 상향(`sha256:71779e23f213`)
   · 이전 빌드: `sha256:c6199228419c` → `4a915da3fbe1` → `f539769c4118` (v0.4.0+보강, 5.36MB)

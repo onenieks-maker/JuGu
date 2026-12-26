@@ -175,11 +175,20 @@
         it.g.material.opacity = (1 - k) * 0.35;
       }
       if (k >= 1) {
-        if (it.g.parent) it.g.parent.remove(it.g);
-        if (it.pts) { it.pts.geometry.dispose(); it.pts.material.dispose(); }
-        if (it.core) { it.core.geometry.dispose(); it.core.material.dispose(); }
-        if (it.ring) { it.ring.geometry.dispose(); it.ring.material.dispose(); }
-        if (it.g && it.g.isMesh) { if (it.g.geometry) it.g.geometry.dispose(); if (it.g.material) it.g.material.dispose(); }
+        /* [v2.2] 빔·낙뢰 등 Group형 이펙트의 자식 지오메트리(glow 실린더·낙뢰 라인)와
+         *  scene에 직접 붙는 발사 플래시(it.fl)까지 전부 반납 — 경기 중 누적 누수 수정 */
+        const roots = [it.g, it.fl];
+        for (let ri = 0; ri < roots.length; ri++) {
+          const root = roots[ri]; if (!root) continue;
+          try { if (root.parent) root.parent.remove(root); } catch (e) {}
+          try {
+            root.traverse(function (o) {
+              if (o.geometry) { try { o.geometry.dispose(); } catch (e) {} }
+              const ms = Array.isArray(o.material) ? o.material : (o.material ? [o.material] : []);
+              ms.forEach(function (m) { try { m.dispose(); } catch (e) {} });
+            });
+          } catch (e) {}
+        }
         items.splice(i, 1);
       }
     }
@@ -189,12 +198,17 @@
     /* [v2.1] 반납 누락 수정 — 진행 중이던 이펙트의 지오메트리·재질도 dispose (장면 전환 시 GPU 누수 방지) */
     this.items.forEach(function (it) {
       try {
-        if (it.g && it.g.parent) it.g.parent.remove(it.g);
-        const root = it.g || it.m;
-        if (root && root.traverse) root.traverse(function (o) {
-          if (o.geometry) { try { o.geometry.dispose(); } catch (e) {} }
-          const ms = Array.isArray(o.material) ? o.material : (o.material ? [o.material] : []);
-          ms.forEach(function (m) { try { m.dispose(); } catch (e) {} });
+        /* [v2.2] it.fl(빔 발사 플래시)은 Group 밖(scene 직속)이라 따로 반납 */
+        const roots = [it.g || it.m, it.fl];
+        roots.forEach(function (root) {
+          if (!root) return;
+          if (root.parent) root.parent.remove(root);
+          if (!root.traverse) return;
+          root.traverse(function (o) {
+            if (o.geometry) { try { o.geometry.dispose(); } catch (e) {} }
+            const ms = Array.isArray(o.material) ? o.material : (o.material ? [o.material] : []);
+            ms.forEach(function (m) { try { m.dispose(); } catch (e) {} });
+          });
         });
       } catch (e) {}
     });

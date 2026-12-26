@@ -92,7 +92,7 @@ kbd {
 .profile-chip {
   display: flex; align-items: center; gap: 10px;
   background: rgba(8, 14, 26, 0.72); border: 1px solid var(--line);
-  border-radius: 999px; padding: 5px 14px 5px 6px; backdrop-filter: blur(8px);
+  border-radius: 999px; min-height: 44px; padding: 5px 14px 5px 6px; backdrop-filter: blur(8px);
 }
 .profile-avatar {
   width: 34px; height: 34px; border-radius: 50%;
@@ -156,7 +156,7 @@ kbd {
 }
 .menu-btn .mb-txt { display: flex; flex-direction: column; min-width: 0; }
 .menu-btn b { font-size: 15.5px; font-weight: 700; letter-spacing: 0.01em; }
-.menu-btn small { font-size: 11.5px; color: var(--muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.menu-btn small { font-size: 11.5px; color: var(--muted); margin-top: 1px; line-height: 1.25; white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
 .menu-btn.primary {
   grid-column: span 2; min-height: 74px;
   background: linear-gradient(120deg, #d7263d 0%, #ff5a3c 48%, #ffb347 100%);
@@ -203,7 +203,7 @@ kbd {
   .menu-btn { min-height: 58px; padding: 8px 10px; gap: 8px; }
   .menu-btn .mb-ico { width: 34px; height: 34px; flex-basis: 34px; font-size: 17px; }
   .menu-btn b { font-size: 14.5px; }
-  .menu-btn small { font-size: 10.5px; }
+  .menu-btn small { font-size: 11px; }
   .menu-btn.primary { min-height: 68px; }
 }
 
@@ -2453,3 +2453,52 @@ body.sb-on .screen { top: calc(52px + var(--safe-t)); }
 .cinema-card .cv-meta small { display: block; font-size: 10.5px; color: #9fb4d4; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cinema-empty { padding: 26px 10px; text-align: center; color: #9fb4d4; font-size: 12.5px; }
 .cinema-note { margin-top: 12px; padding: 10px 12px; border-radius: 10px; border: 1px dashed rgba(120, 175, 255, .3); background: rgba(8, 14, 28, .55); font-size: 11.5px; color: #a9bcdb; line-height: 1.55; word-break: keep-all; }
+
+/* ==========================================================================
+ * [2026-12-27 P3] 가독성 보정 — 보조 텍스트 최소 11px · WCAG 대비
+ *  · 메뉴·도감·카드·편성/장비/특성 등 '읽는' 텍스트에 적용 (전투 HUD·조작 버튼의 컴팩트 라벨은 제외)
+ * ========================================================================== */
+.lineup-card .lc-evo,
+.tag,
+.chapter-card .ch-boss,
+.stage-card .st-meta,
+.stat-cell .up,
+.evo-step,
+.skill-cost,
+.equip-slot .es-slot,
+.equip-slot .es-stat,
+.team-slot .ts-role,
+.equipped-tag,
+.codex-card .cc-sub,
+.codex-card .cc-own,
+.chapter-row .cr-boss,
+.result-stat span,
+.reward-item .ri-new,
+.sel-hero-btn b,
+.sel-hero-btn small,
+.sel-skill small,
+.wpn-preview .wp-sub,
+.weapon-tier b,
+.weapon-tier small,
+.talent-branch .tb-name,
+.talent-node small,
+.talent-node .tn-cost,
+.mission-row .ms-sub,
+.ach-card small,
+.ach-card .ach-reward,
+.unlock-card .uc-sub,
+.unlock-card .uc-tag,
+.unlock-card .uc-new,
+.weapon-preview-mini,
+.mr-info small,
+.mc-info small,
+.chapter-card .ch-state,
+.ev-chip,
+.part-tab .pt-tag,
+.part-tab .pt-state,
+.ds-roster .rs-chip,
+.ds-ov-stat span,
+.ult-variant-box .uv-row .uv-idx,
+.cinema-card .cv-cat,
+.cinema-card .cv-meta small,
+kbd { font-size: 11px; }

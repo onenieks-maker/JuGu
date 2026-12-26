@@ -125,7 +125,7 @@
     var st = document.createElement('style');
     st.id = 'tlog-bgm-style';
     st.textContent = [
-      '#tlog-bgm{position:fixed;top:16px;right:22px;z-index:880;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:0 13px;border-radius:999px;',
+      '#tlog-bgm{position:fixed;top:16px;right:22px;z-index:880;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 13px;border-radius:999px;',
       'border:1px solid rgba(196,120,76,.34);background:rgba(255,251,244,.9);color:#5a3524;font:700 12.5px/1 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:.01em;',
       'box-shadow:0 4px 14px rgba(90,53,36,.12);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);cursor:pointer;touch-action:manipulation;transition:background .15s,border-color .15s,color .15s,transform .12s;white-space:nowrap;}',
       '#tlog-bgm .tlog-bgm-ico{font-size:13px;line-height:1;}',
@@ -133,7 +133,7 @@
       '#tlog-bgm:active{transform:scale(.97);}',
       '#tlog-bgm:focus-visible{outline:2px solid #c4784c;outline-offset:2px;}',
       '#tlog-bgm.is-off{color:#8b7a6f;border-color:rgba(139,122,111,.32);background:rgba(250,246,240,.9);}',
-      '@media (max-width:720px){#tlog-bgm{top:9px;right:56px;min-height:40px;padding:0 11px;font-size:11.5px;z-index:820;gap:4px;}',
+      '@media (max-width:720px){#tlog-bgm{top:9px;right:56px;min-height:44px;padding:0 11px;font-size:11.5px;z-index:820;gap:4px;}',
       '#tlog-bgm .tlog-bgm-ico{font-size:12px;}}',
       '@media (prefers-reduced-motion:reduce){#tlog-bgm{transition:none;}}'
     ].join('');

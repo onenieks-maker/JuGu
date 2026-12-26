@@ -2,7 +2,7 @@
 """HEROES: SKY WAR — v0.4.0 QA (50스테이지 · 필살기 3종 🔺 원형 버튼 · 초레어 5% 시네마틱 · 멀티 어댑터 · 뒤로가기)
   사용: python3 qa_v4.py [all|pc|mo]
   검증(PC 1280×800 · MO 390×844):
-   A. 타이틀 · MULTIPLAYER(COMING SOON · Google Play 확장 예정) 카드/미리보기 모달 · 어댑터 구조
+   A. 타이틀 · MULTIPLAYER(준비 중 · 미리보기 · 실서버 미연결 안내) 카드/미리보기 모달 · 어댑터 구조
    B. 50스테이지 선택 UI(전선 탭 5 · 타일 10) · 잠금/해금 · 중간보스(5단위)/챕터보스(10단위) · 난이도 순차 곡선
    C. 스토리 5편 → 챕터(01/11/21/31/41) 첫 출격 브리핑 게이트
    D. 필살기 3종(전술/지원/초필살기) — 원형 버튼 3개의 🔺 삼각형 배치(위 1 · 아래 좌우 2) · 발동/쿨다운/게이지/3D FX · 5기 전수
@@ -166,7 +166,7 @@ def run_flow(pw, w, h, tag, dsf, touch, pre):
     check(tag, '부팅 · 3D 모드 · ready', u['ready'] and u['g3']['mode'] == '3d', u['g3'])
     check(tag, '스테이지 50개 · STORIES 5편(챕터 0/10/20/30/40)', u['stageCount'] == 50 and page.evaluate('SW.STORIES.map(s => s.stage).join(",")') == '0,10,20,30,40', u['stageCount'])
     mtxt = ' '.join(page.inner_text('#btnMulti').split())
-    check(tag, '타이틀 MULTIPLAYER 카드(COMING SOON · Google Play 확장 예정)', page.is_visible('#btnMulti') and 'MULTIPLAYER' in mtxt and 'COMING SOON' in mtxt and 'Google Play 확장 예정' in mtxt, mtxt)
+    check(tag, '타이틀 MULTIPLAYER 카드(준비 중 · 미리보기만 가능 · 실서버 미연결 안내)', page.is_visible('#btnMulti') and 'MULTIPLAYER' in mtxt and '준비 중' in mtxt and '미리보기만 가능' in mtxt and '실서버 미연결' in mtxt, mtxt)
     check(tag, '타이틀 상단 뒤로가기 버튼(직전 페이지/대문) 존재', page.is_visible('#ttBack'), page.inner_text('#ttBack'))
     check(tag, '가로 넘침 없음(타이틀)', u['overflowX'] is False)
     shot(page, pre + 'v4_01_title')

@@ -48,16 +48,29 @@ function decodeJwt(token: string): Record<string, any> | null {
   } catch (_e) { return null; }
 }
 
-function authUser(req: Request): { sub: string; role: string } | null {
+/* [2026-12-27 P2-2] 서버 측 JWT 서명·세션 검증 — 게이트웨이 verify_jwt 에만 의존하지 않는다.
+ *   · Bearer 토큰을 Supabase Auth(/auth/v1/user)로 확인해 서명·만료·세션 유효성을 검증한다.
+ *   · service_role 키(서버 간 호출, 상수 시간 비교)는 그대로 허용. */
+async function authUser(req: Request): Promise<{ sub: string; role: string } | null> {
   const h = req.headers.get('Authorization') || '';
   const m = h.match(/^Bearer\s+(.+)$/i);
   if (!m) return null;
-  const payload = decodeJwt(m[1]);
+  const token = m[1].trim();
+  if (SRK && safeEqual(token, SRK)) return { sub: 'service_role', role: 'service_role' };
+  // 1) 형식·만료 빠른 거부 (서명은 아래 Auth 서버가 검증)
+  const payload = decodeJwt(token);
   if (!payload || !payload.sub) return null;
   if (payload.exp && Date.now() / 1000 > Number(payload.exp) + 60) return null;
-  const role = String(payload.role || '');
-  if (role !== 'authenticated' && role !== 'service_role') return null;
-  return { sub: String(payload.sub), role };
+  if (String(payload.role || '') !== 'authenticated') return null;
+  // 2) Supabase Auth 에 토큰 확인 — 위조/폐기된 토큰은 여기서 401
+  try {
+    const apikey = publishableKeys()[0] || SRK;
+    const r = await fetch(`${SB_URL}/auth/v1/user`, { headers: { Authorization: `Bearer ${token}`, apikey } });
+    if (!r.ok) return null;
+    const u: any = await r.json().catch(() => null);
+    if (!u || !u.id) return null;
+    return { sub: String(u.id), role: 'authenticated' };
+  } catch (_e) { return null; }
 }
 
 // ── anon/publishable 호출 허용 — 유효한 publishable 키(apikey 헤더) 또는 legacy anon JWT ──
@@ -98,9 +111,8 @@ function isValidAnon(req: Request): boolean {
   if (!candidates.length) return false;
   const keys = publishableKeys();
   for (const c of candidates) {
+    /* [2026-12-27 P2-2] 서명 없는 payload decode(role=anon) 판정 제거 — 환경의 publishable/anon 키와 정확히 일치할 때만 허용 */
     for (const k of keys) { if (safeEqual(c, k)) return true; }
-    const payload = decodeJwt(c);   // legacy anon JWT
-    if (payload && String(payload.role || '') === 'anon') return true;
   }
   return false;
 }
@@ -160,13 +172,63 @@ function queryKeyOf(category: string, query: string, order: string, maxResults: 
   return `q:${category}:${order}:${maxResults}:${q}`;
 }
 
+/* [2026-12-27 P2-3] 요청 제한(레이트리밋) — api_quota_log 에 endpoint='search.req'(units 0) 로그를 남겨
+ *   클라이언트(로그인 사용자 sub 또는 IP)별 분당 10회 · KST 하루 200회로 제한한다. (초과 시 429 + Retry-After) */
+const RL_PER_MINUTE = 10;
+const RL_PER_DAY = 200;
+
+function clientKeyOf(req: Request, user: { sub: string } | null): string {
+  if (user && user.sub && user.sub !== 'service_role') return 'u:' + user.sub;
+  const xff = req.headers.get('x-forwarded-for') || req.headers.get('cf-connecting-ip') || req.headers.get('x-real-ip') || '';
+  const first = String(xff).split(',')[0].trim().slice(0, 64);
+  return 'ip:' + (first || 'unknown');
+}
+
+async function rlCount(key: string, sinceIso: string, cap: number): Promise<number> {
+  try {
+    const u = `${SB_URL}/rest/v1/api_quota_log?select=created_at&endpoint=eq.search.req&query_key=eq.${encodeURIComponent(key)}&created_at=gte.${encodeURIComponent(sinceIso)}&limit=${cap + 1}`;
+    const r = await fetch(u, { headers: svcHeaders() });
+    if (!r.ok) return 0;
+    const rows: any[] = await r.json().catch(() => []);
+    return Array.isArray(rows) ? rows.length : 0;
+  } catch (_e) { return 0; }
+}
+
+async function rlLog(key: string): Promise<void> {
+  try {
+    await fetch(`${SB_URL}/rest/v1/api_quota_log`, {
+      method: 'POST', headers: svcHeaders({ Prefer: 'return=minimal' }),
+      body: JSON.stringify({ endpoint: 'search.req', units: 0, query_key: key }),
+    });
+  } catch (_e) { /* 기록 실패는 검색을 막지 않는다 */ }
+}
+
+async function checkRateLimit(key: string): Promise<{ ok: boolean; retryAfter: number }> {
+  const now = Date.now();
+  const perMin = await rlCount(key, new Date(now - 60 * 1000).toISOString(), RL_PER_MINUTE);
+  if (perMin >= RL_PER_MINUTE) return { ok: false, retryAfter: 60 };
+  const dayStart = kstDayStartIso();
+  const perDay = await rlCount(key, dayStart, RL_PER_DAY);
+  if (perDay >= RL_PER_DAY) return { ok: false, retryAfter: Math.max(60, Math.ceil((Date.parse(dayStart) + 86400000 - now) / 1000)) };
+  await rlLog(key);
+  return { ok: true, retryAfter: 0 };
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   if (req.method !== 'POST' && req.method !== 'GET') return json({ ok: false, error: 'method_not_allowed' }, 405);
 
-  const user = authUser(req);
+  const user = await authUser(req);
   const anonOk = !user && isValidAnon(req);
   if (!user && !anonOk) return json({ ok: false, error: 'unauthorized', message: '유효한 API 키(apikey) 또는 로그인이 필요합니다.' }, 401);
+
+  // [P2-3] 클라이언트별 레이트리밋 (분당 10 · 하루 200)
+  const rl = await checkRateLimit(clientKeyOf(req, user));
+  if (!rl.ok) {
+    const res = json({ ok: false, error: 'rate_limited', message: '검색 요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.', retryAfter: rl.retryAfter, results: [] }, 429);
+    res.headers.set('Retry-After', String(rl.retryAfter));
+    return res;
+  }
 
   let body: Record<string, any> = {};
   if (req.method === 'POST') {

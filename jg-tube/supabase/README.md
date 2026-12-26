@@ -25,14 +25,15 @@
 ## 2. Edge Functions (Deno, 외부 의존성 0 — `fetch` 만 사용)
 
 ### `youtube-search` — `POST /functions/v1/youtube-search`
-- 요청: `{ query, category?, maxResults? (1~25, 기본 12), order? }` · **로그인 JWT(`Authorization: Bearer <user JWT>`) 또는 공개 publishable 키(`apikey: sb_publishable_…`) 둘 다 허용** — 로그인 전(LOCAL)에도 실시간 검색이 동작한다(비로그인은 `apikey` 헤더만). 게이트웨이 `verify_jwt` 유지 + 함수 내부에서 `role=authenticated/service_role` 또는 유효한 publishable/anon 키를 확인.
+- 요청: `{ query, category?, maxResults? (1~25, 기본 12), order? }` · **로그인 JWT(`Authorization: Bearer <user JWT>`) 또는 공개 publishable 키(`apikey: sb_publishable_…`) 둘 다 허용** — 로그인 전(LOCAL)에도 실시간 검색이 동작한다(비로그인은 `apikey` 헤더만). 게이트웨이 `verify_jwt` 유지 + **함수 내부에서도 JWT 를 Supabase Auth(`/auth/v1/user`)로 확인해 서명·세션을 검증**한다(payload decode 만 하지 않음). 비로그인은 환경의 publishable/anon 키와 정확히 일치할 때만 허용(서명 없는 anon JWT 판정 제거).
+- **요청 제한(2026-12-27 추가)**: 클라이언트(로그인 사용자 sub 또는 `x-forwarded-for` IP)별 **분당 10회 · KST 하루 200회**. `api_quota_log` 에 `endpoint='search.req'`(units 0) 로그로 집계하며 초과 시 `429 { error:'rate_limited', retryAfter }` + `Retry-After` 헤더. (9,000유닛 일일 가드·12시간 캐시는 그대로)
 - 동작: `search_cache` 에서 12시간 이내 결과가 있으면 **YouTube 호출 없이** 반환(0유닛) → 없으면
   `search.list`(100유닛) + `videos.list`(1유닛) 호출, embed 불가 영상 제외, `videos` 테이블 upsert, `search_cache` 12시간 저장, `api_quota_log` 기록.
 - 할당량 보호: 하루 사용량이 9,000유닛(KST 자정 기준)에 가까우면 신규 호출 중단 → 만료 캐시가 있으면 stale 로 반환, 없으면 `429 quota_guard`.
 - 비밀키: **`YOUTUBE_API_KEY`** (Edge Function Secret). 키가 없으면 `503 youtube_api_key_missing` → 프론트는 로컬 라이브러리 검색으로 자동 폴백.
 
 ### `daily-curation` — `POST /functions/v1/daily-curation`
-- 요청: `{ force?: boolean }` · 로그인 JWT 필요.
+- 요청: `{ force?: boolean }` · 로그인 JWT 필요(함수 내부 `/auth/v1/user` 서명 검증 · 사용자별 분당 20회 인메모리 제한 → 429 `rate_limited`).
 - 동작: 오늘(KST) `daily_curation` 이 있으면 그대로 반환 → 없으면
   `videos` + `feedback` + `watch_history` + `playlists` + `user_weights` 를 읽어 점수 계산 →
   분야별 최소 1편·최대 5편 다양성 제한으로 **20편** 선별 → 재생 순서(관심도 − 긴 영상 페널티) 정렬 →
@@ -51,7 +52,7 @@
 | `JGTUBE_USER_PW` | Pickle 금고 named secret | `onenieks@gmail.com` 로그인 비밀번호 |
 | DB 비밀번호 | Pickle 금고 로그인 `db.jg-tube.supabase.co` | 직접 psql 접속용(현재 미사용) |
 
-## 4. 배포 메모 (2026-12-26)
+## 4. 배포 메모 (2026-12-26 · 2026-12-27 보안 보강 재배포)
 ```bash
 # 함수 배포 (supabase CLI, workdir = jg-tube/)
 supabase functions deploy youtube-search --remote=ndtjtslkgtiecocvzdmw --yes --use-api

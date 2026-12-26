@@ -52,16 +52,43 @@ function decodeJwt(token: string): Record<string, any> | null {
     return JSON.parse(new TextDecoder().decode(bytes));
   } catch (_e) { return null; }
 }
-function authUser(req: Request): { sub: string; role: string } | null {
+function safeEqual(a: string, b: string): boolean {
+  if (!a || !b || a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+/* [2026-12-27 P2-2] 서버 측 JWT 서명·세션 검증 — Bearer 토큰을 Supabase Auth(/auth/v1/user)로 확인한다.
+ *   · service_role 키(서버 간 호출, 상수 시간 비교)는 그대로 허용. */
+async function authUser(req: Request): Promise<{ sub: string; role: string } | null> {
   const h = req.headers.get('Authorization') || '';
   const m = h.match(/^Bearer\s+(.+)$/i);
   if (!m) return null;
-  const p = decodeJwt(m[1]);
+  const token = m[1].trim();
+  if (SRK && safeEqual(token, SRK)) return { sub: 'service_role', role: 'service_role' };
+  const p = decodeJwt(token);
   if (!p || !p.sub) return null;
   if (p.exp && Date.now() / 1000 > Number(p.exp) + 60) return null;
-  const role = String(p.role || '');
-  if (role !== 'authenticated' && role !== 'service_role') return null;
-  return { sub: String(p.sub), role };
+  if (String(p.role || '') !== 'authenticated') return null;
+  try {
+    const apikey = envOr('SUPABASE_PUBLISHABLE_KEY') || envOr('SUPABASE_ANON_KEY') || SRK;
+    const r = await fetch(`${SB_URL}/auth/v1/user`, { headers: { Authorization: `Bearer ${token}`, apikey } });
+    if (!r.ok) return null;
+    const u: any = await r.json().catch(() => null);
+    if (!u || !u.id) return null;
+    return { sub: String(u.id), role: 'authenticated' };
+  } catch (_e) { return null; }
+}
+/* [P2-3] 사용자별 요청 제한 — 분당 20회(인메모리, 인스턴스 단위) */
+const RL_WINDOW_MS = 60 * 1000, RL_MAX = 20;
+const RL_MAP = new Map<string, number[]>();
+function rateOk(key: string): boolean {
+  const now = Date.now();
+  const arr = (RL_MAP.get(key) || []).filter((t) => now - t < RL_WINDOW_MS);
+  if (arr.length >= RL_MAX) { RL_MAP.set(key, arr); return false; }
+  arr.push(now); RL_MAP.set(key, arr);
+  if (RL_MAP.size > 500) { let n = 0; for (const k of Array.from(RL_MAP.keys())) { RL_MAP.delete(k); if (++n >= 250) break; } }
+  return true;
 }
 function kstDate(): string {
   return new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
@@ -92,8 +119,9 @@ Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   if (req.method !== 'POST' && req.method !== 'GET') return json({ ok: false, error: 'method_not_allowed' }, 405);
 
-  const user = authUser(req);
+  const user = await authUser(req);
   if (!user) return json({ ok: false, error: 'unauthorized', message: '로그인이 필요합니다.' }, 401);
+  if (!rateOk('u:' + user.sub)) return json({ ok: false, error: 'rate_limited', message: '요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.' }, 429);
   const uid = user.sub;
 
   let body: Record<string, any> = {};

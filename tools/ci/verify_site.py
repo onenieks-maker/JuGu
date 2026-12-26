@@ -204,6 +204,8 @@ def main():
             rel = os.path.relpath(os.path.join(root, f), ROOT).replace(os.sep, '/')
             if rel.startswith('tools/ci/'): continue
             txt = open(os.path.join(root, f), encoding='utf-8', errors='replace').read()
+            # [2026-12-27] 내장 base64 data URI(음원·영상)는 바이너리라 키 패턴과 우연히 겹칠 수 있어(오탐) 스캔 전에 제거
+            txt = re.sub(r'data:[a-z0-9.+\-]+/[a-z0-9.+\-]+;base64,[A-Za-z0-9+/=]+', 'data:;base64,...', txt, flags=re.I)
             for m in SECRET_RE.findall(txt): secret_hits.append('%s:%s...' % (rel, m[:8]))
     ok(not secret_hits, 'API 키·토큰 노출 0 %s' % (secret_hits[:3] if secret_hits else ''))
     _portal = open(os.path.join(ROOT, 'index.html'), encoding='utf-8', errors='replace').read()
@@ -272,12 +274,12 @@ def main():
     ok('🥊' in _fh_card and 'FIGHT HEROES : 대격돌' in _fh_card and '1v1' in _fh_card and '3v3' in _fh_card, '포털: FIGHT HEROES : 대격돌 카드(🥊·1v1·3v3) — SKY WAR 아래')
     ok(jugu_hrefs[4:] == ['./pokemon-catch/', './three-kingdoms/', './jihu-quest/', './pokemon-football/', './hyper-dodge/'], '포털: 게임 5종 링크 %s' % jugu_hrefs[4:])
     ok('eco-law' not in portal, '포털: 삭제된 eco-law 링크 없음')
-    # 대문 게이트: 8 GAMES 삭제 · 6개 모듈(3행×2열 좌우 균형)
+    # 대문 게이트: 8 GAMES 삭제 · 8개 모듈(4행×2열 좌우 균형 · 2026-12-27 SKY WAR 추가)
     _gate = portal.split('class="g-modules"', 1)[1].split('</ul>', 1)[0] if 'class="g-modules"' in portal else ''
     _gate_items = re.findall(r'<li[^>]*>(.*?)</li>', _gate, re.S)
     ok('8 GAMES' not in portal, '포털: 대문 게이트 8 GAMES 항목 삭제')
-    ok(len(_gate_items) == 7 and all(lbl in _gate for lbl in ('JG STUDIO', 'JG:BEAT', 'JG:VIDEO', 'JG:TUBE', 'HEROES', 'FIGHT HEROES', 'T-LOG')),
-       '포털: 대문 게이트 7개 모듈(JG:VIDEO 추가) %s' % [re.sub(r'<[^>]+>', ' ', it).split()[0] if re.sub(r'<[^>]+>', ' ', it).split() else '?' for it in _gate_items])
+    ok(len(_gate_items) == 8 and all(lbl in _gate for lbl in ('JG STUDIO', 'JG:BEAT', 'JG:VIDEO', 'JG:TUBE', 'HEROES', 'SKY WAR', 'FIGHT HEROES', 'T-LOG')),
+       '포털: 대문 게이트 8개 모듈(SKY WAR 추가 · 4행×2열 좌우 균형) %s' % [re.sub(r'<[^>]+>', ' ', it).split()[0] if re.sub(r'<[^>]+>', ' ', it).split() else '?' for it in _gate_items])
     _swh = H('sky-war/index.html')
     ok('<title>HEROES: SKY WAR</title>' in _swh and 'skw_save_v1' in _swh, 'SKY WAR: 타이틀·세이브 키')
     ok('id="hgBack"' in _swh and 'id="stBack"' in _swh and "addEventListener('popstate'" in _swh, 'SKY WAR: 상단 뒤로(‹)·시스템 popstate 직전 화면 복귀')

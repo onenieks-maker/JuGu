@@ -777,9 +777,9 @@
   function mpModalHtml() {
     var M = SW.multiplayer;
     var st = M ? M.state() : { mode: 'coop', code: 'SKW-LOCAL', slots: [], log: [], transport: 'local-preview', kind: 'preview', connected: false };
-    var h = '<div class="m-kicker">MULTIPLAYER · COMING SOON</div>' +
-      '<h3 class="m-title">멀티플레이 로비</h3>' +
-      '<p class="m-sub">Google Play 출시와 함께 실시간 협동(CO-OP) · 대전(VERSUS)이 열립니다. 지금은 로비 UI 훅을 미리 볼 수 있습니다.</p>' +
+    var h = '<div class="m-kicker">MULTIPLAYER · 준비 중 · 프리뷰</div>' +
+      '<h3 class="m-title">멀티플레이 로비 (미리보기)</h3>' +
+      '<p class="m-sub">실시간 협동(CO-OP) · 대전(VERSUS)은 아직 서비스 전입니다. 이 화면은 로비 UI 미리보기이며 실제 서버에 연결되지 않아 다른 기기와 함께 플레이할 수 없습니다.</p>' +
       '<div class="mp-modes">' +
       '<button class="mp-mode' + (st.mode === 'coop' ? ' sel' : '') + '" data-act="mpMode" data-mode="coop" type="button">CO-OP<span>협동 · 2~4인</span></button>' +
       '<button class="mp-mode' + (st.mode === 'versus' ? ' sel' : '') + '" data-act="mpMode" data-mode="versus" type="button">VERSUS<span>대전 · 1:1~4인</span></button>' +
@@ -802,7 +802,7 @@
       h += '<div class="' + lg[j].dir + '">' + line.replace(/</g, '&lt;') + '</div>';
     }
     h += '</div>' +
-      '<p class="m-note">전송 어댑터: <b>' + st.transport + '</b> (' + (st.kind === 'preview' ? '오프라인 미리보기' : '실시간') + ') · 연결 ' + (st.connected ? 'YES' : 'NO') + '. 출시 시 Google Play Games Services 실시간 멀티플레이 어댑터를 <b>SW.multiplayer.attachTransport()</b> 로 연결합니다.</p>' +
+      '<p class="m-note">전송 어댑터: <b>' + st.transport + '</b> (' + (st.kind === 'preview' ? '오프라인 미리보기' : '실시간') + ') · 연결 ' + (st.connected ? 'YES' : 'NO') + '. 실제 서버 어댑터(WebSocket 릴레이 등)는 아직 연결되지 않았으며, 서비스 시 <b>SW.multiplayer.attachTransport()</b> 로 연결합니다.</p>' +
       '<div class="m-actions">' +
       '<button class="btn primary big" data-act="mpReady"><span>' + (st.slots[0] && st.slots[0].ready ? '준비 해제' : '준비 완료') + '</span><i>READY CHECK</i></button>' +
       '<div class="row"><button class="btn ghost" data-act="mpFill">게스트 미리보기</button><button class="btn ghost" data-act="close">닫기</button></div>' +

@@ -1346,7 +1346,17 @@
   };
 
   Battle.prototype._removeProj = function (p) {
-    if (p.mesh && p.mesh.parent) p.mesh.parent.remove(p.mesh);
+    /* [v2.2] 투사체 메시 제거 시 지오메트리·재질 반납 (경기 중 발사될 때마다 누적되던 누수 수정) */
+    const m = p.mesh; if (!m) return;
+    if (m.parent) m.parent.remove(m);
+    try {
+      if (m.traverse) m.traverse(function (o) {
+        if (o.geometry) { try { o.geometry.dispose(); } catch (e) {} }
+        const ms = Array.isArray(o.material) ? o.material : (o.material ? [o.material] : []);
+        ms.forEach(function (mm) { try { mm.dispose(); } catch (e) {} });
+      });
+    } catch (e) {}
+    p.mesh = null;
   };
 
   /* ---------------- 3v3: 교체 / 연계 ---------------- */
