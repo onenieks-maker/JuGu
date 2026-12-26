@@ -1,4 +1,4 @@
-# HEROES: SKY WAR — 1~3단계 (아케이드 슈팅 · 스토리 영상 · 3D 기체 고도화 · 5단계 Suno BGM)
+# HEROES: SKY WAR — v0.4.0 (아케이드 슈팅 · 50스테이지 · 필살기 3종 🔺 · 초레어 3D 시네마틱 · 멀티 어댑터 · 5단계 Suno BGM)
 
 1942/1943 스타일의 **종스크롤 아케이드 슈팅**. `JuGu` 저장소 안에서 **독립 폴더**(`tmp/JuGu/sky-war/`)로만 작업한다.
 (`heroes/` · `jg-tube/` · `jg-beat/` · `index.html`(대문)은 건드리지 않는다)
@@ -26,12 +26,15 @@ sky-war/
     core.js             ← 상수·유틸·세이브(localStorage `skw_save_v1`)·뷰포트 계측·해금 규칙
     data.js             ← 기체 5종 · 적 15종 · 스테이지 5개 · 아이템 · 테마 색 · 스토리 5편(SW.STORIES)
     art.js              ← 절차적 캔버스 아트(하늘·원경·근경 5테마, 가로/세로 타일 랩, 구름, 글로우 스프라이트)
-    audio.js            ← Web Audio 아케이드 SFX 합성 30종 + BGM 엔진(playBgm·크로스페이드·일시정지·토글·visibilitychange)
-    gfx3d.js            ← Three.js r160 2.5D + 3D 기체 고도화(베이크 메시 · 동적 파트 · 환경 반사맵 · 뱅킹 롤 · 피격 플래시)
+    audio.js            ← Web Audio 아케이드 SFX 합성 33종 + BGM 엔진(playBgm·크로스페이드·일시정지·토글·visibilitychange)
+    net.js              ← 멀티플레이 확장 어댑터 SW.net(전송) · SW.multiplayer(로비·슬롯 4·동기화 이벤트·게임 루프 훅)
+    gfx3d.js            ← Three.js r160 2.5D + 3D 기체 고도화 + 필살기 3D 연출(fxPlay: ring/beam/dome/flash/bolt) + 초레어 시네마틱 카메라(줌·틸트·FOV)
     gfx2d.js            ← 2D Canvas 오버레이(탄환·파티클·빔·체인·충격파·아이템·플로터) + WebGL 손실 시 전체 2D 폴백 렌더러
-    game.js             ← 시뮬레이션: 플레이어·자동연사·보조무기·윙맨·궁극기 5종·편대·탄막·보스 AI(2페이즈)·아이템·충돌·클리어/게임오버
-    ui.js               ← 타이틀·격납고·작전 구역·HUD·모달·시네마(스토리 목록/재생/스킵)·첫 출격 브리핑·입력·뒤로가기·루프
+    game.js             ← 시뮬레이션: 플레이어·자동연사·보조무기·윙맨·필살기 3종(전술/지원/초필살기)·편대·탄막·보스 AI(2페이즈)·아이템·충돌·클리어/게임오버·초레어 시네마틱(5%)
+    ui.js               ← 타이틀·격납고·50스테이지 작전 구역·HUD(🔺 필살기 3버튼)·모달·시네마·브리핑·멀티 로비 미리보기·인앱 히스토리 스택(뒤로가기)
   test/
+    qa_v4.py            ← v0.4.0 종합 QA (PC·MO): 50스테이지/난이도/필살기 3종 🔺/5% 시네마틱/멀티 어댑터/폴백/세이브/뒤로가기
+    portal_mock.html    ← 뒤로가기 QA용 직전 페이지(포털) 목
     qa.py               ← 기존 종합 QA (PC 1280×800 / MO 390×844 / 5테마·5기체 / 2D 폴백 / 자연 진행) — 스토리 게이트 대응 패치
     qa_upgrade.py       ← 3단계 업그레이드 QA (스토리 영상·3D 기체·5단계 BGM·세이브 보존·2D 폴백·콘솔 오류 0) — PC/MO 각 66항목
     smoke.py, walk.py   ← 로드 스모크 · 화면 순회 보조 스크립트
@@ -73,6 +76,50 @@ cd tmp/JuGu/sky-war && python3 build.py     # → index.html (5.27MB, sha256 앞
 - 동작: 0.45~0.5초 **크로스페이드** · 같은 곡 재호출 시 **중복 재생 방지** · **첫 사용자 터치/키 입력 뒤 재생**(`onGesture`) · 일시정지 시 정지/재개 · `visibilitychange` 로 탭 숨김 정지·복귀 시 재개 · 게임오버 시 정지 · **BGM ON/OFF 토글**(`save.bgm`, SFX 토글과 독립, 타이틀 하단 두 번째 줄).
 - 세이브 호환: 기존 `skw_save_v1` 필드 100% 유지 + `bgm`, `storySeen` 만 추가(없는 구버전 세이브는 기본값으로 로드).
 
+
+## 4단계 업그레이드 — v0.4.0 (2026-12-26)
+
+### 1) 50스테이지 (5전선 × 10) · 순차 난이도 곡선 (`src/data.js`)
+- `SW.STAGES` 50개 자동 생성: `STAGE 01~50`, 전선별 10스테이지 (1전선 01~10 메트로 · 2전선 11~20 정글 · 3전선 21~30 궤도 · 4전선 31~40 천공 · 5전선 41~50 인피니티)
+- **5단위 중간보스**(05·15·25·35·45, MID BOSS) · **10단위 챕터 보스**(10·20·30·40·50, CHAPTER BOSS, 기존 보스 5종) · 나머지는 스테이지 수호기(GUARD, 챕터 보스 모델 축소판)
+  - 챕터 보스 HP: 7,176 → 11,861 → 18,165 → 25,789 → 40,645 (10→50스테이지 단조 증가)
+- 난이도 계수(스테이지 i=0~49): 적 HP ×(1+0.07i+1.1(i/49)²)=1.00→**5.53** · 적 탄속 ×(1+0.006i)=1.00→**1.29** · 적 사격 간격 ×1/(1+0.007i) (더 자주 쏨) · 적 피해 ×(1+0.004i)
+- 웨이브: 전선 기본 웨이브(17~24개)에 tier·전선에 따라 추가 웨이브(최대 31개)·수량 배율(최대 2.4배)·스트림 간격 압축(최소 0.62배) 적용 → 적 수 86(01) → 274(50), 길이 32s → 49.9s
+- **스테이지 선택 UI**: 상단 전선 탭 5개(가로 스크롤 · 클리어 n/10 · LOCKED) + 현재 전선 타일 10개(2열 그리드, 번호/이름/Lv·GUARD·MID·BOSS/상태 CLEAR·OPEN·LOCK) + 상세(보스·위협도 10칸·배율·보상·브리핑) — 390×844에서 한 화면에 스크롤 없이 표시
+- 스토리 5편은 각 챕터 첫 스테이지(01·11·21·31·41) 첫 출격 시 브리핑으로 연결 (`SW.STORIES[i].stage = 0,10,20,30,40`, `storySeen`은 챕터 0~4)
+
+### 2) 필살기 3종 · 🔺 삼각형 배치 (`src/game.js`, `src/gfx3d.js`, `src/gfx2d.js`)
+- 기체마다 **전술 특수기(TAC, 쿨다운 8~11s) · 지원기(SUP, 쿨다운 14~16s) · 초필살기(ULT, 게이지 100%)** 3종
+  - ARC: 랜스 버스트(1.2초 관통 빔) / 애프터버너(6초 속도 1.6·연사 1.35배) / 오버드라이브 비전
+  - AEGIS: 디스크 노바(확산 충격파+9방향 디스크) / 이지스 돔(4초 무적+적탄 지속 소거) / 이지스 노바
+  - STORM: 체인 템페스트(최대 8기 연쇄 번개) / EMP 서지(전탄 소거+3초 사격 봉쇄) / 묠니르 폭풍
+  - VIBRA: 소닉 레이브(3연 충격파+1.6초 연사 1.8배) / 페이즈 클로크(3초 무적+시간 감속) / 팬서 러시
+  - TITAN: 모탈 배럿(관통 중포 3발) / 아이언 월(4.5초 피해 65% 감소+충격파) / 타이탄 브레이커
+- **HUD**: 원형 버튼 3개(52px)를 **위 1개(필살) · 아래 좌(전술)·우(지원) 2개** 삼각형으로 배치. 각 버튼에 링 게이지(쿨다운/차지)·남은 초·READY·active 펄스. 390px에서 우하단 112×110px, 좌측 정보와 겹치지 않음
+- 입력: 버튼 터치 · 키보드 `Q/1`(전술) `E/2`(지원) `Space/Z/3`(초필살기)
+- **3D 연출**: `SW.g3.fxPlay(kind, opts)` — ring(확산 링) · beam(수직 빔) · dome(가드 돔, 플레이어 추적) · flash · bolt(번개). 2D 폴백에서도 충격파/빔/체인/오라가 그려진다
+
+### 3) 초레어 3D 시네마틱 — 필살기 사용 시 **정확히 5%** (`SW.cinematic`, `SW.CINEMATICS`)
+- 모든 필살기(전술·지원·초필살기) 발동 시 `SW.cinematic.chance = 0.05` 로 판정 → 발동하면 기체별 고유 이벤트 2종 중 1종(총 10종):
+  - ARC-01: **오비탈 하이퍼 빔**(궤도 하이퍼 빔 + 카메라 틸트) · **트윈 랜스 크로스**
+  - AEGIS-02: **골든 트리플 돔**(황금 3중 돔) · **리플렉트 월**(반사 편대 쇼크웨이브)
+  - STORM-03: **뇌신 폭풍 소용돌이**(3D 번개 폭풍) · **천둥의 심판**(연쇄 대낙뢰)
+  - VIBRA-04: **섀도우 파이브**(스텔스 분신 5기 일제 사격) · **디멘션 웨이브**
+  - TITAN-05: **위성 궤도 포격**(6연 폭격) · **오버드라이브 쿼드**(4발 초중포)
+- 연출: 2.2~2.6초 **슬로우모션**(게임 시간 ×0.45) + **3D 카메라 줌인·틸트·FOV 펀치**(`g.startCineCam`) + 초대형 fxPlay 이펙트 + `#rareBanner` 배너(ULTRA RARE · 코드 / 이벤트명 / 부제) + 전용 SFX(`cinematic`) + 대미지 폭발(rareBlast)
+- 테스트 훅: `SW.cinematic.forceNext(idx)` (다음 필살기에 강제 발동) · `SW.cinematic.resetStats()` · `SW.cinematic.state()` · `SW.g3.debugCam()` · `SW.g3.debugFx()`
+
+### 4) Google Play 멀티플레이 확장 어댑터 (`src/net.js`)
+- `SW.net`: 전송 어댑터 레지스트리(`register/use/connect/send/on/disconnect/status`) — 지금은 오프라인 **`local-preview`** 루프백 어댑터만 등록. 출시 시 `SW.net.register('playgames', factory)` 또는 `SW.multiplayer.attachTransport('playgames', factory)` 로 Play Games Services 실시간 어댑터를 끼우면 됨
+- `SW.multiplayer`: 로비 상태(open/mode coop·versus/code/slots 4) · 플레이어 슬롯(로컬/준비/기체/팀) · 동기화 이벤트 상수(`lobby:join·leave·ready·mode·ship·start`, `sync:state·input·event·score`, `net:ping`) · 이벤트 로그 · 15Hz 상태 스냅샷 훅(`syncFrame(G, dt)` — realtime 어댑터가 붙었을 때만 동작) · 원격 상태(`remotePlayers()`)
+- **타이틀 카드**: `MULTIPLAYER — COMING SOON · Google Play 확장 예정` → 미리보기 모달(CO-OP/VERSUS 전환 · 4슬롯 · 준비 토글 · 게스트 미리보기 · ROOM CODE · 이벤트 로그 · 어댑터 상태)
+
+### 5) 뒤로가기 — 인앱 히스토리 스택 (`src/ui.js`)
+- 화면/모달이 바뀔 때마다 `history.pushState` 로 한 단계씩 쌓는다(110ms 폴 + 클릭/키 이벤트 즉시 폴, hyper-dodge와 같은 패턴)
+- **폰 하단 뒤로가기(`popstate`)·상단 ‹ 버튼(`#ttBack·#hgBack·#stBack`)** 은 언제나 직전 화면/모달로: 전투 중 첫 뒤로가기 → **일시정지(경기 유지)**, 한 번 더 → 스테이지 선택. 브리핑 모달 → 출격은 한 단계로 합침
+- **타이틀(루트)에서만** 앱 밖으로: `history.back()`(없으면 https 대문 `../`). 타이틀 상단 ‹ 버튼도 동일
+- 세이브 호환: `skw_save_v1` 기존 필드 100% 유지 — `clearedStages` 허용 범위 0~49로 확장, `storySeen`은 챕터 0~4(구버전 0~4 값 체계 그대로), `bestStage` 0~49 clamp
+
 ## 조작
 
 | 입력 | 동작 |
@@ -80,7 +127,8 @@ cd tmp/JuGu/sky-war && python3 build.py     # → index.html (5.27MB, sha256 앞
 | 화면 드래그 (터치·마우스) | 기체 이동 (터치한 지점 기준 상대 이동 — 손가락에 기체가 가려지지 않음) |
 | WASD / 방향키 | 기체 이동 |
 | (자동) | 연사는 항상 켜짐. 보조무기는 아이템으로 획득 |
-| ULT 버튼 / Space · Z | 궁극기 발동 (게이지 100%) |
+| 필살기 버튼 3종 (🔺) | 위: 초필살기(게이지 100% · Space·Z) / 아래 왼쪽: 전술 특수기(쿨다운 · Q·1) / 아래 오른쪽: 지원기(쿨다운 · E·2) |
+| 상단 ‹ 버튼 | 직전 화면으로 복귀 (타이틀에서는 직전 페이지/대문) |
 | 일시정지 버튼 / P · Esc | 일시정지 (재개·재시작·기지로) |
 | 좌상단 ‹ / 시스템 뒤로가기 | 직전 화면으로 복귀 (플레이 중이면 일시정지 · 스토리 모달은 닫기) |
 
@@ -98,8 +146,9 @@ cd tmp/JuGu/sky-war && python3 build.py     # → index.html (5.27MB, sha256 앞
 
 ```bash
 cd tmp/JuGu/sky-war/test
-python3 qa_upgrade.py pc|mo|all   # 3단계 업그레이드 QA (PC·MO 각 66항목, 약 2분/모드)
-python3 qa.py pc|mo|themes|fallback|full   # 기존 종합 QA (스토리 브리핑 자동 스킵 패치됨)
+python3 qa_v4.py all   # v0.4.0 종합 QA (PC·MO: 50스테이지·난이도·필살기 3종 🔺·5% 시네마틱·멀티 어댑터·폴백·세이브·뒤로가기)
+python3 qa_upgrade.py pc|mo|all   # 3단계(5스테이지 시절) 업그레이드 QA — 아카이브용, v0.4 UI 변경으로 일부 미대응
+python3 qa.py pc|mo|themes|fallback|full   # 1~2단계(5스테이지 시절) QA — 아카이브용
 ```
 
 - **최종 빌드 `sha256:b1f17c73b1eb` (index.html 5.27MB)**

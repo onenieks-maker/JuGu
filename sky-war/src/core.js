@@ -3,7 +3,7 @@
   'use strict';
   var SW = window.SW = window.SW || {};
 
-  SW.VERSION = '0.2.0-story-3d-bgm-1226';
+  SW.VERSION = '0.4.0-50stage-3specials-multi-1226';
   SW.TAU = Math.PI * 2;
   SW.VIEW_H = 100;                 // 화면 세로 = 100 월드 유닛 (가로는 화면 비율에 따라)
   SW.DEG = Math.PI / 180;
@@ -51,8 +51,14 @@
           if (Array.isArray(o.unlockedShips)) {
             s.unlockedShips = o.unlockedShips.filter(function (x) { return typeof x === 'string'; });
           }
+          if (typeof s.bestStage === 'number') s.bestStage = Math.min(49, s.bestStage);
           if (Array.isArray(o.clearedStages)) {
-            s.clearedStages = o.clearedStages.filter(function (x) { return typeof x === 'number' && x >= 0 && x < 5; });
+            /* 50스테이지 확장: 기존 0~4 인덱스는 그대로 STAGE 01~05 클리어로 유지된다 */
+            var seenCleared = {};
+            s.clearedStages = o.clearedStages.filter(function (x) {
+              if (typeof x !== 'number' || x < 0 || x >= 50 || !isFinite(x)) return false;
+              x = Math.floor(x); if (seenCleared[x]) return false; seenCleared[x] = 1; return true;
+            });
           }
           if (Array.isArray(o.ranking)) {
             s.ranking = o.ranking.filter(function (r) { return r && typeof r.score === 'number'; }).slice(0, 10);
@@ -60,6 +66,7 @@
           if (typeof o.sfx === 'boolean') s.sfx = o.sfx;
           if (typeof o.bgm === 'boolean') s.bgm = o.bgm;
           if (Array.isArray(o.storySeen)) {
+            /* storySeen: 시청한 스토리(챕터 0~4) 인덱스 — 구버전(스테이지 0~4)과 값 체계가 같다 */
             s.storySeen = o.storySeen.filter(function (x) { return typeof x === 'number' && x >= 0 && x < 5; });
           }
           if (typeof o.lastShip === 'string') s.lastShip = o.lastShip;
@@ -96,8 +103,12 @@
   SW.stageUnlocked = function (idx) {
     var s = SW.save;
     if (idx <= 0) return true;
+    if (idx >= SW.STAGE_COUNT) return false;
     return s.clearedStages.indexOf(idx - 1) >= 0 || s.bestStage >= idx;
   };
+
+  /* 챕터(전선) 해금: 그 챕터의 첫 스테이지(0/10/20/30/40)가 개방됐는지 */
+  SW.chapterUnlocked = function (c) { return SW.stageUnlocked(c * 10); };
 
   /* 랭킹 등록: 상위 8개 유지 */
   SW.addRanking = function (entry) {

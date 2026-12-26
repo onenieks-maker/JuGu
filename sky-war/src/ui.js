@@ -2,13 +2,14 @@
 (function () {
   'use strict';
   var SW = window.SW;
-  var ui = SW.ui = { ready: false, fps: 0, selShip: 'arc', selStage: 0 };
+  var ui = SW.ui = { ready: false, fps: 0, selShip: 'arc', selStage: 0, selChapter: 0 };
   var el = {};
   var state = 'title';
   var modal = { kind: '', back: null, cls: '', onClose: null };
   var hc = {};           // HUD 변경 감지 캐시
   var hintT = 0;
   var bannerTimer = 0, warnTimer = 0;
+  var nav = { ok: false, ready: false, applying: false, stack: [], idx: 0 };   // 인앱 히스토리 스택
 
   function $(id) { return document.getElementById(id); }
   function setTxt(node, s) { s = String(s); if (node._t !== s) { node._t = s; node.textContent = s; } }
@@ -17,9 +18,11 @@
   function cacheEls() {
     ['gl', 'fx', 'app', 'hudTop', 'hudBottom', 'hScore', 'hStageNo', 'hStageName', 'btnPause', 'hHpFill', 'hHpNum', 'hUltFill', 'hWpPips', 'hBuff',
       'hBossWrap', 'hBossName', 'hBossPct', 'hBossFill', 'bossWarn', 'bwName', 'banner', 'bnNo', 'bnNm', 'bnCode', 'hShipCode', 'hShipName', 'hHint',
-      'btnUlt', 'ultRing', 'ultPct', 'scrTitle', 'scrHangar', 'scrStage', 'hgBack', 'hgCount', 'hgCards', 'hgDetail', 'btnHgNext', 'stBack', 'stChip',
-      'stList', 'stDetail', 'btnDeploy', 'modalRoot', 'toastRoot', 'boot', 'bootMsg', 'bootFatal', 'btnStart', 'btnRank', 'btnHelp', 'btnSfx',
-      'btnStory', 'btnBgm', 'tBest', 'tRec', 'tVer'].forEach(function (id) { el[id] = $(id); });
+      'btnUlt', 'ultRing', 'ultPct', 'btnSp1', 'btnSp2', 'sp1Ring', 'sp2Ring', 'sp1Val', 'sp2Val', 'specTri',
+      'scrTitle', 'scrHangar', 'scrStage', 'hgBack', 'hgCount', 'hgCards', 'hgDetail', 'btnHgNext', 'stBack', 'stChip',
+      'stList', 'stTabs', 'chInfo', 'stDetail', 'btnDeploy', 'modalRoot', 'toastRoot', 'boot', 'bootMsg', 'bootFatal', 'btnStart', 'btnRank', 'btnHelp', 'btnSfx',
+      'btnStory', 'btnBgm', 'btnMulti', 'ttBack', 'tBest', 'tRec', 'tVer',
+      'rareBanner', 'rbKick', 'rbName', 'rbSub'].forEach(function (id) { el[id] = $(id); });
     el.hpBar = el.hHpFill.parentNode;
     el.wpPips = el.hWpPips.children;
   }
@@ -77,6 +80,7 @@
   }
 
   function closeModal() {
+    if (modal.kind === 'multi' && SW.multiplayer) { try { SW.multiplayer.closeLobby(); } catch (e0m) { } }
     if (modal.onClose) { var cb = modal.onClose; modal.onClose = null; try { cb(); } catch (e0) { } }
     if (modal.back && modal.back.parentNode) modal.back.parentNode.removeChild(modal.back);
     modal.back = null; modal.kind = ''; modal.cls = '';
@@ -127,7 +131,7 @@
     var s = SW.save;
     setTxt(el.tBest, SW.fmt(s.best));
     var rec = s.runs > 0
-      ? ('출격 ' + s.runs + '회 · 격추 ' + s.kills + ' · 최고 STAGE ' + SW.pad(Math.min(5, s.bestStage + 1), 2) + ' · 해금 기체 ' + s.unlockedShips.length + '/5')
+      ? ('출격 ' + s.runs + '회 · 격추 ' + s.kills + ' · 최고 STAGE ' + SW.pad(Math.min(SW.STAGE_COUNT, s.bestStage + 1), 2) + ' · 해금 기체 ' + s.unlockedShips.length + '/5')
       : '— 출격 기록 없음 —';
     setTxt(el.tRec, rec);
     setTxt(el.btnSfx, s.sfx ? 'SFX ON' : 'SFX OFF');
@@ -138,7 +142,8 @@
     setTxt(el.tVer, 'v' + SW.VERSION.split('-')[0]);
   }
 
-  function showTitle() {
+  /* 타이틀 진입(내부) — 히스토리 스택은 건드리지 않는다 */
+  function enterTitle() {
     closeModal();
     if (SW.game.clear) SW.game.clear(); else SW.game.stop();
     setScreen('title');
@@ -148,6 +153,10 @@
     }
     updateTitleInfo();
     SW.audio.playBgm('title');
+  }
+  function showTitle() {
+    enterTitle();
+    navResetRoot();          /* 타이틀 = 앱의 루트: 인앱 스택을 비우고 여기서의 뒤로가기만 앱 밖으로 나간다 */
   }
 
   function renderHangar() {
@@ -213,43 +222,101 @@
     SW.audio.playBgm('title');
   }
 
-  function renderStageList() {
-    if (!SW.stageUnlocked(ui.selStage)) ui.selStage = 0;
+  /* ============================================================
+   *  작전 구역 선택 — 50스테이지 (5개 전선 × 10) · 모바일 가로 탭 + 2열 타일 그리드
+   * ============================================================ */
+  function chapterShort(ch) { return ch.code.split(' ')[0]; }
+  function renderChapterTabs() {
     var s = SW.save, html = '';
-    for (var i = 0; i < SW.STAGES.length; i++) {
-      if (SW.stageUnlocked(i) && i === ui.selStage) { /* ok */ }
-      var st = SW.STAGES[i], unlocked = SW.stageUnlocked(i), cleared = s.clearedStages.indexOf(i) >= 0;
+    for (var k = 0; k < SW.CHAPTERS.length; k++) {
+      var ch = SW.CHAPTERS[k], unl = SW.chapterUnlocked(k), cleared = 0;
+      for (var j = k * 10; j < k * 10 + 10; j++) if (s.clearedStages.indexOf(j) >= 0) cleared++;
+      html += '<button class="ch-tab' + (k === ui.selChapter ? ' sel' : '') + (unl ? '' : ' locked') + '" data-ch="' + k + '" type="button" role="tab" aria-selected="' + (k === ui.selChapter ? 'true' : 'false') + '" aria-label="' + (k + 1) + '전선 ' + ch.name + '">' +
+        '<b>' + SW.pad(k + 1, 2) + '</b>' +
+        '<span>' + chapterShort(ch) + '</span>' +
+        '<em>' + (unl ? (cleared + '/10') : 'LOCKED') + '</em>' +
+        '</button>';
+    }
+    el.stTabs.innerHTML = html;
+    var sel = el.stTabs.querySelector('.ch-tab.sel');
+    if (sel && sel.scrollIntoView) { try { sel.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) { } }
+  }
+  function renderStageList() {
+    if (ui.selChapter == null || ui.selChapter < 0 || ui.selChapter >= SW.CHAPTERS.length) ui.selChapter = SW.chapterOf(ui.selStage || 0);
+    var c = ui.selChapter, ch = SW.CHAPTERS[c], s = SW.save, html = '';
+    renderChapterTabs();
+    var unlC = SW.chapterUnlocked(c);
+    el.chInfo.innerHTML = '<b>' + ch.name + '</b><code>' + ch.code + '</code><span>' + ch.tag + '</span>' +
+      (unlC ? '' : '<span style="color:#ff9aa8">LOCKED · 이전 전선을 클리어하면 개방</span>');
+    for (var t = 0; t < 10; t++) {
+      var i = c * 10 + t, st = SW.STAGES[i];
+      if (!st) continue;
+      var unlocked = SW.stageUnlocked(i), cleared = s.clearedStages.indexOf(i) >= 0;
+      var bk = st.boss.kind;
+      var subCls = bk === 'chapter' ? 'boss' : (bk === 'mid' ? 'mid' : '');
+      var subTxt = 'Lv.' + st.level + ' ' + (bk === 'chapter' ? 'BOSS' : (bk === 'mid' ? 'MID' : 'GUARD'));
       html += '<button class="st-item' + (i === ui.selStage ? ' sel' : '') + (unlocked ? '' : ' locked') + '" data-idx="' + i + '" type="button">' +
         '<span class="st-no">' + st.no + '</span>' +
-        '<span class="st-mid"><span class="st-nm">' + st.name + '</span><span class="st-code">' + st.code + '</span><span class="st-tag">' + st.tag + '</span></span>' +
-        '<span class="st-state ' + (cleared ? 'clear' : unlocked ? 'open' : 'lock') + '">' + (cleared ? 'CLEARED' : unlocked ? 'OPEN' : 'LOCKED') + '</span>' +
+        '<span class="st-mid"><span class="st-nm">' + st.name + '</span><span class="st-sub ' + subCls + '">' + subTxt + '</span></span>' +
+        '<span class="st-state ' + (cleared ? 'clear' : unlocked ? 'open' : 'lock') + '">' + (cleared ? 'CLEAR' : unlocked ? 'OPEN' : 'LOCK') + '</span>' +
         '</button>';
     }
     el.stList.innerHTML = html;
     updateStageDetail();
   }
   function updateStageDetail() {
+    if (ui.selStage < 0 || ui.selStage == null || ui.selStage >= SW.STAGES.length) {
+      var ch0 = SW.CHAPTERS[ui.selChapter];
+      setTxt(el.stChip, SW.pad(ui.selChapter * 10 + 1, 2) + '–' + SW.pad(ui.selChapter * 10 + 10, 2));
+      el.stDetail.innerHTML = '<b>' + ch0.name + '</b> <span style="color:#9fb0c9">(' + ch0.code + ')</span> — 이 전선은 아직 잠겨 있습니다. 이전 전선을 클리어하면 개방됩니다.';
+      el.btnDeploy.disabled = true;
+      return;
+    }
     var st = SW.STAGES[ui.selStage];
-    setTxt(el.stChip, st.no + ' / 05');
+    setTxt(el.stChip, st.no + ' / ' + SW.STAGE_COUNT);
     var seenStory = storySeen(ui.selStage);
-    el.stDetail.innerHTML = '<b>보스</b> ' + st.boss.name + ' <span style="color:#9fb0c9">(' + st.boss.code + ')</span><br>' +
-      '<b>보상</b> 클리어 +' + SW.fmt(st.clearBonus) + ' · 보스 격파 +' + SW.fmt(st.boss.score) + '<br>' +
-      '<b>배경음</b> <span style="color:#9fb0c9">' + st.bgm + ' — Suno BGM</span><br>' +
-      '<b>브리핑</b> <span style="color:#9fb0c9">' + (seenStory ? '시청 완료 · 스토리 영상은 타이틀 「스토리 영상」에서 다시보기' : '첫 출격 시 스토리 영상 재생 (즉시 스킵 가능)') + '</span>';
+    var bk = st.boss.kind;
+    var kindTxt = bk === 'chapter' ? '챕터 보스' : (bk === 'mid' ? '중간보스' : '스테이지 수호기');
+    var pips = '';
+    for (var k = 0; k < 10; k++) pips += '<i' + (k < st.threat ? ' class="on"' : '') + '></i>';
+    el.stDetail.innerHTML =
+      '<div><b>STAGE ' + st.no + '</b> · ' + st.name + ' <span style="color:#9fb0c9">(' + st.code + ')</span></div>' +
+      '<div><b>' + kindTxt + '</b> ' + st.boss.name + ' <span style="color:#9fb0c9">(' + st.boss.code + ')</span></div>' +
+      '<div><b>위협도</b><span class="sd-threat">' + pips + '</span> <span style="color:#9fb0c9">적 HP ×' + st.hpMul.toFixed(2) + ' · 탄속 ×' + st.spdMul.toFixed(2) + ' · 웨이브 ' + st.waveCount + '</span></div>' +
+      '<div><b>보상</b> 클리어 +' + SW.fmt(st.clearBonus) + ' · 보스 격파 +' + SW.fmt(st.boss.score) + '</div>' +
+      '<div><b>브리핑</b> <span style="color:#9fb0c9">' + (seenStory ? '챕터 스토리 시청 완료 — 타이틀 「스토리 영상」에서 다시보기' : '챕터 첫 출격 시 스토리 영상 재생 (즉시 스킵 가능)') + '</span></div>';
     el.btnDeploy.disabled = !SW.stageUnlocked(ui.selStage);
   }
   function selectStage(i) {
-    if (!SW.stageUnlocked(i)) { SW.audio.sfx('ui_back'); toast('이전 구역을 먼저 클리어해야 개방됩니다'); return; }
-    ui.selStage = i;
+    if (i < 0 || i >= SW.STAGES.length) return;
+    if (!SW.stageUnlocked(i)) { SW.audio.sfx('ui_back'); toast('이전 스테이지를 먼저 클리어해야 개방됩니다'); return; }
+    ui.selStage = i; ui.selChapter = SW.chapterOf(i);
     var items = el.stList.querySelectorAll('.st-item');
     for (var k = 0; k < items.length; k++) items[k].classList.toggle('sel', +items[k].getAttribute('data-idx') === i);
     updateStageDetail();
     SW.audio.sfx('ui');
   }
+  function selectChapter(c) {
+    if (c < 0 || c >= SW.CHAPTERS.length) return;
+    ui.selChapter = c;
+    var base = c * 10, found = -1, j;
+    for (j = base + 9; j >= base; j--) { if (SW.stageUnlocked(j) && SW.save.clearedStages.indexOf(j) < 0) { found = j; break; } }
+    if (found < 0) for (j = base + 9; j >= base; j--) { if (SW.stageUnlocked(j)) { found = j; break; } }
+    ui.selStage = found;
+    renderStageList();
+    SW.audio.sfx(found >= 0 ? 'ui' : 'ui_back');
+  }
+  function highestUnlockedStage() {
+    for (var i = SW.STAGE_COUNT - 1; i >= 0; i--) if (SW.stageUnlocked(i)) return i;
+    return 0;
+  }
   function showStageSelect() {
     var d = SW.shipById(ui.selShip);
     if (SW.save.unlockedShips.indexOf(d.id) < 0) return;
-    if (!SW.stageUnlocked(ui.selStage)) ui.selStage = 0;
+    if (ui.selStage == null || ui.selStage < 0 || ui.selStage >= SW.STAGE_COUNT || !SW.stageUnlocked(ui.selStage)) {
+      ui.selStage = highestUnlockedStage();
+    }
+    ui.selChapter = SW.chapterOf(ui.selStage >= 0 ? ui.selStage : 0);
     renderStageList();
     setScreen('stage');
     SW.audio.sfx('ui');
@@ -283,6 +350,26 @@
     var ready = ultPct >= 100 && !p.ultOn;
     if (hc.ready !== ready) { el.btnUlt.classList.toggle('ready', ready); hc.ready = ready; }
 
+    /* 필살기 1 (전술) · 2 (지원) — 쿨다운 링 */
+    var cd1 = p.sp1Max > 0 ? p.sp1 / p.sp1Max : 0;
+    var off1 = Math.round(270.18 * Math.max(0, Math.min(1, cd1)) * 10) / 10;
+    if (hc.sp1Off !== off1) { el.sp1Ring.style.strokeDashoffset = String(off1); hc.sp1Off = off1; }
+    var r1 = p.sp1 <= 0;
+    if (hc.r1 !== r1) { el.btnSp1.classList.toggle('ready', r1); hc.r1 = r1; }
+    setTxt(el.sp1Val, r1 ? 'READY' : String(Math.ceil(p.sp1)));
+
+    var active2 = (p.boostT > 0 || p.guardT > 0 || p.fortT > 0 || G.empT > 0);
+    var cd2 = p.sp2Max > 0 ? p.sp2 / p.sp2Max : 0;
+    var off2 = Math.round(270.18 * Math.max(0, Math.min(1, cd2)) * 10) / 10;
+    if (hc.sp2Off !== off2) { el.sp2Ring.style.strokeDashoffset = String(off2); hc.sp2Off = off2; }
+    var r2 = p.sp2 <= 0;
+    if (hc.r2 !== r2) { el.btnSp2.classList.toggle('ready', r2); hc.r2 = r2; }
+    if (hc.a2 !== active2) { el.btnSp2.classList.toggle('active', active2); hc.a2 = active2; }
+    var v2;
+    if (active2) v2 = String(Math.ceil(Math.max(p.boostT, p.guardT, p.fortT, G.empT)));
+    else v2 = r2 ? 'READY' : String(Math.ceil(p.sp2));
+    setTxt(el.sp2Val, v2);
+
     if (hc.wp !== p.weapon) {
       for (var i = 0; i < el.wpPips.length; i++) el.wpPips[i].classList.toggle('on', i < p.weapon);
       hc.wp = p.weapon;
@@ -313,15 +400,14 @@
   var story = { idx: -1, mode: '', video: null, capIdx: -1, done: false, noResume: false };
 
   function mediaUri(name) { var M = window.SW_MEDIA || {}; return M[name] || ''; }
-  function storySeen(stageIdx) { return (SW.save.storySeen || []).indexOf(stageIdx) >= 0; }
+  /* storySeen: 시청한 스리(챕터 0~4) — 50스테이지에서는 챕터 단위로 판정한다 */
+  function storySeen(stageIdx) { return (SW.save.storySeen || []).indexOf(SW.chapterOf(stageIdx)) >= 0; }
   function markStorySeen(stageIdx) {
     if (!SW.save.storySeen) SW.save.storySeen = [];
-    if (SW.save.storySeen.indexOf(stageIdx) < 0) { SW.save.storySeen.push(stageIdx); SW.writeSave(); }
+    var c = SW.chapterOf(stageIdx);
+    if (SW.save.storySeen.indexOf(c) < 0) { SW.save.storySeen.push(c); SW.writeSave(); }
   }
-  function storyIndexForStage(stageIdx) {
-    for (var i = 0; i < SW.STORIES.length; i++) if (SW.STORIES[i].stage === stageIdx) return i;
-    return 0;
-  }
+  function storyIndexForStage(stageIdx) { return SW.chapterOf(stageIdx); }
   function stopStoryVideo() {
     var v = story.video;
     if (v) {
@@ -460,15 +546,16 @@
     updateHud(true);
     showBanner(SW.STAGES[stIdx]);
     SW.audio.sfx('ui');
-    SW.audio.playBgm(stIdx >= SW.STAGES.length - 1 ? 'final' : 'battle');
+    SW.audio.playBgm(SW.chapterOf(stIdx) === 4 ? 'final' : 'battle');
     SW.save.runs = (SW.save.runs || 0) + 1;
     SW.save.lastShip = ship.id; SW.save.lastStage = stIdx;
     SW.writeSave();
   }
 
-  /* 출격 버튼: 그 전선의 스토리 브리핑을 아직 안 봤으면 먼저 보여 준다 (즉시 스킵 가능) */
+  /* 출격 버튼: 그 챕터의 스토리 브리핑을 아직 안 봤으면 먼저 보여 준다 (즉시 스킵 가능) */
   function deploy() {
     var ship = SW.shipById(ui.selShip), stIdx = ui.selStage;
+    if (stIdx == null || stIdx < 0 || stIdx >= SW.STAGES.length) return;
     if (SW.save.unlockedShips.indexOf(ship.id) < 0 || !SW.stageUnlocked(stIdx)) return;
     SW.audio.onGesture();
     if (!storySeen(stIdx)) { openStory(storyIndexForStage(stIdx), true); return; }
@@ -533,7 +620,7 @@
     if (res.score > s.best) s.best = res.score;
     s.totalScore += res.score; s.kills += res.kills; s.playSec += res.time;
     if (s.clearedStages.indexOf(res.stageIdx) < 0) s.clearedStages.push(res.stageIdx);
-    s.bestStage = Math.max(s.bestStage, Math.min(4, res.stageIdx + 1));
+    s.bestStage = Math.max(s.bestStage, Math.min(SW.STAGE_COUNT - 1, res.stageIdx + 1));
     var entry = { score: res.score, ship: res.shipCode, stage: res.stageIdx + 1, date: SW.stamp() };
     var rank = res.score > 0 ? SW.addRanking(entry) : 0;
     var newly = SW.refreshUnlocks();
@@ -556,10 +643,10 @@
       '<div class="m-cell"><span>DAMAGE</span><b>' + res.dmgTaken + '</b></div>' +
       '</div>' +
       unlockBlocks(newly) +
-      (last ? '<p class="m-note">5개 전선을 모두 정화했습니다. 초대형 전함 타이탄 리바이어던 격침 — 전선에 평화가 돌아옵니다.</p>' :
-        '<p class="m-note">STAGE ' + SW.STAGES[res.stageIdx + 1].no + ' <b style="color:#ffe08a">' + SW.STAGES[res.stageIdx + 1].name + '</b> 개방 — 다음 전선으로 진격하세요.</p>') +
+      (last ? '<p class="m-note">50개 스테이지 · 5개 전선을 모두 정화했습니다. 초대형 전함 타이탄 리바이어던 격침 — 전선에 평화가 돌아옵니다.</p>' :
+        '<p class="m-note">STAGE ' + SW.STAGES[res.stageIdx + 1].no + ' <b style="color:#ffe08a">' + SW.STAGES[res.stageIdx + 1].name + '</b> 개방 — 다음 스테이지로 진격하세요.</p>') +
       '<div class="m-actions">' +
-      (last ? '' : '<button class="btn primary big" data-act="nextStage" data-next="' + (res.stageIdx + 1) + '"><span>다음 스테이지</span><i>DEPLOY TO NEXT FRONT</i></button>') +
+      (last ? '' : '<button class="btn primary big" data-act="nextStage" data-next="' + (res.stageIdx + 1) + '"><span>다음 스테이지</span><i>DEPLOY TO NEXT STAGE</i></button>') +
       '<div class="row"><button class="btn ghost" data-act="restart">재도전</button><button class="btn ghost" data-act="toTitle">기지로</button></div>' +
       '</div>';
     openModal(html, last ? 'ending' : 'clear');
@@ -607,17 +694,96 @@
       '<ul class="help-list">' +
       '<li><b>이동</b><span>화면을 <u>드래그</u>(터치·마우스) / 키보드 <u>WASD · 방향키</u></span></li>' +
       '<li><b>사격</b><span>자동 연사 — 멈추지 않고 발사합니다</span></li>' +
-      '<li><b>궁극기</b><span>게이지 100%에서 하단 <u>ULT 버튼</u> 또는 <u>Space · Z</u></span></li>' +
+      '<li><b>필살기 3종</b><span>삼각형 배치 — 위 <u>초필살기</u>(게이지 100% · Space·Z) / 아래 왼쪽 <u>전술 특수기</u>(Q·1) / 아래 오른쪽 <u>지원기</u>(E·2). 앞의 둘은 쿨다운, 초필살기는 전투로 충전합니다.</span></li>' +
+      '<li><b>초레어 시네마틱</b><span>필살기 사용 시 <u>5% 확률</u>로 기체별 초대형 3D 시네마틱(슬로우모션 + 카메라 줌·틸트)이 발동합니다</span></li>' +
       '<li><b>일시정지</b><span>우측 상단 일시정지 버튼 · <u>P · Esc</u></span></li>' +
       '<li><b>아이템</b><span>W 무기 강화 · M 보조무기 · S 방어막 · G 윙맨 편대 · U 궁극 충전 · H 기체 수리</span></li>' +
       '<li><b>방어막</b><span>실드 1개가 다음 피격 1회를 막습니다 (AEGIS-02는 보유 중 반경 내 적탄 소거)</span></li>' +
-      '<li><b>해금</b><span>스테이지 클리어 또는 누적 점수로 새 비행선이 열립니다</span></li>' +
+      '<li><b>해금</b><span>스테이지 클리어 또는 누적 점수로 새 비행선이 열립니다 · 전선당 10스테이지, 5단위 중간보스 · 10단위 챕터 보스</span></li>' +
       '</ul>' +
       '<div class="m-actions"><button class="btn primary big" data-act="close"><span>확인</span><i>CLOSE</i></button></div>';
   }
 
+  /* ============================================================
+   *  멀티플레이 로비 미리보기 모달 (Google Play 확장 대비 — SW.net / SW.multiplayer 어댑터)
+   * ============================================================ */
+  function mpModalHtml() {
+    var M = SW.multiplayer;
+    var st = M ? M.state() : { mode: 'coop', code: 'SKW-LOCAL', slots: [], log: [], transport: 'local-preview', kind: 'preview', connected: false };
+    var h = '<div class="m-kicker">MULTIPLAYER · COMING SOON</div>' +
+      '<h3 class="m-title">멀티플레이 로비</h3>' +
+      '<p class="m-sub">Google Play 출시와 함께 실시간 협동(CO-OP) · 대전(VERSUS)이 열립니다. 지금은 로비 UI 훅을 미리 볼 수 있습니다.</p>' +
+      '<div class="mp-modes">' +
+      '<button class="mp-mode' + (st.mode === 'coop' ? ' sel' : '') + '" data-act="mpMode" data-mode="coop" type="button">CO-OP<span>협동 · 2~4인</span></button>' +
+      '<button class="mp-mode' + (st.mode === 'versus' ? ' sel' : '') + '" data-act="mpMode" data-mode="versus" type="button">VERSUS<span>대전 · 1:1~4인</span></button>' +
+      '</div>' +
+      '<div class="mp-slots">';
+    for (var i = 0; i < st.slots.length; i++) {
+      var sl = st.slots[i];
+      var shipTxt = sl.ship ? SW.shipById(sl.ship).code : '—';
+      h += '<div class="mp-slot' + (sl.joined ? '' : ' off') + (sl.local ? ' local' : '') + (sl.ready ? ' ready' : '') + '" data-slot="' + i + '">' +
+        '<div class="ms-top"><span class="ms-num">P' + (i + 1) + '</span><span class="ms-name">' + (sl.joined ? sl.name : '빈 슬롯') + '</span></div>' +
+        '<span class="ms-sub">' + (sl.joined ? (shipTxt + (sl.ready ? ' · READY' : ' · 대기')) : '참가 대기 중') + '</span></div>';
+    }
+    h += '</div>' +
+      '<div class="mp-code"><span>ROOM CODE</span><b>' + st.code + '</b></div>' +
+      '<div class="mp-log">';
+    var lg = st.log || [];
+    if (!lg.length) h += '<div>— 이벤트 없음 —</div>';
+    for (var j = Math.max(0, lg.length - 6); j < lg.length; j++) {
+      var line = (lg[j].dir === 'out' ? '→ ' : '← ') + lg[j].event + (lg[j].data ? ' ' + JSON.stringify(lg[j].data) : '');
+      h += '<div class="' + lg[j].dir + '">' + line.replace(/</g, '&lt;') + '</div>';
+    }
+    h += '</div>' +
+      '<p class="m-note">전송 어댑터: <b>' + st.transport + '</b> (' + (st.kind === 'preview' ? '오프라인 미리보기' : '실시간') + ') · 연결 ' + (st.connected ? 'YES' : 'NO') + '. 출시 시 Google Play Games Services 실시간 멀티플레이 어댑터를 <b>SW.multiplayer.attachTransport()</b> 로 연결합니다.</p>' +
+      '<div class="m-actions">' +
+      '<button class="btn primary big" data-act="mpReady"><span>' + (st.slots[0] && st.slots[0].ready ? '준비 해제' : '준비 완료') + '</span><i>READY CHECK</i></button>' +
+      '<div class="row"><button class="btn ghost" data-act="mpFill">게스트 미리보기</button><button class="btn ghost" data-act="close">닫기</button></div>' +
+      '</div>';
+    return h;
+  }
+  function openMulti() {
+    if (SW.multiplayer) {
+      SW.multiplayer.openLobby(SW.multiplayer.lobby.open ? SW.multiplayer.lobby.mode : 'coop');
+      try { SW.multiplayer.setShip(ui.selShip); } catch (e) { }
+    }
+    openModal(mpModalHtml(), 'multi', 'mp');
+  }
+  function refreshMultiModal() {
+    if (modal.kind !== 'multi' || !modal.back) return;
+    var sc = modal.back.querySelector('.modal'); if (!sc) return;
+    var top = sc.scrollTop;
+    sc.innerHTML = mpModalHtml();
+    sc.scrollTop = top;
+  }
+
+  /* ============================================================
+   *  초레어 3D 시네마틱 배너 (5% 확률 — game.js triggerCinematic → onCinematic)
+   * ============================================================ */
+  var rareTimer = 0;
+  function showRareBanner(cine, ship) {
+    if (!el.rareBanner) return;
+    setTxt(el.rbKick, cine.kicker || ('ULTRA RARE · ' + (ship ? ship.code : 'SKY WAR')));
+    setTxt(el.rbName, cine.name || 'ULTRA RARE');
+    setTxt(el.rbSub, cine.sub || 'ULTRA RARE CINEMATIC');
+    el.rareBanner.classList.remove('hidden');
+    el.rareBanner.style.animation = 'none'; void el.rareBanner.offsetWidth; el.rareBanner.style.animation = '';
+    clearTimeout(rareTimer);
+    rareTimer = setTimeout(function () { el.rareBanner.classList.add('hidden'); }, 2600);
+  }
+
   function handleAct(act, btn) {
     if (act === 'resume') { togglePause(false); }
+    else if (act === 'mpMode') { if (SW.multiplayer) SW.multiplayer.setMode(btn.getAttribute('data-mode')); refreshMultiModal(); return; }
+    else if (act === 'mpReady') { if (SW.multiplayer) SW.multiplayer.setReady(); refreshMultiModal(); return; }
+    else if (act === 'mpFill') {
+      if (SW.multiplayer) {
+        var full = true;
+        for (var mi = 1; mi < SW.multiplayer.SLOT_COUNT; mi++) if (!SW.multiplayer.lobby.slots[mi].joined) full = false;
+        if (full) SW.multiplayer.previewClear(); else SW.multiplayer.previewFill(1);
+      }
+      refreshMultiModal(); return;
+    }
     else if (act === 'restart') { closeModal(); deploy(); }
     else if (act === 'retry') { closeModal(); deploy(); }
     else if (act === 'nextStage') {
@@ -641,15 +807,167 @@
     else if (act === 'storyGoStage') {
       var s2 = SW.STORIES[story.idx];
       if (s2 && SW.stageUnlocked(s2.stage)) {
-        markStorySeen(s2.stage); ui.selStage = s2.stage; story.noResume = true;
+        markStorySeen(s2.stage); ui.selStage = s2.stage; ui.selChapter = SW.chapterOf(s2.stage); story.noResume = true;
         closeModal(); doDeploy();
       }
     }
   }
 
   /* ============================================================
-   *  뒤로가기 (앱 내 내비게이션 + 시스템 back)
+   *  뒤로가기 · 인앱 히스토리 스택 (상단 ‹ 버튼 + 폰 하단 popstate)
+   *   - 화면/모달이 바뀔 때마다 history.pushState 로 한 단계씩 쌓는다.
+   *   - 폰 하단 뒤로가기(popstate) → 직전 화면/모달로 복귀 (포털로 바로 튕기지 않음)
+   *   - 전투 중 첫 뒤로가기 → 일시정지(경기 유지), 한 번 더 → 직전 화면(스테이지 선택)
+   *   - 타이틀(루트)에서만 앱 밖으로: history.back() 또는 대문(../) 복귀
    * ============================================================ */
+  function navSnap() {
+    var G = SW.game.G;
+    return {
+      scr: state, mod: modal.kind || '',
+      paused: (G && G.paused) ? 1 : 0, live: (G && G.active) ? 1 : 0,
+      st: ui.selStage, ship: ui.selShip, chapter: ui.selChapter,
+      storyIdx: story.idx, brief: story.mode === 'briefing' ? 1 : 0
+    };
+  }
+  function navKey(s) { return [s.scr, s.mod, s.paused ? 1 : 0].join('|'); }
+
+  function navResetRoot() {
+    if (!nav.ready) return;
+    nav.stack = [{ s: navSnap() }]; nav.idx = 0;
+    try { history.replaceState({ __skw: 1, i: 0 }, ''); } catch (e) { }
+  }
+  function navInit() {
+    nav.stack = [{ s: navSnap() }]; nav.idx = 0; nav.applying = false; nav.ready = true;
+    try { history.replaceState({ __skw: 1, i: 0 }, ''); nav.ok = true; } catch (e) { nav.ok = false; }
+    window.addEventListener('popstate', onPopState);
+    setInterval(navPoll, 110);
+    document.addEventListener('click', function () { setTimeout(navPoll, 0); }, true);
+    document.addEventListener('pointerup', function () { setTimeout(navPoll, 0); }, true);
+    document.addEventListener('keyup', function () { setTimeout(navPoll, 0); }, true);
+  }
+  function navPush() {
+    if (nav.applying || !nav.ok || !nav.ready) return false;
+    var s = navSnap(), cur = nav.stack[nav.idx];
+    if (cur && navKey(cur.s) === navKey(s)) return false;
+    var next = nav.idx + 1;
+    nav.stack.length = next; nav.stack[next] = { s: s }; nav.idx = next;
+    try { history.pushState({ __skw: 1, i: next }, ''); } catch (e) { nav.ok = false; }
+    return true;
+  }
+  function navPoll() {
+    if (!nav.ready || nav.applying) return;
+    var s = navSnap(), cur = nav.stack[nav.idx];
+    if (cur && navKey(cur.s) === navKey(s)) { cur.s = s; return; }
+    /* 브리핑 모달 → 출격: 두 화면을 한 단계로 합침 (전투에서 뒤로 = 스테이지 선택) */
+    if (cur && cur.s.scr === 'stage' && cur.s.mod === 'story' && s.scr === 'play' && s.mod === '') {
+      nav.stack[nav.idx] = { s: s };
+      try { history.replaceState({ __skw: 1, i: nav.idx }, ''); } catch (e0) { }
+      return;
+    }
+    /* 결과 모달(clear/over/ending)은 터미널 상태: 새 엔트리 대신 현재 엔트리 대체 */
+    if (s.mod === 'clear' || s.mod === 'over' || s.mod === 'ending') {
+      nav.stack[nav.idx] = { s: s };
+      try { history.replaceState({ __skw: 1, i: nav.idx }, ''); } catch (e1) { }
+      return;
+    }
+    /* 앱 자체 버튼(닫기·계속하기·←)으로 직전 상태로 돌아온 경우 → 쌓아 둔 엔트리를 되돌림 */
+    if (nav.idx > 0 && nav.stack[nav.idx - 1] && navKey(nav.stack[nav.idx - 1].s) === navKey(s)) {
+      nav.idx -= 1; nav.stack.length = nav.idx + 1; nav.stack[nav.idx] = { s: s };
+      try { history.replaceState({ __skw: 1, i: nav.idx }, ''); } catch (e2) { }
+      return;
+    }
+    navPush();
+  }
+
+  function applySnap(sn) {
+    if (!sn) return;
+    var G = SW.game.G;
+    var live = !!(G && G.active);
+    if (sn.scr === 'play') {
+      if (sn.mod === 'clear' || sn.mod === 'over' || sn.mod === 'ending') {
+        SW.game.clear(); if (modal.back) closeModal();
+        showStageSelect(); return;
+      }
+      if (live) {
+        if (sn.mod === 'pause') { if (!G.paused) togglePause(true); }
+        else { if (G.paused) togglePause(false); else if (modal.back) closeModal(); }
+        return;
+      }
+      /* 게임이 이미 끝난 상태의 전투 스냅샷 → 스테이지 선택으로 */
+      SW.game.clear(); if (modal.back) closeModal();
+      showStageSelect(); return;
+    }
+    if (live) SW.game.clear();
+    if (sn.scr === 'stage') {
+      if (sn.ship && SW.save.unlockedShips.indexOf(sn.ship) >= 0) ui.selShip = sn.ship;
+      ui.selStage = (typeof sn.st === 'number' && sn.st >= 0 && sn.st < SW.STAGE_COUNT && SW.stageUnlocked(sn.st)) ? sn.st : highestUnlockedStage();
+      ui.selChapter = SW.chapterOf(ui.selStage);
+      if (sn.mod === 'story') {
+        renderStageList(); setScreen('stage');
+        var si = (typeof sn.storyIdx === 'number' && sn.storyIdx >= 0) ? sn.storyIdx : storyIndexForStage(ui.selStage);
+        openStory(si, !!sn.brief);
+      } else {
+        if (modal.back) closeModal();
+        renderStageList(); setScreen('stage');
+      }
+      SW.audio.playBgm('title');
+      return;
+    }
+    if (sn.scr === 'hangar') {
+      if (sn.ship && SW.save.unlockedShips.indexOf(sn.ship) >= 0) ui.selShip = sn.ship;
+      if (modal.back) closeModal();
+      renderHangar(); setScreen('hangar'); SW.audio.playBgm('title');
+      return;
+    }
+    /* 타이틀 (+ 모달) */
+    if (sn.ship && SW.save.unlockedShips.indexOf(sn.ship) >= 0) ui.selShip = sn.ship;
+    enterTitle();
+    if (sn.mod === 'rank') openModal(rankHtml(), 'rank');
+    else if (sn.mod === 'help') openModal(helpHtml(), 'help');
+    else if (sn.mod === 'multi') openMulti();
+    else if (sn.mod === 'cinema') openCinema();
+    else if (sn.mod === 'story') openStory(typeof sn.storyIdx === 'number' && sn.storyIdx >= 0 ? sn.storyIdx : 0, !!sn.brief);
+  }
+
+  function onPopState(ev) {
+    if (!nav.ready) return;
+    var stt = ev && ev.state;
+    var i = (stt && stt.__skw === 1 && typeof stt.i === 'number') ? stt.i : -1;
+    if (i < 0) i = 0;
+    if (i >= nav.stack.length) i = 0;
+    /* 자체 버튼으로 되돌린 뒤 남은 중복 엔트리 → 한 단계 더 뒤로(엔트리 소비) */
+    if (i === nav.idx) { try { history.back(); } catch (e0) { } return; }
+    var G = SW.game.G;
+    /* 전투 중 첫 뒤로가기 → 일시정지(경기 유지). 직전 화면 스냅샷은 남기고 일시정지를 위에 올린다 */
+    if (G && G.active && !G.paused && !modal.back) {
+      nav.idx = i; nav.stack.length = i + 1;
+      nav.applying = true;
+      try { togglePause(true); } catch (e1) { }
+      nav.applying = false;
+      nav.stack.push({ s: navSnap() }); nav.idx = i + 1;
+      try { history.pushState({ __skw: 1, i: nav.idx }, ''); } catch (e2) { }
+      return;
+    }
+    nav.idx = i;
+    nav.applying = true;
+    try { applySnap(nav.stack[i].s); } catch (e3) { }
+    nav.applying = false;
+    nav.stack[i] = { s: navSnap() };
+    try { history.replaceState({ __skw: 1, i: i }, ''); } catch (e4) { }
+  }
+
+  function leaveApp() {
+    try { if (window.history.length > 1) { history.back(); return true; } } catch (e) { }
+    try { if (/^https?:$/.test(location.protocol)) { location.href = '../'; return true; } } catch (e2) { }
+    return false;
+  }
+  /* 상단 왼쪽 ‹ 버튼: 인앱 스택이 있으면 하이라이 히스토리 back, 루트(타이틀)에서는 직전 페이지/대문 */
+  function navBack() {
+    if (nav.ready && nav.ok && nav.idx > 0) { try { history.back(); return true; } catch (e) { } }
+    return goBack();
+  }
+
+  /* Esc 키·폴백용 내부 뒤로가기 (히스토리 없이도 동작) */
   function goBack() {
     if (modal.back) {
       if (modal.kind === 'pause') { togglePause(false); return true; }
@@ -659,6 +977,7 @@
     if (state === 'play') { togglePause(true); return true; }
     if (state === 'stage') { showHangar(); return true; }
     if (state === 'hangar') { showTitle(); return true; }
+    if (state === 'title') return leaveApp();
     return false;
   }
 
@@ -670,25 +989,34 @@
     el.btnRank.addEventListener('click', function () { SW.audio.sfx('ui'); openModal(rankHtml(), 'rank'); });
     el.btnHelp.addEventListener('click', function () { SW.audio.sfx('ui'); openModal(helpHtml(), 'help'); });
     el.btnStory.addEventListener('click', function () { SW.audio.onGesture(); SW.audio.sfx('ui'); openCinema(); });
+    el.btnMulti.addEventListener('click', function () { SW.audio.onGesture(); SW.audio.sfx('ui'); openMulti(); });
+    el.ttBack.addEventListener('click', function () { SW.audio.sfx('ui_back'); navBack(); });
     el.btnSfx.addEventListener('click', function () {
       SW.save.sfx = !SW.save.sfx; SW.writeSave(); applySfx(); updateTitleInfo(); SW.audio.sfx('ui');
     });
     el.btnBgm.addEventListener('click', function () {
       SW.save.bgm = !(SW.save.bgm !== false); SW.writeSave(); applySfx(); updateTitleInfo(); SW.audio.sfx('ui');
     });
-    el.hgBack.addEventListener('click', function () { SW.audio.sfx('ui_back'); goBack(); });
-    el.stBack.addEventListener('click', function () { SW.audio.sfx('ui_back'); goBack(); });
+    el.hgBack.addEventListener('click', function () { SW.audio.sfx('ui_back'); navBack(); });
+    el.stBack.addEventListener('click', function () { SW.audio.sfx('ui_back'); navBack(); });
     el.btnHgNext.addEventListener('click', function () { showStageSelect(); });
     el.btnDeploy.addEventListener('click', function () { deploy(); });
     el.btnPause.addEventListener('click', function () { SW.audio.sfx('ui'); togglePause(); });
-    el.btnUlt.addEventListener('click', function (e) {
-      SW.audio.init(); SW.audio.resume();
-      SW.game.tryUlt();
-      try { e.currentTarget.blur(); } catch (er) { }
+    /* 필살기 3종 버튼 — 위(초필살기) · 아래 좌우(전술·지원) */
+    [['btnSp1', 1], ['btnSp2', 2], ['btnUlt', 3]].forEach(function (pair) {
+      el[pair[0]].addEventListener('click', function (e) {
+        SW.audio.init(); SW.audio.resume();
+        SW.game.trySpecial(pair[1]);
+        try { e.currentTarget.blur(); } catch (er) { }
+      });
     });
     el.hgCards.addEventListener('click', function (e) {
       var c = e.target.closest ? e.target.closest('.ship-card') : null;
       if (c) selectShip(c.getAttribute('data-id'));
+    });
+    el.stTabs.addEventListener('click', function (e) {
+      var tb = e.target.closest ? e.target.closest('.ch-tab') : null;
+      if (tb) selectChapter(+tb.getAttribute('data-ch'));
     });
     el.stList.addEventListener('click', function (e) {
       var it = e.target.closest ? e.target.closest('.st-item') : null;
@@ -731,20 +1059,19 @@
       if (e.repeat) return;
       SW.input.keys[code] = true;
       if (code === 'Space' || code === 'KeyZ') {
-        if (state === 'play' && !modal.back) SW.game.tryUlt();
+        if (state === 'play' && !modal.back) SW.game.trySpecial(3);
+      } else if (code === 'KeyQ' || code === 'Digit1') {
+        if (state === 'play' && !modal.back) SW.game.trySpecial(1);
+      } else if (code === 'KeyE' || code === 'Digit2') {
+        if (state === 'play' && !modal.back) SW.game.trySpecial(2);
+      } else if (code === 'Digit3') {
+        if (state === 'play' && !modal.back) SW.game.trySpecial(3);
       } else if (code === 'Escape' || code === 'KeyP') {
         if (state === 'play') togglePause();
         else if (modal.back) goBack();
       }
     });
     window.addEventListener('keyup', function (e) { SW.input.keys[e.code] = false; });
-
-    /* 브라우저/앱 뒤로가기 → 앱 내 뒤로가기 */
-    try { history.replaceState({ skw: 0 }, ''); } catch (e) { }
-    window.addEventListener('popstate', function () {
-      var handled = goBack();
-      if (handled) { try { history.pushState({ skw: 1 }, ''); } catch (e) { } }
-    });
 
     window.addEventListener('resize', onResize);
     window.addEventListener('orientationchange', function () { setTimeout(onResize, 250); });
@@ -817,8 +1144,10 @@
       bind();
       applySfx();
       ui.selShip = (SW.save.lastShip && SW.save.unlockedShips.indexOf(SW.save.lastShip) >= 0) ? SW.save.lastShip : 'arc';
-      ui.selStage = (SW.save.lastStage != null && SW.save.lastStage >= 0 && SW.save.lastStage < 5 && SW.stageUnlocked(SW.save.lastStage)) ? SW.save.lastStage : 0;
+      ui.selStage = (SW.save.lastStage != null && SW.save.lastStage >= 0 && SW.save.lastStage < SW.STAGE_COUNT && SW.stageUnlocked(SW.save.lastStage)) ? SW.save.lastStage : 0;
+      ui.selChapter = SW.chapterOf(ui.selStage);
       showTitle();
+      navInit();
       el.boot.classList.add('hidden');
       SW.ui.ready = true;
       lastT = SW.now();
@@ -837,11 +1166,12 @@
     onBossWarn: function (bd) {
       showBossWarn(bd);
       var G = SW.game.G;
-      var last = !!(G && G.stageIdx >= SW.STAGES.length - 1);
+      var last = !!(G && SW.chapterOf(G.stageIdx) === 4);
       SW.audio.playBgm(last ? 'final' : 'boss');
     },
     onBossStart: function (bd) { setTxt(el.hBossName, bd.name); },
-    onBossPhase: function (b) { toast('PHASE 2 — ' + b.name + ' 격노'); }
+    onBossPhase: function (b) { toast('PHASE 2 — ' + b.name + ' 격노'); },
+    onCinematic: function (cine, ship) { showRareBanner(cine, ship); }
   };
 
   /* ---- WebGL 컨텍스트 손실/복구 알림 (gfx3d → ui) ---- */
@@ -857,10 +1187,13 @@
         topU: +SW.view.topU.toFixed(2), botU: +SW.view.botU.toFixed(2), minY: +SW.view.minY.toFixed(2), maxY: +SW.view.maxY.toFixed(2)
       },
       g3: SW.g3.stats ? SW.g3.stats() : null,
-      selShip: ui.selShip, selStage: ui.selStage,
-      save: { best: SW.save.best, totalScore: SW.save.totalScore, unlockedShips: SW.save.unlockedShips.slice(), clearedStages: SW.save.clearedStages.slice(), runs: SW.save.runs, bgm: SW.save.bgm !== false, sfx: SW.save.sfx !== false, storySeen: (SW.save.storySeen || []).slice() },
+      selShip: ui.selShip, selStage: ui.selStage, selChapter: ui.selChapter, stageCount: SW.STAGE_COUNT,
+      save: { best: SW.save.best, totalScore: SW.save.totalScore, unlockedShips: SW.save.unlockedShips.slice(), clearedStages: SW.save.clearedStages.slice(), runs: SW.save.runs, bgm: SW.save.bgm !== false, sfx: SW.save.sfx !== false, storySeen: (SW.save.storySeen || []).slice(), bestStage: SW.save.bestStage, lastStage: SW.save.lastStage },
       bgm: SW.audio.bgmState ? SW.audio.bgmState() : null,
       story: SW.ui.storyState ? SW.ui.storyState() : null,
+      nav: SW.ui.navInfo ? SW.ui.navInfo() : null,
+      multi: SW.multiplayer ? SW.multiplayer.state() : null,
+      cinematic: SW.cinematic ? SW.cinematic.state() : null,
       overflowX: (document.documentElement.scrollWidth > window.innerWidth + 1)
     };
   };
@@ -874,13 +1207,25 @@
       mediaCount: Object.keys(window.SW_MEDIA || {}).length
     };
   };
+  SW.ui.navInfo = function () {
+    return {
+      ok: nav.ok, ready: nav.ready, idx: nav.idx, len: nav.stack.length,
+      cur: nav.ready ? navSnap() : null,
+      stack: nav.stack.map(function (x) { return { scr: x.s.scr, mod: x.s.mod, paused: x.s.paused, st: x.s.st, idx: x.s.storyIdx, brief: x.s.brief }; })
+    };
+  };
   SW.ui.deploy = deploy;
   SW.ui.doDeploy = doDeploy;
   SW.ui.showTitle = showTitle;
   SW.ui.goBack = goBack;
+  SW.ui.navBack = navBack;
   SW.ui.toast = toast;
   SW.ui.openCinema = openCinema;
   SW.ui.openStory = openStory;
+  SW.ui.openMulti = openMulti;
+  SW.ui.selectChapter = selectChapter;
+  SW.ui.selectStage = selectStage;
+  SW.ui.showStageSelect = showStageSelect;
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();

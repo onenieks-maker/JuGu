@@ -46,16 +46,33 @@
   <footer id="hudBottom" class="hud off" aria-hidden="true">
     <div class="bb-left">
       <div class="bb-ship"><span id="hShipCode">ARC-01</span><em id="hShipName">아크 스트라이커</em></div>
-      <div class="bb-hint" id="hHint">화면을 드래그해 이동 · 자동 연사</div>
+      <div class="bb-hint" id="hHint">드래그 이동 · 자동 연사 · Q/E/Space 필살기</div>
     </div>
-    <div class="bb-right">
-      <button id="btnUlt" class="ult-btn" aria-label="궁극기 발동" title="궁극기 (Space / Z)">
+    <!-- 필살기 3종 — 원형 버튼 3개를 삼각형(위 1 · 아래 좌우 2) 배치 -->
+    <div class="spec-tri" id="specTri" role="group" aria-label="필살기 3종 (위: 초필살기, 아래 왼쪽: 전술, 아래 오른쪽: 지원)">
+      <button id="btnUlt" class="spec-btn sp-ult" data-slot="3" type="button" aria-label="초필살기 오버드라이브" title="초필살기 (Space / Z)">
         <svg viewBox="0 0 100 100" aria-hidden="true">
-          <circle class="ult-bg" cx="50" cy="50" r="43"></circle>
-          <circle id="ultRing" class="ult-fg" cx="50" cy="50" r="43"></circle>
+          <circle class="spec-bg" cx="50" cy="50" r="43"></circle>
+          <circle id="ultRing" class="spec-fg" cx="50" cy="50" r="43"></circle>
         </svg>
-        <span class="ult-word">ULT</span>
+        <span class="spec-word">필살</span>
         <b id="ultPct">0%</b>
+      </button>
+      <button id="btnSp1" class="spec-btn sp-tac" data-slot="1" type="button" aria-label="전술 특수기" title="전술 특수기 (Q · 1)">
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <circle class="spec-bg" cx="50" cy="50" r="43"></circle>
+          <circle id="sp1Ring" class="spec-fg" cx="50" cy="50" r="43"></circle>
+        </svg>
+        <span class="spec-word">전술</span>
+        <b id="sp1Val">READY</b>
+      </button>
+      <button id="btnSp2" class="spec-btn sp-sup" data-slot="2" type="button" aria-label="지원기" title="지원기 (E · 2)">
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <circle class="spec-bg" cx="50" cy="50" r="43"></circle>
+          <circle id="sp2Ring" class="spec-fg" cx="50" cy="50" r="43"></circle>
+        </svg>
+        <span class="spec-word">지원</span>
+        <b id="sp2Val">READY</b>
       </button>
     </div>
   </footer>
@@ -73,20 +90,38 @@
     <div class="bn-nm" id="bnNm">메트로 상공</div>
     <div class="bn-code" id="bnCode">METRO SKYLINE</div>
   </div>
+  <!-- 초레어 3D 시네마틱 배너 (필살기 사용 시 5% 확률) -->
+  <div id="rareBanner" class="rare-banner hidden" aria-hidden="true">
+    <div class="rb-line"></div>
+    <div class="rb-kick" id="rbKick">ULTRA RARE</div>
+    <div class="rb-name" id="rbName">오비탈 하이퍼 빔</div>
+    <div class="rb-sub" id="rbSub">ULTRA RARE CINEMATIC</div>
+    <div class="rb-line"></div>
+  </div>
 
   <!-- ===================== 타이틀 ===================== -->
   <section id="scrTitle" class="screen scr-title">
     <div class="t-top">
-      <span class="t-badge">ARCADE VERTICAL SHOOTER</span>
+      <div class="t-top-l">
+        <button id="ttBack" class="back-btn sm" type="button" aria-label="뒤로 (직전 페이지 · 대문)">‹</button>
+        <span class="t-badge">ARCADE VERTICAL SHOOTER</span>
+      </div>
       <span class="t-ver" id="tVer">PROTO 0.1</span>
     </div>
     <div class="t-hero">
       <div class="t-kicker">JG STUDIO · 1942-STYLE SKY COMBAT</div>
       <h1 class="t-logo"><span class="l1">HEROES</span><span class="l2">SKY WAR</span></h1>
-      <p class="t-tag">5기의 비행선, 5개 전선, 끝없는 탄막.</p>
+      <p class="t-tag">5기의 비행선, 50개 스테이지, 끝없는 탄막.</p>
     </div>
     <div class="t-menu">
       <button id="btnStart" class="btn primary big"><span>출격 개시</span><i>START MISSION</i></button>
+      <button id="btnMulti" class="multi-card" type="button" aria-label="MULTIPLAYER — COMING SOON · Google Play 확장 예정">
+        <span class="mc-ic" aria-hidden="true">
+          <svg viewBox="0 0 48 40"><circle cx="15" cy="12" r="6"/><circle cx="33" cy="12" r="6"/><path d="M5 34c0-6 4.5-10 10-10s10 4 10 10v2H5zM23 34c0-6 4.5-10 10-10s10 4 10 10" fill="none" stroke-width="3" stroke-linecap="round"/></svg>
+        </span>
+        <span class="mc-tx"><b>MULTIPLAYER</b><i>COMING SOON · Google Play 확장 예정</i></span>
+        <span class="mc-arrow" aria-hidden="true">›</span>
+      </button>
       <div class="t-row">
         <button id="btnStory" class="btn"><span class="btn-play">▶</span>스토리 영상</button>
         <button id="btnRank" class="btn">랭킹</button>
@@ -117,14 +152,16 @@
     </footer>
   </section>
 
-  <!-- ===================== 작전 구역 선택 ===================== -->
+  <!-- ===================== 작전 구역 선택 (50스테이지) ===================== -->
   <section id="scrStage" class="screen hidden">
     <header class="scr-head">
       <button class="back-btn" id="stBack" aria-label="뒤로">‹</button>
-      <div class="sh-t"><h2>작전 구역</h2><p>5개 전선 — 클리어하면 다음 구역 개방</p></div>
-      <span class="scr-chip" id="stChip">01 / 05</span>
+      <div class="sh-t"><h2>작전 구역</h2><p>50스테이지 · 5전선 × 10 · 클리어하면 개방</p></div>
+      <span class="scr-chip" id="stChip">01 / 50</span>
     </header>
-    <div class="st-list" id="stList"></div>
+    <div class="ch-tabs" id="stTabs" role="tablist" aria-label="전선 선택"></div>
+    <div class="ch-info" id="chInfo"></div>
+    <div class="st-grid" id="stList"></div>
     <footer class="scr-foot">
       <div class="st-detail" id="stDetail"></div>
       <button id="btnDeploy" class="btn primary big"><span>작전 개시</span><i>DEPLOY</i></button>

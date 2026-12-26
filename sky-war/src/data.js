@@ -1,10 +1,11 @@
-/* HEROES: SKY WAR — data.js : 기체 5종 · 적 15종 · 스테이지 5개(웨이브·보스) · 테마 */
+/* HEROES: SKY WAR — data.js : 기체 5종(필살기 3종) · 적 15종 · 50스테이지(5전선 × 10) · 테마 · 스토리 5편 */
 (function () {
   'use strict';
   var SW = window.SW;
 
   /* ============================================================
    *  플레이어 기체 5종 (오리지널 코드네임 — 상표/저작권 침해 없음)
+   *  필살기 3종: [0] 전술 특수기(TACTICAL, 쿨다운) · [1] 지원기(SUPPORT, 쿨다운) · [2] 초필살기 오버드라이브(게이지 100%)
    * ============================================================ */
   SW.SHIPS = [
     {
@@ -15,6 +16,10 @@
       mainName: '트윈 펄스 캐논', subName: '스마트 마이크로 미사일', ultName: '오버드라이브 비전',
       desc: '균형형 선도기. 빠른 에너지 펄스와 유도 미사일로 모든 전선에 대응한다.',
       ultDesc: '2.8초간 전방으로 초고출력 관통 빔을 발사한다. 빔에 닿는 적탄은 소멸한다.',
+      specials: [
+        { slot: 1, role: 'TAC', kind: 'beam', name: '랜스 버스트', cd: 9, color: '#ffe08a', desc: '전방으로 1.2초 관통 레이저를 발사한다. 레이저에 닿는 적탄은 소멸한다.' },
+        { slot: 2, role: 'SUP', kind: 'boost', name: '애프터버너', cd: 14, color: '#7dff8a', desc: '6초간 이동 속도 1.6배 · 연사 속도 1.35배.' }
+      ],
       unlock: {}, unlockText: '기본 지급'
     },
     {
@@ -25,6 +30,10 @@
       mainName: '실드 디스크 팬', subName: '리턴 실드', ultName: '이지스 노바',
       desc: '원형 실드를 부채꼴로 발사한다. 방어막이 적탄을 소거하고 한 번의 피격을 막는다.',
       ultDesc: '3중 확산 방패 충격파로 적탄을 소거하고 큰 피해를 준다. 4초간 무적 방어막.',
+      specials: [
+        { slot: 1, role: 'TAC', kind: 'nova', name: '디스크 노바', cd: 10, color: '#7fe0ff', desc: '전방위 실드 디스크 폭풍과 확산 충격파로 적탄을 쓸어낸다.' },
+        { slot: 2, role: 'SUP', kind: 'guard', name: '이지스 돔', cd: 15, color: '#9feaff', desc: '4초간 무적 실드 돔 — 반경 내로 들어오는 적탄을 지속 소거한다.' }
+      ],
       unlock: { stage: 0, score: 15000 }, unlockText: 'STAGE 01 클리어 또는 누적 15,000점'
     },
     {
@@ -35,6 +44,10 @@
       mainName: '아크 해머 캐논', subName: '체인 썬더', ultName: '묠니르 폭풍',
       desc: '느리지만 무거운 번개탄이 적을 관통해 주변 적에게 연쇄 번개를 튕긴다.',
       ultDesc: '2.8초간 적과 보스에게 22연속 낙뢰를 내리꽂는다.',
+      specials: [
+        { slot: 1, role: 'TAC', kind: 'chain', name: '체인 템페스트', cd: 9, color: '#8ff0ff', desc: '최대 8기의 적에게 피해 45의 연쇄 번개를 한꺼번에 내리친다.' },
+        { slot: 2, role: 'SUP', kind: 'emp', name: 'EMP 서지', cd: 16, color: '#c8fbff', desc: '화면의 모든 적탄을 소거하고 3초간 적·보스의 사격을 봉쇄한다.' }
+      ],
       unlock: { stage: 1, score: 45000 }, unlockText: 'STAGE 02 클리어 또는 누적 45,000점'
     },
     {
@@ -45,6 +58,10 @@
       mainName: '비브라늄 게틀링', subName: '소닉 쇼크웨이브', ultName: '팬서 러시',
       desc: '최고 속도의 스텔스 기체. 가공할 연사력과 주기적인 충격파로 적탄을 쓸어낸다.',
       ultDesc: '3.2초간 시간이 느려지고 연사 속도가 2배가 되며 충격파가 방출된다.',
+      specials: [
+        { slot: 1, role: 'TAC', kind: 'rush', name: '소닉 레이브', cd: 8, color: '#39f3c8', desc: '3연 충격파를 방출하고 1.6초간 연사 속도가 1.8배가 된다.' },
+        { slot: 2, role: 'SUP', kind: 'cloak', name: '페이즈 클로크', cd: 14, color: '#b06bff', desc: '3초간 무적 은폐 상태가 되고 시간이 느려진다(적탄 32% 속도).' }
+      ],
       unlock: { stage: 2, score: 90000 }, unlockText: 'STAGE 03 클리어 또는 누적 90,000점'
     },
     {
@@ -55,6 +72,10 @@
       mainName: '헤비 모탈 캐논', subName: '트윈 로켓 포드', ultName: '타이탄 브레이커',
       desc: '중장갑 돌격함. 포탄이 폭발해 주변까지 피해를 주며 중장갑·보스에게 추가 피해를 준다.',
       ultDesc: '전 화면을 휩쓰는 3연속 충격파. 보스와 중장갑에 1.8배 피해를 준다.',
+      specials: [
+        { slot: 1, role: 'TAC', kind: 'mortar', name: '모탈 배럿', cd: 11, color: '#ffb347', desc: '관통 중포 3발을 발사한다. 피해 90 · 폭발 범위 피해. 중장갑에 1.6배.' },
+        { slot: 2, role: 'SUP', kind: 'fortress', name: '아이언 월', cd: 16, color: '#ffd27a', desc: '4.5초간 받는 피해가 65% 감소하고 충격파로 주변 적탄을 소거한다.' }
+      ],
       unlock: { stage: 3, score: 160000 }, unlockText: 'STAGE 04 클리어 또는 누적 160,000점'
     }
   ];
@@ -64,11 +85,11 @@
   };
 
   /* ============================================================
-   *  적 유닛 15종 (스테이지별 3종)
+   *  적 유닛 15종 (전선별 3종)
    *  shape: arrow | wing | block | obelisk | ring | needle | orb
    * ============================================================ */
   SW.ENEMIES = {
-    /* --- STAGE 01 : METRO SKYLINE (VEX 침공 편대) --- */
+    /* --- 전선 1 : METRO SKYLINE (VEX 침공 편대) --- */
     vex_dart: {
       name: 'VEX 다트', hp: 11, r: 1.6, score: 120, speed: 15, shape: 'arrow', size: 1.0,
       color: '#ff5a3c', accent: '#ffd166', glow: '#ff9d4d', drop: 0.05,
@@ -85,7 +106,7 @@
       fire: { every: 2.8, k: 'ring', n: 10, speed: 18, dmg: 10, r: 0.6, color: '#c07bff' }
     },
 
-    /* --- STAGE 02 : VERDANT VALLEY (돌격 군단) --- */
+    /* --- 전선 2 : VERDANT VALLEY (돌격 군단) --- */
     raptor: {
       name: '랩터 윙', hp: 22, r: 1.7, score: 150, speed: 16, shape: 'arrow', size: 1.05,
       color: '#3fd08a', accent: '#0f3b28', glow: '#8dffbf', drop: 0.06,
@@ -102,7 +123,7 @@
       fire: { every: 2.2, k: 'fan', n: 5, arc: 54, speed: 22, dmg: 11, r: 0.65, color: '#ffb14a' }
     },
 
-    /* --- STAGE 03 : ORBITAL FORTRESS (드론 함대) --- */
+    /* --- 전선 3 : ORBITAL FORTRESS (드론 함대) --- */
     sentinel: {
       name: '센티널 드론', hp: 16, r: 1.6, score: 140, speed: 14, shape: 'ring', size: 1.0,
       color: '#3d7d9c', accent: '#7fd8ff', glow: '#7fd8ff', drop: 0.06,
@@ -119,7 +140,7 @@
       fire: { every: 2.6, k: 'ring', n: 12, speed: 19, dmg: 10, r: 0.6, color: '#ffd24a' }
     },
 
-    /* --- STAGE 04 : AETHER TEMPLE (발키리·서리 함대) --- */
+    /* --- 전선 4 : AETHER TEMPLE (발키리·서리 함대) --- */
     frost_valkyrie: {
       name: '프로스트 발키리', hp: 30, r: 1.8, score: 200, speed: 13, shape: 'wing', size: 1.1,
       color: '#5a8fb8', accent: '#e8f6ff', glow: '#9fe6ff', drop: 0.08,
@@ -136,7 +157,7 @@
       fire: { every: 2.1, k: 'fan', n: 3, arc: 16, speed: 31, dmg: 11, r: 0.55, color: '#ffe2a0' }
     },
 
-    /* --- STAGE 05 : INFINITY FRONT (타이탄 전함 호위) --- */
+    /* --- 전선 5 : INFINITY FRONT (타이탄 전함 호위) --- */
     void_wraith: {
       name: '보이드 레이스', hp: 42, r: 1.9, score: 260, speed: 14, shape: 'wing', size: 1.15,
       color: '#4a2f7a', accent: '#d18aff', glow: '#d18aff', drop: 0.08,
@@ -186,13 +207,16 @@
   };
 
   /* ============================================================
-   *  스테이지 5개
+   *  5개 전선(챕터) 기본형 — 50스테이지 생성기의 원본 데이터
    * ============================================================ */
-  SW.STAGES = [
+  var CHAPTERS = [
     {
-      no: '01', code: 'METRO SKYLINE', name: '메트로 상공', tag: '외계 침공 편대 — VEX RAID',
-      theme: 0, length: 40, clearBonus: 5000, roles: { a: 'vex_dart', b: 'vex_wasp', c: 'hive_carrier' },
-      bgm: 'Sky War — Metro Overdrive (오케스트라 메탈)',
+      idx: 0, code: 'METRO SKYLINE', name: '메트로 상공', tag: '외계 침공 편대 — VEX RAID', theme: 0,
+      bgm: 'Sky War — Metro Overdrive (오케스트라 메탈)', clearBonus: 5000,
+      roles: { a: 'vex_dart', b: 'vex_wasp', c: 'hive_carrier' },
+      names: ['메트로 외곽', '한강 상공', '고층 빌딩가', '도심 고가', '환승역 상공', '강변 공업지대', '항만 상공', '외곽 방공선', '도심 중심가', '메트로 상공'],
+      midBoss: { code: 'HIVE WARDEN VEX-02', name: '하이브 워든', short: '하이브 워든' },
+      guardBoss: { code: 'VEX GUARDIAN', name: 'VEX 가디언', short: 'VEX 가디언' },
       waves: [
         [1.2, 'v', 'a', 5], [3.6, 'sine', 'a', 5, { delay: 0.24 }], [6.0, 'line', 'b', 3], [8.4, 'stream', 'a', 6, { gap: 0.26 }],
         [10.8, 'v', 'a', 7], [12.6, 'hover', 'b', 3, { y: 30 }], [15.0, 'side', 'a', 6], [17.4, 'stream', 'b', 4, { gap: 0.45 }],
@@ -200,6 +224,7 @@
         [25.8, 'line', 'a', 7], [28.0, 'hover', 'b', 4, { y: 28 }], [30.2, 'stream', 'a', 8, { gap: 0.2 }],
         [32.4, 'hover', 'c', 2, { y: 32, hold: 8 }], [35.0, 'v', 'a', 9], [37.2, 'stream', 'b', 5, { gap: 0.36 }]
       ],
+      extras: [['v', 'a', 6], ['side', 'a', 6], ['sine', 'b', 3, { delay: 0.3 }], ['stream', 'a', 7, { gap: 0.2 }], ['hover', 'c', 1, { y: 32, hold: 8 }]],
       boss: {
         code: 'HIVE MOTHERSHIP VEX-01', name: '하이브 마더십 VEX-01', short: '하이브 마더십', hp: 4800, rx: 13, ry: 6.5, r: 11, score: 15000,
         attacks: [
@@ -218,9 +243,12 @@
       }
     },
     {
-      no: '02', code: 'VERDANT VALLEY', name: '정글 요새 계곡', tag: '돌격 군단 — BRUTE LEGION',
-      theme: 1, length: 42, clearBonus: 6500, roles: { a: 'raptor', b: 'totem_turret', c: 'brute_glider' },
-      bgm: 'Sky War — Verdant Siege (일렉트로닉 메탈)',
+      idx: 1, code: 'VERDANT VALLEY', name: '정글 요새 계곡', tag: '돌격 군단 — BRUTE LEGION', theme: 1,
+      bgm: 'Sky War — Verdant Siege (일렉트로닉 메탈)', clearBonus: 6500,
+      roles: { a: 'raptor', b: 'totem_turret', c: 'brute_glider' },
+      names: ['계곡 입구', '협곡 협로', '고목림 상공', '폭포 지대', '고대 토템 유적', '안개 늪지', '절벽 요새', '계곡 깊숙이', '요새 성채', '정글 요새 계곡'],
+      midBoss: { code: 'BRUTE CAPTAIN', name: '브루트 캡틴', short: '브루트 캡틴' },
+      guardBoss: { code: 'JUNGLE SENTINEL', name: '정글 센티넬', short: '정글 센티넬' },
       waves: [
         [1.2, 'v', 'a', 5], [3.4, 'stream', 'a', 6, { gap: 0.24 }], [5.6, 'hover', 'b', 2, { y: 31 }], [8.0, 'line', 'a', 6],
         [10.2, 'side', 'a', 6], [12.2, 'hover', 'c', 1, { y: 32 }], [14.4, 'dive', 'a', 5, { gap: 0.22 }],
@@ -229,6 +257,7 @@
         [29.8, 'side', 'a', 7], [31.8, 'dive', 'a', 6, { gap: 0.18 }], [33.8, 'hover', 'c', 2, { y: 31 }],
         [36.0, 'v', 'a', 9], [38.2, 'stream', 'a', 8, { gap: 0.16 }]
       ],
+      extras: [['dive', 'a', 6, { gap: 0.18 }], ['hover', 'b', 2, { y: 30 }], ['v', 'a', 6], ['stream', 'a', 8, { gap: 0.16 }], ['hover', 'c', 1, { y: 31 }]],
       boss: {
         code: 'IRONMAUL WARLORD', name: '아이언몰 워로드', short: '아이언몰 워로드', hp: 5800, rx: 13, ry: 6.8, r: 11, score: 21000,
         attacks: [
@@ -247,9 +276,12 @@
       }
     },
     {
-      no: '03', code: 'ORBITAL FORTRESS', name: '궤도 요새', tag: '드론 함대 — DRONE ARMADA',
-      theme: 2, length: 44, clearBonus: 8000, roles: { a: 'sentinel', b: 'arc_lancer', c: 'omega_relay' },
-      bgm: 'Sky War — Orbital Siege (묵직한 오케스트라)',
+      idx: 2, code: 'ORBITAL FORTRESS', name: '궤도 요새', tag: '드론 함대 — DRONE ARMADA', theme: 2,
+      bgm: 'Sky War — Orbital Siege (묵직한 오케스트라)', clearBonus: 8000,
+      roles: { a: 'sentinel', b: 'arc_lancer', c: 'omega_relay' },
+      names: ['궤도 외곽', '위성 궤도', '태양광 패널 벨트', '정박 도크', '통신 중계 위성', '요새 외벽', '방어 고리', '내부 격납고', '코어 접근로', '궤도 요새'],
+      midBoss: { code: 'OMEGA OBSERVER', name: '오메가 옵저버', short: '오메가 옵저버' },
+      guardBoss: { code: 'DRONE COMMANDER', name: '드론 커맨더', short: '드론 커맨더' },
       waves: [
         [1.2, 'v', 'a', 6], [3.4, 'line', 'b', 3], [5.6, 'sine', 'a', 6, { delay: 0.2 }], [8.0, 'stream', 'b', 5, { gap: 0.4 }],
         [10.2, 'hover', 'c', 1, { y: 32 }], [12.4, 'side', 'a', 7], [14.6, 'line', 'b', 4], [16.8, 'v', 'a', 8],
@@ -257,6 +289,7 @@
         [25.2, 'hover', 'c', 2, { y: 32 }], [27.4, 'side', 'a', 8], [29.6, 'line', 'b', 5], [31.8, 'stream', 'a', 9, { gap: 0.16 }],
         [34.0, 'hover', 'c', 2, { y: 30 }], [36.2, 'v', 'a', 9], [38.4, 'line', 'b', 5]
       ],
+      extras: [['line', 'b', 4], ['sine', 'a', 6, { delay: 0.2 }], ['side', 'a', 7], ['stream', 'b', 4, { gap: 0.35 }], ['hover', 'c', 1, { y: 31 }]],
       boss: {
         code: 'OMEGA CORE', name: '오메가 코어', short: '오메가 코어', hp: 7000, rx: 11, ry: 9, r: 10, score: 28000,
         attacks: [
@@ -275,9 +308,12 @@
       }
     },
     {
-      no: '04', code: 'AETHER TEMPLE', name: '천공 신전', tag: '발키리·서리 함대 — FROST VALKYRIE',
-      theme: 3, length: 44, clearBonus: 10000, roles: { a: 'frost_valkyrie', b: 'rune_warden', c: 'dawn_spear' },
-      bgm: 'Sky War — Aether Storm (오케스트라 합창 메탈)',
+      idx: 3, code: 'AETHER TEMPLE', name: '천공 신전', tag: '발키리·서리 함대 — FROST VALKYRIE', theme: 3,
+      bgm: 'Sky War — Aether Storm (오케스트라 합창 메탈)', clearBonus: 10000,
+      roles: { a: 'frost_valkyrie', b: 'rune_warden', c: 'dawn_spear' },
+      names: ['구름 계단', '천공 회랑', '폭풍 구역', '번개 탑', '빛의 신전 입구', '오로라 정원', '서리 성소', '대신전 뜰', '천공 제단', '천공 신전'],
+      midBoss: { code: 'FROST HIGH PRIEST', name: '프로스트 하이프리스트', short: '프로스트 하이프리스트' },
+      guardBoss: { code: 'VALKYRIE CAPTAIN', name: '발키리 캡틴', short: '발키리 캡틴' },
       waves: [
         [1.2, 'v', 'a', 5], [3.4, 'sine', 'a', 6, { delay: 0.22 }], [5.6, 'hover', 'b', 2, { y: 31 }], [8.0, 'dive', 'c', 4, { gap: 0.26 }],
         [10.2, 'line', 'a', 6], [12.4, 'hover', 'b', 2, { y: 29 }], [14.6, 'side', 'a', 6], [16.8, 'dive', 'c', 5, { gap: 0.22 }],
@@ -285,6 +321,7 @@
         [27.8, 'hover', 'b', 3, { y: 28 }], [30.0, 'line', 'a', 8], [32.2, 'stream', 'c', 6, { gap: 0.35 }], [34.4, 'hover', 'b', 4, { y: 30 }],
         [36.6, 'v', 'a', 9], [38.8, 'dive', 'c', 6, { gap: 0.18 }]
       ],
+      extras: [['dive', 'c', 4, { gap: 0.22 }], ['hover', 'b', 2, { y: 30 }], ['v', 'a', 6], ['sine', 'a', 6, { delay: 0.2 }], ['stream', 'c', 4, { gap: 0.32 }]],
       boss: {
         code: 'AETHER GENERAL FROST', name: '천공 장군 프로스트', short: '천공 장군 프로스트', hp: 8200, rx: 13, ry: 7.2, r: 11, score: 36000,
         attacks: [
@@ -303,9 +340,12 @@
       }
     },
     {
-      no: '05', code: 'INFINITY FRONT', name: '인피니티 우주 전장', tag: '초대형 타이탄 전함 — TITAN LEVIATHAN',
-      theme: 4, length: 46, clearBonus: 15000, roles: { a: 'void_wraith', b: 'colossus', c: 'void_wing' },
-      bgm: 'Sky War — Infinity War (대규모 전쟁 시네마틱)',
+      idx: 4, code: 'INFINITY FRONT', name: '인피니티 우주 전장', tag: '초대형 타이탄 전함 — TITAN LEVIATHAN', theme: 4,
+      bgm: 'Sky War — Infinity War (대규모 전쟁 시네마틱)', clearBonus: 15000,
+      roles: { a: 'void_wraith', b: 'colossus', c: 'void_wing' },
+      names: ['균열 최외곽', '성운 지대', '유성 벨트', '전함 잔해', '보이드 게이트', '함대 집결지', '타이탄 호위선', '최후의 방어선', '리바이어던 외곽', '인피니티 우주 전장'],
+      midBoss: { code: 'LEVIATHAN HERALD', name: '리바이어던 헤럴드', short: '리바이어던 헤럴드' },
+      guardBoss: { code: 'VOID CRUISER', name: '보이드 크루저', short: '보이드 크루저' },
       waves: [
         [1.2, 'v', 'a', 5], [3.4, 'sine', 'a', 6, { delay: 0.2 }], [5.6, 'hover', 'c', 2, { y: 31 }], [7.8, 'line', 'a', 7],
         [10.0, 'hover', 'b', 1, { y: 33 }], [12.2, 'side', 'a', 7], [14.4, 'stream', 'c', 4, { gap: 0.4 }], [16.6, 'v', 'a', 8],
@@ -314,6 +354,7 @@
         [32.0, 'sine', 'c', 4, { delay: 0.3 }], [34.2, 'v', 'a', 9], [36.4, 'hover', 'b', 2, { y: 30 }],
         [38.6, 'line', 'a', 9], [40.8, 'stream', 'a', 8, { gap: 0.14 }]
       ],
+      extras: [['hover', 'b', 1, { y: 32 }], ['dive', 'a', 6, { gap: 0.15 }], ['sine', 'c', 3, { delay: 0.28 }], ['line', 'a', 8], ['hover', 'c', 2, { y: 30 }]],
       boss: {
         code: 'TITAN LEVIATHAN', name: '타이탄 리바이어던', short: '타이탄 리바이어던', hp: 11000, rx: 17, ry: 9, r: 13, score: 50000,
         attacks: [
@@ -334,6 +375,155 @@
       }
     }
   ];
+
+  /* ============================================================
+   *  50스테이지 생성기 — 순차 난이도 곡선
+   *   STAGE 01~50, 전선당 10스테이지
+   *   · tier 1~4, 6~9 : 스테이지 수호기(경비함, GUARD)
+   *   · tier 5         : 중간보스 (MID BOSS)
+   *   · tier 10        : 챕터 보스 (CHAPTER BOSS)
+   *   · 적 HP·탄속·탄막 밀도·웨이브 수/구성이 i(0~49)에 따라 단조 증가
+   * ============================================================ */
+  SW.STAGE_COUNT = 50;
+  SW.CHAPTERS = [];
+  SW.STAGES = [];
+
+  function pad2(n) { return n < 10 ? '0' + n : String(n); }
+
+  function roundTo(v, d) { var p = Math.pow(10, d); return Math.round(v * p) / p; }
+
+  function cloneAtk(a, sm, rm, dm) {
+    var o = {};
+    for (var k in a) o[k] = a[k];
+    if (o.speed != null) o.speed = roundTo(o.speed * sm, 2);
+    if (o.interval != null) o.interval = roundTo(o.interval * rm, 3);
+    if (o.dmg != null) o.dmg = Math.max(1, Math.round(o.dmg * dm));
+    if (o.rot != null) o.rot = roundTo(o.rot * sm, 2);
+    if (o.spin != null) o.spin = roundTo(o.spin * sm, 2);
+    return o;
+  }
+  function cloneAtkList(list, sm, rm, dm) {
+    var out = [];
+    for (var i = 0; i < list.length; i++) out.push(cloneAtk(list[i], sm, rm, dm));
+    return out;
+  }
+
+  function makeBoss(ch, i, tier, kind) {
+    var base = ch.boss;
+    var sm = 1 + i * 0.004;              // 보스 탄속 1.00 → 1.20배
+    var rm = 1 / (1 + i * 0.005);        // 발사 간격 1.00 → 0.80배
+    var dm = 1 + i * 0.008;              // 피해 1.00 → 1.39배
+    var hpF, scF, sc, rx, ry, r, nm, cd, sh, att, att2;
+    if (kind === 'chapter') {
+      hpF = 1 + i * 0.055; sc = 1; scF = 1;
+      nm = base.name; cd = base.code; sh = base.short; rx = base.rx; ry = base.ry; r = base.r;
+      att = cloneAtkList(base.attacks, sm, rm, dm);
+      att2 = cloneAtkList(base.attacks2, sm, rm, dm);
+    } else if (kind === 'mid') {
+      hpF = 0.55 * (1 + i * 0.06); sc = 0.84; scF = 0.45 * (1 + i * 0.01);
+      nm = ch.midBoss.name; cd = ch.midBoss.code; sh = ch.midBoss.short; rx = roundTo(base.rx * 0.86, 1); ry = roundTo(base.ry * 0.86, 1); r = roundTo(base.r * 0.86, 1);
+      att = cloneAtkList(base.attacks, sm, rm * 1.1, dm * 0.9);
+      att2 = cloneAtkList(base.attacks2.slice(0, 4), sm, rm * 1.1, dm * 0.9);
+    } else {
+      hpF = 0.26 * (1 + i * 0.06); sc = 0.66; scF = 0.18 * (1 + i * 0.02);
+      nm = ch.guardBoss.name; cd = ch.guardBoss.code; sh = ch.guardBoss.short; rx = roundTo(base.rx * 0.66, 1); ry = roundTo(base.ry * 0.66, 1); r = roundTo(base.r * 0.66, 1);
+      att = cloneAtkList(base.attacks.slice(0, 3), sm, rm * 1.15, dm * 0.82);
+      att2 = cloneAtkList(base.attacks.slice(1, 4), sm, rm * 1.15, dm * 0.82);
+    }
+    return {
+      kind: kind, chapter: ch.idx, tier: tier, scale: sc,
+      code: cd, name: nm, short: sh,
+      hp: Math.max(200, Math.round(base.hp * hpF)),
+      rx: rx, ry: ry, r: r,
+      score: Math.round(base.score * scF * (1 + i * 0.02)),
+      attacks: att, attacks2: att2
+    };
+  }
+
+  function scaleOpts(o, gapMul) {
+    if (!o) return undefined;
+    var n = {};
+    for (var k in o) n[k] = o[k];
+    if (n.gap != null) n.gap = roundTo(Math.max(0.1, n.gap * gapMul), 3);
+    if (n.delay != null) n.delay = roundTo(Math.max(0.12, n.delay * gapMul), 3);
+    return n;
+  }
+
+  function scaleCount(kind, role, n, boost, tier, c) {
+    if (role === 'c') {
+      return Math.min(4, n + Math.floor(tier / 4) + Math.floor(c * 0.5));
+    }
+    var cap = role === 'b' ? 9 : 14;
+    return Math.max(1, Math.min(cap, Math.round(n * boost)));
+  }
+
+  function genWaves(ch, i, tier, length) {
+    var src = ch.waves;
+    var boost = 1 + tier * 0.08 + ch.idx * 0.17;      // 수량 배율 1.00 → 2.4배
+    var gapMul = Math.max(0.62, 1 - i * 0.008);        // 스트림 간격 압축
+    var list = [];
+    var k, w, d;
+    for (k = 0; k < src.length; k++) {
+      w = src[k];
+      d = [w[0], w[1], w[2], scaleCount(w[1], w[2], w[3], boost, tier, ch.idx), scaleOpts(w[4], gapMul)];
+      list.push(d);
+    }
+    var lastT = src[src.length - 1][0];
+    var extraN = Math.round(tier * 0.7 + ch.idx * 1.3);   // 0 → 최대 ~12개 추가 웨이브
+    for (k = 0; k < extraN; k++) {
+      var e = ch.extras[k % ch.extras.length];
+      var t = 1.1 + (lastT - 1.1) * (k + 0.5) / extraN;
+      list.push([t, e[0], e[1], scaleCount(e[0], e[1], e[2], boost, tier, ch.idx), scaleOpts(e[3], gapMul)]);
+    }
+    list.sort(function (a, b) { return a[0] - b[0]; });
+    var span = length - 2.2 - 1.0;
+    for (k = 0; k < list.length; k++) {
+      list[k][0] = roundTo(1.0 + (list[k][0] - 1.1) * span / (lastT - 1.1), 2);
+      if (list[k][0] < 0.8) list[k][0] = 0.8;
+      if (list[k][0] > length - 1.2) list[k][0] = roundTo(length - 1.2, 2);
+    }
+    return list;
+  }
+
+  (function buildStages() {
+    for (var c = 0; c < CHAPTERS.length; c++) {
+      var ch = CHAPTERS[c];
+      SW.CHAPTERS.push({
+        idx: c, code: ch.code, name: ch.name, tag: ch.tag, theme: ch.theme, bgm: ch.bgm,
+        clearBonus: ch.clearBonus, roles: ch.roles, names: ch.names, midBoss: ch.midBoss, guardBoss: ch.guardBoss
+      });
+      for (var tier = 0; tier < 10; tier++) {
+        var i = c * 10 + tier;
+        var kind = tier === 9 ? 'chapter' : (tier === 4 ? 'mid' : 'guard');
+        var length = roundTo(32 + c * 2 + tier * 1.1, 1);
+        var waves = genWaves(ch, i, tier, length);
+        var boss = makeBoss(ch, i, tier, kind);
+        var total = 0, maxHeavy = 0;
+        for (var w = 0; w < waves.length; w++) {
+          total += waves[w][3];
+          if (waves[w][2] === 'c') maxHeavy += waves[w][3];
+        }
+        var hpMul = roundTo(1 + i * 0.07 + Math.pow(i / 49, 2) * 1.1, 3);
+        var spdMul = roundTo(1 + i * 0.006, 3);
+        var rateMul = roundTo(1 / (1 + i * 0.007), 3);
+        var dmgMul = roundTo(1 + i * 0.004, 3);
+        var kindLabel = kind === 'chapter' ? '챕터 보스' : (kind === 'mid' ? '중간보스' : '전초 구역');
+        SW.STAGES.push({
+          idx: i, no: pad2(i + 1), chapter: c, chapterStage: tier + 1, tier: tier,
+          code: ch.code, chapterName: ch.name, name: ch.names[tier],
+          tag: ch.tag + ' · ' + kindLabel,
+          theme: ch.theme, length: length,
+          clearBonus: Math.round(ch.clearBonus * (0.35 + tier * 0.075) * (1 + c * 0.2)),
+          roles: ch.roles, bgm: ch.bgm,
+          waves: waves, boss: boss,
+          hpMul: hpMul, spdMul: spdMul, rateMul: rateMul, dmgMul: dmgMul,
+          waveCount: waves.length, enemyTotal: total,
+          level: i + 1,
+          threat: Math.min(10, 1 + Math.floor(i / 5))   // 1~10 단계 위협도
+        });
+      }
+    }
+  })();
 
   /* 웨이브 이벤트 목록 생성 (t 오름차순) */
   SW.buildWaves = function (si) {
@@ -367,21 +557,22 @@
 
   /* ============================================================
    *  메인 스토리 영상 (오리지널 SF — 5편)
-   *  vid: media/story_<vid>.mp4 (빌드 시 data URI 내장), stage: 브리핑 연결 스테이지
+   *  vid: media/story_<vid>.mp4 (빌드 시 data URI 내장)
+   *  stage: 챕터 첫 스테이지 인덱스 (0, 10, 20, 30, 40 = STAGE 01, 11, 21, 31, 41) — chapter: 0~4
    *  caps: [초, 자막] — 영상 길이(open 12s / 전선 8s)에 맞춘 자막 타임라인
    * ============================================================ */
   SW.STORIES = [
     {
-      id: 'ep1', vid: 'story_00_opening', stage: 0, ep: 'EP.01', code: 'PROLOGUE · METRO SKYLINE', title: '궤도의 균열', dur: 12.0,
+      id: 'ep1', vid: 'story_00_opening', chapter: 0, stage: 0, ep: 'EP.01', code: 'PROLOGUE · METRO SKYLINE', title: '궤도의 균열', dur: 12.0,
       caps: [
         [0.2, '2142년. 수도권 상공에 정체불명의 보라색 균열이 열렸다.'],
         [3.6, '외계 하이브 함대 VEX — 첫 침공 편대가 도시를 삼키기 시작한다.'],
         [7.0, '방어군은 시험용 요격기 5기를 출격시킨다. 코드네임 — SKY WAR.']
       ],
-      brief: 'VEX 하이브 함대가 메트로 상공에 침입했다. 선도기 ARC-01을 비롯한 5기의 시험 비행선이 첫 출격에 나선다. 제1전선 METRO SKYLINE — 하이브 마더십 VEX-01을 격추하라.'
+      brief: 'VEX 하이브 함대가 메트로 상공에 침입했다. 선도기 ARC-01을 비롯한 5기의 시험 비행선이 첫 출격에 나선다. 제1전선 METRO SKYLINE — 10개 구역을 돌파해 하이브 마더십 VEX-01을 격추하라.'
     },
     {
-      id: 'ep2', vid: 'story_02_verdant', stage: 1, ep: 'EP.02', code: 'STAGE 02 · VERDANT VALLEY', title: '정글 요새 계곡', dur: 8.0,
+      id: 'ep2', vid: 'story_02_verdant', chapter: 1, stage: 10, ep: 'EP.02', code: 'STAGE 11 · VERDANT VALLEY', title: '정글 요새 계곡', dur: 8.0,
       caps: [
         [0.2, 'VEX의 잔존 함대는 정글 요새 계곡으로 후퇴했다.'],
         [2.9, '중장갑 돌격 군단 브루트 레전드가 계곡을 장악하고,'],
@@ -390,7 +581,7 @@
       brief: '제2전선 VERDANT VALLEY. 정글 계곡의 고대 요새에 자리 잡은 돌격 군단 BRUTE LEGION이 방어선을 밀어붙인다. 중장갑 목표에는 TITAN-05의 중화기가 유효하다. 보스 — 아이언몰 워로드.'
     },
     {
-      id: 'ep3', vid: 'story_03_orbital', stage: 2, ep: 'EP.03', code: 'STAGE 03 · ORBITAL FORTRESS', title: '궤도 요새', dur: 8.0,
+      id: 'ep3', vid: 'story_03_orbital', chapter: 2, stage: 20, ep: 'EP.03', code: 'STAGE 21 · ORBITAL FORTRESS', title: '궤도 요새', dur: 8.0,
       caps: [
         [0.2, '궤도 요새 오메가 코어가 행성을 향해 포문을 열었다.'],
         [2.9, '드론 함대가 오메가 릴레이로 지휘 체계를 연결한다.'],
@@ -399,7 +590,7 @@
       brief: '제3전선 ORBITAL FORTRESS. 궤도 요새 OMEGA CORE의 드론 함대가 지상을 포격한다. 회전하는 방어 고리를 돌파해 코어를 침묵시켜라.'
     },
     {
-      id: 'ep4', vid: 'story_04_aether', stage: 3, ep: 'EP.04', code: 'STAGE 04 · AETHER TEMPLE', title: '천공 신전', dur: 8.0,
+      id: 'ep4', vid: 'story_04_aether', chapter: 3, stage: 30, ep: 'EP.04', code: 'STAGE 31 · AETHER TEMPLE', title: '천공 신전', dur: 8.0,
       caps: [
         [0.2, '구름 위 천공 신전에 서리 함대가 나타났다.'],
         [2.9, '빛의 날개를 단 발키리 편대와 천공 장군 프로스트.'],
@@ -408,7 +599,7 @@
       brief: '제4전선 AETHER TEMPLE. 오로라와 폭풍이 감도는 천공 신전을 FROST VALKYRIE 함대가 지킨다. 천공 장군 프로스트를 격추하고 마지막 균열로 향하라.'
     },
     {
-      id: 'ep5', vid: 'story_05_infinity', stage: 4, ep: 'EP.05', code: 'FINAL · INFINITY FRONT', title: '인피니티 최종전', dur: 8.0,
+      id: 'ep5', vid: 'story_05_infinity', chapter: 4, stage: 40, ep: 'EP.05', code: 'FINAL · INFINITY FRONT', title: '인피니티 최종전', dur: 8.0,
       caps: [
         [0.2, '우주의 끝, 인피니티 전장에 초대형 전함이 모습을 드러냈다.'],
         [2.9, '타이탄 리바이어던 — 다섯 전선을 이끌던 함대의 심장.'],
@@ -417,8 +608,62 @@
       brief: '최종전선 INFINITY FRONT. 초대형 전함 TITAN LEVIATHAN이 균열 너머에서 모든 함대를 집결시켰다. 5기의 비행선, 모든 무기를 총동원해 최후의 결전을 치러라.'
     }
   ];
+  SW.chapterOf = function (stageIdx) { return Math.max(0, Math.min(4, Math.floor((stageIdx || 0) / 10))); };
   SW.storyForStage = function (si) {
-    for (var i = 0; i < SW.STORIES.length; i++) if (SW.STORIES[i].stage === si) return SW.STORIES[i];
+    var c = SW.chapterOf(si);
+    for (var i = 0; i < SW.STORIES.length; i++) if (SW.STORIES[i].chapter === c) return SW.STORIES[i];
     return SW.STORIES[0];
+  };
+  SW.storyIndexForStage = function (si) { return SW.chapterOf(si); };
+
+  /* ============================================================
+   *  초레어 3D 시네마틱 (필살기 사용 시 5% 확률) — 기체별 2종 × 5기 = 10종
+   *  "일반 플레이 = 정확히 5%" · QA 는 SW.cinematic.forceNext() 로 강제 발동
+   * ============================================================ */
+  SW.CINEMATICS = {
+    arc: [
+      { id: 'arc_orbital', kicker: 'ULTRA RARE · ARC-01', name: '오비탈 하이퍼 빔', sub: '궤도 하이퍼 빔 · 카메라 틸트', dur: 2.4, cam: 1 },
+      { id: 'arc_twinlance', kicker: 'ULTRA RARE · ARC-01', name: '트윈 랜스 크로스', sub: '사선 이중 관통 랜스', dur: 2.2, cam: 2 }
+    ],
+    aegis: [
+      { id: 'aegis_golddome', kicker: 'ULTRA RARE · AEGIS-02', name: '골든 트리플 돔', sub: '황금 3중 돔 · 절대 방어', dur: 2.4, cam: 1 },
+      { id: 'aegis_reflect', kicker: 'ULTRA RARE · AEGIS-02', name: '리플렉트 월', sub: '반사 편대 쇼크웨이브', dur: 2.2, cam: 2 }
+    ],
+    storm: [
+      { id: 'storm_vortex', kicker: 'ULTRA RARE · STORM-03', name: '뇌신 폭풍 소용돌이', sub: '초고압 번개 폭풍', dur: 2.6, cam: 1 },
+      { id: 'storm_judgement', kicker: 'ULTRA RARE · STORM-03', name: '천둥의 심판', sub: '연쇄 대낙뢰', dur: 2.4, cam: 2 }
+    ],
+    vibra: [
+      { id: 'vibra_shadow5', kicker: 'ULTRA RARE · VIBRA-04', name: '섀도우 파이브', sub: '스텔스 분신 5기 일제 사격', dur: 2.4, cam: 1 },
+      { id: 'vibra_dimension', kicker: 'ULTRA RARE · VIBRA-04', name: '디멘션 웨이브', sub: '차원 절단 충격파', dur: 2.4, cam: 2 }
+    ],
+    titan: [
+      { id: 'titan_orbital', kicker: 'ULTRA RARE · TITAN-05', name: '위성 궤도 포격', sub: '궤도 위성 6연 폭격', dur: 2.6, cam: 1 },
+      { id: 'titan_quad', kicker: 'ULTRA RARE · TITAN-05', name: '오버드라이브 쿼드', sub: '4발 초중포 일제 사격', dur: 2.4, cam: 2 }
+    ]
+  };
+  SW.cinematic = {
+    chance: 0.05, forceArmed: false, forceIdx: -1,
+    rolls: 0, triggers: 0, byShip: {}, last: null,
+    /* 기체의 시네마틱 1종을 확률로 뽑는다 — 5% 미달이면 null */
+    roll: function (shipId) {
+      this.rolls++;
+      var hit = false;
+      if (this.forceArmed) { hit = true; this.forceArmed = false; }
+      else if (this.chance > 0 && Math.random() < this.chance) hit = true;
+      if (!hit) return null;
+      var list = SW.CINEMATICS[shipId] || SW.CINEMATICS.arc;
+      var idx = this.forceIdx >= 0 ? (this.forceIdx % list.length) : Math.floor(Math.random() * list.length);
+      this.forceIdx = -1;
+      var cin = list[idx];
+      this.triggers++; this.byShip[shipId] = (this.byShip[shipId] || 0) + 1; this.last = cin.id;
+      return cin;
+    },
+    forceNext: function (idx) { this.forceArmed = true; this.forceIdx = idx == null ? -1 : idx; return true; },
+    resetStats: function () { this.rolls = 0; this.triggers = 0; this.byShip = {}; this.last = null; },
+    state: function () {
+      return { chance: this.chance, rolls: this.rolls, triggers: this.triggers, byShip: this.byShip, last: this.last, forceArmed: this.forceArmed,
+        kinds: Object.keys(SW.CINEMATICS).reduce(function (o, k) { o[k] = SW.CINEMATICS[k].length; return o; }, {}) };
+    }
   };
 })();

@@ -16,7 +16,8 @@
     bgRoot: null, world: null, bgLayers: [], clouds: [], stars: null,
     player: null, shipId: null, bossH: null,
     enemyTpl: {}, wingMeshes: [], shieldMesh: null, shieldRing: null,
-    tplCache: {}, envTex: null, pDyn: null, bossDyn: null, wingFx: []
+    tplCache: {}, envTex: null, pDyn: null, bossDyn: null, wingFx: [],
+    fxRoot: null, fxList: [], fxStats: { count: 0, kinds: {} }, cineCam: null
   };
 
   /* ---------------- 머티리얼 / 지오메트리 헬퍼 ---------------- */
@@ -853,6 +854,7 @@
 
     g.bgRoot = new T.Group(); g.scene.add(g.bgRoot);
     g.world = new T.Group(); g.scene.add(g.world);
+    g.fxRoot = new T.Group(); g.scene.add(g.fxRoot);
 
     canvas.addEventListener('webglcontextlost', function (ev) {
       try { ev.preventDefault(); } catch (e) { }
@@ -1009,6 +1011,7 @@
       if (g.wingMeshes.indexOf(ch) >= 0) { ch.visible = false; continue; }
       g.world.remove(ch);
     }
+    g.fxClear();
     if (g.player && g.shipId === shipDef.id) return;
     if (g.player) { g.world.remove(g.player); g.player = null; g.pDyn = null; }
     g.shipId = shipDef.id;
@@ -1059,8 +1062,13 @@
   g.addBoss = function (b) {
     if (!g.world) return;
     if (g.bossH) { g.world.remove(g.bossH); g.bossH = null; g.bossDyn = null; }
-    var grp = buildBoss(b.stageIdx);
+    /* 50스테이지: 모델은 챕터(전선) 기준 0~4 — 중간보스·수호기도 같은 챕터 모델을 축소해 사용 */
+    var chIdx = (b.def && b.def.chapter != null) ? b.def.chapter : Math.floor((b.stageIdx || 0) / 10);
+    var grp = buildBoss(chIdx);
+    var sc = (b.def && b.def.scale) ? b.def.scale : 1;
+    grp.userData.bossScale = sc;
     grp.position.set(b.x, b.y, 0);
+    grp.scale.setScalar(sc);
     g.world.add(grp);
     g.bossH = grp;
     g.bossDyn = collectDyn(grp);
@@ -1137,7 +1145,7 @@
         g.player.rotation.z = -p.bank;
         g.player.rotation.y = -p.bank * 0.55;
         g.player.rotation.x = 0.05 * (p.thrust || 0);
-        if (p.inv > 0 && !p.ultOn && Math.floor(now * 18) % 2 === 0) g.player.visible = false;
+        if (p.inv > 0 && !p.ultOn && !(p.guardT > 0) && Math.floor(now * 18) % 2 === 0) g.player.visible = false;
         animFlames(fx, dt, now, 0.62 + 0.46 * (p.thrust || 0), 0);
         animRotors(fx, dt, 0.8 + 0.5 * (p.thrust || 0));
         animRings(fx, dt, p.ultOn ? 2.6 : 1);
@@ -1214,7 +1222,7 @@
       g.bossH.visible = true;
       g.bossH.position.set(b.x, b.y, 0);
       var bs = 1 + Math.max(0, b.hitT) * 1.1;
-      g.bossH.scale.setScalar(bs);
+      g.bossH.scale.setScalar(bs * (g.bossH.userData.bossScale || 1));
       var enr = b.enraged ? 2.0 : 1;
       var bfx = g.bossDyn;
       if (bfx) {
@@ -1228,14 +1236,154 @@
       else { g.bossH.rotation.z = Math.sin(now * 0.9) * 0.03; }
     }
 
+    /* --- 3D 필살기 연출(fxPlay) 갱신 --- */
+    fxUpdate(dt, now);
+
     /* --- 카메라 셰이크 --- */
     var shk = (G && G.shake) ? G.shake : 0;
     if (shk > 0.02) {
       g.camera.position.x = Math.sin(SW.now() * 0.09) * shk * 0.32;
       g.camera.position.y = Math.cos(SW.now() * 0.11) * shk * 0.32;
     } else { g.camera.position.x = 0; g.camera.position.y = 0; }
+    /* --- 초레어 시네마틱 카메라: 줌인 + 3D 틸트(롤) + FOV 펀치 --- */
+    if (g.cineCam) {
+      var cc = g.cineCam;
+      cc.t += dt;
+      var ck = Math.min(1, cc.t / cc.dur);
+      if (ck >= 1) {
+        g.cineCam = null;
+        g.camera.fov = g.fov; g.camera.updateProjectionMatrix();
+        g.camera.position.set(0, 0, g.camDist);
+        g.camera.rotation.set(0, 0, 0);
+      } else {
+        var env = Math.sin(ck * Math.PI);
+        var cst = cc.style || 1;
+        var dir = (cst % 2) ? 1 : -1;
+        g.camera.position.z = g.camDist * (1 - (0.15 + 0.04 * cst) * env);
+        g.camera.position.x += Math.sin(cc.t * 5.2) * 1.8 * env;
+        g.camera.position.y += (G && G.player ? G.player.y * 0.16 : 0) * env;
+        g.camera.fov = g.fov - (4 + cst) * env;
+        g.camera.updateProjectionMatrix();
+        g.camera.lookAt(0, 0, 0);
+        g.camera.rotation.z += dir * (0.09 + 0.02 * cst) * env;      /* 3D 틸트 */
+      }
+    } else if (g.camera.position.z !== g.camDist) {
+      g.camera.position.z = g.camDist;
+      g.camera.rotation.z = 0;
+      g.camera.fov = g.fov; g.camera.updateProjectionMatrix();
+    }
 
     try { g.renderer.render(g.scene, g.camera); } catch (e3) { }
+  };
+
+  /* ============================================================
+   *  필살기 3D 연출 (fxPlay) — 원·빔·돔·섬광·번개
+   *   game.js → SW.g3.fxPlay(kind, {x,y,r0,r1,r,dur,w,len,color,follow,x1,y1,x2,y2})
+   *   kind: 'ring' | 'beam' | 'dome' | 'flash' | 'bolt'
+   * ============================================================ */
+  function fxMat(color, op) {
+    return new T.MeshBasicMaterial({
+      color: color, transparent: true, opacity: op, blending: T.AdditiveBlending,
+      depthWrite: false, side: T.DoubleSide, toneMapped: false, fog: false
+    });
+  }
+  g.fxClear = function () {
+    if (!g.fxRoot) { g.fxList.length = 0; return; }
+    for (var i = 0; i < g.fxList.length; i++) {
+      var f = g.fxList[i];
+      if (f.obj.parent) f.obj.parent.remove(f.obj);
+      if (f.obj.geometry) f.obj.geometry.dispose();
+      if (f.obj.material) f.obj.material.dispose();
+    }
+    g.fxList.length = 0;
+  };
+  g.fxPlay = function (kind, o) {
+    if (g.mode !== '3d' || !g.fxRoot || !T) return null;
+    o = o || {};
+    var color = o.color != null ? o.color : 0xffd166;
+    var dur = o.dur || 0.6;
+    if (g.fxList.length > 40) { /* 폭주 방지 */ var old = g.fxList.shift(); if (old.obj.parent) old.obj.parent.remove(old.obj); if (old.obj.geometry) old.obj.geometry.dispose(); if (old.obj.material) old.obj.material.dispose(); }
+    var m, u = { k: kind };
+    if (kind === 'ring') {
+      u.r0 = o.r0 != null ? o.r0 : 2; u.r1 = o.r1 != null ? o.r1 : 20;
+      m = new T.Mesh(new T.RingGeometry(0.8, 1.0, 48), fxMat(color, 0.9));
+      m.position.set(o.x || 0, o.y || 0, 1.2);
+      m.scale.setScalar(u.r0);
+    } else if (kind === 'beam') {
+      u.w = o.w || 2.4;
+      m = new T.Mesh(new T.CylinderGeometry(1, 1, 1, 14, 1, true), fxMat(color, 0.7));
+      var len = o.len || 110;
+      m.scale.set(u.w, len, u.w * 0.4);
+      m.position.set(o.x || 0, (o.y || 0) + len / 2, 1.0);
+    } else if (kind === 'dome') {
+      u.r = o.r || 6; u.follow = !!o.follow;
+      m = new T.Mesh(new T.SphereGeometry(1, 18, 12), fxMat(color, 0.26));
+      m.scale.setScalar(u.r);
+      m.position.set(o.x || 0, o.y || 0, 0.6);
+    } else if (kind === 'bolt') {
+      var dx = (o.x2 || 0) - (o.x1 || 0), dy = (o.y2 || 0) - (o.y1 || 0);
+      var L = Math.sqrt(dx * dx + dy * dy) || 1;
+      u.w = o.w || 0.5;
+      m = new T.Mesh(new T.CylinderGeometry(1, 1, 1, 6, 1, true), fxMat(color, 0.85));
+      m.scale.set(u.w, L, u.w);
+      m.position.set((o.x1 || 0) + dx / 2, (o.y1 || 0) + dy / 2, 1.1);
+      m.rotation.z = -Math.atan2(dx, dy);
+    } else { /* flash */
+      u.r = o.r || 2;
+      m = new T.Mesh(new T.SphereGeometry(1, 12, 8), fxMat(color, 0.8));
+      m.scale.setScalar(u.r);
+      m.position.set(o.x || 0, o.y || 0, 0.9);
+    }
+    m.userData.fx = u;
+    g.fxRoot.add(m);
+    g.fxList.push({ obj: m, kind: kind, t: 0, dur: dur, o: o, u: u });
+    g.fxStats.count++;
+    g.fxStats.kinds[kind] = (g.fxStats.kinds[kind] || 0) + 1;
+    return m;
+  };
+  function fxUpdate(dt, now) {
+    for (var i = g.fxList.length - 1; i >= 0; i--) {
+      var f = g.fxList[i];
+      f.t += dt;
+      var k = Math.min(1, f.t / f.dur), obj = f.obj, u = f.u;
+      if (f.kind === 'ring') {
+        var r = u.r0 + (u.r1 - u.r0) * SW.easeOut(k);
+        obj.scale.setScalar(r);
+        obj.material.opacity = 0.9 * (1 - k * k);
+      } else if (f.kind === 'beam') {
+        var pulse = 1 + 0.14 * Math.sin(now * 46);
+        obj.scale.x = u.w * pulse; obj.scale.z = u.w * 0.4 * pulse;
+        obj.material.opacity = 0.7 * (k < 0.15 ? k / 0.15 : (1 - (k - 0.15) / 0.85));
+      } else if (f.kind === 'dome') {
+        if (u.follow && SW.game && SW.game.G && SW.game.G.player) obj.position.set(SW.game.G.player.x, SW.game.G.player.y, 0.6);
+        obj.scale.setScalar(u.r * (1 + 0.04 * Math.sin(now * 7)));
+        obj.material.opacity = 0.26 * (k < 0.08 ? k / 0.08 : (k > 0.85 ? (1 - k) / 0.15 : 1));
+      } else if (f.kind === 'bolt') {
+        obj.material.opacity = 0.85 * (1 - k);
+      } else {
+        obj.scale.setScalar(u.r * (1 + 0.7 * k));
+        obj.material.opacity = 0.8 * (1 - k);
+      }
+      if (f.t >= f.dur) {
+        if (obj.parent) obj.parent.remove(obj);
+        if (obj.geometry) obj.geometry.dispose();
+        if (obj.material) obj.material.dispose();
+        g.fxList.splice(i, 1);
+      }
+    }
+  }
+  g.debugFx = function () {
+    return { count: g.fxStats.count, active: g.fxList.length, kinds: (function () { var o = {}; for (var k in g.fxStats.kinds) o[k] = g.fxStats.kinds[k]; return o; })() };
+  };
+
+  /* 초레어 시네마틱 카메라 — game.js triggerCinematic → startCineCam(dur, style) */
+  g.startCineCam = function (dur, style) {
+    g.cineCam = { t: 0, dur: Math.max(0.6, dur || 2.4), style: style || 1 };
+    return true;
+  };
+  g.debugCam = function () {
+    return g.cineCam ? { active: true, t: +g.cineCam.t.toFixed(2), dur: g.cineCam.dur, z: +g.camera.position.z.toFixed(1), roll: +g.camera.rotation.z.toFixed(3), fov: +g.camera.fov.toFixed(1) }
+      : { active: false, z: +g.camera.position.z.toFixed(1), roll: 0, fov: +g.camera.fov.toFixed(1) };
   };
 
   /* 테스트/폴백용: 강제로 WebGL 컨텍스트를 잃게 한다 */

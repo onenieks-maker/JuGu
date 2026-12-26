@@ -57,6 +57,7 @@
     drawShocks(ctx, G, s, cx, cy);
     drawBeams(ctx, G, s, cx, cy);
     drawChains(ctx, G, s, cx, cy);
+    drawAuras(ctx, G, s, cx, cy);
     drawPBullets(ctx, G, s, cx, cy);
     drawEBullets(ctx, G, s, cx, cy);
     drawItems(ctx, G, s, cx, cy);
@@ -370,6 +371,35 @@
   /* ============================================================
    *  아이템 · 플로팅 텍스트
    * ============================================================ */
+  /* ============================================================
+   *  플레이어 지원 버프 오라 (가드 돔 · 아이언 월 · 애프터버너)
+   * ============================================================ */
+  function drawAuras(ctx, G, s, cx, cy) {
+    var p = G.player; if (!p || !p.alive) return;
+    var px = cx + p.x * s, py = cy - p.y * s;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    if (p.guardT > 0) {
+      var col = G.ship.id === 'vibra' ? '#b06bff' : '#7fe0ff';
+      ctx.globalAlpha = 0.55 * (0.72 + 0.28 * Math.sin(g2.t * 8));
+      ctx.strokeStyle = col; ctx.lineWidth = Math.max(1.5, s * 0.28);
+      ctx.beginPath(); ctx.arc(px, py, 8.0 * s, 0, TAU); ctx.stroke();
+      ctx.globalAlpha = 0.16; ctx.fillStyle = col;
+      ctx.beginPath(); ctx.arc(px, py, 8.0 * s, 0, TAU); ctx.fill();
+    }
+    if (p.fortT > 0) {
+      ctx.globalAlpha = 0.5;
+      ctx.strokeStyle = '#ffb347'; ctx.lineWidth = Math.max(1.5, s * 0.26);
+      ctx.beginPath(); ctx.arc(px, py, 6.4 * s, 0, TAU); ctx.stroke();
+    }
+    if (p.boostT > 0) {
+      ctx.globalAlpha = 0.42 + 0.2 * Math.sin(g2.t * 16);
+      ctx.strokeStyle = '#7dff8a'; ctx.lineWidth = Math.max(1.5, s * 0.22);
+      ctx.beginPath(); ctx.arc(px, py, 4.2 * s, 0, TAU); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   function drawItems(ctx, G, s, cx, cy) {
     var arr = G.items, i;
     for (i = 0; i < arr.length; i++) {
@@ -489,7 +519,8 @@
     /* 보스 */
     if (G.boss && !G.boss.gone) {
       var b = G.boss, bx = cx + b.x * s, by = cy - b.y * s;
-      var col = BOSS_COL[b.stageIdx] || BOSS_COL[0];
+      var chIdx = (b.def && b.def.chapter != null) ? b.def.chapter : Math.floor((b.stageIdx || 0) / 10);
+      var col = BOSS_COL[chIdx] || BOSS_COL[0];
       var rx = b.rx * s, ry = b.ry * s;
       ctx.save();
       ctx.translate(bx, by);
@@ -551,7 +582,7 @@
     }
     /* 플레이어 */
     if (p) {
-      var blink = p.inv > 0 && !p.ultOn && Math.floor(g2.t * 18) % 2 === 0;
+      var blink = p.inv > 0 && !p.ultOn && !(p.guardT > 0) && Math.floor(g2.t * 18) % 2 === 0;
       if (!blink) {
         var px = cx + p.x * s, py = cy - p.y * s;
         ctx.save(); ctx.translate(px, py); ctx.rotate(-p.bank);

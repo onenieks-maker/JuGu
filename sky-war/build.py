@@ -19,8 +19,8 @@ MEDIA = os.path.join(ROOT, 'media')
 OUT = os.path.join(ROOT, 'index.html')
 THREE = os.path.join(ROOT, 'vendor', 'three.min.js')
 
-# 로드 순서: 상수/유틸 → 데이터 → 아트 → 오디오 → 3D → 2D → 게임 → UI
-ORDER = ['core.js', 'data.js', 'art.js', 'audio.js', 'gfx3d.js', 'gfx2d.js', 'game.js', 'ui.js']
+# 로드 순서: 상수/유틸 → 데이터 → 아트 → 오디오 → 멀티플레이 어댑터 → 3D → 2D → 게임 → UI
+ORDER = ['core.js', 'data.js', 'art.js', 'audio.js', 'net.js', 'gfx3d.js', 'gfx2d.js', 'game.js', 'ui.js']
 
 
 def read(path):
