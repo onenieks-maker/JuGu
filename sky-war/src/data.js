@@ -5,7 +5,10 @@
 
   /* ============================================================
    *  플레이어 기체 5종 (오리지널 코드네임 — 상표/저작권 침해 없음)
-   *  필살기 3종: [0] 전술 특수기(TACTICAL, 쿨다운) · [1] 지원기(SUPPORT, 쿨다운) · [2] 초필살기 오버드라이브(게이지 100%)
+   *  필살기 3종 — 세 버튼의 역할을 완전히 분리한다.
+   *   · [0] 전술(TAC, 쿨다운): 전술 EMP(적탄 전체 소거 + 적 사격 봉쇄) + 슬로우 모션 + 정밀 유도 미사일 일제 사격
+   *   · [1] 지원(SUP, 쿨다운): 드론 편대 4기 소환(지속 편대 사격) + HULL 일부 회복 + 방어막 전개
+   *   · [2] 초필살기 오버드라이브(ULT, 게이지 100%): 기체별 시그니처 대형 궁극기 (5% 초레어 3D 시네마틱 유지)
    * ============================================================ */
   SW.SHIPS = [
     {
@@ -15,10 +18,10 @@
       stats: { atk: 4, rate: 3, hull: 3, spd: 4, ult: 4 },
       mainName: '트윈 펄스 캐논', subName: '스마트 마이크로 미사일', ultName: '오버드라이브 비전',
       desc: '균형형 선도기. 빠른 에너지 펄스와 유도 미사일로 모든 전선에 대응한다.',
-      ultDesc: '2.8초간 전방으로 초고출력 관통 빔을 발사한다. 빔에 닿는 적탄은 소멸한다.',
+      ultDesc: '2.8초간 화면을 가로지르는 초대형 궤도 레이저가 좌우로 스윕한다. 닿는 적과 적탄을 모두 소거한다.',
       specials: [
-        { slot: 1, role: 'TAC', kind: 'beam', name: '랜스 버스트', cd: 9, color: '#ffe08a', desc: '전방으로 1.2초 관통 레이저를 발사한다. 레이저에 닿는 적탄은 소멸한다.' },
-        { slot: 2, role: 'SUP', kind: 'boost', name: '애프터버너', cd: 14, color: '#7dff8a', desc: '6초간 이동 속도 1.6배 · 연사 속도 1.35배.' }
+        { slot: 1, role: 'TAC', kind: 'tac_emp', name: '전술 EMP · 프리시전 살보', cd: 9, color: '#ffc24a', desc: '전술 EMP로 적탄을 전부 소거하고 적 사격을 봉쇄, 1.4초 슬로우 모션. 10발의 정밀 유도 미사일이 적을 추격한다.' },
+        { slot: 2, role: 'SUP', kind: 'sup_drone', name: '지원 편대 · 스트라이크 윙', cd: 14, color: '#7dff8a', desc: '스트라이크 편대기 4기를 9초간 소환해 편대 사격한다. HULL +20 · 방어막 +1.' }
       ],
       unlock: {}, unlockText: '기본 지급'
     },
@@ -29,10 +32,10 @@
       stats: { atk: 3, rate: 2, hull: 4, spd: 3, ult: 4 },
       mainName: '실드 디스크 팬', subName: '리턴 실드', ultName: '이지스 노바',
       desc: '원형 실드를 부채꼴로 발사한다. 방어막이 적탄을 소거하고 한 번의 피격을 막는다.',
-      ultDesc: '3중 확산 방패 충격파로 적탄을 소거하고 큰 피해를 준다. 4초간 무적 방어막.',
+      ultDesc: '3중 확산 방패 충격파 + 2.4초간 전화면 플라즈마 폭격. 4.4초간 무적 방어막.',
       specials: [
-        { slot: 1, role: 'TAC', kind: 'nova', name: '디스크 노바', cd: 10, color: '#7fe0ff', desc: '전방위 실드 디스크 폭풍과 확산 충격파로 적탄을 쓸어낸다.' },
-        { slot: 2, role: 'SUP', kind: 'guard', name: '이지스 돔', cd: 15, color: '#9feaff', desc: '4초간 무적 실드 돔 — 반경 내로 들어오는 적탄을 지속 소거한다.' }
+        { slot: 1, role: 'TAC', kind: 'tac_emp', name: '전술 EMP · 디스크 살보', cd: 10, color: '#7fe0ff', desc: '전술 EMP로 적탄을 전부 소거하고 적 사격을 2초 봉쇄, 1.4초 슬로우 모션. 8발의 유도 실드 디스크가 적을 추격한다.' },
+        { slot: 2, role: 'SUP', kind: 'sup_drone', name: '지원 편대 · 이지스 가디언', cd: 15, color: '#9feaff', desc: '가디언 드론 4기를 9초간 소환해 편대 사격한다. HULL +25 · 방어막 +1 · 3초 가디언 필드.' }
       ],
       unlock: { stage: 0, score: 15000 }, unlockText: 'STAGE 01 클리어 또는 누적 15,000점'
     },
@@ -43,10 +46,10 @@
       stats: { atk: 5, rate: 2, hull: 2, spd: 3, ult: 5 },
       mainName: '아크 해머 캐논', subName: '체인 썬더', ultName: '묠니르 폭풍',
       desc: '느리지만 무거운 번개탄이 적을 관통해 주변 적에게 연쇄 번개를 튕긴다.',
-      ultDesc: '2.8초간 적과 보스에게 22연속 낙뢰를 내리꽂는다.',
+      ultDesc: '2.8초간 적과 보스를 추격하는 22연속 연쇄 낙뢰 폭풍을 내리꽂는다.',
       specials: [
-        { slot: 1, role: 'TAC', kind: 'chain', name: '체인 템페스트', cd: 9, color: '#8ff0ff', desc: '최대 8기의 적에게 피해 45의 연쇄 번개를 한꺼번에 내리친다.' },
-        { slot: 2, role: 'SUP', kind: 'emp', name: 'EMP 서지', cd: 16, color: '#c8fbff', desc: '화면의 모든 적탄을 소거하고 3초간 적·보스의 사격을 봉쇄한다.' }
+        { slot: 1, role: 'TAC', kind: 'tac_emp', name: '전술 EMP · 체인 살보', cd: 9, color: '#8ff0ff', desc: '전술 EMP로 적탄을 전부 소거하고 적 사격을 2.2초 봉쇄, 1.4초 슬로우 모션. 8발의 유도 번개가 연쇄로 튕긴다.' },
+        { slot: 2, role: 'SUP', kind: 'sup_drone', name: '지원 편대 · 테슬라 드론', cd: 16, color: '#c8fbff', desc: '테슬라 드론 4기를 8초간 소환해 연쇄 번개를 쏜다. HULL +18 · 방어막 +1.' }
       ],
       unlock: { stage: 1, score: 45000 }, unlockText: 'STAGE 02 클리어 또는 누적 45,000점'
     },
@@ -57,10 +60,10 @@
       stats: { atk: 3, rate: 5, hull: 2, spd: 5, ult: 4 },
       mainName: '비브라늄 게틀링', subName: '소닉 쇼크웨이브', ultName: '팬서 러시',
       desc: '최고 속도의 스텔스 기체. 가공할 연사력과 주기적인 충격파로 적탄을 쓸어낸다.',
-      ultDesc: '3.2초간 시간이 느려지고 연사 속도가 2배가 되며 충격파가 방출된다.',
+      ultDesc: '3.2초간 시간이 느려지고 초고속 분신이 적을 연쇄 참격한다. 연사 속도 2배.',
       specials: [
-        { slot: 1, role: 'TAC', kind: 'rush', name: '소닉 레이브', cd: 8, color: '#39f3c8', desc: '3연 충격파를 방출하고 1.6초간 연사 속도가 1.8배가 된다.' },
-        { slot: 2, role: 'SUP', kind: 'cloak', name: '페이즈 클로크', cd: 14, color: '#b06bff', desc: '3초간 무적 은폐 상태가 되고 시간이 느려진다(적탄 32% 속도).' }
+        { slot: 1, role: 'TAC', kind: 'tac_emp', name: '전술 EMP · 소닉 살보', cd: 8, color: '#39f3c8', desc: '전술 EMP로 적탄을 전부 소거하고 적 사격을 봉쇄, 1.9초 슬로우 모션. 12발의 유도 소닉 다트가 적을 추격한다.' },
+        { slot: 2, role: 'SUP', kind: 'sup_drone', name: '지원 편대 · 팬텀 드론', cd: 14, color: '#b06bff', desc: '팬텀 드론 4기를 8초간 소환해 고속 편대 사격한다. HULL +18 · 방어막 +1.' }
       ],
       unlock: { stage: 2, score: 90000 }, unlockText: 'STAGE 03 클리어 또는 누적 90,000점'
     },
@@ -71,10 +74,10 @@
       stats: { atk: 5, rate: 1, hull: 5, spd: 2, ult: 5 },
       mainName: '헤비 모탈 캐논', subName: '트윈 로켓 포드', ultName: '타이탄 브레이커',
       desc: '중장갑 돌격함. 포탄이 폭발해 주변까지 피해를 주며 중장갑·보스에게 추가 피해를 준다.',
-      ultDesc: '전 화면을 휩쓰는 3연속 충격파. 보스와 중장갑에 1.8배 피해를 준다.',
+      ultDesc: '방어막을 두르고 3연속 중력파 충격으로 적을 끌어당겨 파괴한다. 중장갑에 1.6배.',
       specials: [
-        { slot: 1, role: 'TAC', kind: 'mortar', name: '모탈 배럿', cd: 11, color: '#ffb347', desc: '관통 중포 3발을 발사한다. 피해 90 · 폭발 범위 피해. 중장갑에 1.6배.' },
-        { slot: 2, role: 'SUP', kind: 'fortress', name: '아이언 월', cd: 16, color: '#ffd27a', desc: '4.5초간 받는 피해가 65% 감소하고 충격파로 주변 적탄을 소거한다.' }
+        { slot: 1, role: 'TAC', kind: 'tac_emp', name: '전술 EMP · 중포 살보', cd: 11, color: '#ffb347', desc: '전술 EMP로 적탄을 전부 소거하고 적 사격을 봉쇄, 1.2초 슬로우 모션. 6발의 중형 유도 로켓이 폭발한다.' },
+        { slot: 2, role: 'SUP', kind: 'sup_drone', name: '지원 편대 · 리페어 크루저', cd: 16, color: '#ffd27a', desc: '리페어 드론 4기를 10초간 소환해 중화기 편대 사격한다. HULL +30 · 방어막 +1 · 2.5초 피해 65% 감소.' }
       ],
       unlock: { stage: 3, score: 160000 }, unlockText: 'STAGE 04 클리어 또는 누적 160,000점'
     }

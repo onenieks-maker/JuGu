@@ -259,7 +259,9 @@
       '<div class="hd-wu">' +
       '<div><b>주무기</b> ' + d.mainName + '</div>' +
       '<div><b>보조</b> ' + d.subName + '</div>' +
-      '<div class="hd-ult"><b>궁극기</b> ' + d.ultName + ' — ' + d.ultDesc + '</div>' +
+      '<div class="hd-ult"><b class="spx-tag ult">필살</b> ' + d.ultName + ' — ' + d.ultDesc + '</div>' +
+      '<div class="hd-ult"><b class="spx-tag tac">전술</b> ' + d.specials[0].name + ' — ' + d.specials[0].desc + '</div>' +
+      '<div class="hd-ult"><b class="spx-tag sup">지원</b> ' + d.specials[1].name + ' — ' + d.specials[1].desc + '</div>' +
       '</div>' +
       (unlocked ? '' : '<div class="m-note" style="color:#ffb9c2;margin:0">해금 조건: ' + d.unlockText + '</div>');
     el.btnHgNext.disabled = !unlocked;
@@ -420,7 +422,7 @@
     if (hc.r1 !== r1) { el.btnSp1.classList.toggle('ready', r1); hc.r1 = r1; }
     setTxt(el.sp1Val, r1 ? 'READY' : String(Math.ceil(p.sp1)));
 
-    var active2 = (p.boostT > 0 || p.guardT > 0 || p.fortT > 0 || G.empT > 0);
+    var active2 = (p.droneT > 0 || p.guardT > 0 || p.fortT > 0);
     var cd2 = p.sp2Max > 0 ? p.sp2 / p.sp2Max : 0;
     var off2 = Math.round(270.18 * Math.max(0, Math.min(1, cd2)) * 10) / 10;
     if (hc.sp2Off !== off2) { el.sp2Ring.style.strokeDashoffset = String(off2); hc.sp2Off = off2; }
@@ -428,7 +430,7 @@
     if (hc.r2 !== r2) { el.btnSp2.classList.toggle('ready', r2); hc.r2 = r2; }
     if (hc.a2 !== active2) { el.btnSp2.classList.toggle('active', active2); hc.a2 = active2; }
     var v2;
-    if (active2) v2 = String(Math.ceil(Math.max(p.boostT, p.guardT, p.fortT, G.empT)));
+    if (active2) v2 = String(Math.ceil(Math.max(p.droneT || 0, p.guardT || 0, p.fortT || 0)));
     else v2 = r2 ? 'READY' : String(Math.ceil(p.sp2));
     setTxt(el.sp2Val, v2);
 
@@ -439,6 +441,7 @@
     var buff = '';
     if (p.shield > 0) buff += '<span class="pill shd">SHD ' + p.shield + '</span>';
     if (p.wingT > 0) buff += '<span class="pill wng">WING ' + Math.ceil(p.wingT) + '</span>';
+    if (p.droneT > 0) buff += '<span class="pill wng">DRONE ' + Math.ceil(p.droneT) + '</span>';
     if (hc.buff !== buff) { el.hBuff.innerHTML = buff; hc.buff = buff; }
 
     var b = G.boss, showBoss = !!(b && !b.gone && !b.entering);

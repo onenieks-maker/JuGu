@@ -3,7 +3,7 @@
   'use strict';
   var SW = window.SW = window.SW || {};
 
-  SW.VERSION = '0.4.0-50stage-3specials-profiles-1226';
+  SW.VERSION = '0.5.0-3specials-microvibe-1226';
   SW.TAU = Math.PI * 2;
   SW.VIEW_H = 100;                 // 화면 세로 = 100 월드 유닛 (가로는 화면 비율에 따라)
   SW.DEG = Math.PI / 180;
@@ -19,6 +19,25 @@
   SW.dist2 = function (ax, ay, bx, by) { var dx = ax - bx, dy = ay - by; return dx * dx + dy * dy; };
   SW.easeOut = function (t) { t = SW.clamp(t, 0, 1); return 1 - (1 - t) * (1 - t); };
   SW.now = function () { return (window.performance && performance.now) ? performance.now() : Date.now(); };
+
+  /* ============ 미세 진동 (햅틱) — 필살기 발동 시 짧고 약한 진동만 ============
+   * · navigator.vibrate 는 길거나 강한 패턴을 쓰지 않는다.
+   *   초필살기(ult) = [10, 18, 10] (총 38ms) · 전술(tac)/지원(sup) = 12ms 단발
+   * · 미지원 환경/차단된 경우 조용히 무시하고, QA 검증용 호출 기록을 남긴다.
+   * ===================================================================== */
+  SW.HAPTIC_PATTERNS = { ult: [10, 18, 10], tac: 12, sup: 12, cinematic: [10, 18, 10] };
+  SW.haptic = {
+    log: [],
+    micro: function (kind) {
+      var pattern = SW.HAPTIC_PATTERNS[kind] || 12;
+      var supported = (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function');
+      var rec = { t: Math.round(SW.now()), kind: kind || 'spec', pattern: pattern, supported: supported, ok: false };
+      if (supported) { try { rec.ok = navigator.vibrate(pattern) !== false; } catch (e) { rec.ok = false; } }
+      SW.haptic.log.push(rec);
+      if (SW.haptic.log.length > 32) SW.haptic.log.shift();
+      return rec;
+    }
+  };
 
   /* 날짜 문자열 (랭킹 기록용) */
   SW.stamp = function (d) {

@@ -297,54 +297,55 @@ def run_flow(pw, w, h, tag, dsf, touch, pre):
     check_triangle(tag, bx, 'ACTIVE')
     check(tag, '필살기 버튼 라벨(필살/전술/지원)', '필살' in bx['btnUlt']['txt'] and '전술' in bx['btnSp1']['txt'] and '지원' in bx['btnSp2']['txt'], (bx['btnUlt']['txt'], bx['btnSp1']['txt'], bx['btnSp2']['txt']))
     shot(page, pre + 'v4_07_combat_tri')
-    # 전술 특수기
+    # 전술 특수기 — 전술 EMP + 슬로우 모션 + 정밀 유도 미사일 살보 (v0.5 차별화)
     fx0 = page.evaluate('SW.g3.debugFx().count')
     page.click('#btnSp1'); page.wait_for_timeout(220)
     s = st(page)
     fx1 = page.evaluate('SW.g3.debugFx()')
-    check(tag, '전술 특수기 발동 — 쿨다운 · beam(ARC) · 3D FX', s['sp1'] > 0 and s['specCast']['tac'] == 1 and s['beams'] >= 1 and fx1['count'] > fx0, (s['sp1'], s['specCast'], s['beams'], fx1['count']))
+    homing = page.evaluate('SW.game.G.pbullets.filter(b => b.homing > 0).length')
+    check(tag, '전술 발동 — 쿨다운 · EMP(empT) · 슬로우(slowT) · 유도 미사일 살보 · 3D FX', s['sp1'] > 0 and s['specCast']['tac'] == 1 and s['empT'] > 0 and s['slowT'] > 0 and homing >= 8 and fx1['count'] > fx0, (s['sp1'], s['specCast'], s['empT'], s['slowT'], homing, fx1['count']))
     check(tag, '전술 버튼 쿨다운 표시(READY 해제 · 남은 초)', 'ready' not in page.get_attribute('#btnSp1', 'class') and page.inner_text('#sp1Val').isdigit(), (page.get_attribute('#btnSp1', 'class'), page.inner_text('#sp1Val')))
     shot(page, pre + 'v4_08_special_fired')
     page.evaluate('SW.debug.resetSpecials()'); page.wait_for_timeout(320)
     check(tag, '쿨다운 완료 → READY 복귀', 'ready' in page.get_attribute('#btnSp1', 'class') and page.inner_text('#sp1Val') == 'READY', page.inner_text('#sp1Val'))
-    # 지원기 (ARC boost)
+    # 지원기 — 드론 편대 4기 소환 + HULL 회복 + 방어막 (v0.5 차별화)
+    page.evaluate('SW.debug.setHp(50)'); page.wait_for_timeout(80)
     page.click('#btnSp2'); page.wait_for_timeout(220)
     s = st(page)
-    check(tag, '지원기(애프터버너) 발동 — boostT · 속도 1.6 · 연사 1.35 · active', s['boostT'] > 0 and s['boostSpd'] == 1.6 and s['boostRate'] == 1.35 and s['sp2'] > 0 and 'active' in page.get_attribute('#btnSp2', 'class'), (s['boostT'], s['boostSpd'], s['boostRate']))
-    # 초필살기 (게이지 100)
+    check(tag, '지원 발동 — 드론 편대 4기 · droneT · HULL 회복 · 방어막 · active', s['drones'] == 4 and s['droneT'] > 0 and s['hp'] > 50 and s['shield'] >= 1 and s['sp2'] > 0 and 'active' in page.get_attribute('#btnSp2', 'class'), (s['drones'], s['droneT'], s['hp'], s['shield'], s['sp2']))
+    # 초필살기 (게이지 100) — ARC 스윕 궤도 레이저
     page.evaluate('SW.debug.setUlt(100)'); page.wait_for_timeout(300)
     check(tag, '초필살기 게이지 100% → ready', 'ready' in page.get_attribute('#btnUlt', 'class') and page.inner_text('#ultPct') == '100%', (page.get_attribute('#btnUlt', 'class'), page.inner_text('#ultPct')))
     page.click('#btnUlt'); page.wait_for_timeout(250)
     s = st(page)
-    check(tag, '초필살기(오버드라이브) 발동 — ultOn · 게이지 소모 · pbeam', s['ultOn'] is True and s['ult'] < 100 and s['specCast']['ult'] == 1 and s['beams'] >= 1, (s['ultOn'], s['ult'], s['specCast'], s['beams']))
+    check(tag, '초필살기(오버드라이브 비전) 발동 — ultOn · 게이지 소모 · 스윕 pbeam', s['ultOn'] is True and s['ult'] < 100 and s['specCast']['ult'] == 1 and s['beams'] >= 1, (s['ultOn'], s['ult'], s['specCast'], s['beams']))
     # 5기 전수: 각 기체 3필살기 데이터 + 발동
     kinds = page.evaluate('SW.SHIPS.map(s => ({id: s.id, ult: s.ultName, sp: s.specials.map(x => x.kind), nm: s.specials.map(x => x.name), cd: s.specials.map(x => x.cd)}))')
     check(tag, '기체 5기 모두 필살기 3종(전술·지원·초필살기) 구성', len(kinds) == 5 and all(len(k['sp']) == 2 and all(k['sp']) and k['ult'] and k['cd'][0] > 0 and k['cd'][1] > 0 for k in kinds), kinds)
-    expect_sup = {'arc': 'boostT', 'aegis': 'guardT', 'storm': 'empT', 'vibra': 'guardT', 'titan': 'fortT'}
+    expect_sup = {'arc': 'droneT', 'aegis': 'guardT', 'storm': 'droneT', 'vibra': 'droneT', 'titan': 'fortT'}
     for ship in SHIPS:
         page.evaluate("(id) => { SW.ui.selShip = id; SW.ui.selStage = 0; SW.ui.selChapter = 0; SW.ui.doDeploy(); }", ship)
         page.wait_for_timeout(650)
-        page.evaluate("SW.debug.god(true); SW.debug.spawn('vex_dart', -4, 22); SW.debug.spawn('vex_dart', 0, 26); SW.debug.spawn('vex_dart', 4, 22); SW.debug.resetSpecials(); SW.debug.setUlt(100);")
+        page.evaluate("SW.debug.god(true); SW.debug.setHp(50); SW.debug.spawn('vex_dart', -4, 22); SW.debug.spawn('vex_dart', 0, 26); SW.debug.spawn('vex_dart', 4, 22); SW.debug.resetSpecials(); SW.debug.setUlt(100);")
         page.wait_for_timeout(160)
         fxA = page.evaluate('SW.g3.debugFx().count')
         page.click('#btnSp1'); page.wait_for_timeout(180)
         s1 = st(page)
-        fxB = page.evaluate('SW.g3.debugFx()')
+        fxA2 = page.evaluate('SW.g3.debugFx()')
         page.click('#btnSp2'); page.wait_for_timeout(180)
         s2 = st(page)
         page.click('#btnUlt'); page.wait_for_timeout(180)
         s3 = st(page)
-        ok1 = s1['specCast']['tac'] == 1 and s1['sp1'] > 0 and fxB['count'] > fxA
-        ok2 = s2['specCast']['sup'] == 1 and s2['sp2'] > 0 and (s2[expect_sup[ship]] > 0)
+        ok1 = s1['specCast']['tac'] == 1 and s1['sp1'] > 0 and s1['slowT'] > 0 and s1['empT'] > 0 and fxA2['count'] > fxA
+        ok2 = s2['specCast']['sup'] == 1 and s2['sp2'] > 0 and s2['drones'] == 4 and (s2[expect_sup[ship]] > 0)
         ok3 = s3['specCast']['ult'] == 1 and s3['ultOn'] is True
-        extra = ''
-        if ship == 'arc': ok1 = ok1 and s1['beams'] >= 1
-        if ship == 'aegis': ok1 = ok1 and s1['shocks'] >= 1
-        if ship == 'storm': ok1 = ok1 and (s1['chains'] >= 1 or s1['kills'] > 0)
-        if ship == 'vibra': ok2 = ok2 and s2['slowT'] > 0
-        if ship == 'titan': ok1 = ok1 and s1['pbullets'] >= 1
+        if ship == 'arc': ok3 = ok3 and s3['beams'] >= 1
+        if ship == 'aegis': ok3 = ok3 and s3['ultBomb'] >= 0 and s3['shocks'] >= 1
+        if ship == 'storm': ok3 = ok3 and (s3['chains'] >= 1 or s3['kills'] > 0)
+        if ship == 'vibra': ok3 = ok3 and s3['slowT'] > 0
+        if ship == 'titan': ok3 = ok3 and s3['ultWave'] >= 0 and s3['inv'] > 0
         check(tag, '기체 %s 필살기 3종 발동(전술·지원·초필살기) + 3D FX' % ship, ok1 and ok2 and ok3,
-              {'tac': s1['specCast']['tac'], 'sup': s2['specCast']['sup'], 'ult': s3['specCast']['ult'], 'supT': s2[expect_sup[ship]], 'fx': (fxA, fxB['count']), 'kinds': fxB['kinds']})
+              {'tac': s1['specCast']['tac'], 'sup': s2['specCast']['sup'], 'ult': s3['specCast']['ult'], 'drones': s2['drones'], 'supT': s2[expect_sup[ship]], 'fx': (fxA, fxA2['count']), 'kinds': fxA2['kinds']})
         page.evaluate('SW.debug.resetSpecials()')
     # 전투 복귀 기준(arc) 스크린샷은 이미 저장
 

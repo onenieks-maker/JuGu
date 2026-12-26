@@ -224,6 +224,9 @@ body{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .hd-wu{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:11.5px;color:#c9d6ea;line-height:1.4}
 .hd-wu b{color:var(--gold2);font-weight:700}
 .hd-ult{grid-column:1 / -1;font-size:11.5px;color:#c9d6ea;line-height:1.4}
+.hd-ult .spx-tag.ult{color:#c9a6ff}
+.hd-ult .spx-tag.tac{color:#ffd166}
+.hd-ult .spx-tag.sup{color:#7fe9ff}
 
 /* ===================== 작전 구역 선택 (50스테이지) ===================== */
 #scrStage{background:linear-gradient(180deg,rgba(3,6,14,.92),rgba(3,6,14,.86) 40%,rgba(3,6,14,.97))}

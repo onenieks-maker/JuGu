@@ -1,4 +1,4 @@
-# HEROES: SKY WAR — v0.4.0 (아케이드 슈팅 · 50스테이지 · 필살기 3종 🔺 · 초레어 3D 시네마틱 · 멀티 어댑터 · 5단계 Suno BGM)
+# HEROES: SKY WAR — v0.5.0 (아케이드 슈팅 · 50스테이지 · 필살기 3종 차별화 🔺 · 미세진동 · 초레어 3D 시네마틱 · 멀티 어댑터 · 5단계 Suno BGM)
 
 1942/1943 스타일의 **종스크롤 아케이드 슈팅**. `JuGu` 저장소 안에서 **독립 폴더**(`tmp/JuGu/sky-war/`)로만 작업한다.
 (`heroes/` · `jg-tube/` · `jg-beat/` · `index.html`(대문)은 건드리지 않는다)
@@ -28,12 +28,13 @@ sky-war/
     art.js              ← 절차적 캔버스 아트(하늘·원경·근경 5테마, 가로/세로 타일 랩, 구름, 글로우 스프라이트)
     audio.js            ← Web Audio 아케이드 SFX 합성 33종 + BGM 엔진(playBgm·크로스페이드·일시정지·토글·visibilitychange)
     net.js              ← 멀티플레이 확장 어댑터 SW.net(전송) · SW.multiplayer(로비·슬롯 4·동기화 이벤트·게임 루프 훅)
-    gfx3d.js            ← Three.js r160 2.5D + 3D 기체 고도화 + 필살기 3D 연출(fxPlay: ring/beam/dome/flash/bolt) + 초레어 시네마틱 카메라(줌·틸트·FOV)
-    gfx2d.js            ← 2D Canvas 오버레이(탄환·파티클·빔·체인·충격파·아이템·플로터) + WebGL 손실 시 전체 2D 폴백 렌더러
-    game.js             ← 시뮬레이션: 플레이어·자동연사·보조무기·윙맨·필살기 3종(전술/지원/초필살기)·편대·탄막·보스 AI(2페이즈)·아이템·충돌·클리어/게임오버·초레어 시네마틱(5%)
+    gfx3d.js            ← Three.js r160 2.5D + 3D 기체 고도화 + 필살기 3D 연출(fxPlay: ring/beam/dome/flash/bolt) + 지원 드론 3D 모델 + 미세진동 카메라 + 초레어 시네마틱 카메라(줌·틸트·FOV)
+    gfx2d.js            ← 2D Canvas 오버레이(탄환·파티클·빔·체인·충격파·아이템·플로터·미세진동·지원 드론) + WebGL 손실 시 전체 2D 폴백 렌더러
+    game.js             ← 시뮬레이션: 플레이어·자동연사·보조무기·윙맨·필살기 3종(필살/전술/지원 차별화)·지원 드론 편대·미세진동(microVibe)·탄막·보스 AI(2페이즈)·아이템·충돌·클리어/게임오버·초레어 시네마틱(5%)
     ui.js               ← 타이틀·격납고·50스테이지 작전 구역·HUD(🔺 필살기 3버튼)·모달·시네마·브리핑·멀티 로비 미리보기·인앱 히스토리 스택(뒤로가기)
   test/
     qa_v4.py            ← v0.4.0 종합 QA (PC·MO): 50스테이지/난이도/필살기 3종 🔺/5% 시네마틱/멀티 어댑터/폴백/세이브/뒤로가기
+    qa_specials.py      ← v0.5.0 필살기 3종 차별화 + 미세진동 QA (PC·MO): 필살(기체별 시그니처)/전술(EMP+슬로우+유도 살보)/지원(드론 편대+HULL 회복+방어막)/미세진동/폴백/스크린샷
     portal_mock.html    ← 뒤로가기 QA용 직전 페이지(포털) 목
     qa.py               ← 기존 종합 QA (PC 1280×800 / MO 390×844 / 5테마·5기체 / 2D 폴백 / 자연 진행) — 스토리 게이트 대응 패치
     qa_upgrade.py       ← 3단계 업그레이드 QA (스토리 영상·3D 기체·5단계 BGM·세이브 보존·2D 폴백·콘솔 오류 0) — PC/MO 각 66항목
@@ -127,7 +128,7 @@ cd tmp/JuGu/sky-war && python3 build.py     # → index.html (5.27MB, sha256 앞
 | 화면 드래그 (터치·마우스) | 기체 이동 (터치한 지점 기준 상대 이동 — 손가락에 기체가 가려지지 않음) |
 | WASD / 방향키 | 기체 이동 |
 | (자동) | 연사는 항상 켜짐. 보조무기는 아이템으로 획득 |
-| 필살기 버튼 3종 (🔺) | 위: 초필살기(게이지 100% · Space·Z) / 아래 왼쪽: 전술 특수기(쿨다운 · Q·1) / 아래 오른쪽: 지원기(쿨다운 · E·2) |
+| 필살기 버튼 3종 (🔺) | 위: **필살** — 기체별 시그니처 궁극기(게이지 100% · Space·Z) / 아래 왼쪽: **전술** — EMP+슬로우 모션+정밀 유도 미사일 살보(쿨다운 · Q·1) / 아래 오른쪽: **지원** — 드론 편대 4기+HULL 회복+방어막(쿨다운 · E·2) |
 | 상단 ‹ 버튼 | 직전 화면으로 복귀 (타이틀에서는 직전 페이지/대문) |
 | 일시정지 버튼 / P · Esc | 일시정지 (재개·재시작·기지로) |
 | 좌상단 ‹ / 시스템 뒤로가기 | 직전 화면으로 복귀 (플레이 중이면 일시정지 · 스토리 모달은 닫기) |
@@ -157,16 +158,69 @@ cd tmp/JuGu/sky-war && python3 build.py     # → index.html (5.27MB, sha256 앞
 - 프로필마다 점수·해금 기체·스테이지 클리어·설정(sfx/bgm)·선택 기체/스테이지가 완전히 분리된다. 전환 시 현재 프로필을 먼저 저장하고 새 프로필을 로드한다.
 - 검증: `qa_jugu_full_20261226/test_skywar_profiles.py` **PC 34/34 · MO 34/34 PASS** — 기존 `skw_save_v1` 원문 불변 승계, 3프로필 독립 키 분리, 새로고침 후 활성 프로필 유지, 인게임 전환(출격 종료→타이틀), 모달 전환.
 
+## v0.5.0 — 필살기 3종(필살 / 전술 / 지원) 차별화 + 발동 시 미세진동 (2026-12-26)
+
+사용자 요청 "스카이워 필살기 각각 다르게 구현하고 발동시 미세진동만 발현됐음 좋겠어" 반영. 세 버튼의 역할을 완전히 분리하고, 발동 순간의 화면 흔들림을 얕은 미세 진동(1.5~3px · 120~180ms)으로만 낸다.
+
+### 1) 버튼별 정체성 — 한눈에 "필살 / 전술 / 지원" 구분
+| 버튼 | 이름 | 입력·자원 | 핵심 메커니즘 | 색 |
+|---|---|---|---|---|
+| 위 `#btnUlt` | **필살** | 게이지 100% · Space/Z/3 | 기체별 시그니처 대형 궁극기 (5종 모두 메커니즘이 다름) | 보라/금 |
+| 아래 좌 `#btnSp1` | **전술** | 쿨다운 8~11s · Q/1 | **적탄 전체 소거(EMP) + 적 사격 봉쇄(1.5~2.2s) + 슬로우 모션(1.2~1.9s) + 정밀 유도 미사일 일제 사격** | 앰버 |
+| 아래 우 `#btnSp2` | **지원** | 쿨다운 14~16s · E/2 | **드론 편대 4기 소환(8~10초 지속 편대 사격) + HULL 일부 회복 + 방어막 +1** (+기체별 보호 필드) | 시안 |
+
+- HUD 버튼 title/aria-label 도 역할 설명으로 갱신(`필살 · 기체별 시그니처 궁극기`, `전술 · EMP + 슬로우 모션 + 유도 살보`, `지원 · 드론 편대 4기 + HULL 회복 + 방어막`). 격납고 상세의 `필살/전술/지원` 라벨은 색상으로 구분(보라/앰버/시안).
+- 지원 상태 표시: HUD 우상단 pill `DRONE n` + 지원 버튼 active(남은 시간) — 드론 편대 지속 동안 표시. `G.drones` · `p.droneT/droneN` 상태, `SW.debug.state()` 에 `drones/droneT/droneN/tremor/shake/calmT/ultBomb/ultWave` 추가.
+
+### 2) 필살(궁극기, `#btnUlt`) — 기체별 시그니처 대형 궁극기 (`src/game.js`, `src/data.js`)
+| 기체 | 이름 | v0.5.0 연출·타격 패턴 |
+|---|---|---|
+| ARC-01 아크 스트라이커 | 오버드라이브 비전 | **초대형 궤도 레이저 스윕** — 화면 전체 높이의 거대 빔(폭 7.2 · 판정 4.0)이 2.8초간 좌우로 쓸며 닿는 적·적탄을 소거(`beam.full/sweep`). 3D 이동 빔 + 스윕 지점 링/플래시 |
+| AEGIS-02 이지스 실드윙 | 이지스 노바 | 3중 확산 방패 충격파 + **2.4초 전화면 플라즈마 폭격 9연타**(0.22s 간격 · 60피해) + 4.4초 무적 방어막 |
+| STORM-03 스톰 브레이커 | 묠니르 폭풍 | **2.8초 22연속 추적 연쇄 낙뢰** — 적/보스를 추격해 착탄, 주변 적 2기에게 연쇄 번개가 튐. 3D 상단 낙뢰 볼트 + 충격 링 |
+| VIBRA-04 팬서 인터셉터 | 팬서 러시 | **초고속 분신 연쇄 참격** — 3.2초간 0.12초 간격으로 분신 참격선이 적을 추격(34피해 · 4.2 범위), 슬로우 모션 + 연사 2배 + 충격파 펄스 |
+| TITAN-05 타이탄 헤비 | 타이탄 브레이커 | **방어막(3D 돔) + 3연속 중력파 충격** — 78 범위 140피해(중장갑 1.6배) · 매 파동마다 적을 충격 중심으로 끌어당김(`gravityPull`) · 적탄 소거 |
+
+### 3) 전술(`#btnSp1`) — 전황 제어: 전술 EMP + 슬로우 모션 + 정밀 유도 미사일 살보
+- 공통: **적탄 전체 소거**(`clearBullets`) · **적 사격 봉쇄**(`empT`) · **슬로우 모션**(`slowT` · 적탄 32% 속도 + 2D 슬로우 비네트) · EMP 2D 충격파(피해 0) + 3D EMP 링·슬로우 필드 돔 · **정밀 유도 미사일 일제 사격**(`homing` 탄환).
+- 기체별 살보: ARC 10발 유도 미사일(16피해 · emp 1.5s · slow 1.4s) / AEGIS 8발 유도 실드 디스크(15 · emp 2.0s) / STORM 8발 유도 연쇄 번개(14 · chain 2 · emp 2.2s) / VIBRA 12발 유도 소닉 다트(10 · homing 7 · slow 1.9s) / TITAN 6발 중형 유도 로켓(28 · 폭발 4.5 · slow 1.2s).
+- 필살·지원과 완전히 분리: 드론을 소환하지 않고, 궁극기를 발동하지 않으며, HULL을 회복하지 않는다.
+
+### 4) 지원(`#btnSp2`) — 아군 편대: 드론 편대 4기 + HULL 회복 + 방어막
+- 공통: **드론 편대 4기 소환**(8~10초 · 주변을 선회하며 지속 편대 사격 — 자동연사와 별개로 계속 발사) · **HULL 일부 회복**(20~30) · **방어막 +1** · 2D/3D 등장 링·플래시.
+- 3D 드론 모델(`gfx3d.js buildDrone(style)`): 6각 포드 + 후퇴익 + 발광 코어 + 회전 로터/링 + 화염, 기체별 색(ARC 녹색 / AEGIS 시안 / STORM 하늘 / VIBRA 보라 / TITAN 앰버). `g.ensureDrones(n, style)` 풀 4기 재사용, `SW.g3.debugModel().drones/droneStyle` 로 검증. 2D 폴백에서도 드론 4기 표시.
+- 기체별: ARC 스트라이크 윙(HULL +20 · 9초) / AEGIS 이지스 가디언(+25 · 9초 · **3초 가디언 필드 guardT**) / STORM 테슬라 드론(+18 · 8초 · 연쇄 번개) / VIBRA 팬텀 드론(+18 · 8초 · 고속 연사) / TITAN 리페어 크루저(+30 · 10초 · **2.5초 피해 65% 감소 fortT**).
+
+### 5) 발동 시 미세진동만 (`src/core.js SW.haptic`, `src/game.js microVibe`, `src/gfx3d.js`, `src/gfx2d.js`)
+- **화면**: 대형 `G.shake` 대신 별도의 **`G.tremor`** — 진폭 **1.5~3px**(전술 2.0 · 지원 2.2 · 필살 2.6px) · 지속 **120~180ms**(전술 130 · 지원 140 · 필살 150ms) 짧은 감쇠. 3D 카메라는 px 진폭을 월드 단위로 환산(`2·camDist·tan(fov/2)/뷰포트높이`)해 좌우/상하 1px 미만~3px만 흔들고, 2D 캔버스(폴백·오버레이)는 같은 px 진폭으로 translate 한다. 실시간(tick)으로 감쇠해 슬로우모션·시네마틱 중에도 창 안에 끝난다.
+- **발동 순간의 `G.shake`(대형 흔들림)는 제거**했다: tryUlt/trySpecial/titan 파동/초레어 시네마틱(`rareBlast`·`triggerCinematic`)이 모두 `microVibe` 로 대체. 발동 후 1.1초~궁극기 지속시간 동안은 `G.calmT` 로 킬 셰이크 누적도 막는다(발동 직후 대량 격추로 화면이 흔들리지 않게).
+- **햅틱**: `SW.haptic.micro(kind)` → `navigator.vibrate` **짧고 약한 패턴만** — 초필살기 `[10, 18, 10]`(총 38ms) · 전술/지원 `12`(12ms 단발) · 시네마틱 `[10, 18, 10]`. 미지원/차단 환경은 조용히 무시, `SW.haptic.log` 에 호출 기록, `SW.debug.vibration()`/`SW.debug.clearVibeLog()` 테스트 훅.
+- 검증: `test/qa_specials.py` 가 발동 순간 `G.shake` 증가 ≤0.01 · `G.tremor` 진폭 1.5~3px/지속 0.12~0.18s · 3D 카메라 변위 ≤3.2px · `navigator.vibrate` 호출이 `12` 또는 `[10,18,10]` 뿐임을 실측(PC·MO 각 86항목 PASS).
+
+### 6) 보존 확인
+- 모바일 3버튼 즉발 터치(`pointerdown`/`touchstart` · 62px 히트 영역 · 120ms 디듀프) — `qa_jugu_full_20261226/test_skywar_touch.py` **16/16 PASS**
+- 지후·아빠·게스트 3-프로필 분리(`skw_save_v1` 승계) — `test_skywar_profiles.py` **PC 34/34 · MO 34/34 PASS**
+- 뒤로가기 스택 · 50스테이지 · Suno BGM 4곡 · 5% 초레어 3D 시네마틱(`SW.cinematic.chance = 0.05`) 그대로 — `qa_v4.py` **PC 131/131 · MO 131/131 PASS**
+
+### 7) v0.5.0 QA · 스크린샷
+- `python3 qa_specials.py all` → **PC 86/86 · MO 86/86 (총 172/172 PASS, FAIL 0)** (`qa_specials_result_pc.json` · `qa_specials_result_mo.json`)
+- `python3 qa_v4.py pc|mo` → **PC 131/131 · MO 131/131 (총 262/262 PASS)** (`qa_v4_result.json` 병합 · `_pc.json` · `_mo.json`)
+- `tools/ci/verify_site.py` → **PASS 235 · FAIL 0 · WARN 0**
+- 최종 빌드 `index.html` 5.38MB, **sha256 앞 12자리 `8b748f30550f`**
+- 확인 스크린샷(`test/shots/`): `pc_spec_tac_arc.png`(전술 EMP+유도 살보) · `pc_spec_sup_arc.png` / `mo_spec_sup_arc.png`(지원 드론 편대) · `pc_spec_ult_{arc,aegis,storm,vibra,titan}.png` · `mo_spec_ult_{arc,aegis,storm,vibra,titan}.png`(필살 5기) · `pc_spec_sup_titan.png` · `mo_spec_sup_titan.png` · `pc_spec_fallback_2d.png` · `mo_spec_fallback_2d.png`
+
 ## QA
 
 ```bash
 cd tmp/JuGu/sky-war/test
 python3 qa_v4.py all   # v0.4.0 종합 QA (PC·MO: 50스테이지·난이도·필살기 3종 🔺·5% 시네마틱·멀티 어댑터·폴백·세이브·뒤로가기)
+python3 qa_specials.py all  # v0.5.0 필살기 3종 차별화 + 미세진동 QA (PC·MO: 전술 EMP/슬로우/유도 살보 · 지원 드론/회복/방어막 · 필살 5기 시그니처 · 미세진동 · 2D 폴백)
 python3 qa_upgrade.py pc|mo|all   # 3단계(5스테이지 시절) 업그레이드 QA — 아카이브용, v0.4 UI 변경으로 일부 미대응
 python3 qa.py pc|mo|themes|fallback|full   # 1~2단계(5스테이지 시절) QA — 아카이브용
 ```
 
-- **최종 빌드 `sha256:c6199228419c` → `4a915da3fbe1` → `f539769c4118` (index.html 5.36MB)**
+- **v0.5.0 최종 빌드 `sha256:8b748f30550f` (index.html 5.38MB)** — `qa_specials.py` PC 86/86 · MO 86/86 PASS, `qa_v4.py` PC 131/131 · MO 131/131 PASS, `verify_site.py` PASS 235 · FAIL 0 · WARN 0
+  · 이전 빌드: `sha256:c6199228419c` → `4a915da3fbe1` → `f539769c4118` (v0.4.0+보강, 5.36MB)
   - `qa_v4.py`: PC **131 / 131 PASS** · MO 130 / 131 (초레어 시네마틱 arc 1건은 부하 시 카메라 타이밍 플레이크 — 수정 전 HEAD 빌드에서도 동일 재현)
   - 2026-12-26 보강 QA: 필살기 터치 16/16 · 3-프로필 34/34(PC·MO) PASS
   - `qa_upgrade.py`: **PC 66 / 66 PASS · MO 66 / 66 PASS (FAIL 0)** — 스토리(시네마 목록 5편·854×480 영상 재생/자막/스킵/storySeen·브리핑 게이트) · 3D(5기 모델 메시·트라이앵글·로터/화염/링/환경맵·적 7 shape·보스 부위·뱅킹 롤 양방향·draw calls) · BGM(타이틀→일반전→보스전→최종전→엔딩, 중복 재생 방지, 일시정지/재개, BGM 토글, visibilitychange, SFX OFF 와 독립) · 구버전 세이브 보존 · 2D 폴백 · 콘솔 오류 0

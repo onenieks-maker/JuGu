@@ -48,6 +48,11 @@
       var t = SW.now();
       ctx.translate(Math.sin(t * 0.087) * G.shake * 0.32 * s, Math.cos(t * 0.103) * G.shake * 0.32 * s);
     }
+    /* 미세 진동 — 필살기·전술·지원 발동 순간 아주 짧고 작은 떨림(1.5~3px, 100~180ms) */
+    if (G && G.tremor && G.tremor.t > 0) {
+      var tr = G.tremor, tk = Math.max(0, tr.t / tr.dur), amp = tr.amp * tk, tt = SW.now();
+      ctx.translate(Math.sin(tt * 0.12) * amp, Math.cos(tt * 0.14) * amp);
+    }
 
     if (fb) drawFallbackBG(ctx, dt, G);
     if (!G || !G.active) { drawFlash(ctx, w, h, G); return; }
@@ -322,6 +327,8 @@
       if (b.k === 'pbeam') {
         var px = cx + b.x * s, wpx = b.w * s;
         var py = cy - b.y * s;
+        var bh = b.full ? g2.h : py;
+        var gy = b.full ? cy : py;
         var flick = 1 + Math.sin(g2.t * 50) * 0.08;
         var gr = ctx.createLinearGradient(px - wpx * 0.75 * flick, 0, px + wpx * 0.75 * flick, 0);
         gr.addColorStop(0, 'rgba(120,220,255,0)');
@@ -331,13 +338,13 @@
         gr.addColorStop(1, 'rgba(120,220,255,0)');
         ctx.globalAlpha = 0.92;
         ctx.fillStyle = gr;
-        ctx.fillRect(px - wpx * 0.75 * flick, 0, wpx * 1.5 * flick, py);
+        ctx.fillRect(px - wpx * 0.75 * flick, 0, wpx * 1.5 * flick, bh);
         ctx.fillStyle = 'rgba(255,255,255,0.95)';
-        ctx.fillRect(px - wpx * 0.11, 0, wpx * 0.22, py);
+        ctx.fillRect(px - wpx * 0.11, 0, wpx * 0.22, bh);
         ctx.globalAlpha = 0.7;
         var rr = wpx * 0.42 * flick;
         var img = SW.Art.glow(b.color);
-        ctx.drawImage(img, px - rr, py - rr, rr * 2, rr * 2);
+        ctx.drawImage(img, px - rr, gy - rr, rr * 2, rr * 2);
       } else if (b.k === 'bbeam') {
         var ox = cx + b.x * s, oy = cy - b.y * s;
         var len = (b.len || 150) * s;
@@ -578,6 +585,19 @@
       ctx.save(); ctx.translate(wx, wy); ctx.rotate(-wg.bank);
       ctx.fillStyle = G.ship.color; ctx.strokeStyle = G.ship.glow; ctx.lineWidth = Math.max(1, s * 0.16);
       ctx.beginPath(); ctx.moveTo(0, s * 1.6); ctx.lineTo(s * 1.5, -s * 0.9); ctx.lineTo(0, -s * 0.3); ctx.lineTo(-s * 1.5, -s * 0.9); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+    /* 지원 드론 편대 — 소형 다이아몬드 드론 4기 */
+    for (i = 0; i < (G.drones || []).length; i++) {
+      var dn = G.drones[i], dx = cx + dn.x * s, dy = cy - dn.y * s;
+      var dcol = dn.color || G.ship.glow;
+      ctx.save(); ctx.translate(dx, dy); ctx.rotate(-(dn.bank || 0));
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.8;
+      var dgl = SW.Art.glow(dcol); ctx.drawImage(dgl, -s * 2.4, -s * 2.4, s * 4.8, s * 4.8);
+      ctx.restore();
+      ctx.fillStyle = '#16202e'; ctx.strokeStyle = dcol; ctx.lineWidth = Math.max(1, s * 0.18);
+      ctx.beginPath(); ctx.moveTo(0, s * 1.5); ctx.lineTo(s * 1.05, 0); ctx.lineTo(s * 0.55, -s * 1.15); ctx.lineTo(-s * 0.55, -s * 1.15); ctx.lineTo(-s * 1.05, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(0, 0, Math.max(1.2, s * 0.34), 0, TAU); ctx.fill();
       ctx.restore();
     }
     /* 플레이어 */

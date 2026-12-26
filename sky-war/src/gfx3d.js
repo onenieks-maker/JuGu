@@ -17,6 +17,7 @@
     player: null, shipId: null, bossH: null,
     enemyTpl: {}, wingMeshes: [], shieldMesh: null, shieldRing: null,
     tplCache: {}, envTex: null, pDyn: null, bossDyn: null, wingFx: [],
+    droneMeshes: [], droneFx: [], droneStyle: null,
     fxRoot: null, fxList: [], fxStats: { count: 0, kinds: {} }, cineCam: null
   };
 
@@ -476,6 +477,32 @@
     });
     var grp = bake(raw);
     grp.scale.setScalar(1.15);
+    return grp;
+  }
+
+  /* 지원 드론 (지원 편대 소환) — 소형 6각 포드 + 회전 링 + 발광 코어 + 화염 (기체별 색) */
+  function buildDrone(style) {
+    var raw = new T.Group();
+    var bodyC = 0x6fe8a0, darkC = 0x142a2a, glowC = 0x7dff8a;
+    if (style === 'aegis') { bodyC = 0x7fe0ff; darkC = 0x122744; glowC = 0xd8fbff; }
+    else if (style === 'storm') { bodyC = 0xa8f2ff; darkC = 0x163346; glowC = 0x8ff0ff; }
+    else if (style === 'vibra') { bodyC = 0xb06bff; darkC = 0x241a44; glowC = 0x39f3c8; }
+    else if (style === 'titan') { bodyC = 0xffd27a; darkC = 0x3a2a16; glowC = 0xffb347; }
+    var bm = std(bodyC, { metal: 0.72, rough: 0.28 });
+    var dm = std(darkC, { metal: 0.66, rough: 0.36 });
+    var gm = glowM(glowC, 0.95);
+    var hull = cyl(0.34, 0.52, 1.25, 6, bm, 0, 0, 0); hull.rotation.y = Math.PI / 6; raw.add(hull);
+    var nose = cone(0.34, 0.75, 6, dm, 0, 1.0, 0); nose.rotation.y = Math.PI / 6; raw.add(nose);
+    var wing = extrude([[0.5, 0.25], [1.35, -0.35], [1.15, -0.8], [0.5, -0.75]], 0.12, bm);
+    raw.add(wing); raw.add(mirrorX(wing));
+    raw.add(sph(0.3, gm, 0, 0.15, 0.36));
+    raw.add(cyl(0.2, 0.25, 0.35, 8, dm, 0, -0.78, 0));
+    raw.add(glowDisc(0.18, glowC, 0, -0.97, 0.03, 0.95));
+    raw.add(rotor(0.2, 3, bm, null, 0, -0.8, 0.28, 24));
+    addFlame(raw, 0, -1.0, 0, 0.2, 1.05, glowC, 0xffffff);
+    raw.add(energyRing(1.05, 0.045, gm, 0, 0.05, 0, 1.9, 20));
+    var grp = bake(raw);
+    grp.scale.setScalar(1.22);
     return grp;
   }
 
@@ -1009,6 +1036,7 @@
       var ch = g.world.children[ci];
       if (ch === g.player || ch === g.shieldMesh || ch === g.shieldRing) continue;
       if (g.wingMeshes.indexOf(ch) >= 0) { ch.visible = false; continue; }
+      if (g.droneMeshes.indexOf(ch) >= 0) { ch.visible = false; continue; }
       g.world.remove(ch);
     }
     g.fxClear();
@@ -1037,6 +1065,24 @@
       g.world.add(grp);
       g.wingMeshes.push(grp);
       g.wingFx.push(collectDyn(grp));
+    }
+  };
+
+  /* 지원 편대 드론 풀 — 기체 스타일별로 4기 생성·재사용 */
+  g.ensureDrones = function (n, style) {
+    if (!g.world) return;
+    if (g.droneStyle !== style) {
+      for (var di = 0; di < g.droneMeshes.length; di++) {
+        if (g.droneMeshes[di].parent) g.droneMeshes[di].parent.remove(g.droneMeshes[di]);
+      }
+      g.droneMeshes.length = 0; g.droneFx.length = 0; g.droneStyle = style;
+    }
+    while (g.droneMeshes.length < n) {
+      var dgrp = buildDrone(style);
+      dgrp.visible = false;
+      g.world.add(dgrp);
+      g.droneMeshes.push(dgrp);
+      g.droneFx.push(collectDyn(dgrp));
     }
   };
 
@@ -1194,6 +1240,26 @@
       } else wm.visible = false;
     }
 
+    /* --- 지원 드론 편대 (지원 필살기) --- */
+    var drs = (G && G.drones) ? G.drones : [];
+    if (drs.length) {
+      g.ensureDrones(drs.length, G.shipId || (G.ship && G.ship.id) || 'arc');
+      for (i = 0; i < g.droneMeshes.length; i++) {
+        var dmh = g.droneMeshes[i];
+        if (i < drs.length && active) {
+          dmh.visible = true;
+          dmh.position.set(drs[i].x, drs[i].y, 0.12);
+          dmh.rotation.z = -(drs[i].bank || 0);
+          dmh.rotation.y = -(drs[i].bank || 0) * 0.5;
+          animFlames(g.droneFx[i], dt, now, 0.95, i + 3);
+          animRotors(g.droneFx[i], dt, 1.5);
+          animRings(g.droneFx[i], dt, 1.5);
+        } else dmh.visible = false;
+      }
+    } else if (g.droneMeshes.length) {
+      for (i = 0; i < g.droneMeshes.length; i++) g.droneMeshes[i].visible = false;
+    }
+
     /* --- 적 --- */
     var en = (G && G.enemies) ? G.enemies : [];
     for (i = 0; i < en.length; i++) {
@@ -1241,9 +1307,17 @@
 
     /* --- 카메라 셰이크 --- */
     var shk = (G && G.shake) ? G.shake : 0;
+    var trm = (G && G.tremor) ? G.tremor : null;
+    var trk = (trm && trm.t > 0) ? Math.max(0, trm.t / trm.dur) : 0;
     if (shk > 0.02) {
       g.camera.position.x = Math.sin(SW.now() * 0.09) * shk * 0.32;
       g.camera.position.y = Math.cos(SW.now() * 0.11) * shk * 0.32;
+    } else if (trk > 0) {
+      /* 미세 진동 — 화면 px 진폭(1.5~3px)을 월드 단위로 환산해 카메라를 아주 살짝 떤다 */
+      var wpp = (2 * g.camDist * Math.tan((g.fov * SW.DEG) / 2)) / Math.max(1, SW.view.h || 800);
+      var tms = SW.now();
+      g.camera.position.x = Math.sin(tms * 0.12) * trm.amp * trk * wpp;
+      g.camera.position.y = Math.cos(tms * 0.14) * trm.amp * trk * wpp;
     } else { g.camera.position.x = 0; g.camera.position.y = 0; }
     /* --- 초레어 시네마틱 카메라: 줌인 + 3D 틸트(롤) + FOV 펀치 --- */
     if (g.cineCam) {
@@ -1409,7 +1483,8 @@
 
   /* QA · 디버그: 모델 디테일 통계 */
   g.debugModel = function () {
-    var out = { player: countMeshes(g.player), boss: countMeshes(g.bossH), enemyTpl: {}, pDyn: null, bossDyn: null, env: !!g.envTex };
+    var out = { player: countMeshes(g.player), boss: countMeshes(g.bossH), enemyTpl: {}, pDyn: null, bossDyn: null, env: !!g.envTex,
+      drones: g.droneMeshes.length, droneStyle: g.droneStyle, droneMeshes: countMeshes(g.droneMeshes[0] || null) };
     for (var k in g.enemyTpl) out.enemyTpl[k] = countMeshes(g.enemyTpl[k]);
     if (g.pDyn) out.pDyn = { rotors: g.pDyn.rotors.length, rings: g.pDyn.rings.length, flames: g.pDyn.flames.length, flash: g.pDyn.flash.length };
     if (g.bossDyn) out.bossDyn = { rotors: g.bossDyn.rotors.length, rings: g.bossDyn.rings.length, flames: g.bossDyn.flames.length, cores: g.bossDyn.cores.length, flash: g.bossDyn.flash.length };
