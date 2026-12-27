@@ -1181,6 +1181,51 @@ h1, h2, h3, p { margin: 0; }
   .film-thumb { width: 96px; }
 }
 
+/* ============================================================
+ * [비밀 샌드박스 · GOD MODE] 숨은 트리거 · 배지 · 패널 (12-god.js)
+ * ============================================================ */
+.profile-bar { display: flex; align-items: center; gap: 6px; }
+.profile-bar .profile-chip { flex: 1; min-width: 0; width: auto; }
+.god-badge {
+  flex: none; min-height: 44px; padding: 0 11px; border-radius: 14px;
+  border: 1px solid color-mix(in srgb, #7cf7c4 46%, var(--line-2));
+  background: linear-gradient(180deg, rgba(18, 46, 38, 0.92), rgba(11, 25, 21, 0.92));
+  color: #9dffd6; font-family: var(--font-num); font-size: 12px; font-weight: 800; letter-spacing: 0.04em;
+  white-space: nowrap; cursor: pointer; touch-action: manipulation;
+}
+.god-badge[hidden] { display: none; }
+.god-badge:active { transform: scale(0.95); }
+.god-panel { display: flex; flex-direction: column; gap: 10px; }
+.god-note { font-size: 12px; line-height: 1.55; color: #cfcfdb; }
+.god-note.warn { color: #ffd28a; }
+.god-note.ok { color: #9dffd6; }
+.god-status { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.god-stat { padding: 7px 9px; border-radius: 12px; background: var(--bg-2); border: 1px solid var(--line); min-width: 0; }
+.god-stat span { display: block; font-size: 11px; color: var(--muted); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.god-stat b { display: block; font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.god-sec { padding: 9px 10px 10px; border-radius: 16px; background: color-mix(in srgb, #7cf7c4 6%, var(--bg-2)); border: 1px solid color-mix(in srgb, #7cf7c4 22%, var(--line)); }
+.god-sec-title { font-size: 12.5px; font-weight: 800; color: #9dffd6; margin-bottom: 7px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.god-sec-title small { font-size: 11px; font-weight: 600; color: var(--muted); }
+.god-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.god-grid.one { grid-template-columns: 1fr; }
+.god-grid .btn { min-height: 44px; padding: 7px 8px; font-size: 12.5px; border-radius: 12px; line-height: 1.25; white-space: normal; }
+.god-grid .btn.on { border-color: #7cf7c4; color: #9dffd6; box-shadow: inset 0 0 0 1px rgba(124, 247, 196, 0.5); }
+.god-jump { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.god-jump select {
+  flex: 1 1 96px; min-width: 0; min-height: 44px; padding: 6px 8px; border-radius: 12px;
+  background: var(--panel-2); color: var(--text); border: 1px solid var(--line-2); font-size: 13px; font-weight: 700;
+}
+.god-jump .btn { flex: 1 1 100%; min-height: 44px; padding: 7px 8px; font-size: 12.5px; border-radius: 12px; }
+.god-grid .god-vid { font-size: 12px; text-align: left; justify-content: flex-start; }
+.god-vid.male { border-color: color-mix(in srgb, #ff5fa2 48%, var(--line-2)); }
+.god-vid b { font-family: var(--font-num); font-size: 11px; opacity: 0.75; margin-right: 2px; }
+.god-code-box { margin-top: 14px; text-align: center; }
+.god-code-toggle { color: var(--muted); font-weight: 600; }
+.god-code-form { display: flex; gap: 6px; margin-top: 6px; }
+.god-code-form[hidden] { display: none; }
+.god-code-form .text-input { flex: 1; min-width: 0; min-height: 44px; }
+.god-code-form .btn { flex: none; }
+
 </style>
 </head>
 <body>
@@ -1264,6 +1309,7 @@ h1, h2, h3, p { margin: 0; }
           </span>
           <span class="pc-act" aria-hidden="true">전환 · 관리 ▾</span>
         </button>
+        <button type="button" class="god-badge" id="btn-god-badge" data-act="god-open" aria-label="비밀 샌드박스 다시 열기" title="비밀 샌드박스 (GOD MODE)" hidden>🧪 GOD</button>
       </div>
     </div>
 
@@ -1679,6 +1725,23 @@ h1, h2, h3, p { margin: 0; }
   var SLOT_PREFIX = 'kpop2027_save_v1_';       /* 아이디별 세이브 슬롯: kpop2027_save_v1_<id> */
   var SOUND_PREFIX = 'kpop2027_sound_v1_';     /* 아이디별 소리 설정 */
   var MUSIC_PREFIX = 'kpop2027_music_v1_';     /* 아이디별 BGM 설정 */
+  var GOD_KEY = 'kpop2027_god_v1';                 /* 비밀 샌드박스(GOD MODE) 해금 — 아이디 없을 때 전역 */
+  var GOD_PREFIX = 'kpop2027_god_v1_';             /* 아이디별 GOD MODE 해금 플래그 */
+  var SANDBOX_PREFIX = 'kpop2027_sandbox_v1_';     /* 샌드박스 전용 세이브 슬롯 (본캐 슬롯과 분리 — 오염 방지) */
+  var SANDBOX_ON_PREFIX = 'kpop2027_sandbox_on_v1_'; /* 샌드박스 저장 분리 활성 플래그 */
+  var BACKUP_PREFIX = 'kpop2027_god_backup_v1_';   /* 샌드박스 시작 시점의 본캐 슬롯 백업 */
+
+  /* 샌드박스(GOD MODE) 활성 여부 — 12-god.js 가 제공 */
+  function godSandboxOn(id) {
+    try { return !!(K.god && K.god.isSandbox && K.god.isSandbox(id)); } catch (e) { return false; }
+  }
+  /* 아이디의 현재 저장 원문 — 샌드박스 활성 아이디는 샌드박스 슬롯, 아니면 본캐 슬롯 */
+  function slotRaw(id) {
+    try {
+      if (godSandboxOn(id)) return localStorage.getItem(SANDBOX_PREFIX + id);
+      return localStorage.getItem(SLOT_PREFIX + id);
+    } catch (e) { return null; }
+  }
 
   /* ============================================================
    * 아이디(프로필) — 개별 아이디 생성 · 전환 · 삭제 · 아이디별 독립 저장
@@ -1766,12 +1829,11 @@ h1, h2, h3, p { margin: 0; }
       return null;
     },
     active: function () { return profiles.get(profiles.activeId()); },
-    hasSlot: function (id) { try { return !!localStorage.getItem(SLOT_PREFIX + id); } catch (e) { return false; } },
+    hasSlot: function (id) { try { return !!slotRaw(id); } catch (e) { return false; } },
 
     /** 아이디 슬롯 요약 (아이디 목록 카드 표시용) — 세이브가 없으면 null */
     summary: function (id) {
-      var raw = null;
-      try { raw = localStorage.getItem(SLOT_PREFIX + id); } catch (e) {}
+      var raw = slotRaw(id);
       if (!raw) return null;
       try {
         var S = JSON.parse(raw);
@@ -1808,6 +1870,13 @@ h1, h2, h3, p { margin: 0; }
       if (id && !m.list.some(function (p) { return p.id === id; })) return false;
       m.activeId = id || null;
       writeMeta(m);
+      /* 전환 즉시 레거시 미러(kpop2027_save_v1)도 새 활성 아이디의 세이브로 맞춘다 */
+      try {
+        if (id) {
+          var raw = slotRaw(id);
+          if (raw) localStorage.setItem(SAVE_KEY, raw); else localStorage.removeItem(SAVE_KEY);
+        }
+      } catch (e) {}
       return true;
     },
 
@@ -1830,7 +1899,7 @@ h1, h2, h3, p { margin: 0; }
 
     loadSlot: function (id) {
       try {
-        var raw = localStorage.getItem(SLOT_PREFIX + id);
+        var raw = slotRaw(id);
         if (!raw) return null;
         var S = JSON.parse(raw);
         if (!S || typeof S !== 'object') return null;
@@ -1857,6 +1926,10 @@ h1, h2, h3, p { margin: 0; }
         localStorage.removeItem(SLOT_PREFIX + id);
         localStorage.removeItem(SOUND_PREFIX + id);
         localStorage.removeItem(MUSIC_PREFIX + id);
+        localStorage.removeItem(GOD_PREFIX + id);
+        localStorage.removeItem(SANDBOX_PREFIX + id);
+        localStorage.removeItem(SANDBOX_ON_PREFIX + id);
+        localStorage.removeItem(BACKUP_PREFIX + id);
       } catch (e) {}
       if (m.activeId === id) {
         var next = null;
@@ -1865,7 +1938,7 @@ h1, h2, h3, p { margin: 0; }
       }
       writeMeta(m);
       try {
-        if (m.activeId && profiles.hasSlot(m.activeId)) localStorage.setItem(SAVE_KEY, localStorage.getItem(SLOT_PREFIX + m.activeId));
+        if (m.activeId && profiles.hasSlot(m.activeId)) localStorage.setItem(SAVE_KEY, slotRaw(m.activeId));
         else localStorage.removeItem(SAVE_KEY);
       } catch (e2) {}
       return true;
@@ -1926,6 +1999,10 @@ h1, h2, h3, p { margin: 0; }
     MUSIC_KEY: MUSIC_KEY,
     PROFILES_KEY: PROFILES_KEY,
     slotKey: function (id) { return SLOT_PREFIX + id; },
+    KEYS: {
+      SAVE_KEY: SAVE_KEY, SOUND_KEY: SOUND_KEY, MUSIC_KEY: MUSIC_KEY, PROFILES_KEY: PROFILES_KEY,
+      GOD_KEY: GOD_KEY, GOD_PREFIX: GOD_PREFIX, SANDBOX_PREFIX: SANDBOX_PREFIX, SANDBOX_ON_PREFIX: SANDBOX_ON_PREFIX, BACKUP_PREFIX: BACKUP_PREFIX
+    },
     hasSave: function () {
       try {
         var id = profiles.activeId();
@@ -1933,11 +2010,15 @@ h1, h2, h3, p { margin: 0; }
         return !!localStorage.getItem(SAVE_KEY);
       } catch (e) { return false; }
     },
-    /** 현재 활성 아이디의 슬롯에 저장 (레거시 kpop2027_save_v1 미러 유지) */
+    /** 현재 활성 아이디의 슬롯에 저장 (레거시 kpop2027_save_v1 미러 유지) — 샌드박스 활성 아이디는 샌드박스 슬롯에만 저장 */
     save: function (S) {
       if (!S) return;
       try {
         var id = profiles.activeId();
+        if (id && godSandboxOn(id)) {
+          localStorage.setItem(SANDBOX_PREFIX + id, JSON.stringify(S));
+          return;
+        }
         if (id) profiles.saveSlot(id, S);
         else localStorage.setItem(SAVE_KEY, JSON.stringify(S));
       } catch (e) { console.warn('save failed', e); }
@@ -1953,10 +2034,11 @@ h1, h2, h3, p { margin: 0; }
         return K.save.migrate(S);
       } catch (e) { console.warn('load failed', e); return null; }
     },
-    /** 현재 아이디의 진행만 지운다 (아이디 기록은 유지) */
+    /** 현재 아이디의 진행만 지운다 (아이디 기록은 유지) — 샌드박스 활성 아이디는 샌드박스 슬롯만 지운다 */
     clear: function () {
       try {
         var id = profiles.activeId();
+        if (id && godSandboxOn(id)) { localStorage.removeItem(SANDBOX_PREFIX + id); return; }
         if (id) profiles.clearSlot(id);
         else localStorage.removeItem(SAVE_KEY);
       } catch (e) {}
@@ -2092,6 +2174,7 @@ h1, h2, h3, p { margin: 0; }
   };
   M.staffCap = function (S) { return 1 + S.officeLv; };
   M.apMax = function (S) {
+    if (S && S.flags && S.flags.godAp) return 99;   /* 샌드박스(GOD MODE) AP 무한 */
     var o = D.OFFICE[Math.max(0, Math.min(D.OFFICE.length - 1, S.officeLv - 1))];
     return 3 + (o.apBonus || 0);
   };
@@ -2133,6 +2216,7 @@ h1, h2, h3, p { margin: 0; }
   /** 현재 월드투어 도시 잠금 여부 */
   M.cityDone = function (S, cityId) { return !!(S.tour && S.tour[cityId] && S.tour[cityId].done); };
   M.cityUnlocked = function (S, city) {
+    if (S && S.flags && S.flags.godTour) return true;   /* 샌드박스(GOD MODE) 8도시 전부 해금 */
     if (M.cityDone(S, city.id)) return true;
     if (city.reqPrev && !M.cityDone(S, city.reqPrev)) return false;
     return (S.company.global || 0) >= city.reqGlobal;
@@ -3810,6 +3894,7 @@ h1, h2, h3, p { margin: 0; }
     if (game) game.classList.toggle('active', name === 'game');
     if (name !== 'game') { UI.closeSheet(); UI.closeAllModals(); }
     if (name === 'intro') UI.renderIntro();
+    if (K.god && K.god.syncBadge) K.god.syncBadge();
     if (K.nav) K.nav.schedule();
   };
 
@@ -3892,6 +3977,7 @@ h1, h2, h3, p { margin: 0; }
     if (!S) return;
     var d = U.dateOf(S.turn);
     var top = M.topGroup(S);
+    var godAp = !!(S.flags && S.flags.godAp);
     var apMax = M.apMax(S);
     var fixed = M.fixedCost(S);
     var pv = M.monthlyPreview(S);
@@ -3905,7 +3991,7 @@ h1, h2, h3, p { margin: 0; }
     var repEl = U.$('#tb-rep'); if (repEl) repEl.textContent = Math.round(S.company.rep);
     var fansEl = U.$('#tb-fans'); if (fansEl) fansEl.textContent = U.fmtFans(M.totalFandom(S));
     var glEl = U.$('#tb-global'); if (glEl) glEl.textContent = Math.round(S.company.global);
-    var apEl = U.$('#tb-ap'); if (apEl) { apEl.textContent = S.ap + '/' + apMax; apEl.classList.toggle('zero', S.ap <= 0); }
+    var apEl = U.$('#tb-ap'); if (apEl) { apEl.textContent = godAp ? '∞/∞' : S.ap + '/' + apMax; apEl.classList.toggle('zero', !godAp && S.ap <= 0); }
 
     // 사운드 버튼
     var soundBtn = U.$('#btn-sound');
@@ -3918,7 +4004,7 @@ h1, h2, h3, p { margin: 0; }
     // 현재 아이디 칩
     var actProfile = K.profiles ? K.profiles.active() : null;
     var plb = U.$('#tb-profile-label'); if (plb) plb.textContent = actProfile ? actProfile.label : '아이디 없음';
-    var psub = U.$('#tb-profile-sub'); if (psub) psub.textContent = S.company.name + ' · ' + d.label + ' · ' + d.yearNo + '년차';
+    var psub = U.$('#tb-profile-sub'); if (psub) psub.textContent = '현재 아이디 · ' + S.company.name + ' · ' + d.label + ' · ' + d.yearNo + '년차';
 
     // 하단 내비 활성 (뒤로 버튼은 data-panel 이 없으므로 제외)
     U.$$('#bottom-nav .nav-btn').forEach(function (b) {
@@ -3949,7 +4035,11 @@ h1, h2, h3, p { margin: 0; }
       monthsHtml += '<i class="' + cls + '"></i>';
     }
     var dots = '';
-    for (var j = 0; j < apMax; j++) dots += '<i class="' + (j < S.ap ? 'on' : '') + '"></i>';
+    if (godAp) {
+      for (var j = 0; j < 5; j++) dots += '<i class="on"></i>';
+    } else {
+      for (var j = 0; j < apMax; j++) dots += '<i class="' + (j < S.ap ? 'on' : '') + '"></i>';
+    }
 
     // 성장 그래프 (최근 6개월 매출)
     var hist = S.history.slice(-6);
@@ -3996,7 +4086,7 @@ h1, h2, h3, p { margin: 0; }
         '<div class="turn-head">' +
           '<div>' +
             '<div class="turn-date"><span class="turn-charm" aria-hidden="true">🎀</span>' + d.year + '년 ' + d.month + '월 <span class="turn-year">· ' + d.yearNo + '년차</span></div>' +
-            '<div class="turn-sub">이번 달 행동력 <b>' + S.ap + '/' + apMax + '</b> · 남은 행동을 선택하세요</div>' +
+            '<div class="turn-sub">이번 달 행동력 <b>' + (godAp ? '∞ (GOD)' : S.ap + '/' + apMax) + '</b> · 남은 행동을 선택하세요</div>' +
           '</div>' +
           '<div class="ap-dots" aria-hidden="true">' + dots + '</div>' +
         '</div>' +
@@ -4017,8 +4107,10 @@ h1, h2, h3, p { margin: 0; }
   };
 
   UI.refresh = function () {
+    if (K.god && K.god.onRefresh) K.god.onRefresh();
     if (UI.screen === 'game' && K.state.S) UI.renderMain();
     UI.renderSheet();
+    if (K.god && K.god.syncBadge) K.god.syncBadge();
   };
 
   /* ============================================================
@@ -5299,6 +5391,14 @@ h1, h2, h3, p { margin: 0; }
 
     html += '<button type="button" class="btn btn-primary btn-block profile-add" data-act="profile-add-open">＋ 새 아이디 만들기</button>';
     html += '<p class="muted small center" style="margin-top:10px">아이디마다 회사·연습생·그룹·앨범·소리 설정이 따로 저장됩니다.<br>전환하면 그 아이디의 마지막 진행 상태가 그대로 이어집니다.</p>';
+    /* 비밀 코드 입력 (GOD MODE) — 일반 플레이어 눈에 띄지 않게 시트 맨 아래 작은 링크로만 둔다 */
+    html += '<div class="god-code-box">' +
+      '<button type="button" class="link-btn god-code-toggle" id="god-code-toggle" data-act="god-code-toggle" aria-label="비밀 코드 입력">🔑 코드 입력</button>' +
+      '<div class="god-code-form" id="god-code-form" hidden>' +
+        '<input type="text" id="god-code-input" class="text-input" maxlength="24" placeholder="코드" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="비밀 코드" />' +
+        '<button type="button" class="btn btn-sm btn-primary" data-act="god-code-submit">확인</button>' +
+      '</div>' +
+      '</div>';
     return { title: '내 아이디', html: html };
   };
 
@@ -5378,6 +5478,9 @@ h1, h2, h3, p { margin: 0; }
   function enterProfile(id) {
     var p = K.profiles.get(id);
     if (!p) return { ok: false, msg: '아이디를 찾을 수 없습니다.' };
+    /* 전환 직전: 지금 아이디의 메모리 상태를 슬롯에 한 번 더 비춰 저장 (즉시 저장 안정성) */
+    var curId = K.profiles.activeId();
+    if (curId && curId !== id && K.state.S) { try { K.store.save(K.state.S); } catch (e0) {} }
     var St = K.profiles.loadSlot(id);
     K.profiles.setActive(id);
     K.audio.reloadSettings();
@@ -5429,6 +5532,9 @@ h1, h2, h3, p { margin: 0; }
     'profile-add-close': function () { UI.introUi.newIdOpen = false; UI.renderIntro(); },
     'profile-create': function () {
       var inp = U.$('#new-profile-label');
+      /* 새 아이디로 활성 아이디가 바뀌기 전에 현재 아이디의 진행을 먼저 저장 */
+      var curId = K.profiles.activeId();
+      if (curId && K.state.S) { try { K.store.save(K.state.S); } catch (e0) {} }
       var res = K.profiles.create(inp ? inp.value : '');
       if (!res.ok) return toastErr(res);
       K.audio.sfx('sparkle');
@@ -5854,7 +5960,7 @@ h1, h2, h3, p { margin: 0; }
     if (!el) return;
     if (el.disabled) return;
     var act = el.getAttribute('data-act');
-    var fn = ACT[act];
+    var fn = ACT[act] || (K.god && K.god.ACT ? K.god.ACT[act] : null);
     if (!fn) return;
     if (!K.audio.unlocked) K.audio.unlock();
     try { fn(el, e); } catch (err) {
@@ -5897,6 +6003,12 @@ h1, h2, h3, p { margin: 0; }
         e.preventDefault();
         var b1 = U.$('[data-act="profile-create-intro"]');
         if (b1) b1.click();
+        return;
+      }
+      if (tid === 'god-code-input') {
+        e.preventDefault();
+        var b3 = U.$('[data-act="god-code-submit"]');
+        if (b3) b3.click();
         return;
       }
       if (tid === 'new-profile-label' && UI.sub && UI.sub.type === 'profileNew') {
@@ -5950,6 +6062,13 @@ h1, h2, h3, p { margin: 0; }
     }, { passive: true });
     var bodyEl = U.$('#sheet-body');
     if (bodyEl) bodyEl.addEventListener('scroll', UI.trackSheetScroll, { passive: true });
+
+    /* 페이지를 닫거나 다른 곳으로 갈 때 현재 아이디 슬롯에 마지막 상태를 한 번 더 저장 */
+    var flushSave = function () {
+      try { if (K.state.S && K.profiles.activeId()) K.store.save(K.state.S); } catch (e) {}
+    };
+    window.addEventListener('pagehide', flushSave);
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flushSave(); });
 
     K.bus.on('audio:change', function () {
       if (UI.screen !== 'game' || !K.state.S) return;
@@ -6491,6 +6610,556 @@ h1, h2, h3, p { margin: 0; }
     UI.modal(mod);
     return true;
   };
+})();
+
+/* ==== 12-god.js ==== */
+/* ============================================================
+ * K-POP IDOL SUCCESS 2027 — 12 · 비밀 샌드박스 (GOD MODE)
+ * ------------------------------------------------------------
+ *  · 비밀 트리거 3가지
+ *      ① 인트로 로고(.intro-logo) · 게임 상단 회사명/배지(.tb-brand) 연속 5회 탭
+ *      ② URL 뒤에 ?god=1
+ *      ③ 내 아이디 시트 맨 아래 「🔑 코드 입력」 → 비밀 코드 JUGUGOD
+ *  · 한 번 열리면 게임 상단에 작은 「🧪 GOD」 배지로 재진입 · 「GOD 모드 끄기」로 종료
+ *    (일반 플레이어에게는 아무것도 보이지 않는다 — 해금 전에는 배지·코드 입력창 모두 hidden)
+ *  · 테스트 세이브는 아이디별 샌드박스 전용 슬롯(kpop2027_sandbox_v1_<id>)에만 저장되어
+ *    본캐 슬롯(kpop2027_save_v1_<id> · kpop2027_save_v1)을 오염시키지 않는다.
+ *    본캐에 반영하려면 「✅ 이 세이브를 본캐에 반영」 → 2단계 확인을 거쳐 명시적으로 적용.
+ *  · 샌드박스 시작 시 본캐 슬롯은 kpop2027_god_backup_v1_<id> 에 백업.
+ * ============================================================ */
+(function () {
+  'use strict';
+  var K = (window.KPOP = window.KPOP || {});
+  var D = K.data, U = K.util, M = K.model, UI = K.ui;
+  var G = (K.god = {});
+
+  var CODE = 'JUGUGOD';
+  var TAPS = 5;
+  var TAP_WINDOW = 1200;
+
+  var KEYS = (K.store && K.store.KEYS) || {};
+  var GOD_KEY = KEYS.GOD_KEY || 'kpop2027_god_v1';
+  var GOD_PREFIX = KEYS.GOD_PREFIX || 'kpop2027_god_v1_';
+  var SANDBOX_PREFIX = KEYS.SANDBOX_PREFIX || 'kpop2027_sandbox_v1_';
+  var SANDBOX_ON_PREFIX = KEYS.SANDBOX_ON_PREFIX || 'kpop2027_sandbox_on_v1_';
+  var BACKUP_PREFIX = KEYS.BACKUP_PREFIX || 'kpop2027_god_backup_v1_';
+
+  function activeId() { return K.profiles ? K.profiles.activeId() : null; }
+  function mainKey(id) { return (K.profiles.SLOT_PREFIX || 'kpop2027_save_v1_') + id; }
+  function ls(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lset(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function lrm(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  function toast(msg, type) { if (UI.toast) UI.toast(msg, type); }
+  function sfx(n) { try { if (K.audio && K.audio.sfx) K.audio.sfx(n); } catch (e) {} }
+
+  /* ============================================================
+   * 해금 상태 (아이디별 · 아이디가 없을 때만 전역)
+   * ============================================================ */
+  G.isUnlocked = function () {
+    var id = activeId();
+    if (id) return ls(GOD_PREFIX + id) === '1';
+    return ls(GOD_KEY) === '1';
+  };
+  function setUnlocked(on) {
+    var id = activeId();
+    if (on) {
+      if (id) lset(GOD_PREFIX + id, '1'); else lset(GOD_KEY, '1');
+      return;
+    }
+    lrm(GOD_KEY);
+    if (id) lrm(GOD_PREFIX + id);
+    /* 끄기: 모든 아이디의 GOD 플래그 제거 */
+    try {
+      var kill = [];
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf(GOD_PREFIX) === 0) kill.push(k);
+      }
+      kill.forEach(function (k) { localStorage.removeItem(k); });
+    } catch (e) {}
+  }
+  /** 아이디 없이 인트로에서 받은 전역 해금(?god=1)을 첫 활성 아이디로 승계 */
+  function claimGlobal() {
+    var id = activeId();
+    if (id && ls(GOD_KEY) === '1' && ls(GOD_PREFIX + id) !== '1') {
+      lset(GOD_PREFIX + id, '1');
+      lrm(GOD_KEY);
+    }
+  }
+
+  /* ============================================================
+   * 샌드박스 저장 분리
+   * ============================================================ */
+  G.isSandbox = function (id) {
+    id = id || activeId();
+    if (!id) return false;
+    return ls(SANDBOX_ON_PREFIX + id) === '1';
+  };
+  G.hasBackup = function (id) { return !!ls(BACKUP_PREFIX + (id || activeId())); };
+
+  /** 현재 상태를 기준으로 샌드박스 시작 — 본캐 슬롯은 백업만 하고 건드리지 않는다 */
+  function beginSandboxFrom(S) {
+    var id = activeId();
+    if (!id || !S) return false;
+    var mainRaw = ls(mainKey(id));
+    if (mainRaw) lset(BACKUP_PREFIX + id, mainRaw);
+    lset(SANDBOX_PREFIX + id, JSON.stringify(S));
+    lset(SANDBOX_ON_PREFIX + id, '1');
+    return true;
+  }
+
+  /** UI.refresh 훅 — 해금 상태인데 아직 샌드박스가 아니면(인트로에서 해금 후 게임 시작 등) 시작 */
+  G.onRefresh = function () {
+    claimGlobal();
+    if (!G.isUnlocked()) return;
+    var id = activeId();
+    if (id && UI.screen === 'game' && K.state.S && !G.isSandbox(id)) beginSandboxFrom(K.state.S);
+  };
+
+  /* ---------- 배지 ---------- */
+  G.syncBadge = function () {
+    var b = U.$('#btn-god-badge');
+    if (!b) return;
+    var show = G.isUnlocked() && UI.screen === 'game' && !!K.state.S;
+    b.hidden = !show;
+  };
+
+  /* ---------- 비밀 트리거: 연속 5회 탭 ---------- */
+  function bindTaps(el) {
+    if (!el) return;
+    var cnt = 0, timer = null;
+    el.addEventListener('click', function () {
+      cnt += 1;
+      if (timer) clearTimeout(timer);
+      if (cnt >= TAPS) {
+        cnt = 0;
+        timer = null;
+        G.unlock('tap');
+        return;
+      }
+      timer = setTimeout(function () { cnt = 0; timer = null; }, TAP_WINDOW);
+    });
+  }
+
+  /* ============================================================
+   * 해금 · 패널 열기
+   * ============================================================ */
+  G.unlock = function (source) {
+    var id = activeId();
+    if (id) lset(GOD_PREFIX + id, '1'); else lset(GOD_KEY, '1');
+    claimGlobal();
+    var inGame = UI.screen === 'game' && !!K.state.S && !!id;
+    if (inGame && !G.isSandbox(id)) beginSandboxFrom(K.state.S);
+    G.syncBadge();
+    if (inGame) UI.refresh();
+    G.open();
+    if (source === 'code') toast('🧪 비밀 샌드박스 (GOD MODE) 열림');
+    return true;
+  };
+
+  G.open = function () {
+    var stack = UI.modalStack || [];
+    if (stack.length && stack[stack.length - 1].kind === 'god') { G.refreshPanel(); return; }
+    UI.modal({
+      kind: 'god', icon: '🧪', kicker: 'SECRET SANDBOX', title: '비밀 샌드박스 (GOD MODE)',
+      body: G.bodyHtml(), wide: true,
+      actions: [{ id: 'x', label: '닫기' }]
+    });
+  };
+
+  G.refreshPanel = function () {
+    var stack = UI.modalStack || [];
+    for (var i = stack.length - 1; i >= 0; i--) {
+      if (stack[i].kind === 'god') { stack[i].body = G.bodyHtml(); break; }
+    }
+    UI.renderModal();
+  };
+
+  /* ============================================================
+   * 패널 본문
+   * ============================================================ */
+  function videoSectionHtml() {
+    var V = K.video || { LIST: {}, ORDER: [] };
+    var order = V.ORDER || [];
+    var btns = order.map(function (id, i) {
+      var m = V.LIST[id];
+      if (!m) return '';
+      return '<button type="button" class="btn god-vid' + (m.tag ? ' male' : '') + '" data-act="god-video" data-id="' + id + '">' +
+        '<b>' + (i < 9 ? '0' : '') + (i + 1) + '</b> ' + (m.tag ? '♂ ' : '') + U.esc(m.title) + '</button>';
+    }).join('');
+    return '<div class="god-sec">' +
+      '<div class="god-sec-title">🎬 이벤트 영상 15종 테스트 재생 <small>기본 10 + 남자 5</small></div>' +
+      '<div class="god-grid">' + btns + '</div></div>';
+  }
+  G.videoSectionHtml = videoSectionHtml;
+
+  G.bodyHtml = function () {
+    var S = K.state.S;
+    var id = activeId();
+    var prof = id && K.profiles ? K.profiles.get(id) : null;
+    var out = '';
+
+    if (!S) {
+      return '<div class="god-panel">' +
+        '<div class="god-sec">' +
+          '<div class="god-sec-title">🧪 비밀 샌드박스 (GOD MODE)</div>' +
+          '<p class="god-note">회사를 설립하면 샌드박스 기능(자금·스탯·턴·월드투어·세이브 분리)이 열립니다.<br>아래 이벤트 영상 테스트 재생은 지금도 할 수 있어요.</p>' +
+        '</div>' +
+        videoSectionHtml() +
+        '</div>';
+    }
+
+    var d = U.dateOf(S.turn);
+    var sbOn = G.isSandbox(id);
+    var godAp = !!(S.flags && S.flags.godAp);
+    var godTour = !!(S.flags && S.flags.godTour);
+
+    out += '<div class="god-panel">';
+
+    out += '<div class="god-status">' +
+        '<div class="god-stat"><span>현재 아이디</span><b>' + U.esc(prof ? prof.label : '—') + '</b></div>' +
+        '<div class="god-stat"><span>샌드박스 저장</span><b style="color:' + (sbOn ? '#9dffd6' : '#ffd28a') + '">' + (sbOn ? '분리 ON · 본캐 보호' : '분리 OFF') + '</b></div>' +
+        '<div class="god-stat"><span>자금</span><b>' + U.fmtWon(S.company.funds) + '</b></div>' +
+        '<div class="god-stat"><span>날짜 · 행동력</span><b>' + d.label + ' · ' + (godAp ? '∞' : S.ap + '/' + M.apMax(S)) + '</b></div>' +
+      '</div>';
+
+    out += '<p class="god-note ' + (sbOn ? 'ok' : 'warn') + '">' +
+      (sbOn
+        ? '지금 진행은 <b>샌드박스 전용 슬롯</b>에만 저장돼요. 본캐 세이브는 그대로 보존됩니다.' + (G.hasBackup(id) ? ' (본캐 백업 ✓)' : '')
+        : '샌드박스 저장 분리가 꺼져 있습니다.') +
+      '</p>';
+
+    /* 1) 자금 · 행동력 */
+    out += '<div class="god-sec">' +
+        '<div class="god-sec-title">💰 자금 · 행동력</div>' +
+        '<div class="god-grid">' +
+          '<button type="button" class="btn" data-act="god-funds-add">＋ 자금 +10억</button>' +
+          '<button type="button" class="btn" data-act="god-funds-set">자금 100억 설정</button>' +
+          '<button type="button" class="btn" data-act="god-ap-add">⚡ AP +3 충전</button>' +
+          '<button type="button" class="btn' + (godAp ? ' on' : '') + '" data-act="god-ap-inf">' + (godAp ? '♾ AP 무한 ON' : '♾ AP 무한') + '</button>' +
+        '</div></div>';
+
+    /* 2) 연습생 */
+    out += '<div class="god-sec">' +
+        '<div class="god-sec-title">⭐ 연습생 <small>' + S.trainees.length + '명</small></div>' +
+        '<div class="god-grid one">' +
+          '<button type="button" class="btn" data-act="god-max-trainees">전 연습생 스탯 100 · 컨디션 100 · 잠재력 S</button>' +
+        '</div></div>';
+
+    /* 3) 턴 · 연말 시상식 */
+    var yearOpts = '';
+    for (var y = 1; y <= 5; y++) {
+      yearOpts += '<option value="' + y + '"' + (y === d.yearNo ? ' selected' : '') + '>' + y + '년차 (' + (2026 + y) + '년)</option>';
+    }
+    var monthOpts = '';
+    for (var m = 1; m <= 12; m++) {
+      monthOpts += '<option value="' + m + '"' + (m === d.month ? ' selected' : '') + '>' + m + '월</option>';
+    }
+    out += '<div class="god-sec">' +
+        '<div class="god-sec-title">⏱ 턴 · 연말 시상식</div>' +
+        '<div class="god-grid">' +
+          '<button type="button" class="btn" data-act="god-turn-next">⏭ 턴 +1 (즉시 진행)</button>' +
+          '<button type="button" class="btn" data-act="god-yearend">🎊 즉시 연말 시상식 테스트</button>' +
+        '</div>' +
+        '<div class="god-jump" style="margin-top:6px">' +
+          '<select id="god-year" aria-label="연차 선택">' + yearOpts + '</select>' +
+          '<select id="god-month" aria-label="월 선택">' + monthOpts + '</select>' +
+          '<button type="button" class="btn" data-act="god-jump">🗓 선택한 연차·월로 즉시 이동</button>' +
+        '</div></div>';
+
+    /* 4) 월드투어 · 부스트 */
+    out += '<div class="god-sec">' +
+        '<div class="god-sec-title">🌍 월드투어 · 성장 부스트</div>' +
+        '<div class="god-grid">' +
+          '<button type="button" class="btn' + (godTour ? ' on' : '') + '" data-act="god-tour-unlock">' + (godTour ? '🌍 8도시 해금 ON' : '🌍 월드투어 8도시 전부 해금') + '</button>' +
+          '<button type="button" class="btn" data-act="god-boost">🚀 팬덤 +10만 · 평판/글로벌 +100</button>' +
+        '</div></div>';
+
+    /* 5) 이벤트 영상 15종 */
+    out += videoSectionHtml();
+
+    /* 6) 샌드박스 세이브 */
+    out += '<div class="god-sec">' +
+        '<div class="god-sec-title">🧪 샌드박스 세이브 <small>본캐 슬롯과 분리 저장</small></div>' +
+        '<div class="god-grid">' +
+          '<button type="button" class="btn" data-act="god-save">💾 샌드박스 세이브 저장</button>' +
+          '<button type="button" class="btn" data-act="god-reset-sandbox">🧹 테스트 세이브 초기화</button>' +
+          '<button type="button" class="btn" data-act="god-reload-main">↩ 본캐 시점으로 되돌리기</button>' +
+          '<button type="button" class="btn btn-danger-outline" data-act="god-apply-main">✅ 이 세이브를 본캐에 반영</button>' +
+        '</div>' +
+        '<div class="god-grid one" style="margin-top:6px">' +
+          '<button type="button" class="btn btn-danger-outline" data-act="god-exit">🧪 GOD 모드 끄기 (본캐로 복귀)</button>' +
+        '</div></div>';
+
+    out += '</div>';
+    return out;
+  };
+
+  /* ============================================================
+   * 공통: 상태 변이 → 저장(샌드박스) → 새로고침 → 패널 갱신
+   * ============================================================ */
+  function mutate(fn, after) {
+    var S = K.state.S;
+    if (!S) { toast('먼저 회사를 설립해 주세요.', 'error'); return; }
+    fn(S);
+    K.store.save(S);
+    UI.refresh();
+    if (typeof after === 'function') { try { after(S); } catch (e) {} }
+    G.refreshPanel();
+  }
+
+  /* ============================================================
+   * 액션 핸들러 (09-main.js 의 data-act 위임에서 K.god.ACT 로 연결)
+   * ============================================================ */
+  G.ACT = {
+    'god-open': function () { G.open(); },
+
+    /* 비밀 코드 입력 (내 아이디 시트) */
+    'god-code-toggle': function () {
+      var f = U.$('#god-code-form');
+      if (!f) return;
+      f.hidden = !f.hidden;
+      if (!f.hidden) { var inp = U.$('#god-code-input'); if (inp) { try { inp.focus(); } catch (e) {} } }
+    },
+    'god-code-submit': function () {
+      var inp = U.$('#god-code-input');
+      var v = String(inp ? inp.value : '').replace(/\s+/g, '').toUpperCase();
+      if (v === CODE) {
+        sfx('sparkle');
+        G.unlock('code');
+      } else {
+        toast('코드가 올바르지 않습니다.', 'error');
+        sfx('error');
+      }
+    },
+
+    /* 1) 자금 · 행동력 */
+    'god-funds-add': function () {
+      mutate(function (S) { S.company.funds += 1000000000; }, function () { toast('💰 자금 +₩10억'); sfx('coin'); });
+    },
+    'god-funds-set': function () {
+      mutate(function (S) { S.company.funds = 10000000000; }, function () { toast('💰 자금 ₩100억으로 설정'); sfx('coin'); });
+    },
+    'god-ap-add': function () {
+      mutate(function (S) { S.ap += 3; }, function (S) { toast('⚡ AP +3 충전 → ' + S.ap); });
+    },
+    'god-ap-inf': function () {
+      mutate(function (S) {
+        if (S.flags.godAp) { delete S.flags.godAp; S.ap = Math.min(S.ap, M.apMax(S)); }
+        else { S.flags.godAp = true; S.ap = M.apMax(S); }
+      }, function (S) { toast(S.flags.godAp ? '♾ AP 무한 ON' : '♾ AP 무한 OFF'); });
+    },
+
+    /* 2) 연습생 */
+    'god-max-trainees': function () {
+      var S = K.state.S;
+      if (!S) { toast('먼저 회사를 설립해 주세요.', 'error'); return; }
+      if (!S.trainees.length) { toast('연습생이 없습니다 — 먼저 오디션으로 영입해 주세요.', 'error'); return; }
+      mutate(function (St) {
+        St.trainees.forEach(function (t) {
+          D.STAT_KEYS.forEach(function (k) { t.stats[k] = 100; });
+          t.condition = 100;
+          t.potential = 1.58;
+          t.grade = 'S';
+        });
+      }, function (St) { toast('⭐ 연습생 ' + St.trainees.length + '명 스탯 100 · 컨디션 100 · 잠재력 S'); sfx('fanfare'); });
+    },
+
+    /* 3) 턴 · 연말 시상식 */
+    'god-turn-next': function () {
+      mutate(function (S) { S.turn += 1; S.ap = M.apMax(S); }, function (S) {
+        var d = U.dateOf(S.turn);
+        toast('⏭ 턴 +1 → ' + d.label + ' (' + d.yearNo + '년차 ' + d.month + '월)');
+      });
+    },
+    'god-jump': function () {
+      var yEl = U.$('#god-year'), mEl = U.$('#god-month');
+      var y = Math.max(1, Math.min(20, Number(yEl ? yEl.value : 1) || 1));
+      var m = Math.max(1, Math.min(12, Number(mEl ? mEl.value : 1) || 1));
+      mutate(function (S) { S.turn = (y - 1) * 12 + (m - 1); S.ap = M.apMax(S); S.pendingEvents = []; }, function () {
+        toast('🗓 ' + (2026 + y) + '년 ' + m + '월 (' + y + '년차 ' + m + '/12)로 이동');
+      });
+    },
+    'god-yearend': function () {
+      var S = K.state.S;
+      if (!S) { toast('먼저 회사를 설립해 주세요.', 'error'); return; }
+      var d = U.dateOf(S.turn);
+      if (d.month !== 12) S.turn = (d.yearNo - 1) * 12 + 11;   /* 12월로 맞춰 연말 결산 */
+      S.ap = M.apMax(S);
+      S.pendingEvents = [];
+      var dd = U.dateOf(S.turn);
+      var ye = K.economy.yearEnd(S, dd.year);
+      S.flags.yearEnd = ye;
+      K.store.save(S);
+      UI.refresh();
+      UI.closeAllModals();
+      UI.flow = null;
+      UI.showYearEnd(ye);
+    },
+
+    /* 4) 월드투어 · 부스트 */
+    'god-tour-unlock': function () {
+      mutate(function (S) {
+        if (S.flags.godTour) delete S.flags.godTour; else S.flags.godTour = true;
+        S.tour = S.tour || {};
+      }, function (S) { toast(S.flags.godTour ? '🌍 월드투어 8도시 전부 해금' : '🌍 월드투어 해금 해제'); });
+    },
+    'god-boost': function () {
+      mutate(function (S) {
+        S.company.rep = 100;
+        S.company.global = 100;
+        S.groups.forEach(function (g) { g.fandom = Math.round((g.fandom || 0) + 100000); });
+        S.company.fans = M.totalFandom(S);
+      }, function (S) {
+        toast('🚀 팬덤 +10만 · 평판 100 · 글로벌 100' + (S.groups.length ? '' : ' (그룹이 없어 팬덤은 건너뜀)'));
+        sfx('fanfare');
+      });
+    },
+
+    /* 5) 이벤트 영상 15종 테스트 재생 */
+    'god-video': function (el) {
+      var vid = el.getAttribute('data-id');
+      var V = K.video;
+      if (!vid || !V || !V.LIST || !V.LIST[vid]) return;
+      var meta = V.LIST[vid];
+      UI.closeModal();
+      UI.playEventVideo(vid, { title: meta.title, sub: meta.sub + ' · 샌드박스 테스트 재생' }, null);
+    },
+
+    /* 6) 샌드박스 세이브 */
+    'god-save': function () {
+      var S = K.state.S;
+      if (!S) { toast('먼저 회사를 설립해 주세요.', 'error'); return; }
+      K.store.save(S);
+      toast('💾 샌드박스 세이브에 저장했습니다 · 본캐 슬롯은 그대로');
+      sfx('click');
+      G.refreshPanel();
+    },
+    'god-reset-sandbox': function () {
+      var S = K.state.S;
+      if (!S) { toast('먼저 회사를 설립해 주세요.', 'error'); return; }
+      UI.modal({
+        icon: '🧹', title: '테스트 세이브를 초기화할까요?',
+        body: '<p class="event-text">샌드박스 슬롯의 테스트 진행만 새 회사로 초기화합니다.<br>본캐 세이브와 다른 아이디의 저장은 그대로 남습니다.</p>',
+        actions: [
+          { id: 'cancel', label: '취소' },
+          { id: 'ok', label: '테스트 세이브 초기화', danger: true, onClick: function () {
+              var ns = K.save.newState('샌드박스 테스트');
+              K.state.S = ns;
+              K.store.save(ns);
+              UI.closeModal();
+              UI.refresh();
+              G.open();
+              toast('🧹 샌드박스 테스트 세이브를 초기화했습니다');
+              return false;
+            } }
+        ]
+      });
+    },
+    'god-reload-main': function () {
+      var id = activeId();
+      if (!id) return;
+      var mainRaw = ls(mainKey(id));
+      if (!mainRaw) { toast('본캐 세이브가 아직 없습니다.', 'error'); return; }
+      try {
+        var S2 = K.save.migrate(JSON.parse(mainRaw));
+        K.state.S = S2;
+        K.store.save(S2);
+        UI.refresh();
+        G.refreshPanel();
+        toast('↩ 본캐 세이브 시점으로 되돌렸습니다 (샌드박스로 복사)');
+      } catch (e) { toast('본캐 세이브를 불러오지 못했습니다.', 'error'); }
+    },
+    'god-apply-main': function () {
+      var S = K.state.S, id = activeId();
+      if (!S || !id) { toast('먼저 회사를 설립해 주세요.', 'error'); return; }
+      var prof = K.profiles.get(id);
+      UI.modal({
+        icon: '⚠️', title: '본캐 슬롯에 반영할까요?',
+        body: '<p class="event-text">지금 샌드박스의 테스트 세이브(<b>' + U.esc(S.company.name) + ' · ' + U.dateOf(S.turn).label + '</b>)를<br>아이디 「' + U.esc(prof ? prof.label : '') + '」의 <b>본캐 슬롯</b>에 덮어씁니다.</p>' +
+          '<p class="muted small">샌드박스 시작 시점의 본캐 슬롯은 백업(kpop2027_god_backup_v1)으로 남아 있어요.</p>',
+        actions: [
+          { id: 'cancel', label: '취소' },
+          { id: 'next', label: '계속', danger: true, onClick: function () { G.applyMainConfirm(); return false; } }
+        ]
+      });
+    },
+    'god-exit': function () { G.turnOff(); }
+  };
+
+  G.applyMainConfirm = function () {
+    UI.modal({
+      icon: '🗑️', title: '정말 본캐에 반영할까요?',
+      body: '<p class="warn">본캐 세이브가 지금 테스트 세이브로 덮어써집니다. 한 번 더 확인해 주세요.</p>' +
+        '<p class="muted small">반영 후에는 GOD 모드가 꺼지고, 이 아이디의 본캐 세이브로 이어서 진행합니다.</p>',
+      actions: [
+        { id: 'cancel', label: '취소' },
+        { id: 'ok', label: '본캐 슬롯에 반영', danger: true, onClick: function () { G.applyToMain(); return false; } }
+      ]
+    });
+  };
+
+  /** 명시적 적용 — 샌드박스 테스트 세이브를 본캐 슬롯에 덮어쓰고 GOD 모드 종료 */
+  G.applyToMain = function () {
+    var S = K.state.S, id = activeId();
+    if (!S || !id) return;
+    try {
+      lrm(SANDBOX_ON_PREFIX + id);
+      K.profiles.saveSlot(id, S);       /* 본캐 슬롯 + 레거시 미러 갱신 */
+    } catch (e) {}
+    setUnlocked(false);
+    UI.closeAllModals();
+    UI.refresh();
+    toast('✅ 테스트 세이브를 본캐 슬롯에 반영했습니다');
+  };
+
+  /** GOD 모드 끄기 — 샌드박스 종료, 본캐 세이브로 복귀 */
+  G.turnOff = function () {
+    var id = activeId();
+    if (id) lrm(SANDBOX_ON_PREFIX + id);
+    setUnlocked(false);
+    UI.closeAllModals();
+    var main = null;
+    try {
+      var raw = id ? ls(mainKey(id)) : null;
+      if (raw) main = K.save.migrate(JSON.parse(raw));
+    } catch (e) { main = null; }
+    UI.flow = null;
+    if (main) {
+      K.state.S = main;
+      UI.showScreen('game');
+      UI.refresh();
+      toast('🧪 GOD 모드 종료 — 본캐 세이브로 복귀했습니다');
+    } else {
+      K.state.S = null;
+      UI.showScreen('intro');
+      toast('🧪 GOD 모드 종료');
+    }
+    G.syncBadge();
+  };
+
+  /* ============================================================
+   * 부팅 — 트리거 연결 · ?god=1 · 해금 상태 복원
+   * ============================================================ */
+  function boot() {
+    if (G._booted) return;
+    G._booted = true;
+    bindTaps(U.$('.intro-logo'));
+    bindTaps(U.$('.tb-brand'));
+    claimGlobal();
+    var urlGod = /[?&]god=(1|on|true)\b/i.test(location.search || '');
+    if (urlGod) {
+      setTimeout(function () { G.unlock('url'); }, 120);
+      return;
+    }
+    G.onRefresh();
+    G.syncBadge();
+  }
+
+  K.bus.on('app:ready', boot);
+  if (document.documentElement.classList.contains('ready')) boot();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 0); });
+  window.addEventListener('load', function () { if (!G._booted) boot(); });
 })();
 
 </script>
