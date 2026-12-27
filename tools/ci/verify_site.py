@@ -292,11 +292,31 @@ def main():
     ok('id="btn-back"' in _kp and 'id="btn-back-bottom"' in _kp and 'data-nav-back' in _kp and "addEventListener('popstate'" in _kp
        and 'history.back()' in _kp and "location.href = '../'" in _kp,
        'K-POP IDOL 2027: 상단 ‹ · 하단 뒤로 · popstate 직전 화면 복귀 → 루트에서 ../ 규칙')
+    _kp_videos = ['audition', 'debut', 'chart1', 'viral', 'cf', 'fanmeeting', 'tour', 'press', 'practice', 'awards']
     _kp_assets = ['assets/img/hero-stage.jpg', 'assets/img/hq-building.jpg', 'assets/img/group-girl.jpg', 'assets/img/group-boy.jpg', 'assets/img/idol-solo.jpg', 'assets/img/concert.jpg',
-                  'assets/audio/main-theme.mp3', 'assets/audio/bgm-kpop.mp3', 'assets/audio/bgm-hiphop.mp3', 'assets/audio/bgm-edm.mp3', 'assets/audio/bgm-ballad.mp3', 'assets/audio/bgm-rnb.mp3', 'assets/audio/concert.mp3']
+                  'assets/audio/main-theme.mp3', 'assets/audio/bgm-kpop.mp3', 'assets/audio/bgm-hiphop.mp3', 'assets/audio/bgm-edm.mp3', 'assets/audio/bgm-ballad.mp3', 'assets/audio/bgm-rnb.mp3', 'assets/audio/concert.mp3'] + \
+                 ['assets/video/%s.mp4' % v for v in _kp_videos] + ['assets/video/%s.jpg' % v for v in _kp_videos]
     _kp_missing = [a for a in _kp_assets if not os.path.exists(os.path.join(ROOT, 'kpop-idol-2027', a))]
     _kp_unref = [a for a in _kp_assets if a not in _kp]
-    ok(not _kp_missing and not _kp_unref, 'K-POP IDOL 2027: 이미지 6 · 오디오 7 파일 존재 및 index.html 참조 %s' % ((_kp_missing + _kp_unref)[:4] or ''))
+    ok(not _kp_missing and not _kp_unref, 'K-POP IDOL 2027: 이미지 6 · 오디오 7 · 이벤트 영상 10+포스터 10 파일 존재 및 index.html 참조 %s' % ((_kp_missing + _kp_unref)[:4] or ''))
+    _kp_vbad = []
+    for _v in _kp_videos:
+        _vp = os.path.join(ROOT, 'kpop-idol-2027/assets/video', _v + '.mp4')
+        if os.path.exists(_vp):
+            _sz = os.path.getsize(_vp)
+            with open(_vp, 'rb') as _f: _magic = _f.read(12)
+            if not (100 * 1024 <= _sz <= 1536 * 1024) or b'ftyp' not in _magic: _kp_vbad.append('%s:%d' % (_v, _sz))
+    ok(not _kp_vbad, 'K-POP IDOL 2027: 이벤트 영상 10종 MP4 용량(100KB~1.5MB)·ftyp 헤더 %s' % (_kp_vbad[:4] or ''))
+    ok('EVENT FILM' in _kp and 'playEventVideo' in _kp and 'id="cinema-video"' in _kp and 'playsinline' in _kp and 'webkit-playsinline' in _kp and 'autoplay' in _kp and 'muted' in _kp,
+       'K-POP IDOL 2027: 이벤트 영상 시네마 모달(video · playsinline · muted · autoplay · EVENT FILM)')
+    ok('건너뛰기' in _kp and '소리 켜기' in _kp and 'cinema-progress' in _kp and 'vc-skip' in _kp,
+       'K-POP IDOL 2027: 이벤트 영상 건너뛰기·소리 켜기·진행바 UI')
+    ok(all(('data-act="films-open"' in _kp or 'films-open' in _kp) and ('film-play' in _kp) for _ in [1]),
+       'K-POP IDOL 2027: 이벤트 영상 갤러리(다시 보기 10종)')
+    _kp_bad_ev = [ev for ev in ("playEventVideo('audition'", "playEventVideo('debut'", "playEventVideo('chart1'", "playEventVideo('viral'", "playEventVideo('cf'",
+                               "playEventVideo('fanmeeting'", "playEventVideo('tour'", "playEventVideo('practice'", "playEventVideo('awards'") if ev not in _kp]
+    if not ("ev.id === 'scandal'" in _kp and "vid = 'press'" in _kp): _kp_bad_ev.append('press(scandal)')
+    ok(not _kp_bad_ev, 'K-POP IDOL 2027: 이벤트 영상 10종 트리거 연결 %s' % (_kp_bad_ev[:3] or ''))
 
     jb = H('jg-beat/index.html')
     ok('<title>JG:BEAT</title>' in jb and 'R2D' in jb, 'JG:BEAT: 타이틀·앨범 R2D')
