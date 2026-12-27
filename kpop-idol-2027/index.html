@@ -4004,7 +4004,7 @@ h1, h2, h3, p { margin: 0; }
     // 현재 아이디 칩
     var actProfile = K.profiles ? K.profiles.active() : null;
     var plb = U.$('#tb-profile-label'); if (plb) plb.textContent = actProfile ? actProfile.label : '아이디 없음';
-    var psub = U.$('#tb-profile-sub'); if (psub) psub.textContent = '현재 아이디 · ' + S.company.name + ' · ' + d.label + ' · ' + d.yearNo + '년차';
+    var psub = U.$('#tb-profile-sub'); if (psub) psub.textContent = S.company.name + ' · ' + d.label + ' · ' + d.yearNo + '년차';
 
     // 하단 내비 활성 (뒤로 버튼은 data-panel 이 없으므로 제외)
     U.$$('#bottom-nav .nav-btn').forEach(function (b) {
