@@ -965,6 +965,77 @@ h1, h2, h3, p { margin: 0; }
 .music-foot { display: flex; gap: 8px; margin-top: 10px; }
 .music-foot .btn { flex: 1; }
 
+/* ============================================================
+ * [아이디] 인트로 아이디 목록 · 상단 아이디 칩 · 아이디 관리 시트
+ * ============================================================ */
+.intro-profiles {
+  margin-top: 10px; padding: 14px; border-radius: 26px;
+  background: rgba(19, 19, 26, 0.88); border: 1px solid color-mix(in srgb, var(--accent) 34%, var(--line-2));
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(12px);
+  display: flex; flex-direction: column; gap: 8px;
+}
+.intro-profiles[hidden] { display: none; }
+.ip-head { display: flex; align-items: baseline; justify-content: space-between; font-size: 13px; font-weight: 800; color: var(--text); }
+.ip-head small { font-size: 11px; color: var(--muted); font-weight: 600; }
+.ip-list { display: flex; flex-direction: column; gap: 8px; }
+.profile-card {
+  display: flex; flex-direction: column; gap: 2px; padding: 9px 10px 10px; border-radius: 16px;
+  background: var(--bg-2); border: 1px solid var(--line);
+}
+.profile-card.active { border-color: var(--accent-line); background: color-mix(in srgb, var(--accent) 10%, var(--bg-2)); box-shadow: inset 0 0 0 1px var(--accent-line); }
+.pf-name-row { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.pf-avatar { font-size: 14px; flex: none; }
+.pf-name { font-size: 14px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pf-now { flex: none; font-size: 11px; font-weight: 800; color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 1px 6px; white-space: nowrap; }
+.pf-desc { font-size: 12px; color: #cfcfdb; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pf-desc.muted { color: var(--muted); }
+.pf-foot { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+.pf-main { flex: 1; }
+.icon-btn.danger { color: #ff8996; border-color: rgba(255, 91, 108, 0.38); background: linear-gradient(180deg, rgba(255, 91, 108, 0.14), rgba(255, 91, 108, 0.04)), var(--panel); }
+.ip-new { display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: 16px; background: var(--bg-2); border: 1px dashed var(--accent-line); }
+.ip-new[hidden] { display: none; }
+.ip-new label { font-size: 12px; color: var(--muted); font-weight: 700; }
+.ip-hint { font-size: 11px; color: var(--muted); font-weight: 500; }
+.ip-add-btn { border-style: dashed; border-color: var(--accent-line); background: var(--accent-soft); color: var(--text); font-weight: 800; }
+.if-head { font-size: 13px; font-weight: 800; color: var(--text); }
+.if-head b { color: var(--accent); }
+.if-head[hidden], .if-id-row[hidden], .intro-form[hidden] { display: none; }
+.if-id-row { display: flex; flex-direction: column; gap: 6px; }
+
+/* 상단 아이디 칩 (게임 메인) */
+.profile-bar { max-width: 1080px; margin: 0 auto; padding: 0 12px 8px; }
+.profile-chip {
+  width: 100%; min-height: 44px; display: flex; align-items: center; gap: 8px;
+  padding: 5px 12px; border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--accent) 42%, var(--line-2));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 14%, var(--panel)) 0%, var(--panel) 100%);
+  color: var(--text); cursor: pointer; text-align: left;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.18s ease;
+}
+.profile-chip:active { transform: scale(0.985); }
+.pc-face { flex: none; width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; background: color-mix(in srgb, var(--accent) 26%, var(--panel-2)); border: 1px solid var(--accent-line); }
+.pc-txt { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 7px; overflow: hidden; }
+.pc-label { font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 46%; }
+.pc-sub { font-size: 11px; color: var(--muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pc-act { flex: none; font-size: 11px; font-weight: 800; color: var(--accent); background: var(--accent-soft); border: 1px solid var(--accent-line); border-radius: 999px; padding: 4px 9px; white-space: nowrap; }
+
+/* 아이디 관리 시트 */
+.profile-me { margin-top: 0; }
+.profile-list { display: flex; flex-direction: column; gap: 8px; }
+.profile-row { display: flex; align-items: center; gap: 8px; padding: 10px 11px; border-radius: 16px; background: var(--bg-2); border: 1px solid var(--line); }
+.profile-row.current { border-color: var(--accent-line); background: color-mix(in srgb, var(--accent) 10%, var(--bg-2)); }
+.pr-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.pr-name { display: flex; align-items: center; gap: 5px; min-width: 0; font-size: 14px; }
+.pr-name b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pr-badge { flex: none; font-size: 11px; font-weight: 800; color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 1px 7px; }
+.pr-sub { font-size: 12px; color: #cfcfdb; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pr-sub.muted { color: var(--muted); }
+.pr-btns { flex: none; display: flex; align-items: center; gap: 4px; }
+.profile-add { margin-top: 12px; }
+.field-label { display: block; font-size: 12px; color: var(--muted); font-weight: 700; margin: 10px 0 5px; }
+
 /* 토스트 */
 .toast-layer { position: fixed; left: 0; right: 0; bottom: calc(var(--nav-h) + var(--safe-b) + 14px); z-index: 120; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; padding: 0 16px; }
 .toast {
@@ -982,7 +1053,7 @@ h1, h2, h3, p { margin: 0; }
 @media (hover: hover) {
   .btn:not(:disabled):hover { transform: translateY(-1px); border-color: var(--accent-line); }
   .btn-primary:not(:disabled):hover { box-shadow: 0 10px 26px var(--accent-glow), inset 0 2px 0 rgba(255, 255, 255, 0.32); }
-  .icon-btn:hover, .roster-chip:hover, .pick-chip:hover { border-color: var(--accent-line); }
+  .icon-btn:hover, .roster-chip:hover, .pick-chip:hover, .profile-chip:hover { border-color: var(--accent-line); }
   .t-card:hover, .g-card:hover, .album-row:hover, .act-row:hover, .mini-member:hover, .pick-card:hover, .program-card:hover, .opt-row:hover { border-color: var(--accent-line); }
   .nav-btn:hover { color: var(--text); }
 }
@@ -1052,11 +1123,30 @@ h1, h2, h3, p { margin: 0; }
       <div class="intro-kicker">K-POP MANAGEMENT SIMULATION · 2027</div>
       <h1 class="intro-logo">K-POP<br /><span>IDOL SUCCESS</span> <em>2027</em></h1>
       <p class="intro-desc">작은 연예기획사의 대표가 되어 연습생을 발굴하고, 그룹을 데뷔시키고, 히트 앨범과 글로벌 월드투어로 세계를 무대로 키워내세요.</p>
-      <div class="intro-form">
+      <div class="intro-profiles" id="intro-profiles" hidden>
+        <div class="ip-head"><span>💗 내 아이디</span><small id="intro-profiles-count"></small></div>
+        <div class="ip-list" id="intro-profile-list"></div>
+        <div class="ip-new" id="intro-newid-wrap" hidden>
+          <label for="intro-newid">새 아이디 (아이디 · 닉네임)</label>
+          <div class="input-row">
+            <input type="text" id="intro-newid" class="text-input" maxlength="20" placeholder="예: 지후, myid123" autocomplete="off" />
+            <button type="button" class="btn btn-primary" data-act="profile-create-intro">만들기</button>
+          </div>
+          <p class="ip-hint">1~20자 · 같은 이름은 두 번 만들 수 없어요</p>
+        </div>
+        <button type="button" class="btn ip-add-btn" id="intro-add-btn" data-act="profile-add-open">＋ 새 아이디 만들기</button>
+      </div>
+      <div class="intro-form" id="intro-form">
+        <div class="if-head" id="intro-form-head" hidden></div>
+        <div class="if-id-row" id="intro-id-row">
+          <label for="intro-id">아이디 (닉네임)</label>
+          <input type="text" id="intro-id" class="text-input" maxlength="20" placeholder="예: 대표님, myid123" autocomplete="off" />
+          <p class="ip-hint">비워 두면 회사명으로 아이디를 만들어 드려요</p>
+        </div>
         <label for="intro-name">회사명</label>
         <input type="text" id="intro-name" class="text-input lg" maxlength="20" placeholder="스타라이트 엔터테인먼트" autocomplete="off" />
         <div class="preset-row" id="intro-presets"></div>
-        <button type="button" class="btn btn-primary btn-block btn-xl" data-act="start-game">회사 설립하기 ▶</button>
+        <button type="button" class="btn btn-primary btn-block btn-xl" id="intro-start-btn" data-act="start-game">회사 설립하기 ▶</button>
       </div>
       <div class="intro-meta">초기 자금 ₩5억 · 월 고정비 ₩6,000만 · 12개월 턴제 경영 · 오리지널 BGM 7곡</div>
     </div>
@@ -1091,6 +1181,16 @@ h1, h2, h3, p { margin: 0; }
         <div class="metric"><span>팬덤</span><b id="tb-fans">0</b></div>
         <div class="metric"><span>글로벌</span><b id="tb-global">0</b></div>
         <div class="metric"><span>행동력</span><b id="tb-ap">3/3</b></div>
+      </div>
+      <div class="profile-bar">
+        <button type="button" class="profile-chip" id="tb-profile" data-act="profile-open" aria-label="내 아이디 전환 · 관리">
+          <span class="pc-face" aria-hidden="true">👤</span>
+          <span class="pc-txt">
+            <b class="pc-label" id="tb-profile-label">아이디</b>
+            <small class="pc-sub" id="tb-profile-sub">아이디 불러오는 중…</small>
+          </span>
+          <span class="pc-act" aria-hidden="true">전환 · 관리 ▾</span>
+        </button>
       </div>
     </div>
 
@@ -1499,23 +1599,280 @@ h1, h2, h3, p { margin: 0; }
 
   K.state = K.state || { S: null };
 
-  var SAVE_KEY = 'kpop2027_save_v1';
+  var SAVE_KEY = 'kpop2027_save_v1';           /* 레거시 세이브 키 (현재 아이디 세이브 미러 · 기존 데이터 승계 원본) */
   var SOUND_KEY = 'kpop2027_sound_v1';
   var MUSIC_KEY = 'kpop2027_music_v1';
+  var PROFILES_KEY = 'kpop2027_profiles_v1';    /* 아이디 목록 메타 */
+  var SLOT_PREFIX = 'kpop2027_save_v1_';       /* 아이디별 세이브 슬롯: kpop2027_save_v1_<id> */
+  var SOUND_PREFIX = 'kpop2027_sound_v1_';     /* 아이디별 소리 설정 */
+  var MUSIC_PREFIX = 'kpop2027_music_v1_';     /* 아이디별 BGM 설정 */
+
+  /* ============================================================
+   * 아이디(프로필) — 개별 아이디 생성 · 전환 · 삭제 · 아이디별 독립 저장
+   *   · 메타: kpop2027_profiles_v1 { v, activeId, list:[{id,label,createdAt,updatedAt}], migratedLegacy }
+   *   · 세이브 슬롯: kpop2027_save_v1_<id>   · 설정: kpop2027_sound_v1_<id> / kpop2027_music_v1_<id>
+   *   · 기존 kpop2027_save_v1 이 있으면 첫 로드 때 첫 번째 아이디로 자동 승계(100% 보존)
+   * ============================================================ */
+  function readMeta() {
+    try {
+      var raw = localStorage.getItem(PROFILES_KEY);
+      if (!raw) return null;
+      var m = JSON.parse(raw);
+      if (!m || typeof m !== 'object' || !Array.isArray(m.list)) return null;
+      m.list = m.list.filter(function (p) { return p && typeof p.id === 'string' && p.id; });
+      return m;
+    } catch (e) { return null; }
+  }
+  function writeMeta(m) {
+    try { localStorage.setItem(PROFILES_KEY, JSON.stringify(m)); } catch (e) { console.warn('profile meta save failed', e); }
+  }
+  function emptyMeta() { return { v: 1, activeId: null, list: [], migratedLegacy: false, createdAt: Date.now() }; }
+  function cleanLabel(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim().slice(0, 20); }
+  function labelTaken(m, label, exceptId) {
+    var low = String(label || '').toLowerCase();
+    for (var i = 0; i < m.list.length; i++) {
+      if (m.list[i].id !== exceptId && String(m.list[i].label || '').toLowerCase() === low) return true;
+    }
+    return false;
+  }
+  function uniqueLabel(m, base) {
+    var b = cleanLabel(base) || '아이디';
+    if (!labelTaken(m, b)) return b;
+    for (var i = 2; i < 200; i++) {
+      var cand = cleanLabel(b.replace(/\s*\d+$/, '').slice(0, 17) + ' ' + i);
+      if (!labelTaken(m, cand)) return cand;
+    }
+    return cleanLabel(b.slice(0, 14) + ' ' + Date.now().toString(36).slice(-4));
+  }
+  function newProfileId(m) {
+    var id, mm = m || readMeta();
+    do { id = 'p' + Date.now().toString(36) + Math.floor(Math.random() * 1679616).toString(36); }
+    while (mm && mm.list.some(function (p) { return p.id === id; }));
+    return id;
+  }
+  /** 새 아이디 기본 설정: 소리는 현재 기기 설정을 따르고, BGM은 메인 테마부터 */
+  function initProfileSettings(id) {
+    try {
+      var s = localStorage.getItem(SOUND_KEY);
+      localStorage.setItem(SOUND_PREFIX + id, s === null ? 'on' : s);
+      localStorage.setItem(MUSIC_PREFIX + id, 'main');
+    } catch (e) {}
+  }
+  /** 기존(레거시) 설정 승계: 전역 소리·BGM 값을 그대로 복사 */
+  function inheritGlobalSettings(id) {
+    try {
+      var s = localStorage.getItem(SOUND_KEY);
+      localStorage.setItem(SOUND_PREFIX + id, s === null ? 'on' : s);
+      var mu = localStorage.getItem(MUSIC_KEY);
+      localStorage.setItem(MUSIC_PREFIX + id, mu || 'main');
+    } catch (e) {}
+  }
+  /** 목록용 우선순위: 세이브가 있는 아이디 → 최근 updatedAt */
+  function betterProfile(a, b) {
+    if (!b) return true;
+    var aSlot = profiles.hasSlot(a.id), bSlot = profiles.hasSlot(b.id);
+    if (aSlot !== bSlot) return aSlot;
+    return (a.updatedAt || 0) > (b.updatedAt || 0);
+  }
+
+  var profiles = (K.profiles = {
+    KEY: PROFILES_KEY,
+    SLOT_PREFIX: SLOT_PREFIX,
+    list: function () { var m = readMeta(); return m ? m.list.slice() : []; },
+    count: function () { return profiles.list().length; },
+    get: function (id) {
+      if (!id) return null;
+      var list = profiles.list();
+      for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+      return null;
+    },
+    activeId: function () {
+      var m = readMeta();
+      if (!m || !m.activeId) return null;
+      for (var i = 0; i < m.list.length; i++) if (m.list[i].id === m.activeId) return m.activeId;
+      return null;
+    },
+    active: function () { return profiles.get(profiles.activeId()); },
+    hasSlot: function (id) { try { return !!localStorage.getItem(SLOT_PREFIX + id); } catch (e) { return false; } },
+
+    /** 아이디 슬롯 요약 (아이디 목록 카드 표시용) — 세이브가 없으면 null */
+    summary: function (id) {
+      var raw = null;
+      try { raw = localStorage.getItem(SLOT_PREFIX + id); } catch (e) {}
+      if (!raw) return null;
+      try {
+        var S = JSON.parse(raw);
+        if (!S || typeof S !== 'object' || !S.company) return null;
+        var d = U.dateOf(S.turn);
+        return {
+          company: S.company.name || '', turn: S.turn || 0, label: d.label, year: d.year, yearNo: d.yearNo, month: d.month,
+          funds: S.company.funds || 0,
+          trainees: (S.trainees || []).length, groups: (S.groups || []).length, albums: (S.albums || []).length
+        };
+      } catch (e2) { return null; }
+    },
+
+    /** 새 아이디 생성 → 활성 아이디로 선택 */
+    create: function (label, opts) {
+      opts = opts || {};
+      var m = readMeta() || emptyMeta();
+      var lb = cleanLabel(label);
+      if (!lb) return { ok: false, msg: '아이디를 입력해 주세요.' };
+      if (labelTaken(m, lb)) {
+        if (!opts.autoUnique) return { ok: false, msg: '같은 아이디가 이미 있어요. 다른 아이디를 입력해 주세요.' };
+        lb = uniqueLabel(m, lb);
+      }
+      var p = { id: newProfileId(m), label: lb, createdAt: Date.now(), updatedAt: Date.now() };
+      m.list.push(p);
+      m.activeId = p.id;
+      writeMeta(m);
+      initProfileSettings(p.id);
+      return { ok: true, profile: p };
+    },
+
+    setActive: function (id) {
+      var m = readMeta() || emptyMeta();
+      if (id && !m.list.some(function (p) { return p.id === id; })) return false;
+      m.activeId = id || null;
+      writeMeta(m);
+      return true;
+    },
+
+    /** 아이디 슬롯 저장 + 메타 갱신 + (활성 아이디면) 레거시 kpop2027_save_v1 미러 갱신 */
+    saveSlot: function (id, S) {
+      if (!id || !S) return;
+      var json;
+      try { json = JSON.stringify(S); } catch (e) { console.warn('save failed', e); return; }
+      try { localStorage.setItem(SLOT_PREFIX + id, json); } catch (e2) { console.warn('slot save failed', e2); return; }
+      var m = readMeta();
+      if (m) {
+        var now = Date.now();
+        for (var i = 0; i < m.list.length; i++) if (m.list[i].id === id) { m.list[i].updatedAt = now; break; }
+        writeMeta(m);
+        if (m.activeId === id) { try { localStorage.setItem(SAVE_KEY, json); } catch (e3) {} }
+      } else {
+        try { localStorage.setItem(SAVE_KEY, json); } catch (e4) {}
+      }
+    },
+
+    loadSlot: function (id) {
+      try {
+        var raw = localStorage.getItem(SLOT_PREFIX + id);
+        if (!raw) return null;
+        var S = JSON.parse(raw);
+        if (!S || typeof S !== 'object') return null;
+        return K.save.migrate(S);
+      } catch (e) { console.warn('load failed', e); return null; }
+    },
+
+    /** 아이디 진행만 삭제(아이디 기록은 유지) — 레거시 미러도 함께 제거 */
+    clearSlot: function (id) {
+      try { localStorage.removeItem(SLOT_PREFIX + id); } catch (e) {}
+      var m = readMeta();
+      if (m && m.activeId === id) { try { localStorage.removeItem(SAVE_KEY); } catch (e2) {} }
+    },
+
+    /** 아이디 삭제(슬롯 · 설정 · 메타) — 활성 아이디를 지우면 다음 아이디를 자동 선택 */
+    remove: function (id) {
+      var m = readMeta();
+      if (!m) return false;
+      var idx = -1;
+      for (var i = 0; i < m.list.length; i++) if (m.list[i].id === id) { idx = i; break; }
+      if (idx < 0) return false;
+      m.list.splice(idx, 1);
+      try {
+        localStorage.removeItem(SLOT_PREFIX + id);
+        localStorage.removeItem(SOUND_PREFIX + id);
+        localStorage.removeItem(MUSIC_PREFIX + id);
+      } catch (e) {}
+      if (m.activeId === id) {
+        var next = null;
+        m.list.forEach(function (p) { if (betterProfile(p, next)) next = p; });
+        m.activeId = next ? next.id : null;
+      }
+      writeMeta(m);
+      try {
+        if (m.activeId && profiles.hasSlot(m.activeId)) localStorage.setItem(SAVE_KEY, localStorage.getItem(SLOT_PREFIX + m.activeId));
+        else localStorage.removeItem(SAVE_KEY);
+      } catch (e2) {}
+      return true;
+    },
+
+    /** 첫 로드: 레거시 세이브 승계 + 활성 아이디 결정 → { profile, S, migrated } */
+    bootstrap: function () {
+      var m = readMeta();
+      var legacyRaw = null, legacyS = null;
+      try { legacyRaw = localStorage.getItem(SAVE_KEY); } catch (e0) {}
+      if (legacyRaw) {
+        try {
+          legacyS = JSON.parse(legacyRaw);
+          if (!legacyS || typeof legacyS !== 'object' || !legacyS.company) legacyS = null;
+        } catch (e1) { legacyS = null; }
+      }
+      var migrated = false;
+      var claim = function (mm) {
+        var p = {
+          id: newProfileId(mm), label: uniqueLabel(mm, (legacyS && legacyS.company && legacyS.company.name) || '기본 아이디'),
+          createdAt: Date.now(), updatedAt: Date.now(), migratedFrom: SAVE_KEY
+        };
+        mm.list.push(p);
+        mm.activeId = p.id;
+        mm.migratedLegacy = true;
+        writeMeta(mm);
+        try {
+          localStorage.setItem(SLOT_PREFIX + p.id, legacyRaw);   /* 원본 그대로(100% 보존) 승계 */
+          inheritGlobalSettings(p.id);
+        } catch (e) {}
+        migrated = true;
+        return p;
+      };
+      if (!m) {
+        m = emptyMeta();
+        if (legacyS && legacyRaw) claim(m);
+        else writeMeta(m);
+      } else if (!m.list.length && !m.migratedLegacy && legacyS && legacyRaw) {
+        /* 아이디가 하나도 없고 기존 세이브가 아직 승계되지 않았을 때만 승계 */
+        claim(m);
+      }
+
+      var active = profiles.get(m.activeId);
+      if (!active && m.list.length) {
+        var pick = null;
+        m.list.forEach(function (p) { if (betterProfile(p, pick)) pick = p; });
+        active = pick;
+        if (active) { m.activeId = active.id; writeMeta(m); }
+      }
+      var S = active ? profiles.loadSlot(active.id) : null;
+      return { profile: active, S: S, migrated: migrated };
+    }
+  });
 
   var store = (K.store = {
     SAVE_KEY: SAVE_KEY,
     SOUND_KEY: SOUND_KEY,
     MUSIC_KEY: MUSIC_KEY,
+    PROFILES_KEY: PROFILES_KEY,
+    slotKey: function (id) { return SLOT_PREFIX + id; },
     hasSave: function () {
-      try { return !!localStorage.getItem(SAVE_KEY); } catch (e) { return false; }
+      try {
+        var id = profiles.activeId();
+        if (id) return profiles.hasSlot(id);
+        return !!localStorage.getItem(SAVE_KEY);
+      } catch (e) { return false; }
     },
+    /** 현재 활성 아이디의 슬롯에 저장 (레거시 kpop2027_save_v1 미러 유지) */
     save: function (S) {
       if (!S) return;
-      try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { console.warn('save failed', e); }
+      try {
+        var id = profiles.activeId();
+        if (id) profiles.saveSlot(id, S);
+        else localStorage.setItem(SAVE_KEY, JSON.stringify(S));
+      } catch (e) { console.warn('save failed', e); }
     },
     load: function () {
       try {
+        var id = profiles.activeId();
+        if (id) return profiles.loadSlot(id);
         var raw = localStorage.getItem(SAVE_KEY);
         if (!raw) return null;
         var S = JSON.parse(raw);
@@ -1523,20 +1880,45 @@ h1, h2, h3, p { margin: 0; }
         return K.save.migrate(S);
       } catch (e) { console.warn('load failed', e); return null; }
     },
+    /** 현재 아이디의 진행만 지운다 (아이디 기록은 유지) */
     clear: function () {
-      try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+      try {
+        var id = profiles.activeId();
+        if (id) profiles.clearSlot(id);
+        else localStorage.removeItem(SAVE_KEY);
+      } catch (e) {}
     },
+    /* 설정(소리·BGM)은 아이디별로 독립 저장 — 아이디가 없으면 전역 기본값 */
     getSound: function () {
-      try { return localStorage.getItem(SOUND_KEY) !== 'off'; } catch (e) { return true; }
+      try {
+        var id = profiles.activeId();
+        if (id) {
+          var v = localStorage.getItem(SOUND_PREFIX + id);
+          if (v !== null) return v !== 'off';
+        }
+        return localStorage.getItem(SOUND_KEY) !== 'off';
+      } catch (e) { return true; }
     },
     setSound: function (on) {
-      try { localStorage.setItem(SOUND_KEY, on ? 'on' : 'off'); } catch (e) {}
+      try {
+        localStorage.setItem(SOUND_KEY, on ? 'on' : 'off');
+        var id = profiles.activeId();
+        if (id) localStorage.setItem(SOUND_PREFIX + id, on ? 'on' : 'off');
+      } catch (e) {}
     },
     getMusicId: function () {
-      try { return localStorage.getItem(MUSIC_KEY) || 'main'; } catch (e) { return 'main'; }
+      try {
+        var id = profiles.activeId();
+        if (id) return localStorage.getItem(MUSIC_PREFIX + id) || 'main';
+        return localStorage.getItem(MUSIC_KEY) || 'main';
+      } catch (e) { return 'main'; }
     },
     setMusicId: function (id) {
-      try { localStorage.setItem(MUSIC_KEY, id || 'main'); } catch (e) {}
+      try {
+        localStorage.setItem(MUSIC_KEY, id || 'main');
+        var pid = profiles.activeId();
+        if (pid) localStorage.setItem(MUSIC_PREFIX + pid, id || 'main');
+      } catch (e) {}
     }
   });
 
@@ -1801,6 +2183,21 @@ h1, h2, h3, p { margin: 0; }
     A.el.preload = 'auto';
     A.el.volume = 0;
     A.el.addEventListener('error', function () { /* 파일 누락 시 조용히 무시 */ });
+  };
+
+  /** 아이디 전환 시: 현재 아이디에 저장된 소리·BGM 설정을 다시 읽어 적용 */
+  A.reloadSettings = function () {
+    A.enabled = K.store.getSound();
+    var mid = K.store.getMusicId() || 'main';
+    if (!TRACKS[mid]) mid = 'main';
+    A._wantId = mid;
+    if (!A.enabled) {
+      if (A.el) { try { A.el.pause(); } catch (e) {} }
+      A.currentId = null;
+    } else if (A.unlocked) {
+      A.play(mid);
+    }
+    K.bus.emit('audio:change');
   };
 
   A.unlock = function () {
@@ -2626,6 +3023,7 @@ h1, h2, h3, p { margin: 0; }
   };
 
   A.resetGame = function () {
+    /* 현재 아이디의 진행(슬롯)만 삭제 — 아이디 기록과 다른 아이디의 저장은 유지 */
     K.store.clear();
     K.state.S = null;
   };
@@ -3306,6 +3704,7 @@ h1, h2, h3, p { margin: 0; }
     if (intro) intro.classList.toggle('active', name === 'intro');
     if (game) game.classList.toggle('active', name === 'game');
     if (name !== 'game') { UI.closeSheet(); UI.closeAllModals(); }
+    if (name === 'intro') UI.renderIntro();
     if (K.nav) K.nav.schedule();
   };
 
@@ -3410,6 +3809,11 @@ h1, h2, h3, p { margin: 0; }
       soundBtn.classList.toggle('off', !K.audio.enabled);
       soundBtn.setAttribute('aria-label', K.audio.enabled ? '소리 끄기' : '소리 켜기');
     }
+
+    // 현재 아이디 칩
+    var actProfile = K.profiles ? K.profiles.active() : null;
+    var plb = U.$('#tb-profile-label'); if (plb) plb.textContent = actProfile ? actProfile.label : '아이디 없음';
+    var psub = U.$('#tb-profile-sub'); if (psub) psub.textContent = S.company.name + ' · ' + d.label + ' · ' + d.yearNo + '년차';
 
     // 하단 내비 활성 (뒤로 버튼은 data-panel 이 없으므로 제외)
     U.$$('#bottom-nav .nav-btn').forEach(function (b) {
@@ -3690,10 +4094,13 @@ h1, h2, h3, p { margin: 0; }
 
   UI.askRestart = function () {
     var S = K.state.S;
+    var pid = K.profiles ? K.profiles.activeId() : null;
+    var p = pid ? K.profiles.get(pid) : null;
     var when = S ? (U.dateOf(S.turn).label + ' · ' + U.dateOf(S.turn).yearNo + '년차') : '';
     UI.modal({
       icon: '⚠️', title: '처음부터 다시 하기',
-      body: '<p>저장된 회사·연습생·앨범·재무 기록이 모두 삭제됩니다.</p>' +
+      body: '<p>' + (p ? '이 아이디(「' + esc(p.label) + '」)에 ' : '') + '저장된 회사·연습생·앨범·재무 기록이 모두 삭제됩니다.</p>' +
+        '<p class="muted">다른 아이디의 저장 내용은 그대로 남고, 이 아이디로 새 회사를 시작합니다.</p>' +
         (when ? '<p class="muted">진행 중인 회차: ' + when + '</p>' : ''),
       actions: [
         { id: 'cancel', label: '취소' },
@@ -3720,6 +4127,148 @@ h1, h2, h3, p { margin: 0; }
     UI.flow = null;
     UI.showScreen('intro');
     K.bus.emit('screen:intro');
+  };
+
+  /* ============================================================
+   * 아이디(프로필) — 인트로 목록 렌더 · 삭제 2단계 확인 · 전환 후 플로우 재개
+   * ============================================================ */
+  UI.introUi = { newIdOpen: false };
+
+  UI.renderIntro = function () {
+    if (!K.profiles) return;
+    var P = K.profiles;
+    var list = P.list();
+    var activeId = P.activeId();
+    var active = P.get(activeId);
+    var activeHasSave = active ? P.hasSlot(active.id) : false;
+    var hasProfiles = list.length > 0;
+    var ui = UI.introUi;
+    if (!hasProfiles) ui.newIdOpen = false;
+    var creatingId = hasProfiles && ui.newIdOpen;
+
+    var profBox = U.$('#intro-profiles');
+    var listEl = U.$('#intro-profile-list');
+    var countEl = U.$('#intro-profiles-count');
+    var newWrap = U.$('#intro-newid-wrap');
+    var addBtn = U.$('#intro-add-btn');
+    var form = U.$('#intro-form');
+    var idRow = U.$('#intro-id-row');
+    var head = U.$('#intro-form-head');
+
+    if (profBox) profBox.hidden = !hasProfiles;
+    if (newWrap) newWrap.hidden = !creatingId;
+    if (addBtn) {
+      addBtn.textContent = creatingId ? '✕ 닫기' : '＋ 새 아이디 만들기';
+      addBtn.setAttribute('data-act', creatingId ? 'profile-add-close' : 'profile-add-open');
+    }
+    if (countEl) countEl.textContent = hasProfiles ? list.length + '개' : '';
+    if (form) form.hidden = creatingId || (hasProfiles && activeHasSave);
+    if (idRow) idRow.hidden = hasProfiles;
+    if (head) {
+      if (hasProfiles && active && !activeHasSave) {
+        head.hidden = false;
+        head.innerHTML = '🎤 <b>' + esc(active.label) + '</b> 아이디로 새 회사 설립';
+      } else {
+        head.hidden = true;
+        head.innerHTML = '';
+      }
+    }
+    if (listEl) {
+      listEl.innerHTML = list.map(function (p) {
+        var sm = P.summary(p.id);
+        var isAct = p.id === activeId;
+        return '<div class="profile-card' + (isAct ? ' active' : '') + '" data-profile-id="' + esc(p.id) + '">' +
+            '<div class="pf-name-row"><span class="pf-avatar" aria-hidden="true">' + (isAct ? '💖' : '🎤') + '</span>' +
+              '<b class="pf-name">' + esc(p.label) + '</b>' +
+              (isAct ? '<span class="pf-now">' + (sm ? '선택됨' : '새 회사 준비') + '</span>' : '') +
+            '</div>' +
+            (sm
+              ? '<span class="pf-desc">' + esc(sm.company) + ' · ' + sm.label + ' (' + sm.yearNo + '년차 ' + sm.month + '/12) · ' + U.fmtWon(sm.funds) + '</span>' +
+                '<span class="pf-desc muted">연습생 ' + sm.trainees + ' · 그룹 ' + sm.groups + ' · 앨범 ' + sm.albums + '</span>'
+              : '<span class="pf-desc muted">아직 회사가 없어요 · 새 회사를 설립해 보세요</span>') +
+            '<div class="pf-foot">' +
+              (sm
+                ? '<button type="button" class="btn btn-sm' + (isAct ? ' btn-primary' : '') + ' pf-main" data-act="profile-continue" data-id="' + esc(p.id) + '">이어하기 ▶</button>'
+                : '<button type="button" class="btn btn-sm' + (isAct ? ' btn-primary' : '') + ' pf-main" data-act="profile-select" data-id="' + esc(p.id) + '">' + (isAct ? '회사 설립' : '선택') + '</button>') +
+              '<button type="button" class="icon-btn danger" data-act="profile-delete-ask" data-id="' + esc(p.id) + '" aria-label="' + esc(p.label) + ' 아이디 삭제">🗑️</button>' +
+            '</div>' +
+          '</div>';
+      }).join('');
+    }
+  };
+
+  UI.resumeFlowIfNeeded = function (S) {
+    if (!S) return;
+    if ((S.pendingEvents && S.pendingEvents.length) || (S.flags && S.flags.yearEnd)) {
+      UI.flow = { yearEnd: (S.flags && S.flags.yearEnd) || null };
+      setTimeout(function () { UI.flowNext(); }, 350);
+    } else {
+      UI.flow = null;
+    }
+  };
+
+  UI.askDeleteProfile = function (id) {
+    var p = K.profiles.get(id);
+    if (!p) return;
+    var sm = K.profiles.summary(id);
+    UI.modal({
+      icon: '👤', title: '아이디 「' + p.label + '」를 삭제할까요?',
+      body: '<p>' + (sm ? '이 아이디에 저장된 <b>' + esc(sm.company) + '</b>의 회사·연습생·그룹·앨범·재무 기록이 모두 삭제됩니다.' : '아직 저장된 회사가 없는 아이디입니다.') + '</p>' +
+        '<p class="muted">다른 아이디의 저장 내용은 그대로 남습니다.</p>',
+      actions: [
+        { id: 'cancel', label: '취소' },
+        { id: 'next', label: '계속', danger: true, onClick: function () { UI.askDeleteProfileConfirm(id); return false; } }
+      ]
+    });
+  };
+
+  UI.askDeleteProfileConfirm = function (id) {
+    var p = K.profiles.get(id);
+    if (!p) return;
+    UI.modal({
+      icon: '🗑️', title: '정말 삭제할까요?',
+      body: '<p class="warn">「' + esc(p.label) + '」 아이디와 저장 기록이 영구 삭제됩니다. 이 작업은 되돌릴 수 없습니다. 한 번 더 확인해 주세요.</p>',
+      actions: [
+        { id: 'cancel', label: '취소' },
+        { id: 'ok', label: '삭제', danger: true, onClick: function () { UI.doDeleteProfile(id); return false; } }
+      ]
+    });
+  };
+
+  UI.doDeleteProfile = function (id) {
+    var inGame = UI.screen === 'game';
+    var wasActive = K.profiles.activeId() === id;
+    var p = K.profiles.get(id);
+    var label = p ? p.label : '';
+    K.profiles.remove(id);
+    UI.closeAllModals();
+    if (!wasActive || !inGame) {
+      if (inGame) UI.renderSheet(); else UI.renderIntro();
+      UI.toast('🗑️ 「' + label + '」 아이디를 삭제했습니다');
+      return;
+    }
+    /* 게임 중 활성 아이디를 삭제 → 남은 아이디 중 자동 전환 */
+    var nextId = K.profiles.activeId();
+    var nextP = K.profiles.get(nextId);
+    var nextS = nextId ? K.profiles.loadSlot(nextId) : null;
+    UI.sub = null;
+    UI.panel = null;
+    UI.flow = null;
+    if (nextS) {
+      K.state.S = nextS;
+      K.audio.reloadSettings();
+      UI.closeSheet();
+      UI.showScreen('game');
+      UI.refresh();
+      UI.toast('🗑️ 「' + label + '」 삭제 → 「' + (nextP ? nextP.label : '') + '」 아이디로 전환했습니다');
+      UI.resumeFlowIfNeeded(nextS);
+    } else {
+      K.state.S = null;
+      UI.closeSheet();
+      UI.showScreen('intro');
+      UI.renderIntro();
+      UI.toast('🗑️ 「' + label + '」 아이디를 삭제했습니다');
+    }
   };
 
   /* 음악 시트 */
@@ -4566,6 +5115,59 @@ h1, h2, h3, p { margin: 0; }
 
     return { title: '재무', html: html };
   };
+
+  /* ============================================================
+   * 아이디(프로필) 관리 시트 — 현재 아이디 칩에서 진입
+   * ============================================================ */
+  UI.renderers.profiles = function (S) {
+    var P = K.profiles;
+    var activeId = P.activeId();
+    var list = P.list();
+    var html = '';
+
+    html += '<div class="card profile-me">' +
+      '<div class="card-title">💖 현재 아이디 <span class="muted">행동할 때마다 자동 저장</span></div>' +
+      '<div class="pr-name"><span aria-hidden="true">👤</span><b>' + esc((P.get(activeId) || {}).label || '—') + '</b><span class="pr-badge">현재</span></div>' +
+      '<div class="pr-sub">' + esc(S.company.name) + ' · ' + U.dateOf(S.turn).label + ' (' + U.dateOf(S.turn).yearNo + '년차 ' + U.dateOf(S.turn).month + '/12) · ' + U.fmtWon(S.company.funds) + '</div>' +
+      '<div class="pr-sub muted">연습생 ' + S.trainees.length + ' · 그룹 ' + S.groups.length + ' · 앨범 ' + S.albums.length + '</div>' +
+      '</div>';
+
+    html += '<div class="section-title">내 아이디 목록 <span class="muted">' + list.length + '개</span></div>';
+    html += '<div class="profile-list">' + list.map(function (p) {
+      var sm = P.summary(p.id);
+      var isAct = p.id === activeId;
+      return '<div class="profile-row' + (isAct ? ' current' : '') + '">' +
+          '<div class="pr-info">' +
+            '<div class="pr-name"><span aria-hidden="true">' + (isAct ? '💖' : '🎤') + '</span><b>' + esc(p.label) + '</b>' + (isAct ? '<span class="pr-badge">현재</span>' : '') + '</div>' +
+            (sm
+              ? '<div class="pr-sub">' + esc(sm.company) + ' · ' + sm.label + ' · ' + U.fmtWon(sm.funds) + '</div>' +
+                '<div class="pr-sub muted">연습생 ' + sm.trainees + ' · 그룹 ' + sm.groups + ' · 앨범 ' + sm.albums + '</div>'
+              : '<div class="pr-sub muted">아직 회사가 없어요</div>') +
+          '</div>' +
+          '<div class="pr-btns">' +
+            (isAct ? '' : '<button type="button" class="btn btn-sm btn-primary" data-act="profile-switch" data-id="' + esc(p.id) + '">' + (sm ? '전환' : '선택') + '</button>') +
+            '<button type="button" class="icon-btn danger" data-act="profile-delete-ask" data-id="' + esc(p.id) + '" aria-label="' + esc(p.label) + ' 아이디 삭제">🗑️</button>' +
+          '</div>' +
+        '</div>';
+    }).join('') + '</div>';
+
+    html += '<button type="button" class="btn btn-primary btn-block profile-add" data-act="profile-add-open">＋ 새 아이디 만들기</button>';
+    html += '<p class="muted small center" style="margin-top:10px">아이디마다 회사·연습생·그룹·앨범·소리 설정이 따로 저장됩니다.<br>전환하면 그 아이디의 마지막 진행 상태가 그대로 이어집니다.</p>';
+    return { title: '내 아이디', html: html };
+  };
+
+  UI.subRenderers.profileNew = function (S, sub) {
+    return {
+      title: '새 아이디 만들기',
+      html: '<div class="card">' +
+        '<p class="event-text">새 아이디(아이디 · 닉네임)를 만들고 새 회사를 시작합니다.<br>기존 아이디의 저장 내용은 그대로 남아 있어요.</p>' +
+        '<label class="field-label" for="new-profile-label">아이디 (닉네임)</label>' +
+        '<input type="text" id="new-profile-label" class="text-input lg" maxlength="20" placeholder="예: 지후, myid123" autocomplete="off" />' +
+        '<p class="ip-hint">1~20자 · 같은 이름은 두 번 만들 수 없어요</p>' +
+        '<button type="button" class="btn btn-primary btn-block btn-xl" data-act="profile-create" style="margin-top:12px">아이디 만들고 새 회사 시작 ▶</button>' +
+        '</div>'
+    };
+  };
 })();
 
 /* ==== 09-main.js ==== */
@@ -4585,6 +5187,47 @@ h1, h2, h3, p { margin: 0; }
   function toastErr(res) { UI.toast(res && res.msg ? res.msg : '실행할 수 없습니다.', 'error'); K.audio.sfx('error'); }
   function sync() { UI.refresh(); }
 
+  function focusIntroName() {
+    setTimeout(function () {
+      if (UI.screen !== 'intro') return;
+      var el = U.$('#intro-name');
+      if (el) {
+        try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
+        try { el.focus({ preventScroll: true }); } catch (e2) {}
+      }
+    }, 80);
+  }
+
+  /** 아이디 전환(공용): 저장이 있으면 게임으로 복원, 없으면 인트로에서 새 회사 설립 */
+  function enterProfile(id) {
+    var p = K.profiles.get(id);
+    if (!p) return { ok: false, msg: '아이디를 찾을 수 없습니다.' };
+    var St = K.profiles.loadSlot(id);
+    K.profiles.setActive(id);
+    K.audio.reloadSettings();
+    UI.closeAllModals();
+    UI.sub = null;
+    UI.flow = null;
+    if (St) {
+      K.state.S = St;
+      UI.closeSheet();
+      UI.showScreen('game');
+      UI.refresh();
+      K.audio.sfx('success');
+      UI.toast('🆔 「' + p.label + '」 아이디로 전환했습니다');
+      UI.resumeFlowIfNeeded(St);
+      return { ok: true, S: St };
+    }
+    K.state.S = null;
+    UI.closeSheet();
+    UI.showScreen('intro');
+    UI.renderIntro();
+    K.audio.sfx('open');
+    UI.toast('🆔 「' + p.label + '」 아이디 — 새 회사를 설립해 주세요');
+    focusIntroName();
+    return { ok: true, S: null };
+  }
+
   /* ============================================================
    * 액션 핸들러 (data-act)
    * ============================================================ */
@@ -4594,6 +5237,63 @@ h1, h2, h3, p { margin: 0; }
     'nav': function (el) { UI.openPanel(el.getAttribute('data-panel')); },
     'sheet-close': function () { UI.closeSheet(); },
     'sheet-back': function () { if (UI.sub) { UI.sub = null; UI.renderSheet(); } else UI.closeSheet(); },
+
+    /* ---- 아이디(프로필) ---- */
+    'profile-open': function () { UI.openPanel('profiles'); },
+    'profile-add-open': function () {
+      if (UI.screen === 'game') {
+        UI.pushSub({ type: 'profileNew' });
+        setTimeout(function () { var i = U.$('#new-profile-label'); if (i) { try { i.focus(); } catch (e) {} } }, 60);
+      } else {
+        UI.introUi.newIdOpen = true;
+        UI.renderIntro();
+        var i2 = U.$('#intro-newid'); if (i2) { try { i2.focus(); } catch (e2) {} }
+      }
+    },
+    'profile-add-close': function () { UI.introUi.newIdOpen = false; UI.renderIntro(); },
+    'profile-create': function () {
+      var inp = U.$('#new-profile-label');
+      var res = K.profiles.create(inp ? inp.value : '');
+      if (!res.ok) return toastErr(res);
+      K.audio.sfx('sparkle');
+      UI.sub = null;
+      UI.introUi.newIdOpen = false;
+      K.state.S = null;
+      UI.flow = null;
+      UI.showScreen('intro');
+      UI.renderIntro();
+      UI.toast('🆔 아이디 「' + res.profile.label + '」를 만들었어요! 회사명을 정해 주세요');
+      focusIntroName();
+    },
+    'profile-create-intro': function () {
+      var inp = U.$('#intro-newid');
+      var res = K.profiles.create(inp ? inp.value : '');
+      if (!res.ok) return toastErr(res);
+      K.audio.sfx('sparkle');
+      UI.introUi.newIdOpen = false;
+      UI.renderIntro();
+      UI.toast('🆔 아이디 「' + res.profile.label + '」를 만들었어요! 회사명을 정해 주세요');
+      focusIntroName();
+    },
+    'profile-select': function (el) {
+      var id = el.getAttribute('data-id');
+      if (!K.profiles.setActive(id)) return;
+      K.audio.sfx('click');
+      UI.introUi.newIdOpen = false;
+      UI.renderIntro();
+      focusIntroName();
+    },
+    'profile-continue': function (el) {
+      var res = enterProfile(el.getAttribute('data-id'));
+      if (!res.ok) toastErr(res);
+    },
+    'profile-switch': function (el) {
+      var id = el.getAttribute('data-id');
+      if (!id || id === K.profiles.activeId()) return;
+      var res = enterProfile(id);
+      if (!res.ok) toastErr(res);
+    },
+    'profile-delete-ask': function (el) { UI.askDeleteProfile(el.getAttribute('data-id')); },
 
     /* ---- 사운드 ---- */
     'sound-toggle': function () {
@@ -4613,6 +5313,17 @@ h1, h2, h3, p { margin: 0; }
       var inp = U.$('#intro-name');
       var name = inp ? inp.value.trim() : '';
       if (name.length > 20) name = name.slice(0, 20);
+      var P = K.profiles;
+      var activeRec = P.active();
+      var needProfile = !activeRec || P.hasSlot(activeRec.id);
+      if (needProfile) {
+        /* 첫 아이디(아직 아이디가 없을 때): 아이디 입력값(비우면 회사명)으로 아이디 생성 */
+        var idInp = U.$('#intro-id');
+        var typed = idInp ? idInp.value.trim() : '';
+        var label = typed || name || ('아이디 ' + (P.count() + 1));
+        var pres = P.create(label, { autoUnique: !typed });
+        if (!pres.ok) return toastErr(pres);
+      }
       A.startGame(name);
       K.audio.unlock();
       UI.showScreen('game');
@@ -4934,6 +5645,21 @@ h1, h2, h3, p { margin: 0; }
   }
 
   function onKeyDown(e) {
+    if (e.key === 'Enter' && e.target && e.target.id) {
+      var tid = e.target.id;
+      if (tid === 'intro-newid' && UI.screen === 'intro') {
+        e.preventDefault();
+        var b1 = U.$('[data-act="profile-create-intro"]');
+        if (b1) b1.click();
+        return;
+      }
+      if (tid === 'new-profile-label' && UI.sub && UI.sub.type === 'profileNew') {
+        e.preventDefault();
+        var b2 = U.$('[data-act="profile-create"]');
+        if (b2) b2.click();
+        return;
+      }
+    }
     if (e.key === 'Escape') {
       if (UI.modalStack.length) {
         var m = UI.modalStack[UI.modalStack.length - 1];
@@ -4963,6 +5689,9 @@ h1, h2, h3, p { margin: 0; }
   }
 
   function init() {
+    /* ① 아이디(프로필) 부트스트랩 — 기존 kpop2027_save_v1 이 있으면 첫 아이디로 승계 */
+    var boot = K.profiles.bootstrap();
+    /* ② 오디오 초기화 (활성 아이디의 소리·BGM 설정 반영) */
     K.audio.init();
     initIntro();
 
@@ -4982,15 +5711,14 @@ h1, h2, h3, p { margin: 0; }
       if (b) b.innerHTML = K.audio.enabled ? UI.ICONS.sound : UI.ICONS.mute;
     });
 
-    var saved = K.store.load();
-    if (saved) {
-      K.state.S = saved;
+    if (boot.S) {
+      K.state.S = boot.S;
       UI.showScreen('game');
       UI.refresh();
-      if ((saved.pendingEvents && saved.pendingEvents.length) || (saved.flags && saved.flags.yearEnd)) {
-        UI.flow = { yearEnd: (saved.flags && saved.flags.yearEnd) || null };
-        setTimeout(function () { UI.flowNext(); }, 350);
+      if (boot.migrated) {
+        UI.toast('🆔 기존 저장 데이터를 아이디 「' + (boot.profile ? boot.profile.label : '') + '」(으)로 이어받았어요');
       }
+      UI.resumeFlowIfNeeded(boot.S);
     } else {
       UI.showScreen('intro');
     }
