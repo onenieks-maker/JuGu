@@ -95,7 +95,7 @@ def main():
         ok(False, 'Node.js 미설치: %s' % e)
 
     # 1) 필수 페이지
-    PAGES = ['index.html', 'jg-beat/index.html', 'jg-video/index.html', 'heroes/index.html', 'sky-war/index.html', 'pokemon-catch/index.html', 'three-kingdoms/index.html',
+    PAGES = ['index.html', 'jg-beat/index.html', 'jg-video/index.html', 'heroes/index.html', 'sky-war/index.html', 'kpop-idol-2027/index.html', 'pokemon-catch/index.html', 'three-kingdoms/index.html',
              'jihu-quest/index.html', 'pokemon-football/index.html', 'hyper-dodge/index.html', 'fight-heroes/index.html',
              't-log/index.html']
     for p in PAGES:
@@ -265,14 +265,16 @@ def main():
     ok('t2_02_level_up.mp3' not in portal, '포털: 구 BGM(R2D Level up) 잔존 없음')
     ok('Portal HOME' in H('jg-beat/index.html') and 'id="topHome"' in H('jg-beat/index.html'), 'JG:BEAT: 🏠 Portal HOME 링크')
     jugu_hrefs = re.findall(r'<a class="card" href="([^"]+)"', portal)
-    ok(jugu_hrefs[:4] == ['./heroes/', './sky-war/', './fight-heroes/', 'https://onenieks-maker.github.io/TRAVEL-LOG/'], '포털: JG STUDIO HEROES → SKY WAR → FIGHT HEROES → T-Log 순서 %s' % jugu_hrefs[:4])
+    ok(jugu_hrefs[:5] == ['./heroes/', './sky-war/', './kpop-idol-2027/', './fight-heroes/', 'https://onenieks-maker.github.io/TRAVEL-LOG/'], '포털: JG STUDIO HEROES → SKY WAR → K-POP IDOL SUCCESS 2027 → FIGHT HEROES → T-Log 순서 %s' % jugu_hrefs[:5])
     _sw_card = portal.split('href="./sky-war/"', 1)[1].split('</a>', 1)[0] if 'href="./sky-war/"' in portal else ''
     ok('✈️' in _sw_card and 'HEROES: SKY WAR' in _sw_card, '포털: HEROES: SKY WAR 카드(✈️) — HEROES: RISE OF LEGENDS 바로 아래')
-    ok(0 < portal.find('href="./heroes/"') < portal.find('href="./sky-war/"') < portal.find('href="./fight-heroes/"'),
-       '포털: SKY WAR 카드 위치 — HEROES 바로 아래 · FIGHT HEROES 위')
+    ok(0 < portal.find('href="./heroes/"') < portal.find('href="./sky-war/"') < portal.find('href="./kpop-idol-2027/"') < portal.find('href="./fight-heroes/"'),
+       '포털: K-POP 카드 위치 — SKY WAR 바로 아래 · FIGHT HEROES 위')
+    _kp_card = portal.split('href="./kpop-idol-2027/"', 1)[1].split('</a>', 1)[0] if 'href="./kpop-idol-2027/"' in portal else ''
+    ok('🎤' in _kp_card and 'K-POP IDOL SUCCESS 2027' in _kp_card and 'K-POP 엔터 경영 시뮬레이션' in _kp_card, '포털: K-POP IDOL SUCCESS 2027 카드(🎤·한 줄 설명) — SKY WAR 바로 아래')
     _fh_card = portal.split('href="./fight-heroes/"', 1)[1].split('</a>', 1)[0] if 'href="./fight-heroes/"' in portal else ''
-    ok('🥊' in _fh_card and 'FIGHT HEROES : 대격돌' in _fh_card and '1v1' in _fh_card and '3v3' in _fh_card, '포털: FIGHT HEROES : 대격돌 카드(🥊·1v1·3v3) — SKY WAR 아래')
-    ok(jugu_hrefs[4:] == ['./pokemon-catch/', './three-kingdoms/', './jihu-quest/', './pokemon-football/', './hyper-dodge/'], '포털: 게임 5종 링크 %s' % jugu_hrefs[4:])
+    ok('🥊' in _fh_card and 'FIGHT HEROES : 대격돌' in _fh_card and '1v1' in _fh_card and '3v3' in _fh_card, '포털: FIGHT HEROES : 대격돌 카드(🥊·1v1·3v3) — K-POP 카드 아래')
+    ok(jugu_hrefs[5:] == ['./pokemon-catch/', './three-kingdoms/', './jihu-quest/', './pokemon-football/', './hyper-dodge/'], '포털: 게임 5종 링크 %s' % jugu_hrefs[5:])
     ok('eco-law' not in portal, '포털: 삭제된 eco-law 링크 없음')
     # 대문 게이트: 8 GAMES 삭제 · 8개 모듈(4행×2열 좌우 균형 · 2026-12-27 SKY WAR 추가)
     _gate = portal.split('class="g-modules"', 1)[1].split('</ul>', 1)[0] if 'class="g-modules"' in portal else ''
@@ -283,6 +285,18 @@ def main():
     _swh = H('sky-war/index.html')
     ok('<title>HEROES: SKY WAR</title>' in _swh and 'skw_save_v1' in _swh, 'SKY WAR: 타이틀·세이브 키')
     ok('id="hgBack"' in _swh and 'id="stBack"' in _swh and "addEventListener('popstate'" in _swh, 'SKY WAR: 상단 뒤로(‹)·시스템 popstate 직전 화면 복귀')
+
+    # K-POP IDOL SUCCESS 2027 — 포털 SKY WAR 바로 아래 카드 · 리소스 6장+7곡 · 뒤로가기 · 세이브 키
+    _kp = H('kpop-idol-2027/index.html')
+    ok('<title>K-POP IDOL SUCCESS 2027</title>' in _kp and 'kpop2027_save_v1' in _kp, 'K-POP IDOL 2027: 타이틀·세이브 키(kpop2027_save_v1)')
+    ok('id="btn-back"' in _kp and 'id="btn-back-bottom"' in _kp and 'data-nav-back' in _kp and "addEventListener('popstate'" in _kp
+       and 'history.back()' in _kp and "location.href = '../'" in _kp,
+       'K-POP IDOL 2027: 상단 ‹ · 하단 뒤로 · popstate 직전 화면 복귀 → 루트에서 ../ 규칙')
+    _kp_assets = ['assets/img/hero-stage.jpg', 'assets/img/hq-building.jpg', 'assets/img/group-girl.jpg', 'assets/img/group-boy.jpg', 'assets/img/idol-solo.jpg', 'assets/img/concert.jpg',
+                  'assets/audio/main-theme.mp3', 'assets/audio/bgm-kpop.mp3', 'assets/audio/bgm-hiphop.mp3', 'assets/audio/bgm-edm.mp3', 'assets/audio/bgm-ballad.mp3', 'assets/audio/bgm-rnb.mp3', 'assets/audio/concert.mp3']
+    _kp_missing = [a for a in _kp_assets if not os.path.exists(os.path.join(ROOT, 'kpop-idol-2027', a))]
+    _kp_unref = [a for a in _kp_assets if a not in _kp]
+    ok(not _kp_missing and not _kp_unref, 'K-POP IDOL 2027: 이미지 6 · 오디오 7 파일 존재 및 index.html 참조 %s' % ((_kp_missing + _kp_unref)[:4] or ''))
 
     jb = H('jg-beat/index.html')
     ok('<title>JG:BEAT</title>' in jb and 'R2D' in jb, 'JG:BEAT: 타이틀·앨범 R2D')
