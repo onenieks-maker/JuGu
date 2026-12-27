@@ -233,9 +233,11 @@ cd tmp/JuGu/sky-war && python3 build.py     # → index.html (약 5.39MB, sha256
 | `test/qa_v4.py pc` / `mo` | **143/143 · 143/143 PASS** — 200스테이지 UI(구간 5·전선 20·타일 10) · 마일스톤 · 200단계 단조 곡선 · 50스테이지 세이브 승계 · 기존 §A~G 전부 |
 | `test/qa_specials.py pc` / `mo` | **92/92 · 92/92 PASS** — 필살기 3종 차별화 · 미세진동 HEROES×0.60 그대로 |
 | `test/qa_upgrade.py pc` / `mo` | **66/66 · 66/66 PASS** — 스토리·3D·BGM(최종전 = STAGE 200 기준으로 갱신) |
-| `test/qa.py pc` / `mo` / `themes` | **67/67 · 65/65 · 16/16 PASS** — 200스테이지 UI·테마 5종(전선 01·11·21·31·41) 반영 패치 |
-| `tools/ci/verify_site.py` | PASS (아래 QA 절) |
-| 빌드 | `index.html` sha256 `3385ef106898` (자세한 크기는 QA 절) |
+| `test/qa.py pc` / `mo` / `themes` / `fallback` | **67/67 · 65/65 · 16/16 · 8/8 PASS** — 200스테이지 UI·테마 5종(전선 01·11·21·31·41) 반영 패치 |
+| `qa_jugu_full_20261226/test_skywar_touch.py local mo` | **16/16 PASS** — 즉발 터치·멀티터치·62px 히트영역 그대로 |
+| `tools/ci/verify_site.py` (NODE_BIN=/workspace/.cache/nodejs/node) | **PASS 253 · FAIL 0 · WARN 0** |
+| 빌드 | `index.html` **5,666,043 bytes (5.40MB)** · sha256 `3385ef106898a58d2394…` · `SW.VERSION = 0.6.0-200stage-1228` |
+| 배포 | 커밋 `6ed2a4e` → Actions quality-gate `success` · pages `success` → 라이브 sha256 일치 · 미니앱 `5fdb8ec4-72e9-461c-b077-bff3aec7dce1` update 후 pull sha256 일치 |
 
 - **QA 스크립트 갱신**: `qa_v4.py`(§C 200스테이지 선택·§C2 200단계 난이도 곡선·§H 50스테이지 세이브 승계), `qa_specials.py`(버전 0.6.0), `qa_upgrade.py`(최종전 STAGE 200), `qa.py`(타일 10개·테마 전선 01/11/21/31/41).
 - **확인용 스크린샷(`test/shots/`)**: `mo_q200_{001,050,100,150,200}_{stage,play,boss,clear}.png` · `pc_q200_{001,050,100,150,200}_{stage,play,boss,clear}.png` · `mo_q200_01_title.png` · `pc_q200_01_title.png` · `pc_v4_05_stage_200.png` · `mo_v4_05_stage_200.png` · `mo_200_stage_200_v2.png`(3자리 타일 최종 레이아웃)
@@ -388,7 +390,7 @@ python3 qa_upgrade.py pc|mo|all  # 3단계 업그레이드 QA (스토리·3D·BG
 python3 qa.py pc|mo|themes|fallback  # 1~2단계 흐름 QA (200스테이지 UI·테마 전선 01/11/21/31/41 반영)
 ```
 
-- **v0.6.0 빌드 `sha256:3385ef106898` (2026-12-28 · index.html 5.40MB · 200스테이지 20전선 × 10 · 5구간 순차 난이도)** — `qa_200.py` PC 79/79 · MO 79/79, `qa_v4.py` PC 143/143 · MO 143/143, `qa_specials.py` PC 92/92 · MO 92/92, `qa_upgrade.py` PC 66/66 · MO 66/66, `qa.py` PC 67/67 · MO 65/65 · themes 16/16, `verify_site.py` PASS (위 v0.6.0 절 참고)
+- **v0.6.0 빌드 `sha256:3385ef106898` (2026-12-28 · index.html 5,666,043 bytes · 200스테이지 20전선 × 10 · 5구간 순차 난이도)** — `qa_200.py` PC 79/79 · MO 79/79, `qa_v4.py` PC 143/143 · MO 143/143 (병합 286/286), `qa_specials.py` PC 92/92 · MO 92/92, `qa_upgrade.py` PC 66/66 · MO 66/66, `qa.py` PC 67/67 · MO 65/65 · themes 16/16 · fallback 8/8, touch 16/16, `verify_site.py` PASS 253 · FAIL 0 · WARN 0 (위 v0.6.0 절 참고)
 - **v0.5.2 문구·가독성 정리 재빌드 `sha256:23475561ef87` (2026-12-27 · index.html 5.65MB/5.39MiB)** — MULTIPLAYER 목업 문구 정리, 뒤로가기 소형 버튼 44px·소형 라벨 11px. 난이도(+20%)·진동(-40%) 로직은 v0.5.2 와 동일(src/data.js·core.js·game.js 무변경)
 - **v0.5.2 빌드 `sha256:79e4d137218a` (index.html 5.38MB · 난이도 +20% · 진동 -40%)** — `qa_specials.py` PC 92/92 · MO 92/92 PASS, `qa_v4.py` PC 132/132 · MO 132/132 PASS, `test_skywar_touch.py local mo` 16/16 PASS, `verify_site.py` PASS 235 · FAIL 0 · WARN 0 (위 v0.5.2 절 참고)
 - **v0.5.0 빌드 `sha256:8b748f30550f` (index.html 5.38MB)** — `qa_specials.py` PC 86/86 · MO 86/86 PASS, `qa_v4.py` PC 131/131 · MO 131/131 PASS, `verify_site.py` PASS 235 · FAIL 0 · WARN 0 · v0.5.1 에서 햅틱을 HEROES 수준으로 상향(`sha256:71779e23f213`)
