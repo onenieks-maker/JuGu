@@ -33,11 +33,11 @@
     AIR_HIT_HEIGHT: 2.6,
     PROJ_HIT_H: 0.95,            // 투사체 수직 판정(±m). 점프(정점 1.77m)로 지상 투사체 회피 가능
     // 약공격 (근접 기준 — 18F, 적중 시 후딜 8F 캔슬로 약→약→약 진콤보)
-    LIGHT:   { startup: 5,  active: 4, recovery: 9,  mult: 1.00, hitstun: 18, hitstop: 45,  shake: 0.08, knockback: 0.35, range: 1.75, angle: 110, aoe: false, cancelF: 8 },
+    LIGHT:   { startup: 5,  active: 4, recovery: 9,  mult: 1.00, hitstun: 18, hitstop: 45,  shake: 0.08, knockback: 0.28, range: 1.85, angle: 110, aoe: false, cancelF: 8 }, /* [Phase 2 근접 개편] 넉백 0.35→0.28 · 리치 1.75→1.85 */
     // 강공격 (근접)
-    HEAVY:   { startup: 12, active: 6, recovery: 18, mult: 2.20, hitstun: 20, hitstop: 90,  shake: 0.20, knockback: 1.20, range: 2.25, angle: 120, aoe: false },
+    HEAVY:   { startup: 12, active: 6, recovery: 18, mult: 2.20, hitstun: 20, hitstop: 90,  shake: 0.20, knockback: 0.85, range: 2.35, angle: 120, aoe: false }, /* [Phase 2 근접 개편] 넉백 1.20→0.85 · 리치 2.25→2.35 */
     // 특수기 (근접 cd 480F=8s / 원거리 cd 660F=11s)
-    SPECIAL: { startup: 18, active: 8, recovery: 24, cd: 480, cdRanged: 660, mult: 3.40, hitstun: 28, hitstop: 120, shake: 0.30, knockback: 1.80, range: 3.5, angle: 150, aoe: false },
+    SPECIAL: { startup: 18, active: 8, recovery: 24, cd: 480, cdRanged: 660, mult: 3.40, hitstun: 28, hitstop: 120, shake: 0.30, knockback: 1.30, range: 3.6, angle: 150, aoe: false }, /* [Phase 2 근접 개편] 넉백 1.80→1.30 */
     // 원거리 일반 공격 — 근접보다 느리고 배율이 낮음(거리·과열·감쇠로 억제)
     RANGED: {
       light: { startup: 6,  active: 4, recovery: 12, mult: 0.85, speed: 20, radius: 0.34, life: 0.42, y: 1.18, range: 8.4,  falloffStart: 3.5, falloffMin: 0.65, gauge: 3 },
@@ -47,7 +47,7 @@
     // 과열 — 원거리 연사 억제(약 1·강 1.5 누적, 5 도달 시 1.5초 발사 잠금, 미사격 시 0.8초당 1 냉각)
     HEAT: { max: 5, lightGain: 1, heavyGain: 1.5, lockF: 90, coolF: 48 },
     // 회피 — 무적 14F · 쿨 42F · 2.7m · 후딜 10F · 직후 21F 반격 보정 +15%
-    DODGE:   { startup: 2, invuln: 14, recovery: 10, cd: 42, dist: 2.7, counterF: 21, counterMult: 1.15 },
+    DODGE:   { startup: 2, invuln: 14, recovery: 10, cd: 42, dist: 2.7, counterF: 21, counterMult: 1.15 }, /* [Phase 2 근접 개편] 회피 프레임·거리는 기존 계약(14F/42F/2.7m) 유지 */
     // 방어 — 가드 게이지 100. 투사체 90% 경감(칩 10%), 근접 75% 경감(칩 25%). 가드 소모·브레이크
     BLOCK:   {
       startup: 2, release: 8, angle: 100, blockstun: 8,
@@ -66,7 +66,7 @@
       glide: { max: 1.6, capUp: 1.3, gravMul: 0.40, sink: -2.00, maxFall: -2.6, airControl: 0.80, airAccel: 6 }
     },
     // 궁극기
-    ULTIMATE:{ startup: 36, active: 8, recovery: 26, mult: 6.5, hitstop: 180, shake: 0.50, knockback: 3.0, range: 4.6, angle: 360, hitstun: 34 },
+    ULTIMATE:{ startup: 36, active: 8, recovery: 26, mult: 6.5, hitstop: 180, shake: 0.50, knockback: 2.4, range: 4.6, angle: 360, hitstun: 34 }, /* [Phase 2 근접 개편] 넉백 3.0→2.4 */
     // 3 VS 3 태그 (ChatGPT 협의 수치)
     TAG: {
       INVULN_F: 24,          // 교체 무적 0.4초
@@ -192,15 +192,16 @@
     mk('hulkman', {
       role: '초고체력 · 슈퍼아머',
       trait: { key: 'rage', name: '분노', desc: 'HP 35% 이하에서 공격력 +15%. 8초마다 1회 경직을 무시하는 슈퍼아머가 발동한다.' },
-      mods: { hp: 1.1, atk: 1.03, spd: 0.92 },
+      specialCd: 360,   /* [Phase 2 근접 개편] 돌진 접근기 쿨 8s→6s */
+      mods: { hp: 1.1, atk: 1.03, spd: 0.97 },   /* 이동속도 0.92→0.97 — 근접 붙기 용이 */
       name: '헐크', en: 'HULK', title: '분노의 타이탄', type: 'POWER', element: '물리', rarity: '전설',
       desc: '분노가 강해질수록 거대해지는 괴력의 근접 탱커. 최고의 체력으로 전장을 갈아엎는다.',
-      style: 'melee', anim: 'punch', reach: 1.15,
+      style: 'melee', anim: 'punch', reach: 1.22,   /* 리치 1.15→1.22 */
       colors: { main: '#2e9e4f', accent: '#7c3aed', glow: '#9dff7a' },
       base: { hp: 1680, atk: 122, def: 88, spd: 238 },
       light: { name: '헐크 스매시', en: 'HULK SMASH', kind: 'melee' },
       heavy: { name: '분노의 주먹', en: 'RAGE FIST', kind: 'melee' },
-      special: { name: '타이탄 돌진', en: 'TITAN CHARGE', desc: '몸을 던져 돌진하며 경로의 적을 짓밟는다.', kind: 'dash', anim: 'dash', dist: 3.2, range: 2.4, angle: 150 },
+      special: { name: '타이탄 돌진', en: 'TITAN CHARGE', desc: '몸을 던져 돌진하며 경로의 적을 짓밟는다.', kind: 'dash', anim: 'dash', dist: 4.2, range: 2.8, angle: 170 },
       ultimate: { name: '월드 브레이커', en: 'WORLD BREAKER', desc: '대지를 내리쳐 거대한 충격파를 일으킨다.', kind: 'aoe' },
       ultimates: [
         { id: 'hk_worldbreaker', name: '월드 브레이커', en: 'WORLD BREAKER', desc: '대지를 내리쳐 거대한 충격파를 일으킨다.', kind: 'slam', mult: 6.5, range: 5.2, color: '#9dff7a' },
@@ -332,15 +333,16 @@
     mk('thing', {
       role: '중장갑 · 넉백 저항',
       trait: { key: 'rockBody', name: '암석 방어', desc: '넉백 60% 감소, 강공격 피격 시 경직 30% 감소. 강타·특수 중 약공격 슈퍼아머.' },
-      mods: { hp: 1.12, atk: 1.05, spd: 0.9 },
+      specialCd: 360,   /* [Phase 2 근접 개편] 돌진 접근기 쿨 8s→6s */
+      mods: { hp: 1.12, atk: 1.05, spd: 0.95 },   /* 이동속도 0.9→0.95 */
       name: '더 씽', en: 'THE THING', title: '바위의 수호자', type: 'POWER', element: '물리', rarity: '영웅',
       desc: '바위 같은 육체로 모든 공격을 버텨내는 수호자. 주먹 한 방이 지면을 울린다.',
-      style: 'melee', anim: 'punch', reach: 1.1,
+      style: 'melee', anim: 'punch', reach: 1.18,   /* 리치 1.1→1.18 */
       colors: { main: '#d97706', accent: '#f59e0b', glow: '#ffb347' },
       base: { hp: 1750, atk: 128, def: 94, spd: 236 },
       light: { name: '바위 주먹', en: 'ROCK FIST', kind: 'melee' },
       heavy: { name: '어스 쿵', en: 'GROUND POUND', kind: 'melee' },
-      special: { name: '클로버 돌진', en: 'CLOBBERIN TIME', desc: '돌진해 경로의 적을 강타한다.', kind: 'dash', anim: 'dash', dist: 2.8, range: 2.4, angle: 140 },
+      special: { name: '클로버 돌진', en: 'CLOBBERIN TIME', desc: '돌진해 경로의 적을 강타한다.', kind: 'dash', anim: 'dash', dist: 3.8, range: 2.8, angle: 170 },
       ultimate: { name: '베놈 스매시', en: 'VENOM SMASH', desc: '대지를 갈라 놓는 강력한 내려치기.', kind: 'aoe' },
       ultimates: [
         { id: 'tg_venom_smash', name: '베놈 스매시', en: 'VENOM SMASH', desc: '대지를 갈라 놓는 강력한 내려치기.', kind: 'slam', mult: 6.5, range: 5.2, color: '#ffb347' },

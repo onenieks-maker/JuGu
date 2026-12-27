@@ -51,7 +51,7 @@
     const melee = m.hero.style === 'melee';
     const stretch = m.hero.trait.key === 'stretch';
     const reach = melee ? 2.05 * (m.hero.stats.reach || 1) * (stretch ? 1.35 : 1) : 7.4;
-    const pref = melee ? 1.85 : 5.6;
+    const pref = melee ? 1.45 : 5.6;   /* [Phase 2 근접 개편] 근접 선호 거리 1.85m → 1.45m (붙어서 싸우는 근접 흐름) */
     const guardOk = m.guard > m.guardMax * 0.28;
     const locked = !melee && m.overheatF > 0;
     const hot = !melee && m.heat >= 4.0;
@@ -168,12 +168,19 @@
       return inp;
     }
 
-    // 6) 근접 접근 보조 — 전방 회피로 거리 좁히기
-    if (melee && dist > 3.2 && ai.rushCd <= 0 && neutral(m) && m.cd.dodge <= 0 && m.recoverF <= 0) {
-      ai.rushCd = 18 + Math.floor(Math.random() * 24);
-      if (Math.random() < diff.rushDodge) {
-        inp.dodge = true; inp.mx = ux; inp.mz = uz;
+    // 6) 근접 접근 보조 — [Phase 2 근접 개편] 돌진 특수기(갭 클로저) 우선 · 전방 회피로 거리 좁히기
+    if (melee && dist > 2.3 && neutral(m) && m.recoverF <= 0) {
+      const spKind = (m.hero.special || {}).kind;
+      if (m.cd.special <= 0 && spKind === 'dash' && dist < 6.4 && Math.random() < 0.40 + diff.specialChance * 0.8) {
+        inp.special = true; ai.attackCdF = Math.round(diff.attackGapF * 0.6);
         return inp;
+      }
+      if (dist > 3.2 && ai.rushCd <= 0 && m.cd.dodge <= 0) {
+        ai.rushCd = 14 + Math.floor(Math.random() * 18);
+        if (Math.random() < 0.5 + diff.rushDodge * 0.4) {
+          inp.dodge = true; inp.mx = ux; inp.mz = uz;
+          return inp;
+        }
       }
     }
 
@@ -183,7 +190,10 @@
       mx = ux; mz = uz; ai.mode = 'approach';
       if (!melee && dist < reach - 0.6) { mx = 0; mz = 0; }
     } else if (dist < pref - 0.55) {
-      mx = -ux; mz = -uz; ai.mode = 'keep';
+      // [Phase 2 근접 개편] 근접은 뒤로 빠지며 거리 벌리기(카이팅) 대신 측면 스텝으로 붙어서 싸운다
+      if (melee) { mx = -uz * ai.strafeDir * 0.6; mz = ux * ai.strafeDir * 0.6; }
+      else { mx = -ux; mz = -uz; }
+      ai.mode = 'keep';
     } else {
       ai.mode = 'keep';
       if (--ai.strafeF <= 0) { ai.strafeF = 50 + Math.floor(Math.random() * 70); ai.strafeDir *= -1; if (Math.random() < 0.3) ai.strafeDir = 0; }
@@ -195,7 +205,7 @@
 
     // 8) 공격 결정 (원거리는 과열 잠금·과열 임박 시 사격 보류)
     if (neutral(m) && ai.attackCdF <= 0) {
-      const canMelee = melee && dist <= reach + 0.25;
+      const canMelee = melee && dist <= reach + 0.65;   /* [Phase 2 근접 개편] 스텝인(최대 0.85m) 포함 발동 거리 */
       const canRanged = !melee && dist <= reach + 0.3 && dist >= 1.8 && !locked && !hot;
       if (canMelee || canRanged) {
         const r = Math.random();

@@ -1,0 +1,368 @@
+{
+ "before": {
+  "thing_aggro_vs_hulk": {
+   "startD": 5,
+   "desc": "씽(공격적 조작) vs 헐크(AI)",
+   "seeds": [
+    1234,
+    5678
+   ],
+   "avgDist": 2.4,
+   "closePct": 59.35,
+   "nearPct": 84.8,
+   "farPct": 1.3,
+   "minD": 0.45,
+   "maxD": 5.0,
+   "hitsP": 19.0,
+   "hitsC": 1.5,
+   "specials": 2.0,
+   "maxComboP": 5.0,
+   "firstHitSec": 0.33,
+   "firstHitBy": "player",
+   "hpP": 2227,
+   "hpC": 0,
+   "finalState": "ko"
+  },
+  "hulk_aggro_vs_thing": {
+   "startD": 5,
+   "desc": "헐크(공격적 조작) vs 씽(AI)",
+   "seeds": [
+    1234,
+    5678
+   ],
+   "avgDist": 2.17,
+   "closePct": 66.1,
+   "nearPct": 96.2,
+   "farPct": 1.35,
+   "minD": 0.01,
+   "maxD": 5.0,
+   "hitsP": 19.5,
+   "hitsC": 3.5,
+   "specials": 2.0,
+   "maxComboP": 2.5,
+   "firstHitSec": 0.32,
+   "firstHitBy": "player",
+   "hpP": 1894,
+   "hpC": 0,
+   "finalState": "ko"
+  },
+  "thing_aggro_vs_ranged": {
+   "startD": 5,
+   "desc": "씽(공격적) vs 아이언맨(AI 원거리)",
+   "seeds": [
+    1234,
+    5678
+   ],
+   "avgDist": 4.14,
+   "closePct": 19.5,
+   "nearPct": 30.5,
+   "farPct": 59.85,
+   "minD": 1.88,
+   "maxD": 5.79,
+   "hitsP": 6.5,
+   "hitsC": 5.5,
+   "specials": 2.0,
+   "maxComboP": 3.5,
+   "firstHitSec": 0.38,
+   "firstHitBy": "player",
+   "hpP": 1768,
+   "hpC": 0,
+   "finalState": "ko"
+  },
+  "thing_idle_vs_thing_cpu": {
+   "startD": 5,
+   "desc": "씽(정지) vs 씽(AI) — AI 근접 접근",
+   "seeds": [
+    1234,
+    5678
+   ],
+   "avgDist": 2.17,
+   "closePct": 85.2,
+   "nearPct": 95.7,
+   "farPct": 1.45,
+   "minD": 0.01,
+   "maxD": 5.0,
+   "hitsP": 0.0,
+   "hitsC": 14.5,
+   "specials": 0.0,
+   "maxComboP": 6.5,
+   "firstHitSec": 1.83,
+   "firstHitBy": "cpu",
+   "hpP": 0,
+   "hpC": 2550,
+   "finalState": "ko"
+  },
+  "hulk_idle_vs_hulk_cpu": {
+   "startD": 5,
+   "desc": "헐크(정지) vs 헐크(AI) — AI 근접 접근",
+   "seeds": [
+    1234,
+    5678
+   ],
+   "avgDist": 2.22,
+   "closePct": 66.05,
+   "nearPct": 85.0,
+   "farPct": 2.1,
+   "minD": 0.02,
+   "maxD": 4.99,
+   "hitsP": 0.0,
+   "hitsC": 13.5,
+   "specials": 0.0,
+   "maxComboP": 8.0,
+   "firstHitSec": 1.46,
+   "firstHitBy": "cpu",
+   "hpP": 81,
+   "hpC": 2400,
+   "finalState": "fight"
+  },
+  "ranged_idle_vs_thing_cpu": {
+   "startD": 5,
+   "desc": "아이언맨(정지) vs 씽(AI) — 원거리 상대 AI 근접",
+   "seeds": [
+    1234,
+    5678
+   ],
+   "avgDist": 2.49,
+   "closePct": 62.65,
+   "nearPct": 75.8,
+   "farPct": 4.1,
+   "minD": 0.79,
+   "maxD": 5.0,
+   "hitsP": 0.0,
+   "hitsC": 4.0,
+   "specials": 0.0,
+   "maxComboP": 2.5,
+   "firstHitSec": 1.41,
+   "firstHitBy": "cpu",
+   "hpP": 0,
+   "hpC": 2550,
+   "finalState": "ko"
+  },
+  "_errors": []
+ },
+ "after": {
+  "thing_aggro_vs_hulk": {
+   "startD": 3.8,
+   "desc": "씽(공격적 조작) vs 헐크(AI)",
+   "seeds": [
+    1234,
+    5678
+   ],
+   "avgDist": 1.44,
+   "closePct": 88.9,
+   "nearPct": 93.25,
+   "farPct": 0.0,
+   "minD": 0.76,
+   "maxD": 3.79,
+   "hitsP": 18.0,
+   "hitsC": 3.0,
+   "specials": 1.0,
+   "maxComboP": 3.0,
+   "firstHitSec": 0.3,
+   "firstHitBy": "player",
+   "hpP": 1363,
+   "hpC": 0,
+   "finalState": "ko"
+  },
+  "hulk_aggro_vs_thing": {
+   "startD": 3.8,
+   "desc": "헐크(공격적 조작) vs 씽(AI)",
+   "seeds": [
+    1234,
+    5678
+   ],
+   "avgDist": 1.33,
+   "closePct": 94.05,
+   "nearPct": 95.05,
+   "farPct": 0.0,
+   "minD": 0.79,
+   "maxD": 3.79,
+   "hitsP": 22.5,
+   "hitsC": 3.5,
+   "specials": 1.0,
+   "maxComboP": 6.0,
+   "firstHitSec": 0.3,
+   "firstHitBy": "player",
+   "hpP": 1293,
+   "hpC": 70,
+   "finalState": "fight"
+  },
+  "thing_aggro_vs_ranged": {
+   "startD": 3.8,
+   "desc": "씽(공격적) vs 아이언맨(AI 원거리)",
+   "seeds": [
+    1234,
+    5678
+   ],
+   "avgDist": 3.25,
+   "closePct": 38.1,
+   "nearPct": 42.35,
+   "farPct": 34.75,
+   "minD": 0.95,
+   "maxD": 5.18,
+   "hitsP": 7.5,
+   "hitsC": 4.0,
+   "specials": 2.0,
+   "maxComboP": 2.5,
+   "firstHitSec": 0.3,
+   "firstHitBy": "player",
+   "hpP": 2233,
+   "hpC": 0,
+   "finalState": "ko"
+  },
+  "thing_idle_vs_thing_cpu": {
+   "startD": 3.8,
+   "desc": "씽(정지) vs 씽(AI) — AI 근접 접근",
+   "seeds": [
+    1234,
+    5678
+   ],
+   "avgDist": 1.18,
+   "closePct": 95.55,
+   "nearPct": 95.95,
+   "farPct": 0.0,
+   "minD": 0.6,
+   "maxD": 3.81,
+   "hitsP": 0.0,
+   "hitsC": 14.0,
+   "specials": 0.0,
+   "maxComboP": 7.5,
+   "firstHitSec": 0.7,
+   "firstHitBy": "cpu",
+   "hpP": 0,
+   "hpC": 2550,
+   "finalState": "ko"
+  },
+  "hulk_idle_vs_hulk_cpu": {
+   "startD": 3.8,
+   "desc": "헐크(정지) vs 헐크(AI) — AI 근접 접근",
+   "seeds": [
+    1234,
+    5678
+   ],
+   "avgDist": 1.49,
+   "closePct": 91.95,
+   "nearPct": 92.3,
+   "farPct": 0.0,
+   "minD": 0.48,
+   "maxD": 3.79,
+   "hitsP": 0.0,
+   "hitsC": 14.0,
+   "specials": 0.0,
+   "maxComboP": 7.0,
+   "firstHitSec": 0.32,
+   "firstHitBy": "cpu",
+   "hpP": 0,
+   "hpC": 2400,
+   "finalState": "ko"
+  },
+  "ranged_idle_vs_thing_cpu": {
+   "startD": 3.8,
+   "desc": "아이언맨(정지) vs 씽(AI) — 원거리 상대 AI 근접",
+   "seeds": [
+    1234,
+    5678
+   ],
+   "avgDist": 2.54,
+   "closePct": 60.0,
+   "nearPct": 61.35,
+   "farPct": 10.9,
+   "minD": 0.8,
+   "maxD": 4.59,
+   "hitsP": 0.0,
+   "hitsC": 3.0,
+   "specials": 0.0,
+   "maxComboP": 2.0,
+   "firstHitSec": 0.3,
+   "firstHitBy": "cpu",
+   "hpP": 0,
+   "hpC": 2550,
+   "finalState": "ko"
+  },
+  "_errors": []
+ },
+ "_verdict": {
+  "all_improved": true,
+  "aggregate_avg_before": 2.6,
+  "aggregate_avg_after": 1.87,
+  "rows": [
+   {
+    "scenario": "thing_aggro_vs_hulk",
+    "avg_before": 2.4,
+    "avg_after": 1.44,
+    "close_before": 59.35,
+    "close_after": 88.9,
+    "first_hit_before": 0.33,
+    "first_hit_after": 0.3,
+    "hitsP_before": 19.0,
+    "hitsP_after": 18.0,
+    "improved": true
+   },
+   {
+    "scenario": "hulk_aggro_vs_thing",
+    "avg_before": 2.17,
+    "avg_after": 1.33,
+    "close_before": 66.1,
+    "close_after": 94.05,
+    "first_hit_before": 0.32,
+    "first_hit_after": 0.3,
+    "hitsP_before": 19.5,
+    "hitsP_after": 22.5,
+    "improved": true
+   },
+   {
+    "scenario": "thing_aggro_vs_ranged",
+    "avg_before": 4.14,
+    "avg_after": 3.25,
+    "close_before": 19.5,
+    "close_after": 38.1,
+    "first_hit_before": 0.38,
+    "first_hit_after": 0.3,
+    "hitsP_before": 6.5,
+    "hitsP_after": 7.5,
+    "improved": true
+   },
+   {
+    "scenario": "thing_idle_vs_thing_cpu",
+    "avg_before": 2.17,
+    "avg_after": 1.18,
+    "close_before": 85.2,
+    "close_after": 95.55,
+    "first_hit_before": 1.83,
+    "first_hit_after": 0.7,
+    "hitsP_before": 0.0,
+    "hitsP_after": 0.0,
+    "improved": true
+   },
+   {
+    "scenario": "hulk_idle_vs_hulk_cpu",
+    "avg_before": 2.22,
+    "avg_after": 1.49,
+    "close_before": 66.05,
+    "close_after": 91.95,
+    "first_hit_before": 1.46,
+    "first_hit_after": 0.32,
+    "hitsP_before": 0.0,
+    "hitsP_after": 0.0,
+    "improved": true
+   },
+   {
+    "scenario": "ranged_idle_vs_thing_cpu",
+    "avg_before": 2.49,
+    "avg_after": 2.54,
+    "close_before": 62.65,
+    "close_after": 60.0,
+    "first_hit_before": 1.41,
+    "first_hit_after": 0.3,
+    "hitsP_before": 0.0,
+    "hitsP_after": 0.0,
+    "improved": true
+   }
+  ],
+  "seeds": [
+   1234,
+   5678
+  ],
+  "seconds_per_run": 15
+ }
+}

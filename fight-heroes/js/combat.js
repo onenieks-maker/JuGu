@@ -173,7 +173,8 @@
 
   /* ---------------- 초기 배치 / 라운드 ---------------- */
   Battle.prototype._placeInitial = function () {
-    const sep = this.mode === '1v1' ? 2.5 : 2.7;
+    /* [Phase 2 근접 개편] 초기 교전 거리: 1v1 5.0m → 3.8m · 3v3 5.4m → 4.2m (씽·헐크 같은 근접 파워형이 바로 붙어서 싸울 수 있게) */
+    const sep = this.mode === '1v1' ? 1.9 : 2.1;
     ['player', 'cpu'].forEach(function (side) {
       const team = this.teams[side];
       team.members.forEach(function (m, i) {
@@ -217,7 +218,7 @@
       });
       const act = team.members[team.active];
       if (act) {
-        act.pos.set(0, 0, side === 'player' ? -2.5 : 2.5);
+        act.pos.set(0, 0, side === 'player' ? -1.9 : 1.9);   /* [Phase 2 근접 개편] 라운드 재배치 5.0m → 3.8m */
         act.facing = side === 'player' ? 0 : Math.PI;
         act.rig.group.position.set(act.pos.x, 0, act.pos.z);
         act.rig.group.rotation.y = act.facing;
@@ -513,8 +514,30 @@
         m.vy -= 19 * dt; m.y += m.vy * dt;
         if (m.y <= 0) { m.y = 0; m.vy = 0; m.grounded = true; }
       }
-      // 돌진형: active 구간에 전진
-      if (move.type === 'dash' && m.stateF >= move.startup && m.stateF < move.startup + move.active) {
+      // [Phase 2 근접 개편] ① 근접 기본기 '스텝인' — 시작 프레임에 상대가 판정 거리 밖이면 전방으로 파고든다(약 0.45m / 강 0.85m)
+      if (move.type === 'melee' && m.hero.style === 'melee' && m.grounded && m.stateF <= move.startup) {
+        const tIn = this.enemyActive(m.side);
+        if (tIn && tIn.alive) {
+          const ddx = tIn.pos.x - m.pos.x, ddz = tIn.pos.z - m.pos.z, dd = Math.hypot(ddx, ddz) || 1;
+          const fxx = Math.sin(m.facing), fzz = Math.cos(m.facing);
+          const stepCap = move.kind === 'heavy' ? 0.85 : 0.45;
+          const used = move._stepIn || 0;
+          if ((ddx / dd) * fxx + (ddz / dd) * fzz > 0.35 && dd > 0.95 && dd < move.range + stepCap + 0.6 && used < stepCap) {
+            const st = Math.min(dd - 0.95, stepCap - used, 7.0 * dt);
+            if (st > 0) { m.pos.x += (ddx / dd) * st; m.pos.z += (ddz / dd) * st; move._stepIn = used + st; if (m.stateF <= 1) this.fx.afterimage(m.pos, m.hero.colors.glow, 0.16); }
+          }
+        }
+      }
+      // [Phase 2 근접 개편] ② 근접 돌진 특수기 시작 프레임 유도 보정 — 상대 방향으로 빠르게 선회해 빗나가지 않게
+      if (move.type === 'dash' && m.state === 'special' && m.stateF < move.startup) {
+        const tIn2 = this.enemyActive(m.side);
+        if (tIn2 && tIn2.alive) {
+          const want2 = Math.atan2(tIn2.pos.x - m.pos.x, tIn2.pos.z - m.pos.z);
+          m.facing = lerpAngle(m.facing, want2, 1 - Math.exp(-12 * dt));
+        }
+      }
+      // 돌진형: active 구간에 전진 (특수기·비관통은 적중 즉시 정지 → 맞힌 자리에서 바로 붙어 이어 치기)
+      if (move.type === 'dash' && m.stateF >= move.startup && m.stateF < move.startup + move.active && !(m.hasHit && !move.pierce && move.kind !== 'ultimate' && m.hero.style === 'melee')) {
         const fx_ = Math.sin(m.facing), fz_ = Math.cos(m.facing);
         m.pos.x += fx_ * move.dashSpeed * dt; m.pos.z += fz_ * move.dashSpeed * dt;
         m.dashTrail = (m.dashTrail || 0) + 1;
@@ -1472,7 +1495,7 @@
     if (!p || !e || !p.alive || !e.alive) return;
     if (!(p.state === 'idle' || p.state === 'block' || p.state === 'jump' || p.state === 'hit') || !(e.state === 'idle' || e.state === 'block' || e.state === 'jump' || e.state === 'hit')) return;
     const dx = e.pos.x - p.pos.x, dz = e.pos.z - p.pos.z; const d = Math.hypot(dx, dz);
-    const min = 1.15;
+    const min = 1.05;   /* [Phase 2 근접 개편] 1.15 → 1.05 (붙어서 교전 가능) */
     if (d > 0.001 && d < min) {
       const push = (min - d) / 2; const nx = dx / d, nz = dz / d;
       p.pos.x -= nx * push; p.pos.z -= nz * push; e.pos.x += nx * push; e.pos.z += nz * push;
