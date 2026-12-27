@@ -1120,6 +1120,8 @@ h1, h2, h3, p { margin: 0; }
 .film-play { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 20px; color: #fff; background: rgba(0, 0, 0, 0.26); text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85); }
 .film-thumb:active { transform: scale(0.97); }
 .film-no { position: absolute; top: 4px; left: 5px; font-family: var(--font-num); font-size: 11px; font-weight: 700; letter-spacing: 0.06em; color: #fff; background: rgba(8, 8, 14, 0.68); border-radius: 6px; padding: 0 5px; }
+.film-tag { position: absolute; top: 4px; right: 4px; font-size: 11px; line-height: 16px; font-weight: 800; color: #fff; background: rgba(255, 45, 111, 0.92); border-radius: 6px; padding: 0 5px; white-space: nowrap; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); }
+.film-card.male { border-color: color-mix(in srgb, #ff5fa2 46%, var(--line)); background: linear-gradient(120deg, color-mix(in srgb, #ff5fa2 12%, var(--bg-2)), var(--bg-2) 58%); }
 .film-info { flex: 1; min-width: 0; }
 .film-info b { display: block; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .film-info small { display: block; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -4148,19 +4150,22 @@ h1, h2, h3, p { margin: 0; }
         actions: [{ id: 'next', label: '계속', primary: true, onClick: function () { UI.closeModal(); UI.flowNext(); return false; } }]
       });
     };
-    /* 이벤트 결과에 맞는 이벤트 영상 게이트 (11-video.js) */
-    var vid = null, extra = {};
+    /* 이벤트 결과에 맞는 이벤트 영상 게이트 (11-video.js) — 대상이 남자 그룹이면 `_m` 버전 자동 분기 */
+    var vid = null, extra = {}, vtarget = null;
     if (ev.id === 'hit_song') {
       vid = 'viral';
-      extra = { title: '바이럴 챌린지 폭발!', sub: '“' + ((ev.payload && ev.payload.albumId && M.albumById(K.state.S, ev.payload.albumId)) ? M.albumById(K.state.S, ev.payload.albumId).title : '신곡') + '” 역주행 시작' };
+      var hitAlbum = (ev.payload && ev.payload.albumId) ? M.albumById(K.state.S, ev.payload.albumId) : null;
+      extra = { title: '바이럴 챌린지 폭발!', sub: '“' + (hitAlbum ? hitAlbum.title : '신곡') + '” 역주행 시작' };
+      if (hitAlbum) { var hitGroup = M.groupById(K.state.S, hitAlbum.groupId); if (hitGroup) vtarget = M.groupMembers(K.state.S, hitGroup); }
     } else if (ev.id === 'scandal') {
       vid = 'press';
       extra = { sub: choice === 0 ? '공식 사과문 발표 · 여론 진정' : '법적 대응 예고 · 코어 팬덤 결집' };
     } else if (ev.id === 'sponsor' && choice === 0) {
       vid = 'cf';
       extra = { sub: (ev.payload && ev.payload.brand ? ev.payload.brand + ' 모델 계약 체결' : '모델 계약 체결') };
+      if (ev.payload && ev.payload.groupId) { var spGroup = M.groupById(K.state.S, ev.payload.groupId); if (spGroup) vtarget = M.groupMembers(K.state.S, spGroup); }
     }
-    if (vid && UI.playEventVideo) UI.playEventVideo(vid, extra, showModal);
+    if (vid && UI.playEventVideo) UI.playEventVideo(vid, extra, showModal, vtarget);
     else showModal();
   };
 
@@ -4200,13 +4205,21 @@ h1, h2, h3, p { margin: 0; }
         ]
       });
     };
-    /* 연말 시상식 대상 수상(또는 S등급) → 이벤트 영상 게이트 (11-video.js) */
+    /* 연말 시상식 대상 수상(또는 S등급) → 이벤트 영상 게이트 (11-video.js) — 대상 그룹이 남자 과반이면 `awards_m` */
     var gotGrand = (ye.awards || []).some(function (a) { return a.name && a.name.indexOf('대상') >= 0; });
     if ((gotGrand || ye.grade === 'S') && UI.playEventVideo) {
+      var yS = K.state.S, awardGroup = null;
+      (ye.awards || []).forEach(function (a) {
+        if (awardGroup || !a || !a.name || a.name.indexOf('대상') < 0) return;
+        var nm = String(a.who || '').split(' · ').pop();
+        ((yS && yS.groups) || []).forEach(function (g) { if (!awardGroup && g.name === nm) awardGroup = g; });
+      });
+      if (!awardGroup && yS) awardGroup = M.topGroup(yS);
+      var awardTarget = (awardGroup && yS) ? M.groupMembers(yS, awardGroup) : null;
       UI.playEventVideo('awards', {
         title: gotGrand ? ye.year + ' 연말 시상식 대상 수상!' : ye.year + ' 연말 시상식 S등급 달성!',
         sub: (gotGrand ? '올해의 음원 대상 · ' : '') + '종합 등급 ' + ye.grade + ' · 경영 점수 ' + ye.score
-      }, showModal);
+      }, showModal, awardTarget);
     } else showModal();
   };
 
@@ -4505,8 +4518,8 @@ h1, h2, h3, p { margin: 0; }
     }).join('') + '</div>';
 
     // 이벤트 영상
-    html += '<div class="section-title">이벤트 영상 <span class="muted">10종</span></div>' +
-      '<button type="button" class="btn btn-sm btn-block films-open-btn" data-act="films-open">🎬 이벤트 영상 다시 보기 · 10종</button>';
+    html += '<div class="section-title">이벤트 영상 <span class="muted">15종</span></div>' +
+      '<button type="button" class="btn btn-sm btn-block films-open-btn" data-act="films-open">🎬 이벤트 영상 다시 보기 · 15종</button>';
 
     // 게임 관리
     html += '<div class="section-title">게임 관리</div>' +
@@ -5303,18 +5316,22 @@ h1, h2, h3, p { margin: 0; }
   };
 
   /* ============================================================
-   * 이벤트 영상 갤러리 (EVENT FILMS 10종 — 11-video.js)
+   * 이벤트 영상 갤러리 (EVENT FILMS 15종 = 기본 10종 + 남자 아이돌·보이그룹 전용 5종 — 11-video.js)
    * ============================================================ */
   UI.subRenderers.films = function (S) {
     var V = K.video || { LIST: {}, ORDER: [] };
-    var rows = (V.ORDER || []).map(function (id, idx) {
+    var order = V.ORDER || [];
+    var maleCount = 0;
+    var rows = order.map(function (id, idx) {
       var m = V.LIST[id];
       if (!m) return '';
-      return '<article class="film-card" style="--fc:' + m.accent + '">' +
+      if (m.tag) maleCount++;
+      return '<article class="film-card' + (m.tag ? ' male' : '') + '" style="--fc:' + m.accent + '">' +
           '<button type="button" class="film-thumb" data-act="film-play" data-id="' + id + '" aria-label="' + esc(m.title) + ' 영상 재생">' +
             '<img src="' + m.poster + '" alt="" loading="lazy" draggable="false">' +
             '<span class="film-play" aria-hidden="true">▶</span>' +
             '<span class="film-no">' + (idx < 9 ? '0' : '') + (idx + 1) + '</span>' +
+            (m.tag ? '<span class="film-tag">' + esc(m.tag) + '</span>' : '') +
           '</button>' +
           '<div class="film-info"><b>' + esc(m.title) + '</b><small>' + esc(m.sub) + '</small></div>' +
           '<button type="button" class="btn btn-sm btn-primary film-btn" data-act="film-play" data-id="' + id + '">▶ 재생</button>' +
@@ -5322,7 +5339,7 @@ h1, h2, h3, p { margin: 0; }
     }).join('');
     return {
       title: '🎬 이벤트 영상',
-      html: '<p class="muted small">주요 이벤트 순간에 자동으로 재생되는 10종의 이벤트 필름입니다. 언제든 다시 볼 수 있어요.</p>' +
+      html: '<p class="muted small">주요 이벤트 순간에 자동으로 재생되는 ' + order.length + '종의 이벤트 필름입니다' + (maleCount ? ' (기본 10종 + 남자 아이돌·보이그룹 전용 ' + maleCount + '종)' : '') + '. 언제든 다시 볼 수 있어요.</p>' +
         '<div class="film-list">' + rows + '</div>' +
         '<p class="muted small center" style="margin-top:8px">영상은 소리 없이 자동 재생됩니다 · 화면을 탭하거나 「소리 켜기」로 소리를 켤 수 있어요</p>'
     };
@@ -5519,9 +5536,9 @@ h1, h2, h3, p { margin: 0; }
       UI.toast('🎉 ' + res.trainee.name + ' 영입 완료! (−' + U.fmtWon(res.fee) + ')');
       if (!S().audition || !S().audition.candidates.length) UI.sub = null;
       sync();
-      /* ① 오디션 발탁 이벤트 영상 — A/S 등급 후보를 발탁했을 때 */
+      /* ① 오디션 발탁 이벤트 영상 — A/S 등급 후보를 발탁했을 때 (남자 연습생이면 audition_m 자동 분기) */
       if (res.trainee.grade === 'A' || res.trainee.grade === 'S') {
-        UI.playEventVideo('audition', { sub: res.trainee.name + ' · ' + res.trainee.grade + '등급 발탁!' }, null);
+        UI.playEventVideo('audition', { sub: res.trainee.name + ' · ' + res.trainee.grade + '등급 발탁!' }, null, res.trainee);
       }
     },
     'trainee-open': function (el) { UI.pushSub({ type: 'trainee', id: el.getAttribute('data-id') }); },
@@ -5637,11 +5654,11 @@ h1, h2, h3, p { margin: 0; }
         sync();
       };
       sync();
-      /* ② 데뷔 쇼케이스 이벤트 영상 */
+      /* ② 데뷔 쇼케이스 이벤트 영상 (구성원 전원 남성이거나 남성 과반이면 debut_m 자동 분기) */
       UI.playEventVideo('debut', {
         title: g.name + ' 데뷔 쇼케이스!',
         sub: ms.map(function (m) { return m.name; }).join(' · ') + ' · ' + (res.isSolo ? '솔로 데뷔' : ms.length + '인 그룹')
-      }, showResult);
+      }, showResult, ms);
     },
 
     /* ---- 그룹 / 활동 ---- */
@@ -5669,13 +5686,14 @@ h1, h2, h3, p { margin: 0; }
         UI.modal({ icon: res.act.icon, kicker: U.esc(res.group.name), title: res.act.name + (res.viral ? ' — 바이럴!' : ''), body: body, actions: [{ id: 'ok', label: '확인', primary: true }] });
         sync();
       };
-      /* ④ 바이럴 챌린지 · ⑤ 대형 광고/CF · ⑥ 팬미팅 성료 이벤트 영상 */
+      /* ④ 바이럴 챌린지 · ⑤ 대형 광고/CF · ⑥ 팬미팅 성료 이벤트 영상 (남자 그룹이면 *_m 자동 분기) */
+      var actMembers = M.groupMembers(S(), res.group);
       if (res.viral) {
-        UI.playEventVideo('viral', { sub: res.group.name + ' · ' + res.act.name + ' 바이럴 발생!' }, showResult);
+        UI.playEventVideo('viral', { sub: res.group.name + ' · ' + res.act.name + ' 바이럴 발생!' }, showResult, actMembers);
       } else if (res.act.id === 'ad') {
-        UI.playEventVideo('cf', { title: res.group.name + ' 대형 광고 계약!', sub: '광고료 +' + U.fmtWon(res.income) }, showResult);
+        UI.playEventVideo('cf', { title: res.group.name + ' 대형 광고 계약!', sub: '광고료 +' + U.fmtWon(res.income) }, showResult, actMembers);
       } else if (res.act.id === 'fanmeeting') {
-        UI.playEventVideo('fanmeeting', { title: res.group.name + ' 팬미팅 성료!', sub: '티켓 수입 +' + U.fmtWon(res.income) + ' · 팬덤 +' + U.fmtFans(res.fandomGain) }, showResult);
+        UI.playEventVideo('fanmeeting', { title: res.group.name + ' 팬미팅 성료!', sub: '티켓 수입 +' + U.fmtWon(res.income) + ' · 팬덤 +' + U.fmtFans(res.fandomGain) }, showResult, actMembers);
       } else showResult();
     },
 
@@ -6136,13 +6154,15 @@ h1, h2, h3, p { margin: 0; }
 
 /* ==== 11-video.js ==== */
 /* ============================================================
- * K-POP IDOL SUCCESS 2027 — 11 · 이벤트 영상 (EVENT FILMS 10종)
+ * K-POP IDOL SUCCESS 2027 — 11 · 이벤트 영상 (EVENT FILMS 15종 = 기본 10종 + 남자 아이돌·보이그룹 전용 5종)
  * ------------------------------------------------------------
  *  · 주요 이벤트 순간에 시네마 스타일 이벤트 영상(H.264 MP4)을 재생
  *  · muted + playsinline 자동재생 → 「소리 켜기」 버튼/영상 탭으로 소리 ON
  *  · 「건너뛰기」 버튼 · 폰 뒤로가기 · 영상 종료 시 자동으로 다음 흐름 재개
  *  · UI.modalStack 안에서 kind:'video' 모달로 동작 → 기존 모달/뒤로가기(popstate) 규칙 그대로 적용
  *  · 영상 오류·자동재생 차단·정지 시에도 안전 타임아웃으로 흐름이 멈추지 않음
+ *  · 성별 자동 분기: 대상 연습생(gender === 'm') 또는 그룹(전원 'm' 이거나 남성 비중 과반)이면
+ *    `*_m` 남자 버전 재생 (audition_m · debut_m · viral_m · fanmeeting_m · awards_m)
  *  · 파일 경로는 번들/오프라인(standalone data URI 치환) 호환을 위해 전체 경로 문자열로 표기
  * ============================================================ */
 (function () {
@@ -6203,10 +6223,38 @@ h1, h2, h3, p { margin: 0; }
       file: 'assets/video/awards.mp4', poster: 'assets/video/awards.jpg',
       icon: '🏆', kicker: 'GRAND PRIZE', title: '연말 시상식 대상 수상',
       sub: '올해의 주인공은 바로 우리!', accent: '#FFB020'
+    },
+    /* ---- 남자 아이돌 · 보이그룹 전용 5종 (대상이 남성이거나 남성 과반이면 자동 분기 재생) ---- */
+    audition_m: {
+      file: 'assets/video/audition_m.mp4', poster: 'assets/video/audition_m.jpg',
+      icon: '🎤', kicker: 'AUDITION PASS', title: '오디션 발탁!',
+      sub: '빛나는 남자 연습생이 무대의 주인공이 됩니다', accent: '#FF2D6F', tag: '♂ 남자'
+    },
+    debut_m: {
+      file: 'assets/video/debut_m.mp4', poster: 'assets/video/debut_m.jpg',
+      icon: '✨', kicker: 'DEBUT SHOWCASE', title: '데뷔 쇼케이스',
+      sub: '보이그룹의 첫 무대, 스포트라이트가 켜집니다', accent: '#FF2D6F', tag: '♂ 남자'
+    },
+    viral_m: {
+      file: 'assets/video/viral_m.mp4', poster: 'assets/video/viral_m.jpg',
+      icon: '📱', kicker: 'VIRAL CHALLENGE', title: '바이럴 챌린지 폭발!',
+      sub: '포인트 댄스가 숏폼을 타고 전 세계로 퍼집니다', accent: '#FF5FA2', tag: '♂ 남자'
+    },
+    fanmeeting_m: {
+      file: 'assets/video/fanmeeting_m.mp4', poster: 'assets/video/fanmeeting_m.jpg',
+      icon: '💌', kicker: 'FAN MEETING', title: '팬미팅 성료!',
+      sub: '보이그룹의 무대에 팬들의 함성이 가득합니다', accent: '#FF7EB3', tag: '♂ 남자'
+    },
+    awards_m: {
+      file: 'assets/video/awards_m.mp4', poster: 'assets/video/awards_m.jpg',
+      icon: '🏆', kicker: 'GRAND PRIZE', title: '연말 시상식 대상 수상',
+      sub: '보이그룹이 올해의 주인공이 되었습니다', accent: '#FFB020', tag: '♂ 남자'
     }
   };
   V.LIST = LIST;
-  V.ORDER = ['audition', 'debut', 'chart1', 'viral', 'cf', 'fanmeeting', 'tour', 'press', 'practice', 'awards'];
+  V.ORDER = ['audition', 'audition_m', 'debut', 'debut_m', 'chart1', 'viral', 'viral_m', 'cf', 'fanmeeting', 'fanmeeting_m', 'tour', 'press', 'practice', 'awards', 'awards_m'];
+  /* 남자 버전(*_m)이 존재하는 기본 영상 */
+  V.MALE_VARIANTS = { audition: 1, debut: 1, viral: 1, fanmeeting: 1, awards: 1 };
   V.safeTime = 9000;      /* 안전 타임아웃(ms) — 영상이 끝나지 않아도 흐름 재개 */
   V.active = null;
 
@@ -6381,11 +6429,43 @@ h1, h2, h3, p { margin: 0; }
   };
 
   /* ============================================================
+   * 성별 자동 분기
+   *   대상은 연습생/후보({gender:'m'|'f'}) · 연습생 배열 · 그룹({members:[id]}) · 'm'|'f' · 함수
+   *   → 배열/그룹은 전원 'm' 이거나 남성 비중 과반이면 'm'
+   * ============================================================ */
+  V.genderOf = function (target) {
+    if (!target) return null;
+    if (typeof target === 'string') return (target === 'm' || target === 'f') ? target : null;
+    if (typeof target === 'function') { try { return V.genderOf(target()); } catch (e) { return null; } }
+    if (Object.prototype.toString.call(target) === '[object Array]') {
+      var male = 0, n = 0;
+      for (var i = 0; i < target.length; i++) {
+        var g = target[i] && target[i].gender;
+        if (g === 'm' || g === 'f') { n++; if (g === 'm') male++; }
+      }
+      if (!n) return null;
+      return (male === n || male * 2 > n) ? 'm' : 'f';
+    }
+    if (target.gender === 'm' || target.gender === 'f') return target.gender;
+    if (target.members && K.state && K.state.S && K.model && K.model.groupMembers) {
+      try { return V.genderOf(K.model.groupMembers(K.state.S, target)); } catch (e2) { return null; }
+    }
+    return null;
+  };
+
+  V.resolveId = function (vid, target) {
+    if (V.MALE_VARIANTS[vid] && LIST[vid + '_m'] && V.genderOf(target) === 'm') return vid + '_m';
+    return vid;
+  };
+
+  /* ============================================================
    * 공용 API — 이벤트 영상 게이트
-   *   UI.playEventVideo(id, { title, sub, kicker }, onDone)
+   *   UI.playEventVideo(id, { title, sub, kicker }, onDone, target)
+   *   · target(선택): 대상 연습생 또는 그룹 구성원 배열/그룹 → 남성이면 자동으로 `_m` 버전 재생
    *   · 영상이 끝나거나 「건너뛰기」/뒤로가기/오류 시 onDone() 을 정확히 한 번 호출
    * ============================================================ */
-  UI.playEventVideo = function (vid, extra, onDone) {
+  UI.playEventVideo = function (vid, extra, onDone, target) {
+    vid = V.resolveId(vid, target);
     var meta = LIST[vid];
     if (!meta) { if (typeof onDone === 'function') onDone(); return false; }
     extra = extra || {};
