@@ -176,7 +176,7 @@ def run_vp(pw, w, h, tag, dsf, touch, pre):
     page.evaluate(HOOKS_JS)
     u = page.evaluate('SW.ui.state()')
     check(tag, '부팅 · 3D 모드 · ready', u['ready'] and u['g3']['mode'] == '3d', u['g3'])
-    check(tag, '버전 · 필살기 3종 차별화 + HEROES 진동 계열 ×0.60 빌드(v0.5.2)', page.evaluate('SW.VERSION').startswith('0.5.2'), page.evaluate('SW.VERSION'))
+    check(tag, '버전 · 200스테이지 + 필살기 3종 차별화 + HEROES 진동 계열 ×0.60 빌드(v0.6.0)', page.evaluate('SW.VERSION').startswith('0.6.0'), page.evaluate('SW.VERSION'))
     swp = page.evaluate('SW.HAPTIC_PATTERNS')
     check(tag, '햅틱 — SKY WAR 패턴이 HEROES VIB_PATTERNS(tier0~5) ×0.60 (진동 -40%) · 전술=tier2 · 지원=tier3 · 필살=tier4 · 클리어=tier5',
           bool(HEROES_VIB) and len(HEROES_VIB) == 6 and all(swp.get(k) in VIBS_SCALED for k in ('hit', 'combo', 'tac', 'heavy', 'sup', 'crit', 'ult', 'bossIn', 'clear', 'cinematic', 'damage', 'ready'))

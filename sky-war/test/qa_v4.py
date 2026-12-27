@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
-"""HEROES: SKY WAR — v0.4.0 QA (50스테이지 · 필살기 3종 🔺 원형 버튼 · 초레어 5% 시네마틱 · 멀티 어댑터 · 뒤로가기)
+"""HEROES: SKY WAR — v0.6.0 QA (200스테이지 · 20전선 × 10 · 5구간 · 필살기 3종 🔺 원형 버튼 · 초레어 5% 시네마틱 · 멀티 어댑터 · 뒤로가기)
   사용: python3 qa_v4.py [all|pc|mo]
   검증(PC 1280×800 · MO 390×844):
    A. 타이틀 · MULTIPLAYER(준비 중 · 미리보기 · 실서버 미연결 안내) 카드/미리보기 모달 · 어댑터 구조
-   B. 50스테이지 선택 UI(전선 탭 5 · 타일 10) · 잠금/해금 · 중간보스(5단위)/챕터보스(10단위) · 난이도 순차 곡선
+   B. 200스테이지 선택 UI(구간 탭 5 · 전선 탭 20 · 타일 10) · 잠금/해금 · 정예/중간/챕터/마일스톤 보스 · 1~200 난이도 순차 곡선
    C. 스토리 5편 → 챕터(01/11/21/31/41) 첫 출격 브리핑 게이트
    D. 필살기 3종(전술/지원/초필살기) — 원형 버튼 3개의 🔺 삼각형 배치(위 1 · 아래 좌우 2) · 발동/쿨다운/게이지/3D FX · 5기 전수
    E. 초레어 3D 시네마틱 — 정확히 5% 확률 + 강제 훅으로 5기 × (고유 이벤트) 발동 · 카메라 줌/틸트 · 슬로우모션 · 배너 · 3D 이펙트
@@ -164,7 +164,7 @@ def run_flow(pw, w, h, tag, dsf, touch, pre):
     # ---------------- A. 타이틀 ----------------
     u = uis(page)
     check(tag, '부팅 · 3D 모드 · ready', u['ready'] and u['g3']['mode'] == '3d', u['g3'])
-    check(tag, '스테이지 50개 · STORIES 5편(챕터 0/10/20/30/40)', u['stageCount'] == 50 and page.evaluate('SW.STORIES.map(s => s.stage).join(",")') == '0,10,20,30,40', u['stageCount'])
+    check(tag, '스테이지 200개 · 20전선 · 5구간 · STORIES 5편(테마 0/10/20/30/40)', u['stageCount'] == 200 and u.get('chapterCount') == 20 and u.get('bandCount') == 5 and page.evaluate('SW.STORIES.map(s => s.stage).join(",")') == '0,10,20,30,40', (u['stageCount'], u.get('chapterCount'), u.get('bandCount')))
     mtxt = ' '.join(page.inner_text('#btnMulti').split())
     check(tag, '타이틀 MULTIPLAYER 카드(준비 중 · 미리보기만 가능 · 실서버 미연결 안내)', page.is_visible('#btnMulti') and 'MULTIPLAYER' in mtxt and '준비 중' in mtxt and '미리보기만 가능' in mtxt and '실서버 미연결' in mtxt, mtxt)
     check(tag, '타이틀 상단 뒤로가기 버튼(직전 페이지/대문) 존재', page.is_visible('#ttBack'), page.inner_text('#ttBack'))
@@ -198,12 +198,16 @@ def run_flow(pw, w, h, tag, dsf, touch, pre):
     page.click('#btnHgNext'); page.wait_for_timeout(450)
     u = uis(page)
     check(tag, '작전 구역(스테이지 선택) 진입', u['screen'] == 'stage')
-    check(tag, '전선 탭 5개 · 현재 전선 타일 10개 · 칩 01 / 50', page.eval_on_selector_all('.ch-tab', 'e => e.length') == 5 and page.eval_on_selector_all('.st-item', 'e => e.length') == 10 and page.inner_text('#stChip') == '01 / 50', page.inner_text('#stChip'))
+    check(tag, '구간 탭 5개 · 전선 탭 20개 · 현재 전선 타일 10개 · 칩 01 / 200', page.eval_on_selector_all('.band-tab', 'e => e.length') == 5 and page.eval_on_selector_all('.ch-tab', 'e => e.length') == 20 and page.eval_on_selector_all('.st-item', 'e => e.length') == 10 and page.inner_text('#stChip') == '01 / 200', page.inner_text('#stChip'))
+    band_txt = page.eval_on_selector_all('.band-tab', 'els => els.map(e => e.innerText.replace(/\\n/g, " "))')
+    check(tag, '5구간 라벨: 입문 1–20 · 성장 21–50 · 숙련 51–100 · 고난도 101–150 · 마스터 151–200', all(x in ' '.join(band_txt) for x in ('입문', 'ROOKIE', '1–20', '성장', '21–50', '숙련', '51–100', '고난도', '101–150', '마스터', '151–200')), band_txt)
     nos = page.evaluate('SW.STAGES.map(s => s.no).join(",")')
-    check(tag, 'STAGE 01~50 순번', nos == ','.join('%02d' % i for i in range(1, 51)))
+    check(tag, 'STAGE 01~200 순번', nos == ','.join(str(i).zfill(2) for i in range(1, 201)))
     kinds = page.evaluate('SW.STAGES.map(s => s.boss.kind)')
-    okk = len(kinds) == 50 and all((kinds[i] == 'chapter') == (i % 10 == 9) and (kinds[i] == 'mid') == (i % 10 == 4) for i in range(50))
-    check(tag, '5단위 중간보스(MID: 05·15·25·35·45) · 10단위 챕터보스(CHAPTER: 10·20·30·40·50)', okk, ''.join(k[:1] for k in kinds))
+    okk = len(kinds) == 200 and all((kinds[i] == 'chapter') == (i % 10 == 9) for i in range(200)) and all((kinds[i] == 'mid') == (i % 10 == 4 or (i >= 150 and i % 10 == 7)) for i in range(200))
+    check(tag, '5단위 중간보스(20개 전선 tier4=25개) · 10단위 챕터보스(20개) · 정예 수호기 43개', okk and kinds.count('mid') == 25 and kinds.count('chapter') == 20 and kinds.count('elite') == 43 and kinds.count('guard') == 112, (kinds.count('guard'), kinds.count('elite'), kinds.count('mid'), kinds.count('chapter')))
+    miles = page.evaluate('SW.STAGES.filter(s => s.milestone).map(s => s.no + ":" + s.boss.kind + ":" + s.boss.name)')
+    check(tag, '마일스톤 보스 50·100·150·200 (챕터 보스 · 오버로드 명칭)', [m.split(':')[0] for m in miles] == ['50', '100', '150', '200'] and all(':chapter:' in m and '오버로드' in m for m in miles), miles)
     check(tag, '잠금 타일 클릭 → 선택 유지 + 안내 토스트', True)
     page.click('.st-item[data-idx="9"]'); page.wait_for_timeout(300)
     check(tag, '잠긴 스테이지(10) 선택 차단 · selStage 유지', uis(page)['selStage'] == 0 and page.eval_on_selector_all('.toast', 'e => e.length') >= 1, uis(page)['selStage'])
@@ -219,64 +223,111 @@ def run_flow(pw, w, h, tag, dsf, touch, pre):
     check(tag, '전선 탭 진행도 표시(10/10 · 5/10 · LOCKED)', '10/10' in tab_txt[0] and '5/10' in tab_txt[2] and 'LOCKED' in tab_txt[3], tab_txt)
     page.click('.ch-tab[data-ch="2"]'); page.wait_for_timeout(320)
     u = uis(page)
-    check(tag, '3전선 클릭 → 다음 도전 스테이지(STAGE 26) 자동 선택', u['selChapter'] == 2 and u['selStage'] == 25 and page.inner_text('#stChip') == '26 / 50' and not page.is_disabled('#btnDeploy'), (u['selStage'], page.inner_text('#stChip')))
+    check(tag, '3전선 클릭 → 다음 도전 스테이지(STAGE 26) 자동 선택', u['selChapter'] == 2 and u['selStage'] == 25 and page.inner_text('#stChip') == '26 / 200' and not page.is_disabled('#btnDeploy'), (u['selStage'], page.inner_text('#stChip')))
     check(tag, '3전선 타일 개방 6 / 잠금 4 (STAGE 21~26 개방)', page.eval_on_selector_all('.st-item.locked', 'e => e.length') == 4 and page.eval_on_selector_all('.st-item .st-state.open', 'e => e.length') >= 1)
     page.evaluate('SW.ui.selectStage(24)'); page.wait_for_timeout(300)
     det = page.inner_text('#stDetail')
     check(tag, 'STAGE 25(중간보스) 상세: 중간보스 · 위협도/배율/웨이브/보상 표시', '중간보스' in det and 'STAGE 25' in det and '적 HP' in det and '웨이브' in det and '오메가 옵저버' in det, det.replace('\n', ' | ')[:150])
     shot(page, pre + 'v4_04_stage_ch3')
 
-    # 5전선(41~50) 전체 개방 화면 — 50스테이지 최종 선택
-    set_save(page, {'clearedStages': list(range(0, 49)), 'bestStage': 49})
+    # 200스테이지 전체 개방 화면 — 최종(20전선 191~200) 선택 · 구간 탭 이동
+    set_save(page, {'clearedStages': list(range(0, 199)), 'bestStage': 199})
     page.evaluate('SW.ui.showStageSelect()'); page.wait_for_timeout(300)
-    page.click('.ch-tab[data-ch="4"]'); page.wait_for_timeout(350)
+    page.click('.ch-tab[data-ch="19"]'); page.wait_for_timeout(350)
     u = uis(page)
-    check(tag, '5전선 탭 → STAGE 50(최종) 자동 선택 · 50스테이지 화면', u['selChapter'] == 4 and u['selStage'] == 49 and page.inner_text('#stChip') == '50 / 50', (u['selStage'], page.inner_text('#stChip')))
-    det50 = page.inner_text('#stDetail')
-    check(tag, 'STAGE 50 상세: 챕터 보스 타이탄 리바이어던 · 위협도 10', '챕터 보스' in det50 and '타이탄 리바이어던' in det50 and page.eval_on_selector_all('.sd-threat i.on', 'e => e.length') == 10, det50.replace('\n', ' | ')[:150])
+    check(tag, '20전선 탭 → STAGE 200(최종) 자동 선택 · 200 / 200', u['selChapter'] == 19 and u['selStage'] == 199 and page.inner_text('#stChip') == '200 / 200', (u['selStage'], page.inner_text('#stChip')))
+    det200 = page.inner_text('#stDetail')
+    check(tag, 'STAGE 200 상세: 챕터 보스 타이탄 리바이어던 MK-IV · 오버로드 · 마일스톤 · 위협도 10', '챕터 보스' in det200 and '타이탄 리바이어던 MK-IV' in det200 and '오버로드 IV' in det200 and '마일스톤' in det200 and '마스터' in det200 and page.eval_on_selector_all('.sd-threat i.on', 'e => e.length') == 10, det200.replace('\n', ' | ')[:220])
+    shot(page, pre + 'v4_05_stage_200')
+    page.click('.band-tab[data-band="0"]'); page.wait_for_timeout(320)
+    u = uis(page)
+    check(tag, '구간 탭(입문) → 전부 클리어된 구간은 첫 전선(01 METRO)으로 이동', u['selChapter'] == 0 and u['selStage'] == 9, (u['selChapter'], u['selStage']))
+    page.click('.band-tab[data-band="4"]'); page.wait_for_timeout(320)
+    u = uis(page)
+    check(tag, '구간 탭(마스터) → 미클리어 도전 스테이지(STAGE 200) 선택', u['selChapter'] == 19 and u['selStage'] == 199 and u['selBand'] == 4, (u['selChapter'], u['selStage'], u['selBand']))
     page.evaluate('SW.ui.selectStage(40)'); page.wait_for_timeout(300)
     det41 = page.inner_text('#stDetail')
     check(tag, 'STAGE 41(5전선 첫 구역) 상세: 수호기 보이드 크루저', 'STAGE 41' in det41 and '보이드 크루저' in det41 and 'INFINITY FRONT' in det41, det41.replace('\n', ' | ')[:150])
     page.evaluate('SW.ui.selectStage(49)'); page.wait_for_timeout(300)
     shot(page, pre + 'v4_05_stage_50')
 
-    # ---------------- C2. 난이도 순차 곡선 ----------------
+    # ---------------- C2. 200스테이지 난이도 순차 곡선 (1~200) ----------------
     d = page.evaluate("""() => {
       const S = SW.STAGES, n = S.length;
-      let hpMono = true, spdMono = true, rateMono = true, waveSorted = true, waveInRange = true;
-      for (let i = 1; i < n; i++) { if (!(S[i].hpMul > S[i-1].hpMul)) hpMono = false; if (!(S[i].spdMul > S[i-1].spdMul)) spdMono = false; if (!(S[i].rateMul < S[i-1].rateMul)) rateMono = false; }
+      let hpMono = true, spdMono = true, rateMono = true, dmgMono = true, mvMono = true, dropMono = true, lenMono = true, bonusMono = true, waveMon = true, enemyMon = true;
+      let enemyStrict = 0;
+      for (let i = 1; i < n; i++) {
+        if (!(S[i].hpMul > S[i-1].hpMul)) hpMono = false;
+        if (!(S[i].spdMul > S[i-1].spdMul)) spdMono = false;
+        if (!(S[i].rateMul < S[i-1].rateMul)) rateMono = false;
+        if (!(S[i].dmgMul > S[i-1].dmgMul)) dmgMono = false;
+        if (!(S[i].mvMul > S[i-1].mvMul)) mvMono = false;
+        if (!(S[i].dropMul > S[i-1].dropMul)) dropMono = false;
+        if (!(S[i].length > S[i-1].length)) lenMono = false;
+        if (!(S[i].clearBonus > S[i-1].clearBonus)) bonusMono = false;
+        if (!(S[i].waveCount >= S[i-1].waveCount)) waveMon = false;
+        if (!(S[i].enemyTotal >= S[i-1].enemyTotal)) enemyMon = false;
+        if (S[i].enemyTotal > S[i-1].enemyTotal) enemyStrict++;
+      }
+      let waveSorted = true, waveInRange = true;
       for (let i = 0; i < n; i++) {
         const st = S[i]; let last = -1;
         for (const w of st.waves) { if (w[0] < last - 1e-6) waveSorted = false; last = w[0]; if (w[0] < 0.7 || w[0] > st.length - 1.19) waveInRange = false; }
       }
-      const chEnemy = [], chWaves = [], bossHp = [];
-      for (let c = 0; c < 5; c++) { chEnemy.push([S[c*10].enemyTotal, S[c*10+9].enemyTotal]); chWaves.push([S[c*10].waveCount, S[c*10+9].waveCount]); bossHp.push(S[c*10+9].boss.hp); }
-      let enemyIncPairs = 0, totalPairs = 0;
-      for (let c = 0; c < 5; c++) for (let t = 1; t < 10; t++) { totalPairs++; if (S[c*10+t].enemyTotal >= S[c*10+t-1].enemyTotal) enemyIncPairs++; }
-      const mid = [4,14,24,34,44].map(i => ({hp: S[i].boss.hp, prev: S[i-1].boss.hp, kind: S[i].boss.kind}));
-      const guard0 = S[0].boss.hp, mid4 = S[4].boss.hp;
+      const byKind = {};
+      for (const kind of ['guard', 'elite', 'mid', 'chapter']) {
+        const arr = S.filter(s => s.boss.kind === kind);
+        let hpOk = true, scOk = true;
+        for (let k = 1; k < arr.length; k++) { if (!(arr[k].boss.hp > arr[k-1].boss.hp)) hpOk = false; if (!(arr[k].boss.score > arr[k-1].boss.score)) scOk = false; }
+        byKind[kind] = { hpOk, scOk, n: arr.length };
+      }
+      const bossHpChain = Array.from({ length: 20 }, (_, c) => S[c * 10 + 9].boss.hp);
+      const bossScChain = Array.from({ length: 20 }, (_, c) => S[c * 10 + 9].boss.score);
+      const mids = S.filter(s => s.boss.kind === 'mid');
+      const midAbovePrev = mids.every(s => s.boss.hp > S[s.idx - 1].boss.hp);
+      const mile = S.filter(s => s.milestone).map(s => ({ no: s.no, hp: s.boss.hp, prev: S[s.idx - 1].boss.hp }));
+      const bands = SW.BANDS.map((b, bi) => {
+        const arr = S.filter(s => s.band === bi);
+        const bossy = arr.filter(s => s.boss.kind !== 'guard').length;
+        return { id: b.id, from: b.from, to: b.to, n: arr.length, bossy, ratio: +(bossy / arr.length).toFixed(2),
+                 en0: arr[0].enemyTotal, en1: arr[arr.length - 1].enemyTotal, hp0: arr[0].hpMul, hp1: arr[arr.length - 1].hpMul };
+      });
       const D = SW.DIFF_SCALE, near = (a, b) => Math.abs(a - b) < 1e-2;
       const scaleV052 = near(D, 1.2) && near(S[0].hpMul, 1.0 * D) && near(S[49].hpMul, (1 + 49 * 0.07 + 1.1) * D)
         && near(S[0].spdMul, D) && near(S[49].spdMul, (1 + 49 * 0.006) * D)
         && near(S[0].rateMul, 1 / D) && near(S[49].rateMul, 1 / ((1 + 49 * 0.007) * D))
         && near(S[0].dmgMul, D) && near(S[49].dmgMul, (1 + 49 * 0.004) * D);
-      const bossDiff = S[49].boss.hp / Math.round(11000 * (1 + 49 * 0.055));
-      return { hpMono, spdMono, rateMono, waveSorted, waveInRange, chEnemy, chWaves, bossHp, enemyIncPairs, totalPairs, mid, guard0, mid4, scaleV052, bossDiff,
-               diff: D, hp0: S[0].hpMul, hp49: S[49].hpMul, spd0: S[0].spdMul, spd49: S[49].spdMul, en0: S[0].enemyTotal, en49: S[49].enemyTotal,
-               rate0: S[0].rateMul, rate49: S[49].rateMul, dmg0: S[0].dmgMul, dmg49: S[49].dmgMul,
-               w0: S[0].waveCount, w49: S[49].waveCount, len0: S[0].length, len49: S[49].length, boss0: S[0].boss.hp, boss49: S[49].boss.hp,
-               midsHp: mid.map(m => m.hp), bossHpChain: bossHp };
+      const A = [0, 49, 99, 149, 199];
+      return {
+        n, hpMono, spdMono, rateMono, dmgMono, mvMono, dropMono, lenMono, bonusMono, waveMon, enemyMon, enemyStrict, waveSorted, waveInRange, byKind,
+        bossHpChain, bossScChain, midAbovePrev, mile, bands, scaleV052, diff: D,
+        hp0: S[0].hpMul, hp49: S[49].hpMul, hp99: S[99].hpMul, hp149: S[149].hpMul, hp199: S[199].hpMul,
+        spd0: S[0].spdMul, spd49: S[49].spdMul, spd199: S[199].spdMul,
+        rate0: S[0].rateMul, rate49: S[49].rateMul, rate199: S[199].rateMul,
+        dmg0: S[0].dmgMul, dmg49: S[49].dmgMul, dmg199: S[199].dmgMul,
+        mv0: S[0].mvMul, mv199: S[199].mvMul, drop0: S[0].dropMul, drop199: S[199].dropMul,
+        en: A.map(i => S[i].enemyTotal), w: A.map(i => S[i].waveCount), len: A.map(i => S[i].length), bonus: A.map(i => S[i].clearBonus),
+        bossHp: A.map(i => S[i].boss.hp)
+      };
     }""")
-    check(tag, '난이도: 적 HP 배율 50단계 단조 증가 (%.2f → %.2f)' % (d['hp0'], d['hp49']), d['hpMono'] and abs(d['hp0'] - 1.2) < 1e-6 and d['hp49'] >= 3.6, (d['hp0'], d['hp49']))
-    check(tag, '난이도: 적 탄속 배율 단조 증가 (%.2f → %.2f)' % (d['spd0'], d['spd49']), d['spdMono'] and abs(d['spd0'] - 1.2) < 1e-6 and d['spd49'] >= 1.44, (d['spd0'], d['spd49']))
-    check(tag, '난이도: 적 사격 간격 배율 단조 감소(더 자주 쏨 · %.3f → %.3f)' % (d['rate0'], d['rate49']), d['rateMono'], (d['rate0'], d['rate49']))
-    check(tag, '난이도 v0.5.2 +20%%: SW.DIFF_SCALE=%.2f · 적 HP·탄속·사격 빈도·피해·보스 HP 가 v0.5.1 스케일 ×1.20' % d['diff'], bool(d['scaleV052']) and 1.19 <= d['bossDiff'] <= 1.21, (d['diff'], d['hp0'], d['spd0'], d['rate0'], d['dmg0'], round(d['bossDiff'], 4)))
+    check(tag, '난이도: 적 HP 배율 200단계 매 단계 단조 증가 (%.2f → %.2f → %.2f → %.3f)' % (d['hp0'], d['hp49'], d['hp99'], d['hp199']),
+          d['hpMono'] and abs(d['hp0'] - 1.2) < 1e-6 and abs(d['hp49'] - 6.636) < 2e-3 and abs(d['hp99'] - 9.0) < 0.02 and abs(d['hp149'] - 11.4) < 0.02 and abs(d['hp199'] - 13.5) < 0.02, (d['hp0'], d['hp49'], d['hp99'], d['hp149'], d['hp199']))
+    check(tag, '난이도: 적 탄속 배율 매 단계 단조 증가 (%.2f → %.3f → %.2f)' % (d['spd0'], d['spd49'], d['spd199']), d['spdMono'] and abs(d['spd0'] - 1.2) < 1e-6 and d['spd199'] >= 1.88, (d['spd0'], d['spd49'], d['spd199']))
+    check(tag, '난이도: 적 이동 배율 매 단계 단조 증가 (%.2f → %.3f)' % (d['mv0'], d['mv199']), d['mvMono'] and abs(d['mv0'] - 1.0) < 1e-6 and d['mv199'] >= 1.42, (d['mv0'], d['mv199']))
+    check(tag, '난이도: 적 사격 간격 매 단계 단조 감소(더 자주 쏨 · %.4f → %.4f → %.3f)' % (d['rate0'], d['rate49'], d['rate199']), d['rateMono'] and abs(d['rate49'] - 0.6205) < 2e-3 and abs(d['rate199'] - 0.50) < 0.01, (d['rate0'], d['rate49'], d['rate199']))
+    check(tag, '난이도: 적 피해 배율 매 단계 단조 증가 (%.2f → %.3f → %.2f)' % (d['dmg0'], d['dmg49'], d['dmg199']), d['dmgMono'] and d['dmg199'] >= 1.8, (d['dmg0'], d['dmg49'], d['dmg199']))
+    check(tag, '보상 스케일링: 클리어 보너스·아이템 드롭 배율 매 단계 증가 (%.2f → %.2f배)' % (d['drop0'], d['drop199']), d['bonusMono'] and d['dropMono'] and d['bonus'][0] == 1750 and d['bonus'][1] == 27675 and d['bonus'][4] >= 120000, (d['bonus'], d['drop0'], d['drop199']))
+    check(tag, '난이도 v0.5.2 +20%%: SW.DIFF_SCALE=%.2f · 1·50스테이지 앵커가 v0.5.2 스케일(×1.20)과 일치' % d['diff'], bool(d['scaleV052']), (d['diff'], d['hp0'], d['spd0'], d['rate0'], d['dmg0']))
     check(tag, '웨이브 시간 정렬 · 스테이지 길이 범위 내', d['waveSorted'] and d['waveInRange'])
-    check(tag, '전선별 웨이브 수·적 수 증가 (각 전선 1→10)', all(b[1] > b[0] for b in d['chWaves']) and all(b[1] > b[0] for b in d['chEnemy']), {'waves': d['chWaves'], 'enemy': d['chEnemy']})
-    check(tag, '웨이브 구성: 스테이지 내 적 수 비감소(≥90% 쌍)', d['enemyIncPairs'] / d['totalPairs'] >= 0.9, '%d/%d' % (d['enemyIncPairs'], d['totalPairs']))
-    check(tag, '후반 난이도: 50스테이지 적 수·웨이브·길이 >> 1스테이지', d['en49'] >= d['en0'] * 2.5 and d['w49'] > d['w0'] and d['len49'] > d['len0'], (d['en0'], d['en49'], d['w0'], d['w49'], d['len0'], d['len49']))
-    check(tag, '챕터 보스 HP 5단계 단조 증가 (10→50)', all(d['bossHp'][i] < d['bossHp'][i+1] for i in range(4)) and d['boss49'] >= 30000, d['bossHpChain'])
-    check(tag, '중간보스 HP > 직전 수호기 (5단위 격상)', all(m['hp'] > m['prev'] for m in d['mid']), d['midsHp'])
+    check(tag, '스테이지 길이·웨이브 수·적 수 1→50→100→150→200 단조 증가', d['lenMono'] and d['waveMon'] and d['enemyMon'] and all(d['len'][i] < d['len'][i+1] for i in range(4)) and all(d['w'][i] <= d['w'][i+1] for i in range(4)) and all(d['en'][i] < d['en'][i+1] for i in range(4)),
+          {'len': d['len'], 'waves': d['w'], 'enemy': d['en']})
+    check(tag, '적 수 총량: 199/199 연속 쌍 모두 증가 (%.0f → %.0f)' % (d['en'][0], d['en'][4]), d['enemyStrict'] == 199 and d['en'][4] >= d['en'][0] * 4.5, d['enemyStrict'])
+    check(tag, '구간별 보스 비율 상승 (입문 20%% → 마스터 60%%)', [b['ratio'] for b in d['bands']] == [0.2, 0.3, 0.4, 0.5, 0.6] and [b['from'] for b in d['bands']] == [1, 21, 51, 101, 151] and [b['to'] for b in d['bands']] == [20, 50, 100, 150, 200],
+          [(b['id'], b['from'], b['to'], b['ratio']) for b in d['bands']])
+    check(tag, '보스 종류별 HP·점수 단조 증가 (수호기 112 · 정예 43 · 중간 25 · 챕터 20)', all(v['hpOk'] and v['scOk'] for v in d['byKind'].values()) and d['byKind']['chapter']['n'] == 20 and d['byKind']['mid']['n'] == 25 and d['byKind']['elite']['n'] == 43, d['byKind'])
+    check(tag, '챕터 보스 HP 20단계 단조 증가 (10→200 · 8,611 → 121,900)', all(d['bossHpChain'][i] < d['bossHpChain'][i+1] for i in range(19)) and d['bossHpChain'][0] == 8611 and d['bossHpChain'][-1] == 121900 and all(d['bossScChain'][i] < d['bossScChain'][i+1] for i in range(19)), d['bossHpChain'])
+    check(tag, '마일스톤 보스(50·100·150·200) HP > 직전 스테이지 · 격파 점수 상승', all(m['hp'] > m['prev'] for m in d['mile']) and d['mile'][0]['hp'] == 56090 and d['mile'][3]['hp'] >= 120000, d['mile'])
+    check(tag, '중간보스 HP > 직전 수호기 (25개 전부)', bool(d['midAbovePrev']), '')
     CIN_NAMES = page.evaluate('Object.keys(SW.CINEMATICS).reduce((o,k)=>{o[k]=SW.CINEMATICS[k].map(c=>c.id);return o;},{})')
     check(tag, '초레어 시네마틱 데이터: 5기 × 2종 = 10종', sum(len(v) for v in CIN_NAMES.values()) == 10 and all(len(v) == 2 for v in CIN_NAMES.values()), CIN_NAMES)
 
@@ -453,7 +504,7 @@ def run_flow(pw, w, h, tag, dsf, touch, pre):
     u = uis(page)
     check(tag, '구버전 세이브 부팅 상태(타이틀 · SFX OFF · BGM OFF · aegis 선택 · STAGE 02)', u['screen'] == 'title' and page.inner_text('#btnSfx') == 'SFX OFF' and page.inner_text('#btnBgm') == 'BGM OFF' and u['selShip'] == 'aegis' and u['selStage'] == 1, (u['selShip'], u['selStage']))
     unl = page.evaluate('[SW.stageUnlocked(2), SW.stageUnlocked(3), SW.chapterUnlocked(0), SW.chapterUnlocked(1)]')
-    check(tag, '50스테이지 진행도 호환: STAGE 03 개방 / 04 잠금 / 2전선 잠금', unl == [True, False, True, False], unl)
+    check(tag, '200스테이지 진행도 호환: STAGE 03 개방 / 04 잠금 / 2전선 잠금', unl == [True, False, True, False], unl)
     page.evaluate('SW.ui.selStage = 2; SW.ui.selChapter = 0; SW.ui.doDeploy();'); page.wait_for_timeout(700)
     check(tag, '구세이브 storySeen[0] → 1전선(STAGE 03) 브리핑 없이 바로 출격', uis(page)['screen'] == 'play' and uis(page)['modal'] == '' and st(page) and st(page)['stageIdx'] == 2, (uis(page)['screen'], uis(page)['modal']))
     # bgm/storySeen 없는 최소 구세이브 → 기본값
@@ -461,6 +512,19 @@ def run_flow(pw, w, h, tag, dsf, touch, pre):
     page = fresh_page(page, logs)
     sv2 = page.evaluate("(() => { const s = SW.save; return { bgm: s.bgm, sfx: s.sfx, storySeen: s.storySeen, cleared: s.clearedStages }; })()")
     check(tag, '最低 구세이브 → 새 필드 기본값(bgm on · sfx on · storySeen [])', sv2['bgm'] is True and sv2['sfx'] is True and sv2['storySeen'] == [] and sv2['cleared'] == [0], sv2)
+
+    # v0.5.2 50스테이지 세이브(전부 클리어 · bestStage 49) → 200스테이지에서 그대로 승계되고 51스테이지(6전선) 개방
+    save50 = {'v': 1, 'best': 123456, 'totalScore': 999999, 'runs': 40, 'kills': 5000, 'bestStage': 49, 'playSec': 3600,
+              'unlockedShips': SHIPS, 'clearedStages': list(range(0, 50)), 'ranking': [], 'sfx': True, 'bgm': True,
+              'storySeen': [0, 1, 2, 3, 4], 'lastShip': 'titan', 'lastStage': 49}
+    page.evaluate("(o) => localStorage.setItem('skw_save_v1', JSON.stringify(o))", save50)
+    page = fresh_page(page, logs)
+    sv50 = page.evaluate("(() => { const s = SW.save; return { cleared: s.clearedStages.length, bestStage: s.bestStage, lastStage: s.lastStage, lastShip: s.lastShip, storySeen: s.storySeen, unlocked: s.unlockedShips, unl: [SW.stageUnlocked(49), SW.stageUnlocked(50), SW.stageUnlocked(51), SW.chapterUnlocked(5), SW.chapterUnlocked(19)] }; })()")
+    check(tag, 'v0.5.2 50스테이지 클리어 세이브 100% 보존 → STAGE 51(6전선 METRO II) 개방 · 52 잠금 · 20전선 잠금', sv50['cleared'] == 50 and sv50['bestStage'] == 49 and sv50['lastStage'] == 49 and sv50['lastShip'] == 'titan' and sv50['storySeen'] == [0, 1, 2, 3, 4] and sv50['unl'] == [True, True, False, True, False], sv50)
+    page.evaluate('SW.ui.showStageSelect()'); page.wait_for_timeout(350)
+    page.click('.ch-tab[data-ch="5"]'); page.wait_for_timeout(320)
+    u5 = uis(page)
+    check(tag, '6전선(METRO SKYLINE II) 탭 → STAGE 51 자동 선택 · 상세에 테마 0 스토리 시청 완료', u5['selChapter'] == 5 and u5['selStage'] == 50 and page.inner_text('#stChip') == '51 / 200' and '시청 완료' in page.inner_text('#stDetail'), (u5['selChapter'], u5['selStage'], page.inner_text('#stChip')))
 
     # ---------------- I. 3D → 2D 폴백 ----------------
     page.evaluate("SW.ui.selStage = 1; SW.ui.selChapter = 0; SW.ui.doDeploy();"); page.wait_for_timeout(900)

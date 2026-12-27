@@ -8,13 +8,13 @@
    "vp": "MO",
    "check": "부팅 · 3D 모드 · ready",
    "ok": true,
-   "detail": "{'mode': '3d', 'ok': True, 'lost': False, 'theme': 0, 'calls': 33, 'tris': 1872, 'geos': 41, 'tex': 7, 'err': ''}"
+   "detail": "{'mode': '3d', 'ok': True, 'lost': False, 'theme': 0, 'calls': 35, 'tris': 1876, 'geos': 41, 'tex': 7, 'err': ''}"
   },
   {
    "vp": "MO",
-   "check": "버전 · 필살기 3종 차별화 + HEROES 진동 계열 ×0.60 빌드(v0.5.2)",
+   "check": "버전 · 200스테이지 + 필살기 3종 차별화 + HEROES 진동 계열 ×0.60 빌드(v0.6.0)",
    "ok": true,
-   "detail": "0.5.2-diff20-vibe60-1227"
+   "detail": "0.6.0-200stage-1228"
   },
   {
    "vp": "MO",
@@ -98,7 +98,7 @@
    "vp": "MO",
    "check": "[arc] 지원 — 드론 편대가 지속 사격 (자동연사 정지 상태에서 G.shots 증가)",
    "ok": true,
-   "detail": "{'shotsDelta': 15, 'droneT': (8.6, 8), 'pos': [[-8, -28.3], [7.4, -28.8], [-3.7, -34.2], [4, -33.7]]}"
+   "detail": "{'shotsDelta': 13, 'droneT': (8.6, 8.1), 'pos': [[-7.9, -28.3], [7.3, -28.7], [-3.7, -34.2], [4.1, -33.8]]}"
   },
   {
    "vp": "MO",
@@ -110,13 +110,13 @@
    "vp": "MO",
    "check": "[arc] 필살(궁극기) — 게이지 소모 · ultOn · 발동",
    "ok": true,
-   "detail": "{'ult': 10, 'ultOn': True, 'ultT': 2.4}"
+   "detail": "{'ult': 20, 'ultOn': True, 'ultT': 2.5}"
   },
   {
    "vp": "MO",
    "check": "[arc] 필살 — 기체 시그니처 메커니즘 발현",
    "ok": true,
-   "detail": "{'ultOn': True, 'ultT': 2.4, 'ult': 10, 'beam0': {'x': -15.689627373790081, 'full': True, 'sweep': True, 'halfW': 4}, 'beam1': {'x': 5.532722281278173}}"
+   "detail": "{'ultOn': True, 'ultT': 2.5, 'ult': 20, 'beam0': {'x': -17.683834185309532, 'full': True, 'sweep': True, 'halfW': 4}, 'beam1': {'x': -6.59099969256951}}"
   },
   {
    "vp": "MO",
@@ -140,13 +140,13 @@
    "vp": "MO",
    "check": "[arc] 햅틱 — 전술 [14,8,14] · 지원 [20,12,24] · 필살 [33,18,54,18,84] (HEROES tier2/3/4 ×0.60) · 모든 vibrate 호출이 HEROES×0.60 패턴",
    "ok": true,
-   "detail": "{'specialLog': [{'kind': 'tac', 'pattern': [14, 8, 14], 'totalMs': 36, 'label': '전술 EMP'}, {'kind': 'sup', 'pattern': [20, 12, 24], 'totalMs': 56, 'label': '지원 드론'}, {'kind': 'ult', 'pattern': [33, 18, 54, 18, 84], 'totalMs': 207, 'label': '필살기'}], 'calls': [[8, 6, 7], [8, 6, 7], [5], [5], [8, 6, 7], [5], [8, 6, 7], [33, 18, 54, 18, 84]]}"
+   "detail": "{'specialLog': [{'kind': 'tac', 'pattern': [14, 8, 14], 'totalMs': 36, 'label': '전술 EMP'}, {'kind': 'sup', 'pattern': [20, 12, 24], 'totalMs': 56, 'label': '지원 드론'}, {'kind': 'ult', 'pattern': [33, 18, 54, 18, 84], 'totalMs': 207, 'label': '필살기'}], 'calls': [[5], [8, 6, 7], [5], [8, 6, 7], [5], [8, 6, 7], [5], [33, 18, 54, 18, 84]]}"
   },
   {
    "vp": "MO",
    "check": "[arc] 미세진동 — 3D 카메라 변위가 2.2px 이내의 아주 작은 떨림으로만 발현",
    "ok": true,
-   "detail": "{'camWorldMax': (0.0535, 0.021), 'px': 0.45, 'frames': 4}"
+   "detail": "{'camWorldMax': (0.0265, 0.048), 'px': 0.41, 'frames': 4}"
   },
   {
    "vp": "MO",
@@ -194,7 +194,7 @@
    "vp": "MO",
    "check": "[aegis] 지원 — 드론 편대가 지속 사격 (자동연사 정지 상태에서 G.shots 증가)",
    "ok": true,
-   "detail": "{'shotsDelta': 13, 'droneT': (8.6, 8), 'pos': [[-8, -28.4], [7.5, -28.9], [-3.7, -34.1], [4, -33.6]]}"
+   "detail": "{'shotsDelta': 13, 'droneT': (8.6, 8.1), 'pos': [[-7.7, -28.2], [7.2, -28.5], [-3.8, -34.2], [4.4, -34]]}"
   },
   {
    "vp": "MO",
@@ -206,13 +206,13 @@
    "vp": "MO",
    "check": "[aegis] 필살(궁극기) — 게이지 소모 · ultOn · 발동",
    "ok": true,
-   "detail": "{'ult': 20, 'ultOn': True, 'ultT': 2}"
+   "detail": "{'ult': 10, 'ultOn': True, 'ultT': 2.1}"
   },
   {
    "vp": "MO",
    "check": "[aegis] 필살 — 기체 시그니처 메커니즘 발현",
    "ok": true,
-   "detail": "{'ultOn': True, 'ultT': 2, 'ult': 20, 'ultBomb': (7, 5), 'shocks': 8, 'inv': 4}"
+   "detail": "{'ultOn': True, 'ultT': 2.1, 'ult': 10, 'ultBomb': (8, 6), 'shocks': 8, 'inv': 4.1}"
   },
   {
    "vp": "MO",
@@ -236,13 +236,13 @@
    "vp": "MO",
    "check": "[aegis] 햅틱 — 전술 [14,8,14] · 지원 [20,12,24] · 필살 [33,18,54,18,84] (HEROES tier2/3/4 ×0.60) · 모든 vibrate 호출이 HEROES×0.60 패턴",
    "ok": true,
-   "detail": "{'specialLog': [{'kind': 'tac', 'pattern': [14, 8, 14], 'totalMs': 36, 'label': '전술 EMP'}, {'kind': 'sup', 'pattern': [20, 12, 24], 'totalMs': 56, 'label': '지원 드론'}, {'kind': 'ult', 'pattern': [33, 18, 54, 18, 84], 'totalMs': 207, 'label': '필살기'}], 'calls': [[5], [8, 6, 7], [5], [8, 6, 7], [8, 6, 7], [8, 6, 7], [5], [5]]}"
+   "detail": "{'specialLog': [{'kind': 'tac', 'pattern': [14, 8, 14], 'totalMs': 36, 'label': '전술 EMP'}, {'kind': 'sup', 'pattern': [20, 12, 24], 'totalMs': 56, 'label': '지원 드론'}, {'kind': 'ult', 'pattern': [33, 18, 54, 18, 84], 'totalMs': 207, 'label': '필살기'}], 'calls': [[5], [5], [5], [33, 18, 54, 18, 84], [8, 6, 7], [5], [5], [8, 6, 7]]}"
   },
   {
    "vp": "MO",
    "check": "[aegis] 미세진동 — 3D 카메라 변위가 2.2px 이내의 아주 작은 떨림으로만 발현",
    "ok": true,
-   "detail": "{'camWorldMax': (0.0254, 0.0292), 'px': 0.25, 'frames': 5}"
+   "detail": "{'camWorldMax': (0.0245, 0.0493), 'px': 0.42, 'frames': 5}"
   },
   {
    "vp": "MO",
@@ -290,7 +290,7 @@
    "vp": "MO",
    "check": "[storm] 지원 — 드론 편대가 지속 사격 (자동연사 정지 상태에서 G.shots 증가)",
    "ok": true,
-   "detail": "{'shotsDelta': 10, 'droneT': (7.6, 7.1), 'pos': [[-7.8, -28.2], [7.3, -28.6], [-3.8, -34.2], [4.2, -33.9]]}"
+   "detail": "{'shotsDelta': 10, 'droneT': (7.6, 7.1), 'pos': [[-7.7, -28.2], [7.2, -28.5], [-3.8, -34.2], [4.4, -34]]}"
   },
   {
    "vp": "MO",
@@ -308,7 +308,7 @@
    "vp": "MO",
    "check": "[storm] 필살 — 기체 시그니처 메커니즘 발현",
    "ok": true,
-   "detail": "{'ultOn': True, 'ultT': 2.4, 'ult': 20, 'maxChains': 2, 'boltFx': (5, 12), 'enemies': 1}"
+   "detail": "{'ultOn': True, 'ultT': 2.4, 'ult': 20, 'maxChains': 2, 'boltFx': (5, 12), 'enemies': 0}"
   },
   {
    "vp": "MO",
@@ -332,13 +332,13 @@
    "vp": "MO",
    "check": "[storm] 햅틱 — 전술 [14,8,14] · 지원 [20,12,24] · 필살 [33,18,54,18,84] (HEROES tier2/3/4 ×0.60) · 모든 vibrate 호출이 HEROES×0.60 패턴",
    "ok": true,
-   "detail": "{'specialLog': [{'kind': 'tac', 'pattern': [14, 8, 14], 'totalMs': 36, 'label': '전술 EMP'}, {'kind': 'sup', 'pattern': [20, 12, 24], 'totalMs': 56, 'label': '지원 드론'}, {'kind': 'ult', 'pattern': [33, 18, 54, 18, 84], 'totalMs': 207, 'label': '필살기'}], 'calls': [[5], [8, 6, 7], [33, 18, 54, 18, 84], [5], [8, 6, 7], [8, 6, 7], [5], [8, 6, 7]]}"
+   "detail": "{'specialLog': [{'kind': 'tac', 'pattern': [14, 8, 14], 'totalMs': 36, 'label': '전술 EMP'}, {'kind': 'sup', 'pattern': [20, 12, 24], 'totalMs': 56, 'label': '지원 드론'}, {'kind': 'ult', 'pattern': [33, 18, 54, 18, 84], 'totalMs': 207, 'label': '필살기'}], 'calls': [[5], [8, 6, 7], [14, 8, 14], [20, 12, 24], [5], [8, 6, 7], [33, 18, 54, 18, 84]]}"
   },
   {
    "vp": "MO",
    "check": "[storm] 미세진동 — 3D 카메라 변위가 2.2px 이내의 아주 작은 떨림으로만 발현",
    "ok": true,
-   "detail": "{'camWorldMax': (0.0315, 0.0091), 'px': 0.27, 'frames': 5}"
+   "detail": "{'camWorldMax': (0.0238, 0.0275), 'px': 0.23, 'frames': 5}"
   },
   {
    "vp": "MO",
@@ -374,7 +374,7 @@
    "vp": "MO",
    "check": "[vibra] 지원 — 드론 편대 4기 소환 (G.drones=4 · 3D 드론 모델 4기 · 기체 스타일)",
    "ok": true,
-   "detail": "{'drones': 4, 'g3': (4, 'vibra'), 'droneT': 7.6}"
+   "detail": "{'drones': 4, 'g3': (4, 'vibra'), 'droneT': 7.7}"
   },
   {
    "vp": "MO",
@@ -386,7 +386,7 @@
    "vp": "MO",
    "check": "[vibra] 지원 — 드론 편대가 지속 사격 (자동연사 정지 상태에서 G.shots 증가)",
    "ok": true,
-   "detail": "{'shotsDelta': 23, 'droneT': (7.6, 7), 'pos': [[-8, -28.4], [7.5, -28.9], [-3.7, -34.1], [4, -33.6]]}"
+   "detail": "{'shotsDelta': 17, 'droneT': (7.7, 7.2), 'pos': [[-7.7, -28.2], [7.2, -28.5], [-3.8, -34.2], [4.4, -34]]}"
   },
   {
    "vp": "MO",
@@ -398,13 +398,13 @@
    "vp": "MO",
    "check": "[vibra] 필살(궁극기) — 게이지 소모 · ultOn · 발동",
    "ok": true,
-   "detail": "{'ult': 15, 'ultOn': True, 'ultT': 2.8}"
+   "detail": "{'ult': 30, 'ultOn': True, 'ultT': 2.8}"
   },
   {
    "vp": "MO",
    "check": "[vibra] 필살 — 기체 시그니처 메커니즘 발현",
    "ok": true,
-   "detail": "{'ultOn': True, 'ultT': 2.8, 'ult': 15, 'slowT': 2.8, 'maxChains': 1}"
+   "detail": "{'ultOn': True, 'ultT': 2.8, 'ult': 30, 'slowT': 2.8, 'maxChains': 1}"
   },
   {
    "vp": "MO",
@@ -428,13 +428,13 @@
    "vp": "MO",
    "check": "[vibra] 햅틱 — 전술 [14,8,14] · 지원 [20,12,24] · 필살 [33,18,54,18,84] (HEROES tier2/3/4 ×0.60) · 모든 vibrate 호출이 HEROES×0.60 패턴",
    "ok": true,
-   "detail": "{'specialLog': [{'kind': 'tac', 'pattern': [14, 8, 14], 'totalMs': 36, 'label': '전술 EMP'}, {'kind': 'sup', 'pattern': [20, 12, 24], 'totalMs': 56, 'label': '지원 드론'}, {'kind': 'ult', 'pattern': [33, 18, 54, 18, 84], 'totalMs': 207, 'label': '필살기'}], 'calls': [[5], [8, 6, 7], [33, 18, 54, 18, 84], [5], [5], [8, 6, 7], [5], [8, 6, 7]]}"
+   "detail": "{'specialLog': [{'kind': 'tac', 'pattern': [14, 8, 14], 'totalMs': 36, 'label': '전술 EMP'}, {'kind': 'sup', 'pattern': [20, 12, 24], 'totalMs': 56, 'label': '지원 드론'}, {'kind': 'ult', 'pattern': [33, 18, 54, 18, 84], 'totalMs': 207, 'label': '필살기'}], 'calls': [[8, 6, 7], [5], [5], [8, 6, 7], [5], [8, 6, 7], [5], [33, 18, 54, 18, 84]]}"
   },
   {
    "vp": "MO",
    "check": "[vibra] 미세진동 — 3D 카메라 변위가 2.2px 이내의 아주 작은 떨림으로만 발현",
    "ok": true,
-   "detail": "{'camWorldMax': (0.0522, 0.0172), 'px': 0.44, 'frames': 5}"
+   "detail": "{'camWorldMax': (0.0407, 0.0522), 'px': 0.44, 'frames': 5}"
   },
   {
    "vp": "MO",
@@ -470,7 +470,7 @@
    "vp": "MO",
    "check": "[titan] 지원 — 드론 편대 4기 소환 (G.drones=4 · 3D 드론 모델 4기 · 기체 스타일)",
    "ok": true,
-   "detail": "{'drones': 4, 'g3': (4, 'titan'), 'droneT': 9.6}"
+   "detail": "{'drones': 4, 'g3': (4, 'titan'), 'droneT': 9.7}"
   },
   {
    "vp": "MO",
@@ -482,25 +482,25 @@
    "vp": "MO",
    "check": "[titan] 지원 — 드론 편대가 지속 사격 (자동연사 정지 상태에서 G.shots 증가)",
    "ok": true,
-   "detail": "{'shotsDelta': 9, 'droneT': (9.6, 9), 'pos': [[-8, -28.4], [7.5, -28.9], [-3.7, -34.1], [4, -33.6]]}"
+   "detail": "{'shotsDelta': 8, 'droneT': (9.7, 9.2), 'pos': [[-7.6, -28.2], [7.1, -28.4], [-3.9, -34.1], [4.4, -34.1]]}"
   },
   {
    "vp": "MO",
    "check": "[titan] 지원 — 궁극기/전술과 구분 (ultOn=false · empT/slowT 비활성)",
    "ok": true,
-   "detail": "{'ultOn': False, 'empT': 0, 'slowT': 0, 'guardT': 0, 'fortT': 2.1}"
+   "detail": "{'ultOn': False, 'empT': 0, 'slowT': 0, 'guardT': 0, 'fortT': 2.2}"
   },
   {
    "vp": "MO",
    "check": "[titan] 필살(궁극기) — 게이지 소모 · ultOn · 발동",
    "ok": true,
-   "detail": "{'ult': 5, 'ultOn': True, 'ultT': 2}"
+   "detail": "{'ult': 5, 'ultOn': True, 'ultT': 2.1}"
   },
   {
    "vp": "MO",
    "check": "[titan] 필살 — 기체 시그니처 메커니즘 발현",
    "ok": true,
-   "detail": "{'ultOn': True, 'ultT': 2, 'ult': 5, 'ultWave': 1, 'inv': 2.3, 'fxKinds': {'ring': 97, 'dome': 14, 'flash': 141, 'beam': 20, 'bolt': 47}, 'leftBefore': [-6.6, -10.7, -17.9, -6], 'leftAfter': [-3.8]}"
+   "detail": "{'ultOn': True, 'ultT': 2.1, 'ult': 5, 'ultWave': 1, 'inv': 2.4, 'fxKinds': {'ring': 96, 'dome': 14, 'flash': 140, 'beam': 20, 'bolt': 47}, 'leftBefore': [-10.4, -4.6, -17.9], 'leftAfter': [-8.6]}"
   },
   {
    "vp": "MO",
@@ -524,13 +524,13 @@
    "vp": "MO",
    "check": "[titan] 햅틱 — 전술 [14,8,14] · 지원 [20,12,24] · 필살 [33,18,54,18,84] (HEROES tier2/3/4 ×0.60) · 모든 vibrate 호출이 HEROES×0.60 패턴",
    "ok": true,
-   "detail": "{'specialLog': [{'kind': 'tac', 'pattern': [14, 8, 14], 'totalMs': 36, 'label': '전술 EMP'}, {'kind': 'sup', 'pattern': [20, 12, 24], 'totalMs': 56, 'label': '지원 드론'}, {'kind': 'ult', 'pattern': [33, 18, 54, 18, 84], 'totalMs': 207, 'label': '필살기'}], 'calls': [[5], [8, 6, 7], [5], [33, 18, 54, 18, 84], [5], [8, 6, 7], [8, 6, 7], [8, 6, 7]]}"
+   "detail": "{'specialLog': [{'kind': 'tac', 'pattern': [14, 8, 14], 'totalMs': 36, 'label': '전술 EMP'}, {'kind': 'sup', 'pattern': [20, 12, 24], 'totalMs': 56, 'label': '지원 드론'}, {'kind': 'ult', 'pattern': [33, 18, 54, 18, 84], 'totalMs': 207, 'label': '필살기'}], 'calls': [[8, 6, 7], [8, 6, 7], [33, 18, 54, 18, 84], [8, 6, 7], [5], [8, 6, 7], [8, 6, 7], [8, 6, 7]]}"
   },
   {
    "vp": "MO",
    "check": "[titan] 미세진동 — 3D 카메라 변위가 2.2px 이내의 아주 작은 떨림으로만 발현",
    "ok": true,
-   "detail": "{'camWorldMax': (0.0568, 0.0562), 'px': 0.48, 'frames': 5}"
+   "detail": "{'camWorldMax': (0.0522, 0.0556), 'px': 0.47, 'frames': 4}"
   },
   {
    "vp": "MO",
@@ -542,7 +542,7 @@
    "vp": "MO",
    "check": "2D 폴백 전환",
    "ok": true,
-   "detail": "{'lost': True, 'mode': '2d', 'g3': {'mode': '2d', 'ok': True, 'lost': True, 'theme': 0, 'calls': 100, 'tris': 9362, 'geos': 95, 'tex': 7, 'err': ''}}"
+   "detail": "{'lost': True, 'mode': '2d', 'g3': {'mode': '2d', 'ok': True, 'lost': True, 'theme': 0, 'calls': 56, 'tris': 4344, 'geos': 58, 'tex': 7, 'err': ''}}"
   },
   {
    "vp": "MO",

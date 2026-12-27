@@ -1,0 +1,482 @@
+{
+ "vp": "MO",
+ "total": 79,
+ "passed": 79,
+ "fails": [],
+ "checks": [
+  {
+   "vp": "MO",
+   "check": "부팅 · ready · v0.6.0 · 200스테이지",
+   "ok": true,
+   "detail": "('0.6.0-200stage-1228', 200, 5)"
+  },
+  {
+   "vp": "MO",
+   "check": "타이틀 문구 200개 스테이지 · 가로 넘침 없음",
+   "ok": true,
+   "detail": "5기의 비행선, 200개 스테이지, 끝없는 탄막."
+  },
+  {
+   "vp": "MO",
+   "check": "데이터: 200스테이지 · 20전선 · 5구간(입문 1–20 / 성장 21–50 / 숙련 51–100 / 고난도 101–150 / 마스터 151–200)",
+   "ok": true,
+   "detail": "[('rookie', 1, 20, 20), ('veteran', 21, 50, 30), ('elite', 51, 100, 50), ('ace', 101, 150, 50), ('master', 151, 200, 50)]"
+  },
+  {
+   "vp": "MO",
+   "check": "데이터: 매 단계(1→200) HP·탄속·이동·피해·드롭·길이·보너스 ↑ / 사격 간격 ↓",
+   "ok": true,
+   "detail": "{'hp': True, 'spd': True, 'rate': True, 'dmg': True, 'mv': True, 'drop': True, 'len': True, 'bonus': True}"
+  },
+  {
+   "vp": "MO",
+   "check": "데이터: 적 수 총량 199/199쌍 매 단계 증가 · 웨이브 수 비감소 (100 → 520 · 17 → 40)",
+   "ok": true,
+   "detail": "(199, [100, 300, 380, 450, 520], [17, 26, 31, 36, 40])"
+  },
+  {
+   "vp": "MO",
+   "check": "데이터: 웨이브 시간 정렬 · 길이 범위 내",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "MO",
+   "check": "보스 편성: 수호기 112 · 정예 43 · 중간 25 · 챕터 20 → 보스 비율 20%→60% 상승",
+   "ok": true,
+   "detail": "({'guard': 112, 'mid': 25, 'chapter': 20, 'elite': 43}, [('rookie', 4, 20), ('veteran', 9, 30), ('elite', 20, 50), ('ace', 25, 50), ('master', 30, 50)])"
+  },
+  {
+   "vp": "MO",
+   "check": "보스 HP·점수 종류별 단조 증가 · 챕터 보스 20단계 단조 (8,611 → 121,900) · 마일스톤 50/100/150/200",
+   "ok": true,
+   "detail": "({'guard': True, 'elite': True, 'mid': True, 'chapter': True}, [8611, 14233, 21798, 30947, 56090, 56200, 58275, 60350, 62425, 74175, 74500, 76875, 79250, 81625, 96600, 96800, 99100, 101400, 103700, 121900], ['50', '100', '150', '200'])"
+  },
+  {
+   "vp": "MO",
+   "check": "v0.5.2 배율 유지: SW.DIFF_SCALE=1.20 · 1·50스테이지 앵커 일치",
+   "ok": true,
+   "detail": "(1.2, {'no': '01', 'hpMul': 1.2, 'spdMul': 1.2, 'rateMul': 0.8333, 'dmgMul': 1.2, 'mvMul': 1, 'len': 32, 'waves': 17, 'enemy': 100, 'bossHp': 1498, 'bossScore': 2700, 'bonus': 1750, 'name': 'VEX 가디언', 'kind': 'guard', 'mile': False}, {'no': '50', 'hpMul': 6.636, 'spdMul': 1.553, 'rateMul': 0.6205, 'dmgMul': 1.435, 'mvMul': 1.145, 'len': 49.9, 'waves': 26, 'enemy': 300, 'bossHp': 56090, 'bossScore': 123750, 'bonus': 27675, 'name': '타이탄 리바이어던 · 오버로드 I', 'kind': 'chapter', 'mile': True})"
+  },
+  {
+   "vp": "MO",
+   "check": "앵커 STAGE 001: 배율 HP ×1.200 · 탄속 ×1.200 · 간격 0.8333 · 피해 ×1.200 · 이동 ×1.000 · 32s · 웨이브 17 · 적 100",
+   "ok": true,
+   "detail": "{'no': '01', 'hpMul': 1.2, 'spdMul': 1.2, 'rateMul': 0.8333, 'dmgMul': 1.2, 'mvMul': 1, 'len': 32, 'waves': 17, 'enemy': 100, 'bossHp': 1498, 'bossScore': 2700, 'bonus': 1750, 'name': 'VEX 가디언', 'kind': 'guard', 'mile': False}"
+  },
+  {
+   "vp": "MO",
+   "check": "앵커 STAGE 001: 보스 종류 guard · 이름 VEX 가디언 · HP 1498 · 일반",
+   "ok": true,
+   "detail": "('guard', 'VEX 가디언', 1498, False)"
+  },
+  {
+   "vp": "MO",
+   "check": "앵커 STAGE 050: 배율 HP ×6.636 · 탄속 ×1.553 · 간격 0.6205 · 피해 ×1.435 · 이동 ×1.145 · 49s · 웨이브 26 · 적 300",
+   "ok": true,
+   "detail": "{'no': '50', 'hpMul': 6.636, 'spdMul': 1.553, 'rateMul': 0.6205, 'dmgMul': 1.435, 'mvMul': 1.145, 'len': 49.9, 'waves': 26, 'enemy': 300, 'bossHp': 56090, 'bossScore': 123750, 'bonus': 27675, 'name': '타이탄 리바이어던 · 오버로드 I', 'kind': 'chapter', 'mile': True}"
+  },
+  {
+   "vp": "MO",
+   "check": "앵커 STAGE 050: 보스 종류 chapter · 이름 타이탄 리바이어던 · 오버로드 I · HP 56090 · 마일스톤",
+   "ok": true,
+   "detail": "('chapter', '타이탄 리바이어던 · 오버로드 I', 56090, True)"
+  },
+  {
+   "vp": "MO",
+   "check": "앵커 STAGE 100: 배율 HP ×9.000 · 탄속 ×1.690 · 간격 0.5700 · 피해 ×1.580 · 이동 ×1.240 · 57s · 웨이브 31 · 적 380",
+   "ok": true,
+   "detail": "{'no': '100', 'hpMul': 9, 'spdMul': 1.69, 'rateMul': 0.57, 'dmgMul': 1.58, 'mvMul': 1.24, 'len': 57, 'waves': 31, 'enemy': 380, 'bossHp': 74175, 'bossScore': 175000, 'bonus': 52000, 'name': '타이탄 리바이어던 MK-II · 오버로드 II', 'kind': 'chapter', 'mile': True}"
+  },
+  {
+   "vp": "MO",
+   "check": "앵커 STAGE 100: 보스 종류 chapter · 이름 타이탄 리바이어던 MK-II · 오버로드 II · HP 74175 · 마일스톤",
+   "ok": true,
+   "detail": "('chapter', '타이탄 리바이어던 MK-II · 오버로드 II', 74175, True)"
+  },
+  {
+   "vp": "MO",
+   "check": "앵커 STAGE 150: 배율 HP ×11.400 · 탄속 ×1.810 · 간격 0.5300 · 피해 ×1.720 · 이동 ×1.340 · 63s · 웨이브 36 · 적 450",
+   "ok": true,
+   "detail": "{'no': '150', 'hpMul': 11.4, 'spdMul': 1.81, 'rateMul': 0.53, 'dmgMul': 1.72, 'mvMul': 1.34, 'len': 63, 'waves': 36, 'enemy': 450, 'bossHp': 96600, 'bossScore': 250000, 'bonus': 84000, 'name': '타이탄 리바이어던 MK-III · 오버로드 III', 'kind': 'chapter', 'mile': True}"
+  },
+  {
+   "vp": "MO",
+   "check": "앵커 STAGE 150: 보스 종류 chapter · 이름 타이탄 리바이어던 MK-III · 오버로드 III · HP 96600 · 마일스톤",
+   "ok": true,
+   "detail": "('chapter', '타이탄 리바이어던 MK-III · 오버로드 III', 96600, True)"
+  },
+  {
+   "vp": "MO",
+   "check": "앵커 STAGE 200: 배율 HP ×13.500 · 탄속 ×1.900 · 간격 0.5000 · 피해 ×1.840 · 이동 ×1.440 · 70s · 웨이브 40 · 적 520",
+   "ok": true,
+   "detail": "{'no': '200', 'hpMul': 13.5, 'spdMul': 1.9, 'rateMul': 0.5, 'dmgMul': 1.84, 'mvMul': 1.44, 'len': 70, 'waves': 40, 'enemy': 520, 'bossHp': 121900, 'bossScore': 350000, 'bonus': 125000, 'name': '타이탄 리바이어던 MK-IV · 오버로드 IV', 'kind': 'chapter', 'mile': True}"
+  },
+  {
+   "vp": "MO",
+   "check": "앵커 STAGE 200: 보스 종류 chapter · 이름 타이탄 리바이어던 MK-IV · 오버로드 IV · HP 121900 · 마일스톤",
+   "ok": true,
+   "detail": "('chapter', '타이탄 리바이어던 MK-IV · 오버로드 IV', 121900, True)"
+  },
+  {
+   "vp": "MO",
+   "check": "STAGE 001 구간 탭(ROOKIE) → 자동 선택 · 칩 01 / 200",
+   "ok": true,
+   "detail": "(0, '01 / 200', {'idx': 0, 'no': '01', 'code': 'METRO SKYLINE', 'band': 0, 'bandId': 'rookie', 'bandEn': 'ROOKIE', 'bandName': '입문', 'milestone': False, 'bossKind': 'guard', 'bossName': 'VEX 가디언', 'hpMul': 1.2})"
+  },
+  {
+   "vp": "MO",
+   "check": "STAGE 001 상세: 구간 입문 · 보스 VEX 가디언 · 배율/웨이브/보상 표시 · 마일스톤 표기 False",
+   "ok": true,
+   "detail": "STAGE 01 · 메트로 외곽 (METRO SKYLINE) | 스테이지 수호기 VEX 가디언 (VEX GUARDIAN) | 구간 입문 ROOKIE (1–20) · 위협도 | 적 HP ×1.20 · 탄속 ×1.20 · 이동 ×1.00 · 웨이브 17 | 보상 클리어 +1,750 · 보스 격파 +2,700 | 브리핑 전선 스토리 시청 완료 — 타이틀 「스토리 영상」에서 다시보기"
+  },
+  {
+   "vp": "MO",
+   "check": "STAGE 001 화면 가로 넘침 없음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "MO",
+   "check": "STAGE 001 출격 — G.stageIdx · 테마 0 · hpMul ×1.200 · spdMul ×1.200",
+   "ok": true,
+   "detail": "(0, 1.2, 'STAGE 01')"
+  },
+  {
+   "vp": "MO",
+   "check": "STAGE 001 스폰 확인: 적 2기 · 적 HP = 기본 × hpMul (배율 1.000)",
+   "ok": true,
+   "detail": "{'key': 'vex_dart', 'maxHp': 13.2, 'expHp': 13.2, 'ratio': 1, 'mvk': 'down', 'vy': -15, 'spd': 15, 'mvMul': 1, 'n': 2}"
+  },
+  {
+   "vp": "MO",
+   "check": "STAGE 001 적 이동 속도 = 기본 × mvMul(×1.000)",
+   "ok": true,
+   "detail": "[{'key': 'vex_dart', 'vy': -15, 'exp': -15}, {'key': 'vex_dart', 'vy': -15, 'exp': -15}]"
+  },
+  {
+   "vp": "MO",
+   "check": "STAGE 001 적탄 발사: 피해 11 · 탄속 28.8 — dmgMul ×1.200 · spdMul ×1.200 실제 적용",
+   "ok": true,
+   "detail": "{'enemy': 'VEX 와스프', 'dmg': 11, 'speed': 28.8, 'expSpeed': 28.8, 'expDmg': 11, 'spdMul': 1.2, 'dmgMul': 1.2}"
+  },
+  {
+   "vp": "MO",
+   "check": "STAGE 001 보스 등장: VEX 가디언 (guard) · HP 1498 · HUD 이름",
+   "ok": true,
+   "detail": "({'name': 'VEX 가디언', 'kind': 'guard', 'hp': 1273, 'maxHp': 1498, 'state': 'idle', 'phase': 0, 'dead': False, 'x': 9.4, 'y': 33.6}, 1498)"
+  },
+  {
+   "vp": "MO",
+   "check": "STAGE 001 보스 공격 파라미터 배율 반영 (탄속 26.40 · 간격 0.719 · 피해 10)",
+   "ok": true,
+   "detail": "{'k': 'fan', 'n': 5, 'arc': 46, 'speed': 26.4, 'dmg': 10, 'r': 0.6, 'color': '#ff7a45', 'interval': 0.719, 'dur': 4.2, 'cd': 0.7}"
+  },
+  {
+   "vp": "MO",
+   "check": "STAGE 001 클리어 → 클리어 모달 · 세이브 갱신(cleared[0] · bestStage 1)",
+   "ok": true,
+   "detail": "(True, {'cleared': [0], 'has': True, 'bestStage': 1, 'n': 1})"
+  },
+  {
+   "vp": "MO",
+   "check": "STAGE 001 후 타이틀 복귀 · 가로 넘침 없음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "MO",
+   "check": "STAGE 050 구간 탭(VETERAN) → 자동 선택 · 칩 50 / 200",
+   "ok": true,
+   "detail": "(49, '50 / 200', {'idx': 49, 'no': '50', 'code': 'INFINITY FRONT', 'band': 1, 'bandId': 'veteran', 'bandEn': 'VETERAN', 'bandName': '성장', 'milestone': True, 'bossKind': 'chapter', 'bossName': '타이탄 리바이어던 · 오버로드 I', 'hpMul': 6.636})"
+  },
+  {
+   "vp": "MO",
+   "check": "STAGE 050 상세: 구간 성장 · 보스 타이탄 리바이어던 · 오버로드 I · 배율/웨이브/보상 표시 · 마일스톤 표기 True",
+   "ok": true,
+   "detail": "STAGE 50 · 인피니티 우주 전장 (INFINITY FRONT) | 챕터 보스 타이탄 리바이어던 · 오버로드 I (TITAN LEVIATHAN · OVERLORD I) ★ 마일스톤 보스 | 구간 성장 VETERAN (21–50) · 위협도 | 적 HP ×6.64 · 탄속 ×1.55 · 이동 ×1.15 · 웨이브 26 | 보상 클리어 +27,675 · 보스 격파 +123,750 | 브리핑 전선 스토리 시청 완료 — 타이틀 「스토리 영상」에서 다시보기"
+  },
+  {
+   "vp": "MO",
+   "check": "STAGE 050 화면 가로 넘침 없음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "MO",
+   "check": "STAGE 050 출격 — G.stageIdx · 테마 4 · hpMul ×6.636 · spdMul ×1.553",
+   "ok": true,
+   "detail": "(49, 6.636, 'STAGE 50')"
+  },
+  {
+   "vp": "MO",
+   "check": "STAGE 050 스폰 확인: 적 18기 · 적 HP = 기본 × hpMul (배율 1.000)",
+   "ok": true,
+   "detail": "{'key': 'void_wraith', 'maxHp': 278.712, 'expHp': 278.712, 'ratio': 1, 'mvk': 'down', 'vy': -16.03, 'spd': 14, 'mvMul': 1.145, 'n': 18}"
+  },
+  {
+   "vp": "MO",
+   "check": "STAGE 050 적 이동 속도 = 기본 × mvMul(×1.145)",
+   "ok": true,
+   "detail": "[{'key': 'void_wraith', 'vy': -16.03, 'exp': -16.03}, {'key': 'void_wraith', 'vy': -16.03, 'exp': -16.03}, {'key': 'void_wraith', 'vy': -16.03, 'exp': -16.03}, {'key': 'void_wraith', 'vy': -16.03, 'exp': -16.03}]"
+  },
+  {
+   "vp": "MO",
+   "check": "STAGE 050 적탄 발사: 피해 16 · 탄속 38.82 — dmgMul ×1.435 · spdMul ×1.553 실제 적용",
+   "ok": true,
+   "detail": "{'enemy': '보이드 레이스', 'dmg': 16, 'speed': 38.82, 'expSpeed': 38.82, 'expDmg': 16, 'spdMul': 1.553, 'dmgMul': 1.435}"
+  },
+  {
+   "vp": "MO",
+   "check": "STAGE 050 보스 등장: 타이탄 리바이어던 · 오버로드 I (chapter) · HP 56090 · HUD 이름",
+   "ok": true,
+   "detail": "({'name': '타이탄 리바이어던 · 오버로드 I', 'kind': 'chapter', 'hp': 56075, 'maxHp': 56090, 'state': 'idle', 'phase': 0, 'dead': False, 'x': 0, 'y': 27.4}, 56090)"
+  },
+  {
+   "vp": "MO",
+   "check": "STAGE 050 보스 공격 파라미터 배율 반영 (탄속 33.01 · 간격 0.736 · 피해 20)",
+   "ok": true,
+   "detail": "{'k': 'wall', 'speed': 33.01, 'gap': 3.2, 'dmg': 20, 'r': 0.7, 'color': '#ffd24a', 'interval': 0.736, 'dur': 4.4, 'cd': 0.7}"
+  },
+  {
+   "vp": "MO",
+   "check": "STAGE 050 클리어 → 클리어 모달 · 세이브 갱신(cleared[49] · bestStage 50)",
+   "ok": true,
+   "detail": "(True, {'cleared': [47, 48, 49], 'has': True, 'bestStage': 50, 'n': 50})"
+  },
+  {
+   "vp": "MO",
+   "check": "STAGE 050 후 타이틀 복귀 · 가로 넘침 없음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "MO",
+   "check": "STAGE 100 구간 탭(ELITE) → 자동 선택 · 칩 100 / 200",
+   "ok": true,
+   "detail": "(99, '100 / 200', {'idx': 99, 'no': '100', 'code': 'INFINITY FRONT II', 'band': 2, 'bandId': 'elite', 'bandEn': 'ELITE', 'bandName': '숙련', 'milestone': True, 'bossKind': 'chapter', 'bossName': '타이탄 리바이어던 MK-II · 오버로드 II', 'hpMul': 9})"
+  },
+  {
+   "vp": "MO",
+   "check": "STAGE 100 상세: 구간 숙련 · 보스 타이탄 리바이어던 MK-II · 오버로드 II · 배율/웨이브/보상 표시 · 마일스톤 표기 True",
+   "ok": true,
+   "detail": "STAGE 100 · 인피니티 우주 전장 (INFINITY FRONT II) | 챕터 보스 타이탄 리바이어던 MK-II · 오버로드 II (TITAN LEVIATHAN MK-II · OVERLORD II) ★ 마일스톤 보스 | 구간 숙련 ELITE (51–100) · 위협도 | 적 HP ×9.00 · 탄속 ×1.69 · 이동 ×1.24 · 웨이브 31 | 보상 클리어 +52,000 · 보스 격파 +175,000 | 브리핑 전선 스토리 시청 완료 — 타이틀 「스토"
+  },
+  {
+   "vp": "MO",
+   "check": "STAGE 100 화면 가로 넘침 없음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "MO",
+   "check": "STAGE 100 출격 — G.stageIdx · 테마 4 · hpMul ×9.000 · spdMul ×1.690",
+   "ok": true,
+   "detail": "(99, 9, 'STAGE 100')"
+  },
+  {
+   "vp": "MO",
+   "check": "STAGE 100 스폰 확인: 적 19기 · 적 HP = 기본 × hpMul (배율 1.000)",
+   "ok": true,
+   "detail": "{'key': 'void_wraith', 'maxHp': 378, 'expHp': 378, 'ratio': 1, 'mvk': 'down', 'vy': -17.36, 'spd': 14, 'mvMul': 1.24, 'n': 19}"
+  },
+  {
+   "vp": "MO",
+   "check": "STAGE 100 적 이동 속도 = 기본 × mvMul(×1.240)",
+   "ok": true,
+   "detail": "[{'key': 'void_wraith', 'vy': -17.36, 'exp': -17.36}, {'key': 'void_wraith', 'vy': -17.36, 'exp': -17.36}, {'key': 'void_wraith', 'vy': -17.36, 'exp': -17.36}, {'key': 'void_wraith', 'vy': -17.36, 'exp': -17.36}]"
+  },
+  {
+   "vp": "MO",
+   "check": "STAGE 100 적탄 발사: 피해 17 · 탄속 42.25 — dmgMul ×1.580 · spdMul ×1.690 실제 적용",
+   "ok": true,
+   "detail": "{'enemy': '보이드 레이스', 'dmg': 17, 'speed': 42.25, 'expSpeed': 42.25, 'expDmg': 17, 'spdMul': 1.69, 'dmgMul': 1.58}"
+  },
+  {
+   "vp": "MO",
+   "check": "STAGE 100 보스 등장: 타이탄 리바이어던 MK-II · 오버로드 II (chapter) · HP 74175 · HUD 이름",
+   "ok": true,
+   "detail": "({'name': '타이탄 리바이어던 MK-II · 오버로드 II', 'kind': 'chapter', 'hp': 73920, 'maxHp': 74175, 'state': 'idle', 'phase': 0, 'dead': False, 'x': 7, 'y': 28.9}, 74175)"
+  },
+  {
+   "vp": "MO",
+   "check": "STAGE 100 보스 공격 파라미터 배율 반영 (탄속 36.71 · 간격 0.660 · 피해 22)",
+   "ok": true,
+   "detail": "{'k': 'wall', 'speed': 36.71, 'gap': 3.2, 'dmg': 22, 'r': 0.7, 'color': '#ffd24a', 'interval': 0.66, 'dur': 4.4, 'cd': 0.7}"
+  },
+  {
+   "vp": "MO",
+   "check": "STAGE 100 클리어 → 클리어 모달 · 세이브 갱신(cleared[99] · bestStage 100)",
+   "ok": true,
+   "detail": "(True, {'cleared': [97, 98, 99], 'has': True, 'bestStage': 100, 'n': 100})"
+  },
+  {
+   "vp": "MO",
+   "check": "STAGE 100 후 타이틀 복귀 · 가로 넘침 없음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "MO",
+   "check": "STAGE 150 구간 탭(ACE) → 자동 선택 · 칩 150 / 200",
+   "ok": true,
+   "detail": "(149, '150 / 200', {'idx': 149, 'no': '150', 'code': 'INFINITY FRONT III', 'band': 3, 'bandId': 'ace', 'bandEn': 'ACE', 'bandName': '고난도', 'milestone': True, 'bossKind': 'chapter', 'bossName': '타이탄 리바이어던 MK-III · 오버로드 III', 'hpMul': 11.4})"
+  },
+  {
+   "vp": "MO",
+   "check": "STAGE 150 상세: 구간 고난도 · 보스 타이탄 리바이어던 MK-III · 오버로드 III · 배율/웨이브/보상 표시 · 마일스톤 표기 True",
+   "ok": true,
+   "detail": "STAGE 150 · 인피니티 우주 전장 (INFINITY FRONT III) | 챕터 보스 타이탄 리바이어던 MK-III · 오버로드 III (TITAN LEVIATHAN MK-III · OVERLORD III) ★ 마일스톤 보스 | 구간 고난도 ACE (101–150) · 위협도 | 적 HP ×11.40 · 탄속 ×1.81 · 이동 ×1.34 · 웨이브 36 | 보상 클리어 +84,000 · 보스 격파 +250,000 | 브리핑 전선 스토리 시청 완료 — 타"
+  },
+  {
+   "vp": "MO",
+   "check": "STAGE 150 화면 가로 넘침 없음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "MO",
+   "check": "STAGE 150 출격 — G.stageIdx · 테마 4 · hpMul ×11.400 · spdMul ×1.810",
+   "ok": true,
+   "detail": "(149, 11.4, 'STAGE 150')"
+  },
+  {
+   "vp": "MO",
+   "check": "STAGE 150 스폰 확인: 적 18기 · 적 HP = 기본 × hpMul (배율 1.000)",
+   "ok": true,
+   "detail": "{'key': 'void_wraith', 'maxHp': 478.8, 'expHp': 478.8, 'ratio': 1, 'mvk': 'down', 'vy': -18.76, 'spd': 14, 'mvMul': 1.34, 'n': 18}"
+  },
+  {
+   "vp": "MO",
+   "check": "STAGE 150 적 이동 속도 = 기본 × mvMul(×1.340)",
+   "ok": true,
+   "detail": "[{'key': 'void_wraith', 'vy': -18.76, 'exp': -18.76}, {'key': 'void_wraith', 'vy': -18.76, 'exp': -18.76}, {'key': 'void_wraith', 'vy': -18.76, 'exp': -18.76}, {'key': 'void_wraith', 'vy': -18.76, 'exp': -18.76}]"
+  },
+  {
+   "vp": "MO",
+   "check": "STAGE 150 적탄 발사: 피해 19 · 탄속 45.25 — dmgMul ×1.720 · spdMul ×1.810 실제 적용",
+   "ok": true,
+   "detail": "{'enemy': '보이드 레이스', 'dmg': 19, 'speed': 45.25, 'expSpeed': 45.25, 'expDmg': 19, 'spdMul': 1.81, 'dmgMul': 1.72}"
+  },
+  {
+   "vp": "MO",
+   "check": "STAGE 150 보스 등장: 타이탄 리바이어던 MK-III · 오버로드 III (chapter) · HP 96600 · HUD 이름",
+   "ok": true,
+   "detail": "({'name': '타이탄 리바이어던 MK-III · 오버로드 III', 'kind': 'chapter', 'hp': 96345, 'maxHp': 96600, 'state': 'idle', 'phase': 0, 'dead': False, 'x': 0, 'y': 27.4}, 96600)"
+  },
+  {
+   "vp": "MO",
+   "check": "STAGE 150 보스 공격 파라미터 배율 반영 (탄속 40.02 · 간격 0.605 · 피해 24)",
+   "ok": true,
+   "detail": "{'k': 'wall', 'speed': 40.02, 'gap': 3.2, 'dmg': 24, 'r': 0.7, 'color': '#ffd24a', 'interval': 0.605, 'dur': 4.4, 'cd': 0.7}"
+  },
+  {
+   "vp": "MO",
+   "check": "STAGE 150 클리어 → 클리어 모달 · 세이브 갱신(cleared[149] · bestStage 150)",
+   "ok": true,
+   "detail": "(True, {'cleared': [147, 148, 149], 'has': True, 'bestStage': 150, 'n': 150})"
+  },
+  {
+   "vp": "MO",
+   "check": "STAGE 150 후 타이틀 복귀 · 가로 넘침 없음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "MO",
+   "check": "STAGE 200 구간 탭(MASTER) → 자동 선택 · 칩 200 / 200",
+   "ok": true,
+   "detail": "(199, '200 / 200', {'idx': 199, 'no': '200', 'code': 'INFINITY FRONT IV', 'band': 4, 'bandId': 'master', 'bandEn': 'MASTER', 'bandName': '마스터', 'milestone': True, 'bossKind': 'chapter', 'bossName': '타이탄 리바이어던 MK-IV · 오버로드 IV', 'hpMul': 13.5})"
+  },
+  {
+   "vp": "MO",
+   "check": "STAGE 200 상세: 구간 마스터 · 보스 타이탄 리바이어던 MK-IV · 오버로드 IV · 배율/웨이브/보상 표시 · 마일스톤 표기 True",
+   "ok": true,
+   "detail": "STAGE 200 · 인피니티 우주 전장 (INFINITY FRONT IV) | 챕터 보스 타이탄 리바이어던 MK-IV · 오버로드 IV (TITAN LEVIATHAN MK-IV · OVERLORD IV) ★ 마일스톤 보스 | 구간 마스터 MASTER (151–200) · 위협도 | 적 HP ×13.50 · 탄속 ×1.90 · 이동 ×1.44 · 웨이브 40 | 보상 클리어 +125,000 · 보스 격파 +350,000 | 브리핑 전선 스토리 시청 완료 — 타이"
+  },
+  {
+   "vp": "MO",
+   "check": "STAGE 200 화면 가로 넘침 없음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "MO",
+   "check": "STAGE 200 출격 — G.stageIdx · 테마 4 · hpMul ×13.500 · spdMul ×1.900",
+   "ok": true,
+   "detail": "(199, 13.5, 'STAGE 200')"
+  },
+  {
+   "vp": "MO",
+   "check": "STAGE 200 스폰 확인: 적 22기 · 적 HP = 기본 × hpMul (배율 1.000)",
+   "ok": true,
+   "detail": "{'key': 'void_wraith', 'maxHp': 567, 'expHp': 567, 'ratio': 1, 'mvk': 'down', 'vy': -20.16, 'spd': 14, 'mvMul': 1.44, 'n': 22}"
+  },
+  {
+   "vp": "MO",
+   "check": "STAGE 200 적 이동 속도 = 기본 × mvMul(×1.440)",
+   "ok": true,
+   "detail": "[{'key': 'void_wraith', 'vy': -20.16, 'exp': -20.16}, {'key': 'void_wraith', 'vy': -20.16, 'exp': -20.16}, {'key': 'void_wraith', 'vy': -20.16, 'exp': -20.16}, {'key': 'void_wraith', 'vy': -20.16, 'exp': -20.16}]"
+  },
+  {
+   "vp": "MO",
+   "check": "STAGE 200 적탄 발사: 피해 20 · 탄속 47.5 — dmgMul ×1.840 · spdMul ×1.900 실제 적용",
+   "ok": true,
+   "detail": "{'enemy': '보이드 레이스', 'dmg': 20, 'speed': 47.5, 'expSpeed': 47.5, 'expDmg': 20, 'spdMul': 1.9, 'dmgMul': 1.84}"
+  },
+  {
+   "vp": "MO",
+   "check": "STAGE 200 보스 등장: 타이탄 리바이어던 MK-IV · 오버로드 IV (chapter) · HP 121900 · HUD 이름",
+   "ok": true,
+   "detail": "({'name': '타이탄 리바이어던 MK-IV · 오버로드 IV', 'kind': 'chapter', 'hp': 121645, 'maxHp': 121900, 'state': 'idle', 'phase': 0, 'dead': False, 'x': 7, 'y': 28.9}, 121900)"
+  },
+  {
+   "vp": "MO",
+   "check": "STAGE 200 보스 공격 파라미터 배율 반영 (탄속 43.24 · 간격 0.561 · 피해 25)",
+   "ok": true,
+   "detail": "{'k': 'wall', 'speed': 43.24, 'gap': 3.2, 'dmg': 25, 'r': 0.7, 'color': '#ffd24a', 'interval': 0.561, 'dur': 4.4, 'cd': 0.7}"
+  },
+  {
+   "vp": "MO",
+   "check": "STAGE 200 클리어 → 엔딩 모달 · 세이브 갱신(cleared[199] · bestStage 199)",
+   "ok": true,
+   "detail": "(True, {'cleared': [197, 198, 199], 'has': True, 'bestStage': 199, 'n': 200})"
+  },
+  {
+   "vp": "MO",
+   "check": "STAGE 200 엔딩: 200개 스테이지 · 20개 전선 정화 문구 · 다음 스테이지 버튼 없음",
+   "ok": true,
+   "detail": "ALL CLEAR — FINAL STAGE | 인피니티 전장 정화 |  | INFINITY FRONT IV · ARC-01 |  | S | TOTAL SCORE | 594,416 | KILLS | 26 | TIME | 0:12 | HULL | 100/100 | CLEAR BONUS | +129,000 | RANKING | #1 | DAMAGE | 0 |  "
+  },
+  {
+   "vp": "MO",
+   "check": "STAGE 200 후 타이틀 복귀 · 가로 넘침 없음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "MO",
+   "check": "3프로필 독립 저장 보존 (지후 120클리어 · 아빠 3 · 게스트 0)",
+   "ok": true,
+   "detail": "[{'id': 'jihu', 'cleared': 120, 'bestStage': 120, 'best': 777777}, {'id': 'dad', 'cleared': 3, 'bestStage': 3, 'best': 111}, {'id': 'guest', 'cleared': 0, 'bestStage': 0, 'best': 0}]"
+  },
+  {
+   "vp": "MO",
+   "check": "v0.5.2 50스테이지 세이브 100% 승계 — 클리어 50 보존 · 51스테이지(6전선)만 개방 · 이후 전선 잠금",
+   "ok": true,
+   "detail": "{'n': 50, 'bestStage': 49, 'best': 345678, 'total': 4321000, 'story': [0, 1, 2, 3, 4], 'unl': [True, True, True, False, False]}"
+  },
+  {
+   "vp": "MO",
+   "check": "세이브 승계 후 타이틀 기록 표기(최고 STAGE 50 · 프로필 클리어 50/200)",
+   "ok": true,
+   "detail": "('출격 88회 · 격추 9000 · 최고 STAGE 50 · 해금 기체 5/5', 50)"
+  },
+  {
+   "vp": "MO",
+   "check": "콘솔/페이지 오류 0",
+   "ok": true,
+   "detail": "([], [])"
+  }
+ ]
+}

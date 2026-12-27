@@ -1,5 +1,5 @@
 {
- "when": "2026-12-26 12:03:05",
+ "when": "2026-12-28 06:23:28",
  "mode": "pc",
  "pass": 67,
  "total": 67,
@@ -21,7 +21,7 @@
    "vp": "PC",
    "check": "Three.js 3D 모드",
    "ok": true,
-   "detail": "{'mode': '3d', 'ok': True, 'lost': False, 'theme': 0, 'calls': 34, 'tris': 1874, 'geos': 41, 'tex': 7, 'err': ''}"
+   "detail": "{'mode': '3d', 'ok': True, 'lost': False, 'theme': 0, 'calls': 35, 'tris': 1876, 'geos': 41, 'tex': 7, 'err': ''}"
   },
   {
    "vp": "PC",
@@ -85,9 +85,9 @@
   },
   {
    "vp": "PC",
-   "check": "스테이지 5개 · 잠금 4개",
+   "check": "스테이지 10개 · 잠금 9개 (200스테이지 · 첫 전선)",
    "ok": true,
-   "detail": "[{'idx': 0, 'locked': False, 'sel': True}, {'idx': 1, 'locked': True, 'sel': False}, {'idx': 2, 'locked': True, 'sel': False}, {'idx': 3, 'locked': True, 'sel': False}, {'idx': 4, 'locked': True, 'sel': False}]"
+   "detail": "[{'idx': 0, 'locked': False, 'sel': True}, {'idx': 1, 'locked': True, 'sel': False}, {'idx': 2, 'locked': True, 'sel': False}, {'idx': 3, 'locked': True, 'sel': False}, {'idx': 4, 'locked': True, 'sel': False}, {'idx': 5, 'locked': True, 'sel': False}, {'idx': 6, 'locked': True, 'sel': False}, {'idx"
   },
   {
    "vp": "PC",
@@ -153,7 +153,7 @@
    "vp": "PC",
    "check": "드래그 중 탄환 유지",
    "ok": true,
-   "detail": "25"
+   "detail": "17"
   },
   {
    "vp": "PC",
@@ -171,19 +171,19 @@
    "vp": "PC",
    "check": "리사이즈 후 플레이어 클램프",
    "ok": true,
-   "detail": "(-27.8, 2.85, {'w': 800, 'h': 620, 'scale': 6.2, 'playHalf': 30, 'topU': 15.81, 'botU': 11.61, 'minY': -34.79, 'maxY': 30.19})"
+   "detail": "(-27.8, 3.87, {'w': 800, 'h': 620, 'scale': 6.2, 'playHalf': 30, 'topU': 15.81, 'botU': 11.61, 'minY': -34.79, 'maxY': 30.19})"
   },
   {
    "vp": "PC",
    "check": "적 격파 · 점수 획득",
    "ok": true,
-   "detail": "(15, 1920)"
+   "detail": "(19, 2460)"
   },
   {
    "vp": "PC",
    "check": "W 아이템 → 무기 강화",
    "ok": true,
-   "detail": "(2, 3)"
+   "detail": "(1, 2)"
   },
   {
    "vp": "PC",
@@ -201,13 +201,13 @@
    "vp": "PC",
    "check": "G 아이템 → 윙맨 편대",
    "ok": true,
-   "detail": "27.6"
+   "detail": "27.5"
   },
   {
    "vp": "PC",
    "check": "U 아이템 → 궁극 게이지 증가",
    "ok": true,
-   "detail": "(5, 55)"
+   "detail": "(15, 75)"
   },
   {
    "vp": "PC",
@@ -243,7 +243,7 @@
    "vp": "PC",
    "check": "보스 등장",
    "ok": true,
-   "detail": "{'name': '하이브 마더십 VEX-01', 'hp': 4016, 'maxHp': 4800, 'state': 'idle', 'phase': 0, 'dead': False, 'x': 14, 'y': 30.7}"
+   "detail": "{'name': 'VEX 가디언', 'kind': 'guard', 'hp': 751, 'maxHp': 1498, 'state': 'idle', 'phase': 0, 'dead': False, 'x': 9.6, 'y': 32.9}"
   },
   {
    "vp": "PC",
@@ -255,19 +255,19 @@
    "vp": "PC",
    "check": "보스 HP 바 이름",
    "ok": true,
-   "detail": "하이브 마더십 VEX-01"
+   "detail": "PHASE 2 · VEX 가디언"
   },
   {
    "vp": "PC",
    "check": "보스 탄막 발사",
    "ok": true,
-   "detail": "10"
+   "detail": "12"
   },
   {
    "vp": "PC",
    "check": "보스 PHASE 2 전환",
    "ok": true,
-   "detail": "{'name': '하이브 마더십 VEX-01', 'hp': 2018, 'maxHp': 4800, 'state': 'idle', 'phase': 1, 'dead': False, 'x': -5.4, 'y': 27.9}"
+   "detail": "{'name': 'VEX 가디언', 'kind': 'guard', 'hp': 0, 'maxHp': 1498, 'state': 'attack', 'phase': 1, 'dead': True, 'x': 3.9, 'y': 27.8}"
   },
   {
    "vp": "PC",
@@ -285,7 +285,7 @@
    "vp": "PC",
    "check": "저장: 클리어 기록·해금·베스트",
    "ok": true,
-   "detail": "{'best': 31500, 'totalScore': 31500, 'unlockedShips': ['arc', 'aegis'], 'clearedStages': [0], 'runs': 1, 'bgm': True, 'sfx': True, 'storySeen': [0]}"
+   "detail": "{'best': 20510, 'totalScore': 20510, 'unlockedShips': ['arc', 'aegis'], 'clearedStages': [0], 'runs': 1, 'bgm': True, 'sfx': True, 'storySeen': [0], 'bestStage': 1, 'lastStage': 0}"
   },
   {
    "vp": "PC",
@@ -301,9 +301,9 @@
   },
   {
    "vp": "PC",
-   "check": "테마 전환 theme=1",
+   "check": "같은 전선(메트로 · 테마 0) STAGE 02 유지",
    "ok": true,
-   "detail": "{'mode': '3d', 'ok': True, 'lost': False, 'theme': 1, 'calls': 54, 'tris': 2700, 'geos': 116, 'tex': 7, 'err': ''}"
+   "detail": "{'mode': '3d', 'ok': True, 'lost': False, 'theme': 0, 'calls': 58, 'tris': 4078, 'geos': 106, 'tex': 7, 'err': ''}"
   },
   {
    "vp": "PC",
@@ -321,7 +321,7 @@
    "vp": "PC",
    "check": "일시정지 중 시간 정지",
    "ok": true,
-   "detail": "(4.98, 4.98)"
+   "detail": "(4.92, 4.92)"
   },
   {
    "vp": "PC",
@@ -369,7 +369,7 @@
    "vp": "PC",
    "check": "타이틀 BEST 갱신",
    "ok": true,
-   "detail": "31,500"
+   "detail": "20,510"
   },
   {
    "vp": "PC",

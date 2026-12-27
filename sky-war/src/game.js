@@ -955,7 +955,8 @@
     var def = SW.ENEMIES[ev.e]; if (!def) return;
     var o = ev.o || {}, n = ev.n, k = ev.k, i;
     var PH = SW.view.playHalf;
-    var spd = def.speed || 14;
+    var mv = (G.stage && G.stage.mvMul) || 1;        /* v0.6.0 — 적 이동 속도 배율(1.00 → 1.44) */
+    var spd = (def.speed || 14) * mv;
     var self;
     switch (k) {
       case 'v': {
@@ -997,7 +998,7 @@
           (function (ii) {
             later(ii * 0.26, function () {
               var side = (ii % 2) ? 1 : -1;
-              addEnemy(ev.e, side * (PH + 4), 46 - (ii % 3) * 6, { k: 'cross', vx: -side * (12 + (ii % 3) * 1.5), vy: -spd * 0.35, amp: 2.4, freq: 2.6, ph: ii * 1.1 });
+              addEnemy(ev.e, side * (PH + 4), 46 - (ii % 3) * 6, { k: 'cross', vx: -side * (12 + (ii % 3) * 1.5) * mv, vy: -spd * 0.35, amp: 2.4, freq: 2.6, ph: ii * 1.1 });
             });
           })(i);
         }
@@ -1007,7 +1008,7 @@
         var ty = o.y || 30;
         for (i = 0; i < n; i++) {
           var tx = n === 1 ? SW.rand(-PH * 0.4, PH * 0.4) : (-1 + 2 * i / (n - 1)) * (PH - 5);
-          addEnemy(ev.e, tx, 57 + i * 2, { k: 'hover', tx: tx, ty: ty + (i % 2) * 3, vy: -18, dir: (i % 2) ? 1 : -1, hs: 2.4, hold: o.hold || 8, phase: 'in' });
+          addEnemy(ev.e, tx, 57 + i * 2, { k: 'hover', tx: tx, ty: ty + (i % 2) * 3, vy: -18, dir: (i % 2) ? 1 : -1, hs: 2.4 * mv, hold: o.hold || 8, phase: 'in' });
         }
         break;
       }
@@ -1019,7 +1020,7 @@
               var sx = SW.rand(-PH * 0.7, PH * 0.7), sy = 57;
               var tx2 = SW.clamp(G.player.x + SW.rand(-4, 4), -PH + 2, PH - 2), ty2 = Math.max(G.player.y, -30);
               var dx = tx2 - sx, dy = ty2 - sy, L = Math.sqrt(dx * dx + dy * dy) || 1;
-              var v = (def.speed || 15) * 1.75;
+              var v = (def.speed || 15) * 1.75 * mv;
               addEnemy(ev.e, sx, sy, { k: 'dive', vx: dx / L * v, vy: dy / L * v });
             });
           })(i);
@@ -1436,7 +1437,7 @@
     explodeFx(e.x, e.y, e.def.r * 0.75 + 1.2, [e.def.glow, e.def.color, '#ffd27a']);
     SW.audio.sfx(e.def.r > 3 ? 'explode_b' : 'explode_s');
     if (!(G.calmT > 0)) G.shake = Math.min(2.6, G.shake + (e.def.r > 3 ? 0.7 : 0.15));
-    if (Math.random() < (e.def.drop || 0)) spawnItem(e.x, e.y, pickItemKind());
+    if (Math.random() < (e.def.drop || 0) * ((G.stage && G.stage.dropMul) || 1)) spawnItem(e.x, e.y, pickItemKind());
     floater(e.x, e.y + 1.5, '+' + sc, '#ffe9a8', 2.5);
   }
 
@@ -1737,7 +1738,10 @@
         px: +p.x.toFixed(2), py: +p.y.toFixed(2), bank: +p.bank.toFixed(2),
         enemies: G.enemies.length, ebullets: G.ebullets.length, pbullets: G.pbullets.length, items: G.items.length, parts: G.parts.length,
         boss: G.boss ? { name: G.boss.name, kind: G.boss.def ? G.boss.def.kind : '', hp: Math.round(G.boss.hp), maxHp: G.boss.maxHp, state: G.boss.state, phase: G.boss.phase, dead: G.boss.dead, x: +G.boss.x.toFixed(1), y: +G.boss.y.toFixed(1) } : null,
-        waveIdx: G.waveIdx, waves: G.waves.length, slowT: +G.slowT.toFixed(2), god: G.god
+        waveIdx: G.waveIdx, waves: G.waves.length, slowT: +G.slowT.toFixed(2), god: G.god,
+        stage: { no: G.stage.no, band: G.stage.bandId, bandName: G.stage.bandName, hpMul: G.stage.hpMul, spdMul: G.stage.spdMul, rateMul: G.stage.rateMul,
+                 dmgMul: G.stage.dmgMul, mvMul: G.stage.mvMul, dropMul: G.stage.dropMul, length: G.stage.length, waveCount: G.stage.waveCount,
+                 enemyTotal: G.stage.enemyTotal, clearBonus: G.stage.clearBonus, bossKind: G.stage.boss.kind, milestone: !!G.stage.milestone }
       };
     },
     fireSpecial: function (slot) { return game.trySpecial(slot); },

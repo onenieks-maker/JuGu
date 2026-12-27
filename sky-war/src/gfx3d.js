@@ -1108,8 +1108,9 @@
   g.addBoss = function (b) {
     if (!g.world) return;
     if (g.bossH) { g.world.remove(g.bossH); g.bossH = null; g.bossDyn = null; }
-    /* 50스테이지: 모델은 챕터(전선) 기준 0~4 — 중간보스·수호기도 같은 챕터 모델을 축소해 사용 */
+    /* 200스테이지: 모델은 테마(0~4) 기준 — 중간보스·정예 수호기·수호기도 같은 테마 모델을 축소해 사용 */
     var chIdx = (b.def && b.def.chapter != null) ? b.def.chapter : Math.floor((b.stageIdx || 0) / 10);
+    chIdx = ((chIdx % 5) + 5) % 5;
     var grp = buildBoss(chIdx);
     var sc = (b.def && b.def.scale) ? b.def.scale : 1;
     grp.userData.bossScale = sc;

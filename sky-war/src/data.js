@@ -1,4 +1,4 @@
-/* HEROES: SKY WAR — data.js : 기체 5종(필살기 3종) · 적 15종 · 50스테이지(5전선 × 10) · 테마 · 스토리 5편 */
+/* HEROES: SKY WAR — data.js : 기체 5종(필살기 3종) · 적 15종 · 200스테이지(20전선 × 10 · 5구간) · 테마 · 스토리 5편 */
 (function () {
   'use strict';
   var SW = window.SW;
@@ -210,7 +210,7 @@
   };
 
   /* ============================================================
-   *  5개 전선(챕터) 기본형 — 50스테이지 생성기의 원본 데이터
+   *  5개 테마 전선 기본형 — 200스테이지(20전선 = 5테마 × 4차 원정) 생성기의 원본 데이터
    * ============================================================ */
   var CHAPTERS = [
     {
@@ -380,23 +380,113 @@
   ];
 
   /* ============================================================
-   *  50스테이지 생성기 — 순차 난이도 곡선
-   *   STAGE 01~50, 전선당 10스테이지
-   *   · tier 1~4, 6~9 : 스테이지 수호기(경비함, GUARD)
-   *   · tier 5         : 중간보스 (MID BOSS)
-   *   · tier 10        : 챕터 보스 (CHAPTER BOSS)
-   *   · 적 HP·탄속·탄막 밀도·웨이브 수/구성이 i(0~49)에 따라 단조 증가
-   *   · v0.5.2 — SW.DIFF_SCALE = 1.20: v0.5.1 난이도 스케일 대비 +20%
-   *     (적 HP · 적 탄속 · 적 사격 빈도 · 적 피해 · 웨이브 수량/추가 웨이브/간격 · 보스 HP·탄속·발사 간격·피해)
+   *  200스테이지 생성기 — 1~200 순차 난이도 상승 곡선 (v0.6.0)
+   *   20전선 × 10스테이지 = 200 (5개 테마 전선이 4차 원정으로 순환)
+   *   · 5개 난이도 구간(등급): 입문 1~20 · 성장 21~50 · 숙련 51~100 · 고난도 101~150 · 마스터 151~200
+   *   · 적 HP·탄속·이동·사격 간격·피해·웨이브 수/길이/수량·보스 HP·탄속·간격·피해가 i(0~199)에 따라 매 단계 상승
+   *   · 보스 편성: 5단위(중간보스) · 10단위(챕터 보스) + 구간이 올라갈수록 정예 수호기(ELITE)·중간보스 비율 증가
+   *   · 50 · 100 · 150 · 200 스테이지 = 마일스톤 보스 (챕터 보스 HP ×1.15 · 격파 점수 ×1.25 · 전용 명칭)
+   *   · v0.5.2 — SW.DIFF_SCALE = 1.20: 시작(1스테이지)·50스테이지 앵커가 v0.5.2 값과 정확히 같다
    * ============================================================ */
-  SW.STAGE_COUNT = 50;
-  SW.DIFF_SCALE = 1.20;             /* v0.5.2 난이도 +20% — 스테이지·적·보스 모든 난이도 계수에 곱한다 */
+  SW.STAGE_COUNT = 200;
+  SW.STAGE_PER_CHAPTER = 10;
+  SW.THEME_COUNT = 5;
+  SW.CHAPTER_COUNT = 20;
+  SW.DIFF_SCALE = 1.20;             /* v0.5.2 난이도 +20% — 기존 배율 유지 */
+  SW.ROMAN = ['I', 'II', 'III', 'IV'];
+
+  /* 5개 난이도 구간(등급) — from/to 는 1-based 스테이지 번호, cFrom/cTo 는 전선(챕터) 인덱스 */
+  SW.BANDS = [
+    { id: 'rookie',  en: 'ROOKIE',  name: '입문',   from: 1,   to: 20,  cFrom: 0,  cTo: 1,  color: '#7dff8a' },
+    { id: 'veteran', en: 'VETERAN', name: '성장',   from: 21,  to: 50,  cFrom: 2,  cTo: 4,  color: '#5fd8ff' },
+    { id: 'elite',   en: 'ELITE',   name: '숙련',   from: 51,  to: 100, cFrom: 5,  cTo: 9,  color: '#c8a6ff' },
+    { id: 'ace',     en: 'ACE',     name: '고난도', from: 101, to: 150, cFrom: 10, cTo: 14, color: '#ffb14a' },
+    { id: 'master',  en: 'MASTER',  name: '마스터', from: 151, to: 200, cFrom: 15, cTo: 19, color: '#ff5c7a' }
+  ];
+  SW.bandIndexOfStage = function (si) {
+    var s = (si || 0) + 1;
+    for (var b = 0; b < SW.BANDS.length; b++) if (s <= SW.BANDS[b].to) return b;
+    return SW.BANDS.length - 1;
+  };
+  SW.bandOfStage = function (si) { return SW.BANDS[SW.bandIndexOfStage(si)]; };
+  SW.bandIndexOfChapter = function (c) {
+    for (var b = 0; b < SW.BANDS.length; b++) if (c >= SW.BANDS[b].cFrom && c <= SW.BANDS[b].cTo) return b;
+    return SW.BANDS.length - 1;
+  };
+  SW.bandOfChapter = function (c) { return SW.BANDS[SW.bandIndexOfChapter(c)]; };
+
   SW.CHAPTERS = [];
   SW.STAGES = [];
 
   function pad2(n) { return n < 10 ? '0' + n : String(n); }
 
   function roundTo(v, d) { var p = Math.pow(10, d); return Math.round(v * p) / p; }
+
+  /* 구간 앵커(스테이지 인덱스 0 / 19 / 49 / 99 / 149 / 199) 사이를 t^1.15 곡선으로 연결 —
+     구간 안에서 완만하게 시작해 점점 가속하며, 앵커 지점에서는 정확히 그 값이다. */
+  var A_IDX = [0, 19, 49, 99, 149, 199];
+  function curve6(vals) {
+    return function (i) {
+      if (i <= 0) return vals[0];
+      if (i >= 199) return vals[5];
+      for (var k = 0; k < 5; k++) {
+        if (i <= A_IDX[k + 1]) {
+          var t = (i - A_IDX[k]) / (A_IDX[k + 1] - A_IDX[k]);
+          return vals[k] + (vals[k + 1] - vals[k]) * Math.pow(t, 1.15);
+        }
+      }
+      return vals[5];
+    };
+  }
+  function curvePts(pts, i) {           /* pts: [[i, v], ...] i 오름차순 — 구간 선형 보간 */
+    if (i <= pts[0][0]) return pts[0][1];
+    var n = pts.length;
+    if (i >= pts[n - 1][0]) return pts[n - 1][1];
+    for (var k = 0; k < n - 1; k++) {
+      if (i <= pts[k + 1][0]) {
+        var t = (i - pts[k][0]) / (pts[k + 1][0] - pts[k][0]);
+        return pts[k][1] + (pts[k + 1][1] - pts[k][1]) * t;
+      }
+    }
+    return pts[n - 1][1];
+  }
+
+  var D = SW.DIFF_SCALE;
+  /* 앵커 값: i=0(1스테이지)과 i=49(50스테이지)는 v0.5.2 값 그대로 */
+  var CV_HP    = curve6([1.00 * D, 2.4917 * D, 5.5303 * D, 7.50 * D, 9.50 * D, 11.25 * D]);   /* 적 HP 1.20 → 6.64 → 13.50 */
+  var CV_SPD   = curve6([1.00 * D, 1.114 * D, 1.294 * D, 1.4083 * D, 1.5083 * D, 1.5833 * D]);  /* 적 탄속 1.20 → 1.553 → 1.90 */
+  var CV_RATE  = curve6([1 / D, 1 / (1.133 * D), 1 / (1.343 * D), 0.57, 0.53, 0.50]);           /* 적 사격 간격 0.833 → 0.621 → 0.50 */
+  var CV_DMG   = curve6([1.00 * D, 1.076 * D, 1.196 * D, 1.3167 * D, 1.4333 * D, 1.5333 * D]);  /* 적 피해 1.20 → 1.435 → 1.84 */
+  var CV_MV    = curve6([1.00, 1.05, 1.145, 1.24, 1.34, 1.44]);                                 /* 적 이동 1.00 → 1.145 → 1.44 */
+  var CV_BOOST = curve6([1.00 * D, 1.35 * D, 2.40 * D, 2.55 * D, 2.692 * D, 2.833 * D]);       /* 웨이브 수량 배율 1.20 → 2.88 → 3.40 */
+  var CV_GAP   = curve6([1 / D, 0.848 / D, 0.624 / D, 0.47, 0.42, 0.38]);                       /* 편대 간격 0.833 → 0.52 → 0.38 */
+  var CV_LEN   = curve6([32.0, 40.0, 49.9, 57.0, 63.0, 70.0]);                                 /* 스테이지 길이(초) */
+  var CV_DROP  = curve6([1.00, 1.05, 1.12, 1.25, 1.38, 1.50]);                                 /* 아이템 드롭 확률 배율 */
+  var CV_BONUS = curve6([1750, 7995, 27675, 52000, 84000, 125000]);                            /* 클리어 보너스 */
+  var CV_WAVES = curve6([17, 20, 26, 31, 36, 40]);                                             /* 웨이브 수 목표 */
+  var CV_ENEMY = curve6([100, 160, 300, 380, 450, 520]);                                       /* 스테이지 적 수 총량 목표 (테마와 무관하게 단조 증가) */
+  var CV_BSM   = curve6([1.00 * D, 1.076 * D, 1.196 * D, 1.33 * D, 1.45 * D, 1.5667 * D]);     /* 보스 탄속 1.20 → 1.435 → 1.88 */
+  var CV_BRM   = curve6([1 / D, 1 / (1.095 * D), 1 / (1.245 * D), 0.60, 0.55, 0.51]);          /* 보스 발사 간격 0.833 → 0.669 → 0.51 */
+  var CV_BDM   = curve6([1.00 * D, 1.152 * D, 1.392 * D, 1.5333 * D, 1.65 * D, 1.75 * D]);     /* 보스 피해 1.20 → 1.670 → 2.10 */
+
+  /* 보스 HP·격파 점수 글로벌 추세 (i ≥ 50) — 테마 기본 HP 가 낮은 전선(하이브 등)이 반복돼도
+     전체 챕터 보스가 단조 증가하도록 50스테이지(타이탄 리바이어던, 48,774 · 99,000) 기준 추세로 이어 간다.
+     마일스톤(50·100·150·200)은 추세 값에 배율을 곱하고, 다음 구간 추세는 그 이상에서 시작한다. */
+  var CH_BASE_HP = [[49, 48774], [59, 56200], [99, 64500], [109, 74500], [149, 84000], [159, 96800], [199, 106000]];
+  var CH_BASE_SC = [[49, 99000], [59, 124000], [99, 140000], [109, 175500], [149, 200000], [159, 250500], [199, 280000]];
+  var MILESTONE_HP = 1.15, MILESTONE_SC = 1.25;
+  /* 보스 종류별 배율 (50스테이지 이전 v0.5.2 비율과 이어지는 값) */
+  var MID_HP_K = 0.5864, ELITE_HP_K = 0.4265, GUARD_HP_K = 0.2773;
+  var MID_SC_K = 0.64, ELITE_SC_K = 0.46, GUARD_SC_K = 0.36;
+
+  /* 구간별 보스 편성 — tier(0~9) → kind. 구간이 올라갈수록 정예 수호기·중간보스 비율이 늘어난다. */
+  var BOSS_CADENCE = [
+    { 4: 'mid', 9: 'chapter' },                                                          /* 입문   ROOKIE  : 2/10 (20%) */
+    { 2: 'elite', 4: 'mid', 9: 'chapter' },                                              /* 성장   VETERAN : 3/10 (30%) */
+    { 2: 'elite', 4: 'mid', 7: 'elite', 9: 'chapter' },                                  /* 숙련   ELITE   : 4/10 (40%) */
+    { 2: 'elite', 4: 'mid', 5: 'elite', 7: 'elite', 9: 'chapter' },                      /* 고난도 ACE     : 5/10 (50%) */
+    { 2: 'elite', 4: 'mid', 5: 'elite', 7: 'mid', 8: 'elite', 9: 'chapter' }             /* 마스터 MASTER  : 6/10 (60%) */
+  ];
 
   function cloneAtk(a, sm, rm, dm) {
     var o = {};
@@ -414,35 +504,58 @@
     return out;
   }
 
-  function makeBoss(ch, i, tier, kind) {
-    var base = ch.boss;
-    var D = SW.DIFF_SCALE;               // v0.5.2 난이도 +20% (보스 탄속·발사 간격·피해·HP ×1.20)
-    var sm = (1 + i * 0.004) * D;        // 보스 탄속 1.20 → 1.44배
-    var rm = 1 / ((1 + i * 0.005) * D);  // 발사 간격 0.83 → 0.67배 (20% 더 자주)
-    var dm = (1 + i * 0.008) * D;        // 피해 1.20 → 1.67배
-    var hpF, scF, sc, rx, ry, r, nm, cd, sh, att, att2;
+  function bossSuffix(loop) { return loop > 1 ? ' MK-' + SW.ROMAN[loop - 1] : ''; }
+  function kindLabel(kind, milestone) {
+    if (kind === 'chapter') return milestone ? '마일스톤 보스' : '챕터 보스';
+    if (kind === 'mid') return '중간보스';
+    if (kind === 'elite') return '정예 수호기';
+    return '전초 구역';
+  }
+
+  function makeBoss(theme, chBase, ch, i, tier, kind, milestone) {
+    var base = chBase.boss;
+    var sm = CV_BSM(i), rm = CV_BRM(i), dm = CV_BDM(i);
+    var suffix = bossSuffix(ch.loop), sc, rxK, ryK, rK, att, att2, nm, cd, sh, hp, score;
     if (kind === 'chapter') {
-      hpF = 1 + i * 0.055; sc = 1; scF = 1;
-      nm = base.name; cd = base.code; sh = base.short; rx = base.rx; ry = base.ry; r = base.r;
+      sc = 1; rxK = 1; ryK = 1; rK = 1;
+      nm = base.name + suffix; cd = base.code + suffix; sh = base.short + suffix;
       att = cloneAtkList(base.attacks, sm, rm, dm);
       att2 = cloneAtkList(base.attacks2, sm, rm, dm);
+      if (milestone) {
+        nm = base.name + suffix + ' · 오버로드 ' + SW.ROMAN[ch.loop - 1];
+        cd = base.code + suffix + ' · OVERLORD ' + SW.ROMAN[ch.loop - 1];
+        sh = base.short + ' 오버로드';
+      }
+      hp = i <= 49 ? base.hp * (1 + 0.055 * i) * D * (milestone ? MILESTONE_HP : 1) : curvePts(CH_BASE_HP, i) * (milestone ? MILESTONE_HP : 1);
+      score = i <= 49 ? base.score * (1 + 0.02 * i) * (milestone ? MILESTONE_SC : 1) : curvePts(CH_BASE_SC, i) * (milestone ? MILESTONE_SC : 1);
     } else if (kind === 'mid') {
-      hpF = 0.55 * (1 + i * 0.06); sc = 0.84; scF = 0.45 * (1 + i * 0.01);
-      nm = ch.midBoss.name; cd = ch.midBoss.code; sh = ch.midBoss.short; rx = roundTo(base.rx * 0.86, 1); ry = roundTo(base.ry * 0.86, 1); r = roundTo(base.r * 0.86, 1);
+      sc = 0.84; rxK = 0.86; ryK = 0.86; rK = 0.86;
+      nm = ch.midBoss.name + suffix; cd = ch.midBoss.code + suffix; sh = ch.midBoss.short + suffix;
       att = cloneAtkList(base.attacks, sm, rm * 1.1, dm * 0.9);
       att2 = cloneAtkList(base.attacks2.slice(0, 4), sm, rm * 1.1, dm * 0.9);
+      hp = i <= 49 ? base.hp * 0.55 * (1 + 0.06 * i) * D : curvePts(CH_BASE_HP, i) * MID_HP_K;
+      score = i <= 49 ? base.score * 0.45 * (1 + 0.01 * i) * (1 + 0.02 * i) : curvePts(CH_BASE_SC, i) * MID_SC_K;
+    } else if (kind === 'elite') {
+      sc = 0.76; rxK = 0.76; ryK = 0.76; rK = 0.76;
+      nm = '정예 ' + ch.guardBoss.name + suffix; cd = ch.guardBoss.code + ' ELITE' + suffix; sh = '정예 ' + ch.guardBoss.short;
+      att = cloneAtkList(base.attacks.slice(0, 4), sm, rm * 1.08, dm * 0.88);
+      att2 = cloneAtkList(base.attacks.slice(1, 4), sm, rm * 1.08, dm * 0.88);
+      hp = i <= 49 ? base.hp * 0.40 * (1 + 0.06 * i) * D : curvePts(CH_BASE_HP, i) * ELITE_HP_K;
+      score = i <= 49 ? base.score * 0.30 * (1 + 0.015 * i) * (1 + 0.02 * i) : curvePts(CH_BASE_SC, i) * ELITE_SC_K;
     } else {
-      hpF = 0.26 * (1 + i * 0.06); sc = 0.66; scF = 0.18 * (1 + i * 0.02);
-      nm = ch.guardBoss.name; cd = ch.guardBoss.code; sh = ch.guardBoss.short; rx = roundTo(base.rx * 0.66, 1); ry = roundTo(base.ry * 0.66, 1); r = roundTo(base.r * 0.66, 1);
+      sc = 0.66; rxK = 0.66; ryK = 0.66; rK = 0.66;
+      nm = ch.guardBoss.name + suffix; cd = ch.guardBoss.code + suffix; sh = ch.guardBoss.short + suffix;
       att = cloneAtkList(base.attacks.slice(0, 3), sm, rm * 1.15, dm * 0.82);
       att2 = cloneAtkList(base.attacks.slice(1, 4), sm, rm * 1.15, dm * 0.82);
+      hp = i <= 49 ? base.hp * 0.26 * (1 + 0.06 * i) * D : curvePts(CH_BASE_HP, i) * GUARD_HP_K;
+      score = i <= 49 ? base.score * 0.18 * (1 + 0.02 * i) * (1 + 0.02 * i) : curvePts(CH_BASE_SC, i) * GUARD_SC_K;
     }
     return {
-      kind: kind, chapter: ch.idx, tier: tier, scale: sc,
-      code: cd, name: nm, short: sh,
-      hp: Math.max(200, Math.round(base.hp * hpF * D)),
-      rx: rx, ry: ry, r: r,
-      score: Math.round(base.score * scF * (1 + i * 0.02)),
+      kind: kind, chapter: theme, chapterIdx: ch.idx, tier: tier, loop: ch.loop,
+      milestone: !!milestone, scale: sc, code: cd, name: nm, short: sh,
+      hp: Math.max(200, Math.round(hp)),
+      rx: roundTo(base.rx * rxK, 1), ry: roundTo(base.ry * ryK, 1), r: roundTo(base.r * rK, 1),
+      score: Math.round(score),
       attacks: att, attacks2: att2
     };
   }
@@ -451,85 +564,145 @@
     if (!o) return undefined;
     var n = {};
     for (var k in o) n[k] = o[k];
-    if (n.gap != null) n.gap = roundTo(Math.max(0.1, n.gap * gapMul), 3);
-    if (n.delay != null) n.delay = roundTo(Math.max(0.12, n.delay * gapMul), 3);
+    if (n.gap != null) n.gap = roundTo(Math.max(0.09, n.gap * gapMul), 3);
+    if (n.delay != null) n.delay = roundTo(Math.max(0.1, n.delay * gapMul), 3);
     return n;
   }
 
-  function scaleCount(kind, role, n, boost, tier, c) {
-    var D = SW.DIFF_SCALE;                            // v0.5.2 난이도 +20%
-    if (role === 'c') {
-      return Math.min(4, Math.round((n + Math.floor(tier / 4) + Math.floor(c * 0.5)) * D));
+  /* 스테이지 적 수 총량을 글로벌 목표 곡선(CV_ENEMY)에 맞춘다 —
+     테마가 바뀌어도(인피니티 → 메트로 순환) 적 수가 줄지 않고, 상한(a 17→22 · b 11→14 · c 4→5) 안에서
+     테마별 기본 편성 비율(role a·b·c)을 유지한 채 웨이브마다 배분한다. */
+  function assignRole(list, idxs, sum0, target, cap) {
+    var m = idxs.length; if (!m) return;
+    target = Math.max(m, Math.min(m * cap, target));
+    var frac = [], acc = 0, j, k, n0, raw, v;
+    for (j = 0; j < m; j++) {
+      k = idxs[j]; n0 = list[k][4];
+      raw = sum0 > 0 ? target * n0 / sum0 : target / m;
+      v = Math.max(1, Math.min(cap, Math.floor(raw)));
+      list[k][3] = v; acc += v; frac.push([k, raw - Math.floor(raw)]);
     }
-    var cap = role === 'b' ? Math.round(9 * D) : Math.round(14 * D);   // 수량 상한 9→11(b) · 14→17(a)
-    return Math.max(1, Math.min(cap, Math.round(n * boost)));
+    frac.sort(function (x, y) { return y[1] - x[1]; });
+    var guard = 0, added, dec;
+    while (acc < target && guard++ < 5000) {
+      added = false;
+      for (j = 0; j < m && acc < target; j++) { k = frac[j][0]; if (list[k][3] < cap) { list[k][3]++; acc++; added = true; } }
+      if (!added) break;
+    }
+    while (acc > target && guard++ < 5000) {
+      dec = false;
+      for (j = m - 1; j >= 0 && acc > target; j--) { k = frac[j][0]; if (list[k][3] > 1) { list[k][3]--; acc--; dec = true; } }
+      if (!dec) break;
+    }
+  }
+  function distributeCounts(list, target, caps) {
+    var idx = { a: [], b: [], c: [] }, sum0 = { a: 0, b: 0, c: 0 }, k, r;
+    for (k = 0; k < list.length; k++) { r = list[k][2]; if (!idx[r]) continue; idx[r].push(k); sum0[r] += list[k][4]; }
+    var S = sum0.a + sum0.b + sum0.c;
+    if (!S) return;
+    var want = { a: target * sum0.a / S, b: target * sum0.b / S, c: target * sum0.c / S };
+    var capC = idx.c.length * caps.c, capB = idx.b.length * caps.b, capA = idx.a.length * caps.a;
+    if (want.c > capC) { var ex = want.c - capC; want.c = capC; want.a += ex * sum0.a / (sum0.a + sum0.b); want.b += ex * sum0.b / (sum0.a + sum0.b); }
+    if (want.b > capB) { var ex2 = want.b - capB; want.b = capB; want.a += ex2; }
+    var tC = idx.c.length ? Math.min(capC, Math.max(idx.c.length, Math.round(want.c))) : 0;
+    var tB = idx.b.length ? Math.min(capB, Math.max(idx.b.length, Math.round(want.b))) : 0;
+    var tA = target - tB - tC;
+    var minA = idx.a.length;
+    if (tA > capA) { var ex3 = tA - capA; tA = capA; var room = capB - tB; var addB = Math.min(room, ex3); tB += addB; ex3 -= addB; tC = Math.min(capC, tC + ex3); }
+    if (tA < minA) { var def = minA - tA; tA = minA; var cut = Math.min(def, Math.max(0, tB - idx.b.length)); tB -= cut; def -= cut; if (def > 0) tC = Math.max(idx.c.length, tC - def); }
+    if (idx.a.length) assignRole(list, idx.a, sum0.a, tA, caps.a);
+    if (idx.b.length) assignRole(list, idx.b, sum0.b, tB, caps.b);
+    if (idx.c.length) assignRole(list, idx.c, sum0.c, tC, caps.c);
   }
 
-  function genWaves(ch, i, tier, length) {
-    var src = ch.waves;
-    var D = SW.DIFF_SCALE;                            // v0.5.2 난이도 +20%
-    var boost = (1 + tier * 0.08 + ch.idx * 0.17) * D; // 수량 배율 1.20 → 2.88배
-    var gapMul = Math.max(0.52, (1 - i * 0.008) / D);  // 스트림 간격 압축(0.83 → 0.52배 · 20% 촘촘)
-    var list = [];
-    var k, w, d;
-    for (k = 0; k < src.length; k++) {
-      w = src[k];
-      d = [w[0], w[1], w[2], scaleCount(w[1], w[2], w[3], boost, tier, ch.idx), scaleOpts(w[4], gapMul)];
-      list.push(d);
+  function genWaves(base, i, length, enemyTarget, minWaves) {
+    var gapMul = CV_GAP(i);
+    var caps = { a: Math.round(17 + 5 * (i / 199)), b: Math.round(11 + 3 * (i / 199)), c: i >= 100 ? 5 : 4 };
+    var baseLen = base.waves.length;
+    var target = Math.max(Math.round(CV_WAVES(i)), minWaves || 0);
+    var extraN = Math.max(0, target - baseLen);
+    var list = [], k, w, e, t, total, guard = 0;
+    /* 내부 형식: [t, formation, role, n(배분 결과), n0(기본 수량), opts] */
+    for (k = 0; k < baseLen; k++) {
+      w = base.waves[k];
+      list.push([w[0], w[1], w[2], 1, w[3], scaleOpts(w[4], gapMul)]);
     }
-    var lastT = src[src.length - 1][0];
-    var extraN = Math.round(tier * 0.7 + ch.idx * 1.3);   // 0 → 최대 ~12개 추가 웨이브 (웨이브 수 구조 유지)
+    var lastT = base.waves[baseLen - 1][0];
     for (k = 0; k < extraN; k++) {
-      var e = ch.extras[k % ch.extras.length];
-      var t = 1.1 + (lastT - 1.1) * (k + 0.5) / extraN;
-      list.push([t, e[0], e[1], scaleCount(e[0], e[1], e[2], boost, tier, ch.idx), scaleOpts(e[3], gapMul)]);
+      e = base.extras[k % base.extras.length];
+      t = 1.1 + (lastT - 1.1) * (k + 0.5) / extraN;
+      list.push([t, e[0], e[1], 1, e[2], scaleOpts(e[3], gapMul)]);
     }
     list.sort(function (a, b) { return a[0] - b[0]; });
+    distributeCounts(list, enemyTarget, caps);
+    total = 0; for (k = 0; k < list.length; k++) total += list[k][3];
+    /* 상한 때문에 목표 적 수에 못 미치면 추가 웨이브를 한 개씩 더해 수용량을 늘린다 (최대 10개) */
+    while (total < enemyTarget && guard++ < 10) {
+      e = base.extras[(extraN + guard - 1) % base.extras.length];
+      var nAll = extraN + guard;
+      t = 1.1 + (lastT - 1.1) * ((nAll - 0.5) / nAll);
+      list.push([t, e[0], e[1], 1, e[2], scaleOpts(e[3], gapMul)]);
+      list.sort(function (a, b) { return a[0] - b[0]; });
+      distributeCounts(list, enemyTarget, caps);
+      total = 0; for (k = 0; k < list.length; k++) total += list[k][3];
+    }
     var span = length - 2.2 - 1.0;
     for (k = 0; k < list.length; k++) {
       list[k][0] = roundTo(1.0 + (list[k][0] - 1.1) * span / (lastT - 1.1), 2);
       if (list[k][0] < 0.8) list[k][0] = 0.8;
       if (list[k][0] > length - 1.2) list[k][0] = roundTo(length - 1.2, 2);
     }
-    return list;
+    return list.map(function (x) { return [x[0], x[1], x[2], x[3], x[5]]; });
   }
 
   (function buildStages() {
-    var D = SW.DIFF_SCALE;                            // v0.5.2 난이도 +20%
-    for (var c = 0; c < CHAPTERS.length; c++) {
-      var ch = CHAPTERS[c];
-      SW.CHAPTERS.push({
-        idx: c, code: ch.code, name: ch.name, tag: ch.tag, theme: ch.theme, bgm: ch.bgm,
-        clearBonus: ch.clearBonus, roles: ch.roles, names: ch.names, midBoss: ch.midBoss, guardBoss: ch.guardBoss
-      });
+    var prevEnemy = -1, prevWaves = 0;
+    for (var c = 0; c < SW.CHAPTER_COUNT; c++) {
+      var theme = c % SW.THEME_COUNT;
+      var loop = Math.floor(c / SW.THEME_COUNT) + 1;
+      var base = CHAPTERS[theme];
+      var roman = loop > 1 ? SW.ROMAN[loop - 1] : '';
+      var bandIdx = SW.bandIndexOfChapter(c), band = SW.BANDS[bandIdx];
+      var cadence = BOSS_CADENCE[bandIdx];
+      var chObj = {
+        idx: c, base: theme, theme: theme, loop: loop, roman: roman,
+        code: base.code + (loop > 1 ? ' ' + roman : ''),
+        name: base.name + (loop > 1 ? ' ' + roman : ''),
+        short: base.code.split(' ')[0] + (loop > 1 ? ' ' + roman : ''),
+        tag: base.tag + (loop > 1 ? ' · 제' + loop + '차 원정' : ''),
+        band: bandIdx, bandName: band.name, bandEn: band.en, bandColor: band.color,
+        bgm: base.bgm, clearBonus: base.clearBonus, roles: base.roles, names: base.names,
+        midBoss: base.midBoss, guardBoss: base.guardBoss
+      };
+      SW.CHAPTERS.push(chObj);
       for (var tier = 0; tier < 10; tier++) {
         var i = c * 10 + tier;
-        var kind = tier === 9 ? 'chapter' : (tier === 4 ? 'mid' : 'guard');
-        var length = roundTo(32 + c * 2 + tier * 1.1, 1);
-        var waves = genWaves(ch, i, tier, length);
-        var boss = makeBoss(ch, i, tier, kind);
-        var total = 0, maxHeavy = 0;
-        for (var w = 0; w < waves.length; w++) {
-          total += waves[w][3];
-          if (waves[w][2] === 'c') maxHeavy += waves[w][3];
-        }
-        var hpMul = roundTo((1 + i * 0.07 + Math.pow(i / 49, 2) * 1.1) * D, 3);   // 적 HP 1.20 → 6.64배
-        var spdMul = roundTo((1 + i * 0.006) * D, 3);                               // 적 탄속 1.20 → 1.55배
-        var rateMul = roundTo(1 / ((1 + i * 0.007) * D), 3);                         // 적 사격 간격 0.83 → 0.62배 (20% 더 자주)
-        var dmgMul = roundTo((1 + i * 0.004) * D, 3);                               // 적 피해 1.20 → 1.44배
-        var kindLabel = kind === 'chapter' ? '챕터 보스' : (kind === 'mid' ? '중간보스' : '전초 구역');
+        var kind = cadence[tier] || 'guard';
+        var milestone = (kind === 'chapter' && i % 50 === 49);
+        var length = roundTo(CV_LEN(i), 2);
+        var enemyTarget = Math.round(CV_ENEMY(i));
+        if (enemyTarget <= prevEnemy) enemyTarget = prevEnemy + 1;   /* 반올림으로 같아지는 단계도 매 단계 +1 보장 */
+        var waves = genWaves(base, i, length, enemyTarget, prevWaves);
+        var boss = makeBoss(theme, base, chObj, i, tier, kind, milestone);
+        var total = 0;
+        for (var w = 0; w < waves.length; w++) total += waves[w][3];
+        prevEnemy = total; prevWaves = waves.length;
+        var kl = kindLabel(kind, milestone);
         SW.STAGES.push({
           idx: i, no: pad2(i + 1), chapter: c, chapterStage: tier + 1, tier: tier,
-          code: ch.code, chapterName: ch.name, name: ch.names[tier],
-          tag: ch.tag + ' · ' + kindLabel,
-          theme: ch.theme, length: length,
-          clearBonus: Math.round(ch.clearBonus * (0.35 + tier * 0.075) * (1 + c * 0.2)),
-          roles: ch.roles, bgm: ch.bgm,
+          code: chObj.code, chapterName: chObj.name, name: base.names[tier],
+          tag: base.tag + ' · ' + kl,
+          theme: theme, length: length,
+          clearBonus: Math.round(CV_BONUS(i)),
+          roles: base.roles, bgm: base.bgm,
           waves: waves, boss: boss,
-          hpMul: hpMul, spdMul: spdMul, rateMul: rateMul, dmgMul: dmgMul,
+          hpMul: roundTo(CV_HP(i), 3), spdMul: roundTo(CV_SPD(i), 3), rateMul: roundTo(CV_RATE(i), 4),
+          dmgMul: roundTo(CV_DMG(i), 3), mvMul: roundTo(CV_MV(i), 3), dropMul: roundTo(CV_DROP(i), 3),
           waveCount: waves.length, enemyTotal: total,
           level: i + 1,
-          threat: Math.min(10, 1 + Math.floor(i / 5))   // 1~10 단계 위협도
+          band: bandIdx, bandId: band.id, bandName: band.name, bandEn: band.en, bandColor: band.color,
+          milestone: milestone,
+          threat: Math.max(1, Math.min(10, 1 + Math.floor(i / 20)))
         });
       }
     }
@@ -568,7 +741,7 @@
   /* ============================================================
    *  메인 스토리 영상 (오리지널 SF — 5편)
    *  vid: media/story_<vid>.mp4 (빌드 시 data URI 내장)
-   *  stage: 챕터 첫 스테이지 인덱스 (0, 10, 20, 30, 40 = STAGE 01, 11, 21, 31, 41) — chapter: 0~4
+   *  stage: 테마 첫 스테이지 인덱스 (0, 10, 20, 30, 40 = STAGE 01, 11, 21, 31, 41) — chapter: 테마 0~4
    *  caps: [초, 자막] — 영상 길이(open 12s / 전선 8s)에 맞춘 자막 타임라인
    * ============================================================ */
   SW.STORIES = [
@@ -618,13 +791,15 @@
       brief: '최종전선 INFINITY FRONT. 초대형 전함 TITAN LEVIATHAN이 균열 너머에서 모든 함대를 집결시켰다. 5기의 비행선, 모든 무기를 총동원해 최후의 결전을 치러라.'
     }
   ];
-  SW.chapterOf = function (stageIdx) { return Math.max(0, Math.min(4, Math.floor((stageIdx || 0) / 10))); };
+  SW.chapterOf = function (stageIdx) { return Math.max(0, Math.min(SW.CHAPTER_COUNT - 1, Math.floor((stageIdx || 0) / SW.STAGE_PER_CHAPTER))); };
+  /* 스토리 5편은 테마(0~4) 단위 — 20전선에서도 chapter % 5 = 테마가 스토리 인덱스다 (storySeen 0~4 값 체계 유지) */
+  SW.stageTheme = function (stageIdx) { var st = SW.STAGES[stageIdx]; return st ? st.theme : (SW.chapterOf(stageIdx) % SW.THEME_COUNT); };
   SW.storyForStage = function (si) {
-    var c = SW.chapterOf(si);
-    for (var i = 0; i < SW.STORIES.length; i++) if (SW.STORIES[i].chapter === c) return SW.STORIES[i];
+    var t = SW.stageTheme(si);
+    for (var i = 0; i < SW.STORIES.length; i++) if (SW.STORIES[i].chapter === t) return SW.STORIES[i];
     return SW.STORIES[0];
   };
-  SW.storyIndexForStage = function (si) { return SW.chapterOf(si); };
+  SW.storyIndexForStage = function (si) { return SW.stageTheme(si); };
 
   /* ============================================================
    *  초레어 3D 시네마틱 (필살기 사용 시 5% 확률) — 기체별 2종 × 5기 = 10종

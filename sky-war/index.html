@@ -237,8 +237,19 @@ body{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .hd-ult .spx-tag.tac{color:#ffd166}
 .hd-ult .spx-tag.sup{color:#7fe9ff}
 
-/* ===================== 작전 구역 선택 (50스테이지) ===================== */
+/* ===================== 작전 구역 선택 (200스테이지 · 20전선 × 10 · 5구간) ===================== */
 #scrStage{background:linear-gradient(180deg,rgba(3,6,14,.92),rgba(3,6,14,.86) 40%,rgba(3,6,14,.97))}
+.band-tabs{flex:0 0 auto;display:flex;gap:6px;padding:0 12px 6px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.band-tabs::-webkit-scrollbar{display:none}
+.band-tab{flex:0 0 auto;min-height:44px;padding:5px 10px;border-radius:999px;border:1px solid var(--line2);background:rgba(11,18,34,.9);color:var(--dim);cursor:pointer;display:flex;align-items:center;gap:7px;white-space:nowrap;scroll-snap-align:start}
+.band-tab b{font:400 14px/1 var(--f-title);color:var(--bc,#fff);letter-spacing:.3px}
+.band-tab b i{font:700 9.5px/1 var(--f-num);font-style:normal;letter-spacing:1px;opacity:.85}
+.band-tab span{font:700 11px/1 var(--f-num);color:#c9d6ea}
+.band-tab em{font:700 10px/1 var(--f-num);font-style:normal;color:var(--dim)}
+.band-tab.sel{border-color:var(--bc,#ffc24a);box-shadow:0 0 0 1px var(--bc,#ffc24a),0 0 16px rgba(255,194,74,.18);background:rgba(20,26,44,.96);color:#fff}
+.band-tab.locked{opacity:.5}
+.band-tab.locked b{color:#ff8a9a}
+.band-tab:active{transform:scale(.97)}
 .ch-tabs{flex:0 0 auto;display:flex;gap:6px;padding:2px 12px 6px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
 .ch-tabs::-webkit-scrollbar{display:none}
 .ch-tab{flex:0 0 auto;min-width:76px;min-height:52px;padding:6px 9px;border-radius:12px;border:1px solid var(--line2);background:rgba(11,18,34,.9);color:var(--dim);cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;scroll-snap-align:start}
@@ -255,15 +266,19 @@ body{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .ch-info span{color:var(--dim)}
 .st-grid{flex:1 1 auto;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:2px 12px 8px;align-content:start}
 .st-item{position:relative;display:flex;align-items:center;gap:8px;min-height:56px;padding:6px 8px;border-radius:12px;border:1px solid var(--line2);background:rgba(11,18,34,.9);color:var(--txt);cursor:pointer;text-align:left;width:100%;min-width:0}
+.st-item.d3 .st-no{width:38px;font-size:20px;letter-spacing:-1px}
 .st-item:active{transform:scale(.98)}
 .st-item.sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 0 18px rgba(255,194,74,.22)}
 .st-item.locked{opacity:.48;cursor:not-allowed}
-.st-no{font:700 24px/1 var(--f-num);color:var(--gold);width:32px;flex:0 0 auto;text-shadow:0 0 10px rgba(255,194,74,.3)}
+.st-no{font:700 24px/1 var(--f-num);color:var(--gold);width:44px;flex:0 0 auto;letter-spacing:-.5px;text-shadow:0 0 10px rgba(255,194,74,.3)}
 .st-item.locked .st-no{color:#ff8a9a}
 .st-mid{flex:1 1 auto;min-width:0}
 .st-nm{display:block;font:400 14px/1.15 var(--f-title);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .st-sub{display:block;font:700 9.5px/1.35 var(--f-num);letter-spacing:.9px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.st-sub.mid{color:var(--cyan)} .st-sub.boss{color:#ff7a8a}
+.st-sub.mid{color:var(--cyan)} .st-sub.boss{color:#ff7a8a} .st-sub.elite{color:#ffd166}
+.st-item.mile{border-color:rgba(255,194,74,.55)}
+.st-item.mile.sel{border-color:var(--gold)}
+.st-item.mile .st-state{color:#ffd166}
 .st-state{font:700 9.5px/1 var(--f-num);letter-spacing:.6px;padding:3px 4px;border-radius:5px;border:1px solid currentColor;flex:0 0 auto;white-space:nowrap}
 .st-state.clear{color:var(--green)} .st-state.lock{color:#ff8a9a} .st-state.open{color:var(--cyan)}
 .st-detail{padding:9px 11px;border-radius:14px;border:1px solid var(--line2);background:rgba(10,16,30,.9);font-size:12px;line-height:1.5;color:#d7e1f2}
@@ -271,6 +286,8 @@ body{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .st-detail .sd-threat{display:inline-flex;gap:2px;vertical-align:middle;margin-left:4px}
 .st-detail .sd-threat i{display:block;width:7px;height:9px;border-radius:2px;background:rgba(255,255,255,.14)}
 .st-detail .sd-threat i.on{background:var(--crim)}
+.st-detail .sd-mile{font:700 10px/1 var(--f-num);font-style:normal;letter-spacing:.6px;color:#ffd166;border:1px solid rgba(255,209,102,.5);border-radius:6px;padding:2px 5px;white-space:nowrap}
+.ch-info .ci-band{font:700 10.5px/1.3 var(--f-num);letter-spacing:.4px;border:1px solid currentColor;border-radius:999px;padding:2px 7px;white-space:nowrap}
 
 /* ===================== 모달 ===================== */
 .modal-back{position:absolute;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(2,4,10,.72);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:fadeIn .18s ease-out}
@@ -334,6 +351,7 @@ body{-webkit-user-select:none;user-select:none;touch-action:manipulation}
   .scr-head{width:min(820px,calc(100% - 40px));margin:0 auto}
   .st-list,.st-grid{width:min(820px,calc(100% - 40px));margin:0 auto}
   .ch-tabs{width:min(820px,calc(100% - 40px));margin:0 auto;padding-left:0;padding-right:0}
+  .band-tabs{width:min(820px,calc(100% - 40px));margin:0 auto;padding-left:0;padding-right:0}
   .ch-info{width:min(820px,calc(100% - 40px));margin-left:auto;margin-right:auto}
   .st-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .st-item{min-height:62px}
@@ -530,7 +548,7 @@ body{-webkit-user-select:none;user-select:none;touch-action:manipulation}
     <div class="t-hero">
       <div class="t-kicker">JG STUDIO · 1942-STYLE SKY COMBAT</div>
       <h1 class="t-logo"><span class="l1">HEROES</span><span class="l2">SKY WAR</span></h1>
-      <p class="t-tag">5기의 비행선, 50개 스테이지, 끝없는 탄막.</p>
+      <p class="t-tag">5기의 비행선, 200개 스테이지, 끝없는 탄막.</p>
     </div>
     <!-- 사용자 프로필 선택 (지후 · 아빠 · 게스트) — 독립 저장 슬롯 -->
     <div class="t-profiles" id="tProfiles" role="tablist" aria-label="사용자 프로필 선택 (지후 · 아빠 · 게스트)"></div>
@@ -573,13 +591,14 @@ body{-webkit-user-select:none;user-select:none;touch-action:manipulation}
     </footer>
   </section>
 
-  <!-- ===================== 작전 구역 선택 (50스테이지) ===================== -->
+  <!-- ===================== 작전 구역 선택 (200스테이지 · 20전선 × 10 · 5구간) ===================== -->
   <section id="scrStage" class="screen hidden">
     <header class="scr-head">
       <button class="back-btn" id="stBack" aria-label="뒤로">‹</button>
-      <div class="sh-t"><h2>작전 구역</h2><p>50스테이지 · 5전선 × 10 · 클리어하면 개방</p></div>
-      <span class="scr-chip" id="stChip">01 / 50</span>
+      <div class="sh-t"><h2>작전 구역</h2><p>200스테이지 · 20전선 × 10 · 입문→마스터 5구간</p></div>
+      <span class="scr-chip" id="stChip">01 / 200</span>
     </header>
+    <div class="band-tabs" id="stBands" role="tablist" aria-label="난이도 구간 선택"></div>
     <div class="ch-tabs" id="stTabs" role="tablist" aria-label="전선 선택"></div>
     <div class="ch-info" id="chInfo"></div>
     <div class="st-grid" id="stList"></div>
@@ -53663,7 +53682,7 @@ window.SW_MEDIA = {"_story_00_opening.jpg":"data:image/jpeg;base64,/9j//gAPTGF2Y
   'use strict';
   var SW = window.SW = window.SW || {};
 
-  SW.VERSION = '0.5.2-diff20-vibe60-1227';
+  SW.VERSION = '0.6.0-200stage-1228';
   SW.TAU = Math.PI * 2;
   SW.VIEW_H = 100;                 // 화면 세로 = 100 월드 유닛 (가로는 화면 비율에 따라)
   SW.DEG = Math.PI / 180;
@@ -53834,12 +53853,12 @@ window.SW_MEDIA = {"_story_00_opening.jpg":"data:image/jpeg;base64,/9j//gAPTGF2Y
           if (Array.isArray(o.unlockedShips)) {
             s.unlockedShips = o.unlockedShips.filter(function (x) { return typeof x === 'string'; });
           }
-          if (typeof s.bestStage === 'number') s.bestStage = Math.min(49, s.bestStage);
+          if (typeof s.bestStage === 'number') s.bestStage = Math.min((SW.STAGE_COUNT || 200) - 1, s.bestStage);
           if (Array.isArray(o.clearedStages)) {
-            /* 50스테이지 확장: 기존 0~4 인덱스는 그대로 STAGE 01~05 클리어로 유지된다 */
+            /* 200스테이지 확장: 기존 0~49(50스테이지) 클리어 기록은 인덱스 그대로 STAGE 01~50 클리어로 100% 보존된다 */
             var seenCleared = {};
             s.clearedStages = o.clearedStages.filter(function (x) {
-              if (typeof x !== 'number' || x < 0 || x >= 50 || !isFinite(x)) return false;
+              if (typeof x !== 'number' || x < 0 || x >= (SW.STAGE_COUNT || 200) || !isFinite(x)) return false;
               x = Math.floor(x); if (seenCleared[x]) return false; seenCleared[x] = 1; return true;
             });
           }
@@ -53891,7 +53910,7 @@ window.SW_MEDIA = {"_story_00_opening.jpg":"data:image/jpeg;base64,/9j//gAPTGF2Y
     return s.clearedStages.indexOf(idx - 1) >= 0 || s.bestStage >= idx;
   };
 
-  /* 챕터(전선) 해금: 그 챕터의 첫 스테이지(0/10/20/30/40)가 개방됐는지 */
+  /* 챕터(전선) 해금: 그 챕터의 첫 스테이지(10스테이지 단위 · 20전선 0~19)가 개방됐는지 */
   SW.chapterUnlocked = function (c) { return SW.stageUnlocked(c * 10); };
 
   /* 랭킹 등록: 상위 8개 유지 */
@@ -53946,7 +53965,7 @@ window.SW_MEDIA = {"_story_00_opening.jpg":"data:image/jpeg;base64,/9j//gAPTGF2Y
 })();
 
 /* ==================== data.js ==================== */
-/* HEROES: SKY WAR — data.js : 기체 5종(필살기 3종) · 적 15종 · 50스테이지(5전선 × 10) · 테마 · 스토리 5편 */
+/* HEROES: SKY WAR — data.js : 기체 5종(필살기 3종) · 적 15종 · 200스테이지(20전선 × 10 · 5구간) · 테마 · 스토리 5편 */
 (function () {
   'use strict';
   var SW = window.SW;
@@ -54158,7 +54177,7 @@ window.SW_MEDIA = {"_story_00_opening.jpg":"data:image/jpeg;base64,/9j//gAPTGF2Y
   };
 
   /* ============================================================
-   *  5개 전선(챕터) 기본형 — 50스테이지 생성기의 원본 데이터
+   *  5개 테마 전선 기본형 — 200스테이지(20전선 = 5테마 × 4차 원정) 생성기의 원본 데이터
    * ============================================================ */
   var CHAPTERS = [
     {
@@ -54328,23 +54347,113 @@ window.SW_MEDIA = {"_story_00_opening.jpg":"data:image/jpeg;base64,/9j//gAPTGF2Y
   ];
 
   /* ============================================================
-   *  50스테이지 생성기 — 순차 난이도 곡선
-   *   STAGE 01~50, 전선당 10스테이지
-   *   · tier 1~4, 6~9 : 스테이지 수호기(경비함, GUARD)
-   *   · tier 5         : 중간보스 (MID BOSS)
-   *   · tier 10        : 챕터 보스 (CHAPTER BOSS)
-   *   · 적 HP·탄속·탄막 밀도·웨이브 수/구성이 i(0~49)에 따라 단조 증가
-   *   · v0.5.2 — SW.DIFF_SCALE = 1.20: v0.5.1 난이도 스케일 대비 +20%
-   *     (적 HP · 적 탄속 · 적 사격 빈도 · 적 피해 · 웨이브 수량/추가 웨이브/간격 · 보스 HP·탄속·발사 간격·피해)
+   *  200스테이지 생성기 — 1~200 순차 난이도 상승 곡선 (v0.6.0)
+   *   20전선 × 10스테이지 = 200 (5개 테마 전선이 4차 원정으로 순환)
+   *   · 5개 난이도 구간(등급): 입문 1~20 · 성장 21~50 · 숙련 51~100 · 고난도 101~150 · 마스터 151~200
+   *   · 적 HP·탄속·이동·사격 간격·피해·웨이브 수/길이/수량·보스 HP·탄속·간격·피해가 i(0~199)에 따라 매 단계 상승
+   *   · 보스 편성: 5단위(중간보스) · 10단위(챕터 보스) + 구간이 올라갈수록 정예 수호기(ELITE)·중간보스 비율 증가
+   *   · 50 · 100 · 150 · 200 스테이지 = 마일스톤 보스 (챕터 보스 HP ×1.15 · 격파 점수 ×1.25 · 전용 명칭)
+   *   · v0.5.2 — SW.DIFF_SCALE = 1.20: 시작(1스테이지)·50스테이지 앵커가 v0.5.2 값과 정확히 같다
    * ============================================================ */
-  SW.STAGE_COUNT = 50;
-  SW.DIFF_SCALE = 1.20;             /* v0.5.2 난이도 +20% — 스테이지·적·보스 모든 난이도 계수에 곱한다 */
+  SW.STAGE_COUNT = 200;
+  SW.STAGE_PER_CHAPTER = 10;
+  SW.THEME_COUNT = 5;
+  SW.CHAPTER_COUNT = 20;
+  SW.DIFF_SCALE = 1.20;             /* v0.5.2 난이도 +20% — 기존 배율 유지 */
+  SW.ROMAN = ['I', 'II', 'III', 'IV'];
+
+  /* 5개 난이도 구간(등급) — from/to 는 1-based 스테이지 번호, cFrom/cTo 는 전선(챕터) 인덱스 */
+  SW.BANDS = [
+    { id: 'rookie',  en: 'ROOKIE',  name: '입문',   from: 1,   to: 20,  cFrom: 0,  cTo: 1,  color: '#7dff8a' },
+    { id: 'veteran', en: 'VETERAN', name: '성장',   from: 21,  to: 50,  cFrom: 2,  cTo: 4,  color: '#5fd8ff' },
+    { id: 'elite',   en: 'ELITE',   name: '숙련',   from: 51,  to: 100, cFrom: 5,  cTo: 9,  color: '#c8a6ff' },
+    { id: 'ace',     en: 'ACE',     name: '고난도', from: 101, to: 150, cFrom: 10, cTo: 14, color: '#ffb14a' },
+    { id: 'master',  en: 'MASTER',  name: '마스터', from: 151, to: 200, cFrom: 15, cTo: 19, color: '#ff5c7a' }
+  ];
+  SW.bandIndexOfStage = function (si) {
+    var s = (si || 0) + 1;
+    for (var b = 0; b < SW.BANDS.length; b++) if (s <= SW.BANDS[b].to) return b;
+    return SW.BANDS.length - 1;
+  };
+  SW.bandOfStage = function (si) { return SW.BANDS[SW.bandIndexOfStage(si)]; };
+  SW.bandIndexOfChapter = function (c) {
+    for (var b = 0; b < SW.BANDS.length; b++) if (c >= SW.BANDS[b].cFrom && c <= SW.BANDS[b].cTo) return b;
+    return SW.BANDS.length - 1;
+  };
+  SW.bandOfChapter = function (c) { return SW.BANDS[SW.bandIndexOfChapter(c)]; };
+
   SW.CHAPTERS = [];
   SW.STAGES = [];
 
   function pad2(n) { return n < 10 ? '0' + n : String(n); }
 
   function roundTo(v, d) { var p = Math.pow(10, d); return Math.round(v * p) / p; }
+
+  /* 구간 앵커(스테이지 인덱스 0 / 19 / 49 / 99 / 149 / 199) 사이를 t^1.15 곡선으로 연결 —
+     구간 안에서 완만하게 시작해 점점 가속하며, 앵커 지점에서는 정확히 그 값이다. */
+  var A_IDX = [0, 19, 49, 99, 149, 199];
+  function curve6(vals) {
+    return function (i) {
+      if (i <= 0) return vals[0];
+      if (i >= 199) return vals[5];
+      for (var k = 0; k < 5; k++) {
+        if (i <= A_IDX[k + 1]) {
+          var t = (i - A_IDX[k]) / (A_IDX[k + 1] - A_IDX[k]);
+          return vals[k] + (vals[k + 1] - vals[k]) * Math.pow(t, 1.15);
+        }
+      }
+      return vals[5];
+    };
+  }
+  function curvePts(pts, i) {           /* pts: [[i, v], ...] i 오름차순 — 구간 선형 보간 */
+    if (i <= pts[0][0]) return pts[0][1];
+    var n = pts.length;
+    if (i >= pts[n - 1][0]) return pts[n - 1][1];
+    for (var k = 0; k < n - 1; k++) {
+      if (i <= pts[k + 1][0]) {
+        var t = (i - pts[k][0]) / (pts[k + 1][0] - pts[k][0]);
+        return pts[k][1] + (pts[k + 1][1] - pts[k][1]) * t;
+      }
+    }
+    return pts[n - 1][1];
+  }
+
+  var D = SW.DIFF_SCALE;
+  /* 앵커 값: i=0(1스테이지)과 i=49(50스테이지)는 v0.5.2 값 그대로 */
+  var CV_HP    = curve6([1.00 * D, 2.4917 * D, 5.5303 * D, 7.50 * D, 9.50 * D, 11.25 * D]);   /* 적 HP 1.20 → 6.64 → 13.50 */
+  var CV_SPD   = curve6([1.00 * D, 1.114 * D, 1.294 * D, 1.4083 * D, 1.5083 * D, 1.5833 * D]);  /* 적 탄속 1.20 → 1.553 → 1.90 */
+  var CV_RATE  = curve6([1 / D, 1 / (1.133 * D), 1 / (1.343 * D), 0.57, 0.53, 0.50]);           /* 적 사격 간격 0.833 → 0.621 → 0.50 */
+  var CV_DMG   = curve6([1.00 * D, 1.076 * D, 1.196 * D, 1.3167 * D, 1.4333 * D, 1.5333 * D]);  /* 적 피해 1.20 → 1.435 → 1.84 */
+  var CV_MV    = curve6([1.00, 1.05, 1.145, 1.24, 1.34, 1.44]);                                 /* 적 이동 1.00 → 1.145 → 1.44 */
+  var CV_BOOST = curve6([1.00 * D, 1.35 * D, 2.40 * D, 2.55 * D, 2.692 * D, 2.833 * D]);       /* 웨이브 수량 배율 1.20 → 2.88 → 3.40 */
+  var CV_GAP   = curve6([1 / D, 0.848 / D, 0.624 / D, 0.47, 0.42, 0.38]);                       /* 편대 간격 0.833 → 0.52 → 0.38 */
+  var CV_LEN   = curve6([32.0, 40.0, 49.9, 57.0, 63.0, 70.0]);                                 /* 스테이지 길이(초) */
+  var CV_DROP  = curve6([1.00, 1.05, 1.12, 1.25, 1.38, 1.50]);                                 /* 아이템 드롭 확률 배율 */
+  var CV_BONUS = curve6([1750, 7995, 27675, 52000, 84000, 125000]);                            /* 클리어 보너스 */
+  var CV_WAVES = curve6([17, 20, 26, 31, 36, 40]);                                             /* 웨이브 수 목표 */
+  var CV_ENEMY = curve6([100, 160, 300, 380, 450, 520]);                                       /* 스테이지 적 수 총량 목표 (테마와 무관하게 단조 증가) */
+  var CV_BSM   = curve6([1.00 * D, 1.076 * D, 1.196 * D, 1.33 * D, 1.45 * D, 1.5667 * D]);     /* 보스 탄속 1.20 → 1.435 → 1.88 */
+  var CV_BRM   = curve6([1 / D, 1 / (1.095 * D), 1 / (1.245 * D), 0.60, 0.55, 0.51]);          /* 보스 발사 간격 0.833 → 0.669 → 0.51 */
+  var CV_BDM   = curve6([1.00 * D, 1.152 * D, 1.392 * D, 1.5333 * D, 1.65 * D, 1.75 * D]);     /* 보스 피해 1.20 → 1.670 → 2.10 */
+
+  /* 보스 HP·격파 점수 글로벌 추세 (i ≥ 50) — 테마 기본 HP 가 낮은 전선(하이브 등)이 반복돼도
+     전체 챕터 보스가 단조 증가하도록 50스테이지(타이탄 리바이어던, 48,774 · 99,000) 기준 추세로 이어 간다.
+     마일스톤(50·100·150·200)은 추세 값에 배율을 곱하고, 다음 구간 추세는 그 이상에서 시작한다. */
+  var CH_BASE_HP = [[49, 48774], [59, 56200], [99, 64500], [109, 74500], [149, 84000], [159, 96800], [199, 106000]];
+  var CH_BASE_SC = [[49, 99000], [59, 124000], [99, 140000], [109, 175500], [149, 200000], [159, 250500], [199, 280000]];
+  var MILESTONE_HP = 1.15, MILESTONE_SC = 1.25;
+  /* 보스 종류별 배율 (50스테이지 이전 v0.5.2 비율과 이어지는 값) */
+  var MID_HP_K = 0.5864, ELITE_HP_K = 0.4265, GUARD_HP_K = 0.2773;
+  var MID_SC_K = 0.64, ELITE_SC_K = 0.46, GUARD_SC_K = 0.36;
+
+  /* 구간별 보스 편성 — tier(0~9) → kind. 구간이 올라갈수록 정예 수호기·중간보스 비율이 늘어난다. */
+  var BOSS_CADENCE = [
+    { 4: 'mid', 9: 'chapter' },                                                          /* 입문   ROOKIE  : 2/10 (20%) */
+    { 2: 'elite', 4: 'mid', 9: 'chapter' },                                              /* 성장   VETERAN : 3/10 (30%) */
+    { 2: 'elite', 4: 'mid', 7: 'elite', 9: 'chapter' },                                  /* 숙련   ELITE   : 4/10 (40%) */
+    { 2: 'elite', 4: 'mid', 5: 'elite', 7: 'elite', 9: 'chapter' },                      /* 고난도 ACE     : 5/10 (50%) */
+    { 2: 'elite', 4: 'mid', 5: 'elite', 7: 'mid', 8: 'elite', 9: 'chapter' }             /* 마스터 MASTER  : 6/10 (60%) */
+  ];
 
   function cloneAtk(a, sm, rm, dm) {
     var o = {};
@@ -54362,35 +54471,58 @@ window.SW_MEDIA = {"_story_00_opening.jpg":"data:image/jpeg;base64,/9j//gAPTGF2Y
     return out;
   }
 
-  function makeBoss(ch, i, tier, kind) {
-    var base = ch.boss;
-    var D = SW.DIFF_SCALE;               // v0.5.2 난이도 +20% (보스 탄속·발사 간격·피해·HP ×1.20)
-    var sm = (1 + i * 0.004) * D;        // 보스 탄속 1.20 → 1.44배
-    var rm = 1 / ((1 + i * 0.005) * D);  // 발사 간격 0.83 → 0.67배 (20% 더 자주)
-    var dm = (1 + i * 0.008) * D;        // 피해 1.20 → 1.67배
-    var hpF, scF, sc, rx, ry, r, nm, cd, sh, att, att2;
+  function bossSuffix(loop) { return loop > 1 ? ' MK-' + SW.ROMAN[loop - 1] : ''; }
+  function kindLabel(kind, milestone) {
+    if (kind === 'chapter') return milestone ? '마일스톤 보스' : '챕터 보스';
+    if (kind === 'mid') return '중간보스';
+    if (kind === 'elite') return '정예 수호기';
+    return '전초 구역';
+  }
+
+  function makeBoss(theme, chBase, ch, i, tier, kind, milestone) {
+    var base = chBase.boss;
+    var sm = CV_BSM(i), rm = CV_BRM(i), dm = CV_BDM(i);
+    var suffix = bossSuffix(ch.loop), sc, rxK, ryK, rK, att, att2, nm, cd, sh, hp, score;
     if (kind === 'chapter') {
-      hpF = 1 + i * 0.055; sc = 1; scF = 1;
-      nm = base.name; cd = base.code; sh = base.short; rx = base.rx; ry = base.ry; r = base.r;
+      sc = 1; rxK = 1; ryK = 1; rK = 1;
+      nm = base.name + suffix; cd = base.code + suffix; sh = base.short + suffix;
       att = cloneAtkList(base.attacks, sm, rm, dm);
       att2 = cloneAtkList(base.attacks2, sm, rm, dm);
+      if (milestone) {
+        nm = base.name + suffix + ' · 오버로드 ' + SW.ROMAN[ch.loop - 1];
+        cd = base.code + suffix + ' · OVERLORD ' + SW.ROMAN[ch.loop - 1];
+        sh = base.short + ' 오버로드';
+      }
+      hp = i <= 49 ? base.hp * (1 + 0.055 * i) * D * (milestone ? MILESTONE_HP : 1) : curvePts(CH_BASE_HP, i) * (milestone ? MILESTONE_HP : 1);
+      score = i <= 49 ? base.score * (1 + 0.02 * i) * (milestone ? MILESTONE_SC : 1) : curvePts(CH_BASE_SC, i) * (milestone ? MILESTONE_SC : 1);
     } else if (kind === 'mid') {
-      hpF = 0.55 * (1 + i * 0.06); sc = 0.84; scF = 0.45 * (1 + i * 0.01);
-      nm = ch.midBoss.name; cd = ch.midBoss.code; sh = ch.midBoss.short; rx = roundTo(base.rx * 0.86, 1); ry = roundTo(base.ry * 0.86, 1); r = roundTo(base.r * 0.86, 1);
+      sc = 0.84; rxK = 0.86; ryK = 0.86; rK = 0.86;
+      nm = ch.midBoss.name + suffix; cd = ch.midBoss.code + suffix; sh = ch.midBoss.short + suffix;
       att = cloneAtkList(base.attacks, sm, rm * 1.1, dm * 0.9);
       att2 = cloneAtkList(base.attacks2.slice(0, 4), sm, rm * 1.1, dm * 0.9);
+      hp = i <= 49 ? base.hp * 0.55 * (1 + 0.06 * i) * D : curvePts(CH_BASE_HP, i) * MID_HP_K;
+      score = i <= 49 ? base.score * 0.45 * (1 + 0.01 * i) * (1 + 0.02 * i) : curvePts(CH_BASE_SC, i) * MID_SC_K;
+    } else if (kind === 'elite') {
+      sc = 0.76; rxK = 0.76; ryK = 0.76; rK = 0.76;
+      nm = '정예 ' + ch.guardBoss.name + suffix; cd = ch.guardBoss.code + ' ELITE' + suffix; sh = '정예 ' + ch.guardBoss.short;
+      att = cloneAtkList(base.attacks.slice(0, 4), sm, rm * 1.08, dm * 0.88);
+      att2 = cloneAtkList(base.attacks.slice(1, 4), sm, rm * 1.08, dm * 0.88);
+      hp = i <= 49 ? base.hp * 0.40 * (1 + 0.06 * i) * D : curvePts(CH_BASE_HP, i) * ELITE_HP_K;
+      score = i <= 49 ? base.score * 0.30 * (1 + 0.015 * i) * (1 + 0.02 * i) : curvePts(CH_BASE_SC, i) * ELITE_SC_K;
     } else {
-      hpF = 0.26 * (1 + i * 0.06); sc = 0.66; scF = 0.18 * (1 + i * 0.02);
-      nm = ch.guardBoss.name; cd = ch.guardBoss.code; sh = ch.guardBoss.short; rx = roundTo(base.rx * 0.66, 1); ry = roundTo(base.ry * 0.66, 1); r = roundTo(base.r * 0.66, 1);
+      sc = 0.66; rxK = 0.66; ryK = 0.66; rK = 0.66;
+      nm = ch.guardBoss.name + suffix; cd = ch.guardBoss.code + suffix; sh = ch.guardBoss.short + suffix;
       att = cloneAtkList(base.attacks.slice(0, 3), sm, rm * 1.15, dm * 0.82);
       att2 = cloneAtkList(base.attacks.slice(1, 4), sm, rm * 1.15, dm * 0.82);
+      hp = i <= 49 ? base.hp * 0.26 * (1 + 0.06 * i) * D : curvePts(CH_BASE_HP, i) * GUARD_HP_K;
+      score = i <= 49 ? base.score * 0.18 * (1 + 0.02 * i) * (1 + 0.02 * i) : curvePts(CH_BASE_SC, i) * GUARD_SC_K;
     }
     return {
-      kind: kind, chapter: ch.idx, tier: tier, scale: sc,
-      code: cd, name: nm, short: sh,
-      hp: Math.max(200, Math.round(base.hp * hpF * D)),
-      rx: rx, ry: ry, r: r,
-      score: Math.round(base.score * scF * (1 + i * 0.02)),
+      kind: kind, chapter: theme, chapterIdx: ch.idx, tier: tier, loop: ch.loop,
+      milestone: !!milestone, scale: sc, code: cd, name: nm, short: sh,
+      hp: Math.max(200, Math.round(hp)),
+      rx: roundTo(base.rx * rxK, 1), ry: roundTo(base.ry * ryK, 1), r: roundTo(base.r * rK, 1),
+      score: Math.round(score),
       attacks: att, attacks2: att2
     };
   }
@@ -54399,85 +54531,145 @@ window.SW_MEDIA = {"_story_00_opening.jpg":"data:image/jpeg;base64,/9j//gAPTGF2Y
     if (!o) return undefined;
     var n = {};
     for (var k in o) n[k] = o[k];
-    if (n.gap != null) n.gap = roundTo(Math.max(0.1, n.gap * gapMul), 3);
-    if (n.delay != null) n.delay = roundTo(Math.max(0.12, n.delay * gapMul), 3);
+    if (n.gap != null) n.gap = roundTo(Math.max(0.09, n.gap * gapMul), 3);
+    if (n.delay != null) n.delay = roundTo(Math.max(0.1, n.delay * gapMul), 3);
     return n;
   }
 
-  function scaleCount(kind, role, n, boost, tier, c) {
-    var D = SW.DIFF_SCALE;                            // v0.5.2 난이도 +20%
-    if (role === 'c') {
-      return Math.min(4, Math.round((n + Math.floor(tier / 4) + Math.floor(c * 0.5)) * D));
+  /* 스테이지 적 수 총량을 글로벌 목표 곡선(CV_ENEMY)에 맞춘다 —
+     테마가 바뀌어도(인피니티 → 메트로 순환) 적 수가 줄지 않고, 상한(a 17→22 · b 11→14 · c 4→5) 안에서
+     테마별 기본 편성 비율(role a·b·c)을 유지한 채 웨이브마다 배분한다. */
+  function assignRole(list, idxs, sum0, target, cap) {
+    var m = idxs.length; if (!m) return;
+    target = Math.max(m, Math.min(m * cap, target));
+    var frac = [], acc = 0, j, k, n0, raw, v;
+    for (j = 0; j < m; j++) {
+      k = idxs[j]; n0 = list[k][4];
+      raw = sum0 > 0 ? target * n0 / sum0 : target / m;
+      v = Math.max(1, Math.min(cap, Math.floor(raw)));
+      list[k][3] = v; acc += v; frac.push([k, raw - Math.floor(raw)]);
     }
-    var cap = role === 'b' ? Math.round(9 * D) : Math.round(14 * D);   // 수량 상한 9→11(b) · 14→17(a)
-    return Math.max(1, Math.min(cap, Math.round(n * boost)));
+    frac.sort(function (x, y) { return y[1] - x[1]; });
+    var guard = 0, added, dec;
+    while (acc < target && guard++ < 5000) {
+      added = false;
+      for (j = 0; j < m && acc < target; j++) { k = frac[j][0]; if (list[k][3] < cap) { list[k][3]++; acc++; added = true; } }
+      if (!added) break;
+    }
+    while (acc > target && guard++ < 5000) {
+      dec = false;
+      for (j = m - 1; j >= 0 && acc > target; j--) { k = frac[j][0]; if (list[k][3] > 1) { list[k][3]--; acc--; dec = true; } }
+      if (!dec) break;
+    }
+  }
+  function distributeCounts(list, target, caps) {
+    var idx = { a: [], b: [], c: [] }, sum0 = { a: 0, b: 0, c: 0 }, k, r;
+    for (k = 0; k < list.length; k++) { r = list[k][2]; if (!idx[r]) continue; idx[r].push(k); sum0[r] += list[k][4]; }
+    var S = sum0.a + sum0.b + sum0.c;
+    if (!S) return;
+    var want = { a: target * sum0.a / S, b: target * sum0.b / S, c: target * sum0.c / S };
+    var capC = idx.c.length * caps.c, capB = idx.b.length * caps.b, capA = idx.a.length * caps.a;
+    if (want.c > capC) { var ex = want.c - capC; want.c = capC; want.a += ex * sum0.a / (sum0.a + sum0.b); want.b += ex * sum0.b / (sum0.a + sum0.b); }
+    if (want.b > capB) { var ex2 = want.b - capB; want.b = capB; want.a += ex2; }
+    var tC = idx.c.length ? Math.min(capC, Math.max(idx.c.length, Math.round(want.c))) : 0;
+    var tB = idx.b.length ? Math.min(capB, Math.max(idx.b.length, Math.round(want.b))) : 0;
+    var tA = target - tB - tC;
+    var minA = idx.a.length;
+    if (tA > capA) { var ex3 = tA - capA; tA = capA; var room = capB - tB; var addB = Math.min(room, ex3); tB += addB; ex3 -= addB; tC = Math.min(capC, tC + ex3); }
+    if (tA < minA) { var def = minA - tA; tA = minA; var cut = Math.min(def, Math.max(0, tB - idx.b.length)); tB -= cut; def -= cut; if (def > 0) tC = Math.max(idx.c.length, tC - def); }
+    if (idx.a.length) assignRole(list, idx.a, sum0.a, tA, caps.a);
+    if (idx.b.length) assignRole(list, idx.b, sum0.b, tB, caps.b);
+    if (idx.c.length) assignRole(list, idx.c, sum0.c, tC, caps.c);
   }
 
-  function genWaves(ch, i, tier, length) {
-    var src = ch.waves;
-    var D = SW.DIFF_SCALE;                            // v0.5.2 난이도 +20%
-    var boost = (1 + tier * 0.08 + ch.idx * 0.17) * D; // 수량 배율 1.20 → 2.88배
-    var gapMul = Math.max(0.52, (1 - i * 0.008) / D);  // 스트림 간격 압축(0.83 → 0.52배 · 20% 촘촘)
-    var list = [];
-    var k, w, d;
-    for (k = 0; k < src.length; k++) {
-      w = src[k];
-      d = [w[0], w[1], w[2], scaleCount(w[1], w[2], w[3], boost, tier, ch.idx), scaleOpts(w[4], gapMul)];
-      list.push(d);
+  function genWaves(base, i, length, enemyTarget, minWaves) {
+    var gapMul = CV_GAP(i);
+    var caps = { a: Math.round(17 + 5 * (i / 199)), b: Math.round(11 + 3 * (i / 199)), c: i >= 100 ? 5 : 4 };
+    var baseLen = base.waves.length;
+    var target = Math.max(Math.round(CV_WAVES(i)), minWaves || 0);
+    var extraN = Math.max(0, target - baseLen);
+    var list = [], k, w, e, t, total, guard = 0;
+    /* 내부 형식: [t, formation, role, n(배분 결과), n0(기본 수량), opts] */
+    for (k = 0; k < baseLen; k++) {
+      w = base.waves[k];
+      list.push([w[0], w[1], w[2], 1, w[3], scaleOpts(w[4], gapMul)]);
     }
-    var lastT = src[src.length - 1][0];
-    var extraN = Math.round(tier * 0.7 + ch.idx * 1.3);   // 0 → 최대 ~12개 추가 웨이브 (웨이브 수 구조 유지)
+    var lastT = base.waves[baseLen - 1][0];
     for (k = 0; k < extraN; k++) {
-      var e = ch.extras[k % ch.extras.length];
-      var t = 1.1 + (lastT - 1.1) * (k + 0.5) / extraN;
-      list.push([t, e[0], e[1], scaleCount(e[0], e[1], e[2], boost, tier, ch.idx), scaleOpts(e[3], gapMul)]);
+      e = base.extras[k % base.extras.length];
+      t = 1.1 + (lastT - 1.1) * (k + 0.5) / extraN;
+      list.push([t, e[0], e[1], 1, e[2], scaleOpts(e[3], gapMul)]);
     }
     list.sort(function (a, b) { return a[0] - b[0]; });
+    distributeCounts(list, enemyTarget, caps);
+    total = 0; for (k = 0; k < list.length; k++) total += list[k][3];
+    /* 상한 때문에 목표 적 수에 못 미치면 추가 웨이브를 한 개씩 더해 수용량을 늘린다 (최대 10개) */
+    while (total < enemyTarget && guard++ < 10) {
+      e = base.extras[(extraN + guard - 1) % base.extras.length];
+      var nAll = extraN + guard;
+      t = 1.1 + (lastT - 1.1) * ((nAll - 0.5) / nAll);
+      list.push([t, e[0], e[1], 1, e[2], scaleOpts(e[3], gapMul)]);
+      list.sort(function (a, b) { return a[0] - b[0]; });
+      distributeCounts(list, enemyTarget, caps);
+      total = 0; for (k = 0; k < list.length; k++) total += list[k][3];
+    }
     var span = length - 2.2 - 1.0;
     for (k = 0; k < list.length; k++) {
       list[k][0] = roundTo(1.0 + (list[k][0] - 1.1) * span / (lastT - 1.1), 2);
       if (list[k][0] < 0.8) list[k][0] = 0.8;
       if (list[k][0] > length - 1.2) list[k][0] = roundTo(length - 1.2, 2);
     }
-    return list;
+    return list.map(function (x) { return [x[0], x[1], x[2], x[3], x[5]]; });
   }
 
   (function buildStages() {
-    var D = SW.DIFF_SCALE;                            // v0.5.2 난이도 +20%
-    for (var c = 0; c < CHAPTERS.length; c++) {
-      var ch = CHAPTERS[c];
-      SW.CHAPTERS.push({
-        idx: c, code: ch.code, name: ch.name, tag: ch.tag, theme: ch.theme, bgm: ch.bgm,
-        clearBonus: ch.clearBonus, roles: ch.roles, names: ch.names, midBoss: ch.midBoss, guardBoss: ch.guardBoss
-      });
+    var prevEnemy = -1, prevWaves = 0;
+    for (var c = 0; c < SW.CHAPTER_COUNT; c++) {
+      var theme = c % SW.THEME_COUNT;
+      var loop = Math.floor(c / SW.THEME_COUNT) + 1;
+      var base = CHAPTERS[theme];
+      var roman = loop > 1 ? SW.ROMAN[loop - 1] : '';
+      var bandIdx = SW.bandIndexOfChapter(c), band = SW.BANDS[bandIdx];
+      var cadence = BOSS_CADENCE[bandIdx];
+      var chObj = {
+        idx: c, base: theme, theme: theme, loop: loop, roman: roman,
+        code: base.code + (loop > 1 ? ' ' + roman : ''),
+        name: base.name + (loop > 1 ? ' ' + roman : ''),
+        short: base.code.split(' ')[0] + (loop > 1 ? ' ' + roman : ''),
+        tag: base.tag + (loop > 1 ? ' · 제' + loop + '차 원정' : ''),
+        band: bandIdx, bandName: band.name, bandEn: band.en, bandColor: band.color,
+        bgm: base.bgm, clearBonus: base.clearBonus, roles: base.roles, names: base.names,
+        midBoss: base.midBoss, guardBoss: base.guardBoss
+      };
+      SW.CHAPTERS.push(chObj);
       for (var tier = 0; tier < 10; tier++) {
         var i = c * 10 + tier;
-        var kind = tier === 9 ? 'chapter' : (tier === 4 ? 'mid' : 'guard');
-        var length = roundTo(32 + c * 2 + tier * 1.1, 1);
-        var waves = genWaves(ch, i, tier, length);
-        var boss = makeBoss(ch, i, tier, kind);
-        var total = 0, maxHeavy = 0;
-        for (var w = 0; w < waves.length; w++) {
-          total += waves[w][3];
-          if (waves[w][2] === 'c') maxHeavy += waves[w][3];
-        }
-        var hpMul = roundTo((1 + i * 0.07 + Math.pow(i / 49, 2) * 1.1) * D, 3);   // 적 HP 1.20 → 6.64배
-        var spdMul = roundTo((1 + i * 0.006) * D, 3);                               // 적 탄속 1.20 → 1.55배
-        var rateMul = roundTo(1 / ((1 + i * 0.007) * D), 3);                         // 적 사격 간격 0.83 → 0.62배 (20% 더 자주)
-        var dmgMul = roundTo((1 + i * 0.004) * D, 3);                               // 적 피해 1.20 → 1.44배
-        var kindLabel = kind === 'chapter' ? '챕터 보스' : (kind === 'mid' ? '중간보스' : '전초 구역');
+        var kind = cadence[tier] || 'guard';
+        var milestone = (kind === 'chapter' && i % 50 === 49);
+        var length = roundTo(CV_LEN(i), 2);
+        var enemyTarget = Math.round(CV_ENEMY(i));
+        if (enemyTarget <= prevEnemy) enemyTarget = prevEnemy + 1;   /* 반올림으로 같아지는 단계도 매 단계 +1 보장 */
+        var waves = genWaves(base, i, length, enemyTarget, prevWaves);
+        var boss = makeBoss(theme, base, chObj, i, tier, kind, milestone);
+        var total = 0;
+        for (var w = 0; w < waves.length; w++) total += waves[w][3];
+        prevEnemy = total; prevWaves = waves.length;
+        var kl = kindLabel(kind, milestone);
         SW.STAGES.push({
           idx: i, no: pad2(i + 1), chapter: c, chapterStage: tier + 1, tier: tier,
-          code: ch.code, chapterName: ch.name, name: ch.names[tier],
-          tag: ch.tag + ' · ' + kindLabel,
-          theme: ch.theme, length: length,
-          clearBonus: Math.round(ch.clearBonus * (0.35 + tier * 0.075) * (1 + c * 0.2)),
-          roles: ch.roles, bgm: ch.bgm,
+          code: chObj.code, chapterName: chObj.name, name: base.names[tier],
+          tag: base.tag + ' · ' + kl,
+          theme: theme, length: length,
+          clearBonus: Math.round(CV_BONUS(i)),
+          roles: base.roles, bgm: base.bgm,
           waves: waves, boss: boss,
-          hpMul: hpMul, spdMul: spdMul, rateMul: rateMul, dmgMul: dmgMul,
+          hpMul: roundTo(CV_HP(i), 3), spdMul: roundTo(CV_SPD(i), 3), rateMul: roundTo(CV_RATE(i), 4),
+          dmgMul: roundTo(CV_DMG(i), 3), mvMul: roundTo(CV_MV(i), 3), dropMul: roundTo(CV_DROP(i), 3),
           waveCount: waves.length, enemyTotal: total,
           level: i + 1,
-          threat: Math.min(10, 1 + Math.floor(i / 5))   // 1~10 단계 위협도
+          band: bandIdx, bandId: band.id, bandName: band.name, bandEn: band.en, bandColor: band.color,
+          milestone: milestone,
+          threat: Math.max(1, Math.min(10, 1 + Math.floor(i / 20)))
         });
       }
     }
@@ -54516,7 +54708,7 @@ window.SW_MEDIA = {"_story_00_opening.jpg":"data:image/jpeg;base64,/9j//gAPTGF2Y
   /* ============================================================
    *  메인 스토리 영상 (오리지널 SF — 5편)
    *  vid: media/story_<vid>.mp4 (빌드 시 data URI 내장)
-   *  stage: 챕터 첫 스테이지 인덱스 (0, 10, 20, 30, 40 = STAGE 01, 11, 21, 31, 41) — chapter: 0~4
+   *  stage: 테마 첫 스테이지 인덱스 (0, 10, 20, 30, 40 = STAGE 01, 11, 21, 31, 41) — chapter: 테마 0~4
    *  caps: [초, 자막] — 영상 길이(open 12s / 전선 8s)에 맞춘 자막 타임라인
    * ============================================================ */
   SW.STORIES = [
@@ -54566,13 +54758,15 @@ window.SW_MEDIA = {"_story_00_opening.jpg":"data:image/jpeg;base64,/9j//gAPTGF2Y
       brief: '최종전선 INFINITY FRONT. 초대형 전함 TITAN LEVIATHAN이 균열 너머에서 모든 함대를 집결시켰다. 5기의 비행선, 모든 무기를 총동원해 최후의 결전을 치러라.'
     }
   ];
-  SW.chapterOf = function (stageIdx) { return Math.max(0, Math.min(4, Math.floor((stageIdx || 0) / 10))); };
+  SW.chapterOf = function (stageIdx) { return Math.max(0, Math.min(SW.CHAPTER_COUNT - 1, Math.floor((stageIdx || 0) / SW.STAGE_PER_CHAPTER))); };
+  /* 스토리 5편은 테마(0~4) 단위 — 20전선에서도 chapter % 5 = 테마가 스토리 인덱스다 (storySeen 0~4 값 체계 유지) */
+  SW.stageTheme = function (stageIdx) { var st = SW.STAGES[stageIdx]; return st ? st.theme : (SW.chapterOf(stageIdx) % SW.THEME_COUNT); };
   SW.storyForStage = function (si) {
-    var c = SW.chapterOf(si);
-    for (var i = 0; i < SW.STORIES.length; i++) if (SW.STORIES[i].chapter === c) return SW.STORIES[i];
+    var t = SW.stageTheme(si);
+    for (var i = 0; i < SW.STORIES.length; i++) if (SW.STORIES[i].chapter === t) return SW.STORIES[i];
     return SW.STORIES[0];
   };
-  SW.storyIndexForStage = function (si) { return SW.chapterOf(si); };
+  SW.storyIndexForStage = function (si) { return SW.stageTheme(si); };
 
   /* ============================================================
    *  초레어 3D 시네마틱 (필살기 사용 시 5% 확률) — 기체별 2종 × 5기 = 10종
@@ -56525,8 +56719,9 @@ window.SW_MEDIA = {"_story_00_opening.jpg":"data:image/jpeg;base64,/9j//gAPTGF2Y
   g.addBoss = function (b) {
     if (!g.world) return;
     if (g.bossH) { g.world.remove(g.bossH); g.bossH = null; g.bossDyn = null; }
-    /* 50스테이지: 모델은 챕터(전선) 기준 0~4 — 중간보스·수호기도 같은 챕터 모델을 축소해 사용 */
+    /* 200스테이지: 모델은 테마(0~4) 기준 — 중간보스·정예 수호기·수호기도 같은 테마 모델을 축소해 사용 */
     var chIdx = (b.def && b.def.chapter != null) ? b.def.chapter : Math.floor((b.stageIdx || 0) / 10);
+    chIdx = ((chIdx % 5) + 5) % 5;
     var grp = buildBoss(chIdx);
     var sc = (b.def && b.def.scale) ? b.def.scale : 1;
     grp.userData.bossScale = sc;
@@ -57439,7 +57634,7 @@ window.SW_MEDIA = {"_story_00_opening.jpg":"data:image/jpeg;base64,/9j//gAPTGF2Y
     if (G.boss && !G.boss.gone) {
       var b = G.boss, bx = cx + b.x * s, by = cy - b.y * s;
       var chIdx = (b.def && b.def.chapter != null) ? b.def.chapter : Math.floor((b.stageIdx || 0) / 10);
-      var col = BOSS_COL[chIdx] || BOSS_COL[0];
+      var col = BOSS_COL[((chIdx % 5) + 5) % 5] || BOSS_COL[0];
       var rx = b.rx * s, ry = b.ry * s;
       ctx.save();
       ctx.translate(bx, by);
@@ -58509,7 +58704,8 @@ window.SW_MEDIA = {"_story_00_opening.jpg":"data:image/jpeg;base64,/9j//gAPTGF2Y
     var def = SW.ENEMIES[ev.e]; if (!def) return;
     var o = ev.o || {}, n = ev.n, k = ev.k, i;
     var PH = SW.view.playHalf;
-    var spd = def.speed || 14;
+    var mv = (G.stage && G.stage.mvMul) || 1;        /* v0.6.0 — 적 이동 속도 배율(1.00 → 1.44) */
+    var spd = (def.speed || 14) * mv;
     var self;
     switch (k) {
       case 'v': {
@@ -58551,7 +58747,7 @@ window.SW_MEDIA = {"_story_00_opening.jpg":"data:image/jpeg;base64,/9j//gAPTGF2Y
           (function (ii) {
             later(ii * 0.26, function () {
               var side = (ii % 2) ? 1 : -1;
-              addEnemy(ev.e, side * (PH + 4), 46 - (ii % 3) * 6, { k: 'cross', vx: -side * (12 + (ii % 3) * 1.5), vy: -spd * 0.35, amp: 2.4, freq: 2.6, ph: ii * 1.1 });
+              addEnemy(ev.e, side * (PH + 4), 46 - (ii % 3) * 6, { k: 'cross', vx: -side * (12 + (ii % 3) * 1.5) * mv, vy: -spd * 0.35, amp: 2.4, freq: 2.6, ph: ii * 1.1 });
             });
           })(i);
         }
@@ -58561,7 +58757,7 @@ window.SW_MEDIA = {"_story_00_opening.jpg":"data:image/jpeg;base64,/9j//gAPTGF2Y
         var ty = o.y || 30;
         for (i = 0; i < n; i++) {
           var tx = n === 1 ? SW.rand(-PH * 0.4, PH * 0.4) : (-1 + 2 * i / (n - 1)) * (PH - 5);
-          addEnemy(ev.e, tx, 57 + i * 2, { k: 'hover', tx: tx, ty: ty + (i % 2) * 3, vy: -18, dir: (i % 2) ? 1 : -1, hs: 2.4, hold: o.hold || 8, phase: 'in' });
+          addEnemy(ev.e, tx, 57 + i * 2, { k: 'hover', tx: tx, ty: ty + (i % 2) * 3, vy: -18, dir: (i % 2) ? 1 : -1, hs: 2.4 * mv, hold: o.hold || 8, phase: 'in' });
         }
         break;
       }
@@ -58573,7 +58769,7 @@ window.SW_MEDIA = {"_story_00_opening.jpg":"data:image/jpeg;base64,/9j//gAPTGF2Y
               var sx = SW.rand(-PH * 0.7, PH * 0.7), sy = 57;
               var tx2 = SW.clamp(G.player.x + SW.rand(-4, 4), -PH + 2, PH - 2), ty2 = Math.max(G.player.y, -30);
               var dx = tx2 - sx, dy = ty2 - sy, L = Math.sqrt(dx * dx + dy * dy) || 1;
-              var v = (def.speed || 15) * 1.75;
+              var v = (def.speed || 15) * 1.75 * mv;
               addEnemy(ev.e, sx, sy, { k: 'dive', vx: dx / L * v, vy: dy / L * v });
             });
           })(i);
@@ -58990,7 +59186,7 @@ window.SW_MEDIA = {"_story_00_opening.jpg":"data:image/jpeg;base64,/9j//gAPTGF2Y
     explodeFx(e.x, e.y, e.def.r * 0.75 + 1.2, [e.def.glow, e.def.color, '#ffd27a']);
     SW.audio.sfx(e.def.r > 3 ? 'explode_b' : 'explode_s');
     if (!(G.calmT > 0)) G.shake = Math.min(2.6, G.shake + (e.def.r > 3 ? 0.7 : 0.15));
-    if (Math.random() < (e.def.drop || 0)) spawnItem(e.x, e.y, pickItemKind());
+    if (Math.random() < (e.def.drop || 0) * ((G.stage && G.stage.dropMul) || 1)) spawnItem(e.x, e.y, pickItemKind());
     floater(e.x, e.y + 1.5, '+' + sc, '#ffe9a8', 2.5);
   }
 
@@ -59291,7 +59487,10 @@ window.SW_MEDIA = {"_story_00_opening.jpg":"data:image/jpeg;base64,/9j//gAPTGF2Y
         px: +p.x.toFixed(2), py: +p.y.toFixed(2), bank: +p.bank.toFixed(2),
         enemies: G.enemies.length, ebullets: G.ebullets.length, pbullets: G.pbullets.length, items: G.items.length, parts: G.parts.length,
         boss: G.boss ? { name: G.boss.name, kind: G.boss.def ? G.boss.def.kind : '', hp: Math.round(G.boss.hp), maxHp: G.boss.maxHp, state: G.boss.state, phase: G.boss.phase, dead: G.boss.dead, x: +G.boss.x.toFixed(1), y: +G.boss.y.toFixed(1) } : null,
-        waveIdx: G.waveIdx, waves: G.waves.length, slowT: +G.slowT.toFixed(2), god: G.god
+        waveIdx: G.waveIdx, waves: G.waves.length, slowT: +G.slowT.toFixed(2), god: G.god,
+        stage: { no: G.stage.no, band: G.stage.bandId, bandName: G.stage.bandName, hpMul: G.stage.hpMul, spdMul: G.stage.spdMul, rateMul: G.stage.rateMul,
+                 dmgMul: G.stage.dmgMul, mvMul: G.stage.mvMul, dropMul: G.stage.dropMul, length: G.stage.length, waveCount: G.stage.waveCount,
+                 enemyTotal: G.stage.enemyTotal, clearBonus: G.stage.clearBonus, bossKind: G.stage.boss.kind, milestone: !!G.stage.milestone }
       };
     },
     fireSpecial: function (slot) { return game.trySpecial(slot); },
@@ -59345,7 +59544,7 @@ window.SW_MEDIA = {"_story_00_opening.jpg":"data:image/jpeg;base64,/9j//gAPTGF2Y
       'hBossWrap', 'hBossName', 'hBossPct', 'hBossFill', 'bossWarn', 'bwName', 'banner', 'bnNo', 'bnNm', 'bnCode', 'hShipCode', 'hShipName', 'hHint',
       'btnUlt', 'ultRing', 'ultPct', 'btnSp1', 'btnSp2', 'sp1Ring', 'sp2Ring', 'sp1Val', 'sp2Val', 'specTri',
       'scrTitle', 'scrHangar', 'scrStage', 'hgBack', 'hgCount', 'hgCards', 'hgDetail', 'btnHgNext', 'stBack', 'stChip',
-      'stList', 'stTabs', 'chInfo', 'stDetail', 'btnDeploy', 'modalRoot', 'toastRoot', 'boot', 'bootMsg', 'bootFatal', 'btnStart', 'btnRank', 'btnHelp', 'btnSfx',
+      'stList', 'stTabs', 'stBands', 'chInfo', 'stDetail', 'btnDeploy', 'modalRoot', 'toastRoot', 'boot', 'bootMsg', 'bootFatal', 'btnStart', 'btnRank', 'btnHelp', 'btnSfx',
       'btnStory', 'btnBgm', 'btnMulti', 'ttBack', 'tBest', 'tRec', 'tVer', 'tProfiles',
       'rareBanner', 'rbKick', 'rbName', 'rbSub'].forEach(function (id) { el[id] = $(id); });
     el.hpBar = el.hHpFill.parentNode;
@@ -59612,18 +59811,39 @@ window.SW_MEDIA = {"_story_00_opening.jpg":"data:image/jpeg;base64,/9j//gAPTGF2Y
   }
 
   /* ============================================================
-   *  작전 구역 선택 — 50스테이지 (5개 전선 × 10) · 모바일 가로 탭 + 2열 타일 그리드
+   *  작전 구역 선택 — 200스테이지 (20전선 × 10) · 5개 난이도 구간(등급)
+   *   · 상단: 5개 구간 탭(입문/성장/숙련/고난도/마스터) → 전선 20개 가로 탭 → 현재 전선 10스테이지 2열 타일
+   *   · 마일스톤(50·100·150·200)은 ★ 표시, 정예 수호기는 ELITE
    * ============================================================ */
-  function chapterShort(ch) { return ch.code.split(' ')[0]; }
+  function renderBands() {
+    if (!el.stBands) return;
+    var s = SW.save, curBand = SW.bandIndexOfChapter(ui.selChapter), html = '';
+    for (var b = 0; b < SW.BANDS.length; b++) {
+      var bd = SW.BANDS[b], unl = SW.chapterUnlocked(bd.cFrom), cleared = 0, total = 0;
+      for (var j = bd.cFrom * 10; j < (bd.cTo + 1) * 10; j++) {
+        total++;
+        if (s.clearedStages.indexOf(j) >= 0) cleared++;
+      }
+      html += '<button class="band-tab' + (b === curBand ? ' sel' : '') + (unl ? '' : ' locked') + '" data-band="' + b + '" type="button" role="tab" aria-selected="' + (b === curBand ? 'true' : 'false') + '" style="--bc:' + bd.color + '" aria-label="' + bd.name + ' 구간 ' + bd.from + '~' + bd.to + '스테이지">' +
+        '<b>' + bd.name + ' <i>' + bd.en + '</i></b>' +
+        '<span>' + bd.from + '–' + bd.to + '</span>' +
+        '<em>' + (unl ? (cleared + '/' + total) : 'LOCKED') + '</em>' +
+        '</button>';
+    }
+    el.stBands.innerHTML = html;
+    var selB = el.stBands.querySelector('.band-tab.sel');
+    if (selB && selB.scrollIntoView) { try { selB.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) { } }
+  }
+  function chapterShort(ch) { return ch.short || ch.code.split(' ')[0]; }
   function renderChapterTabs() {
     var s = SW.save, html = '';
     for (var k = 0; k < SW.CHAPTERS.length; k++) {
       var ch = SW.CHAPTERS[k], unl = SW.chapterUnlocked(k), cleared = 0;
       for (var j = k * 10; j < k * 10 + 10; j++) if (s.clearedStages.indexOf(j) >= 0) cleared++;
-      html += '<button class="ch-tab' + (k === ui.selChapter ? ' sel' : '') + (unl ? '' : ' locked') + '" data-ch="' + k + '" type="button" role="tab" aria-selected="' + (k === ui.selChapter ? 'true' : 'false') + '" aria-label="' + (k + 1) + '전선 ' + ch.name + '">' +
+      html += '<button class="ch-tab' + (k === ui.selChapter ? ' sel' : '') + (unl ? '' : ' locked') + '" data-ch="' + k + '" type="button" role="tab" aria-selected="' + (k === ui.selChapter ? 'true' : 'false') + '" aria-label="' + (k + 1) + '전선 ' + ch.name + (ch.bandName ? ' · ' + ch.bandName : '') + '">' +
         '<b>' + SW.pad(k + 1, 2) + '</b>' +
         '<span>' + chapterShort(ch) + '</span>' +
-        '<em>' + (unl ? (cleared + '/10') : 'LOCKED') + '</em>' +
+        '<em' + (unl ? ' style="color:' + ch.bandColor + '"' : '') + '>' + (unl ? (cleared + '/10') : 'LOCKED') + '</em>' +
         '</button>';
     }
     el.stTabs.innerHTML = html;
@@ -59633,18 +59853,24 @@ window.SW_MEDIA = {"_story_00_opening.jpg":"data:image/jpeg;base64,/9j//gAPTGF2Y
   function renderStageList() {
     if (ui.selChapter == null || ui.selChapter < 0 || ui.selChapter >= SW.CHAPTERS.length) ui.selChapter = SW.chapterOf(ui.selStage || 0);
     var c = ui.selChapter, ch = SW.CHAPTERS[c], s = SW.save, html = '';
+    renderBands();
     renderChapterTabs();
     var unlC = SW.chapterUnlocked(c);
-    el.chInfo.innerHTML = '<b>' + ch.name + '</b><code>' + ch.code + '</code><span>' + ch.tag + '</span>' +
+    var bd = SW.bandOfChapter(c);
+    el.chInfo.innerHTML = '<b>' + ch.name + '</b><code>' + ch.code + '</code>' +
+      '<span class="ci-band" style="color:' + bd.color + ';border-color:' + bd.color + '">' + bd.name + ' ' + bd.en + ' · ' + bd.from + '–' + bd.to + '</span>' +
+      '<span>' + ch.tag + '</span>' +
       (unlC ? '' : '<span style="color:#ff9aa8">LOCKED · 이전 전선을 클리어하면 개방</span>');
     for (var t = 0; t < 10; t++) {
       var i = c * 10 + t, st = SW.STAGES[i];
       if (!st) continue;
       var unlocked = SW.stageUnlocked(i), cleared = s.clearedStages.indexOf(i) >= 0;
       var bk = st.boss.kind;
-      var subCls = bk === 'chapter' ? 'boss' : (bk === 'mid' ? 'mid' : '');
-      var subTxt = 'Lv.' + st.level + ' ' + (bk === 'chapter' ? 'BOSS' : (bk === 'mid' ? 'MID' : 'GUARD'));
-      html += '<button class="st-item' + (i === ui.selStage ? ' sel' : '') + (unlocked ? '' : ' locked') + '" data-idx="' + i + '" type="button">' +
+      var subCls = bk === 'chapter' ? 'boss' : (bk === 'mid' ? 'mid' : (bk === 'elite' ? 'elite' : ''));
+      var kindShort = bk === 'chapter' ? 'BOSS' : (bk === 'mid' ? 'MID' : (bk === 'elite' ? 'ELITE' : 'GUARD'));
+      /* 3자리(100~200) 스테이지는 큰 번호와 Lv 이 중복돼 좁은 타일에서 잘리므로 Lv 를 생략한다 */
+      var subTxt = (st.level >= 100 ? '' : 'Lv.' + st.level + ' ') + kindShort + (st.milestone ? ' ★' : '');
+      html += '<button class="st-item' + (i === ui.selStage ? ' sel' : '') + (unlocked ? '' : ' locked') + (st.milestone ? ' mile' : '') + (st.level >= 100 ? ' d3' : '') + '" data-idx="' + i + '" type="button">' +
         '<span class="st-no">' + st.no + '</span>' +
         '<span class="st-mid"><span class="st-nm">' + st.name + '</span><span class="st-sub ' + subCls + '">' + subTxt + '</span></span>' +
         '<span class="st-state ' + (cleared ? 'clear' : unlocked ? 'open' : 'lock') + '">' + (cleared ? 'CLEAR' : unlocked ? 'OPEN' : 'LOCK') + '</span>' +
@@ -59652,12 +59878,14 @@ window.SW_MEDIA = {"_story_00_opening.jpg":"data:image/jpeg;base64,/9j//gAPTGF2Y
     }
     el.stList.innerHTML = html;
     updateStageDetail();
+    var selItem = el.stList.querySelector('.st-item.sel');
+    if (selItem && selItem.scrollIntoView) { try { selItem.scrollIntoView({ block: 'nearest' }); } catch (e) { } }
   }
   function updateStageDetail() {
     if (ui.selStage < 0 || ui.selStage == null || ui.selStage >= SW.STAGES.length) {
-      var ch0 = SW.CHAPTERS[ui.selChapter];
+      var ch0 = SW.CHAPTERS[ui.selChapter], bd0 = SW.bandOfChapter(ui.selChapter);
       setTxt(el.stChip, SW.pad(ui.selChapter * 10 + 1, 2) + '–' + SW.pad(ui.selChapter * 10 + 10, 2));
-      el.stDetail.innerHTML = '<b>' + ch0.name + '</b> <span style="color:#9fb0c9">(' + ch0.code + ')</span> — 이 전선은 아직 잠겨 있습니다. 이전 전선을 클리어하면 개방됩니다.';
+      el.stDetail.innerHTML = '<b>' + ch0.name + '</b> <span style="color:#9fb0c9">(' + ch0.code + ')</span> — ' + bd0.name + ' ' + bd0.en + ' 구간(' + bd0.from + '–' + bd0.to + '). 이 전선은 아직 잠겨 있습니다. 이전 전선을 클리어하면 개방됩니다.';
       el.btnDeploy.disabled = true;
       return;
     }
@@ -59665,23 +59893,30 @@ window.SW_MEDIA = {"_story_00_opening.jpg":"data:image/jpeg;base64,/9j//gAPTGF2Y
     setTxt(el.stChip, st.no + ' / ' + SW.STAGE_COUNT);
     var seenStory = storySeen(ui.selStage);
     var bk = st.boss.kind;
-    var kindTxt = bk === 'chapter' ? '챕터 보스' : (bk === 'mid' ? '중간보스' : '스테이지 수호기');
+    var kindTxt = bk === 'chapter' ? '챕터 보스' : (bk === 'mid' ? '중간보스' : (bk === 'elite' ? '정예 수호기' : '스테이지 수호기'));
     var pips = '';
     for (var k = 0; k < 10; k++) pips += '<i' + (k < st.threat ? ' class="on"' : '') + '></i>';
+    var bd = SW.bandOfStage(ui.selStage);
     el.stDetail.innerHTML =
       '<div><b>STAGE ' + st.no + '</b> · ' + st.name + ' <span style="color:#9fb0c9">(' + st.code + ')</span></div>' +
-      '<div><b>' + kindTxt + '</b> ' + st.boss.name + ' <span style="color:#9fb0c9">(' + st.boss.code + ')</span></div>' +
-      '<div><b>위협도</b><span class="sd-threat">' + pips + '</span> <span style="color:#9fb0c9">적 HP ×' + st.hpMul.toFixed(2) + ' · 탄속 ×' + st.spdMul.toFixed(2) + ' · 웨이브 ' + st.waveCount + '</span></div>' +
+      '<div><b>' + kindTxt + '</b> ' + st.boss.name + ' <span style="color:#9fb0c9">(' + st.boss.code + ')</span>' + (st.milestone ? ' <em class="sd-mile">★ 마일스톤 보스</em>' : '') + '</div>' +
+      '<div><b>구간</b> <span class="sd-band" style="color:' + bd.color + '">' + bd.name + ' ' + bd.en + ' (' + bd.from + '–' + bd.to + ')</span> · <b>위협도</b><span class="sd-threat">' + pips + '</span></div>' +
+      '<div><span style="color:#9fb0c9">적 HP ×' + st.hpMul.toFixed(2) + ' · 탄속 ×' + st.spdMul.toFixed(2) + ' · 이동 ×' + st.mvMul.toFixed(2) + ' · 웨이브 ' + st.waveCount + '</span></div>' +
       '<div><b>보상</b> 클리어 +' + SW.fmt(st.clearBonus) + ' · 보스 격파 +' + SW.fmt(st.boss.score) + '</div>' +
-      '<div><b>브리핑</b> <span style="color:#9fb0c9">' + (seenStory ? '챕터 스토리 시청 완료 — 타이틀 「스토리 영상」에서 다시보기' : '챕터 첫 출격 시 스토리 영상 재생 (즉시 스킵 가능)') + '</span></div>';
+      '<div><b>브리핑</b> <span style="color:#9fb0c9">' + (seenStory ? '전선 스토리 시청 완료 — 타이틀 「스토리 영상」에서 다시보기' : '전선 첫 출격 시 스토리 영상 재생 (즉시 스킵 가능)') + '</span></div>';
     el.btnDeploy.disabled = !SW.stageUnlocked(ui.selStage);
   }
   function selectStage(i) {
     if (i < 0 || i >= SW.STAGES.length) return;
     if (!SW.stageUnlocked(i)) { SW.audio.sfx('ui_back'); toast('이전 스테이지를 먼저 클리어해야 개방됩니다'); return; }
+    var prevCh = ui.selChapter;
     ui.selStage = i; ui.selChapter = SW.chapterOf(i);
+    if (prevCh !== ui.selChapter) { renderStageList(); SW.audio.sfx('ui'); return; }
     var items = el.stList.querySelectorAll('.st-item');
     for (var k = 0; k < items.length; k++) items[k].classList.toggle('sel', +items[k].getAttribute('data-idx') === i);
+    renderBands();
+    var tabs = el.stTabs.querySelectorAll('.ch-tab');
+    for (var t = 0; t < tabs.length; t++) tabs[t].classList.toggle('sel', +tabs[t].getAttribute('data-ch') === ui.selChapter);
     updateStageDetail();
     SW.audio.sfx('ui');
   }
@@ -59694,6 +59929,23 @@ window.SW_MEDIA = {"_story_00_opening.jpg":"data:image/jpeg;base64,/9j//gAPTGF2Y
     ui.selStage = found;
     renderStageList();
     SW.audio.sfx(found >= 0 ? 'ui' : 'ui_back');
+  }
+  /* 구간 탭(입문·성장·숙련·고난도·마스터) → 그 구간에서 지금 도전할 전선/스테이지로 이동 */
+  function selectBand(b) {
+    var bd = SW.BANDS[b]; if (!bd) return;
+    if (!SW.chapterUnlocked(bd.cFrom)) { SW.audio.sfx('ui_back'); toast('이전 구간을 클리어하면 개방됩니다'); return; }
+    var target = bd.cFrom, foundCh = -1, foundSt = -1, c, j, base;
+    for (c = bd.cTo; c >= bd.cFrom; c--) {
+      if (!SW.chapterUnlocked(c)) continue;
+      target = c;
+      base = c * 10; foundSt = -1;
+      for (j = base + 9; j >= base; j--) { if (SW.stageUnlocked(j) && SW.save.clearedStages.indexOf(j) < 0) { foundSt = j; break; } }
+      if (foundSt >= 0) { foundCh = c; break; }
+    }
+    if (foundCh < 0) { selectChapter(target); return; }
+    ui.selChapter = foundCh; ui.selStage = foundSt;
+    renderStageList();
+    SW.audio.sfx('ui');
   }
   function highestUnlockedStage() {
     for (var i = SW.STAGE_COUNT - 1; i >= 0; i--) if (SW.stageUnlocked(i)) return i;
@@ -59790,14 +60042,14 @@ window.SW_MEDIA = {"_story_00_opening.jpg":"data:image/jpeg;base64,/9j//gAPTGF2Y
   var story = { idx: -1, mode: '', video: null, capIdx: -1, done: false, noResume: false };
 
   function mediaUri(name) { var M = window.SW_MEDIA || {}; return M[name] || ''; }
-  /* storySeen: 시청한 스리(챕터 0~4) — 50스테이지에서는 챕터 단위로 판정한다 */
-  function storySeen(stageIdx) { return (SW.save.storySeen || []).indexOf(SW.chapterOf(stageIdx)) >= 0; }
+  /* storySeen: 시청한 스토리(테마 0~4) — 20전선(200스테이지)에서도 테마=스토리 단위로 판정한다 (구버전 값 0~4 그대로) */
+  function storySeen(stageIdx) { return (SW.save.storySeen || []).indexOf(SW.stageTheme(stageIdx)) >= 0; }
   function markStorySeen(stageIdx) {
     if (!SW.save.storySeen) SW.save.storySeen = [];
-    var c = SW.chapterOf(stageIdx);
+    var c = SW.stageTheme(stageIdx);
     if (SW.save.storySeen.indexOf(c) < 0) { SW.save.storySeen.push(c); SW.writeSave(); }
   }
-  function storyIndexForStage(stageIdx) { return SW.chapterOf(stageIdx); }
+  function storyIndexForStage(stageIdx) { return SW.stageTheme(stageIdx); }
   function stopStoryVideo() {
     var v = story.video;
     if (v) {
@@ -59862,7 +60114,7 @@ window.SW_MEDIA = {"_story_00_opening.jpg":"data:image/jpeg;base64,/9j//gAPTGF2Y
   }
 
   function storyHtml(i, briefing) {
-    var s = SW.STORIES[i], st = SW.STAGES[s.stage];
+    var s = SW.STORIES[i], st = (briefing && SW.STAGES[ui.selStage] && SW.STAGES[ui.selStage].theme === s.chapter) ? SW.STAGES[ui.selStage] : SW.STAGES[s.stage];
     var poster = mediaUri('_' + s.vid + '.jpg');
     var h = '<div class="story-top"><span class="story-ep">' + s.ep + '</span><span class="story-code">' + s.code + '</span>' +
       '<button class="story-skip" data-act="storySkip" type="button">SKIP ▶▶</button></div>' +
@@ -59936,7 +60188,7 @@ window.SW_MEDIA = {"_story_00_opening.jpg":"data:image/jpeg;base64,/9j//gAPTGF2Y
     updateHud(true);
     showBanner(SW.STAGES[stIdx]);
     SW.audio.sfx('ui');
-    SW.audio.playBgm(SW.chapterOf(stIdx) === 4 ? 'final' : 'battle');
+    SW.audio.playBgm(SW.stageTheme(stIdx) === 4 ? 'final' : 'battle');
     SW.save.runs = (SW.save.runs || 0) + 1;
     SW.save.lastShip = ship.id; SW.save.lastStage = stIdx;
     SW.writeSave();
@@ -60035,7 +60287,7 @@ window.SW_MEDIA = {"_story_00_opening.jpg":"data:image/jpeg;base64,/9j//gAPTGF2Y
       '<div class="m-cell"><span>DAMAGE</span><b>' + res.dmgTaken + '</b></div>' +
       '</div>' +
       unlockBlocks(newly) +
-      (last ? '<p class="m-note">50개 스테이지 · 5개 전선을 모두 정화했습니다. 초대형 전함 타이탄 리바이어던 격침 — 전선에 평화가 돌아옵니다.</p>' :
+      (last ? '<p class="m-note">200개 스테이지 · 20개 전선을 모두 정화했습니다. 오버로드 타이탄 리바이어던 MK-IV 격침 — 전선에 평화가 돌아옵니다.</p>' :
         '<p class="m-note">STAGE ' + SW.STAGES[res.stageIdx + 1].no + ' <b style="color:#ffe08a">' + SW.STAGES[res.stageIdx + 1].name + '</b> 개방 — 다음 스테이지로 진격하세요.</p>') +
       '<div class="m-actions">' +
       (last ? '' : '<button class="btn primary big" data-act="nextStage" data-next="' + (res.stageIdx + 1) + '"><span>다음 스테이지</span><i>DEPLOY TO NEXT STAGE</i></button>') +
@@ -60091,7 +60343,7 @@ window.SW_MEDIA = {"_story_00_opening.jpg":"data:image/jpeg;base64,/9j//gAPTGF2Y
       '<li><b>일시정지</b><span>우측 상단 일시정지 버튼 · <u>P · Esc</u></span></li>' +
       '<li><b>아이템</b><span>W 무기 강화 · M 보조무기 · S 방어막 · G 윙맨 편대 · U 궁극 충전 · H 기체 수리</span></li>' +
       '<li><b>방어막</b><span>실드 1개가 다음 피격 1회를 막습니다 (AEGIS-02는 보유 중 반경 내 적탄 소거)</span></li>' +
-      '<li><b>해금</b><span>스테이지 클리어 또는 누적 점수로 새 비행선이 열립니다 · 전선당 10스테이지, 5단위 중간보스 · 10단위 챕터 보스</span></li>' +
+      '<li><b>해금</b><span>스테이지 클리어 또는 누적 점수로 새 비행선이 열립니다 · 총 200스테이지(20전선 × 10) · 5개 구간(입문→성장→숙련→고난도→마스터) · 5단위 중간보스 · 10단위 챕터 보스 · 50단위 마일스톤 보스</span></li>' +
       '</ul>' +
       '<div class="m-actions"><button class="btn primary big" data-act="close"><span>확인</span><i>CLOSE</i></button></div>';
   }
@@ -60447,6 +60699,10 @@ window.SW_MEDIA = {"_story_00_opening.jpg":"data:image/jpeg;base64,/9j//gAPTGF2Y
       var c = e.target.closest ? e.target.closest('.ship-card') : null;
       if (c) selectShip(c.getAttribute('data-id'));
     });
+    el.stBands.addEventListener('click', function (e) {
+      var bb = e.target.closest ? e.target.closest('.band-tab') : null;
+      if (bb) selectBand(+bb.getAttribute('data-band'));
+    });
     el.stTabs.addEventListener('click', function (e) {
       var tb = e.target.closest ? e.target.closest('.ch-tab') : null;
       if (tb) selectChapter(+tb.getAttribute('data-ch'));
@@ -60599,7 +60855,7 @@ window.SW_MEDIA = {"_story_00_opening.jpg":"data:image/jpeg;base64,/9j//gAPTGF2Y
     onBossWarn: function (bd) {
       showBossWarn(bd);
       var G = SW.game.G;
-      var last = !!(G && SW.chapterOf(G.stageIdx) === 4);
+      var last = !!(G && SW.stageTheme(G.stageIdx) === 4);
       SW.audio.playBgm(last ? 'final' : 'boss');
     },
     onBossStart: function (bd) { setTxt(el.hBossName, bd.name); },
@@ -60620,7 +60876,8 @@ window.SW_MEDIA = {"_story_00_opening.jpg":"data:image/jpeg;base64,/9j//gAPTGF2Y
         topU: +SW.view.topU.toFixed(2), botU: +SW.view.botU.toFixed(2), minY: +SW.view.minY.toFixed(2), maxY: +SW.view.maxY.toFixed(2)
       },
       g3: SW.g3.stats ? SW.g3.stats() : null,
-      selShip: ui.selShip, selStage: ui.selStage, selChapter: ui.selChapter, stageCount: SW.STAGE_COUNT,
+      selShip: ui.selShip, selStage: ui.selStage, selChapter: ui.selChapter, stageCount: SW.STAGE_COUNT, chapterCount: SW.CHAPTERS.length,
+      selBand: SW.bandIndexOfStage(ui.selStage >= 0 ? ui.selStage : 0), bandCount: SW.BANDS.length, bands: SW.BANDS,
       profile: SW.currentProfile().id, profileName: SW.currentProfile().name, profileKey: SW.profileKey(), profiles: SW.profileSummaries ? SW.profileSummaries() : [],
       save: { best: SW.save.best, totalScore: SW.save.totalScore, unlockedShips: SW.save.unlockedShips.slice(), clearedStages: SW.save.clearedStages.slice(), runs: SW.save.runs, bgm: SW.save.bgm !== false, sfx: SW.save.sfx !== false, storySeen: (SW.save.storySeen || []).slice(), bestStage: SW.save.bestStage, lastStage: SW.save.lastStage },
       bgm: SW.audio.bgmState ? SW.audio.bgmState() : null,
@@ -60659,6 +60916,7 @@ window.SW_MEDIA = {"_story_00_opening.jpg":"data:image/jpeg;base64,/9j//gAPTGF2Y
   SW.ui.openMulti = openMulti;
   SW.ui.selectChapter = selectChapter;
   SW.ui.selectStage = selectStage;
+  SW.ui.selectBand = selectBand;
   SW.ui.showStageSelect = showStageSelect;
   SW.ui.switchProfile = switchToProfile;
   SW.ui.openProfileModal = openProfileModal;

@@ -1,5 +1,5 @@
 {
- "when": "2026-12-26 12:05:23",
+ "when": "2026-12-28 06:25:17",
  "mode": "mo",
  "pass": 65,
  "total": 65,
@@ -21,7 +21,7 @@
    "vp": "MO",
    "check": "Three.js 3D 모드",
    "ok": true,
-   "detail": "{'mode': '3d', 'ok': True, 'lost': False, 'theme': 0, 'calls': 35, 'tris': 1876, 'geos': 41, 'tex': 7, 'err': ''}"
+   "detail": "{'mode': '3d', 'ok': True, 'lost': False, 'theme': 0, 'calls': 34, 'tris': 1874, 'geos': 40, 'tex': 7, 'err': ''}"
   },
   {
    "vp": "MO",
@@ -85,9 +85,9 @@
   },
   {
    "vp": "MO",
-   "check": "스테이지 5개 · 잠금 4개",
+   "check": "스테이지 10개 · 잠금 9개 (200스테이지 · 첫 전선)",
    "ok": true,
-   "detail": "[{'idx': 0, 'locked': False, 'sel': True}, {'idx': 1, 'locked': True, 'sel': False}, {'idx': 2, 'locked': True, 'sel': False}, {'idx': 3, 'locked': True, 'sel': False}, {'idx': 4, 'locked': True, 'sel': False}]"
+   "detail": "[{'idx': 0, 'locked': False, 'sel': True}, {'idx': 1, 'locked': True, 'sel': False}, {'idx': 2, 'locked': True, 'sel': False}, {'idx': 3, 'locked': True, 'sel': False}, {'idx': 4, 'locked': True, 'sel': False}, {'idx': 5, 'locked': True, 'sel': False}, {'idx': 6, 'locked': True, 'sel': False}, {'idx"
   },
   {
    "vp": "MO",
@@ -117,7 +117,7 @@
    "vp": "MO",
    "check": "자동 연사 (탄환 생성)",
    "ok": true,
-   "detail": "18"
+   "detail": "20"
   },
   {
    "vp": "MO",
@@ -153,7 +153,7 @@
    "vp": "MO",
    "check": "드래그 중 탄환 유지",
    "ok": true,
-   "detail": "17"
+   "detail": "20"
   },
   {
    "vp": "MO",
@@ -165,7 +165,7 @@
    "vp": "MO",
    "check": "적 격파 · 점수 획득",
    "ok": true,
-   "detail": "(13, 1680)"
+   "detail": "(20, 2640)"
   },
   {
    "vp": "MO",
@@ -189,13 +189,13 @@
    "vp": "MO",
    "check": "G 아이템 → 윙맨 편대",
    "ok": true,
-   "detail": "27.7"
+   "detail": "27.6"
   },
   {
    "vp": "MO",
    "check": "U 아이템 → 궁극 게이지 증가",
    "ok": true,
-   "detail": "(5, 55)"
+   "detail": "(5, 65)"
   },
   {
    "vp": "MO",
@@ -219,7 +219,7 @@
    "vp": "MO",
    "check": "궁극기 발동 (ULT 버튼)",
    "ok": true,
-   "detail": "(True, 2.3)"
+   "detail": "(True, 2.58)"
   },
   {
    "vp": "MO",
@@ -231,7 +231,7 @@
    "vp": "MO",
    "check": "보스 등장",
    "ok": true,
-   "detail": "{'name': '하이브 마더십 VEX-01', 'hp': 4105, 'maxHp': 4800, 'state': 'idle', 'phase': 0, 'dead': False, 'x': 9.4, 'y': 31.4}"
+   "detail": "{'name': 'VEX 가디언', 'kind': 'guard', 'hp': 955, 'maxHp': 1498, 'state': 'idle', 'phase': 0, 'dead': False, 'x': 9.9, 'y': 33.6}"
   },
   {
    "vp": "MO",
@@ -243,19 +243,19 @@
    "vp": "MO",
    "check": "보스 HP 바 이름",
    "ok": true,
-   "detail": "하이브 마더십 VEX-01"
+   "detail": "VEX 가디언"
   },
   {
    "vp": "MO",
    "check": "보스 탄막 발사",
    "ok": true,
-   "detail": "5"
+   "detail": "10"
   },
   {
    "vp": "MO",
    "check": "보스 PHASE 2 전환",
    "ok": true,
-   "detail": "{'name': '하이브 마더십 VEX-01', 'hp': 2072, 'maxHp': 4800, 'state': 'idle', 'phase': 1, 'dead': False, 'x': -1, 'y': 28.4}"
+   "detail": "{'name': 'VEX 가디언', 'kind': 'guard', 'hp': 624, 'maxHp': 1498, 'state': 'attack', 'phase': 1, 'dead': False, 'x': -5.4, 'y': 30.9}"
   },
   {
    "vp": "MO",
@@ -273,7 +273,7 @@
    "vp": "MO",
    "check": "저장: 클리어 기록·해금·베스트",
    "ok": true,
-   "detail": "{'best': 31240, 'totalScore': 31240, 'unlockedShips': ['arc', 'aegis'], 'clearedStages': [0], 'runs': 1, 'bgm': True, 'sfx': True, 'storySeen': [0]}"
+   "detail": "{'best': 19550, 'totalScore': 19550, 'unlockedShips': ['arc', 'aegis'], 'clearedStages': [0], 'runs': 1, 'bgm': True, 'sfx': True, 'storySeen': [0], 'bestStage': 1, 'lastStage': 0}"
   },
   {
    "vp": "MO",
@@ -289,9 +289,9 @@
   },
   {
    "vp": "MO",
-   "check": "테마 전환 theme=1",
+   "check": "같은 전선(메트로 · 테마 0) STAGE 02 유지",
    "ok": true,
-   "detail": "{'mode': '3d', 'ok': True, 'lost': False, 'theme': 1, 'calls': 24, 'tris': 400, 'geos': 57, 'tex': 7, 'err': ''}"
+   "detail": "{'mode': '3d', 'ok': True, 'lost': False, 'theme': 0, 'calls': 59, 'tris': 4080, 'geos': 106, 'tex': 7, 'err': ''}"
   },
   {
    "vp": "MO",
@@ -309,7 +309,7 @@
    "vp": "MO",
    "check": "일시정지 중 시간 정지",
    "ok": true,
-   "detail": "(4.4, 4.4)"
+   "detail": "(5.48, 5.48)"
   },
   {
    "vp": "MO",
@@ -357,7 +357,7 @@
    "vp": "MO",
    "check": "타이틀 BEST 갱신",
    "ok": true,
-   "detail": "31,240"
+   "detail": "19,550"
   },
   {
    "vp": "MO",

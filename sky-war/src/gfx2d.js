@@ -527,7 +527,7 @@
     if (G.boss && !G.boss.gone) {
       var b = G.boss, bx = cx + b.x * s, by = cy - b.y * s;
       var chIdx = (b.def && b.def.chapter != null) ? b.def.chapter : Math.floor((b.stageIdx || 0) / 10);
-      var col = BOSS_COL[chIdx] || BOSS_COL[0];
+      var col = BOSS_COL[((chIdx % 5) + 5) % 5] || BOSS_COL[0];
       var rx = b.rx * s, ry = b.ry * s;
       ctx.save();
       ctx.translate(bx, by);

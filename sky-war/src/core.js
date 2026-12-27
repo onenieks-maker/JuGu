@@ -3,7 +3,7 @@
   'use strict';
   var SW = window.SW = window.SW || {};
 
-  SW.VERSION = '0.5.2-diff20-vibe60-1227';
+  SW.VERSION = '0.6.0-200stage-1228';
   SW.TAU = Math.PI * 2;
   SW.VIEW_H = 100;                 // 화면 세로 = 100 월드 유닛 (가로는 화면 비율에 따라)
   SW.DEG = Math.PI / 180;
@@ -174,12 +174,12 @@
           if (Array.isArray(o.unlockedShips)) {
             s.unlockedShips = o.unlockedShips.filter(function (x) { return typeof x === 'string'; });
           }
-          if (typeof s.bestStage === 'number') s.bestStage = Math.min(49, s.bestStage);
+          if (typeof s.bestStage === 'number') s.bestStage = Math.min((SW.STAGE_COUNT || 200) - 1, s.bestStage);
           if (Array.isArray(o.clearedStages)) {
-            /* 50스테이지 확장: 기존 0~4 인덱스는 그대로 STAGE 01~05 클리어로 유지된다 */
+            /* 200스테이지 확장: 기존 0~49(50스테이지) 클리어 기록은 인덱스 그대로 STAGE 01~50 클리어로 100% 보존된다 */
             var seenCleared = {};
             s.clearedStages = o.clearedStages.filter(function (x) {
-              if (typeof x !== 'number' || x < 0 || x >= 50 || !isFinite(x)) return false;
+              if (typeof x !== 'number' || x < 0 || x >= (SW.STAGE_COUNT || 200) || !isFinite(x)) return false;
               x = Math.floor(x); if (seenCleared[x]) return false; seenCleared[x] = 1; return true;
             });
           }
@@ -231,7 +231,7 @@
     return s.clearedStages.indexOf(idx - 1) >= 0 || s.bestStage >= idx;
   };
 
-  /* 챕터(전선) 해금: 그 챕터의 첫 스테이지(0/10/20/30/40)가 개방됐는지 */
+  /* 챕터(전선) 해금: 그 챕터의 첫 스테이지(10스테이지 단위 · 20전선 0~19)가 개방됐는지 */
   SW.chapterUnlocked = function (c) { return SW.stageUnlocked(c * 10); };
 
   /* 랭킹 등록: 상위 8개 유지 */

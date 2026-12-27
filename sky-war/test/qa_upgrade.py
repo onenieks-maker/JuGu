@@ -178,11 +178,12 @@ def run_flow(pw, w, h, tag, dsf=2, touch=False, pre=''):
     shot(page, pre + 'u07_enemies_3d')
     page.wait_for_timeout(300)
 
-    # 뱅킹 롤 (좌우 이동 → 기울기)
-    page.keyboard.down('ArrowRight'); page.wait_for_timeout(520)
+    # 뱅킹 롤 (좌우 이동 → 기울기) — 화면 벽에 닿아 속도가 꺾이기 전에 측정하도록 왼쪽 자리를 먼저 만든 뒤 300ms 씩 이동
+    page.keyboard.down('ArrowLeft'); page.wait_for_timeout(260); page.keyboard.up('ArrowLeft'); page.wait_for_timeout(140)
+    page.keyboard.down('ArrowRight'); page.wait_for_timeout(300)
     s_r = st(page); rot_r = page.evaluate('SW.g3.player.rotation.z')
-    page.keyboard.up('ArrowRight'); page.wait_for_timeout(120)
-    page.keyboard.down('ArrowLeft'); page.wait_for_timeout(620)
+    page.keyboard.up('ArrowRight'); page.wait_for_timeout(140)
+    page.keyboard.down('ArrowLeft'); page.wait_for_timeout(300)
     s_l = st(page); rot_l = page.evaluate('SW.g3.player.rotation.z')
     page.keyboard.up('ArrowLeft')
     check(tag, '우측 이동 → 음의 롤(뱅킹)', s_r['bank'] > 0.12 and rot_r < -0.08, {'bank': s_r['bank'], 'rotZ': round(rot_r, 3)})
@@ -214,16 +215,16 @@ def run_flow(pw, w, h, tag, dsf=2, touch=False, pre=''):
     rs = wait_for(page, "(() => { const b = SW.audio.bgmState(); return (b.playing === true && b.pausedByGame === false) ? b : null; })()", 3000)
     check(tag, '재개 시 BGM 복귀', bool(rs), rs or bgm(page))
 
-    # ---------- 7. 최종전(스테이지 05) → BGM final ----------
+    # ---------- 7. 최종전(스테이지 200 · 20전선 INFINITY FRONT IV) → BGM final ----------
     page.evaluate("""() => {
         const s = SW.loadSave();
-        s.unlockedShips = ['arc','aegis','storm','vibra','titan']; s.clearedStages = [0,1,2,3]; s.bestStage = 4;
+        s.unlockedShips = ['arc','aegis','storm','vibra','titan']; s.clearedStages = Array.from({ length: 199 }, (_, i) => i); s.bestStage = 199;
         s.storySeen = [0,1,2,3,4]; SW.writeSave();
-        SW.ui.selShip = 'arc'; SW.ui.selStage = 4; SW.ui.doDeploy();
+        SW.ui.selShip = 'arc'; SW.ui.selStage = 199; SW.ui.selChapter = 19; SW.ui.doDeploy();
     }""")
     page.wait_for_timeout(900)
     s = st(page)
-    check(tag, '스테이지 05 출격', s and s['active'] and s['stageIdx'] == 4, s and s['stageIdx'])
+    check(tag, '스테이지 200(최종) 출격', s and s['active'] and s['stageIdx'] == 199, s and s['stageIdx'])
     bf = bgm(page)
     check(tag, '최종전 BGM 전환(bgm_final)', bf['key'] == 'final' and 'bgm_final.mp3' in bf['src'] and bf['want'] == 'final', bf)
     page.evaluate('SW.debug.god(true); SW.debug.skipToBoss()')

@@ -90,8 +90,8 @@ def unlock_all(page):
     page.evaluate("""() => {
         const s = SW.loadSave();
         s.unlockedShips = ['arc','aegis','storm','vibra','titan'];
-        s.clearedStages = [0,1,2,3];
-        s.bestStage = 4; s.best = 123456; s.totalScore = 200000; s.runs = 7; s.kills = 1234;
+        s.clearedStages = Array.from({ length: 40 }, (_, i) => i);
+        s.bestStage = 40; s.best = 123456; s.totalScore = 200000; s.runs = 7; s.kills = 1234;
         s.storySeen = [0,1,2,3,4];
         SW.writeSave();
     }""")
@@ -148,7 +148,7 @@ def run_flow(pw, w, h, tag, dsf=2, touch=False, shots_prefix=''):
     u = uis(page)
     check(tag, '작전 구역 진입', u['screen'] == 'stage', u['screen'])
     items = page.eval_on_selector_all('.st-item', 'els => els.map(e => ({idx:+e.dataset.idx, locked:e.classList.contains("locked"), sel:e.classList.contains("sel")}))')
-    check(tag, '스테이지 5개 · 잠금 4개', len(items) == 5 and sum(1 for i in items if i['locked']) == 4, items)
+    check(tag, '스테이지 10개 · 잠금 9개 (200스테이지 · 첫 전선)', len(items) == 10 and sum(1 for i in items if i['locked']) == 9, items)
     page.click('.st-item[data-idx="4"]')
     page.wait_for_timeout(200)
     check(tag, '잠긴 스테이지 클릭 무시', uis(page)['selStage'] == 0, uis(page)['selStage'])
@@ -277,7 +277,7 @@ def run_flow(pw, w, h, tag, dsf=2, touch=False, shots_prefix=''):
     s = st(page)
     check(tag, '보스 등장', bool(bw) and s['boss'] is not None and s['mode'] == 'boss', s['boss'])
     check(tag, '보스 HP 바 표시', page.evaluate("(() => { const e = document.getElementById('hBossWrap'); return !e.classList.contains('idle') && e.getBoundingClientRect().height > 10; })()"))
-    check(tag, '보스 HP 바 이름', '하이브' in page.inner_text('#hBossName'), page.inner_text('#hBossName'))
+    check(tag, '보스 HP 바 이름', 'VEX' in page.inner_text('#hBossName'), page.inner_text('#hBossName'))
     page.evaluate('SW.debug.god(true)')
     page.wait_for_timeout(800)
     eb_ok = wait_for(page, 'SW.debug.state().ebullets > 0', 12000)
@@ -310,7 +310,7 @@ def run_flow(pw, w, h, tag, dsf=2, touch=False, shots_prefix=''):
     page.wait_for_timeout(1200)
     s = st(page); u = uis(page)
     check(tag, '다음 스테이지(02) 진입', s['stageIdx'] == 1 and s['active'] and u['screen'] == 'play', (s['stageIdx'], u['screen']))
-    check(tag, '테마 전환 theme=1', uis(page)['g3']['theme'] == 1, uis(page)['g3'])
+    check(tag, '같은 전선(메트로 · 테마 0) STAGE 02 유지', uis(page)['g3']['theme'] == 0, uis(page)['g3'])
     page.wait_for_timeout(1500)
     shot(page, shots_prefix + '11_stage2')
     check(tag, 'HUD 스테이지 표기', page.inner_text('#hStageNo') == 'STAGE 02', page.inner_text('#hStageNo'))
@@ -399,12 +399,12 @@ def run_themes(pw):
     page.evaluate('SW.ui.showTitle()')
     ships = page.evaluate('SW.SHIPS.map(s => s.id)')
     for i, sid in enumerate(ships):
-        page.evaluate("""(sid) => { SW.ui.selShip = sid; SW.ui.selStage = %d; SW.ui.deploy(); }""" % i, sid)
+        page.evaluate("""(sid) => { SW.ui.selShip = sid; SW.ui.selStage = %d; SW.ui.selChapter = %d; SW.ui.deploy(); }""" % (i * 10, i), sid)
         page.wait_for_timeout(600)
         page.evaluate('SW.debug.god(true)')
         page.wait_for_timeout(2600)
         s = st(page); u = uis(page)
-        check('theme', '기체 %s · STAGE %02d 테마 진입' % (sid, i + 1), s['active'] and s['ship'] == sid and u['g3']['theme'] == i and u['g3']['mode'] == '3d', (s['ship'], u['g3']['theme']))
+        check('theme', '기체 %s · STAGE %02d(전선 %d) 테마 진입' % (sid, i * 10 + 1, i + 1), s['active'] and s['ship'] == sid and u['g3']['theme'] == i and u['g3']['mode'] == '3d', (s['ship'], u['g3']['theme']))
         check('theme', '기체 %s 자동 연사' % sid, s['pbullets'] > 0, s['pbullets'])
         shot(page, '21_%s_ship_theme%d' % (sid, i))
         # 궁극기 연출 캡처
