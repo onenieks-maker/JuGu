@@ -474,7 +474,7 @@
   };
 
   const DEFAULT_SETTINGS = {
-    difficulty: 'NORMAL', rounds: 3, quality: 'HIGH', bgm: 0.55, sfx: 0.8, announcer: true, shadows: true
+    difficulty: 'NORMAL', rounds: 3, quality: 'HIGH', bgm: 0.55, sfx: 0.8, announcer: true, shadows: true, shake: true
   };
 
   // 필살기 종류 메타(연출·판정 유형)

@@ -52,9 +52,11 @@
     this.started = false; this.shakeAmp = 0; this.punchAmp = 0; this.orbitYaw = 0; this.orbitPitch = 0; this.zoom = 1;
     this.mode = 'follow'; this.cine = null;
   };
-  BattleCamera.prototype.shake = function (a) { this.shakeAmp = Math.max(this.shakeAmp, a); };
+  /* [Phase 2] 설정 → 카메라 흔들림·펀치 OFF (히트스톱·피격 플래시·데미지 숫자는 유지) */
+  function shakeOn() { try { return !(global.FH && FH.Motion && FH.Motion.shake === false); } catch (e) { return true; } }
+  BattleCamera.prototype.shake = function (a) { if (!shakeOn()) return; this.shakeAmp = Math.max(this.shakeAmp, a); };
   /* Impact Engine 2.0 — 타격 순간 카메라 푸시 펀치(뒤로 튀었다 복귀) */
-  BattleCamera.prototype.punch = function (a) { this.punchAmp = Math.max(this.punchAmp || 0, a); };
+  BattleCamera.prototype.punch = function (a) { if (!shakeOn()) return; this.punchAmp = Math.max(this.punchAmp || 0, a); };
   BattleCamera.prototype.orbit = function (dx, dy) {
     this.orbitYaw = clamp(this.orbitYaw - dx * 0.0055, -0.95, 0.95);
     this.orbitPitch = clamp(this.orbitPitch + dy * 0.0035, -0.42, 0.55);

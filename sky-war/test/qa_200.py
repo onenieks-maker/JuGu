@@ -187,7 +187,7 @@ def run_flow(pw, w, h, tag, dsf, touch, pre):
     page.goto(URL)
     page.wait_for_timeout(1500)
     u = uis(page)
-    check(tag, '부팅 · ready · v0.6.0 · 200스테이지', u['ready'] and page.evaluate('SW.VERSION').startswith('0.6.0') and u['stageCount'] == 200 and u['bandCount'] == 5, (page.evaluate('SW.VERSION'), u['stageCount'], u['bandCount']))
+    check(tag, '부팅 · ready · v0.7.0 · 200스테이지', u['ready'] and page.evaluate('SW.VERSION').startswith('0.7.0') and u['stageCount'] == 200 and u['bandCount'] == 5, (page.evaluate('SW.VERSION'), u['stageCount'], u['bandCount']))
     check(tag, '타이틀 문구 200개 스테이지 · 가로 넘침 없음', '200개 스테이지' in page.inner_text('.t-tag') and u['overflowX'] is False, page.inner_text('.t-tag'))
     shot(page, pre + 'q200_01_title')
     data_checks(tag, page)

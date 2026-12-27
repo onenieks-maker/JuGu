@@ -21,7 +21,7 @@
       'btnUlt', 'ultRing', 'ultPct', 'btnSp1', 'btnSp2', 'sp1Ring', 'sp2Ring', 'sp1Val', 'sp2Val', 'specTri',
       'scrTitle', 'scrHangar', 'scrStage', 'hgBack', 'hgCount', 'hgCards', 'hgDetail', 'btnHgNext', 'stBack', 'stChip',
       'stList', 'stTabs', 'stBands', 'chInfo', 'stDetail', 'btnDeploy', 'modalRoot', 'toastRoot', 'boot', 'bootMsg', 'bootFatal', 'btnStart', 'btnRank', 'btnHelp', 'btnSfx',
-      'btnStory', 'btnBgm', 'btnMulti', 'ttBack', 'tBest', 'tRec', 'tVer', 'tProfiles',
+      'btnStory', 'btnBgm', 'btnQual', 'btnMulti', 'ttBack', 'tBest', 'tRec', 'tVer', 'tProfiles',
       'rareBanner', 'rbKick', 'rbName', 'rbSub'].forEach(function (id) { el[id] = $(id); });
     el.hpBar = el.hHpFill.parentNode;
     el.wpPips = el.hWpPips.children;
@@ -139,6 +139,12 @@
     var bgOn = s.bgm !== false;
     setTxt(el.btnBgm, bgOn ? 'BGM ON' : 'BGM OFF');
     el.btnBgm.setAttribute('aria-pressed', bgOn ? 'true' : 'false');
+    var qv = (s.quality && SW.QUALITY_LABELS && SW.QUALITY_LABELS[s.quality]) ? s.quality : 'auto';
+    if (el.btnQual) {
+      setTxt(el.btnQual, qv === 'auto' ? '품질 자동' : ('품질 ' + SW.QUALITY_LABELS[qv]));
+      el.btnQual.setAttribute('aria-pressed', qv !== 'auto' ? 'true' : 'false');
+      el.btnQual.setAttribute('title', '화질: ' + (qv === 'auto' ? ('자동 (현재 ' + (SW.QUALITY_LABELS[(SW.g3 && SW.g3.qualityEff) || 'high'] || '높음') + ')') : SW.QUALITY_LABELS[qv]) + ' — 누르면 자동 → 높음 → 보통 → 낮음');
+    }
     setTxt(el.tVer, 'v' + SW.VERSION.split('-')[0]);
     renderProfiles();
   }
@@ -663,7 +669,7 @@
     hc = {};
     updateHud(true);
     showBanner(SW.STAGES[stIdx]);
-    SW.audio.sfx('ui');
+    SW.audio.sfx('ui'); SW.audio.sfx('stage_start');
     SW.audio.playBgm(SW.stageTheme(stIdx) === 4 ? 'final' : 'battle');
     SW.save.runs = (SW.save.runs || 0) + 1;
     SW.save.lastShip = ship.id; SW.save.lastStage = stIdx;
@@ -1122,6 +1128,13 @@
     el.btnBgm.addEventListener('click', function () {
       SW.save.bgm = !(SW.save.bgm !== false); SW.writeSave(); applySfx(); updateTitleInfo(); SW.audio.sfx('ui');
     });
+    /* [v0.7.0 Phase 2] 화질: 자동(45/30fps 가드 포함) → 높음 → 보통 → 낮음 순환 */
+    if (el.btnQual) el.btnQual.addEventListener('click', function () {
+      SW.audio.onGesture(); SW.audio.sfx('ui');
+      var cur = (SW.save && SW.save.quality) || 'auto';
+      var order = ['auto', 'high', 'medium', 'low'];
+      setQuality(order[(order.indexOf(cur) + 1) % order.length]);
+    });
     el.hgBack.addEventListener('click', function () { SW.audio.sfx('ui_back'); navBack(); });
     el.stBack.addEventListener('click', function () { SW.audio.sfx('ui_back'); navBack(); });
     el.btnHgNext.addEventListener('click', function () { showStageSelect(); });
@@ -1258,6 +1271,17 @@
     SW.audio.setBgmEnabled(SW.save ? SW.save.bgm !== false : true);
   }
 
+  /* [v0.7.0 Phase 2] Mini3D 화질 전환 — 세이브에 저장하고 렌더러 예산(DPR·파티클·구름)에 반영 */
+  function setQuality(q) {
+    if (['auto', 'high', 'medium', 'low'].indexOf(q) < 0) q = 'auto';
+    if (SW.save) { SW.save.quality = q; SW.writeSave(); }
+    if (SW.g3 && SW.g3.setQuality) { try { SW.g3.setQuality(q); } catch (e) { } }
+    else if (window.Mini3D) { try { window.Mini3D.setQuality(q); } catch (e2) { } }
+    updateTitleInfo();
+    var eff = (SW.g3 && SW.g3.qualityEff) || '';
+    toast(q === 'auto' ? ('화질 자동' + (eff ? ' — 현재 ' + (SW.QUALITY_LABELS[eff] || eff) : '')) : ('화질 ' + (SW.QUALITY_LABELS[q] || q) + ' 고정'), 1700);
+  }
+
   /* ============================================================
    *  부팅 · 프레임 루프
    * ============================================================ */
@@ -1308,6 +1332,7 @@
       SW.g3.resize(); SW.g2.resize();
       bind();
       applySfx();
+      if (SW.g3 && SW.g3.setQuality) SW.g3.setQuality((SW.save && SW.save.quality) || 'auto');
       ui.selShip = (SW.save.lastShip && SW.save.unlockedShips.indexOf(SW.save.lastShip) >= 0) ? SW.save.lastShip : 'arc';
       ui.selStage = (SW.save.lastStage != null && SW.save.lastStage >= 0 && SW.save.lastStage < SW.STAGE_COUNT && SW.stageUnlocked(SW.save.lastStage)) ? SW.save.lastStage : 0;
       ui.selChapter = SW.chapterOf(ui.selStage);
@@ -1342,6 +1367,11 @@
   /* ---- WebGL 컨텍스트 손실/복구 알림 (gfx3d → ui) ---- */
   SW.on3dLost = function () { toast('3D 그래픽 연결이 끊겨 2D 모드로 자동 전환했습니다', 3400); };
   SW.on3dRestored = function () { toast('3D 그래픽이 복구되었습니다', 2400); };
+  SW.on3dFallback = function (reason) {
+    /* Mini3D 1.6초 복구 대기 후 복구 실패 — 2D 폴백 계약(플레이·진행·세이브 유지) */
+    try { console.info('[SKW] Mini3D fallback:', reason); } catch (e) { }
+    toast('2D 대체 화면으로 계속 진행합니다 (플레이·세이브 유지)', 3000);
+  };
 
   /* ---- QA · 디버그 ---- */
   SW.ui.state = function () {
@@ -1352,6 +1382,8 @@
         topU: +SW.view.topU.toFixed(2), botU: +SW.view.botU.toFixed(2), minY: +SW.view.minY.toFixed(2), maxY: +SW.view.maxY.toFixed(2)
       },
       g3: SW.g3.stats ? SW.g3.stats() : null,
+      quality: (SW.save && SW.save.quality) || 'auto', qualityEff: (SW.g3 && SW.g3.qualityEff) || '',
+      mini3d: (window.Mini3D ? window.Mini3D.getMetrics() : null),
       selShip: ui.selShip, selStage: ui.selStage, selChapter: ui.selChapter, stageCount: SW.STAGE_COUNT, chapterCount: SW.CHAPTERS.length,
       selBand: SW.bandIndexOfStage(ui.selStage >= 0 ? ui.selStage : 0), bandCount: SW.BANDS.length, bands: SW.BANDS,
       profile: SW.currentProfile().id, profileName: SW.currentProfile().name, profileKey: SW.profileKey(), profiles: SW.profileSummaries ? SW.profileSummaries() : [],
@@ -1395,6 +1427,7 @@
   SW.ui.selectBand = selectBand;
   SW.ui.showStageSelect = showStageSelect;
   SW.ui.switchProfile = switchToProfile;
+  SW.ui.setQuality = setQuality;
   SW.ui.openProfileModal = openProfileModal;
   SW.ui.currentProfile = function () { return SW.currentProfile(); };
 

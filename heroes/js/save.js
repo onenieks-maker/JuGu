@@ -79,7 +79,7 @@
       achievements: { unlocked: {}, claimed: {} },
       settings: {
         quality: 'high', bgm: true, sfx: true, voice: true, volume: 0.8, bgmVol: 0.55, sfxVol: 0.9,
-        vibrate: true, autoAim: true, autoAdvance: true, autoAttack: false, render3d: true, battleCam: 'wide'
+        vibrate: true, autoAim: true, autoAdvance: true, autoAttack: false, render3d: true, battleCam: 'wide', shake: true
       },
       infinity: { cleared: {}, stones: {}, eventSeen: false, eventCleared: false, eventClearedAt: null, totalStoneGrants: 0 },
       // [v3.2 UNIVERSE] 4부작 캠페인 진행(추가 필드) — 기존 progress.cleared 를 그대로 쓰고 DOOMSDAY 기록만 보관
@@ -777,6 +777,7 @@
       s.settings.autoAttack = st.autoAttack === true;
       s.settings.render3d = st.render3d !== false;
       s.settings.battleCam = st.battleCam === 'normal' ? 'normal' : 'wide';
+      s.settings.shake = st.shake !== false;   // [Phase 2] 카메라 흔들림 설정(기존 저장값에 없으면 ON)
     }
     s.v2Seen = raw.v2Seen === true;
     // [v3.1 INFINITY WAR] 인피니티 워 진행 + 보석 컬렉션/인벤토리

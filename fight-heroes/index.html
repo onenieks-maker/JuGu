@@ -187,6 +187,12 @@
           <button data-v="1">ON</button><button data-v="0">OFF</button>
         </div>
       </div>
+      <div class="set-row">
+        <label>카메라 흔들림·펀치</label>
+        <div class="seg" id="setShake">
+          <button data-v="1">ON</button><button data-v="0">OFF</button>
+        </div>
+      </div>
       <div class="set-foot">
         <button id="setReset" class="btn-ghost">전적 기록 초기화</button>
         <span id="setSaved">저장됨</span>
@@ -311,6 +317,7 @@
   <div id="glLost" role="alert" aria-live="assertive"><div class="gl-card"><div class="gl-spin" aria-hidden="true"></div><b>3D 그래픽 복구 중…</b>그래픽 장치 연결이 잠시 끊겼습니다.<br />자동으로 복구를 시도하고 있습니다.</div></div>
 
   <script src="./js/vendor/three.min.js"></script>
+  <script src="./js/vendor/mini3d-runtime.js"></script><!-- [Phase 2] 공통 Mini3D 게임 런타임 -->
   <script src="./js/vendor/gltfloader.js"></script>
   <script src="./js/data.js"></script>
   <script src="./js/glb_data.js"></script>

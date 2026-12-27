@@ -93,7 +93,11 @@
     unlock: { th: 0.5, f: function () { [659, 880, 1174, 1568].forEach(function (f, i) { tone('square', f, f, 0.14, 0.06, i * 0.09); }); } },
     ui: { th: 0.03, f: function () { tone('triangle', 700, 880, 0.04, 0.05); } },
     ui_back: { th: 0.03, f: function () { tone('triangle', 600, 420, 0.06, 0.05); } },
-    phase: { th: 0.4, f: function () { tone('sawtooth', 180, 720, 0.5, 0.1); noise(0.5, 0.15, 300, 2000, 1, 0, 'highpass'); } }
+    phase: { th: 0.4, f: function () { tone('sawtooth', 180, 720, 0.5, 0.1); noise(0.5, 0.15, 300, 2000, 1, 0, 'highpass'); } },
+    /* [v0.7.0 Phase 2] 타격감·전환 Web Audio SFX 보강 (기존 Suno BGM 4곡은 그대로) */
+    hit_heavy: { th: 0.06, f: function () { noise(0.12, 0.16, 2600, 300, 1.1); tone('square', 220, 70, 0.12, 0.09); tone('triangle', 520, 240, 0.06, 0.05, 0.01); } },
+    boss_in: { th: 1.0, f: function () { tone('sawtooth', 58, 44, 1.1, 0.16); tone('square', 116, 92, 0.9, 0.06, 0.1); noise(1.0, 0.16, 120, 900, 1.4, 0, 'highpass'); } },
+    stage_start: { th: 0.5, f: function () { [392, 523, 659, 880].forEach(function (f, i) { tone('triangle', f, f, 0.16, 0.07, i * 0.07); }); noise(0.35, 0.05, 400, 3000, 1, 0, 'highpass'); } }
   };
 
   A.sfx = function (name) {

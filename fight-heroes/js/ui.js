@@ -332,6 +332,7 @@
       segOn('setQuality', s.quality);
       segOn('setAnn', s.announcer ? '1' : '0');
       segOn('setShadow', s.shadows ? '1' : '0');
+      segOn('setShake', s.shake === false ? '0' : '1');
       $('setBgm').value = Math.round(s.bgm * 100); $('setBgmV').textContent = Math.round(s.bgm * 100) + '%';
       $('setSfx').value = Math.round(s.sfx * 100); $('setSfxV').textContent = Math.round(s.sfx * 100) + '%';
       this.syncQuickDiff(s.difficulty);

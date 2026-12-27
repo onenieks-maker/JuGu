@@ -3,7 +3,7 @@
   'use strict';
   var SW = window.SW = window.SW || {};
 
-  SW.VERSION = '0.6.0-200stage-1228';
+  SW.VERSION = '0.7.0-phase2-1228';
   SW.TAU = Math.PI * 2;
   SW.VIEW_H = 100;                 // 화면 세로 = 100 월드 유닛 (가로는 화면 비율에 따라)
   SW.DEG = Math.PI / 180;
@@ -156,7 +156,8 @@
     return {
       v: 1, best: 0, totalScore: 0, runs: 0, kills: 0, bestStage: 0, playSec: 0,
       unlockedShips: ['arc'], clearedStages: [], ranking: [],
-      sfx: true, bgm: true, storySeen: [], lastShip: 'arc', lastStage: 0
+      sfx: true, bgm: true, storySeen: [], lastShip: 'arc', lastStage: 0,
+      quality: 'auto'   /* [v0.7.0 Phase 2] Mini3D 화질: auto | high | medium | low — 기존 세이브에는 없어도 기본 auto 로 호환 */
     };
   };
 
@@ -188,6 +189,7 @@
           }
           if (typeof o.sfx === 'boolean') s.sfx = o.sfx;
           if (typeof o.bgm === 'boolean') s.bgm = o.bgm;
+          if (typeof o.quality === 'string' && ['auto', 'high', 'medium', 'low'].indexOf(o.quality) >= 0) s.quality = o.quality;
           if (Array.isArray(o.storySeen)) {
             /* storySeen: 시청한 스토리(챕터 0~4) 인덱스 — 구버전(스테이지 0~4)과 값 체계가 같다 */
             s.storySeen = o.storySeen.filter(function (x) { return typeof x === 'number' && x >= 0 && x < 5; });
@@ -245,6 +247,13 @@
     return rank + 1; // 1-based, 0이면 순위 밖
   };
 
+  /* ============ Phase 2 · Mini3D 품질 프로파일(High/Medium/Low) ============
+   * DPR 상한 · 파티클 상한은 Mini3D 예산(2.0/1.5/1.0 · 500/250/100)을 따른다. */
+  SW.dprCap = 2.0;
+  SW.particleCap = 500;
+  SW.quality = 'high';
+  SW.QUALITY_LABELS = { auto: '자동', high: '높음', medium: '보통', low: '낮음' };
+
   /* ============ 뷰포트 계측 ============ */
   SW.view = {
     w: 390, h: 844, scale: 8.44, halfW: 23.1, playHalf: 20.6, dpr: 1,
@@ -259,7 +268,7 @@
     v.scale = h / SW.VIEW_H;            // 1 월드 유닛 = scale CSS px
     v.px = v.scale;
     v.halfW = (w / 2) / v.scale;         // 화면 절반 가로 (월드 유닛)
-    v.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    v.dpr = Math.min(window.devicePixelRatio || 1, SW.dprCap || 2);
     var topEl = document.getElementById('hudTop'), botEl = document.getElementById('hudBottom');
     var topPx = topEl ? topEl.getBoundingClientRect().height : 0;
     var botPx = botEl ? botEl.getBoundingClientRect().height : 0;

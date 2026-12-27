@@ -18,7 +18,10 @@
     enemyTpl: {}, wingMeshes: [], shieldMesh: null, shieldRing: null,
     tplCache: {}, envTex: null, pDyn: null, bossDyn: null, wingFx: [],
     droneMeshes: [], droneFx: [], droneStyle: null,
-    fxRoot: null, fxList: [], fxStats: { count: 0, kinds: {} }, cineCam: null
+    fxRoot: null, fxList: [], fxStats: { count: 0, kinds: {} }, cineCam: null,
+    /* [v0.7.0 Phase 2] Mini3D 게임 런타임 연동 상태 */
+    mini: null, quality: 'high', qualityMode: 'auto', qualityEff: 'high', particleCap: 500,
+    cloudLimit: 18, camPunch: null, punchCount: 0, fallbackReason: '', disposeCount: 0
   };
 
   /* ---------------- 머티리얼 / 지오메트리 헬퍼 ---------------- */
@@ -883,6 +886,17 @@
     g.world = new T.Group(); g.scene.add(g.world);
     g.fxRoot = new T.Group(); g.scene.add(g.fxRoot);
 
+    g.ok = true; g.mode = '3d';
+    g.resize();
+    g.setTheme(0);
+    /* [v0.7.0 Phase 2] 공통 Mini3D 게임 런타임(품질 자동·FPS 감시·컨텍스트 복구·2D 폴백 계약)에 부착.
+       Mini3D 가 없을 때(구형 미니앱 등)만 기존 자체 리스너로 폴백한다. */
+    if (!attachMini3D(canvas, r)) bindContextEvents(canvas, r);
+    return true;
+  };
+
+  /* ---- [v0.7.0 Phase 2] Fallback 자체 컨텍스트 리스너 ---- */
+  function bindContextEvents(canvas, r) {
     canvas.addEventListener('webglcontextlost', function (ev) {
       try { ev.preventDefault(); } catch (e) { }
       g.lost = true; g.mode = '2d';
@@ -890,14 +904,93 @@
     }, false);
     canvas.addEventListener('webglcontextrestored', function () {
       g.lost = false;
-      try { g.renderer.resetState && g.renderer.resetState(); } catch (e) { }
+      try { r.resetState && r.resetState(); } catch (e) { }
       if (g.mode === '2d') { g.mode = '3d'; if (SW.on3dRestored) { try { SW.on3dRestored(); } catch (e2) { } } }
     }, false);
+  }
 
-    g.ok = true; g.mode = '3d';
-    g.resize();
-    g.setTheme(0);
-    return true;
+  /* ---- [v0.7.0 Phase 2] Mini3D 품질 프로파일 적용(DPR 상한·구름/별·환경 반사·파티클 예산) ---- */
+  function applyQuality(q, budget) {
+    budget = budget || { dprCap: 2.0, particles: 500 };
+    q = (q === 'low' || q === 'medium' || q === 'high') ? q : 'high';
+    g.quality = q; g.qualityEff = q;
+    SW.quality = q;
+    SW.dprCap = budget.dprCap || 2.0;
+    SW.particleCap = budget.particles || 500;
+    g.particleCap = SW.particleCap;
+    g.cloudLimit = q === 'high' ? 18 : (q === 'medium' ? 12 : 6);
+    for (var i = 0; i < g.clouds.length; i++) g.clouds[i].mesh.visible = i < g.cloudLimit;
+    if (g.stars) g.stars.visible = q !== 'low';
+    try { if (g.scene) g.scene.environment = (q === 'low') ? null : g.envTex; } catch (eEnv) { }
+    try {
+      SW.measure();
+      if (g.renderer) {
+        g.renderer.setPixelRatio(SW.view.dpr);
+        g.renderer.setSize(SW.view.w, SW.view.h, false);
+      }
+      if (g.camera) { g.camera.aspect = SW.view.w / SW.view.h; g.camera.updateProjectionMatrix(); }
+    } catch (e2) { }
+  }
+
+  /* ---- [v0.7.0 Phase 2] Mini3D 부착 ---- */
+  function attachMini3D(canvas, r) {
+    var M = window.Mini3D;
+    if (!M || !M.attach) return false;
+    try {
+      var q0 = (SW.save && SW.save.quality) || 'auto';
+      M.init({ profile: 'game', quality: q0, fallback: '2d' });
+      g.qualityMode = q0;
+      g.mini = M.attach({
+        id: 'skw3d', canvas: canvas, renderer: r, scene: g.scene, camera: g.camera,
+        applyQuality: function (q, budget, reason) { applyQuality(q, budget); g.qualityMode = (M.state && M.state.mode) || 'auto'; },
+        resize: function () { g.resize(); },
+        onContextLost: function () {
+          g.lost = true; g.mode = '2d';
+          if (SW.on3dLost) { try { SW.on3dLost(); } catch (e) { } }
+        },
+        onContextRestored: function () {
+          g.lost = false;
+          try { r.resetState && r.resetState(); } catch (e) { }
+          if (g.mode === '2d') { g.mode = '3d'; if (SW.on3dRestored) { try { SW.on3dRestored(); } catch (e2) { } } }
+          return g.mode === '3d';
+        },
+        restore: function () { return g.mode === '3d'; },
+        fallback: function (reason) {
+          g.lost = true; g.mode = '2d'; g.fallbackReason = String(reason || 'fallback');
+          if (SW.on3dFallback) { try { SW.on3dFallback(g.fallbackReason); } catch (e3) { } }
+        },
+        disposeResources: function () { g.dispose(); }
+      });
+      return true;
+    } catch (e) {
+      g.mini = null;
+      return false;
+    }
+  }
+
+  /* 품질 수동/자동 전환 — UI(btnQual) → 이 경로 */
+  g.setQuality = function (q) {
+    if (!(q === 'auto' || q === 'high' || q === 'medium' || q === 'low')) q = 'auto';
+    g.qualityMode = q;
+    if (window.Mini3D && window.Mini3D.setQuality) return window.Mini3D.setQuality(q);
+    return g.quality;
+  };
+
+  /* 카메라 임팩트 펀치(줌·FOV) — 히트스톱과 함께 큰 격파·보스·피격 순간에만 짧게 */
+  g.punchCam = function (amp, dur) {
+    amp = Math.max(0, +amp || 0.5); dur = Math.max(0.06, +dur || 0.18);
+    if (g.camPunch && g.camPunch.t < g.camPunch.dur * 0.4 && g.camPunch.amp >= amp) return;
+    g.camPunch = { t: 0, dur: dur, amp: amp };
+    g.punchCount = (g.punchCount || 0) + 1;
+  };
+
+  /* 자원 정리(반복 진입·종료 QA) — Mini3D disposeResources 로 호출 */
+  g.dispose = function () {
+    try { g.fxClear(); } catch (e) { }
+    try { clearBg(); } catch (e1) { }
+    try { if (g.renderer) { g.renderer.dispose(); } } catch (e2) { }
+    g.renderer = null; g.scene = null; g.camera = null; g.mini = null;
+    g.ok = false; g.mode = '2d'; g.disposeCount = (g.disposeCount || 0) + 1;
   };
 
   g.fitLayers = function () {
@@ -984,6 +1077,7 @@
       var m2 = new T.Mesh(new T.PlaneGeometry(cw, cw * 0.5), mat2);
       m2.position.set((Math.random() * 2 - 1) * cxr, (Math.random() * 2 - 1) * 125, z);
       g.bgRoot.add(m2);
+      m2.visible = i < (g.cloudLimit || 18);
       g.clouds.push({ mesh: m2, sp: 7 + (z + 72) * 0.34 + Math.random() * 4, sway: 0.5 + Math.random() * 1.5, ph: Math.random() * 6, xr: cxr });
     }
 
@@ -998,6 +1092,7 @@
       pg.setAttribute('position', new T.BufferAttribute(pos, 3));
       var pm = new T.PointsMaterial({ color: 0xffffff, size: 0.6, sizeAttenuation: true, transparent: true, opacity: 0.9, depthWrite: false, fog: false });
       g.stars = new T.Points(pg, pm);
+      g.stars.visible = g.quality !== 'low';
       g.bgRoot.add(g.stars);
     }
   };
@@ -1322,6 +1417,7 @@
     } else { g.camera.position.x = 0; g.camera.position.y = 0; }
     /* --- 초레어 시네마틱 카메라: 줌인 + 3D 틸트(롤) + FOV 펀치 --- */
     if (g.cineCam) {
+      g.camPunch = null;   /* 초레어 시네마틱 카메라가 우선 — 펀치가 남아 fov/줌 복귀를 방해하지 않게 */
       var cc = g.cineCam;
       cc.t += dt;
       var ck = Math.min(1, cc.t / cc.dur);
@@ -1342,10 +1438,24 @@
         g.camera.lookAt(0, 0, 0);
         g.camera.rotation.z += dir * (0.09 + 0.02 * cst) * env;      /* 3D 틸트 */
       }
-    } else if (g.camera.position.z !== g.camDist) {
-      g.camera.position.z = g.camDist;
-      g.camera.rotation.z = 0;
-      g.camera.fov = g.fov; g.camera.updateProjectionMatrix();
+    } else {
+      /* [v0.7.0 Phase 2] 카메라 임팩트 펀치 — 큰 격파·보스·피격 순간 짧게 당겼다 복귀 */
+      var pz = g.camDist, pfov = g.fov;
+      if (g.camPunch) {
+        var cp = g.camPunch; cp.t += dt;
+        var cpk = cp.t / cp.dur;
+        if (cpk >= 1) { g.camPunch = null; }
+        else {
+          var penv = Math.sin(cpk * Math.PI); penv *= penv;
+          pz = g.camDist - Math.min(4.5, cp.amp * 2.4) * penv;
+          pfov = g.fov - Math.min(3.4, cp.amp * 1.5) * penv;
+        }
+      }
+      if (pz !== g.camDist || pfov !== g.fov || g.camera.position.z !== g.camDist || g.camera.fov !== pfov) {
+        g.camera.position.z = pz;
+        g.camera.rotation.z = 0;
+        g.camera.fov = pfov; g.camera.updateProjectionMatrix();
+      }
     }
 
     try { g.renderer.render(g.scene, g.camera); } catch (e3) { }
@@ -1453,6 +1563,7 @@
 
   /* 초레어 시네마틱 카메라 — game.js triggerCinematic → startCineCam(dur, style) */
   g.startCineCam = function (dur, style) {
+    g.camPunch = null;
     g.cineCam = { t: 0, dur: Math.max(0.6, dur || 2.4), style: style || 1 };
     return true;
   };
@@ -1466,16 +1577,30 @@
     if (!g.renderer) return false;
     try {
       var ext = g.renderer.getContext().getExtension('WEBGL_lose_context');
-      if (ext) { ext.loseContext(); return true; }
+      if (ext) { g._lce = ext; ext.loseContext(); return true; }
       g.renderer.forceContextLoss();
       return true;
+    } catch (e) { return false; }
+  };
+  /* QA · 복구: 손실 전에 잡아 둔 WEBGL_lose_context 로 컨텍스트 복구를 요청한다(Mini3D onContextRestored → 3D 재개) */
+  g.restoreContext = function () {
+    try {
+      var ext = g._lce;
+      if (!ext && g.renderer) { try { ext = g.renderer.getContext().getExtension('WEBGL_lose_context'); } catch (e0) { } }
+      if (!ext) return false;
+      g._lce = ext; ext.restoreContext(); return true;
     } catch (e) { return false; }
   };
 
   g.stats = function () {
     var info = g.renderer && g.renderer.info;
+    var mini = null;
+    try { mini = window.Mini3D ? window.Mini3D.getMetrics() : null; } catch (eM) { }
     return {
       mode: g.mode, ok: g.ok, lost: g.lost, theme: g.themeIdx,
+      quality: g.quality, qualityMode: g.qualityMode, qualityEff: g.qualityEff, particleCap: g.particleCap, cloudLimit: g.cloudLimit,
+      punch: g.punchCount || 0, punchActive: !!g.camPunch, fallbackReason: g.fallbackReason || '', disposeCount: g.disposeCount || 0,
+      mini3d: mini,
       calls: info ? info.render.calls : 0, tris: info ? info.render.triangles : 0,
       geos: info && info.memory ? info.memory.geometries : 0, tex: info && info.memory ? info.memory.textures : 0,
       err: g.err

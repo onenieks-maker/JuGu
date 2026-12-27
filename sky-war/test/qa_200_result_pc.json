@@ -6,9 +6,9 @@
  "checks": [
   {
    "vp": "PC",
-   "check": "부팅 · ready · v0.6.0 · 200스테이지",
+   "check": "부팅 · ready · v0.7.0 · 200스테이지",
    "ok": true,
-   "detail": "('0.6.0-200stage-1228', 200, 5)"
+   "detail": "('0.7.0-phase2-1228', 200, 5)"
   },
   {
    "vp": "PC",
@@ -156,15 +156,15 @@
   },
   {
    "vp": "PC",
-   "check": "STAGE 001 적탄 발사: 피해 11 · 탄속 32.4 — dmgMul ×1.200 · spdMul ×1.200 실제 적용",
+   "check": "STAGE 001 적탄 발사: 피해 11 · 탄속 28.8 — dmgMul ×1.200 · spdMul ×1.200 실제 적용",
    "ok": true,
-   "detail": "{'enemy': 'VEX 다트', 'dmg': 11, 'speed': 32.4, 'expSpeed': 32.4, 'expDmg': 11, 'spdMul': 1.2, 'dmgMul': 1.2}"
+   "detail": "{'enemy': 'VEX 와스프', 'dmg': 11, 'speed': 28.8, 'expSpeed': 28.8, 'expDmg': 11, 'spdMul': 1.2, 'dmgMul': 1.2}"
   },
   {
    "vp": "PC",
    "check": "STAGE 001 보스 등장: VEX 가디언 (guard) · HP 1498 · HUD 이름",
    "ok": true,
-   "detail": "({'name': 'VEX 가디언', 'kind': 'guard', 'hp': 1286, 'maxHp': 1498, 'state': 'idle', 'phase': 0, 'dead': False, 'x': 0, 'y': 31.5}, 1498)"
+   "detail": "({'name': 'VEX 가디언', 'kind': 'guard', 'hp': 1273, 'maxHp': 1498, 'state': 'idle', 'phase': 0, 'dead': False, 'x': 9.4, 'y': 32.9}, 1498)"
   },
   {
    "vp": "PC",
@@ -230,7 +230,7 @@
    "vp": "PC",
    "check": "STAGE 050 보스 등장: 타이탄 리바이어던 · 오버로드 I (chapter) · HP 56090 · HUD 이름",
    "ok": true,
-   "detail": "({'name': '타이탄 리바이어던 · 오버로드 I', 'kind': 'chapter', 'hp': 56040, 'maxHp': 56090, 'state': 'idle', 'phase': 0, 'dead': False, 'x': 14.9, 'y': 28.2}, 56090)"
+   "detail": "({'name': '타이탄 리바이어던 · 오버로드 I', 'kind': 'chapter', 'hp': 56020, 'maxHp': 56090, 'state': 'idle', 'phase': 0, 'dead': False, 'x': 14.7, 'y': 28.2}, 56090)"
   },
   {
    "vp": "PC",
@@ -296,7 +296,7 @@
    "vp": "PC",
    "check": "STAGE 100 보스 등장: 타이탄 리바이어던 MK-II · 오버로드 II (chapter) · HP 74175 · HUD 이름",
    "ok": true,
-   "detail": "({'name': '타이탄 리바이어던 MK-II · 오버로드 II', 'kind': 'chapter', 'hp': 73930, 'maxHp': 74175, 'state': 'idle', 'phase': 0, 'dead': False, 'x': 0, 'y': 26.8}, 74175)"
+   "detail": "({'name': '타이탄 리바이어던 MK-II · 오버로드 II', 'kind': 'chapter', 'hp': 73920, 'maxHp': 74175, 'state': 'idle', 'phase': 0, 'dead': False, 'x': 14.9, 'y': 28.2}, 74175)"
   },
   {
    "vp": "PC",
@@ -362,7 +362,7 @@
    "vp": "PC",
    "check": "STAGE 150 보스 등장: 타이탄 리바이어던 MK-III · 오버로드 III (chapter) · HP 96600 · HUD 이름",
    "ok": true,
-   "detail": "({'name': '타이탄 리바이어던 MK-III · 오버로드 III', 'kind': 'chapter', 'hp': 96345, 'maxHp': 96600, 'state': 'idle', 'phase': 0, 'dead': False, 'x': 15.2, 'y': 28.2}, 96600)"
+   "detail": "({'name': '타이탄 리바이어던 MK-III · 오버로드 III', 'kind': 'chapter', 'hp': 96330, 'maxHp': 96600, 'state': 'idle', 'phase': 0, 'dead': False, 'x': 14.8, 'y': 28.2}, 96600)"
   },
   {
    "vp": "PC",
@@ -428,7 +428,7 @@
    "vp": "PC",
    "check": "STAGE 200 보스 등장: 타이탄 리바이어던 MK-IV · 오버로드 IV (chapter) · HP 121900 · HUD 이름",
    "ok": true,
-   "detail": "({'name': '타이탄 리바이어던 MK-IV · 오버로드 IV', 'kind': 'chapter', 'hp': 121590, 'maxHp': 121900, 'state': 'idle', 'phase': 0, 'dead': False, 'x': 0, 'y': 26.8}, 121900)"
+   "detail": "({'name': '타이탄 리바이어던 MK-IV · 오버로드 IV', 'kind': 'chapter', 'hp': 121614, 'maxHp': 121900, 'state': 'idle', 'phase': 0, 'dead': False, 'x': 0, 'y': 26.8}, 121900)"
   },
   {
    "vp": "PC",
@@ -446,7 +446,7 @@
    "vp": "PC",
    "check": "STAGE 200 엔딩: 200개 스테이지 · 20개 전선 정화 문구 · 다음 스테이지 버튼 없음",
    "ok": true,
-   "detail": "ALL CLEAR — FINAL STAGE | 인피니티 전장 정화 |  | INFINITY FRONT IV · ARC-01 |  | S | TOTAL SCORE | 594,416 | KILLS | 26 | TIME | 0:11 | HULL | 100/100 | CLEAR BONUS | +129,000 | RANKING | #1 | DAMAGE | 0 |  "
+   "detail": "ALL CLEAR — FINAL STAGE | 인피니티 전장 정화 |  | INFINITY FRONT IV · ARC-01 |  | S | TOTAL SCORE | 595,216 | KILLS | 26 | TIME | 0:11 | HULL | 100/100 | CLEAR BONUS | +129,000 | RANKING | #1 | DAMAGE | 0 |  "
   },
   {
    "vp": "PC",

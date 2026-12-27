@@ -68,6 +68,7 @@
     this.autoStep = 0; this._perf = { n: 0, acc: 0, bad: 0 };
     this.applyRendererSettings();
     this.resize();
+    this.initMini3D();
     global.addEventListener('resize', function () { Game.resize(); });
     // [v2] WebGL 컨텍스트 손실/복구 핸들러
     this.glStatus = 'ok';
@@ -101,8 +102,33 @@
     });
   };
 
+  /* [Phase 2] 공통 Mini3D 게임 런타임 부착 — FPS·draw·메트릭 표준화 + 컨텍스트 손실/복구·2D 폴백 계약.
+     FIGHT HEROES 고유의 autoStep 품질 조정은 유지하고, Mini3D 에는 현재 품질을 수동 동기화한다. */
+  Game.initMini3D = function () {
+    var self = this;
+    try {
+      var M = global.Mini3D;
+      if (!M || !M.attach || !this.renderer) return false;
+      var qm = { HIGH: 'high', MED: 'medium', LOW: 'low' };
+      M.init({ profile: 'game', quality: qm[this.settings.quality] || 'high', fallback: '2d' });
+      this.mini3d = M.attach({
+        id: 'fight-heroes-3d', canvas: this.canvas, renderer: this.renderer,
+        applyQuality: function () { },
+        fallback: function (reason) {
+          /* 2D 폴백 계약: 기존 컨텍스트 손실 오버레이 + render2d 폴백/안전 타이틀 복귀 경로 유지 */
+          try { if (global.console && console.info) console.info('[FH] Mini3D fallback:', reason); } catch (e0) { }
+          try { self._onGlLost(); } catch (e) { }
+        },
+        disposeResources: function () { }
+      });
+      return true;
+    } catch (e) { this.mini3d = null; return false; }
+  };
+
   Game.applyRendererSettings = function () {
     const q = this.settings.quality;
+    try { FH.Motion = { shake: this.settings.shake !== false }; } catch (eM) { }
+    try { if (this.mini3d && global.Mini3D) global.Mini3D.setQuality({ HIGH: 'high', MED: 'medium', LOW: 'low' }[q] || 'high'); } catch (eQ) { }
     const dpr = global.devicePixelRatio || 1;
     let pr = q === 'HIGH' ? Math.min(dpr, 2) : q === 'MED' ? Math.min(dpr, 1.5) : 1;
     // [v2] 자동 품질 조정 단계(세션 전용, 세이브/설정과 독립) — 저FPS 지속 시 해상도·그림자 단계 하향
@@ -930,6 +956,7 @@
     seg('setQuality', function (v) { self.settings.quality = v; });
     seg('setAnn', function (v) { self.settings.announcer = v === '1'; FH.Audio.setVolumes({ announcer: self.settings.announcer }); });
     seg('setShadow', function (v) { self.settings.shadows = v === '1'; });
+    seg('setShake', function (v) { self.settings.shake = v === '1'; });
     $('setBgm').addEventListener('input', function () {
       self.settings.bgm = Number(this.value) / 100; $('setBgmV').textContent = this.value + '%';
       FH.Audio.setVolumes({ bgm: self.settings.bgm }); FH.Store.saveSettings(self.settings);
@@ -1178,6 +1205,7 @@
       Object.assign(FH.Game.settings, o || {});
       FH.Store.saveSettings(FH.Game.settings); FH.UI.syncSettingsUI(); FH.Game.applyRendererSettings();
     },
+    mini3d: function () { return (global.Mini3D && global.Mini3D.getMetrics ? global.Mini3D.getMetrics() : null); },
     setTouch: function (on) { FH.Game.setTouch(on); },
     place: function (side, x, z) { const b = FH.Game.battle; if (!b) return; const m = b.activeOf(side === 'p' || side === 'player' ? 'player' : 'cpu'); if (m) { m.pos.x = x; m.pos.z = z; } },
     dims: function () { return { w: FH.Game.W, h: FH.Game.H, touch: FH.Game.touchEnabled }; },

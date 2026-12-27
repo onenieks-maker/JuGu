@@ -68,6 +68,7 @@
     drawItems(ctx, G, s, cx, cy);
     drawParticles(ctx, G, s, cx, cy);
     drawFloaters(ctx, G, s, cx, cy);
+    drawSpeedLines(ctx, G, w, h);   /* [v0.7.0 Phase 2] 보스 등장·부스트·필살 중 속도감 */
 
     if (G.slowT > 0) {
       ctx.save();
@@ -80,6 +81,28 @@
     }
     drawFlash(ctx, w, h, G);
   };
+
+  /* [v0.7.0 Phase 2] 속도선 — 보스 등장 연출·부스트·필살기 중 위로 흐르는 스트리크 (Low 품질은 절반) */
+  function drawSpeedLines(ctx, G, w, h) {
+    var p = G.player;
+    if (!p) return;
+    if (!(G.mode === 'bossIn' || p.boostT > 0 || p.ultOn)) return;
+    var t = SW.now() / 1000;
+    var n = (SW.quality === 'low') ? 8 : 16;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.lineCap = 'round';
+    for (var i = 0; i < n; i++) {
+      var x = (((i * 137) % 100) / 100) * w;
+      var len = 34 + ((i * 53) % 70);
+      var sp = 520 + (i % 5) * 110;
+      var y = ((t * sp + i * 173) % (h + 140)) - 70;
+      ctx.strokeStyle = 'rgba(190,225,255,' + (0.14 + (i % 3) * 0.06).toFixed(2) + ')';
+      ctx.lineWidth = 1 + (i % 3) * 0.4;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + len); ctx.stroke();
+    }
+    ctx.restore();
+  }
 
   function drawFlash(ctx, w, h, G) {
     if (!G || !(G.flash > 0.01)) return;

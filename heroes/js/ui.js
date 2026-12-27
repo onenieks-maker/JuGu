@@ -970,6 +970,7 @@
     const vibSupported = (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function');
     html += '<div class="panel"><div class="panel-title"><span>진동 · 조작</span><small>5단계 차등 진동 (일반/강공격/크리티컬/궁극기/보스 처치)</small></div>' +
       '<div class="set-row"><div class="sr-label"><b>진동 (Vibration)</b><small>' + (vibSupported ? '이 기기는 진동을 지원합니다 (navigator.vibrate)' : '이 기기는 진동 미지원 — 화면 흔들림·플래시로 대체됩니다') + '</small></div><button class="switch ' + (s.vibrate !== false ? 'on' : '') + '" id="sw-vib" aria-label="진동"><i></i></button></div>' +
+      '<div class="set-row"><div class="sr-label"><b>카메라 흔들림 (Shake)</b><small>ON: 타격·궁극기·보스 연출 흔들림 · OFF: 흔들림 없이 고정 카메라</small></div><button class="switch ' + (s.shake !== false ? 'on' : '') + '" id="sw-shake" aria-label="카메라 흔들림"><i></i></button></div>' +
       '<div class="set-row"><div class="sr-label"><b>닥터 스트레인지 자동 조준</b><small>ON: 자동으로 적을 조준 · OFF: 바라보는 방향으로 수동 사격</small></div><button class="switch ' + (s.autoAim !== false ? 'on' : '') + '" id="sw-aim" aria-label="자동 조준"><i></i></button></div>' +
       '</div>';
 
@@ -1059,6 +1060,10 @@
       st.settings.vibrate = !(st.settings.vibrate !== false); Save.commit(); sfx('click');
       if (st.settings.vibrate && typeof navigator !== 'undefined' && navigator.vibrate) { try { navigator.vibrate(30); } catch (e) {} }
       renderSettings();
+    });
+    const swShake = body.querySelector('#sw-shake');
+    if (swShake) swShake.addEventListener('click', function () {
+      st.settings.shake = !(st.settings.shake !== false); Save.commit(); sfx('click'); renderSettings();
     });
     const swAim = body.querySelector('#sw-aim');
     if (swAim) swAim.addEventListener('click', function () { st.settings.autoAim = !(st.settings.autoAim !== false); Save.commit(); sfx('click'); renderSettings(); });

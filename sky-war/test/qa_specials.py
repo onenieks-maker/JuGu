@@ -176,7 +176,7 @@ def run_vp(pw, w, h, tag, dsf, touch, pre):
     page.evaluate(HOOKS_JS)
     u = page.evaluate('SW.ui.state()')
     check(tag, '부팅 · 3D 모드 · ready', u['ready'] and u['g3']['mode'] == '3d', u['g3'])
-    check(tag, '버전 · 200스테이지 + 필살기 3종 차별화 + HEROES 진동 계열 ×0.60 빌드(v0.6.0)', page.evaluate('SW.VERSION').startswith('0.6.0'), page.evaluate('SW.VERSION'))
+    check(tag, '버전 · 200스테이지 + 필살기 3종 차별화 + HEROES 진동 계열 ×0.60 빌드(v0.7.0)', page.evaluate('SW.VERSION').startswith('0.7.0'), page.evaluate('SW.VERSION'))
     swp = page.evaluate('SW.HAPTIC_PATTERNS')
     check(tag, '햅틱 — SKY WAR 패턴이 HEROES VIB_PATTERNS(tier0~5) ×0.60 (진동 -40%) · 전술=tier2 · 지원=tier3 · 필살=tier4 · 클리어=tier5',
           bool(HEROES_VIB) and len(HEROES_VIB) == 6 and all(swp.get(k) in VIBS_SCALED for k in ('hit', 'combo', 'tac', 'heavy', 'sup', 'crit', 'ult', 'bossIn', 'clear', 'cinematic', 'damage', 'ready'))
@@ -240,6 +240,7 @@ def run_vp(pw, w, h, tag, dsf, touch, pre):
         page.wait_for_timeout(60)
         sh_before = page.evaluate('SW.debug.state().shield')
         shots_before = page.evaluate('SW.game.G.shots')
+        pre_sup = st(page)   # 전술 EMP/슬로우 잔여 타이머 — 지원이 새로 걸지 않는지 비교하기 위한 기준값
         page.click('#btnSp2')
         page.wait_for_timeout(160)
         s2 = st(page)
@@ -260,9 +261,9 @@ def run_vp(pw, w, h, tag, dsf, touch, pre):
         extra_ok = True
         if ship == 'aegis': extra_ok = s2['guardT'] > 0
         if ship == 'titan': extra_ok = s2['fortT'] > 0
-        check(tag, '[%s] 지원 — 궁극기/전술과 구분 (ultOn=false · empT/slowT 비활성)' % ship,
-              extra_ok and s2['ultOn'] is False and s2['empT'] <= 0.01 and s2['slowT'] <= 0.01,
-              {'ultOn': s2['ultOn'], 'empT': s2['empT'], 'slowT': s2['slowT'], 'guardT': s2['guardT'], 'fortT': s2['fortT']})
+        check(tag, '[%s] 지원 — 궁극기/전술과 구분 (ultOn=false · EMP/슬로우 새로 걸지 않음)' % ship,
+              extra_ok and s2['ultOn'] is False and s2['empT'] <= pre_sup['empT'] + 0.05 and s2['slowT'] <= pre_sup['slowT'] + 0.05,
+              {'ultOn': s2['ultOn'], 'empT': (pre_sup['empT'], s2['empT']), 'slowT': (pre_sup['slowT'], s2['slowT']), 'guardT': s2['guardT'], 'fortT': s2['fortT']})
         if ship == 'arc':
             page.wait_for_timeout(260)
             shot(page, pre + 'spec_sup_arc')

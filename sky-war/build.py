@@ -18,6 +18,7 @@ SRC = os.path.join(ROOT, 'src')
 MEDIA = os.path.join(ROOT, 'media')
 OUT = os.path.join(ROOT, 'index.html')
 THREE = os.path.join(ROOT, 'vendor', 'three.min.js')
+MINI3D = os.path.join(ROOT, '..', 'assets', 'mini3d-runtime.js')  # Phase 2 공통 Mini3D Runtime (JuGu/assets 정본)
 
 # 로드 순서: 상수/유틸 → 데이터 → 아트 → 오디오 → 멀티플레이 어댑터 → 3D → 2D → 게임 → UI
 ORDER = ['core.js', 'data.js', 'art.js', 'audio.js', 'net.js', 'gfx3d.js', 'gfx2d.js', 'game.js', 'ui.js']
@@ -55,9 +56,12 @@ def main():
     tpl = read(os.path.join(SRC, 'template.html'))
     css = read(os.path.join(SRC, 'style.css'))
     three = read(THREE)
+    mini3d = read(MINI3D)
     for token in ('</script',):
         if token in three:
             raise SystemExit('three.min.js 에 %r 가 있어 인라인 불가' % token)
+        if token in mini3d:
+            raise SystemExit('mini3d-runtime.js 에 %r 가 있어 인라인 불가' % token)
     mjs, media_bytes = media_js()
     parts = []
     for name in ORDER:
@@ -67,9 +71,9 @@ def main():
         raise SystemExit('소스에 </script 가 있어 인라인 불가')
 
     html = (tpl.replace('/*__CSS__*/', css).replace('/*__THREE__*/', three)
-               .replace('/*__MEDIA__*/', mjs).replace('/*__SRC__*/', js))
+               .replace('/*__MEDIA__*/', mjs).replace('/*__MINI3D__*/', mini3d).replace('/*__SRC__*/', js))
     # 빌드 검산: 자리표시자가 모두 치환됐는지
-    for leftover in ('/*__CSS__*/', '/*__THREE__*/', '/*__MEDIA__*/', '/*__SRC__*/'):
+    for leftover in ('/*__CSS__*/', '/*__THREE__*/', '/*__MEDIA__*/', '/*__MINI3D__*/', '/*__SRC__*/'):
         if leftover in html:
             raise SystemExit('치환되지 않은 자리표시자: ' + leftover)
 
@@ -77,8 +81,8 @@ def main():
         f.write(html)
     h = hashlib.sha256(html.encode('utf-8')).hexdigest()[:12]
     print('built %s  %.2f MB  sha256:%s' % (os.path.relpath(OUT, ROOT), len(html.encode('utf-8')) / 1048576.0, h))
-    print('  css %.1f KB · three %.1f KB · media %.2f MB · game js %.1f KB' % (
-        len(css) / 1024.0, len(three) / 1024.0, media_bytes / 1048576.0, len(js) / 1024.0))
+    print('  css %.1f KB · three %.1f KB · mini3d %.1f KB · media %.2f MB · game js %.1f KB' % (
+        len(css) / 1024.0, len(three) / 1024.0, len(mini3d) / 1024.0, media_bytes / 1048576.0, len(js) / 1024.0))
     return 0
 
 

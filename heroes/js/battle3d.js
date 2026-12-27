@@ -457,6 +457,8 @@
     if (S.heroRimLight) S.heroRimLight.visible = extra;
     if (S.groundBounce) S.groundBounce.visible = extra;
     try { if (S.scene) { S.scene.environment = extra ? S.envMap : null; } } catch (e) {}
+    S.miniQuality = S.quality;
+    try { if (S.mini3d && global.Mini3D) global.Mini3D.setQuality(S.quality); } catch (eM) { }
     if (S.supported && S.W > 1) resize(S.W, S.H, S.dpr);
     return S.quality;
   }
@@ -667,10 +669,33 @@
       S.supported = true;
       detectQuality();
       applyQuality();
+      attachMini3D();
       return true;
     } catch (e) {
       S.supported = false; return false;
     }
+  }
+
+  /* [Phase 2] 공통 Mini3D 게임 런타임 부착 — FPS·draw·메트릭 표준화 + 컨텍스트 손실/복구·2D 폴백 계약 통일.
+     HEROES 고유의 autoLevel·저소사양 감지 품질 로직은 그대로 유지하고, Mini3D 에는 현재 품질 단계를 수동 동기화한다. */
+  function attachMini3D() {
+    try {
+      const M = global.Mini3D;
+      if (!M || !M.attach || !S.renderer) return false;
+      M.init({ profile: 'game', quality: (S.quality || 'high'), fallback: '2d' });
+      S.mini3d = M.attach({
+        id: 'heroes-battle3d', canvas: S.canvas, renderer: S.renderer, scene: S.scene, camera: S.camera,
+        applyQuality: function (q) { S.miniQuality = q; },
+        fallback: function (reason) {
+          /* 2D 폴백 계약: HEROES 기존 2D 캔버스 폴백으로 전환(빈 화면 금지 · 세이브 유지) */
+          S.contextLost = true; S.supported = false; S.active = false;
+          try { if (global.GameBattle && global.GameBattle._onWebGLContextLost) global.GameBattle._onWebGLContextLost(); } catch (e) { }
+        },
+        disposeResources: function () { try { S.stats.miniDisposed = (S.stats.miniDisposed || 0) + 1; } catch (e) { } }
+      });
+      S.miniQuality = S.quality;
+      return true;
+    } catch (e) { S.mini3d = null; return false; }
   }
 
   function resize(W, H, dpr) {
@@ -2911,6 +2936,8 @@
 
     // 흔들림 (B.cam.shake + 헐크 스텝 + 이벤트) — v4.0에서 강도·회전 흔들림 강화
     let sh = (B.cam.shake || 0) + S.extraShake;
+    /* [Phase 2] 설정 → 카메라 흔들림 OFF (타격·궁극기 연출은 유지, 흔들림만 0) */
+    try { const stShk = global.GameSave && GameSave.state && GameSave.state.settings; if (stShk && stShk.shake === false) sh = 0; } catch (eShk) { }
     S.extraShake = Math.max(0, S.extraShake - dt * 30);
     const hitK = clamp(sh / 34, 0, 1.2);
     cam.pulse += (Math.min(1, hitK) - cam.pulse) * Math.min(1, dt * 14);
@@ -2985,6 +3012,8 @@
       cam: S.camera ? { x: S.camera.position.x, y: S.camera.position.y, z: S.camera.position.z, fov: S.camera.fov, lx: S.cam.lx, ly: S.cam.ly, lz: S.cam.lz, dyn: S.cam.dyn, view: S.cam.view, aspect: S.W / Math.max(1, S.H), pulse: S.cam.pulse || 0 } : null,
       quality: S.quality, userQuality: S.userQuality, qualityEff: S.qualityEff, lowEnd: !!S.lowEnd, autoAdjusted: !!S.autoAdjusted,
       autoReason: S.autoReason || '', autoLevel: S.autoLevel, autoDisabled: !!S.autoDisabled, gpu: S.gpu || '', fps: S.perf.fps || 0,
+      mini3d: (global.Mini3D && global.Mini3D.getMetrics ? global.Mini3D.getMetrics() : null), miniQuality: S.miniQuality || S.quality,
+      shakeOff: !!(global.GameSave && GameSave.state && GameSave.state.settings && GameSave.state.settings.shake === false),
       shadowMap: !!S.shadowsOn, envMap: !!S.envMap, pMax: S.pMax, dpr: S.dpr, pixelRatio: S.renderer ? S.renderer.getPixelRatio() : 1,
       lights: { key: !!S.keyLight, rim: !!S.rimLight, fill: !!S.fillLight, hero: !!S.heroLight, heroRim: !!S.heroRimLight, bounce: !!S.groundBounce },
       motions: S.stats.motions, pools: S.stats.pools, poolSizes: pools, bossMeshes: S.stats.bossMeshes, bossFeatures: S.stats.bossFeatures, bossIntro: !!S.stats.bossIntro,

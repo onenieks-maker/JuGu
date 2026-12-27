@@ -52,6 +52,7 @@
       slowT: 0, shake: 0, flash: 0, speedMul: 0, timeScale: 1, god: false,
       ultWave: 0, ultWaveT: 0, ultShockT: 0, empT: 0, specCast: { tac: 0, sup: 0, ult: 0 },
       tremor: null, calmT: 0, ultBomb: 0, ultBombT: 0, ultSweepT: 0,
+      hitstopT: 0, hitstopN: 0, hitstopLast: 0,   /* [v0.7.0 Phase 2] 히트스톱 */
       nextId: 1
     };
     game.G = G;
@@ -80,6 +81,16 @@
     var rdt = Math.min(0.1, dt);
     /* 미세 진동은 항상 실시간으로 감쇠한다(슬로우모션·시네마틱 중에도 120~180ms 안에 끝) */
     if (G.tremor && G.tremor.t > 0) G.tremor.t = Math.max(0, G.tremor.t - rdt);
+    /* [v0.7.0 Phase 2] 히트스톱 — 타격 임팩트 순간 20~90ms 시뮬레이션 정지(VIBE_SCALE 0.60 진동 원칙과 무관).
+       프레임을 통째로 버리지 않고 히트스톱 시간만큼만 시뮬레이션을 줄이며, EMP/슬로우 타이머는 실시간으로 진행한다. */
+    if (G.hitstopT > 0) {
+      var hs = Math.min(rdt, G.hitstopT);
+      G.hitstopT = Math.max(0, G.hitstopT - hs);
+      if (G.empT > 0) G.empT = Math.max(0, G.empT - hs);
+      if (G.slowT > 0) G.slowT = Math.max(0, G.slowT - hs);
+      rdt -= hs;
+      if (rdt <= 0.0005) return;
+    }
     /* 초레어 시네마틱: 실시간으로 2.4초간 진행하면서 게임 시뮬레이션은 0.45배 슬로우모션 */
     if (G.cine && G.cine.t > 0) { G.cine.t -= Math.min(0.25, dt); ts *= 0.45; if (G.cine.t <= 0) G.cine = null; }
     var rem = rdt * ts;
@@ -333,6 +344,18 @@
     if (haptic !== false && SW.haptic) SW.haptic.micro(kind || 'tac');
   }
 
+  /* [v0.7.0 Phase 2] 히트스톱·카메라 펀치 — 일반 잡몹 연사에는 넣지 않고 큰 격파·보스·피격에만 짧게 */
+  function hitstop(sec) {
+    if (!G) return;
+    sec = SW.clamp(+sec || 0.03, 0.015, 0.09);
+    if (G.hitstopT < sec) G.hitstopT = sec;
+    G.hitstopN = (G.hitstopN || 0) + 1;
+    G.hitstopLast = +sec.toFixed(3);
+  }
+  function camPunch(amp, dur) {
+    if (SW.g3 && SW.g3.punchCam) { try { SW.g3.punchCam(amp, dur); } catch (e) { } }
+  }
+
   /* ============================================================
    *  궁극기
    * ============================================================ */
@@ -353,6 +376,7 @@
     SW.audio.sfx('ult');
     G.flash = Math.max(G.flash, 0.7);
     microVibe(1.92, 200, 'ult');
+    camPunch(0.85, 0.26);
     if (id === 'arc') {
       /* ARC — 초대형 궤도 레이저 스윕: 화면 전체 높이의 거대 빔이 좌우로 쓸어버린다 */
       p.ultDur = 2.8; G.ultSweepT = 0;
@@ -409,6 +433,7 @@
     SW.audio.sfx(slot === 1 ? 'spec_tac' : 'spec_sup');
     G.flash = Math.max(G.flash, slot === 1 ? 0.34 : 0.42);
     microVibe(slot === 1 ? 1.44 : 1.56, slot === 1 ? 150 : 160, slot === 1 ? 'tac' : 'sup');
+    camPunch(slot === 1 ? 0.45 : 0.52, 0.2);
     if (slot === 1) castTactical(sp, p); else castSupport(sp, p);
     floater(p.x, p.y + 6, sp.name, sp.color || '#ffe9a8', 3.0);
     triggerCinematic();
@@ -1141,6 +1166,7 @@
     };
     G.boss = b; G.mode = 'boss'; G.modeT = 0;
     if (SW.g3 && SW.g3.mode === '3d') SW.g3.addBoss(b);
+    SW.audio.sfx('boss_in'); camPunch(0.5, 0.3);
     if (SW.haptic) SW.haptic.event('bossIn', 0);            /* HEROES 보스 등장 vibrate(4) 계열 */
     if (SW.hooks.onBossStart) SW.hooks.onBossStart(bd);
   }
@@ -1288,6 +1314,7 @@
       b.phase = 1; b.enraged = true; b.atkIdx = 0; b.state = 'idle'; b.idleT = 1.0;
       if (b.beam) { removeBeam(b.beam); b.beam = null; }
       G.flash = Math.max(G.flash, 0.75); G.shake = Math.max(G.shake, 2.0);
+      hitstop(0.09); camPunch(0.95, 0.24);
       SW.audio.sfx('phase');
       if (SW.haptic) SW.haptic.event('clear', 0);           /* HEROES 페이즈 전환 vibrate(5) 계열 */
       clearBullets(true);
@@ -1306,6 +1333,7 @@
     SW.audio.sfx('explode_boss');
     if (SW.haptic) SW.haptic.event('clear', 0);             /* HEROES 보스 처치 vibrate(5) 계열 */
     G.shake = 4; G.flash = 0.9;
+    hitstop(0.09); camPunch(1.0, 0.3);
     for (var di = 0; di < 16; di++) {
       (function (ii) {
         later(0.05 + ii * 0.09, function () {
@@ -1347,7 +1375,7 @@
       b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
       if (b.kind === 'missile' || b.kind === 'rocket') {
         b.trailT = (b.trailT || 0) - dt;
-        if (b.trailT <= 0 && G.parts.length < 500) {
+        if (b.trailT <= 0 && G.parts.length < (SW.particleCap || 500)) {
           b.trailT = 0.035;
           G.parts.push({ kind: 'trail', x: b.x - b.vx * 0.01, y: b.y - b.vy * 0.01, vx: 0, vy: -4, life: 0.3, max: 0.3, size: b.r * (b.kind === 'rocket' ? 1.15 : 0.8), color: b.kind === 'rocket' ? '#ff8a3c' : '#ffd166' });
         }
@@ -1436,6 +1464,12 @@
     addUlt(e.def.score >= 500 ? 9 : 5);
     explodeFx(e.x, e.y, e.def.r * 0.75 + 1.2, [e.def.glow, e.def.color, '#ffd27a']);
     SW.audio.sfx(e.def.r > 3 ? 'explode_b' : 'explode_s');
+    /* [v0.7.0 Phase 2] 중형 이상 격파 — 히트스톱 + 카메라 펀치 + 강타 SFX */
+    if (e.def.r >= 1.9 || (e.def.score || 0) >= 300) {
+      hitstop(0.03 + Math.min(0.03, e.def.r * 0.005));
+      camPunch(Math.min(0.7, 0.22 + e.def.r * 0.06), 0.15);
+      SW.audio.sfx('hit_heavy');
+    }
     if (!(G.calmT > 0)) G.shake = Math.min(2.6, G.shake + (e.def.r > 3 ? 0.7 : 0.15));
     if (Math.random() < (e.def.drop || 0) * ((G.stage && G.stage.dropMul) || 1)) spawnItem(e.x, e.y, pickItemKind());
     floater(e.x, e.y + 1.5, '+' + sc, '#ffe9a8', 2.5);
@@ -1493,6 +1527,7 @@
       clearBulletsRadius(p.x, p.y, 10);
       floater(p.x, p.y + 5, 'SHIELD BREAK', '#5fd8ff', 3.0);
       G.shake = Math.max(G.shake, 1.2);
+      hitstop(0.03);
       if (SW.haptic) SW.haptic.event('heavy');
       return;
     }
@@ -1501,6 +1536,7 @@
     dmg = Math.max(1, Math.round(dmg));
     p.hp -= dmg; p.inv = 1.5; G.dmgTaken += dmg;
     G.shake = Math.min(4, G.shake + 1.3); G.flash = Math.max(G.flash, 0.3);
+    hitstop(0.045); camPunch(0.6, 0.2);
     SW.audio.sfx('damage');
     if (SW.haptic) SW.haptic.event('damage');            /* HEROES 피격 vibrate(1,60) 계열 */
     explodeFx(p.x, p.y, 0.9, ['#ff5c7a', '#ffb14a']);
@@ -1520,11 +1556,11 @@
   }
 
   function sparkAt(x, y, color) {
-    if (G.parts.length > 520) return;
+    if (G.parts.length > ((SW.particleCap || 500) + 20)) return;
     G.parts.push({ kind: 'flare', x: x, y: y, vx: 0, vy: 0, life: 0.16, max: 0.16, size: 0.7, color: color || '#ffe6a0' });
   }
   function hitSpark(x, y, color) {
-    if (G.parts.length > 520) return;
+    if (G.parts.length > ((SW.particleCap || 500) + 20)) return;
     G.parts.push({ kind: 'flare', x: x, y: y, vx: 0, vy: 0, life: 0.14, max: 0.14, size: 0.6, color: color || '#ffe6a0' });
     for (var i = 0; i < 2; i++) {
       var a = SW.rand(0, TAU), sp = SW.rand(6, 16);
@@ -1534,7 +1570,7 @@
 
   function explodeFx(x, y, size, colors) {
     colors = colors || ['#ffd27a', '#ff7a45', '#ffffff'];
-    if (G.parts.length > 640) return;
+    if (G.parts.length > ((SW.particleCap || 500) + 140)) return;
     G.parts.push({ kind: 'flare', x: x, y: y, vx: 0, vy: 0, life: 0.3, max: 0.3, size: size * 2.4, color: colors[0] });
     G.parts.push({ kind: 'ring', x: x, y: y, vx: 0, vy: 0, life: 0.4, max: 0.4, size: size * 0.55, grow: size * 2.2, color: colors[1] || colors[0] });
     var n = Math.min(26, 8 + size * 5);
@@ -1730,6 +1766,7 @@
         ult: +p.ult.toFixed(1), ultOn: p.ultOn, ultT: +p.ultT.toFixed(2), ultBomb: G.ultBomb || 0, ultWave: G.ultWave || 0,
         shake: +G.shake.toFixed(3), calmT: +G.calmT.toFixed(2),
         tremor: G.tremor ? { t: +G.tremor.t.toFixed(3), dur: G.tremor.dur, amp: G.tremor.amp, kind: G.tremor.kind } : null,
+        hitstopT: +(G.hitstopT || 0).toFixed(3), hitstopN: G.hitstopN || 0, hitstopLast: G.hitstopLast || 0,
         sp1: +p.sp1.toFixed(2), sp2: +p.sp2.toFixed(2), sp1Max: p.sp1Max, sp2Max: p.sp2Max,
         boostT: +p.boostT.toFixed(2), guardT: +p.guardT.toFixed(2), fortT: +p.fortT.toFixed(2), empT: +G.empT.toFixed(2),
         boostSpd: +(p.boostSpd || 1), boostRate: +(p.boostRate || 1), specCast: { tac: G.specCast.tac, sup: G.specCast.sup, ult: G.specCast.ult },

@@ -1,4 +1,4 @@
-# HEROES: SKY WAR — v0.6.0 (아케이드 슈팅 · **200스테이지** 20전선 × 10 · 5구간 순차 난이도 · 난이도 +20% · 진동 -40%(HEROES 계열 ×0.60) · 필살기 3종 차별화 🔺 · 초레어 3D 시네마틱 · 멀티 어댑터 · 5단계 Suno BGM)
+# HEROES: SKY WAR — v0.7.0 (Phase 2: 공통 Mini3D 게임 런타임 · 화질 자동/High/Med/Low · 히트스톱·카메라 펀치 · **200스테이지** 20전선 × 10 · 5구간 순차 난이도 · 진동 -40%(HEROES 계열 ×0.60) · 필살기 3종 차별화 🔺 · 초레어 3D 시네마틱 · 멀티 어댑터 · 5단계 Suno BGM)
 
 1942/1943 스타일의 **종스크롤 아케이드 슈팅**. `JuGu` 저장소 안에서 **독립 폴더**(`tmp/JuGu/sky-war/`)로만 작업한다.
 (`heroes/` · `jg-tube/` · `jg-beat/` · `index.html`(대문)은 건드리지 않는다)
@@ -403,3 +403,13 @@ python3 qa.py pc|mo|themes|fallback  # 1~2단계 흐름 QA (200스테이지 UI·
   - 실측 draw calls: MO 보스전 66 · 적 7종 동시 94 · PC 보스전 103 / 적 동시 132 · PC 타이틀 41 (이전 30~50 → 모델 고도화 후에도 100 내외 유지)
 - 테스트 환경은 GPU 없는 소프트웨어 렌더(swiftshader)라 FPS 수치는 참고용. 실제 기기 GPU에서 60FPS 목표.
 - `AudioContext encountered an error...` 콘솔 메시지는 헤드리스 무음 환경 특성으로 QA에서 제외한다.
+
+
+## Phase 2 업그레이드 (v0.7.0, 2026-12-28)
+
+- **공통 Mini3D 게임 런타임**(`../assets/mini3d-runtime.js`, 빌드 시 인라인 · `profile:'game'`): `Mini3D.attach`로 기존 3D 렌더러에 부착해 FPS·draw call·삼각형·컨텍스트를 표준 메트릭(`SW.ui.state().mini3d`)으로 계측. 소프트웨어/저사양 기기 자동 Low.
+- **화질 자동/수동**: 타이틀 `품질 자동` 버튼 = 자동 → 높음 → 보통 → 낮음 순환(`save.quality` 저장 · 기존 세이브엔 없으면 자동). DPR 상한 2.0/1.5/1.0 · 파티클 상한 500/250/100 · 구름 18/12/6 · 별·환경 반사 Low 비활성.
+- **FPS 자동 가드(Mini3D)**: 45fps 미만 3연속 → 1단계 하향, 30fps 미만 2연속 → Low. Low에서도 30fps 미만 지속 시 경고 후 2D 폴백 계약(1.6초 복구 대기 → 실패 시 `gfx2d` 전체 2D). 수동 화질 선택 시 자동 잠금.
+- **컨텍스트 복구**: `webglcontextlost` → 즉시 2D 전환 + Mini3D 1.6초 복구 대기 → `webglcontextrestored` 시 3D 재개(`SW.g3.restoreContext()`), 실패 시 2D 대체 화면 유지(플레이·세이브 100% 유지).
+- **타격감**: 중형 이상 격파(히트스톱 30~60ms+카메라 펀치+`hit_heavy` SFX) · 보스 페이즈/처치(90ms+펀치) · 피격(45ms+펀치) · 필살기/전술/지원 발동 카메라 펀치 · 보스 등장 `boss_in` SFX · 출격 `stage_start` SFX · 보스 등장/부스트/필살 중 속도선. **VIBE_SCALE=0.60 미세진동 원칙·햅틱 패턴·필살기 3종·200스테이지·3프로필 세이브 그대로 보존.**
+- **검증**: `qa_v4` 143/143(PC·MO 각) · `qa_specials` 184/184 · `qa_200` 158/158 · `qa_upgrade` 132/132 · `tools/ci/qa_phase2.py` SKY WAR 항목 전부 PASS · `verify_site.py` PASS 253.
