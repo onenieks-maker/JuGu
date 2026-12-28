@@ -510,7 +510,7 @@
         UI.closeModal();
         UI.toast('신규 영웅 4종(헐크 · 닥터 스트레인지 · 비전 · 닥터 둠)이 합류했습니다!', 'ok');
       });
-    });
+    }, { noHistory: true });
     setTimeout(function () { sfx('achievement'); }, 400);
     return true;
   };

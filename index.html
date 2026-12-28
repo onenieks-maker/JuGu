@@ -133,6 +133,7 @@
   .bgm-track { display: inline-flex; align-items: center; white-space: nowrap; }
   .bgm-song { display: inline-block; }
   .bgm-dup { display: none; }
+  .bgm-short { display: none; }
   .bgm-state {
     flex: none;
     padding: 4px 6px; border-radius: 999px;
@@ -314,7 +315,7 @@
   }
   .footer-sub {
     margin: 0 0 7px;
-    font-size: 0.6rem; font-weight: 700;
+    font-size: 0.69rem; font-weight: 700;
     letter-spacing: 0.36em; text-indent: 0.36em;
     color: rgba(236,199,140,0.80);
     text-transform: uppercase;
@@ -350,18 +351,15 @@
     .wrap { padding: 18px 14px calc(30px + env(safe-area-inset-bottom)); }
     .head { margin-bottom: 14px; gap: 10px; }
     .head h1 { font-size: 1.3rem; }
-    .bgm-toggle { height: 34px; padding: 0 7px 0 5px; font-size: 0.68rem; gap: 6px; max-width: min(calc(100vw - 262px), 300px); }
-    .bgm-viz { width: 25px; height: 22px; padding: 4px 4px 3px; border-radius: 8px; }
-    .bgm-note { font-size: 0.72rem; right: -2px; top: -4px; }
+    /* [2026-12-29 Phase A] 모바일 BGM 칩: 터치 최소 44px + 짧은 곡명 표시(잘림/마퀴 제거) */
+    .bgm-toggle { height: 44px; padding: 0 10px 0 6px; font-size: 0.75rem; gap: 6px; max-width: min(calc(100vw - 200px), 240px); }
+    .bgm-viz { width: 28px; height: 26px; padding: 4px 4px 3px; border-radius: 9px; }
+    .bgm-note { font-size: 0.75rem; right: -2px; top: -4px; }
     .bgm-state { display: none; }
-    .bgm-title {
-      flex: 1 1 auto;
-      -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 7px, #000 calc(100% - 14px), transparent 100%);
-      mask-image: linear-gradient(90deg, transparent 0, #000 7px, #000 calc(100% - 14px), transparent 100%);
-    }
-    .bgm-dup { display: inline-block; }
-    .bgm-song { padding-right: 28px; }
-    .bgm-track { animation: bgmTicker 8.5s linear infinite; will-change: transform; }
+    .bgm-title { flex: 1 1 auto; display: block; }
+    .bgm-track { display: none; }
+    .bgm-dup { display: none; }
+    .bgm-short { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .folders { gap: 6px; }
     .folder-tab {
       gap: 7px;
@@ -381,7 +379,7 @@
     .txt > span { font-size: clamp(0.72rem, 3.3vw, 0.83rem); letter-spacing: -0.01em; margin-top: 1px; }
     .site-footer { margin-top: 24px; }
     .footer-rule { margin-bottom: 15px; }
-    .footer-sub { font-size: 0.56rem; letter-spacing: 0.32em; text-indent: 0.32em; }
+    .footer-sub { font-size: 0.7rem; letter-spacing: 0.32em; text-indent: 0.32em; }
     .footer-copy { font-size: 0.72rem; letter-spacing: 0.09em; text-indent: 0.09em; }
   }
   @media (min-width: 721px) and (max-width: 780px) {
@@ -396,9 +394,9 @@
   @media (max-width: 380px) {
     .head { gap: 8px; }
     .head h1 { font-size: 1.16rem; }
-    .bgm-toggle { height: 32px; padding: 0 6px 0 4px; font-size: 0.64rem; gap: 5px; max-width: calc(100vw - 234px); }
-    .bgm-viz { width: 23px; height: 20px; padding: 3px; gap: 1.5px; }
-    .bgm-note { font-size: 0.64rem; top: -3px; right: -1px; }
+    .bgm-toggle { height: 44px; padding: 0 8px 0 5px; font-size: 0.75rem; gap: 5px; max-width: min(calc(100vw - 190px), 220px); }
+    .bgm-viz { width: 26px; height: 24px; padding: 3px; gap: 1.5px; }
+    .bgm-note { font-size: 0.72rem; top: -3px; right: -1px; }
     .head-txt p { font-size: 0.7rem; }
     .folders { gap: 5px; }
     .folder-tab { padding: 10px 6px 11px; gap: 6px; min-height: 94px; border-radius: 16px; }
@@ -800,6 +798,7 @@
           <span class="bgm-song">JuGu - Still funny (이러지도 저러지도)</span>
           <span class="bgm-song bgm-dup" aria-hidden="true">JuGu - Still funny (이러지도 저러지도)</span>
         </span>
+        <span class="bgm-short">Still funny</span>
       </span>
       <span class="bgm-state" aria-hidden="true">ON</span>
     </button>
@@ -939,8 +938,8 @@
 
   /* [v7.5] 대문 BGM 2곡 랜덤 재생 플레이리스트 — 작업공간에 이미 있는 음원을 그대로 참조 */
   var TRACKS = [
-    { src: './jg-beat/media/t5_01_still_funny.mp3', title: 'JuGu - Still funny (이러지도 저러지도)' },
-    { src: './heroes/assets/music/main.mp3',        title: 'JuGu - G beat No title' }
+    { src: './jg-beat/media/t5_01_still_funny.mp3', title: 'JuGu - Still funny (이러지도 저러지도)', short: 'Still funny' },
+    { src: './heroes/assets/music/main.mp3',        title: 'JuGu - G beat No title', short: 'G beat No title' }
   ];
   var trackIdx = -1;      /* 현재 재생 중인 곡 인덱스 (-1 = 아직 선택 전) */
   var started = false;    /* 이번 방문에서 랜덤 곡 선택을 마쳤는지 */
@@ -957,11 +956,13 @@
 
   var stateEl = toggle.querySelector('.bgm-state');
   var songEls = toggle.querySelectorAll('.bgm-song');
+  var shortEl = toggle.querySelector('.bgm-short');
 
   function applyTrackTitle() {
     if (trackIdx < 0) return;
     var t = TRACKS[trackIdx].title;
     for (var i = 0; i < songEls.length; i++) songEls[i].textContent = t;
+    if (shortEl) shortEl.textContent = TRACKS[trackIdx].short || t;
     toggle.setAttribute('title', '대문 배경음악 ' + t + ' 켜기 / 끄기');
   }
 

@@ -49,7 +49,7 @@
     }
   };
 
-  UI.openModal = function (inner, onMount) {
+  UI.openModal = function (inner, onMount, opts) {
     const root = $('modal-root');
     root.innerHTML = '<div class="modal-backdrop" data-close></div><div class="modal-box" role="dialog" aria-modal="true">' + inner + '</div>';
     root.classList.add('open');
@@ -58,8 +58,12 @@
     root.querySelectorAll('[data-modal-close]').forEach(function (b) {
       b.addEventListener('click', function () { UI.closeModal(); sfx('back'); });
     });
-    const hs = histState();
-    if (!hs || !hs.modal) histPush({ hv: 1, screen: UI.screen, modal: true });
+    /* [2026-12-29 Phase A] opts.noHistory: 자동으로 열리는 안내 모달(예: 첫 실행 환영)은
+       히스토리 엔트리를 쌓지 않는다 — 포털→앱 진입 후 뒤로 1회에 바로 포털로 복귀. */
+    if (!(opts && opts.noHistory)) {
+      const hs = histState();
+      if (!hs || !hs.modal) histPush({ hv: 1, screen: UI.screen, modal: true });
+    }
     if (onMount) onMount(root.querySelector('.modal-box'));
   };
 

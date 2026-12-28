@@ -103,17 +103,27 @@
   };
 
   /* [Phase 2] 공통 Mini3D 게임 런타임 부착 — FPS·draw·메트릭 표준화 + 컨텍스트 손실/복구·2D 폴백 계약.
-     FIGHT HEROES 고유의 autoStep 품질 조정은 유지하고, Mini3D 에는 현재 품질을 수동 동기화한다. */
+     FIGHT HEROES 고유의 autoStep 품질 조정은 유지하고, Mini3D 에는 현재 품질을 수동 동기화한다.
+     [2026-12-29 Phase A · P2-07] 사용자 설정이 기본 HIGH 인 경우 Mini3D 는 'auto' 로 두어
+     저사양(모바일·소프트웨어 GL·저코어)에서 자동 low 로 시작하고, Mini3D 자동 하향 이벤트를
+     앱 autoStep(DPR·그림자) 과 연동한다. */
   Game.initMini3D = function () {
     var self = this;
     try {
       var M = global.Mini3D;
       if (!M || !M.attach || !this.renderer) return false;
       var qm = { HIGH: 'high', MED: 'medium', LOW: 'low' };
-      M.init({ profile: 'game', quality: qm[this.settings.quality] || 'high', fallback: '2d' });
+      var q0 = this.settings.quality === 'HIGH' ? 'auto' : (qm[this.settings.quality] || 'auto');
+      M.init({ profile: 'game', quality: q0, fallback: '2d' });
       this.mini3d = M.attach({
         id: 'fight-heroes-3d', canvas: this.canvas, renderer: this.renderer,
-        applyQuality: function () { },
+        applyQuality: function (q) {
+          /* Mini3D 자동 하향(high→medium→low) → 앱 autoStep(1: DPR·노출, 2: 그림자 OFF·DPR 1) 동기화 */
+          try {
+            var want = q === 'low' ? 2 : (q === 'medium' ? 1 : 0);
+            if (want > self.autoStep) { self.autoStep = want; self.applyRendererSettings(); self.resize(); }
+          } catch (eQ0) { }
+        },
         fallback: function (reason) {
           /* 2D 폴백 계약: 기존 컨텍스트 손실 오버레이 + render2d 폴백/안전 타이틀 복귀 경로 유지 */
           try { if (global.console && console.info) console.info('[FH] Mini3D fallback:', reason); } catch (e0) { }
@@ -128,7 +138,12 @@
   Game.applyRendererSettings = function () {
     const q = this.settings.quality;
     try { FH.Motion = { shake: this.settings.shake !== false }; } catch (eM) { }
-    try { if (this.mini3d && global.Mini3D) global.Mini3D.setQuality({ HIGH: 'high', MED: 'medium', LOW: 'low' }[q] || 'high'); } catch (eQ) { }
+    try {
+      if (this.mini3d && global.Mini3D) {
+        /* HIGH(기본) = auto 유지(자동 하향 허용), MED/LOW = 사용자가 고른 품질로 고정 */
+        global.Mini3D.setQuality(q === 'HIGH' ? 'auto' : ({ HIGH: 'high', MED: 'medium', LOW: 'low' }[q] || 'auto'));
+      }
+    } catch (eQ) { }
     const dpr = global.devicePixelRatio || 1;
     let pr = q === 'HIGH' ? Math.min(dpr, 2) : q === 'MED' ? Math.min(dpr, 1.5) : 1;
     // [v2] 자동 품질 조정 단계(세션 전용, 세이브/설정과 독립) — 저FPS 지속 시 해상도·그림자 단계 하향
