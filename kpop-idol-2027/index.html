@@ -1655,6 +1655,56 @@ h1, h2, h3, p { margin: 0; }
 .season-goal-block .li-main small { display: block; font-size: 11px; color: var(--muted); line-height: 1.4; }
 .season-goal-block .line-items b.muted { color: var(--muted); font-size: 12px; }
 
+/* ============================================================
+ * 13 · 스테이지 배경 영상 (K.stagebg) — 시트 상단 스테이지 히어로 밴드
+ *   · 무음 루프 <video> · pointer-events:none (UI/조작 비간섭)
+ *   · 로딩 실패 시 .is-fallback → 포스터 정적 배경
+ * ============================================================ */
+.sheet-hero-slot { flex: none; }
+.sheet-hero-slot:empty { display: none; }
+.sheet-hero-slot:not(:empty) { padding: 10px 12px 0; }
+.stage-hero {
+  position: relative; height: 104px; border-radius: 16px; overflow: hidden;
+  background: #0b0b11 center / cover no-repeat;
+  border: 1px solid color-mix(in srgb, var(--sh-accent, var(--accent)) 42%, var(--line-2));
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  pointer-events: none; -webkit-user-select: none; user-select: none;
+}
+.stage-hero-video {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; display: block; pointer-events: none;
+}
+.stage-hero.is-fallback .stage-hero-video { display: none; }
+.stage-hero-shade {
+  position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, rgba(7, 7, 10, 0.72) 0%, rgba(7, 7, 10, 0.12) 55%, rgba(7, 7, 10, 0.42) 100%);
+}
+.stage-hero-cap {
+  position: absolute; left: 12px; right: 12px; bottom: 10px;
+  display: flex; flex-direction: column; gap: 2px; pointer-events: none;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+}
+.stage-hero-cap .sh-kicker {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-family: var(--font-num); font-size: 11px; font-weight: 700; letter-spacing: 0.18em;
+  color: var(--sh-accent, var(--accent));
+}
+.sh-rec { width: 7px; height: 7px; border-radius: 50%; background: #ff3b5c; box-shadow: 0 0 8px #ff3b5c; animation: shRec 1.6s ease-in-out infinite; }
+.stage-hero-cap .sh-title { font-size: 17px; font-weight: 800; letter-spacing: -0.01em; }
+.stage-hero-tag {
+  position: absolute; top: 8px; right: 10px; font-size: 11px; font-weight: 700; letter-spacing: 0.04em;
+  padding: 2px 8px; border-radius: 999px; color: #fff;
+  background: rgba(12, 10, 16, 0.6);
+  border: 1px solid color-mix(in srgb, var(--sh-accent, var(--accent)) 45%, rgba(255, 255, 255, 0.2));
+  backdrop-filter: blur(6px);
+}
+@keyframes shRec { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+@media (min-width: 860px) {
+  .sheet-hero-slot:not(:empty) { padding: 12px 14px 0; }
+  .stage-hero { height: 132px; border-radius: 18px; }
+  .stage-hero-cap .sh-title { font-size: 19px; }
+}
+
 </style>
 </head>
 <body>
@@ -1789,6 +1839,7 @@ h1, h2, h3, p { margin: 0; }
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
       </header>
+      <div id="sheet-hero-slot" class="sheet-hero-slot"></div>
       <div class="sheet-body" id="sheet-body"></div>
     </section>
   </div>
@@ -11223,6 +11274,232 @@ h1, h2, h3, p { margin: 0; }
   if (document.documentElement.classList.contains('ready')) boot();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 0); });
   window.addEventListener('load', function () { if (!G._booted) boot(); });
+})();
+
+/* ==== 13-stagebg.js ==== */
+/* ============================================================
+ * K-POP IDOL SUCCESS 2027 — 13 · 스테이지 배경 영상 (STAGE BACKGROUND FILMS 6종)
+ * ------------------------------------------------------------
+ *  · Suno Visuals(H3 Move · 16:9 · 5초)로 만든 스테이지별 시네마틱 배경 영상
+ *  · 패널/서브 화면(스테이지)에 들어가면 시트 상단 「스테이지 히어로 밴드」에서
+ *    무음 · 자동 · 반복 재생 (muted · loop · playsinline · 5초 루프)
+ *  · 다른 스테이지로 이동하면 이전 영상은 즉시 정지 + src 해제(pause → removeAttribute → load)
+ *  · 로딩 실패 · 자동재생 차단 시 포스터(정적 이미지)로 자동 폴백 (data-state="fallback")
+ *  · 모달(이벤트 영상 시네마 등)이 열리면 일시정지 · 닫히면 재생 재개 · 탭 숨김 시 정지
+ *  · prefers-reduced-motion: reduce → 영상 대신 포스터 정적 배경
+ *  · UI/조작 비간섭: pointer-events:none · 밴드 위에 터치 요소 없음 · DOM 재렌더 시 영상 재시작 없음
+ *  · 파일 경로는 번들/오프라인(data URI 치환) 호환을 위해 전체 경로 문자열로 표기
+ * ============================================================ */
+(function () {
+  'use strict';
+  var K = (window.KPOP = window.KPOP || {});
+  var U = K.util;
+  var UI = K.ui;
+  var SB = (K.stagebg = {});
+  var esc = U.esc;
+
+  /* ---------- 스테이지 6종 (Suno Visuals · H3 Move · 5s 루프) ---------- */
+  var LIST = {
+    practice: {
+      file: 'assets/video/stage-practice.mp4', poster: 'assets/video/stage-practice.jpg',
+      en: 'PRACTICE ROOM', label: '연습실', accent: '#FF2D6F'
+    },
+    debut: {
+      file: 'assets/video/stage-debut.mp4', poster: 'assets/video/stage-debut.jpg',
+      en: 'DEBUT SHOWCASE', label: '데뷔 쇼케이스', accent: '#FF4D8D'
+    },
+    comeback: {
+      file: 'assets/video/stage-comeback.mp4', poster: 'assets/video/stage-comeback.jpg',
+      en: 'COMEBACK LIVE', label: '컴백 라이브', accent: '#B26BFF'
+    },
+    fan: {
+      file: 'assets/video/stage-fan.mp4', poster: 'assets/video/stage-fan.jpg',
+      en: 'FAN COMMUNITY', label: '팬 커뮤니티', accent: '#FF7EB3'
+    },
+    tour: {
+      file: 'assets/video/stage-tour.mp4', poster: 'assets/video/stage-tour.jpg',
+      en: 'WORLD TOUR', label: '월드 투어', accent: '#5B8DEF'
+    },
+    awards: {
+      file: 'assets/video/stage-awards.mp4', poster: 'assets/video/stage-awards.jpg',
+      en: 'AWARDS', label: '연말 시상식', accent: '#FFB020'
+    }
+  };
+  SB.LIST = LIST;
+  SB.ORDER = ['practice', 'debut', 'comeback', 'fan', 'tour', 'awards'];
+
+  /* 지금 배포에 포함된 영상 (2026-12-29 — Suno 다운로드 월 한도 소진으로 연습실·데뷔 2종 먼저 배포.
+     나머지 4종(comeback·fan·tour·awards)은 2027-01-06 다운로드 리셋 후 파일을 추가하고 LIVE 에 넣으면 자동 활성) */
+  var LIVE = { practice: 1, debut: 1 };
+  SB.LIVE = LIVE;
+  SB.isLive = function (sid) { return !!(LIVE[sid] && LIST[sid]); };
+
+  /* ---------- 화면 → 스테이지 매핑 (실제 구현된 패널·서브만) ---------- */
+  var SUB_MAP = {
+    audition: 'practice', trainee: 'practice', train: 'practice',
+    debut: 'debut',
+    albumNew: 'comeback', album: 'comeback', rivals: 'comeback',
+    group: 'fan', fanCustom: 'fan', specialUnit: 'fan',
+    city: 'tour',
+    season: 'awards', films: 'awards'
+  };
+  var PANEL_MAP = { trainees: 'practice', idols: 'debut', albums: 'comeback', concerts: 'tour' };
+  SB.SUB_MAP = SUB_MAP;
+  SB.PANEL_MAP = PANEL_MAP;
+
+  SB.stageFor = function (panel, sub) {
+    var sid = null;
+    if (sub && sub.type && SUB_MAP[sub.type]) sid = SUB_MAP[sub.type];
+    else if (panel && PANEL_MAP[panel]) sid = PANEL_MAP[panel];
+    /* 아직 영상 파일이 없는 스테이지는 히어로를 띄우지 않고 기존 정적 배경 그대로 (2027-01-06 리셋 후 LIVE 추가) */
+    return (sid && LIVE[sid]) ? sid : null;
+  };
+
+  /* ---------- 현재 재생 상태 ---------- */
+  var cur = null;            /* { sid, hero, video } */
+  SB._cur = function () { return cur; };
+  SB.activeId = function () { return cur ? cur.sid : null; };
+
+  function reduced() {
+    try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+    catch (e) { return false; }
+  }
+  SB.reduced = reduced;
+
+  /* ---------- 정지 + 메모리 해제 ---------- */
+  function release() {
+    if (!cur) return;
+    try { if (cur.video) { cur.video.pause(); cur.video.removeAttribute('src'); cur.video.load(); } } catch (e) {}
+    cur = null;
+  }
+  SB.release = release;
+
+  /* ---------- 정적 포스터 폴백 ---------- */
+  function fallback(hero, video, meta) {
+    if (!hero) return;
+    try { if (video) { video.pause(); } } catch (e) {}
+    hero.classList.add('is-fallback');
+    hero.setAttribute('data-state', 'fallback');
+    if (meta && meta.poster) hero.style.backgroundImage = 'url("' + meta.poster + '")';
+  }
+
+  /* ---------- 스테이지 히어로 밴드 HTML ---------- */
+  SB.heroHtml = function (sid) {
+    var m = LIST[sid];
+    if (!m) return '';
+    return '<div class="stage-hero" data-stage="' + sid + '" data-state="loading" style="--sh-accent:' + m.accent + '">' +
+        '<video class="stage-hero-video" muted loop playsinline webkit-playsinline preload="metadata" poster="' + m.poster + '" aria-hidden="true" tabindex="-1"></video>' +
+        '<div class="stage-hero-shade" aria-hidden="true"></div>' +
+        '<div class="stage-hero-cap">' +
+          '<span class="sh-kicker"><i class="sh-rec" aria-hidden="true"></i>' + esc(m.en) + '</span>' +
+          '<span class="sh-title">' + esc(m.label) + '</span>' +
+        '</div>' +
+        '<span class="stage-hero-tag" aria-hidden="true">🎬 STAGE</span>' +
+      '</div>';
+  };
+
+  /* ---------- 스테이지 진입/전환 동기화 ---------- */
+  SB.sync = function (sid) {
+    var slot = document.getElementById('sheet-hero-slot');
+    if (!slot) return;
+    if (!sid || !LIST[sid]) {
+      if (cur) { release(); slot.innerHTML = ''; }
+      return;
+    }
+    if (cur && cur.sid === sid) {
+      /* 같은 스테이지 — 재렌더로 영상이 끊기지 않게 그대로 유지 */
+      return;
+    }
+    release();
+    slot.innerHTML = SB.heroHtml(sid);
+    var hero = slot.querySelector('.stage-hero');
+    var v = slot.querySelector('.stage-hero-video');
+    if (!hero || !v) return;
+    var meta = LIST[sid];
+    cur = { sid: sid, hero: hero, video: v };
+
+    if (reduced()) { fallback(hero, v, meta); return; }
+
+    try {
+      v.muted = true;
+      v.defaultMuted = true;
+      v.loop = true;
+      v.playsInline = true;
+      v.setAttribute('playsinline', '');
+      v.setAttribute('webkit-playsinline', '');
+      v.preload = 'auto';
+      v.poster = meta.poster;
+      v.src = meta.file;
+    } catch (e) {}
+
+    v.addEventListener('error', function () { fallback(hero, v, meta); });
+    v.addEventListener('playing', function () {
+      hero.classList.remove('is-fallback');
+      hero.setAttribute('data-state', 'playing');
+    });
+    v.addEventListener('pause', function () {
+      if (hero.getAttribute('data-state') === 'playing') hero.setAttribute('data-state', 'paused');
+    });
+    /* 자동재생 차단(NotAllowedError) → 포스터 정적 폴백 */
+    function tryPlay() {
+      if (!cur || cur.sid !== sid) return;
+      try {
+        var p = v.play();
+        if (p && p.then) {
+          p.then(function () { /* playing 이벤트가 상태를 갱신 */ })
+            .catch(function () { if (cur && cur.sid === sid && hero.getAttribute('data-state') !== 'playing') fallback(hero, v, meta); });
+        }
+      } catch (e2) {}
+    }
+    tryPlay();
+  };
+
+  /* ---------- 모달 열림 시 일시정지 · 닫힘 시 재개 ---------- */
+  SB.onModalChange = function () {
+    if (!cur || !cur.video) return;
+    var modalOpen = !!(UI.modalStack && UI.modalStack.length);
+    var v = cur.video;
+    if (modalOpen) {
+      try { v.pause(); } catch (e) {}
+    } else if (!reduced() && cur.hero.getAttribute('data-state') !== 'fallback') {
+      try {
+        var p = v.play();
+        if (p && p.catch) p.catch(function () {});
+      } catch (e2) {}
+    }
+  };
+
+  /* ---------- 문서 가시성: 탭 숨김 시 정지, 복귀 시 재개 ---------- */
+  function onVisibility() {
+    if (!cur || !cur.video) return;
+    if (document.hidden) { try { cur.video.pause(); } catch (e) {} }
+    else if (!UI.modalStack || !UI.modalStack.length) SB.onModalChange();
+  }
+  if (document.addEventListener) document.addEventListener('visibilitychange', onVisibility);
+
+  /* ---------- UI 훅: renderSheet / closeSheet / renderModal ---------- */
+  var origRenderSheet = UI.renderSheet;
+  UI.renderSheet = function () {
+    var r = origRenderSheet.apply(this, arguments);
+    var sid = null;
+    if (K.state && K.state.S && UI.screen === 'game' && UI.panel) sid = SB.stageFor(UI.panel, UI.sub);
+    SB.sync(sid);
+    return r;
+  };
+
+  var origCloseSheet = UI.closeSheet;
+  UI.closeSheet = function () {
+    var r = origCloseSheet.apply(this, arguments);
+    SB.sync(null);
+    return r;
+  };
+
+  var origRenderModal = UI.renderModal;
+  UI.renderModal = function () {
+    var r = origRenderModal.apply(this, arguments);
+    SB.onModalChange();
+    return r;
+  };
 })();
 
 </script>
