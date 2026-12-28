@@ -3,7 +3,7 @@
   'use strict';
   var SW = window.SW = window.SW || {};
 
-  SW.VERSION = '0.7.0-phase2-1228';
+  SW.VERSION = '0.8.0-balance-boss-1229';
   SW.TAU = Math.PI * 2;
   SW.VIEW_H = 100;                 // 화면 세로 = 100 월드 유닛 (가로는 화면 비율에 따라)
   SW.DEG = Math.PI / 180;

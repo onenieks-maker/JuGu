@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""HEROES: SKY WAR — v0.6.0 QA (200스테이지 · 20전선 × 10 · 5구간 · 필살기 3종 🔺 원형 버튼 · 초레어 5% 시네마틱 · 멀티 어댑터 · 뒤로가기)
+"""HEROES: SKY WAR — v0.8.0 QA (200스테이지 · 20전선 × 10 · 5구간 · 필살기 3종 🔺 원형 버튼 · 초레어 5% 시네마틱 · 멀티 어댑터 · 뒤로가기)
   사용: python3 qa_v4.py [all|pc|mo]
   검증(PC 1280×800 · MO 390×844):
    A. 타이틀 · MULTIPLAYER(준비 중 · 미리보기 · 실서버 미연결 안내) 카드/미리보기 모달 · 어댑터 구조
@@ -293,10 +293,9 @@ def run_flow(pw, w, h, tag, dsf, touch, pre):
                  en0: arr[0].enemyTotal, en1: arr[arr.length - 1].enemyTotal, hp0: arr[0].hpMul, hp1: arr[arr.length - 1].hpMul };
       });
       const D = SW.DIFF_SCALE, near = (a, b) => Math.abs(a - b) < 1e-2;
-      const scaleV052 = near(D, 1.2) && near(S[0].hpMul, 1.0 * D) && near(S[49].hpMul, (1 + 49 * 0.07 + 1.1) * D)
-        && near(S[0].spdMul, D) && near(S[49].spdMul, (1 + 49 * 0.006) * D)
-        && near(S[0].rateMul, 1 / D) && near(S[49].rateMul, 1 / ((1 + 49 * 0.007) * D))
-        && near(S[0].dmgMul, D) && near(S[49].dmgMul, (1 + 49 * 0.004) * D);
+      /* [v0.8.0] DIFF_SCALE=1.20 유지 · 1스테이지 앵커는 v0.5.2 값 그대로 (1.20 / 1.20 / 0.8333 / 1.20) */
+      const scaleV052 = near(D, 1.2) && near(S[0].hpMul, 1.0 * D) && near(S[0].spdMul, D)
+        && near(S[0].rateMul, 1 / D, 1e-3) && near(S[0].dmgMul, D);
       const A = [0, 49, 99, 149, 199];
       return {
         n, hpMono, spdMono, rateMono, dmgMono, mvMono, dropMono, lenMono, bonusMono, waveMon, enemyMon, enemyStrict, waveSorted, waveInRange, byKind,
@@ -310,14 +309,14 @@ def run_flow(pw, w, h, tag, dsf, touch, pre):
         bossHp: A.map(i => S[i].boss.hp)
       };
     }""")
-    check(tag, '난이도: 적 HP 배율 200단계 매 단계 단조 증가 (%.2f → %.2f → %.2f → %.3f)' % (d['hp0'], d['hp49'], d['hp99'], d['hp199']),
-          d['hpMono'] and abs(d['hp0'] - 1.2) < 1e-6 and abs(d['hp49'] - 6.636) < 2e-3 and abs(d['hp99'] - 9.0) < 0.02 and abs(d['hp149'] - 11.4) < 0.02 and abs(d['hp199'] - 13.5) < 0.02, (d['hp0'], d['hp49'], d['hp99'], d['hp149'], d['hp199']))
-    check(tag, '난이도: 적 탄속 배율 매 단계 단조 증가 (%.2f → %.3f → %.2f)' % (d['spd0'], d['spd49'], d['spd199']), d['spdMono'] and abs(d['spd0'] - 1.2) < 1e-6 and d['spd199'] >= 1.88, (d['spd0'], d['spd49'], d['spd199']))
-    check(tag, '난이도: 적 이동 배율 매 단계 단조 증가 (%.2f → %.3f)' % (d['mv0'], d['mv199']), d['mvMono'] and abs(d['mv0'] - 1.0) < 1e-6 and d['mv199'] >= 1.42, (d['mv0'], d['mv199']))
-    check(tag, '난이도: 적 사격 간격 매 단계 단조 감소(더 자주 쏨 · %.4f → %.4f → %.3f)' % (d['rate0'], d['rate49'], d['rate199']), d['rateMono'] and abs(d['rate49'] - 0.6205) < 2e-3 and abs(d['rate199'] - 0.50) < 0.01, (d['rate0'], d['rate49'], d['rate199']))
-    check(tag, '난이도: 적 피해 배율 매 단계 단조 증가 (%.2f → %.3f → %.2f)' % (d['dmg0'], d['dmg49'], d['dmg199']), d['dmgMono'] and d['dmg199'] >= 1.8, (d['dmg0'], d['dmg49'], d['dmg199']))
+    check(tag, '난이도: 적 HP 배율 200단계 매 단계 단조 증가 (%.2f → %.2f → %.2f → %.3f → %.2f)' % (d['hp0'], d['hp49'], d['hp99'], d['hp149'], d['hp199']),
+          d['hpMono'] and abs(d['hp0'] - 1.2) < 1e-6 and abs(d['hp49'] - 4.45) < 2e-3 and abs(d['hp99'] - 5.8) < 0.02 and abs(d['hp149'] - 6.75) < 0.02 and abs(d['hp199'] - 7.6) < 0.02, (d['hp0'], d['hp49'], d['hp99'], d['hp149'], d['hp199']))
+    check(tag, '난이도: 적 탄속 배율 매 단계 단조 증가 (%.2f → %.3f → %.2f)' % (d['spd0'], d['spd49'], d['spd199']), d['spdMono'] and abs(d['spd0'] - 1.2) < 1e-6 and abs(d['spd199'] - 1.78) < 0.01, (d['spd0'], d['spd49'], d['spd199']))
+    check(tag, '난이도: 적 이동 배율 매 단계 단조 증가 (%.2f → %.3f)' % (d['mv0'], d['mv199']), d['mvMono'] and abs(d['mv0'] - 1.0) < 1e-6 and abs(d['mv199'] - 1.33) < 0.01, (d['mv0'], d['mv199']))
+    check(tag, '난이도: 적 사격 간격 매 단계 단조 감소(더 자주 쏨 · %.4f → %.4f → %.3f)' % (d['rate0'], d['rate49'], d['rate199']), d['rateMono'] and abs(d['rate49'] - 0.645) < 2e-3 and abs(d['rate199'] - 0.515) < 0.01, (d['rate0'], d['rate49'], d['rate199']))
+    check(tag, '난이도: 적 피해 배율 매 단계 단조 증가 (%.2f → %.3f → %.2f)' % (d['dmg0'], d['dmg49'], d['dmg199']), d['dmgMono'] and abs(d['dmg199'] - 1.6) < 0.01, (d['dmg0'], d['dmg49'], d['dmg199']))
     check(tag, '보상 스케일링: 클리어 보너스·아이템 드롭 배율 매 단계 증가 (%.2f → %.2f배)' % (d['drop0'], d['drop199']), d['bonusMono'] and d['dropMono'] and d['bonus'][0] == 1750 and d['bonus'][1] == 27675 and d['bonus'][4] >= 120000, (d['bonus'], d['drop0'], d['drop199']))
-    check(tag, '난이도 v0.5.2 +20%%: SW.DIFF_SCALE=%.2f · 1·50스테이지 앵커가 v0.5.2 스케일(×1.20)과 일치' % d['diff'], bool(d['scaleV052']), (d['diff'], d['hp0'], d['spd0'], d['rate0'], d['dmg0']))
+    check(tag, '난이도 v0.5.2 +20%% 유지: SW.DIFF_SCALE=%.2f · 1스테이지 앵커가 v0.5.2 스케일(×1.20)과 일치' % d['diff'], bool(d['scaleV052']), (d['diff'], d['hp0'], d['spd0'], d['rate0'], d['dmg0']))
     check(tag, '웨이브 시간 정렬 · 스테이지 길이 범위 내', d['waveSorted'] and d['waveInRange'])
     check(tag, '스테이지 길이·웨이브 수·적 수 1→50→100→150→200 단조 증가', d['lenMono'] and d['waveMon'] and d['enemyMon'] and all(d['len'][i] < d['len'][i+1] for i in range(4)) and all(d['w'][i] <= d['w'][i+1] for i in range(4)) and all(d['en'][i] < d['en'][i+1] for i in range(4)),
           {'len': d['len'], 'waves': d['w'], 'enemy': d['en']})
@@ -325,8 +324,8 @@ def run_flow(pw, w, h, tag, dsf, touch, pre):
     check(tag, '구간별 보스 비율 상승 (입문 20%% → 마스터 60%%)', [b['ratio'] for b in d['bands']] == [0.2, 0.3, 0.4, 0.5, 0.6] and [b['from'] for b in d['bands']] == [1, 21, 51, 101, 151] and [b['to'] for b in d['bands']] == [20, 50, 100, 150, 200],
           [(b['id'], b['from'], b['to'], b['ratio']) for b in d['bands']])
     check(tag, '보스 종류별 HP·점수 단조 증가 (수호기 112 · 정예 43 · 중간 25 · 챕터 20)', all(v['hpOk'] and v['scOk'] for v in d['byKind'].values()) and d['byKind']['chapter']['n'] == 20 and d['byKind']['mid']['n'] == 25 and d['byKind']['elite']['n'] == 43, d['byKind'])
-    check(tag, '챕터 보스 HP 20단계 단조 증가 (10→200 · 8,611 → 121,900)', all(d['bossHpChain'][i] < d['bossHpChain'][i+1] for i in range(19)) and d['bossHpChain'][0] == 8611 and d['bossHpChain'][-1] == 121900 and all(d['bossScChain'][i] < d['bossScChain'][i+1] for i in range(19)), d['bossHpChain'])
-    check(tag, '마일스톤 보스(50·100·150·200) HP > 직전 스테이지 · 격파 점수 상승', all(m['hp'] > m['prev'] for m in d['mile']) and d['mile'][0]['hp'] == 56090 and d['mile'][3]['hp'] >= 120000, d['mile'])
+    check(tag, '챕터 보스 HP 20단계 단조 증가 (10→200 · 8,970 → 63,480)', all(d['bossHpChain'][i] < d['bossHpChain'][i+1] for i in range(19)) and d['bossHpChain'][0] == 8970 and d['bossHpChain'][-1] == 63480 and all(d['bossScChain'][i] < d['bossScChain'][i+1] for i in range(19)), d['bossHpChain'])
+    check(tag, '마일스톤 보스(50·100·150·200) HP > 직전 스테이지 · 격파 점수 상승', all(m['hp'] > m['prev'] for m in d['mile']) and d['mile'][0]['hp'] == 33144 and d['mile'][3]['hp'] == 63480, d['mile'])
     check(tag, '중간보스 HP > 직전 수호기 (25개 전부)', bool(d['midAbovePrev']), '')
     CIN_NAMES = page.evaluate('Object.keys(SW.CINEMATICS).reduce((o,k)=>{o[k]=SW.CINEMATICS[k].map(c=>c.id);return o;},{})')
     check(tag, '초레어 시네마틱 데이터: 5기 × 2종 = 10종', sum(len(v) for v in CIN_NAMES.values()) == 10 and all(len(v) == 2 for v in CIN_NAMES.values()), CIN_NAMES)

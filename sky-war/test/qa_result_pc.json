@@ -1,5 +1,5 @@
 {
- "when": "2026-12-28 06:23:28",
+ "when": "2026-12-29 07:04:53",
  "mode": "pc",
  "pass": 67,
  "total": 67,
@@ -21,7 +21,7 @@
    "vp": "PC",
    "check": "Three.js 3D 모드",
    "ok": true,
-   "detail": "{'mode': '3d', 'ok': True, 'lost': False, 'theme': 0, 'calls': 35, 'tris': 1876, 'geos': 41, 'tex': 7, 'err': ''}"
+   "detail": "{'mode': '3d', 'ok': True, 'lost': False, 'theme': 0, 'quality': 'low', 'qualityMode': 'auto', 'qualityEff': 'low', 'particleCap': 100, 'cloudLimit': 6, 'punch': 0, 'punchActive': False, 'fallbackReason': '', 'disposeCount': 0, 'mini3d': {'version': '1.0.0', 'profile': 'game', 'quality': 'low', 'qua"
   },
   {
    "vp": "PC",
@@ -117,7 +117,7 @@
    "vp": "PC",
    "check": "자동 연사 (탄환 생성)",
    "ok": true,
-   "detail": "21"
+   "detail": "19"
   },
   {
    "vp": "PC",
@@ -159,7 +159,7 @@
    "vp": "PC",
    "check": "키보드 ← 이동",
    "ok": true,
-   "detail": "(8.75, -27.8)"
+   "detail": "(8.75, -16.05)"
   },
   {
    "vp": "PC",
@@ -171,13 +171,13 @@
    "vp": "PC",
    "check": "리사이즈 후 플레이어 클램프",
    "ok": true,
-   "detail": "(-27.8, 3.87, {'w': 800, 'h': 620, 'scale': 6.2, 'playHalf': 30, 'topU': 15.81, 'botU': 11.61, 'minY': -34.79, 'maxY': 30.19})"
+   "detail": "(-16.05, -3.35, {'w': 800, 'h': 620, 'scale': 6.2, 'playHalf': 30, 'topU': 15.81, 'botU': 11.61, 'minY': -34.79, 'maxY': 30.19})"
   },
   {
    "vp": "PC",
    "check": "적 격파 · 점수 획득",
    "ok": true,
-   "detail": "(19, 2460)"
+   "detail": "(21, 2640)"
   },
   {
    "vp": "PC",
@@ -201,13 +201,13 @@
    "vp": "PC",
    "check": "G 아이템 → 윙맨 편대",
    "ok": true,
-   "detail": "27.5"
+   "detail": "27.6"
   },
   {
    "vp": "PC",
    "check": "U 아이템 → 궁극 게이지 증가",
    "ok": true,
-   "detail": "(15, 75)"
+   "detail": "(5, 60)"
   },
   {
    "vp": "PC",
@@ -231,7 +231,7 @@
    "vp": "PC",
    "check": "궁극기 발동 (ULT 버튼)",
    "ok": true,
-   "detail": "(True, 2.2)"
+   "detail": "(True, 2.32)"
   },
   {
    "vp": "PC",
@@ -243,7 +243,7 @@
    "vp": "PC",
    "check": "보스 등장",
    "ok": true,
-   "detail": "{'name': 'VEX 가디언', 'kind': 'guard', 'hp': 751, 'maxHp': 1498, 'state': 'idle', 'phase': 0, 'dead': False, 'x': 9.6, 'y': 32.9}"
+   "detail": "{'name': 'VEX 가디언', 'kind': 'guard', 'model': 'guard0', 'motion': 'weave', 'hp': 1026, 'maxHp': 1560, 'state': 'idle', 'phase': 0, 'dead': False, 'x': 9.9, 'y': 32.9}"
   },
   {
    "vp": "PC",
@@ -255,19 +255,19 @@
    "vp": "PC",
    "check": "보스 HP 바 이름",
    "ok": true,
-   "detail": "PHASE 2 · VEX 가디언"
+   "detail": "VEX 가디언"
   },
   {
    "vp": "PC",
    "check": "보스 탄막 발사",
    "ok": true,
-   "detail": "12"
+   "detail": "3"
   },
   {
    "vp": "PC",
    "check": "보스 PHASE 2 전환",
    "ok": true,
-   "detail": "{'name': 'VEX 가디언', 'kind': 'guard', 'hp': 0, 'maxHp': 1498, 'state': 'attack', 'phase': 1, 'dead': True, 'x': 3.9, 'y': 27.8}"
+   "detail": "{'name': 'VEX 가디언', 'kind': 'guard', 'model': 'guard0', 'motion': 'weave', 'hp': 599, 'maxHp': 1560, 'state': 'attack', 'phase': 1, 'dead': False, 'x': -1.6, 'y': 30}"
   },
   {
    "vp": "PC",
@@ -285,7 +285,7 @@
    "vp": "PC",
    "check": "저장: 클리어 기록·해금·베스트",
    "ok": true,
-   "detail": "{'best': 20510, 'totalScore': 20510, 'unlockedShips': ['arc', 'aegis'], 'clearedStages': [0], 'runs': 1, 'bgm': True, 'sfx': True, 'storySeen': [0], 'bestStage': 1, 'lastStage': 0}"
+   "detail": "{'best': 19130, 'totalScore': 19130, 'unlockedShips': ['arc', 'aegis'], 'clearedStages': [0], 'runs': 1, 'bgm': True, 'sfx': True, 'storySeen': [0], 'bestStage': 1, 'lastStage': 0}"
   },
   {
    "vp": "PC",
@@ -303,7 +303,7 @@
    "vp": "PC",
    "check": "같은 전선(메트로 · 테마 0) STAGE 02 유지",
    "ok": true,
-   "detail": "{'mode': '3d', 'ok': True, 'lost': False, 'theme': 0, 'calls': 58, 'tris': 4078, 'geos': 106, 'tex': 7, 'err': ''}"
+   "detail": "{'mode': '3d', 'ok': True, 'lost': False, 'theme': 0, 'quality': 'low', 'qualityMode': 'auto', 'qualityEff': 'low', 'particleCap': 100, 'cloudLimit': 6, 'punch': 26, 'punchActive': False, 'fallbackReason': '', 'disposeCount': 0, 'mini3d': {'version': '1.0.0', 'profile': 'game', 'quality': 'low', 'qu"
   },
   {
    "vp": "PC",
@@ -321,7 +321,7 @@
    "vp": "PC",
    "check": "일시정지 중 시간 정지",
    "ok": true,
-   "detail": "(4.92, 4.92)"
+   "detail": "(4.8, 4.8)"
   },
   {
    "vp": "PC",
@@ -369,7 +369,7 @@
    "vp": "PC",
    "check": "타이틀 BEST 갱신",
    "ok": true,
-   "detail": "20,510"
+   "detail": "19,130"
   },
   {
    "vp": "PC",

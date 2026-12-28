@@ -1193,9 +1193,23 @@
       return;
     }
     var ph = SW.view.playHalf;
-    var rangeX = Math.max(3, Math.min(ph - b.rx * 0.6 - 3, b.rx + 2));
-    b.x = Math.sin(b.t * 0.55) * rangeX;
-    b.y = b.ty + Math.sin(b.t * 0.8) * 1.5;
+    var rangeX = Math.max(3, Math.min(ph - b.rx * 0.72 - 2.4, b.rx + 2));
+    /* [v0.8.0] 보스 기체별 3D 비행 모션 — 모델 아키타입(def.motion)과 조화 */
+    var mot = (b.def && b.def.motion) || 'weave';
+    if (mot === 'figure8') {
+      b.x = Math.sin(b.t * 0.62) * rangeX; b.y = b.ty + Math.sin(b.t * 1.24) * 2.4;
+    } else if (mot === 'strafe') {
+      b.x = Math.sin(b.t * 0.78) * rangeX; b.y = b.ty + Math.sin(b.t * 1.6) * 1.0;
+    } else if (mot === 'lunge') {
+      b.x = Math.sin(b.t * 0.5) * rangeX * 0.72;
+      b.y = b.ty + Math.sin(b.t * 0.85) * 1.6 - Math.pow(Math.max(0, Math.sin(b.t * 0.42)), 6) * 5.0;
+    } else if (mot === 'hover') {
+      b.x = Math.sin(b.t * 0.34) * rangeX * 0.55; b.y = b.ty + Math.sin(b.t * 1.15) * 2.4;
+    } else if (mot === 'orbit') {
+      b.x = Math.cos(b.t * 0.42) * rangeX; b.y = b.ty + Math.sin(b.t * 0.84) * 1.8;
+    } else { /* weave */
+      b.x = Math.sin(b.t * 0.55) * rangeX; b.y = b.ty + Math.sin(b.t * 0.8) * 1.5;
+    }
 
     if (b.state === 'idle') {
       b.idleT -= dt;
@@ -1270,6 +1284,28 @@
             }
           }
           break;
+        case 'twin': /* [v0.8.0] 트윈 터렛 — 좌우 포탑에서 플레이어를 향해 두 줄기 동시 사격 */
+          if (b.aT <= 0) {
+            b.aT = a.interval * mul;
+            var aimT = Math.atan2(G.player.y - by, G.player.x - b.x);
+            var tff = { n: a.n, arc: a.spread, speed: a.speed, dmg: a.dmg, r: a.r, color: a.color };
+            fanFire(b.x - (a.offset || 5), by, aimT, tff);
+            fanFire(b.x + (a.offset || 5), by, aimT, tff);
+            SW.audio.sfx('shot_aux');
+          }
+          break;
+        case 'missiles': /* [v0.8.0] 미사일 포드 — 좌우 포드에서 곡사로 발사되는 유도 미사일 */
+          if (b.aT <= 0) {
+            b.aT = a.interval * mul;
+            var baseM = Math.atan2(G.player.y - b.y, G.player.x - b.x);
+            var offM = a.offset || 7;
+            for (var mi = 0; mi < a.n; mi++) {
+              var sd = (mi % 2) ? 1 : -1;
+              eb(b.x + sd * offM, by, baseM + sd * 0.62, a.speed, a.dmg, a.r, a.color, 'orbH', { homing: a.homing, life: 8 });
+            }
+            SW.audio.sfx('missile');
+          }
+          break;
         case 'summon':
           if (b.aT <= 0) {
             b.aT = 999;
@@ -1319,6 +1355,8 @@
       if (SW.haptic) SW.haptic.event('clear', 0);           /* HEROES 페이즈 전환 vibrate(5) 계열 */
       clearBullets(true);
       floater(b.x, b.y - b.ry - 5, 'PHASE 2 — ENRAGED', '#ff5c7a', 4.2);
+      fx3('ring', { x: b.x, y: b.y, r0: 2, r1: Math.max(b.rx, b.ry) * 2.1, dur: 0.85, color: 0xff5c7a });
+      fx3('flash', { x: b.x, y: b.y, r: Math.max(b.rx, b.ry) * 0.9, dur: 0.45, color: 0xffffff });
       if (SW.hooks.onBossPhase) SW.hooks.onBossPhase(b);
     }
   }
@@ -1334,11 +1372,16 @@
     if (SW.haptic) SW.haptic.event('clear', 0);             /* HEROES 보스 처치 vibrate(5) 계열 */
     G.shake = 4; G.flash = 0.9;
     hitstop(0.09); camPunch(1.0, 0.3);
+    /* [v0.8.0] 보스 모델별 격파 3D 이펙트 — 기체 발광색(glow)으로 대형 충격파 링 + 섬광 */
+    var fxCol = hexOf((b.def && b.def.glow) || '#ffd166');
+    fx3('ring', { x: b.x, y: b.y, r0: 2, r1: Math.max(b.rx, b.ry) * 2.6, dur: 1.05, color: fxCol });
+    fx3('flash', { x: b.x, y: b.y, r: Math.max(b.rx, b.ry) * 1.05, dur: 0.55, color: 0xffffff });
     for (var di = 0; di < 16; di++) {
       (function (ii) {
         later(0.05 + ii * 0.09, function () {
           var bx = b.x + SW.rand(-b.rx, b.rx), by2 = b.y + SW.rand(-b.ry, b.ry);
           explodeFx(bx, by2, SW.rand(1.6, 3.6), ['#ffd27a', '#ff7a45', '#ffffff']);
+          if (ii % 4 === 0) fx3('ring', { x: bx, y: by2, r0: 0.8, r1: 5 + ii * 0.45, dur: 0.55, color: fxCol });
           if (ii % 3 === 0) SW.audio.sfx('explode_b');
           G.shake = Math.max(G.shake, 1.6);
         });
@@ -1533,6 +1576,9 @@
     }
     if (G.ship.id === 'titan') dmg *= 0.85;
     if (p.fortT > 0) dmg *= 0.35;
+    /* [v0.8.0] 단발 피해 상한 — 함체의 28% (최소 1). 고스테이지 빔·직격이라도 원샷·2발 격추는 없다 */
+    var dmgCap = Math.max(1, Math.round(p.maxHp * (SW.DMG_CAP_PCT || 0.28)));
+    if (dmg > dmgCap) dmg = dmgCap;
     dmg = Math.max(1, Math.round(dmg));
     p.hp -= dmg; p.inv = 1.5; G.dmgTaken += dmg;
     G.shake = Math.min(4, G.shake + 1.3); G.flash = Math.max(G.flash, 0.3);
@@ -1774,7 +1820,7 @@
         beams: G.beams.length, chains: G.chains.length, shocks: G.shocks.length,
         px: +p.x.toFixed(2), py: +p.y.toFixed(2), bank: +p.bank.toFixed(2),
         enemies: G.enemies.length, ebullets: G.ebullets.length, pbullets: G.pbullets.length, items: G.items.length, parts: G.parts.length,
-        boss: G.boss ? { name: G.boss.name, kind: G.boss.def ? G.boss.def.kind : '', hp: Math.round(G.boss.hp), maxHp: G.boss.maxHp, state: G.boss.state, phase: G.boss.phase, dead: G.boss.dead, x: +G.boss.x.toFixed(1), y: +G.boss.y.toFixed(1) } : null,
+        boss: G.boss ? { name: G.boss.name, kind: G.boss.def ? G.boss.def.kind : '', model: G.boss.def ? (G.boss.def.model || '') : '', motion: G.boss.def ? (G.boss.def.motion || '') : '', hp: Math.round(G.boss.hp), maxHp: G.boss.maxHp, state: G.boss.state, phase: G.boss.phase, dead: G.boss.dead, x: +G.boss.x.toFixed(1), y: +G.boss.y.toFixed(1) } : null,
         waveIdx: G.waveIdx, waves: G.waves.length, slowT: +G.slowT.toFixed(2), god: G.god,
         stage: { no: G.stage.no, band: G.stage.bandId, bandName: G.stage.bandName, hpMul: G.stage.hpMul, spdMul: G.stage.spdMul, rateMul: G.stage.rateMul,
                  dmgMul: G.stage.dmgMul, mvMul: G.stage.mvMul, dropMul: G.stage.dropMul, length: G.stage.length, waveCount: G.stage.waveCount,

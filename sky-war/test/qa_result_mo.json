@@ -1,5 +1,5 @@
 {
- "when": "2026-12-28 06:25:17",
+ "when": "2026-12-29 07:06:04",
  "mode": "mo",
  "pass": 65,
  "total": 65,
@@ -21,7 +21,7 @@
    "vp": "MO",
    "check": "Three.js 3D 모드",
    "ok": true,
-   "detail": "{'mode': '3d', 'ok': True, 'lost': False, 'theme': 0, 'calls': 34, 'tris': 1874, 'geos': 40, 'tex': 7, 'err': ''}"
+   "detail": "{'mode': '3d', 'ok': True, 'lost': False, 'theme': 0, 'quality': 'low', 'qualityMode': 'auto', 'qualityEff': 'low', 'particleCap': 100, 'cloudLimit': 6, 'punch': 0, 'punchActive': False, 'fallbackReason': '', 'disposeCount': 0, 'mini3d': {'version': '1.0.0', 'profile': 'game', 'quality': 'low', 'qua"
   },
   {
    "vp": "MO",
@@ -153,7 +153,7 @@
    "vp": "MO",
    "check": "드래그 중 탄환 유지",
    "ok": true,
-   "detail": "20"
+   "detail": "19"
   },
   {
    "vp": "MO",
@@ -165,7 +165,7 @@
    "vp": "MO",
    "check": "적 격파 · 점수 획득",
    "ok": true,
-   "detail": "(20, 2640)"
+   "detail": "(14, 1800)"
   },
   {
    "vp": "MO",
@@ -189,7 +189,7 @@
    "vp": "MO",
    "check": "G 아이템 → 윙맨 편대",
    "ok": true,
-   "detail": "27.6"
+   "detail": "27.5"
   },
   {
    "vp": "MO",
@@ -219,7 +219,7 @@
    "vp": "MO",
    "check": "궁극기 발동 (ULT 버튼)",
    "ok": true,
-   "detail": "(True, 2.58)"
+   "detail": "(True, 2.31)"
   },
   {
    "vp": "MO",
@@ -231,7 +231,7 @@
    "vp": "MO",
    "check": "보스 등장",
    "ok": true,
-   "detail": "{'name': 'VEX 가디언', 'kind': 'guard', 'hp': 955, 'maxHp': 1498, 'state': 'idle', 'phase': 0, 'dead': False, 'x': 9.9, 'y': 33.6}"
+   "detail": "{'name': 'VEX 가디언', 'kind': 'guard', 'model': 'guard0', 'motion': 'weave', 'hp': 1038, 'maxHp': 1560, 'state': 'idle', 'phase': 0, 'dead': False, 'x': 9.4, 'y': 33.6}"
   },
   {
    "vp": "MO",
@@ -249,13 +249,13 @@
    "vp": "MO",
    "check": "보스 탄막 발사",
    "ok": true,
-   "detail": "10"
+   "detail": "3"
   },
   {
    "vp": "MO",
    "check": "보스 PHASE 2 전환",
    "ok": true,
-   "detail": "{'name': 'VEX 가디언', 'kind': 'guard', 'hp': 624, 'maxHp': 1498, 'state': 'attack', 'phase': 1, 'dead': False, 'x': -5.4, 'y': 30.9}"
+   "detail": "{'name': 'VEX 가디언', 'kind': 'guard', 'model': 'guard0', 'motion': 'weave', 'hp': 598, 'maxHp': 1560, 'state': 'attack', 'phase': 1, 'dead': False, 'x': 0.4, 'y': 30.6}"
   },
   {
    "vp": "MO",
@@ -273,7 +273,7 @@
    "vp": "MO",
    "check": "저장: 클리어 기록·해금·베스트",
    "ok": true,
-   "detail": "{'best': 19550, 'totalScore': 19550, 'unlockedShips': ['arc', 'aegis'], 'clearedStages': [0], 'runs': 1, 'bgm': True, 'sfx': True, 'storySeen': [0], 'bestStage': 1, 'lastStage': 0}"
+   "detail": "{'best': 16490, 'totalScore': 16490, 'unlockedShips': ['arc', 'aegis'], 'clearedStages': [0], 'runs': 1, 'bgm': True, 'sfx': True, 'storySeen': [0], 'bestStage': 1, 'lastStage': 0}"
   },
   {
    "vp": "MO",
@@ -291,7 +291,7 @@
    "vp": "MO",
    "check": "같은 전선(메트로 · 테마 0) STAGE 02 유지",
    "ok": true,
-   "detail": "{'mode': '3d', 'ok': True, 'lost': False, 'theme': 0, 'calls': 59, 'tris': 4080, 'geos': 106, 'tex': 7, 'err': ''}"
+   "detail": "{'mode': '3d', 'ok': True, 'lost': False, 'theme': 0, 'quality': 'low', 'qualityMode': 'auto', 'qualityEff': 'low', 'particleCap': 100, 'cloudLimit': 6, 'punch': 22, 'punchActive': False, 'fallbackReason': '', 'disposeCount': 0, 'mini3d': {'version': '1.0.0', 'profile': 'game', 'quality': 'low', 'qu"
   },
   {
    "vp": "MO",
@@ -309,7 +309,7 @@
    "vp": "MO",
    "check": "일시정지 중 시간 정지",
    "ok": true,
-   "detail": "(5.48, 5.48)"
+   "detail": "(4.28, 4.28)"
   },
   {
    "vp": "MO",
@@ -357,7 +357,7 @@
    "vp": "MO",
    "check": "타이틀 BEST 갱신",
    "ok": true,
-   "detail": "19,550"
+   "detail": "16,490"
   },
   {
    "vp": "MO",

@@ -1,0 +1,116 @@
+{
+ "vp": "MO",
+ "total": 18,
+ "passed": 18,
+ "fails": [],
+ "checks": [
+  {
+   "vp": "MO",
+   "check": "Suno BGM 4곡 파일 로드 — title/battle/boss/final (mp3 메타데이터)",
+   "ok": true,
+   "detail": "[{'k': 'title', 'src': 'audio/bgm_title.mp3', 'dur': 160, 'err': ''}, {'k': 'battle', 'src': 'audio/bgm_battle.mp3', 'dur': 136, 'err': ''}, {'k': 'boss', 'src': 'audio/bgm_boss.mp3', 'dur': 182.4, 'err': ''}, {'k': 'final', 'src': 'audio/bgm_final.mp3', 'dur': 205, 'err': ''}]"
+  },
+  {
+   "vp": "MO",
+   "check": "타이틀 BGM 재생: bgm_title.mp3 · playing(!paused) · currentTime 진행 2.76→3.78",
+   "ok": true,
+   "detail": "({'on': True, 'want': 'title', 'key': 'title', 'playing': True, 't': 2.76, 'dur': 160, 'vol': 0.55, 'src': 'file:///workspace/tmp/JuGu/sky-war/audio/bgm_title.mp3', 'pausedByGame': False, 'hiddenPaused': False, 'lastErr': '', 'loaded': ['title']}, {'on': True, 'want': 'title', 'key': 'title', 'playing': True, 't': 3.78, 'dur': 160, 'vol': 0.55, 'src': 'file:///workspace/tmp/JuGu/sky-war/audio/bgm_title.mp3', 'pausedByGame': False, 'hiddenPaused': False, 'lastErr': '', 'loaded': ['title']})"
+  },
+  {
+   "vp": "MO",
+   "check": "타이틀 BGM 볼륨 페이드 완료 (vol 0.55 ≈ 0.55)",
+   "ok": true,
+   "detail": "0.55"
+  },
+  {
+   "vp": "MO",
+   "check": "격납고 → 작전 구역 전환 중 타이틀 BGM 계속 재생 (screen hangar→stage · key title · t 4.95→5.97)",
+   "ok": true,
+   "detail": "('hangar', 'stage', {'on': True, 'want': 'title', 'key': 'title', 'playing': True, 't': 4.95, 'dur': 160, 'vol': 0.55, 'src': 'file:///workspace/tmp/JuGu/sky-war/audio/bgm_title.mp3', 'pausedByGame': False, 'hiddenPaused': False, 'lastErr': '', 'loaded': ['title']}, {'on': True, 'want': 'title', 'key': 'title', 'playing': True, 't': 5.97, 'dur': 160, 'vol': 0.55, 'src': 'file:///workspace/tmp/JuGu/sky-war/audio/bgm_title.mp3', 'pausedByGame': False, 'hiddenPaused': False, 'lastErr': '', 'loaded': ['title']})"
+  },
+  {
+   "vp": "MO",
+   "check": "출격(STAGE 01) → 일반전 BGM 전환: bgm_battle.mp3 · playing · want=battle · vol 0.55",
+   "ok": true,
+   "detail": "{'on': True, 'want': 'battle', 'key': 'battle', 'playing': True, 't': 0.94, 'dur': 136, 'vol': 0.55, 'src': 'file:///workspace/tmp/JuGu/sky-war/audio/bgm_battle.mp3', 'pausedByGame': False, 'hiddenPaused': False, 'lastErr': '', 'loaded': ['title', 'battle']}"
+  },
+  {
+   "vp": "MO",
+   "check": "게임 중(웨이브) 일반전 BGM 연속 진행: currentTime 1.00→2.02→3.03 · paused 아님 · vol 0.55",
+   "ok": true,
+   "detail": "(1, 2.02, 3.03, {'on': True, 'want': 'battle', 'key': 'battle', 'playing': True, 't': 3.08, 'dur': 136, 'vol': 0.55, 'src': 'file:///workspace/tmp/JuGu/sky-war/audio/bgm_battle.mp3', 'pausedByGame': False, 'hiddenPaused': False, 'lastErr': '', 'loaded': ['title', 'battle']})"
+  },
+  {
+   "vp": "MO",
+   "check": "게임 중 BGM 로드 소스 — battle 1개 활성 (title 은 정지·정리)",
+   "ok": true,
+   "detail": "['title', 'battle']"
+  },
+  {
+   "vp": "MO",
+   "check": "보스 등장(VEX 가디언) → 보스전 BGM 전환: bgm_boss.mp3 · playing · currentTime 4.72→5.95",
+   "ok": true,
+   "detail": "({'on': True, 'want': 'boss', 'key': 'boss', 'playing': True, 't': 4.72, 'dur': 182.4, 'vol': 0.55, 'src': 'file:///workspace/tmp/JuGu/sky-war/audio/bgm_boss.mp3', 'pausedByGame': False, 'hiddenPaused': False, 'lastErr': '', 'loaded': ['title', 'battle', 'boss']}, {'on': True, 'want': 'boss', 'key': 'boss', 'playing': True, 't': 5.95, 'dur': 182.4, 'vol': 0.55, 'src': 'file:///workspace/tmp/JuGu/sky-war/audio/bgm_boss.mp3', 'pausedByGame': False, 'hiddenPaused': False, 'lastErr': '', 'loaded': ['title', 'battle', 'boss']})"
+  },
+  {
+   "vp": "MO",
+   "check": "일시정지 → 보스 BGM 정지 (pausedByGame)",
+   "ok": true,
+   "detail": "{'on': True, 'want': 'boss', 'key': 'boss', 'playing': False, 't': 0, 'dur': 182.4, 'vol': 0, 'src': 'file:///workspace/tmp/JuGu/sky-war/audio/bgm_boss.mp3', 'pausedByGame': True, 'hiddenPaused': False, 'lastErr': '', 'loaded': ['title', 'battle', 'boss']}"
+  },
+  {
+   "vp": "MO",
+   "check": "재개 → 보스 BGM 복귀 · currentTime 재진행 0.98→1.92",
+   "ok": true,
+   "detail": "({'on': True, 'want': 'boss', 'key': 'boss', 'playing': True, 't': 0.98, 'dur': 182.4, 'vol': 0.55, 'src': 'file:///workspace/tmp/JuGu/sky-war/audio/bgm_boss.mp3', 'pausedByGame': False, 'hiddenPaused': False, 'lastErr': '', 'loaded': ['title', 'battle', 'boss']}, {'on': True, 'want': 'boss', 'key': 'boss', 'playing': True, 't': 1.92, 'dur': 182.4, 'vol': 0.55, 'src': 'file:///workspace/tmp/JuGu/sky-war/audio/bgm_boss.mp3', 'pausedByGame': False, 'hiddenPaused': False, 'lastErr': '', 'loaded': ['title', 'battle', 'boss']})"
+  },
+  {
+   "vp": "MO",
+   "check": "STAGE 01 클리어 → 클리어 모달 · 타이틀 BGM 전환(bgm_title.mp3 · playing)",
+   "ok": true,
+   "detail": "(True, {'on': True, 'want': 'title', 'key': 'title', 'playing': True, 't': 0.97, 'dur': 160, 'vol': 0.53, 'src': 'file:///workspace/tmp/JuGu/sky-war/audio/bgm_title.mp3', 'pausedByGame': False, 'hiddenPaused': False, 'lastErr': '', 'loaded': ['title', 'battle', 'boss']})"
+  },
+  {
+   "vp": "MO",
+   "check": "다음 스테이지(STAGE 02) 전환 → 일반전 BGM 복귀 · currentTime 진행 1.14→2.10",
+   "ok": true,
+   "detail": "(1, {'on': True, 'want': 'battle', 'key': 'battle', 'playing': True, 't': 1.14, 'dur': 136, 'vol': 0.55, 'src': 'file:///workspace/tmp/JuGu/sky-war/audio/bgm_battle.mp3', 'pausedByGame': False, 'hiddenPaused': False, 'lastErr': '', 'loaded': ['title', 'battle', 'boss']}, {'on': True, 'want': 'battle', 'key': 'battle', 'playing': True, 't': 2.1, 'dur': 136, 'vol': 0.55, 'src': 'file:///workspace/tmp/JuGu/sky-war/audio/bgm_battle.mp3', 'pausedByGame': False, 'hiddenPaused': False, 'lastErr': '', 'loaded': ['title', 'battle', 'boss']})"
+  },
+  {
+   "vp": "MO",
+   "check": "일시정지 → 기지로 귀환 · 타이틀 BGM 전환(bgm_title.mp3 · playing)",
+   "ok": true,
+   "detail": "{'on': True, 'want': 'title', 'key': 'title', 'playing': True, 't': 1.01, 'dur': 160, 'vol': 0.53, 'src': 'file:///workspace/tmp/JuGu/sky-war/audio/bgm_title.mp3', 'pausedByGame': False, 'hiddenPaused': False, 'lastErr': '', 'loaded': ['title', 'battle', 'boss']}"
+  },
+  {
+   "vp": "MO",
+   "check": "BGM OFF 토글 → 정지 · 버튼 BGM OFF · 세이브 bgm=false",
+   "ok": true,
+   "detail": "{'on': False, 'want': 'title', 'key': 'title', 'playing': False, 't': 0, 'dur': 160, 'vol': 0, 'src': 'file:///workspace/tmp/JuGu/sky-war/audio/bgm_title.mp3', 'pausedByGame': False, 'hiddenPaused': False, 'lastErr': '', 'loaded': ['title', 'battle', 'boss']}"
+  },
+  {
+   "vp": "MO",
+   "check": "BGM ON 토글 → 타이틀 BGM 재생 복귀 · currentTime 진행 0.96→1.92",
+   "ok": true,
+   "detail": "({'on': True, 'want': 'title', 'key': 'title', 'playing': True, 't': 0.96, 'dur': 160, 'vol': 0.55, 'src': 'file:///workspace/tmp/JuGu/sky-war/audio/bgm_title.mp3', 'pausedByGame': False, 'hiddenPaused': False, 'lastErr': '', 'loaded': ['title', 'battle', 'boss']}, {'on': True, 'want': 'title', 'key': 'title', 'playing': True, 't': 1.92, 'dur': 160, 'vol': 0.55, 'src': 'file:///workspace/tmp/JuGu/sky-war/audio/bgm_title.mp3', 'pausedByGame': False, 'hiddenPaused': False, 'lastErr': '', 'loaded': ['title', 'battle', 'boss']})"
+  },
+  {
+   "vp": "MO",
+   "check": "STAGE 41(인피니티 전선) 출격 → 최종전 BGM(bgm_final.mp3) · currentTime 진행 0.82→1.74",
+   "ok": true,
+   "detail": "({'on': True, 'want': 'final', 'key': 'final', 'playing': True, 't': 0.82, 'dur': 205, 'vol': 0.55, 'src': 'file:///workspace/tmp/JuGu/sky-war/audio/bgm_final.mp3', 'pausedByGame': False, 'hiddenPaused': False, 'lastErr': '', 'loaded': ['title', 'battle', 'boss', 'final']}, {'on': True, 'want': 'final', 'key': 'final', 'playing': True, 't': 1.74, 'dur': 205, 'vol': 0.55, 'src': 'file:///workspace/tmp/JuGu/sky-war/audio/bgm_final.mp3', 'pausedByGame': False, 'hiddenPaused': False, 'lastErr': '', 'loaded': ['title', 'battle', 'boss', 'final']})"
+  },
+  {
+   "vp": "MO",
+   "check": "STAGE 41 보스전 — 최종전 BGM(final) 유지 · playing",
+   "ok": true,
+   "detail": "{'on': True, 'want': 'final', 'key': 'final', 'playing': True, 't': 6.43, 'dur': 205, 'vol': 0.55, 'src': 'file:///workspace/tmp/JuGu/sky-war/audio/bgm_final.mp3', 'pausedByGame': False, 'hiddenPaused': False, 'lastErr': '', 'loaded': ['title', 'battle', 'boss', 'final']}"
+  },
+  {
+   "vp": "MO",
+   "check": "콘솔/페이지 오류 0 · BGM lastErr 없음",
+   "ok": true,
+   "detail": "([], [], '')"
+  }
+ ]
+}

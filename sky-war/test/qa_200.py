@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""HEROES: SKY WAR — v0.6.0 200스테이지 · 순차 난이도 곡선 전용 QA
+"""HEROES: SKY WAR — v0.8.0 200스테이지 · 4페이즈 밸런스 · 보스 3D 24종 전용 QA
   사용: python3 qa_200.py [all|pc|mo]
   검증(PC 1280×800 · MO 390×844):
    A. 200스테이지 데이터 — 20전선 × 10 · 5구간(입문 1~20 · 성장 21~50 · 숙련 51~100 · 고난도 101~150 · 마스터 151~200)
@@ -26,11 +26,11 @@ ARGS = ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox', '
 SHIPS = ['arc', 'aegis', 'storm', 'vibra', 'titan']
 ANCHORS = [1, 50, 100, 150, 200]
 EXPECT = {
-    1:   {'band': 0, 'bandEn': 'ROOKIE',  'bandKr': '입문',   'kind': 'guard',   'boss': 'VEX 가디언',            'hpMul': 1.200, 'spdMul': 1.200, 'rateMul': 0.8333, 'dmgMul': 1.200, 'mvMul': 1.000, 'len': 32.00, 'waves': 17, 'enemy': 100},
-    50:  {'band': 1, 'bandEn': 'VETERAN', 'bandKr': '성장',   'kind': 'chapter', 'boss': '타이탄 리바이어던 · 오버로드 I', 'hpMul': 6.636, 'spdMul': 1.553, 'rateMul': 0.6205, 'dmgMul': 1.435, 'mvMul': 1.145, 'len': 49.90, 'waves': 26, 'enemy': 300},
-    100: {'band': 2, 'bandEn': 'ELITE',   'bandKr': '숙련',   'kind': 'chapter', 'boss': '타이탄 리바이어던 MK-II · 오버로드 II', 'hpMul': 9.000, 'spdMul': 1.690, 'rateMul': 0.5700, 'dmgMul': 1.580, 'mvMul': 1.240, 'len': 57.00, 'waves': 31, 'enemy': 380},
-    150: {'band': 3, 'bandEn': 'ACE',     'bandKr': '고난도', 'kind': 'chapter', 'boss': '타이탄 리바이어던 MK-III · 오버로드 III', 'hpMul': 11.400, 'spdMul': 1.810, 'rateMul': 0.5300, 'dmgMul': 1.720, 'mvMul': 1.340, 'len': 63.00, 'waves': 36, 'enemy': 450},
-    200: {'band': 4, 'bandEn': 'MASTER',  'bandKr': '마스터', 'kind': 'chapter', 'boss': '타이탄 리바이어던 MK-IV · 오버로드 IV', 'hpMul': 13.500, 'spdMul': 1.900, 'rateMul': 0.5000, 'dmgMul': 1.840, 'mvMul': 1.440, 'len': 70.00, 'waves': 40, 'enemy': 520},
+    1:   {'band': 0, 'bandEn': 'ROOKIE',  'bandKr': '입문',   'kind': 'guard',   'boss': 'VEX 가디언',            'model': 'guard0', 'hpMul': 1.200, 'spdMul': 1.200, 'rateMul': 0.8333, 'dmgMul': 1.200, 'mvMul': 1.000, 'len': 32.00, 'waves': 17, 'enemy': 100},
+    50:  {'band': 1, 'bandEn': 'VETERAN', 'bandKr': '성장',   'kind': 'chapter', 'boss': '타이탄 리바이어던 · 오버로드 I', 'model': 'over0', 'hpMul': 4.450, 'spdMul': 1.460, 'rateMul': 0.6450, 'dmgMul': 1.380, 'mvMul': 1.120, 'len': 49.00, 'waves': 25, 'enemy': 285},
+    100: {'band': 2, 'bandEn': 'ELITE',   'bandKr': '숙련',   'kind': 'chapter', 'boss': '타이탄 리바이어던 MK-II · 오버로드 II', 'model': 'over1', 'hpMul': 5.800, 'spdMul': 1.580, 'rateMul': 0.5850, 'dmgMul': 1.470, 'mvMul': 1.200, 'len': 55.00, 'waves': 29, 'enemy': 355},
+    150: {'band': 3, 'bandEn': 'ACE',     'bandKr': '고난도', 'kind': 'chapter', 'boss': '타이탄 리바이어던 MK-III · 오버로드 III', 'model': 'over2', 'hpMul': 6.750, 'spdMul': 1.680, 'rateMul': 0.5450, 'dmgMul': 1.540, 'mvMul': 1.270, 'len': 60.50, 'waves': 32, 'enemy': 415},
+    200: {'band': 4, 'bandEn': 'MASTER',  'bandKr': '마스터', 'kind': 'chapter', 'boss': '타이탄 리바이어던 MK-IV · 오버로드 IV', 'model': 'over3', 'hpMul': 7.600, 'spdMul': 1.780, 'rateMul': 0.5150, 'dmgMul': 1.600, 'mvMul': 1.330, 'len': 66.00, 'waves': 36, 'enemy': 470},
 }
 
 R = []
@@ -160,19 +160,50 @@ def data_checks(tag, page):
       const bands = SW.BANDS.map((b, bi) => { const a = S.filter(s => s.band === bi); return { id: b.id, from: b.from, to: b.to, n: a.length, bossy: a.filter(s => s.boss.kind !== 'guard').length }; });
       const anchors = [0, 49, 99, 149, 199].map(i => ({ no: S[i].no, hpMul: S[i].hpMul, spdMul: S[i].spdMul, rateMul: S[i].rateMul, dmgMul: S[i].dmgMul, mvMul: S[i].mvMul, len: S[i].length, waves: S[i].waveCount, enemy: S[i].enemyTotal, bossHp: S[i].boss.hp, bossScore: S[i].boss.score, bonus: S[i].clearBonus, name: S[i].boss.name, kind: S[i].boss.kind, mile: S[i].milestone }));
       const miles = S.filter(s => s.milestone).map(s => s.no);
+      /* [v0.8.0] 밸런스 모델 — 테마 HP 정규화 · 4페이즈 난이도 압박 곡선 · 단발 피해 상한 · 보스 모델 24종 */
+      const baseEhp = (st) => { let t = 0; for (const w of st.waves) { const d = SW.ENEMIES[st.roles[w[2]]]; t += w[3] * d.hp; } return t; };
+      const themeAvg = [0,1,2,3,4].map(t => { let e = 0, n = 0; for (const s of S) if (s.theme === t) { e += baseEhp(s); n += s.enemyTotal; } return +(e / n).toFixed(2); });
+      const W = S.map(s => baseEhp(s) * s.hpMul / s.length / 550);
+      let maxJump = 0; for (let i = 1; i < W.length; i++) maxJump = Math.max(maxJump, W[i] / W[i-1]);
+      const WAnchor = [0, 39, 99, 149, 199].map(i => +W[i].toFixed(2));
+      const DPS_BOSS = 600;
+      const ttkA = [9, 19, 29, 39, 49, 99, 149, 199].map(i => +(S[i].boss.hp / DPS_BOSS).toFixed(1));
+      let maxHit = 0, maxHitAt = 0;
+      for (const s of S) for (const a of s.boss.attacks.concat(s.boss.attacks2)) if (a.dmg && a.dmg > maxHit) { maxHit = a.dmg; maxHitAt = s.idx + 1; }
+      const capPct = SW.DMG_CAP_PCT || 0;
+      const minHull = Math.min.apply(null, SW.SHIPS.map(sh => sh.hp));
+      const effMaxHit = Math.min(maxHit, Math.round(minHull * capPct));
+      const minHitsToDie = Math.ceil(minHull / effMaxHit);
+      const models = {}; for (const s of S) models[s.boss.model] = (models[s.boss.model] || 0) + 1;
+      const modelKeys = Object.keys(models).sort();
+      const milModels = S.filter(s => s.milestone).map(s => s.boss.model);
+      const atkKinds = Array.from(new Set([].concat.apply([], S.map(s => s.boss.attacks.concat(s.boss.attacks2).map(a => a.k)))));
+      const spiralMinInt = Math.min.apply(null, [].concat.apply([], S.map(s => s.boss.attacks.concat(s.boss.attacks2).filter(a => a.k === 'spiral').map(a => a.interval))));
       return { n, D, hp, spd, rate, dmg, mv, drop, len, bonus, waveM, enM, enS, sorted, inRange, kinds, bossMono, chHp, bands, anchors, miles,
-               v052: near(D, 1.2) && near(S[0].hpMul, 1.2) && near(S[49].hpMul, 6.636, 1e-3) && near(S[0].rateMul, 1/1.2, 1e-3) && near(S[49].rateMul, 0.6205, 1e-3),
+               v052: near(D, 1.2) && near(S[0].hpMul, 1.2) && near(S[0].spdMul, 1.2) && near(S[0].rateMul, 1/1.2, 1e-3) && near(S[0].dmgMul, 1.2),
+               themeAvg, maxJump, WAnchor, ttkA, maxHit, maxHitAt, capPct, minHull, effMaxHit, minHitsToDie,
+               models, modelKeys, milModels, atkKinds, spiralMinInt,
                chapters: SW.CHAPTERS.length, chapterNames: SW.CHAPTERS.map(c => c.code) };
     }""")
     check(tag, '데이터: 200스테이지 · 20전선 · 5구간(입문 1–20 / 성장 21–50 / 숙련 51–100 / 고난도 101–150 / 마스터 151–200)',
           d['n'] == 200 and d['chapters'] == 20 and [(b['from'], b['to'], b['n']) for b in d['bands']] == [(1, 20, 20), (21, 50, 30), (51, 100, 50), (101, 150, 50), (151, 200, 50)], [(b['id'], b['from'], b['to'], b['n']) for b in d['bands']])
     check(tag, '데이터: 매 단계(1→200) HP·탄속·이동·피해·드롭·길이·보너스 ↑ / 사격 간격 ↓', all(d[k] for k in ('hp', 'spd', 'rate', 'dmg', 'mv', 'drop', 'len', 'bonus')), {k: d[k] for k in ('hp', 'spd', 'rate', 'dmg', 'mv', 'drop', 'len', 'bonus')})
-    check(tag, '데이터: 적 수 총량 199/199쌍 매 단계 증가 · 웨이브 수 비감소 (100 → 520 · 17 → 40)', d['enM'] and d['enS'] == 199 and d['waveM'] and d['anchors'][4]['enemy'] == 520 and d['anchors'][4]['waves'] == 40, (d['enS'], [a['enemy'] for a in d['anchors']], [a['waves'] for a in d['anchors']]))
+    check(tag, '데이터: 적 수 총량 199/199쌍 매 단계 증가 · 웨이브 수 비감소 (100 → 470 · 17 → 36)', d['enM'] and d['enS'] == 199 and d['waveM'] and d['anchors'][4]['enemy'] == 470 and d['anchors'][4]['waves'] == 36, (d['enS'], [a['enemy'] for a in d['anchors']], [a['waves'] for a in d['anchors']]))
     check(tag, '데이터: 웨이브 시간 정렬 · 길이 범위 내', d['sorted'] and d['inRange'])
     check(tag, '보스 편성: 수호기 112 · 정예 43 · 중간 25 · 챕터 20 → 보스 비율 20%→60% 상승', d['kinds'].get('guard') == 112 and d['kinds'].get('elite') == 43 and d['kinds'].get('mid') == 25 and d['kinds'].get('chapter') == 20
           and [round(b['bossy'] / b['n'], 2) for b in d['bands']] == [0.2, 0.3, 0.4, 0.5, 0.6], (d['kinds'], [(b['id'], b['bossy'], b['n']) for b in d['bands']]))
-    check(tag, '보스 HP·점수 종류별 단조 증가 · 챕터 보스 20단계 단조 (8,611 → 121,900) · 마일스톤 50/100/150/200', all(d['bossMono'].values()) and d['chHp'][0] == 8611 and d['chHp'][-1] == 121900 and d['miles'] == ['50', '100', '150', '200'] and all(d['chHp'][i] < d['chHp'][i+1] for i in range(19)), (d['bossMono'], d['chHp'], d['miles']))
-    check(tag, 'v0.5.2 배율 유지: SW.DIFF_SCALE=1.20 · 1·50스테이지 앵커 일치', bool(d['v052']) and d['D'] == 1.2, (d['D'], d['anchors'][0], d['anchors'][1]))
+    check(tag, '보스 HP·점수 종류별 단조 증가 · 챕터 보스 20단계 단조 (8,970 → 63,480) · 마일스톤 50/100/150/200', all(d['bossMono'].values()) and d['chHp'][0] == 8970 and d['chHp'][-1] == 63480 and d['miles'] == ['50', '100', '150', '200'] and all(d['chHp'][i] < d['chHp'][i+1] for i in range(19)), (d['bossMono'], d['chHp'], d['miles']))
+    check(tag, 'v0.5.2 배율 유지: SW.DIFF_SCALE=1.20 · 1스테이지 앵커 일치', bool(d['v052']) and d['D'] == 1.2, (d['D'], d['anchors'][0]))
+    check(tag, 'v0.8.0 밸런스: 5테마 기본 HP 정규화 (EHP/기 15.5±15%) · 테마 순환 계단 제거', all(13.5 <= x <= 17.5 for x in d['themeAvg']), d['themeAvg'])
+    check(tag, 'v0.8.0 밸런스: 난이도 압박 W (EHP/s ÷ 550 DPS) 01→40→100→150→200 = %s · 연속 점프 ≤1.15' % d['WAnchor'],
+          d['WAnchor'][0] < 0.15 and 0.45 <= d['WAnchor'][1] <= 0.7 and 0.9 <= d['WAnchor'][2] <= 1.2 and 1.15 <= d['WAnchor'][3] <= 1.45 and 1.35 <= d['WAnchor'][4] <= 1.65 and d['maxJump'] <= 1.15, (d['WAnchor'], d['maxJump']))
+    check(tag, 'v0.8.0 밸런스: 보스 TTK(600 DPS) 10→20→30→40→50★→100★→150★→200★ = %s (단조 · 15s→106s)' % d['ttkA'],
+          all(d['ttkA'][i] < d['ttkA'][i+1] for i in range(7)) and 13 <= d['ttkA'][0] <= 16 and 100 <= d['ttkA'][7] <= 112, d['ttkA'])
+    check(tag, 'v0.8.0 밸런스: 원샷 킬 없음 — 최대 단발 피해 %d(STAGE %d) · 상한 %.0f%% → 최소 함체 %d, 최대 %d발에 격추 · %d발 이상 생존' % (d['maxHit'], d['maxHitAt'], d['capPct'] * 100, d['minHull'], d['effMaxHit'], d['minHitsToDie']),
+          d['capPct'] == 0.28 and d['minHitsToDie'] >= 4, (d['maxHit'], d['effMaxHit'], d['minHitsToDie']))
+    check(tag, 'v0.8.0 보스: 모델 23종 배치(guard5·elite5·mid5·ch4·over4 · ch4 는 폴백으로 구현) · 마일스톤 over0~3 · 공격 10종 · 스파이럴 간격 ≥0.075s',
+          len(d['modelKeys']) == 23 and d['milModels'] == ['over0', 'over1', 'over2', 'over3'] and len(d['atkKinds']) == 10 and d['spiralMinInt'] >= 0.075 and all(d['models'][k] >= 1 for k in ['guard0','guard1','guard2','guard3','guard4','elite0','elite1','elite2','elite3','elite4','mid0','mid1','mid2','mid3','mid4','ch0','ch1','ch2','ch3','over0','over1','over2','over3']),
+          (len(d['modelKeys']), d['milModels'], d['atkKinds'], d['spiralMinInt']))
     for k, i in enumerate([0, 1, 2, 3, 4]):
         e, a = EXPECT[ANCHORS[k]], d['anchors'][k]
         ok = abs(a['hpMul'] - e['hpMul']) < 0.01 and abs(a['spdMul'] - e['spdMul']) < 0.01 and abs(a['rateMul'] - e['rateMul']) < 0.002 and abs(a['dmgMul'] - e['dmgMul']) < 0.01 and abs(a['mvMul'] - e['mvMul']) < 0.002 and abs(a['len'] - e['len']) < 0.05 and a['waves'] == e['waves'] and a['enemy'] == e['enemy']
@@ -187,7 +218,7 @@ def run_flow(pw, w, h, tag, dsf, touch, pre):
     page.goto(URL)
     page.wait_for_timeout(1500)
     u = uis(page)
-    check(tag, '부팅 · ready · v0.7.0 · 200스테이지', u['ready'] and page.evaluate('SW.VERSION').startswith('0.7.0') and u['stageCount'] == 200 and u['bandCount'] == 5, (page.evaluate('SW.VERSION'), u['stageCount'], u['bandCount']))
+    check(tag, '부팅 · ready · v0.8.0 · 200스테이지', u['ready'] and page.evaluate('SW.VERSION').startswith('0.8.0') and u['stageCount'] == 200 and u['bandCount'] == 5, (page.evaluate('SW.VERSION'), u['stageCount'], u['bandCount']))
     check(tag, '타이틀 문구 200개 스테이지 · 가로 넘침 없음', '200개 스테이지' in page.inner_text('.t-tag') and u['overflowX'] is False, page.inner_text('.t-tag'))
     shot(page, pre + 'q200_01_title')
     data_checks(tag, page)
@@ -217,6 +248,12 @@ def run_flow(pw, w, h, tag, dsf, touch, pre):
         check(tag, 'STAGE %03d 출격 — G.stageIdx · 테마 %d · hpMul ×%.3f · spdMul ×%.3f' % (s, (s - 1) // 10 % 5, e['hpMul'], e['spdMul']),
               bool(s0) and s0['active'] and s0['stageIdx'] == s - 1 and s0['stage']['hpMul'] == st_data['hpMul'] and page.inner_text('#hStageNo') == 'STAGE %02d' % s,
               s0 and (s0['stageIdx'], s0['stage']['hpMul'], page.inner_text('#hStageNo')))
+        if s == 1:
+            # [v0.8.0] 단발 피해 상한 — 999 피해를 맞아도 함체의 28% 를 넘지 않는다 (원샷 킬 없음)
+            capv = page.evaluate("""() => { SW.debug.setHp(100); SW.debug.hurt(999); const st = SW.debug.state(); return { hp: st.hp, maxHp: st.maxHp, drop: 100 - st.hp, cap: Math.round(st.maxHp * (SW.DMG_CAP_PCT || 0.28)) }; }""")
+            check(tag, 'STAGE 001 단발 피해 상한: 999 피해 → 실제 감소 %d (상한 %d = 함체 %d의 28%%) · 잔여 HULL %d' % (capv['drop'], capv['cap'], capv['maxHp'], capv['hp']),
+                  capv['drop'] == capv['cap'] and capv['hp'] > 60, capv)
+            page.evaluate('SW.debug.setHp(100)')
         # 실제 스폰된 적: maxHp = 기본 HP × hpMul, 이동 속도 = 기본 × mvMul, 발사 간격·탄속·피해 배율
         page.evaluate('SW.debug.god(true)')
         page.wait_for_timeout(900)
@@ -258,6 +295,9 @@ def run_flow(pw, w, h, tag, dsf, touch, pre):
         bdb = page.evaluate('(() => { const b = SW.STAGES[SW.ui.state().selStage].boss; return { name: b.name, kind: b.kind, hp: b.hp, score: b.score, milestone: b.milestone, atk0: b.attacks[0], hpMul: SW.STAGES[SW.ui.state().selStage].hpMul }; })()')
         check(tag, 'STAGE %03d 보스 등장: %s (%s) · HP %s · HUD 이름' % (s, e['boss'], e['kind'], bool(bw) and bw['maxHp']),
               bool(bw) and bw['maxHp'] == bdb['hp'] and e['boss'] in bw['name'] and bw['kind'] == e['kind'] and page.inner_text('#hBossName').strip() != '', (bw, bdb['hp']))
+        dm = page.evaluate('SW.g3.debugModel()')
+        check(tag, 'STAGE %03d 보스 3D 모델 %s — 메시 %d · 트라이앵글 %d · dyn %s · box %s' % (s, e['model'], dm['boss']['meshes'], dm['boss']['tris'], dm.get('bossDyn'), dm.get('bossBox')),
+              dm.get('bossKey') == e['model'] and dm['boss']['meshes'] >= 12 and dm['boss']['tris'] >= 2000 and (dm.get('bossDyn') or {}).get('cores', 0) >= 1 and (dm.get('bossDyn') or {}).get('flames', 0) >= 2 and (dm.get('bossDyn') or {}).get('flash', 0) >= 1, (dm.get('bossKey'), dm['boss'], dm.get('bossDyn')))
         check(tag, 'STAGE %03d 보스 공격 파라미터 배율 반영 (탄속 %.2f · 간격 %.3f · 피해 %d)' % (s, bdb['atk0']['speed'], bdb['atk0']['interval'], bdb['atk0']['dmg']),
               bdb['atk0'] and bdb['atk0']['speed'] > 0 and bdb['atk0']['interval'] > 0 and bdb['atk0']['dmg'] >= 1, bdb['atk0'])
         page.wait_for_timeout(700)

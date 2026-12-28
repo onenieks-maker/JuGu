@@ -1,343 +1,13 @@
 {
- "total": 102,
- "passed": 102,
+ "total": 47,
+ "passed": 47,
  "fails": [],
  "checks": [
   {
-   "vp": "PC",
-   "check": "SKY WAR v0.7.0 · Mini3D game 프로파일 attach",
-   "ok": true,
-   "detail": "{'ver': '0.7.0-phase2-1228', 'mini': {'version': '1.0.0', 'profile': 'game', 'quality': 'low', 'qualityMode': 'auto'}}"
-  },
-  {
-   "vp": "PC",
-   "check": "저사양(소프트웨어 WebGL) 자동 Low 선택",
-   "ok": true,
-   "detail": "{'q': 'low', 'mode': 'auto', 'lowEnd': True}"
-  },
-  {
-   "vp": "PC",
-   "check": "화질 버튼 순환: 높음(DPR 2.0/입자 500) → 보통(1.5/250) → 낮음(1.0/100) → 자동",
-   "ok": true,
-   "detail": "[{'q': 'high', 'eff': 'high', 'cap': 2, 'pc': 500, 'dpr': 1, 'label': '품질 높음'}, {'q': 'medium', 'eff': 'medium', 'cap': 1.5, 'pc': 250, 'dpr': 1, 'label': '품질 보통'}, {'q': 'low', 'eff': 'low', 'cap': 1, 'pc': 100, 'dpr': 1, 'label': '품질 낮음'}, {'q': 'auto', 'eff': 'low', 'cap': 1, 'pc': 100, 'dpr': 1, 'label': '품질 자동'}]"
-  },
-  {
-   "vp": "PC",
-   "check": "세이브에 화질 설정 저장(skw_save_v1.quality)",
-   "ok": true,
-   "detail": "{\"v\":1,\"best\":0,\"totalScore\":0,\"runs\":0,\"kills\":0,\"bestStage"
-  },
-  {
-   "vp": "PC",
-   "check": "필살기 발동 → 카메라 펀치(punchCam) 카운트 증가",
-   "ok": true,
-   "detail": "{'punch': 1, 'mode': '3d'}"
-  },
-  {
-   "vp": "PC",
-   "check": "중형 격파 → 히트스톱(20~90ms) 기록 · 강타 SFX 실행",
-   "ok": true,
-   "detail": "{'hitstopN': 1, 'last': 0.047, 'kills': 9}"
-  },
-  {
-   "vp": "PC",
-   "check": "진동 원칙 유지(VIBE_SCALE 0.60 · tremor 진폭 ≤ 2.1px)",
-   "ok": true,
-   "detail": "{'VIBE': 0.6}"
-  },
-  {
-   "vp": "PC",
-   "check": "컨텍스트 손실 → 1.6초 후 2D 폴백(g3.mode=2d · fallbacks≥1 · 진행 유지)",
-   "ok": true,
-   "detail": "{'mode': '2d', 'fb': 1, 'reason': 'context-lost-timeout', 'screen': 'play'}"
-  },
-  {
-   "vp": "PC",
-   "check": "컨텍스트 복구 → 3D 재개(restores≥1 · mode=3d)",
-   "ok": true,
-   "detail": "{'restore': True, 'mode': '3d', 'restores': 1}"
-  },
-  {
-   "vp": "PC",
-   "check": "세이브 3프로필 키 보존(지후·아빠·게스트 슬롯 사용 가능)",
-   "ok": true,
-   "detail": "{'profiles': ['skw_save_v1', 'skw_save_profile_dad_v1', 'skw_save_profile_guest_v1']}"
-  },
-  {
-   "vp": "PC",
-   "check": "390px 가로 넘침 0",
-   "ok": true,
-   "detail": "{'overflowX': 0}"
-  },
-  {
-   "vp": "PC",
-   "check": "콘솔/페이지 오류 0",
-   "ok": true,
-   "detail": "{'console': [], 'pageerror': []}"
-  },
-  {
-   "vp": "PC",
-   "check": "SKY WAR 20회 재로드 — 매번 ready · Mini3D active 1 · 활성 컨텍스트 ≤1 · 오류 0",
-   "ok": true,
-   "detail": "{'errs': [], 'last': {'q': 'low', 'raf': 1, 'live': 1, 'heap': 19.6}, 'n': 20}"
-  },
-  {
-   "vp": "PC",
-   "check": "SKY WAR 20회 재로드 — 세이브(best/totalScore/clearedStages) 100% 보존",
-   "ok": true,
-   "detail": "{'best': 77700, 'totalScore': 123456, 'cleared': [0, 1, 2]}"
-  },
-  {
-   "vp": "PC",
-   "check": "HEROES 3D 전투 → Mini3D attach · 메트릭(profile game · frames>0)",
-   "ok": true,
-   "detail": "{'active': True, 'draw': 108, 'tri': 22282, 'q': 'low', 'fps': 5}"
-  },
-  {
-   "vp": "PC",
-   "check": "HEROES 기존 품질 체계 유지(autoQuality·lowEnd·autoLevel)",
-   "ok": true,
-   "detail": "{'q': 'low', 'lowEnd': True}"
-  },
-  {
-   "vp": "PC",
-   "check": "카메라 흔들림 설정 OFF → Battle3D.shakeOff 반영 · 세이브에 저장",
-   "ok": true,
-   "detail": "{'shakeOff': True}"
-  },
-  {
-   "vp": "PC",
-   "check": "컨텍스트 손실 → 2D 캔버스 폴백(빈 화면 아님)",
-   "ok": true,
-   "detail": "{'info': {'supported': False, 'active': False}, 'battle': {'use3d': False, 'fallbacks': None}}"
-  },
-  {
-   "vp": "PC",
-   "check": "컨텍스트 복구 → 3D 지원 재개(supported 재활성)",
-   "ok": true,
-   "detail": "{'supported': True, 'restored': 1}"
-  },
-  {
-   "vp": "PC",
-   "check": "HEROES 세이브 100% 보존(heroes_rise_save_v1 · 재화·팀·영웅 수 동일 · shake 필드 추가 호환)",
-   "ok": true,
-   "detail": "{'before': {'cur': {'gold': 3200, 'evoStone': 6, 'skillCore': 5}, 'team': ['mymanman', 'captain', 'thor'], 'heroes': 17}, 'after': {'cur': {'gold': 3200, 'evoStone': 6, 'skillCore': 5}, 'team': ['mymanman', 'captain', 'thor'], 'heroes': 17, 'hasShake': True}}"
-  },
-  {
-   "vp": "PC",
-   "check": "390px 가로 넘침 0",
-   "ok": true,
-   "detail": "{'overflowX': 0}"
-  },
-  {
-   "vp": "PC",
-   "check": "콘솔/페이지 오류 0",
-   "ok": true,
-   "detail": "{'console': [], 'pageerror': []}"
-  },
-  {
-   "vp": "PC",
-   "check": "카메라 흔들림·펀치 설정 OFF → 저장 & FH.Motion.shake=false 반영",
-   "ok": true,
-   "detail": "{'has': True, 'saved': False, 'motion': {'shake': False}}"
-  },
-  {
-   "vp": "PC",
-   "check": "전투 진입 · Mini3D attach·메트릭(profile game · draw/tri)",
-   "ok": true,
-   "detail": "{'mini': {'quality': 'high', 'fps': 4.3, 'dpr': 1, 'drawCalls': 302, 'triangles': 24920}}"
-  },
-  {
-   "vp": "PC",
-   "check": "기존 타격 연출(히트스톱·카메라 펀치·autoStep) 유지",
-   "ok": true,
-   "detail": "ok"
-  },
-  {
-   "vp": "PC",
-   "check": "컨텍스트 손실 → 7초 대기 오버레이 → 복구 시 정상 상태 복귀",
-   "ok": true,
-   "detail": "{'lost': {'gl': 'lost', 'ov': True}, 'res': {'gl': 'ok', 'ov': False}}"
-  },
-  {
-   "vp": "PC",
-   "check": "세이브 키 보존(fight_heroes_v1_settings/last)",
-   "ok": true,
-   "detail": "['fight_heroes_v1_last', 'fight_heroes_v1_settings']"
-  },
-  {
-   "vp": "PC",
-   "check": "390px 가로 넘침 0",
-   "ok": true,
-   "detail": "{'overflowX': 0}"
-  },
-  {
-   "vp": "PC",
-   "check": "콘솔/페이지 오류 0",
-   "ok": true,
-   "detail": "{'console': [], 'pageerror': []}"
-  },
-  {
-   "vp": "PC",
-   "check": "하이퍼 피구 · Mini3D game 프로파일 자동 품질(저사양 자동 Low·DPR 1.0)",
-   "ok": true,
-   "detail": "{'rm': 'webgl', 'autoQ': 'low', 'effQ': 0, 'cap': 1, 'autoOn': True, 'mini': {'v': '1.0.0', 'p': 'game', 'q': 'low', 'mode': 'auto', 'dpr': 1, 'raf': 1}}"
-  },
-  {
-   "vp": "PC",
-   "check": "빠른 경기 3D 렌더 · Mini3D 메트릭(draw/tri)",
-   "ok": true,
-   "detail": "{'active': True, 'q': 'low', 'draw': 188, 'tri': 30057, 'fps': 8.1}"
-  },
-  {
-   "vp": "PC",
-   "check": "수동 화질(울트라=3·DPR 2.0) ↔ 자동 복귀 동작",
-   "ok": true,
-   "detail": "{'manual': {'eff': 3, 'cap': 2, 'q': 'low'}, 'auto': {'eff': 0, 'q': 'low'}}"
-  },
-  {
-   "vp": "PC",
-   "check": "컨텍스트 손실 → 1.6초 후 2.5D 폴백 렌더 · 경기 유지",
-   "ok": true,
-   "detail": "{'rm': 'canvas2d', 'active': True, 'reason': 'context-lost-timeout', 'toast': '3D 그래픽을 복구하지 못해 2.5D 모드로 계속 진행합니다 (context-lost-timeout)'}"
-  },
-  {
-   "vp": "PC",
-   "check": "세이브 키 보존(설정 qualityAuto·프로필)",
-   "ok": true,
-   "detail": "['hd3d.profiles.v1', 'hd3d.profile.pmy6fxhifuity', 'hd3d.profile.pmy6fxhifui7l', 'hd3d.profile.pmy6fxhifv8x8', 'hd3d.profile.pmy6fxhif4iij']"
-  },
-  {
-   "vp": "PC",
-   "check": "390px 가로 넘침 0",
-   "ok": true,
-   "detail": "{'overflowX': 0}"
-  },
-  {
-   "vp": "PC",
-   "check": "콘솔/페이지 오류 0",
-   "ok": true,
-   "detail": "{'console': [], 'pageerror': []}"
-  },
-  {
-   "vp": "PC",
-   "check": "포켓몬 풋볼 · Mini3D game 프로파일 attach(화질 동기화)",
-   "ok": true,
-   "detail": "{'rm': 'webgl', 'mini': {'v': '1.0.0', 'p': 'game', 'q': 'low', 'mode': 'low', 'raf': 1}, 'q': 'low'}"
-  },
-  {
-   "vp": "PC",
-   "check": "빠른 경기 3D 렌더 · Mini3D 메트릭(draw>0 · tri>0)",
-   "ok": true,
-   "detail": "{'screen': 'home', 'active': True, 'draw': 220, 'tri': 44683, 'fps': 8}"
-  },
-  {
-   "vp": "PC",
-   "check": "골 이벤트 → 골 카메라 펀치(FOV 킥)·흔들림 상승",
-   "ok": true,
-   "detail": "{'before': {'p': 0, 's': 0, 'st': 'play'}, 'after': {'p': 1, 's': 0.8}, 'state': 'goal', 'score': [0, 1]}"
-  },
-  {
-   "vp": "PC",
-   "check": "컨텍스트 손실 → 1.6초 후 2.5D 폴백 렌더러 전환",
-   "ok": true,
-   "detail": "{'rm': 'canvas2d', 'reason': 'context-lost-timeout', 'toast': '3D 그래픽을 복구하지 못해 2.5D 모드로 계속 진행합니다 (context-lost-timeout)'}"
-  },
-  {
-   "vp": "PC",
-   "check": "390px 가로 넘침 0",
-   "ok": true,
-   "detail": "{'overflowX': 0}"
-  },
-  {
-   "vp": "PC",
-   "check": "콘솔/페이지 오류 0",
-   "ok": true,
-   "detail": "{'console': [], 'pageerror': []}"
-  },
-  {
-   "vp": "PC",
-   "check": "JG:BEAT 비주얼라이저 · Mini3D 자동 품질 → 저사양 2D 스펙트럼 폴백(low2d)",
-   "ok": true,
-   "detail": "{'q': 'low', 'low2d': True, 'mini': {'version': '1.0.0', 'profile': 'game', 'quality': 'low'}}"
-  },
-  {
-   "vp": "PC",
-   "check": "2D 스펙트럼 캔버스 실제 드로우(72 bars · 버퍼>0)",
-   "ok": true,
-   "detail": "{'mode': '2d', 'bars': '72', 'w': 1280, 'h': 800, 'cls': True}"
-  },
-  {
-   "vp": "PC",
-   "check": "비주얼라이저 OFF → RAF 중지 · dispose(disposes≥1) · 컨텍스트 정리",
-   "ok": true,
-   "detail": "{'running': False, 'disposes': 1, 'mini_attached': []}"
-  },
-  {
-   "vp": "PC",
-   "check": "다시 ON → 재초기화(3D 재시도 또는 2D) · 오류 0",
-   "ok": true,
-   "detail": "{'supported': True, 'low2d': True, 'inited': 2}"
-  },
-  {
-   "vp": "PC",
-   "check": "390px 가로 넘침 0",
-   "ok": true,
-   "detail": "{'overflowX': 0}"
-  },
-  {
-   "vp": "PC",
-   "check": "콘솔/페이지 오류 0",
-   "ok": true,
-   "detail": "{'console': [], 'pageerror': []}"
-  },
-  {
-   "vp": "PC",
-   "check": "K-POP IDOL 2027 로드 · 타이틀 · 가로 넘침 0 · 오류 0",
-   "ok": true,
-   "detail": "{'title': 'K-POP IDOL SUCCESS 2027', 'ov': 0, 'console': [], 'pageerror': []}"
-  },
-  {
-   "vp": "PC",
-   "check": "포켓몬겟찬스 로드 · 타이틀 · 가로 넘침 0 · 오류 0",
-   "ok": true,
-   "detail": "{'title': '지후의 포켓몬겟찬스', 'ov': 0, 'console': [], 'pageerror': []}"
-  },
-  {
-   "vp": "PC",
-   "check": "삼국 대결 로드 · 타이틀 · 가로 넘침 0 · 오류 0",
-   "ok": true,
-   "detail": "{'title': '삼국지: 천하무쌍', 'ov': 0, 'console': [], 'pageerror': []}"
-  },
-  {
-   "vp": "PC",
-   "check": "지후 퀘스트 로드 · 타이틀 · 가로 넘침 0 · 오류 0",
-   "ok": true,
-   "detail": "{'title': '지후 퀘스트 · JIHU QUEST', 'ov': 0, 'console': [], 'pageerror': []}"
-  },
-  {
-   "vp": "PC",
-   "check": "T-Log 로드 · 타이틀 · 가로 넘침 0 · 오류 0",
-   "ok": true,
-   "detail": "{'title': 'T-Log — Every Journey Becomes ', 'ov': 0, 'console': [], 'pageerror': []}"
-  },
-  {
-   "vp": "PC",
-   "check": "JG:VIDEO 로드 · 타이틀 · 가로 넘침 0 · 오류 0",
-   "ok": true,
-   "detail": "{'title': 'JG:VIDEO', 'ov': 0, 'console': [], 'pageerror': []}"
-  },
-  {
-   "vp": "PC",
-   "check": "JG:TUBE 로드 · 타이틀 · 가로 넘침 0 · 오류 0",
-   "ok": true,
-   "detail": "{'title': 'JG:TUBE', 'ov': 0, 'console': [], 'pageerror': []}"
-  },
-  {
    "vp": "MO",
-   "check": "SKY WAR v0.7.0 · Mini3D game 프로파일 attach",
+   "check": "SKY WAR v0.8.0 · Mini3D game 프로파일 attach",
    "ok": true,
-   "detail": "{'ver': '0.7.0-phase2-1228', 'mini': {'version': '1.0.0', 'profile': 'game', 'quality': 'low', 'qualityMode': 'auto'}}"
+   "detail": "{'ver': '0.8.0-balance-boss-1229', 'mini': {'version': '1.0.0', 'profile': 'game', 'quality': 'low', 'qualityMode': 'auto'}}"
   },
   {
    "vp": "MO",
@@ -373,7 +43,7 @@
    "vp": "MO",
    "check": "중형 격파 → 히트스톱(20~90ms) 기록 · 강타 SFX 실행",
    "ok": true,
-   "detail": "{'hitstopN': 1, 'last': 0.047, 'kills': 10}"
+   "detail": "{'hitstopN': 1, 'last': 0.047, 'kills': 7}"
   },
   {
    "vp": "MO",
@@ -415,7 +85,7 @@
    "vp": "MO",
    "check": "HEROES 3D 전투 → Mini3D attach · 메트릭(profile game · frames>0)",
    "ok": true,
-   "detail": "{'active': True, 'draw': 515, 'tri': 48106, 'q': 'low', 'fps': 18.4}"
+   "detail": "{'active': True, 'draw': 545, 'tri': 52714, 'q': 'low', 'fps': 12.7}"
   },
   {
    "vp": "MO",
@@ -469,7 +139,7 @@
    "vp": "MO",
    "check": "전투 진입 · Mini3D attach·메트릭(profile game · draw/tri)",
    "ok": true,
-   "detail": "{'mini': {'quality': 'high', 'fps': 4.8, 'dpr': 2, 'drawCalls': 297, 'triangles': 24028}}"
+   "detail": "{'mini': {'quality': 'high', 'fps': 2.7, 'dpr': 2, 'drawCalls': 323, 'triangles': 28796}}"
   },
   {
    "vp": "MO",
@@ -511,7 +181,7 @@
    "vp": "MO",
    "check": "빠른 경기 3D 렌더 · Mini3D 메트릭(draw/tri)",
    "ok": true,
-   "detail": "{'active': True, 'q': 'low', 'draw': 185, 'tri': 30009, 'fps': 21}"
+   "detail": "{'active': True, 'q': 'low', 'draw': 185, 'tri': 30009, 'fps': 10.1}"
   },
   {
    "vp": "MO",
@@ -529,7 +199,7 @@
    "vp": "MO",
    "check": "세이브 키 보존(설정 qualityAuto·프로필)",
    "ok": true,
-   "detail": "['hd3d.profile.pmy6fzozoznww', 'hd3d.profiles.v1', 'hd3d.profile.pmy6fzozooy3z', 'hd3d.profile.pmy6fzozntzzx', 'hd3d.profile.pmy6fzozoaeuo']"
+   "detail": "['hd3d.profiles.v1', 'hd3d.profile.pmy7tl2z4y5bc', 'hd3d.profile.pmy7tl2z5x38a', 'hd3d.profile.pmy7tl2z50b1x', 'hd3d.profile.pmy7tl2z5qc27']"
   },
   {
    "vp": "MO",
@@ -553,7 +223,7 @@
    "vp": "MO",
    "check": "빠른 경기 3D 렌더 · Mini3D 메트릭(draw>0 · tri>0)",
    "ok": true,
-   "detail": "{'screen': 'home', 'active': True, 'draw': 161, 'tri': 31234, 'fps': 13.3}"
+   "detail": "{'screen': 'home', 'active': True, 'draw': 162, 'tri': 31491, 'fps': 7.6}"
   },
   {
    "vp": "MO",
@@ -615,6 +285,5 @@
    "ok": true,
    "detail": "{'console': [], 'pageerror': []}"
   }
- ],
- "note": "PC 1280x800 + MO 390x844 (Playwright headless Chromium + SwiftShader WebGL)"
+ ]
 }

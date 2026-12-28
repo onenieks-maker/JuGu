@@ -90,6 +90,13 @@
   /* ============================================================
    *  적 유닛 15종 (전선별 3종)
    *  shape: arrow | wing | block | obelisk | ring | needle | orb
+   *
+   *  [v0.8.0 테마 HP 정규화] 200스테이지에서 5개 테마가 4차 원정으로 순환할 때
+   *  테마마다 기본 HP 가 달라(EHP/기 15.5 / 28 / 24 / 35 / 50) 5테마 전선(41~50, 91~100,
+   *  141~150, 191~200)마다 난이도가 3.2배씩 치솟던 계단을 제거했다.
+   *  테마 0(METRO) 의 EHP/기 기준(≈15.5)으로 테마 1~4 의 기본 HP 를 정규화해
+   *  스테이지 HP 배율(hpMul) 하나로 1~200 전 구간이 매끄럽게 오르도록 했다.
+   *  (테마별 개성 — 탄속·사격 패턴·기동·유도탄 — 은 그대로 유지)
    * ============================================================ */
   SW.ENEMIES = {
     /* --- 전선 1 : METRO SKYLINE (VEX 침공 편대) --- */
@@ -109,70 +116,70 @@
       fire: { every: 2.8, k: 'ring', n: 10, speed: 18, dmg: 10, r: 0.6, color: '#c07bff' }
     },
 
-    /* --- 전선 2 : VERDANT VALLEY (돌격 군단) --- */
+    /* --- 전선 2 : VERDANT VALLEY (돌격 군단) — HP 정규화 ×0.55 --- */
     raptor: {
-      name: '랩터 윙', hp: 22, r: 1.7, score: 150, speed: 16, shape: 'arrow', size: 1.05,
+      name: '랩터 윙', hp: 12, r: 1.7, score: 150, speed: 16, shape: 'arrow', size: 1.05,
       color: '#3fd08a', accent: '#0f3b28', glow: '#8dffbf', drop: 0.06,
       fire: { every: 2.8, k: 'aim', n: 1, speed: 30, dmg: 10, r: 0.55, color: '#b6ff6a' }
     },
     totem_turret: {
-      name: '토템 터렛', hp: 46, r: 2.6, score: 280, speed: 12, shape: 'obelisk', size: 1.25,
+      name: '토템 터렛', hp: 25, r: 2.6, score: 280, speed: 12, shape: 'obelisk', size: 1.25,
       color: '#8fd16a', accent: '#e0b24a', glow: '#d6ff6a', drop: 0.12,
       fire: { every: 0.17, k: 'spiral', arms: 1, spin: 0.62, speed: 21, dmg: 10, r: 0.6, color: '#b6ff6a' }
     },
     brute_glider: {
-      name: '브루트 글라이더', hp: 110, r: 3.6, score: 700, speed: 6, shape: 'block', size: 1.75,
+      name: '브루트 글라이더', hp: 61, r: 3.6, score: 700, speed: 6, shape: 'block', size: 1.75,
       color: '#6f7a3f', accent: '#ffb14a', glow: '#ffb14a', drop: 0.55, armor: true,
       fire: { every: 2.2, k: 'fan', n: 5, arc: 54, speed: 22, dmg: 11, r: 0.65, color: '#ffb14a' }
     },
 
-    /* --- 전선 3 : ORBITAL FORTRESS (드론 함대) --- */
+    /* --- 전선 3 : ORBITAL FORTRESS (드론 함대) — HP 정규화 ×0.65 --- */
     sentinel: {
-      name: '센티널 드론', hp: 16, r: 1.6, score: 140, speed: 14, shape: 'ring', size: 1.0,
+      name: '센티널 드론', hp: 10, r: 1.6, score: 140, speed: 14, shape: 'ring', size: 1.0,
       color: '#3d7d9c', accent: '#7fd8ff', glow: '#7fd8ff', drop: 0.06,
       fire: { every: 2.2, k: 'fan', n: 2, arc: 10, speed: 29, dmg: 10, r: 0.55, color: '#7fd8ff' }
     },
     arc_lancer: {
-      name: '아크 랜서', hp: 28, r: 1.8, score: 220, speed: 13, shape: 'needle', size: 1.1,
+      name: '아크 랜서', hp: 18, r: 1.8, score: 220, speed: 13, shape: 'needle', size: 1.1,
       color: '#a8324f', accent: '#ff6b8a', glow: '#ff5c8a', drop: 0.1,
       fire: { every: 1.9, k: 'aim', n: 1, speed: 46, dmg: 12, r: 0.5, color: '#ff5c8a', shape: 'lance' }
     },
     omega_relay: {
-      name: '오메가 릴레이', hp: 90, r: 3.2, score: 650, speed: 6, shape: 'orb', size: 1.6,
+      name: '오메가 릴레이', hp: 59, r: 3.2, score: 650, speed: 6, shape: 'orb', size: 1.6,
       color: '#8a6a1e', accent: '#ffd24a', glow: '#ffd24a', drop: 0.6,
       fire: { every: 2.6, k: 'ring', n: 12, speed: 19, dmg: 10, r: 0.6, color: '#ffd24a' }
     },
 
-    /* --- 전선 4 : AETHER TEMPLE (발키리·서리 함대) --- */
+    /* --- 전선 4 : AETHER TEMPLE (발키리·서리 함대) — HP 정규화 ×0.44 --- */
     frost_valkyrie: {
-      name: '프로스트 발키리', hp: 30, r: 1.8, score: 200, speed: 13, shape: 'wing', size: 1.1,
+      name: '프로스트 발키리', hp: 13, r: 1.8, score: 200, speed: 13, shape: 'wing', size: 1.1,
       color: '#5a8fb8', accent: '#e8f6ff', glow: '#9fe6ff', drop: 0.08,
       fire: { every: 2.0, k: 'fan', n: 5, arc: 44, speed: 23, dmg: 10, r: 0.55, color: '#9fe6ff' }
     },
     rune_warden: {
-      name: '룬 워든', hp: 58, r: 2.4, score: 320, speed: 8, shape: 'obelisk', size: 1.3,
+      name: '룬 워든', hp: 26, r: 2.4, score: 320, speed: 8, shape: 'obelisk', size: 1.3,
       color: '#6a5a9c', accent: '#c8a6ff', glow: '#c8a6ff', drop: 0.45, armor: true,
       fire: { every: 2.8, k: 'orb', n: 2, speed: 14, dmg: 12, r: 0.8, color: '#c8a6ff', homing: 0.8 }
     },
     dawn_spear: {
-      name: '던 스피어', hp: 36, r: 1.9, score: 260, speed: 15, shape: 'needle', size: 1.15,
+      name: '던 스피어', hp: 16, r: 1.9, score: 260, speed: 15, shape: 'needle', size: 1.15,
       color: '#b89040', accent: '#ffe2a0', glow: '#ffe2a0', drop: 0.1,
       fire: { every: 2.1, k: 'fan', n: 3, arc: 16, speed: 31, dmg: 11, r: 0.55, color: '#ffe2a0' }
     },
 
-    /* --- 전선 5 : INFINITY FRONT (타이탄 전함 호위) --- */
+    /* --- 전선 5 : INFINITY FRONT (타이탄 전함 호위) — HP 정규화 ×0.30 --- */
     void_wraith: {
-      name: '보이드 레이스', hp: 42, r: 1.9, score: 260, speed: 14, shape: 'wing', size: 1.15,
+      name: '보이드 레이스', hp: 13, r: 1.9, score: 260, speed: 14, shape: 'wing', size: 1.15,
       color: '#4a2f7a', accent: '#d18aff', glow: '#d18aff', drop: 0.08,
       fire: { every: 1.8, k: 'fan', n: 4, arc: 42, speed: 25, dmg: 11, r: 0.55, color: '#d18aff' }
     },
     colossus: {
-      name: '콜로서스 터렛', hp: 140, r: 3.8, score: 800, speed: 6, shape: 'block', size: 1.9,
+      name: '콜로서스 터렛', hp: 42, r: 3.8, score: 800, speed: 6, shape: 'block', size: 1.9,
       color: '#5e5340', accent: '#ffd24a', glow: '#ffd24a', drop: 0.6, armor: true,
       fire: { every: 2.1, k: 'ring', n: 14, speed: 20, dmg: 11, r: 0.65, color: '#ffd24a' }
     },
     void_wing: {
-      name: '보이드 윙', hp: 60, r: 2.2, score: 360, speed: 11, shape: 'orb', size: 1.4,
+      name: '보이드 윙', hp: 18, r: 2.2, score: 360, speed: 11, shape: 'orb', size: 1.4,
       color: '#7a5a20', accent: '#ffcf5a', glow: '#ffcf5a', drop: 0.25,
       fire: { every: 2.5, k: 'orb', n: 2, speed: 15, dmg: 12, r: 0.8, color: '#ffcf5a', homing: 0.75 }
     }
@@ -206,6 +213,14 @@
     },
     summon: function (e, n, dur) {
       return atk({ k: 'summon', e: e, n: n, dur: dur || 0.9, cd: 0.6 });
+    },
+    /* [v0.8.0] 트윈 터렛 — 보스 좌우 포탑에서 플레이어를 향해 두 줄기 동시 사격 */
+    twin: function (n, spread, offset, speed, dmg, r, color, interval, dur) {
+      return atk({ k: 'twin', n: n, spread: spread, offset: offset, speed: speed, dmg: dmg, r: r, color: color, interval: interval, dur: dur });
+    },
+    /* [v0.8.0] 미사일 포드 — 좌우 포드에서 곡사로 발사되는 유도 미사일 */
+    missiles: function (n, speed, homing, dmg, r, color, interval, dur, offset) {
+      return atk({ k: 'missiles', n: n, speed: speed, homing: homing, dmg: dmg, r: r, color: color, interval: interval, dur: dur, offset: offset == null ? 7 : offset });
     }
   };
 
@@ -229,7 +244,7 @@
       ],
       extras: [['v', 'a', 6], ['side', 'a', 6], ['sine', 'b', 3, { delay: 0.3 }], ['stream', 'a', 7, { gap: 0.2 }], ['hover', 'c', 1, { y: 32, hold: 8 }]],
       boss: {
-        code: 'HIVE MOTHERSHIP VEX-01', name: '하이브 마더십 VEX-01', short: '하이브 마더십', hp: 4800, rx: 13, ry: 6.5, r: 11, score: 15000,
+        code: 'HIVE MOTHERSHIP VEX-01', name: '하이브 마더십 VEX-01', short: '하이브 마더십', hp: 5000, rx: 13, ry: 6.5, r: 11, score: 15000,
         attacks: [
           A.fan(5, 46, 22, 10, 0.6, '#ff7a45', 0.75, 4.2),
           A.summon('vex_dart', 4, 0.9),
@@ -262,7 +277,7 @@
       ],
       extras: [['dive', 'a', 6, { gap: 0.18 }], ['hover', 'b', 2, { y: 30 }], ['v', 'a', 6], ['stream', 'a', 8, { gap: 0.16 }], ['hover', 'c', 1, { y: 31 }]],
       boss: {
-        code: 'IRONMAUL WARLORD', name: '아이언몰 워로드', short: '아이언몰 워로드', hp: 5800, rx: 13, ry: 6.8, r: 11, score: 21000,
+        code: 'IRONMAUL WARLORD', name: '아이언몰 워로드', short: '아이언몰 워로드', hp: 5700, rx: 13, ry: 6.8, r: 11, score: 21000,
         attacks: [
           A.wall(21, 3.0, 11, 0.65, '#ffb14a', 1.35, 4.2),
           A.fan(7, 60, 23, 11, 0.65, '#b6ff6a', 0.65, 4.0),
@@ -294,7 +309,7 @@
       ],
       extras: [['line', 'b', 4], ['sine', 'a', 6, { delay: 0.2 }], ['side', 'a', 7], ['stream', 'b', 4, { gap: 0.35 }], ['hover', 'c', 1, { y: 31 }]],
       boss: {
-        code: 'OMEGA CORE', name: '오메가 코어', short: '오메가 코어', hp: 7000, rx: 11, ry: 9, r: 10, score: 28000,
+        code: 'OMEGA CORE', name: '오메가 코어', short: '오메가 코어', hp: 6300, rx: 11, ry: 9, r: 10, score: 28000,
         attacks: [
           A.ring(16, 20, 11, 0.65, '#7fd8ff', 0.95, 4.2, 12),
           A.beam(38, -38, 2.4, 16, 1.0, 1.9, 0.9),
@@ -326,7 +341,7 @@
       ],
       extras: [['dive', 'c', 4, { gap: 0.22 }], ['hover', 'b', 2, { y: 30 }], ['v', 'a', 6], ['sine', 'a', 6, { delay: 0.2 }], ['stream', 'c', 4, { gap: 0.32 }]],
       boss: {
-        code: 'AETHER GENERAL FROST', name: '천공 장군 프로스트', short: '천공 장군 프로스트', hp: 8200, rx: 13, ry: 7.2, r: 11, score: 36000,
+        code: 'AETHER GENERAL FROST', name: '천공 장군 프로스트', short: '천공 장군 프로스트', hp: 6700, rx: 13, ry: 7.2, r: 11, score: 36000,
         attacks: [
           A.orbs(3, 14, 0.8, 12, 0.9, '#c8a6ff', 1.5, 4.2),
           A.fan(7, 58, 24, 11, 0.6, '#9fe6ff', 0.6, 4.2),
@@ -359,7 +374,7 @@
       ],
       extras: [['hover', 'b', 1, { y: 32 }], ['dive', 'a', 6, { gap: 0.15 }], ['sine', 'c', 3, { delay: 0.28 }], ['line', 'a', 8], ['hover', 'c', 2, { y: 30 }]],
       boss: {
-        code: 'TITAN LEVIATHAN', name: '타이탄 리바이어던', short: '타이탄 리바이어던', hp: 11000, rx: 17, ry: 9, r: 13, score: 50000,
+        code: 'TITAN LEVIATHAN', name: '타이탄 리바이어던', short: '타이탄 리바이어던', hp: 6500, rx: 17, ry: 9, r: 13, score: 50000,
         attacks: [
           A.wall(23, 3.2, 12, 0.7, '#ffd24a', 1.1, 4.4),
           A.fan(9, 70, 25, 12, 0.65, '#d18aff', 0.55, 4.2),
@@ -393,6 +408,7 @@
   SW.THEME_COUNT = 5;
   SW.CHAPTER_COUNT = 20;
   SW.DIFF_SCALE = 1.20;             /* v0.5.2 난이도 +20% — 기존 배율 유지 */
+  SW.DMG_CAP_PCT = 0.28;            /* [v0.8.0] 단발 최대 피해 = 함체의 28% (원샷·2발 격추 금지) */
   SW.ROMAN = ['I', 'II', 'III', 'IV'];
 
   /* 5개 난이도 구간(등급) — from/to 는 1-based 스테이지 번호, cFrom/cTo 는 전선(챕터) 인덱스 */
@@ -452,27 +468,37 @@
   }
 
   var D = SW.DIFF_SCALE;
-  /* 앵커 값: i=0(1스테이지)과 i=49(50스테이지)는 v0.5.2 값 그대로 */
-  var CV_HP    = curve6([1.00 * D, 2.4917 * D, 5.5303 * D, 7.50 * D, 9.50 * D, 11.25 * D]);   /* 적 HP 1.20 → 6.64 → 13.50 */
-  var CV_SPD   = curve6([1.00 * D, 1.114 * D, 1.294 * D, 1.4083 * D, 1.5083 * D, 1.5833 * D]);  /* 적 탄속 1.20 → 1.553 → 1.90 */
-  var CV_RATE  = curve6([1 / D, 1 / (1.133 * D), 1 / (1.343 * D), 0.57, 0.53, 0.50]);           /* 적 사격 간격 0.833 → 0.621 → 0.50 */
-  var CV_DMG   = curve6([1.00 * D, 1.076 * D, 1.196 * D, 1.3167 * D, 1.4333 * D, 1.5333 * D]);  /* 적 피해 1.20 → 1.435 → 1.84 */
-  var CV_MV    = curve6([1.00, 1.05, 1.145, 1.24, 1.34, 1.44]);                                 /* 적 이동 1.00 → 1.145 → 1.44 */
-  var CV_BOOST = curve6([1.00 * D, 1.35 * D, 2.40 * D, 2.55 * D, 2.692 * D, 2.833 * D]);       /* 웨이브 수량 배율 1.20 → 2.88 → 3.40 */
-  var CV_GAP   = curve6([1 / D, 0.848 / D, 0.624 / D, 0.47, 0.42, 0.38]);                       /* 편대 간격 0.833 → 0.52 → 0.38 */
-  var CV_LEN   = curve6([32.0, 40.0, 49.9, 57.0, 63.0, 70.0]);                                 /* 스테이지 길이(초) */
-  var CV_DROP  = curve6([1.00, 1.05, 1.12, 1.25, 1.38, 1.50]);                                 /* 아이템 드롭 확률 배율 */
-  var CV_BONUS = curve6([1750, 7995, 27675, 52000, 84000, 125000]);                            /* 클리어 보너스 */
-  var CV_WAVES = curve6([17, 20, 26, 31, 36, 40]);                                             /* 웨이브 수 목표 */
-  var CV_ENEMY = curve6([100, 160, 300, 380, 450, 520]);                                       /* 스테이지 적 수 총량 목표 (테마와 무관하게 단조 증가) */
-  var CV_BSM   = curve6([1.00 * D, 1.076 * D, 1.196 * D, 1.33 * D, 1.45 * D, 1.5667 * D]);     /* 보스 탄속 1.20 → 1.435 → 1.88 */
-  var CV_BRM   = curve6([1 / D, 1 / (1.095 * D), 1 / (1.245 * D), 0.60, 0.55, 0.51]);          /* 보스 발사 간격 0.833 → 0.669 → 0.51 */
-  var CV_BDM   = curve6([1.00 * D, 1.152 * D, 1.392 * D, 1.5333 * D, 1.65 * D, 1.75 * D]);     /* 보스 피해 1.20 → 1.670 → 2.10 */
+  /* ============================================================
+   *  [v0.8.0] 1~200스테이지 밸런스 — 4페이즈 목표 곡선
+   *   P1 입문·손맛 (01~40)   : 적 HP ×1.20→≈3.5 · 탄속 ×1.20→≈1.43 · 적 수 100→≈250 — 진입 장벽 없이 처치감 위주
+   *   P2 성장·탄막 (41~100)  : 적 HP →×5.80 · 탄속 →×1.58 · 사격 간격 0.69→0.585 — 무기 Lv 업그레이드와 탄막 회피가 맞물림
+   *   P3 고난도·전략 (101~150): 적 HP →×6.75 · 탄속 →×1.68 — 필살기 3종·EMP 활용이 필요
+   *   P4 마스터·도전 (151~200): 적 HP →×7.60 · 탄속 →×1.78 · 피해 →×1.60 · 보스 피해 →×1.63
+   *        단발 최대 피해는 함체의 34% 상한 → 원샷·2발 격추 없음 (game.js hitPlayer)
+   *  앵커: i=0(01)·19(20)·49(50)·99(100)·149(150)·199(200) — 구간 사이 t^1.15 보간(curve6)
+   *  테마 0~4 기본 HP 는 SW.ENEMIES 에서 EHP/기 ≈15.5 로 정규화해 hpMul 하나로 전 구간이 매끄럽게 오른다.
+   * ============================================================ */
+  var CV_HP    = curve6([1.00 * D, 2.4167 * D, 3.7083 * D, 4.8333 * D, 5.625 * D, 6.3333 * D]);  /* 적 HP 1.20 → 2.90 → 4.45 → 5.80 → 6.75 → 7.60 */
+  var CV_SPD   = curve6([1.00 * D, 1.0833 * D, 1.2167 * D, 1.3167 * D, 1.40 * D, 1.4833 * D]);    /* 적 탄속 1.20 → 1.30 → 1.46 → 1.58 → 1.68 → 1.78 */
+  var CV_RATE  = curve6([1 / D, 0.745, 0.645, 0.585, 0.545, 0.515]);                               /* 사격 간격 0.833 → 0.745 → 0.645 → 0.585 → 0.545 → 0.515 */
+  var CV_DMG   = curve6([1.00 * D, 1.0667 * D, 1.15 * D, 1.225 * D, 1.2833 * D, 1.3333 * D]);      /* 적 피해 1.20 → 1.28 → 1.38 → 1.47 → 1.54 → 1.60 */
+  var CV_MV    = curve6([1.00, 1.04, 1.12, 1.20, 1.27, 1.33]);                                     /* 적 이동 1.00 → 1.04 → 1.12 → 1.20 → 1.27 → 1.33 */
+  var CV_BOOST = curve6([1.00 * D, 1.35 * D, 2.40 * D, 2.55 * D, 2.692 * D, 2.833 * D]);           /* 웨이브 수량 배율(호환 유지) */
+  var CV_GAP   = curve6([1 / D, 0.848 / D, 0.624 / D, 0.48, 0.45, 0.42]);                          /* 편대 간격 0.833 → 0.52 → 0.48 → 0.45 → 0.42 */
+  var CV_LEN   = curve6([32.0, 40.0, 49.0, 55.0, 60.5, 66.0]);                                     /* 스테이지 길이(초) */
+  var CV_DROP  = curve6([1.00, 1.05, 1.12, 1.25, 1.38, 1.50]);                                     /* 아이템 드롭 확률 배율 */
+  var CV_BONUS = curve6([1750, 7995, 27675, 52000, 84000, 125000]);                                /* 클리어 보너스 */
+  var CV_WAVES = curve6([17, 20, 25, 29, 32, 36]);                                                 /* 웨이브 수 목표 */
+  var CV_ENEMY = curve6([100, 160, 285, 355, 415, 470]);                                           /* 스테이지 적 수 총량 목표 */
+  var CV_BSM   = curve6([1.00 * D, 1.0667 * D, 1.1667 * D, 1.2667 * D, 1.35 * D, 1.4333 * D]);     /* 보스 탄속 1.20 → 1.28 → 1.40 → 1.52 → 1.62 → 1.72 */
+  var CV_BRM   = curve6([1 / D, 1 / (1.095 * D), 1 / (1.252 * D), 0.60, 0.56, 0.53]);              /* 보스 발사 간격 0.833 → 0.761 → 0.666 → 0.60 → 0.56 → 0.53 */
+  var CV_BDM   = curve6([1.00 * D, 1.0583 * D, 1.15 * D, 1.2333 * D, 1.30 * D, 1.3583 * D]);       /* 보스 피해 1.20 → 1.27 → 1.38 → 1.48 → 1.56 → 1.63 */
 
-  /* 보스 HP·격파 점수 글로벌 추세 (i ≥ 50) — 테마 기본 HP 가 낮은 전선(하이브 등)이 반복돼도
-     전체 챕터 보스가 단조 증가하도록 50스테이지(타이탄 리바이어던, 48,774 · 99,000) 기준 추세로 이어 간다.
-     마일스톤(50·100·150·200)은 추세 값에 배율을 곱하고, 다음 구간 추세는 그 이상에서 시작한다. */
-  var CH_BASE_HP = [[49, 48774], [59, 56200], [99, 64500], [109, 74500], [149, 84000], [159, 96800], [199, 106000]];
+  /* 보스 HP·격파 점수 글로벌 추세 (i ≥ 50) — 테마가 순환해도 챕터 보스 HP 가 매 챕터 단조 증가하도록
+     글로벌 추세 곡선으로 이어 간다. 마일스톤(50·100·150·200)은 추세 ×1.15, 다음 구간 추세는 그 이상에서 시작.
+     [v0.8.0] 챕터 보스 HP: 8,970(10) → 13,988(20) → 19,618(30) → 25,475(40) → 33,144(50★) → ... →
+     41,860(100★) → ... → 51,750(150★) → ... → 63,480(200★) — 전 구간 완만한 보스 TTK(풀킷 기준 15s→106s). */
+  var CH_BASE_HP = [[49, 28822], [59, 33300], [69, 34000], [79, 34700], [89, 35400], [99, 36400], [109, 42000], [119, 42800], [129, 43600], [139, 44400], [149, 45000], [159, 52000], [169, 52800], [179, 53600], [189, 54400], [199, 55200]];
   var CH_BASE_SC = [[49, 99000], [59, 124000], [99, 140000], [109, 175500], [149, 200000], [159, 250500], [199, 280000]];
   var MILESTONE_HP = 1.15, MILESTONE_SC = 1.25;
   /* 보스 종류별 배율 (50스테이지 이전 v0.5.2 비율과 이어지는 값) */
@@ -493,6 +519,9 @@
     for (var k in a) o[k] = a[k];
     if (o.speed != null) o.speed = roundTo(o.speed * sm, 2);
     if (o.interval != null) o.interval = roundTo(o.interval * rm, 3);
+    /* [v0.8.0] 스파이럴 탄막 폭주 상한 — 고스테이지에서 사격 간격이 0.03s 까지 떨어져 1초당 130발이 쏟아지던 것을
+       최소 0.075s(4-arm 기준 53발/s) 로 막아 원샷 없는 탄막 회피를 가능하게 한다 */
+    if (o.k === 'spiral' && o.interval != null && o.interval < 0.075) o.interval = 0.075;
     if (o.dmg != null) o.dmg = Math.max(1, Math.round(o.dmg * dm));
     if (o.rot != null) o.rot = roundTo(o.rot * sm, 2);
     if (o.spin != null) o.spin = roundTo(o.spin * sm, 2);
@@ -512,12 +541,335 @@
     return '전초 구역';
   }
 
+  /* ============================================================
+   *  [v0.8.0] 보스 기체 아키타입 — 모델 키별 3D 실루엣·비행 모션·탄막 패턴
+   *   · guard0~4  (수호기 · 경량 호위기)
+   *   · elite0~4  (정예 수호기)
+   *   · mid0~4    (중간보스 — 트윈 터렛·미사일 포드·스파이럴·빔 등 기체별 시그니처)
+   *   · over0~3   (마일스톤 50/100/150/200 오버로드 — 전용 탄막)
+   *   · ch0~4     (챕터 보스 — CHAPTERS[theme].boss 의 attacks/attacks2 사용, 모션만 여기서 지정)
+   *  motion: weave(좌우 완사) | strafe(빠른 횡이동) | figure8(8자 궤적) | hover(제자리 부유) |
+   *          lunge(주기적 전진 돌진) | orbit(원궤도)
+   * ============================================================ */
+  var CH_MOTION = ['weave', 'strafe', 'orbit', 'hover', 'figure8'];
+  var OVER_MOTION = ['strafe', 'hover', 'figure8', 'weave'];
+  var BOSS_GLOW = ['#c07bff', '#b6ff6a', '#7fd8ff', '#9fe6ff', '#ffd24a'];
+  var OVER_GLOW = ['#ffd24a', '#7fd8ff', '#9fe6ff', '#ffb14a'];
+
+  var BOSS_ARCH = {
+    /* ---------------- 수호기 GUARD (경량 호위기 · 3+3 패턴) ---------------- */
+    guard0: {
+      glow: '#c07bff', motion: 'weave',
+      attacks: [
+        A.fan(3, 30, 20, 9, 0.55, '#ff8a4d', 0.85, 3.4),
+        A.ring(8, 18, 9, 0.55, '#c07bff', 1.15, 3.2, 16),
+        A.aimRapid(2, 6, 26, 8, 0.5, '#ffd166', 0.2, 2.2)
+      ],
+      attacks2: [
+        A.fan(5, 44, 22, 9, 0.55, '#ff8a4d', 0.7, 3.6),
+        A.ring(10, 19, 9, 0.55, '#ffd166', 1.0, 3.4, 14),
+        A.spiral(2, 2.4, 19, 9, 0.55, '#c07bff', 0.1, 3.4)
+      ]
+    },
+    guard1: {
+      glow: '#b6ff6a', motion: 'strafe',
+      attacks: [
+        A.twin(1, 4, 4.0, 21, 9, 0.55, '#b6ff6a', 0.6, 3.4),
+        A.fan(3, 36, 20, 9, 0.55, '#ffb14a', 0.8, 3.2),
+        A.aimRapid(2, 8, 25, 9, 0.5, '#ffd166', 0.2, 2.2)
+      ],
+      attacks2: [
+        A.twin(1, 5, 4.2, 23, 10, 0.55, '#b6ff6a', 0.5, 3.6),
+        A.ring(10, 19, 9, 0.55, '#ffb14a', 0.95, 3.2, 15),
+        A.fan(5, 52, 21, 9, 0.55, '#b6ff6a', 0.65, 3.4)
+      ]
+    },
+    guard2: {
+      glow: '#7fd8ff', motion: 'hover',
+      attacks: [
+        A.ring(10, 18, 9, 0.55, '#7fd8ff', 1.05, 3.2, 12),
+        A.aimRapid(3, 10, 27, 9, 0.5, '#ff6b8a', 0.18, 2.4),
+        A.missiles(2, 13, 0.7, 9, 0.8, '#ffd24a', 1.3, 3.2, 5)
+      ],
+      attacks2: [
+        A.ring(12, 19, 9, 0.55, '#7fd8ff', 0.9, 3.4, 13),
+        A.spiral(2, 2.6, 19, 9, 0.55, '#ff6b8a', 0.1, 3.4),
+        A.missiles(3, 14, 0.75, 10, 0.8, '#ffd24a', 1.15, 3.4, 5)
+      ]
+    },
+    guard3: {
+      glow: '#9fe6ff', motion: 'hover',
+      attacks: [
+        A.fan(5, 40, 21, 9, 0.55, '#9fe6ff', 0.7, 3.4),
+        A.orbs(2, 13, 0.75, 9, 0.8, '#c8a6ff', 1.5, 3.2),
+        A.twin(1, 3, 4.0, 22, 9, 0.5, '#ffe2a0', 0.55, 3.0)
+      ],
+      attacks2: [
+        A.fan(7, 52, 22, 10, 0.55, '#9fe6ff', 0.6, 3.6),
+        A.ring(12, 19, 9, 0.55, '#bfe9ff', 0.95, 3.4, 14),
+        A.orbs(3, 14, 0.8, 10, 0.8, '#c8a6ff', 1.3, 3.4)
+      ]
+    },
+    guard4: {
+      glow: '#ffd24a', motion: 'weave',
+      attacks: [
+        A.twin(1, 4, 4.4, 22, 10, 0.55, '#ffd24a', 0.55, 3.4),
+        A.ring(10, 19, 9, 0.55, '#d18aff', 1.0, 3.2, 13),
+        A.wall(19, 3.2, 9, 0.6, '#ffcf5a', 1.5, 3.2)
+      ],
+      attacks2: [
+        A.twin(2, 8, 4.4, 23, 10, 0.55, '#ffd24a', 0.5, 3.6),
+        A.missiles(3, 14, 0.75, 10, 0.8, '#b06bff', 1.2, 3.4, 5),
+        A.ring(12, 20, 10, 0.55, '#d18aff', 0.9, 3.4, 14)
+      ]
+    },
+
+    /* ---------------- 정예 수호기 ELITE (4+4 패턴) ---------------- */
+    elite0: {
+      glow: '#ff8a4d', motion: 'strafe',
+      attacks: [
+        A.twin(2, 6, 4.8, 23, 10, 0.55, '#ff8a4d', 0.55, 3.6),
+        A.fan(5, 46, 22, 10, 0.55, '#ffd166', 0.7, 3.4),
+        A.ring(12, 20, 10, 0.55, '#c07bff', 1.0, 3.6, 15),
+        A.summon('vex_wasp', 3, 0.8)
+      ],
+      attacks2: [
+        A.twin(2, 8, 5.0, 24, 10, 0.55, '#ff8a4d', 0.45, 3.8),
+        A.spiral(2, 2.9, 20, 10, 0.55, '#c07bff', 0.08, 3.8),
+        A.fan(7, 60, 23, 10, 0.55, '#ffd166', 0.6, 3.6),
+        A.aimRapid(3, 10, 30, 9, 0.5, '#ff5a3c', 0.15, 2.6)
+      ]
+    },
+    elite1: {
+      glow: '#b6ff6a', motion: 'hover',
+      attacks: [
+        A.twin(1, 5, 5.5, 24, 11, 0.6, '#b6ff6a', 0.5, 3.6),
+        A.wall(21, 3.0, 10, 0.6, '#ffb14a', 1.35, 3.6),
+        A.fan(5, 48, 22, 10, 0.55, '#ffb14a', 0.65, 3.4),
+        A.missiles(2, 14, 0.7, 10, 0.8, '#ffd166', 1.3, 3.4, 6)
+      ],
+      attacks2: [
+        A.twin(2, 8, 5.5, 25, 11, 0.6, '#b6ff6a', 0.45, 3.8),
+        A.ring(14, 21, 10, 0.55, '#ffb14a', 0.9, 3.8, 14),
+        A.spiral(2, -2.8, 21, 10, 0.55, '#b6ff6a', 0.08, 3.8),
+        A.missiles(3, 15, 0.78, 11, 0.8, '#ffd166', 1.15, 3.6, 6)
+      ]
+    },
+    elite2: {
+      glow: '#7fd8ff', motion: 'orbit',
+      attacks: [
+        A.ring(14, 20, 10, 0.55, '#7fd8ff', 0.95, 3.8, 12),
+        A.spiral(2, 2.8, 20, 10, 0.55, '#ff6b8a', 0.08, 3.6),
+        A.aimRapid(4, 12, 30, 10, 0.55, '#ff6b8a', 0.15, 2.8),
+        A.missiles(2, 14, 0.75, 10, 0.8, '#ffd24a', 1.3, 3.4, 6)
+      ],
+      attacks2: [
+        A.ring(16, 21, 10, 0.55, '#7fd8ff', 0.85, 4.0, 11),
+        A.spiral(3, 3.0, 21, 10, 0.55, '#ff6b8a', 0.07, 4.0),
+        A.missiles(3, 15, 0.8, 11, 0.8, '#ffd24a', 1.1, 3.8, 6),
+        A.wall(22, 3.0, 10, 0.6, '#ffd24a', 1.2, 3.6)
+      ]
+    },
+    elite3: {
+      glow: '#9fe6ff', motion: 'weave',
+      attacks: [
+        A.fan(7, 54, 23, 10, 0.55, '#9fe6ff', 0.6, 3.6),
+        A.twin(1, 4, 5.2, 24, 10, 0.55, '#ffe2a0', 0.5, 3.4),
+        A.orbs(3, 14, 0.8, 10, 0.85, '#c8a6ff', 1.4, 3.6),
+        A.ring(14, 21, 10, 0.55, '#bfe9ff', 0.95, 3.6, 14)
+      ],
+      attacks2: [
+        A.fan(9, 66, 24, 11, 0.55, '#9fe6ff', 0.5, 3.8),
+        A.spiral(3, -3.0, 21, 10, 0.55, '#bfe9ff', 0.075, 4.0),
+        A.twin(2, 8, 5.2, 25, 11, 0.55, '#ffe2a0', 0.45, 3.6),
+        A.orbs(4, 15, 0.82, 10, 0.85, '#c8a6ff', 1.25, 3.8)
+      ]
+    },
+    elite4: {
+      glow: '#ffd24a', motion: 'strafe',
+      attacks: [
+        A.wall(22, 3.2, 11, 0.6, '#ffd24a', 1.2, 3.8),
+        A.twin(2, 8, 5.5, 24, 11, 0.55, '#ffd24a', 0.5, 3.6),
+        A.fan(7, 58, 24, 11, 0.55, '#d18aff', 0.55, 3.6),
+        A.ring(14, 21, 11, 0.6, '#b06bff', 0.95, 3.8, 13)
+      ],
+      attacks2: [
+        A.spiral(3, 2.9, 22, 11, 0.6, '#ffd24a', 0.07, 4.2),
+        A.wall(24, 3.0, 11, 0.6, '#ffcf5a', 1.05, 3.8),
+        A.twin(2, 8, 5.5, 25, 11, 0.55, '#ffd24a', 0.42, 3.8),
+        A.orbs(4, 15, 0.82, 11, 0.85, '#b06bff', 1.2, 3.8)
+      ]
+    },
+
+    /* ---------------- 중간보스 MID (4+4/5 시그니처 패턴) ---------------- */
+    mid0: { /* HIVE WARDEN — 집게(pincer) 돌진 */
+      glow: '#c07bff', motion: 'lunge',
+      attacks: [
+        A.twin(2, 10, 5.5, 22, 11, 0.55, '#ff8a4d', 0.55, 3.6),
+        A.fan(6, 54, 22, 11, 0.6, '#ff7a45', 0.65, 3.6),
+        A.summon('vex_wasp', 3, 0.8),
+        A.ring(12, 20, 10, 0.55, '#c07bff', 1.0, 3.6, 15)
+      ],
+      attacks2: [
+        A.twin(2, 12, 5.5, 23, 11, 0.55, '#ff8a4d', 0.45, 3.8),
+        A.spiral(2, 2.9, 20, 11, 0.55, '#c07bff', 0.075, 3.8),
+        A.fan(8, 68, 23, 11, 0.6, '#ffd166', 0.55, 3.8),
+        A.summon('vex_dart', 4, 0.75)
+      ]
+    },
+    mid1: { /* BRUTE CAPTAIN — 램 돌격 · 트윈 주포 + 미사일 포드 */
+      glow: '#ffb14a', motion: 'strafe',
+      attacks: [
+        A.twin(1, 5, 7.0, 23, 12, 0.6, '#ffb14a', 0.5, 3.8),
+        A.wall(21, 3.0, 11, 0.6, '#ffb14a', 1.35, 3.8),
+        A.fan(5, 50, 22, 11, 0.55, '#b6ff6a', 0.65, 3.6),
+        A.missiles(2, 15, 0.7, 11, 0.85, '#ffd166', 1.3, 3.6, 7)
+      ],
+      attacks2: [
+        A.twin(2, 9, 7.2, 24, 12, 0.6, '#ffb14a', 0.42, 3.8),
+        A.wall(23, 2.8, 11, 0.6, '#ff8a3c', 1.15, 3.8),
+        A.ring(16, 21, 11, 0.6, '#b6ff6a', 0.85, 3.8, 14),
+        A.missiles(3, 16, 0.75, 12, 0.85, '#ffd166', 1.1, 3.8, 7),
+        A.fan(7, 62, 23, 11, 0.55, '#ffd166', 0.55, 3.6)
+      ]
+    },
+    mid2: { /* OMEGA OBSERVER — 감시안 · 빔 스윕 + 미사일 */
+      glow: '#7fd8ff', motion: 'figure8',
+      attacks: [
+        A.ring(14, 20, 10, 0.55, '#7fd8ff', 0.95, 3.8, 12),
+        A.beam(36, -36, 2.4, 14, 1.0, 1.8, 0.9),
+        A.orbs(2, 13, 0.75, 11, 0.85, '#ffd24a', 1.5, 3.8),
+        A.missiles(2, 14, 0.72, 10, 0.8, '#ff6b8a', 1.3, 3.4, 6)
+      ],
+      attacks2: [
+        A.spiral(3, 3.0, 21, 10, 0.55, '#7fd8ff', 0.07, 4.2),
+        A.ring(18, 22, 11, 0.6, '#ff6b8a', 0.8, 4.0, 11),
+        A.beam(-40, 40, 2.6, 15, 0.9, 1.9, 0.8),
+        A.missiles(3, 15, 0.78, 11, 0.85, '#ffd24a', 1.1, 3.6, 6),
+        A.aimRapid(4, 12, 30, 10, 0.55, '#ff6b8a', 0.15, 2.8)
+      ]
+    },
+    mid3: { /* FROST HIGH PRIEST — 신탁 · 유도 오브 + 빔 */
+      glow: '#9fe6ff', motion: 'hover',
+      attacks: [
+        A.orbs(3, 14, 0.8, 11, 0.85, '#c8a6ff', 1.4, 3.8),
+        A.fan(7, 58, 23, 11, 0.55, '#9fe6ff', 0.6, 3.8),
+        A.ring(14, 21, 11, 0.6, '#bfe9ff', 0.9, 3.8, 14),
+        A.twin(1, 4, 5.0, 24, 10, 0.55, '#ffe2a0', 0.5, 3.4)
+      ],
+      attacks2: [
+        A.spiral(3, -3.1, 22, 11, 0.6, '#bfe9ff', 0.07, 4.4),
+        A.beam(42, -42, 2.6, 16, 0.9, 2.0, 0.8),
+        A.orbs(4, 15, 0.84, 12, 0.85, '#c8a6ff', 1.25, 3.8),
+        A.ring(18, 22, 11, 0.6, '#ffe2a0', 0.8, 4.0, 12),
+        A.fan(9, 70, 24, 11, 0.55, '#9fe6ff', 0.5, 3.8)
+      ]
+    },
+    mid4: { /* LEVIATHAN HERALD — 화살촉 전함 · 미사일 포드 */
+      glow: '#ffd24a', motion: 'weave',
+      attacks: [
+        A.wall(22, 3.2, 12, 0.6, '#ffd24a', 1.15, 3.8),
+        A.missiles(3, 15, 0.78, 11, 0.85, '#b06bff', 1.2, 3.8, 7),
+        A.twin(2, 8, 6.0, 24, 11, 0.55, '#ffd24a', 0.5, 3.6),
+        A.ring(14, 21, 11, 0.6, '#d18aff', 0.9, 3.8, 13)
+      ],
+      attacks2: [
+        A.spiral(4, 2.8, 22, 11, 0.6, '#ffd24a', 0.065, 4.4),
+        A.wall(24, 3.0, 12, 0.6, '#ffcf5a', 1.0, 3.8),
+        A.missiles(4, 16, 0.8, 12, 0.85, '#b06bff', 1.05, 3.8, 7),
+        A.twin(2, 9, 6.2, 25, 11, 0.55, '#ffd24a', 0.42, 3.8),
+        A.fan(9, 70, 24, 11, 0.55, '#d18aff', 0.5, 3.8)
+      ]
+    },
+
+    /* ---------------- 마일스톤 오버로드 OVERLORD I~IV (50/100/150/200) ---------------- */
+    over0: { /* OVERLORD I — 초중량 노급함 · 트윈 주포 + 미사일 포드 */
+      glow: '#ffd24a', motion: 'strafe',
+      attacks: [
+        A.twin(2, 10, 7.5, 24, 12, 0.6, '#ffd24a', 0.45, 4.0),
+        A.wall(23, 3.0, 12, 0.6, '#ffcf5a', 1.1, 4.0),
+        A.fan(9, 70, 24, 12, 0.55, '#d18aff', 0.5, 4.0),
+        A.missiles(3, 16, 0.8, 12, 0.85, '#b06bff', 1.15, 4.0, 8),
+        A.ring(18, 22, 12, 0.6, '#ffd24a', 0.85, 4.0, 13)
+      ],
+      attacks2: [
+        A.spiral(4, 2.9, 23, 12, 0.6, '#ffd24a', 0.06, 4.8),
+        A.twin(2, 12, 7.5, 25, 12, 0.6, '#ffd24a', 0.38, 4.0),
+        A.beam(44, -44, 2.8, 16, 0.9, 2.0, 0.8),
+        A.ring(22, 24, 12, 0.6, '#d18aff', 0.72, 4.4, 11),
+        A.missiles(4, 17, 0.82, 13, 0.85, '#b06bff', 1.0, 4.2, 8),
+        A.fan(11, 80, 25, 12, 0.55, '#ffcf5a', 0.45, 4.0)
+      ]
+    },
+    over1: { /* OVERLORD II — 회전 성채(시타델) · 반전 링 + 빔 */
+      glow: '#7fd8ff', motion: 'hover',
+      attacks: [
+        A.ring(20, 22, 12, 0.6, '#7fd8ff', 0.8, 4.2, 11),
+        A.spiral(3, 3.1, 22, 12, 0.6, '#bfe9ff', 0.065, 4.4),
+        A.beam(40, -40, 2.6, 16, 0.9, 2.0, 0.8),
+        A.orbs(4, 15, 0.82, 12, 0.85, '#c8a6ff', 1.25, 4.0),
+        A.missiles(3, 16, 0.8, 12, 0.85, '#ffd24a', 1.1, 4.0, 8)
+      ],
+      attacks2: [
+        A.ring(24, 24, 12, 0.6, '#bfe9ff', 0.68, 4.6, 10),
+        A.spiral(4, -3.0, 23, 12, 0.6, '#7fd8ff', 0.058, 4.8),
+        A.beam(-46, 46, 2.8, 17, 0.85, 2.1, 0.75),
+        A.orbs(5, 16, 0.85, 12, 0.85, '#c8a6ff', 1.15, 4.2),
+        A.missiles(4, 17, 0.82, 13, 0.85, '#ffd24a', 0.95, 4.2, 8),
+        A.aimRapid(5, 16, 31, 11, 0.55, '#ff6b8a', 0.12, 3.0)
+      ]
+    },
+    over2: { /* OVERLORD III — 대천사 세라프 · 거대 날개 + 스파이럴 */
+      glow: '#9fe6ff', motion: 'figure8',
+      attacks: [
+        A.fan(9, 72, 24, 12, 0.55, '#9fe6ff', 0.5, 4.2),
+        A.twin(2, 10, 7.5, 25, 12, 0.6, '#ffe2a0', 0.42, 4.0),
+        A.spiral(3, -3.2, 22, 12, 0.6, '#bfe9ff', 0.065, 4.4),
+        A.beam(45, -45, 2.8, 17, 0.9, 2.0, 0.8),
+        A.ring(20, 22, 12, 0.6, '#c8a6ff', 0.82, 4.2, 13)
+      ],
+      attacks2: [
+        A.spiral(4, 3.1, 23, 12, 0.6, '#bfe9ff', 0.058, 4.8),
+        A.fan(11, 84, 25, 12, 0.55, '#9fe6ff', 0.42, 4.2),
+        A.beam(-47, 47, 2.8, 18, 0.85, 2.1, 0.72),
+        A.twin(2, 12, 7.5, 26, 12, 0.6, '#ffe2a0', 0.35, 4.0),
+        A.orbs(5, 16, 0.85, 12, 0.85, '#c8a6ff', 1.1, 4.2),
+        A.ring(24, 24, 12, 0.6, '#ffe2a0', 0.68, 4.6, 11)
+      ]
+    },
+    over3: { /* OVERLORD IV — 최종 리바이어던 · 전 패턴 총집합 */
+      glow: '#ffb14a', motion: 'weave',
+      attacks: [
+        A.wall(24, 3.0, 13, 0.65, '#ffd24a', 1.0, 4.2),
+        A.fan(11, 80, 25, 12, 0.55, '#d18aff', 0.45, 4.2),
+        A.twin(2, 12, 8.0, 26, 12, 0.6, '#ffd24a', 0.38, 4.0),
+        A.ring(22, 24, 13, 0.65, '#b06bff', 0.72, 4.4, 12),
+        A.missiles(4, 17, 0.82, 13, 0.85, '#b06bff', 1.0, 4.2, 8)
+      ],
+      attacks2: [
+        A.spiral(4, 3.2, 24, 13, 0.65, '#ffd24a', 0.055, 5.0),
+        A.beam(48, -48, 3.0, 19, 0.85, 2.1, 0.7),
+        A.ring(26, 25, 13, 0.65, '#d18aff', 0.62, 4.8, 10),
+        A.wall(26, 2.8, 13, 0.65, '#ffcf5a', 0.9, 4.4),
+        A.twin(2, 14, 8.0, 27, 13, 0.6, '#ffd24a', 0.33, 4.2),
+        A.fan(13, 88, 26, 13, 0.55, '#d18aff', 0.4, 4.2)
+      ]
+    }
+  };
+  SW.BOSS_ARCH = BOSS_ARCH;
+
   function makeBoss(theme, chBase, ch, i, tier, kind, milestone) {
     var base = chBase.boss;
     var sm = CV_BSM(i), rm = CV_BRM(i), dm = CV_BDM(i);
     var suffix = bossSuffix(ch.loop), sc, rxK, ryK, rK, att, att2, nm, cd, sh, hp, score;
+    var mk = kind + theme;
     if (kind === 'chapter') {
-      sc = 1; rxK = 1; ryK = 1; rK = 1;
+      if (milestone) { mk = 'over' + (ch.loop - 1); }
+      else mk = 'ch' + theme;
+    }
+    var arch = BOSS_ARCH[mk];
+    if (kind === 'chapter') {
+      sc = milestone ? 0.86 : 1; rxK = 1; ryK = 1; rK = 1;
       nm = base.name + suffix; cd = base.code + suffix; sh = base.short + suffix;
       att = cloneAtkList(base.attacks, sm, rm, dm);
       att2 = cloneAtkList(base.attacks2, sm, rm, dm);
@@ -525,34 +877,39 @@
         nm = base.name + suffix + ' · 오버로드 ' + SW.ROMAN[ch.loop - 1];
         cd = base.code + suffix + ' · OVERLORD ' + SW.ROMAN[ch.loop - 1];
         sh = base.short + ' 오버로드';
+        att = cloneAtkList(arch.attacks, sm, rm, dm);
+        att2 = cloneAtkList(arch.attacks2, sm, rm, dm);
       }
       hp = i <= 49 ? base.hp * (1 + 0.055 * i) * D * (milestone ? MILESTONE_HP : 1) : curvePts(CH_BASE_HP, i) * (milestone ? MILESTONE_HP : 1);
       score = i <= 49 ? base.score * (1 + 0.02 * i) * (milestone ? MILESTONE_SC : 1) : curvePts(CH_BASE_SC, i) * (milestone ? MILESTONE_SC : 1);
     } else if (kind === 'mid') {
       sc = 0.84; rxK = 0.86; ryK = 0.86; rK = 0.86;
       nm = ch.midBoss.name + suffix; cd = ch.midBoss.code + suffix; sh = ch.midBoss.short + suffix;
-      att = cloneAtkList(base.attacks, sm, rm * 1.1, dm * 0.9);
-      att2 = cloneAtkList(base.attacks2.slice(0, 4), sm, rm * 1.1, dm * 0.9);
+      att = cloneAtkList(arch.attacks, sm, rm * 1.1, dm * 0.9);
+      att2 = cloneAtkList(arch.attacks2, sm, rm * 1.1, dm * 0.9);
       hp = i <= 49 ? base.hp * 0.55 * (1 + 0.06 * i) * D : curvePts(CH_BASE_HP, i) * MID_HP_K;
       score = i <= 49 ? base.score * 0.45 * (1 + 0.01 * i) * (1 + 0.02 * i) : curvePts(CH_BASE_SC, i) * MID_SC_K;
     } else if (kind === 'elite') {
       sc = 0.76; rxK = 0.76; ryK = 0.76; rK = 0.76;
       nm = '정예 ' + ch.guardBoss.name + suffix; cd = ch.guardBoss.code + ' ELITE' + suffix; sh = '정예 ' + ch.guardBoss.short;
-      att = cloneAtkList(base.attacks.slice(0, 4), sm, rm * 1.08, dm * 0.88);
-      att2 = cloneAtkList(base.attacks.slice(1, 4), sm, rm * 1.08, dm * 0.88);
+      att = cloneAtkList(arch.attacks, sm, rm * 1.08, dm * 0.88);
+      att2 = cloneAtkList(arch.attacks2, sm, rm * 1.08, dm * 0.88);
       hp = i <= 49 ? base.hp * 0.40 * (1 + 0.06 * i) * D : curvePts(CH_BASE_HP, i) * ELITE_HP_K;
       score = i <= 49 ? base.score * 0.30 * (1 + 0.015 * i) * (1 + 0.02 * i) : curvePts(CH_BASE_SC, i) * ELITE_SC_K;
     } else {
       sc = 0.66; rxK = 0.66; ryK = 0.66; rK = 0.66;
       nm = ch.guardBoss.name + suffix; cd = ch.guardBoss.code + suffix; sh = ch.guardBoss.short + suffix;
-      att = cloneAtkList(base.attacks.slice(0, 3), sm, rm * 1.15, dm * 0.82);
-      att2 = cloneAtkList(base.attacks.slice(1, 4), sm, rm * 1.15, dm * 0.82);
+      att = cloneAtkList(arch.attacks, sm, rm * 1.15, dm * 0.82);
+      att2 = cloneAtkList(arch.attacks2, sm, rm * 1.15, dm * 0.82);
       hp = i <= 49 ? base.hp * 0.26 * (1 + 0.06 * i) * D : curvePts(CH_BASE_HP, i) * GUARD_HP_K;
       score = i <= 49 ? base.score * 0.18 * (1 + 0.02 * i) * (1 + 0.02 * i) : curvePts(CH_BASE_SC, i) * GUARD_SC_K;
     }
+    var motionKey = arch ? arch.motion : (kind === 'chapter' ? CH_MOTION[theme] : 'weave');
+    var glowHex = arch ? arch.glow : BOSS_GLOW[theme];
     return {
       kind: kind, chapter: theme, chapterIdx: ch.idx, tier: tier, loop: ch.loop,
       milestone: !!milestone, scale: sc, code: cd, name: nm, short: sh,
+      model: mk, motion: motionKey, glow: glowHex,
       hp: Math.max(200, Math.round(hp)),
       rx: roundTo(base.rx * rxK, 1), ry: roundTo(base.ry * ryK, 1), r: roundTo(base.r * rK, 1),
       score: Math.round(score),
@@ -697,7 +1054,7 @@
           roles: base.roles, bgm: base.bgm,
           waves: waves, boss: boss,
           hpMul: roundTo(CV_HP(i), 3), spdMul: roundTo(CV_SPD(i), 3), rateMul: roundTo(CV_RATE(i), 4),
-          dmgMul: roundTo(CV_DMG(i), 3), mvMul: roundTo(CV_MV(i), 3), dropMul: roundTo(CV_DROP(i), 3),
+          dmgMul: roundTo(CV_DMG(i), 4), mvMul: roundTo(CV_MV(i), 4), dropMul: roundTo(CV_DROP(i), 3),
           waveCount: waves.length, enemyTotal: total,
           level: i + 1,
           band: bandIdx, bandId: band.id, bandName: band.name, bandEn: band.en, bandColor: band.color,

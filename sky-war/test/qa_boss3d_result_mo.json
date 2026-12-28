@@ -1,0 +1,260 @@
+{
+ "vp": "MO",
+ "total": 42,
+ "passed": 42,
+ "fails": [],
+ "checks": [
+  {
+   "vp": "MO",
+   "check": "부팅 · v0.8.0 · 200스테이지 · DIFF_SCALE 1.20",
+   "ok": true,
+   "detail": "('0.8.0-balance-boss-1229', 200, 1.2)"
+  },
+  {
+   "vp": "MO",
+   "check": "밸런스: 200단계 핵심 배율 매 단계 단조 (HP·탄속 ↑ / 간격 ↓ / 피해·이동 ↑) · 적 수 199/199쌍 증가",
+   "ok": true,
+   "detail": "(True, 199)"
+  },
+  {
+   "vp": "MO",
+   "check": "밸런스 앵커 01·20·50·100·150·200: HP ×1.20→2.90→4.45→5.80→6.75→7.60 · 적 수 100→285→355→415→470 · 32→66s",
+   "ok": true,
+   "detail": "{'01': (1.2, 1.2, 0.8333, 1.2, 1, 32, 17, 100), '20': (2.9, 1.3, 0.745, 1.28, 1.04, 40, 20, 160), '50': (4.45, 1.46, 0.645, 1.38, 1.12, 49, 25, 285), '100': (5.8, 1.58, 0.585, 1.47, 1.2, 55, 29, 355), '150': (6.75, 1.68, 0.545, 1.54, 1.27, 60.5, 32, 415), '200': (7.6, 1.78, 0.515, 1.6, 1.33, 66, 36, 470)}"
+  },
+  {
+   "vp": "MO",
+   "check": "테마 HP 정규화: 5테마 기본 EHP/기 15.5±15% (테마 순환 계단 제거)",
+   "ok": true,
+   "detail": "[15.53, 15.26, 15.11, 15.93, 15.68]"
+  },
+  {
+   "vp": "MO",
+   "check": "난이도 압박 W 01→40→100→150→200 = [0.11, 0.57, 1.13, 1.34, 1.51] · 연속 점프 최대 1.103 ≤ 1.15 (부드러운 곡선)",
+   "ok": true,
+   "detail": "[0.11, 0.57, 1.13, 1.34, 1.51]"
+  },
+  {
+   "vp": "MO",
+   "check": "보스 TTK(600 DPS) 10→20→30→40→50★→100★→150★→200★ = [14.9, 23.3, 32.7, 42.1, 55.2, 69.8, 86.3, 105.8] (단조 · 15s→106s)",
+   "ok": true,
+   "detail": "[14.9, 23.3, 32.7, 42.1, 55.2, 69.8, 86.3, 105.8]"
+  },
+  {
+   "vp": "MO",
+   "check": "원샷 킬 없음: 최대 단발 31(STAGE 200) · 상한 28% → 최소 함체 90 기준 최대 25 · 4발 이상 견딤",
+   "ok": true,
+   "detail": "(31, 25, 4)"
+  },
+  {
+   "vp": "MO",
+   "check": "스파이럴 간격 하한 ≥0.075s (고스테이지 탄막 폭주 상한)",
+   "ok": true,
+   "detail": "0.075"
+  },
+  {
+   "vp": "MO",
+   "check": "보스 모델 23종 배치 · 마일스톤 ['50:over0', '100:over1', '150:over2', '200:over3'] · 공격 패턴 10종 ['aimRapid', 'beam', 'fan', 'missiles', 'orbs', 'ring', 'spiral', 'summon', 'twin', 'wall'] · 모션 {'weave': 64, 'lunge': 5, 'strafe': 50, 'hover': 62, 'orbit': 13, 'figure8': 6}",
+   "ok": true,
+   "detail": "(['ch0', 'ch1', 'ch2', 'ch3', 'elite0', 'elite1', 'elite2', 'elite3', 'elite4', 'guard0', 'guard1', 'guard2', 'guard3', 'guard4', 'mid0', 'mid1', 'mid2', 'mid3', 'mid4', 'over0', 'over1', 'over2', 'over3'], ['50:over0', '100:over1', '150:over2', '200:over3'], ['aimRapid', 'beam', 'fan', 'missiles', 'orbs', 'ring', 'spiral', 'summon', 'twin', 'wall'])"
+  },
+  {
+   "vp": "MO",
+   "check": "STAGE 200 에서 999 피해 → 실제 감소 28 = 함체 100의 28% 상한 (잔여 HULL 72)",
+   "ok": true,
+   "detail": "{'drop': 28, 'cap': 28, 'hp': 72, 'maxHp': 100}"
+  },
+  {
+   "vp": "MO",
+   "check": "3D 보스 guard0 (VEX 가디언 · STAGE 1 · g3=3d) — 메시 17 · 트라이 2779 · box 11.6x8.7 · dyn {'rotors': 2, 'rings': 1, 'flames': 2, 'cores': 1, 'flash': 1, 'wings': 0, 'swivels': 2}",
+   "ok": true,
+   "detail": "({'name': 'VEX 가디언', 'kind': 'guard', 'model': 'guard0', 'motion': 'weave', 'hp': 1335, 'maxHp': 1560, 'state': 'idle', 'phase': 0, 'dead': False, 'x': 9.3, 'y': 33.6}, 'guard0', {'meshes': 17, 'tris': 2779})"
+  },
+  {
+   "vp": "MO",
+   "check": "3D 보스 guard1 (정글 센티넬 · STAGE 11 · g3=3d) — 메시 15 · 트라이 2392 · box 11.1x8.1 · dyn {'rotors': 2, 'rings': 1, 'flames': 2, 'cores': 1, 'flash': 1, 'wings': 0, 'swivels': 1}",
+   "ok": true,
+   "detail": "({'name': '정글 센티넬', 'kind': 'guard', 'model': 'guard1', 'motion': 'strafe', 'hp': 2620, 'maxHp': 2845, 'state': 'idle', 'phase': 0, 'dead': False, 'x': 10.6, 'y': 31.8}, 'guard1', {'meshes': 15, 'tris': 2392})"
+  },
+  {
+   "vp": "MO",
+   "check": "3D 보스 guard2 (드론 커맨더 · STAGE 21 · g3=3d) — 메시 15 · 트라이 2682 · box 10x10 · dyn {'rotors': 3, 'rings': 1, 'flames': 2, 'cores': 1, 'flash': 1, 'wings': 0, 'swivels': 0}",
+   "ok": true,
+   "detail": "({'name': '드론 커맨더', 'kind': 'guard', 'model': 'guard2', 'motion': 'hover', 'hp': 4079, 'maxHp': 4324, 'state': 'idle', 'phase': 0, 'dead': False, 'x': 3.2, 'y': 32.3}, 'guard2', {'meshes': 15, 'tris': 2682})"
+  },
+  {
+   "vp": "MO",
+   "check": "3D 보스 guard3 (발키리 캡틴 · STAGE 31 · g3=3d) — 메시 12 · 트라이 2467 · box 10.9x9 · dyn {'rotors': 0, 'rings': 2, 'flames': 2, 'cores': 1, 'flash': 1, 'wings': 2, 'swivels': 0}",
+   "ok": true,
+   "detail": "({'name': '발키리 캡틴', 'kind': 'guard', 'model': 'guard3', 'motion': 'hover', 'hp': 5628, 'maxHp': 5853, 'state': 'idle', 'phase': 0, 'dead': False, 'x': 0, 'y': 31.6}, 'guard3', {'meshes': 12, 'tris': 2467})"
+  },
+  {
+   "vp": "MO",
+   "check": "3D 보스 guard4 (보이드 크루저 · STAGE 41 · g3=3d) — 메시 12 · 트라이 2304 · box 11.5x8.1 · dyn {'rotors': 0, 'rings': 1, 'flames': 2, 'cores': 1, 'flash': 1, 'wings': 0, 'swivels': 1}",
+   "ok": true,
+   "detail": "({'name': '보이드 크루저', 'kind': 'guard', 'model': 'guard4', 'motion': 'weave', 'hp': 6660, 'maxHp': 6895, 'state': 'idle', 'phase': 0, 'dead': False, 'x': 0, 'y': 30.5}, 'guard4', {'meshes': 12, 'tris': 2304})"
+  },
+  {
+   "vp": "MO",
+   "check": "3D 보스 elite0 (정예 VEX 가디언 MK-II · STAGE 53 · g3=3d) — 메시 19 · 트라이 3854 · box 16.6x12.3 · dyn {'rotors': 0, 'rings': 1, 'flames': 4, 'cores': 1, 'flash': 1, 'wings': 0, 'swivels': 2}",
+   "ok": true,
+   "detail": "({'name': '정예 VEX 가디언 MK-II', 'kind': 'elite', 'model': 'elite0', 'motion': 'strafe', 'hp': 12631, 'maxHp': 12866, 'state': 'idle', 'phase': 0, 'dead': False, 'x': 11.6, 'y': 31.5}, 'elite0', {'meshes': 19, 'tris': 3854})"
+  },
+  {
+   "vp": "MO",
+   "check": "3D 보스 elite1 (정예 정글 센티넬 MK-II · STAGE 63 · g3=3d) — 메시 16 · 트라이 3251 · box 18.1x11.7 · dyn {'rotors': 2, 'rings': 0, 'flames': 4, 'cores': 1, 'flash': 1, 'wings': 0, 'swivels': 1}",
+   "ok": true,
+   "detail": "({'name': '정예 정글 센티넬 MK-II', 'kind': 'elite', 'model': 'elite1', 'motion': 'hover', 'hp': 14057, 'maxHp': 14292, 'state': 'idle', 'phase': 0, 'dead': False, 'x': 3.9, 'y': 33.1}, 'elite1', {'meshes': 16, 'tris': 3251})"
+  },
+  {
+   "vp": "MO",
+   "check": "3D 보스 elite2 (정예 드론 커맨더 · STAGE 23 · g3=3d) — 메시 15 · 트라이 4708 · box 17.7x17.3 · dyn {'rotors': 5, 'rings': 1, 'flames': 2, 'cores': 1, 'flash': 1, 'wings': 0, 'swivels': 0}",
+   "ok": true,
+   "detail": "({'name': '정예 드론 커맨더', 'kind': 'elite', 'model': 'elite2', 'motion': 'orbit', 'hp': 6771, 'maxHp': 7016, 'state': 'idle', 'phase': 0, 'dead': False, 'x': 6.8, 'y': 31.4}, 'elite2', {'meshes': 15, 'tris': 4708})"
+  },
+  {
+   "vp": "MO",
+   "check": "3D 보스 elite3 (정예 발키리 캡틴 · STAGE 33 · g3=3d) — 메시 14 · 트라이 3549 · box 18.5x13.9 · dyn {'rotors': 0, 'rings': 1, 'flames': 4, 'cores': 1, 'flash': 1, 'wings': 2, 'swivels': 0}",
+   "ok": true,
+   "detail": "({'name': '정예 발키리 캡틴', 'kind': 'elite', 'model': 'elite3', 'motion': 'weave', 'hp': 9151, 'maxHp': 9391, 'state': 'idle', 'phase': 0, 'dead': False, 'x': 10.3, 'y': 32.4}, 'elite3', {'meshes': 14, 'tris': 3549})"
+  },
+  {
+   "vp": "MO",
+   "check": "3D 보스 elite4 (정예 보이드 크루저 · STAGE 43 · g3=3d) — 메시 20 · 트라이 4406 · box 22x15.7 · dyn {'rotors': 0, 'rings': 1, 'flames': 4, 'cores': 1, 'flash': 1, 'wings': 0, 'swivels': 2}",
+   "ok": true,
+   "detail": "({'name': '정예 보이드 크루저', 'kind': 'elite', 'model': 'elite4', 'motion': 'strafe', 'hp': 10737, 'maxHp': 10982, 'state': 'idle', 'phase': 0, 'dead': False, 'x': 9.4, 'y': 29.6}, 'elite4', {'meshes': 20, 'tris': 4406})"
+  },
+  {
+   "vp": "MO",
+   "check": "3D 보스 mid0 (하이브 워든 · STAGE 5 · g3=3d) — 메시 21 · 트라이 4151 · box 23.4x18.9 · dyn {'rotors': 2, 'rings': 1, 'flames': 4, 'cores': 1, 'flash': 1, 'wings': 0, 'swivels': 2}",
+   "ok": true,
+   "detail": "({'name': '하이브 워든', 'kind': 'mid', 'model': 'mid0', 'motion': 'lunge', 'hp': 3857, 'maxHp': 4092, 'state': 'idle', 'phase': 0, 'dead': False, 'x': 0, 'y': 30.8}, 'mid0', {'meshes': 21, 'tris': 4151})"
+  },
+  {
+   "vp": "MO",
+   "check": "3D 보스 mid1 (브루트 캡틴 · STAGE 15 · g3=3d) — 메시 20 · 트라이 4642 · box 22.1x18.1 · dyn {'rotors': 1, 'rings': 1, 'flames': 4, 'cores': 1, 'flash': 1, 'wings': 0, 'swivels': 2}",
+   "ok": true,
+   "detail": "({'name': '브루트 캡틴', 'kind': 'mid', 'model': 'mid1', 'motion': 'strafe', 'hp': 6677, 'maxHp': 6922, 'state': 'idle', 'phase': 0, 'dead': False, 'x': 10.6, 'y': 30.6}, 'mid1', {'meshes': 20, 'tris': 4642})"
+  },
+  {
+   "vp": "MO",
+   "check": "3D 보스 mid2 (오메가 옵저버 · STAGE 25 · g3=3d) — 메시 13 · 트라이 4516 · box 20x17.3 · dyn {'rotors': 1, 'rings': 2, 'flames': 2, 'cores': 1, 'flash': 1, 'wings': 0, 'swivels': 0}",
+   "ok": true,
+   "detail": "({'name': '오메가 옵저버', 'kind': 'mid', 'model': 'mid2', 'motion': 'figure8', 'hp': 9901, 'maxHp': 10146, 'state': 'idle', 'phase': 0, 'dead': False, 'x': 11, 'y': 30}, 'mid2', {'meshes': 13, 'tris': 4516})"
+  },
+  {
+   "vp": "MO",
+   "check": "3D 보스 mid3 (프로스트 하이프리스트 · STAGE 35 · g3=3d) — 메시 17 · 트라이 4322 · box 19.6x15.9 · dyn {'rotors': 3, 'rings': 2, 'flames': 2, 'cores': 1, 'flash': 1, 'wings': 2, 'swivels': 0}",
+   "ok": true,
+   "detail": "({'name': '프로스트 하이프리스트', 'kind': 'mid', 'model': 'mid3', 'motion': 'hover', 'hp': 13198, 'maxHp': 13443, 'state': 'idle', 'phase': 0, 'dead': False, 'x': 3.6, 'y': 32.1}, 'mid3', {'meshes': 17, 'tris': 4322})"
+  },
+  {
+   "vp": "MO",
+   "check": "3D 보스 mid4 (리바이어던 헤럴드 · STAGE 45 · g3=3d) — 메시 21 · 트라이 5418 · box 27.6x23.2 · dyn {'rotors': 0, 'rings': 2, 'flames': 4, 'cores': 1, 'flash': 1, 'wings': 0, 'swivels': 2}",
+   "ok": true,
+   "detail": "({'name': '리바이어던 헤럴드', 'kind': 'mid', 'model': 'mid4', 'motion': 'weave', 'hp': 15361, 'maxHp': 15616, 'state': 'idle', 'phase': 0, 'dead': False, 'x': 7.3, 'y': 30.2}, 'mid4', {'meshes': 21, 'tris': 5418})"
+  },
+  {
+   "vp": "MO",
+   "check": "3D 보스 ch0 (하이브 마더십 VEX-01 · STAGE 10 · g3=3d) — 메시 28 · 트라이 5706 · box 34.2x23.9 · dyn {'rotors': 3, 'rings': 2, 'flames': 4, 'cores': 1, 'flash': 1, 'wings': 0, 'swivels': 4}",
+   "ok": true,
+   "detail": "({'name': '하이브 마더십 VEX-01', 'kind': 'chapter', 'model': 'ch0', 'motion': 'weave', 'hp': 8725, 'maxHp': 8970, 'state': 'idle', 'phase': 0, 'dead': False, 'x': 8.2, 'y': 31.4}, 'ch0', {'meshes': 28, 'tris': 5706})"
+  },
+  {
+   "vp": "MO",
+   "check": "3D 보스 ch1 (아이언몰 워로드 · STAGE 20 · g3=3d) — 메시 22 · 트라이 4882 · box 27.9x17.5 · dyn {'rotors': 1, 'rings': 1, 'flames': 4, 'cores': 1, 'flash': 1, 'wings': 0, 'swivels': 2}",
+   "ok": true,
+   "detail": "({'name': '아이언몰 워로드', 'kind': 'chapter', 'model': 'ch1', 'motion': 'strafe', 'hp': 13743, 'maxHp': 13988, 'state': 'idle', 'phase': 0, 'dead': False, 'x': 9.3, 'y': 29.6}, 'ch1', {'meshes': 22, 'tris': 4882})"
+  },
+  {
+   "vp": "MO",
+   "check": "3D 보스 ch2 (오메가 코어 · STAGE 30 · g3=3d) — 메시 28 · 트라이 5340 · box 27.4x25.9 · dyn {'rotors': 1, 'rings': 2, 'flames': 2, 'cores': 1, 'flash': 1, 'wings': 0, 'swivels': 4}",
+   "ok": true,
+   "detail": "({'name': '오메가 코어', 'kind': 'chapter', 'model': 'ch2', 'motion': 'orbit', 'hp': 19363, 'maxHp': 19618, 'state': 'idle', 'phase': 0, 'dead': False, 'x': 7.1, 'y': 29.2}, 'ch2', {'meshes': 28, 'tris': 5340})"
+  },
+  {
+   "vp": "MO",
+   "check": "3D 보스 ch3 (천공 장군 프로스트 · STAGE 40 · g3=3d) — 메시 24 · 트라이 3439 · box 28.3x18.2 · dyn {'rotors': 2, 'rings': 2, 'flames': 2, 'cores': 1, 'flash': 1, 'wings': 2, 'swivels': 2}",
+   "ok": true,
+   "detail": "({'name': '천공 장군 프로스트', 'kind': 'chapter', 'model': 'ch3', 'motion': 'hover', 'hp': 25041, 'maxHp': 25286, 'state': 'idle', 'phase': 0, 'dead': False, 'x': 3.2, 'y': 31}, 'ch3', {'meshes': 24, 'tris': 3439})"
+  },
+  {
+   "vp": "MO",
+   "check": "3D 보스 over0 (타이탄 리바이어던 · 오버로드 I · STAGE 50 · g3=3d) — 메시 50 · 트라이 8182 · box 40.8x23.2 · dyn {'rotors': 4, 'rings': 2, 'flames': 8, 'cores': 1, 'flash': 1, 'wings': 0, 'swivels': 6}",
+   "ok": true,
+   "detail": "({'name': '타이탄 리바이어던 · 오버로드 I', 'kind': 'chapter', 'model': 'over0', 'motion': 'strafe', 'hp': 32879, 'maxHp': 33144, 'state': 'idle', 'phase': 0, 'dead': False, 'x': 6.5, 'y': 27.3}, 'over0', {'meshes': 50, 'tris': 8182})"
+  },
+  {
+   "vp": "MO",
+   "check": "3D 보스 over1 (타이탄 리바이어던 MK-II · 오버로드 II · STAGE 100 · g3=3d) — 메시 34 · 트라이 8284 · box 32.3x32.2 · dyn {'rotors': 3, 'rings': 2, 'flames': 4, 'cores': 1, 'flash': 1, 'wings': 0, 'swivels': 4}",
+   "ok": true,
+   "detail": "({'name': '타이탄 리바이어던 MK-II · 오버로드 II', 'kind': 'chapter', 'model': 'over1', 'motion': 'hover', 'hp': 41615, 'maxHp': 41860, 'state': 'idle', 'phase': 0, 'dead': False, 'x': 2.2, 'y': 29.3}, 'over1', {'meshes': 34, 'tris': 8284})"
+  },
+  {
+   "vp": "MO",
+   "check": "3D 보스 over2 (타이탄 리바이어던 MK-III · 오버로드 III · STAGE 150 · g3=3d) — 메시 39 · 트라이 6473 · box 34.1x22.1 · dyn {'rotors': 3, 'rings': 2, 'flames': 4, 'cores': 3, 'flash': 1, 'wings': 2, 'swivels': 4}",
+   "ok": true,
+   "detail": "({'name': '타이탄 리바이어던 MK-III · 오버로드 III', 'kind': 'chapter', 'model': 'over2', 'motion': 'figure8', 'hp': 51495, 'maxHp': 51750, 'state': 'idle', 'phase': 0, 'dead': False, 'x': 6, 'y': 29}, 'over2', {'meshes': 39, 'tris': 6473})"
+  },
+  {
+   "vp": "MO",
+   "check": "3D 보스 over3 (타이탄 리바이어던 MK-IV · 오버로드 IV · STAGE 200 · g3=3d) — 메시 54 · 트라이 10102 · box 40.1x27.1 · dyn {'rotors': 5, 'rings': 3, 'flames': 8, 'cores': 3, 'flash': 1, 'wings': 0, 'swivels': 6}",
+   "ok": true,
+   "detail": "({'name': '타이탄 리바이어던 MK-IV · 오버로드 IV', 'kind': 'chapter', 'model': 'over3', 'motion': 'weave', 'hp': 63235, 'maxHp': 63480, 'state': 'idle', 'phase': 0, 'dead': False, 'x': 5.7, 'y': 28.9}, 'over3', {'meshes': 54, 'tris': 10102})"
+  },
+  {
+   "vp": "MO",
+   "check": "보스 3D 23종 실루엣 시그니처(메시/트라이앵글) 전부 고유 — 복붙 없음",
+   "ok": true,
+   "detail": "{}"
+  },
+  {
+   "vp": "MO",
+   "check": "보스 3D 파츠 다양성 — 날개 모델 5종 · 추적포탑 모델 17종 · 회전 파츠 17종 · 에너지 링 22종 · 코어 23종",
+   "ok": true,
+   "detail": "{'wings': 5, 'swivels': 17, 'rotors': 17, 'rings': 22, 'cores': 23, 'flames': 23}"
+  },
+  {
+   "vp": "MO",
+   "check": "guard0 모션(weave) 실제 비행 — x 왕복 폭 5.8 · y 변동 폭 2.5",
+   "ok": true,
+   "detail": "([9.81, 10.22, 10.48, 10.59], [33.57, 33.51, 33.41, 33.28])"
+  },
+  {
+   "vp": "MO",
+   "check": "mid0 모션(lunge) 실제 비행 — x 왕복 폭 2.5 · y 변동 폭 5.6",
+   "ok": true,
+   "detail": "([6.77, 7.12, 7.38, 7.55], [31.12, 30.45, 29.63, 28.81])"
+  },
+  {
+   "vp": "MO",
+   "check": "over3 공격 패턴(twin·missiles·spiral·beam 등) 실제 발사 — 9초간 탄막 최대 75발",
+   "ok": true,
+   "detail": "75"
+  },
+  {
+   "vp": "MO",
+   "check": "보스 2페이즈 전환 3D 이펙트 — fxPlay ring/flash (count 0 → 2)",
+   "ok": true,
+   "detail": "{'count': 2, 'active': 2, 'kinds': {'ring': 1, 'flash': 1}}"
+  },
+  {
+   "vp": "MO",
+   "check": "보스 격파 3D 이펙트 — fxPlay ring/flash/다중 링 (count 2 → 6, 종류 ['ring', 'flash'])",
+   "ok": true,
+   "detail": "{'count': 6, 'active': 3, 'kinds': {'ring': 4, 'flash': 2}}"
+  },
+  {
+   "vp": "MO",
+   "check": "STAGE 200 최종 보스(over3) 격파 → 엔딩 모달 · 세이브 클리어",
+   "ok": true,
+   "detail": "ending"
+  },
+  {
+   "vp": "MO",
+   "check": "콘솔/페이지 오류 0",
+   "ok": true,
+   "detail": "([], [])"
+  }
+ ]
+}

@@ -334,8 +334,8 @@ def run_flow(pw, w, h, tag, dsf=2, touch=False, shots_prefix=''):
     page.wait_for_timeout(250)
     check(tag, 'Esc → 재개', uis(page)['modal'] == '')
 
-    # ---- 15. 게임오버 · 랭킹
-    page.evaluate('SW.debug.god(false); SW.debug.hurt(999)')
+    # ---- 15. 게임오버 · 랭킹 (v0.8.0 단발 피해 28% 상한 → 잔여 HULL 5 상태에서 피격)
+    page.evaluate('SW.debug.god(false); SW.debug.setHp(5); SW.debug.hurt(999)')
     got = wait_for(page, "SW.ui.state().modal === 'over'", 15000)
     u = uis(page)
     check(tag, '게임오버 모달', bool(got) and u['modal'] == 'over', u['modal'])

@@ -3,7 +3,7 @@
 """JuGu Phase 2 (JU:GU) — 3D 엔진·게임성·오디오 업그레이드 실사용 QA (PC 1280×800 · MO 390×844).
 
 검증 항목
-  A. SKY WAR v0.7.0 : Mini3D game 프로파일 attach · 화질 자동/수동 순환(세이브 저장·DPR 상한·파티클 예산)
+  A. SKY WAR v0.8.0 : Mini3D game 프로파일 attach · 화질 자동/수동 순환(세이브 저장·DPR 상한·파티클 예산)
                        히트스톱·카메라 펀치·강타 SFX · 컨텍스트 손실 → 2D 폴백 → 복구 · 20회 재로드 · 세이브 보존
   B. HEROES          : Mini3D attach·메트릭 · 전투 3D · 카메라 흔들림 OFF 설정 · 컨텍스트 손실/복구 · 세이브 보존
   C. FIGHT HEROES    : Mini3D attach·메트릭 · 카메라 흔들림·펀치 OFF 설정 · 컨텍스트 복구 · 세이브 보존
@@ -74,7 +74,7 @@ def qa_skywar(pw, tag, touch):
         page.wait_for_timeout(1200)
         st = page.evaluate('SW.ui.state()')
         m = st.get('mini3d') or {}
-        check(tag, 'SKY WAR v0.7.0 · Mini3D game 프로파일 attach', st['ready'] and page.evaluate('SW.VERSION').startswith('0.7.0') and m.get('version') == '1.0.0' and m.get('profile') == 'game', {'ver': page.evaluate('SW.VERSION'), 'mini': {k: m.get(k) for k in ('version', 'profile', 'quality', 'qualityMode')}})
+        check(tag, 'SKY WAR v0.8.0 · Mini3D game 프로파일 attach', st['ready'] and page.evaluate('SW.VERSION').startswith('0.8.0') and m.get('version') == '1.0.0' and m.get('profile') == 'game', {'ver': page.evaluate('SW.VERSION'), 'mini': {k: m.get(k) for k in ('version', 'profile', 'quality', 'qualityMode')}})
         check(tag, '저사양(소프트웨어 WebGL) 자동 Low 선택', m.get('quality') == 'low' and m.get('qualityMode') == 'auto' and m.get('device', {}).get('lowEnd') is True, {'q': m.get('quality'), 'mode': m.get('qualityMode'), 'lowEnd': m.get('device', {}).get('lowEnd')})
         # 화질 순환 auto → high → medium → low → auto
         caps = []
