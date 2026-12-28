@@ -1369,6 +1369,111 @@ h1, h2, h3, p { margin: 0; }
 .fan-shape small { font-size: 11px; color: var(--muted); }
 .fan-shape.on { border-color: var(--lc); background: color-mix(in srgb, var(--lc) 14%, var(--bg-2)); }
 
+/* ============================================================
+ * PHASE 2 — COMEBACK LIVE · 스페셜 스케줄 5종 · 지연 이벤트
+ * ============================================================ */
+.dday-banner {
+  display: flex; flex-direction: column; gap: 2px; margin: 2px 0 8px; padding: 9px 12px;
+  border-radius: 14px; border: 1px solid color-mix(in srgb, var(--rc, var(--accent)) 55%, transparent);
+  background: linear-gradient(120deg, color-mix(in srgb, var(--rc, var(--accent)) 26%, transparent), rgba(255, 255, 255, 0.03));
+}
+.dday-banner b { font-size: 14px; font-weight: 800; letter-spacing: -0.01em; }
+.dday-banner small { font-size: 11px; color: #f1e9f5; }
+.cb-live .section-title { margin-top: 12px; }
+.cb-steps { display: flex; gap: 5px; margin: 6px 0 8px; }
+.cb-steps > span {
+  flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; text-align: center;
+  font-size: 11px; font-weight: 700; line-height: 1.3; padding: 7px 4px; border-radius: 12px;
+  background: var(--bg-2); border: 1px solid var(--line); color: var(--muted); word-break: keep-all;
+}
+.cb-steps > span small { display: block; font-size: 11px; font-weight: 500; color: var(--dim); margin-top: 2px; }
+.cb-steps > span.done { color: #d9ffe9; border-color: rgba(34, 197, 139, 0.45); background: rgba(34, 197, 139, 0.1); }
+.cb-steps > span.now { color: #ffe1ea; border-color: var(--accent-line); background: var(--accent-soft); }
+.cb-steps > span.win { color: #ffe9b8; border-color: rgba(255, 176, 32, 0.6); background: rgba(255, 176, 32, 0.14); }
+.cb-steps > span.cand { color: #ffd7f0; border-color: rgba(255, 143, 179, 0.55); background: rgba(255, 143, 179, 0.12); }
+
+.ms-card {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), transparent 42%), var(--bg-2);
+  border: 1px solid var(--line-2); border-radius: 18px; padding: 11px 12px; margin: 8px 0 10px;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.ms-card.win { border-color: rgba(255, 176, 32, 0.65); box-shadow: 0 0 22px rgba(255, 176, 32, 0.16); }
+.ms-card.candidate { border-color: rgba(255, 143, 179, 0.5); }
+.ms-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.ms-badge { font-size: 12px; font-weight: 800; color: #ffd6e3; letter-spacing: 0.02em; }
+.ms-step { font-family: var(--font-num); font-size: 12px; color: var(--muted); letter-spacing: 0.04em; }
+.ms-verdict { display: flex; align-items: center; gap: 8px; }
+.ms-trophy { font-size: 24px; line-height: 1; }
+.ms-card.win .ms-trophy { animation: msPop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 1; }
+.ms-verdict-txt { font-size: 16px; font-weight: 800; }
+.ms-card.win .ms-verdict-txt { color: #ffd57a; }
+.ms-card.candidate .ms-verdict-txt { color: #ffc1dc; }
+.ms-score-row { display: flex; gap: 6px; align-items: stretch; }
+.ms-score, .ms-rival-top { flex: 1; min-width: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 7px 9px; }
+.ms-score span, .ms-rival-top span { display: block; font-size: 11px; color: var(--muted); }
+.ms-score b { font-family: var(--font-num); font-size: 24px; line-height: 1.1; }
+.ms-score small { font-size: 11px; color: var(--muted); margin-left: 2px; }
+.ms-rival-top b { display: block; font-size: 12.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ms-rival-top small { display: block; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ms-parts { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.ms-part { display: flex; align-items: baseline; gap: 4px; font-size: 11px; color: var(--muted); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 5px 7px; min-width: 0; }
+.ms-part i { font-style: normal; font-weight: 800; color: var(--accent); font-family: var(--font-num); font-size: 13px; flex: none; }
+.ms-part b { font-family: var(--font-num); font-size: 14px; color: var(--text); margin-left: auto; flex: none; }
+.ms-part em { font-style: normal; font-size: 11px; color: var(--dim); flex: none; }
+.ms-formula { font-size: 11px; color: var(--muted); line-height: 1.4; }
+.ms-formula small { font-size: 11px; color: var(--dim); }
+.ms-rivals { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.ms-rivals li { display: flex; align-items: center; gap: 7px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 5px 8px; min-width: 0; }
+.ms-rivals li.mine { border-color: var(--accent-line); background: var(--accent-soft); }
+.ms-rivals li.mine.beat { border-color: rgba(255, 176, 32, 0.7); background: rgba(255, 176, 32, 0.12); }
+.ms-rk { flex: none; width: 30px; font-family: var(--font-num); font-size: 14px; font-weight: 700; color: var(--text); }
+.ms-rn { flex: 1; min-width: 0; }
+.ms-rn b { display: block; font-size: 12px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ms-rn small { display: block; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ms-rs { flex: none; font-family: var(--font-num); font-size: 15px; }
+.ms-note { font-size: 11.5px; color: var(--muted); line-height: 1.45; }
+.ms-encore { background: rgba(255, 176, 32, 0.12); border: 1px solid rgba(255, 176, 32, 0.5); border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; }
+.ms-encore b { font-size: 13px; color: #ffd57a; }
+.ms-encore small { font-size: 11.5px; color: #f6ecd6; line-height: 1.5; }
+.ms-fancam { display: flex; align-items: center; gap: 8px; background: rgba(255, 143, 179, 0.1); border: 1px solid rgba(255, 143, 179, 0.42); border-radius: 12px; padding: 7px 9px; }
+.ms-fc-ic { font-size: 20px; flex: none; }
+.ms-fc-txt { min-width: 0; }
+.ms-fc-txt b { display: block; font-size: 12.5px; font-weight: 800; }
+.ms-fc-txt small { display: block; font-size: 11px; color: #ffd6e3; }
+.ms-rewards { font-size: 11.5px; font-weight: 700; color: #ffe9b8; background: rgba(255, 176, 32, 0.1); border: 1px dashed rgba(255, 176, 32, 0.5); border-radius: 10px; padding: 6px 9px; }
+@keyframes msPop { 0% { transform: scale(0.4) rotate(-12deg); opacity: 0; } 60% { transform: scale(1.18) rotate(4deg); opacity: 1; } 100% { transform: scale(1) rotate(0); } }
+
+/* 앨범 상세 — 티저 카드 */
+.cb-card { background: linear-gradient(180deg, rgba(255, 255, 255, 0.035), transparent 42%), var(--bg-2); border: 1px solid color-mix(in srgb, var(--cc, var(--accent)) 40%, var(--line)); border-radius: 18px; padding: 11px 12px; margin: 8px 0 10px; display: flex; flex-direction: column; gap: 7px; }
+.cb-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.cb-badge { font-size: 12px; font-weight: 800; color: #ffd6e3; }
+.cb-step { font-family: var(--font-num); font-size: 12px; color: var(--muted); letter-spacing: 0.04em; }
+.cb-teaser-title { font-size: 13px; font-weight: 800; }
+.cb-teaser-art {
+  position: relative; border-radius: 14px; padding: 16px 12px; overflow: hidden; min-height: 84px;
+  display: flex; flex-direction: column; justify-content: flex-end; gap: 1px;
+  background: radial-gradient(circle at 80% 15%, color-mix(in srgb, var(--cc, var(--accent)) 80%, #fff) 0%, transparent 46%), linear-gradient(145deg, color-mix(in srgb, var(--cc, var(--accent)) 55%, #000) 0%, #08080c 78%);
+  border: 1px solid color-mix(in srgb, var(--cc, var(--accent)) 48%, transparent);
+}
+.cb-teaser-art span { font-family: var(--font-num); font-size: 11px; letter-spacing: 0.22em; color: #fff; opacity: 0.85; }
+.cb-teaser-art b { font-size: 17px; font-weight: 800; color: #fff; word-break: break-all; }
+.cb-teaser-art small { font-size: 11px; color: #fff; opacity: 0.8; }
+.cb-line { font-size: 12px; line-height: 1.55; color: #e6e6ee; margin: 0; word-break: keep-all; }
+.cb-line b { display: block; font-size: 11px; font-weight: 800; color: #ffd6e3; margin-bottom: 1px; }
+
+/* 스페셜 스케줄 */
+.special-row.locked { border-style: dashed; }
+.special-row .sp-lock { font-size: 11px; font-weight: 500; }
+.special-row:disabled { opacity: 0.55; }
+
+/* 지연 이벤트 — 월말 리포트 */
+.delayed-block { border-color: rgba(255, 209, 102, 0.4); }
+.delayed-block .block-label { color: #ffd166; }
+.delayed-block .line-items li { align-items: flex-start; }
+.delayed-block .li-main small { display: block; font-size: 11px; color: var(--muted); line-height: 1.45; }
+.delayed-block .li-main small.dl-changes { color: #ffe1ea; }
+@media (prefers-reduced-motion: reduce) { .ms-card.win .ms-trophy { animation: none; } }
+
 </style>
 </head>
 <body>
@@ -2015,6 +2120,68 @@ h1, h2, h3, p { margin: 0; }
       { id: 'ev4', tone: 'funny', text: '{m} 관련 글이 실시간에 떴다길래 바로 달려왔어요' },
       { id: 'ev5', tone: 'excited', text: '이 흐름이면 {g} 다음 컴백도 기대해도 되겠죠?' },
       { id: 'ev6', tone: 'happy', text: '{m} 팬들 모여라~ 오늘도 화이팅!' }
+    ],
+    /* PHASE 2 — COMEBACK LIVE (티저 · 음악방송 1위 후보/1위 · 앙코르 · 직캠) */
+    teaser: [
+      { id: 'td1', tone: 'excited', text: '“{t}” 티저 포토 공개되자마자 저장 수 천 개… {g} 콘셉트 미쳤다' },
+      { id: 'td2', tone: 'happy', text: '하이라이트 15초만으로 설렘 폭발. {m} 첫 소절부터 심장 어택이에요' },
+      { id: 'td3', tone: 'funny', text: '티저 문구 해석하느라 팬들 밤샘 중ㅋㅋ {g} 이번 컴백 대박 예감' },
+      { id: 'td4', tone: 'warm', text: '{t} 하이라이트 듣고 벌써 무한 반복 중이에요. 본곡이 더 궁금해요' }
+    ],
+    win: [
+      { id: 'wn1', tone: 'excited', text: '🏆 {g} 음악방송 1위!! 오늘 무대 보러 온 보람 백배예요' },
+      { id: 'wn2', tone: 'warm', text: '1위 소감에서 {m} 눈물 왈칵… 진심으로 축하해요!' },
+      { id: 'wn3', tone: 'excited', text: '트로피 들어 올리는 {g}, 이 순간 오래오래 기억할게요' },
+      { id: 'wn4', tone: 'happy', text: '오늘 1위는 “{t}”의 무대가 받은 당연한 선물이에요 💗' }
+    ],
+    nominee: [
+      { id: 'nm1', tone: 'excited', text: '“{t}” 음악방송 1위 후보 진출! 오늘부터 투표 인증합니다 {g}' },
+      { id: 'nm2', tone: 'happy', text: '후보 무대만으로도 충분히 빛났어요. 다음 주엔 1위 가자 {g}!' },
+      { id: 'nm3', tone: 'excited', text: '{m} 무대 화제도 봐… 이 흐름이면 1위 후보 확실해' },
+      { id: 'nm4', tone: 'warm', text: '오늘 {g} 무대가 후보 중 제일 좋았다는 댓글 봤어요' }
+    ],
+    fancam: [
+      { id: 'fc1', tone: 'excited', text: '{m} 직캠 조회수 벌써 {v} 돌파?! 표정 하나하나 다 예술이에요' },
+      { id: 'fc2', tone: 'excited', text: '{m} 직캠 각도 뭐예요… 이건 저장 안 할 수가 없어요' },
+      { id: 'fc3', tone: 'happy', text: '역시 직캠 요정 {m}. 오늘 무대 다시 보는 중이에요' },
+      { id: 'fc4', tone: 'funny', text: '{m} 직캠 댓글창 난리 났음ㅋㅋ 다들 심장 어택 당했네요' }
+    ],
+    encore: [
+      { id: 'en1', tone: 'warm', text: '앙코르 무대에서 {g} 다 같이 노래 부르는 순간… 소름 돋았어요' },
+      { id: 'en2', tone: 'warm', text: '팬들 떼창 소리에 {m} 또 울컥한 듯. 오늘 꿈같아요' },
+      { id: 'en3', tone: 'excited', text: '1위 후 앙코르까지! {g} 오늘 음악방송 레전드로 남았어요' },
+      { id: 'en4', tone: 'happy', text: '응원봉 물결 끝나지 않아요. 다음 컴백도 함께해요 {g}' }
+    ],
+    /* PHASE 2 — 스페셜 스케줄 5종 (라디오 · 화보 · 자체 콘텐츠 · OST · 유닛) */
+    radio: [
+      { id: 'rd1', tone: 'happy', text: '라디오에서 {m} 목소리 듣고 힐링했어요. 사연 읽는 톤 진짜 좋다' },
+      { id: 'rd2', tone: 'funny', text: '{g} 라디오 출연ㅋㅋ 예능감 터져서 라디오가 아니라 예능이에요' },
+      { id: 'rd3', tone: 'warm', text: '보는 라디오로 {g} 목소리 보면서 출근길 성공적이었어요' },
+      { id: 'rd4', tone: 'excited', text: '{m} 라디오 라이브 한 소절에 문자 폭주한 거 실화?' }
+    ],
+    photo: [
+      { id: 'ph1', tone: 'excited', text: '{m} 화보 진짜 인생샷… 표지인지 명화인지 모르겠어요' },
+      { id: 'ph2', tone: 'happy', text: '{g} 화보 공개될 때마다 새로 저장하는 중이에요' },
+      { id: 'ph3', tone: 'excited', text: '이번 화보는 {m}의 눈빛이 다 했어요. 원본 화보 소장합니다' },
+      { id: 'ph4', tone: 'warm', text: '{g} 화보의 색감과 무드까지 완벽해요. 브랜드 센스 인정' }
+    ],
+    owncontent: [
+      { id: 'oc1', tone: 'funny', text: '자체 콘텐츠 보다가 밥 다 식었어요ㅋㅋ {g} 이 케미 뭐예요' },
+      { id: 'oc2', tone: 'happy', text: '{g} 자체 콘텐츠가 예능보다 재밌어요. 매주 올려 주세요' },
+      { id: 'oc3', tone: 'warm', text: '멤버들이 서로 친해서 보는 내내 웃음이 안 떠나요 {g}' },
+      { id: 'oc4', tone: 'excited', text: '{m}가 만든 자체 콘텐츠 다음 편 언제 나와요? 기다리는 팬 1입니다' }
+    ],
+    ost: [
+      { id: 'os1', tone: 'warm', text: '{m}의 OST 음색 미쳤어요. 장면과 노래가 완벽하게 붙었어요' },
+      { id: 'os2', tone: 'happy', text: '{g} OST 덕분에 드라마 보다가 노래가 먼저 기억났어요' },
+      { id: 'os3', tone: 'excited', text: '{m} OST 첫 소절부터 소름… 음원 차트에서도 봤으면 좋겠어요' },
+      { id: 'os4', tone: 'warm', text: '밤에 {g} OST 켜놓고 있으면 마음이 차분해져요' }
+    ],
+    unit: [
+      { id: 'un1', tone: 'excited', text: '{m} 유닛 무대 조합 미쳤다… 케미가 화면을 뚫어요' },
+      { id: 'un2', tone: 'happy', text: '이 유닛 조합은 반칙이에요! 앨범 수록곡 주세요 {g}' },
+      { id: 'un3', tone: 'excited', text: '유닛 무대 무한 반복 중. {m} 파트에서 소름 돋았어요' },
+      { id: 'un4', tone: 'funny', text: '유닛 조합 누가 짰어요? 다음 컴백도 부탁해요ㅋㅋ' }
     ]
   };
   /* 억지 반복 대신 쓰는 일반 반응 템플릿 */
@@ -2060,6 +2227,84 @@ h1, h2, h3, p { margin: 0; }
       fandom: [320, 760], pop: [2, 3], global: 1, rep: 1, desc: '2명 이상 필요 · 가장 큰 캐시와 인지도' }
   ];
   D.smallShowById = function (id) { for (var i = 0; i < D.SMALL_SHOWS.length; i++) if (D.SMALL_SHOWS[i].id === id) return D.SMALL_SHOWS[i]; return null; };
+
+  /* ============================================================
+   * PHASE 2 — B. COMEBACK LIVE · 스페셜 스케줄 5종 · 지연 이벤트
+   *   · 음악방송 1위는 기존 월별 차트(chartRank/chartScore)와 별도로
+   *     앨범당 1회(album.musicShow) 판정 — 핵심 발매 공식은 건드리지 않음
+   *   · M = 0.4Q + 0.3F + 0.2S + 0.1R ±3 (0~100 정규화)
+   * ============================================================ */
+  D.MUSIC_SHOW = {
+    weights: { q: 0.4, f: 0.3, s: 0.2, r: 0.1 },
+    noise: 3,              /* ±3 랜덤 */
+    qMax: 120,            /* Q = clamp(quality / 120 × 100, 0, 100) — quality 10~145 범위 보정 */
+    sDiv: 50000,          /* S = clamp(100·log10(1 + streamNow/50000) / 4, 0, 100) · streamNow = 월 스트리밍 수익(원) */
+    fDiv: 1000,           /* F = clamp(100·log10(1 + fandom/1000) / 4, 0, 100) */
+    candidateGap: 8,      /* 1위 경쟁곡과 8점 이내 → 1위 후보 */
+    winPop: [2, 4],       /* 1위 보상: 인기 +2~4 */
+    winFanPct: [0.02, 0.03], /* 1위 보상: 팬덤 +2~3% */
+    fancamPop: [2, 5],    /* 직캠 멤버 개인 인기 +2~5 */
+    encoreText: '앙코르 무대가 시작되자 객석의 응원봉 물결이 무대를 가득 채웠습니다. 팬들과 함께한 떼창이 방송을 타고 퍼져 나갑니다.'
+  };
+  /* 티저 문구 — 앨범 id 해시로 결정론적 선택 (앨범당 1회 · 연출 중심) */
+  D.TEASER_PHOTO = [
+    '콘셉트 포토가 공개되자마자 저장 수가 쏟아졌어요. 컬러 톤부터 이번 앨범의 분위기가 보입니다.',
+    '새 앨범 콘셉트 포토 한 장이 팬 커뮤니티를 흔들었습니다. “이 조명은 반칙”이라는 반응이 이어졌어요.',
+    '티저 포토 속 멤버들의 눈빛이 벌써 화제입니다. 이번 콘셉트, 제대로 왔습니다.',
+    '첫 티저 컷이 공개되자 “역대급 비주얼”이라는 댓글이 쏟아졌습니다.'
+  ];
+  D.TEASER_HIGHLIGHT = [
+    '하이라이트 메들리 15초가 공개됐습니다. 타이틀곡 첫 소절부터 중독적인 멜로디가 흘러나옵니다.',
+    '하이라이트 음원이 일부 공개되자 “벌써 반복 재생”이라는 반응이 이어지고 있습니다.',
+    '틀자마자 흥이 오르는 하이라이트! 팬들은 이미 안무 연습을 시작했어요.',
+    '타이틀곡 하이라이트가 공개되자 기대감이 폭발했습니다. 컴백 날짜를 세는 팬들이 늘고 있어요.'
+  ];
+
+  /* 스페셜 스케줄 5종 — 최초 달성 시 영구 해금(group.specialUnlocked) · 1 AP · 기존 활동 5종과 합쳐 10종
+   * act: DNA 성격·특성 보너스가 맞물리는 기존 활동 문맥 */
+  D.SPECIALS = [
+    {
+      id: 'radio', name: '라디오 게스트', icon: '📻', act: 'variety',
+      reqType: 'pop', reqValue: 15, reqText: '그룹 인기 15',
+      cost: 3000000, pop: [0, 1], fanPct: [0.02, 0.04], intimacy: 1, chem: null,
+      income: [4000000, 7000000], rep: [0, 0], popStat: 'star', popRange: [1, 2], unitPop: null,
+      shift: { core: 3, personal: 1, light: -2, global: -2 },
+      desc: '팬덤 +2~4% · 친밀도 +1 · DJ 멤버 개인 인기 +1~2 · 소량 출연료'
+    },
+    {
+      id: 'photo', name: '화보 촬영', icon: '📸', act: 'ad',
+      reqType: 'visual', reqValue: 55, reqText: '비주얼 평균 55',
+      cost: 5000000, pop: [2, 3], fanPct: [0, 0], intimacy: 0, chem: null,
+      income: [8000000, 12000000], rep: [1, 2], popStat: 'visual', popRange: [2, 3], unitPop: null,
+      shift: { personal: 4, light: 1, core: -3, global: -2 },
+      desc: '인기 +2~3 · 평판 +1~2 · 모델 멤버 개인 인기 +2~3 · 화보료'
+    },
+    {
+      id: 'owncontent', name: '자체 콘텐츠', icon: '🎥', act: 'sns',
+      reqType: 'chem', reqValue: 75, reqText: '팀 케미 75',
+      cost: 2000000, pop: [0, 1], fanPct: [0.02, 0.05], intimacy: 1, chem: [1, 3],
+      income: [3000000, 5000000], rep: [0, 0], popStat: 'star', popRange: [1, 3], unitPop: null,
+      shift: { light: 4, personal: 2, core: -3, global: -3 },
+      desc: '팬덤 +2~5% · 케미 +1~3 · 친밀도 +1 · 개인 인기 +1~3'
+    },
+    {
+      id: 'ost', name: 'OST 가창', icon: '🎼', act: 'music_show',
+      reqType: 'vocal', reqValue: 65, reqText: '보컬 평균 65',
+      cost: 5000000, pop: [0, 1], fanPct: [0, 0.01], intimacy: 0, chem: null,
+      income: [10000000, 30000000], rep: [1, 1], popStat: 'vocal', popRange: [2, 5], unitPop: null,
+      shift: { core: 2, light: 2, personal: -1, global: -3 },
+      desc: '음원 수입 +₩1,000만~3,000만(제작비 반영) · 평판 +1 · 보컬 멤버 개인 인기 +2~5'
+    },
+    {
+      id: 'unit', name: '유닛 무대', icon: '👯', act: 'fanmeeting',
+      reqType: 'members', reqValue: 3, reqText: '멤버 3명 이상',
+      cost: 4000000, pop: [1, 2], fanPct: [0.01, 0.03], intimacy: 1, chem: null,
+      income: [5000000, 8000000], rep: [0, 0], popStat: null, popRange: [2, 4], unitPop: [2, 4],
+      shift: { personal: 4, core: 1, light: -3, global: -2 },
+      desc: '참여 멤버 2~3명 선택 · 참여 멤버 개인 인기 +2~4 · 팬덤 +1~3%'
+    }
+  ];
+  D.specialById = function (id) { for (var i = 0; i < D.SPECIALS.length; i++) if (D.SPECIALS[i].id === id) return D.SPECIALS[i]; return null; };
 })();
 
 /* ==== 02b-dna.js ==== */
@@ -2196,6 +2441,7 @@ h1, h2, h3, p { margin: 0; }
     if (!g.lightstick.color) g.lightstick.color = g.color || '#FF2D6F';
     if (!g.lightstick.shape) g.lightstick.shape = 'heart';
     if (!g.intimacy || typeof g.intimacy !== 'object') g.intimacy = {};
+    if (!g.specialUnlocked || typeof g.specialUnlocked !== 'object' || Object.prototype.toString.call(g.specialUnlocked) === '[object Array]') g.specialUnlocked = {};   /* Phase 2: 스페셜 스케줄 영구 해금 */
     var ids = g.members || [];
     for (var i = 0; i < ids.length; i++) {
       for (var j = i + 1; j < ids.length; j++) {
@@ -2332,9 +2578,10 @@ h1, h2, h3, p { margin: 0; }
   /** 완벽주의 컨디션 추가 소모 */
   DNA.condCostExtra = function (t) { return t && t.personality === 'perfectionist' ? 2 : 0; };
 
-  /** 그룹 활동 보너스 — 가장 빛나는 멤버 1명(성격+특성+포지션) + 친밀도, 총합 +10% 상한 */
+  /** 그룹 활동 보너스 — 가장 빛나는 멤버 1명(성격+특성+포지션) + 친밀도, 총합 +10% 상한
+   *  ctx.members 를 넘기면 그 멤버들(유닛 참여 멤버) 중에서만 보너스를 고른다 */
   DNA.activityBonus = function (S, g, actId, ctx) {
-    var ms = M() ? M().groupMembers(S, g) : [];
+    var ms = (ctx && ctx.members && ctx.members.length) ? ctx.members : (M() ? M().groupMembers(S, g) : []);
     var best = null, bestBk = null;
     for (var i = 0; i < ms.length; i++) {
       var bk = DNA.memberBreakdown(ms[i], actId, ctx);
@@ -2465,12 +2712,13 @@ h1, h2, h3, p { margin: 0; }
     return D.FAN_TYPES[0];
   }
 
-  function fillTemplate(text, memberName, groupName, albumTitle, city) {
+  function fillTemplate(text, memberName, groupName, albumTitle, city, views) {
     var s = String(text || '')
       .replace(/\{m\}/g, memberName || '멤버')
       .replace(/\{g\}/g, groupName || '그룹')
       .replace(/\{t\}/g, albumTitle || '신곡')
-      .replace(/\{c\}/g, city || '해외');
+      .replace(/\{c\}/g, city || '해외')
+      .replace(/\{v\}/g, views || '—');
     if (s.length > 100) s = s.slice(0, 99) + '…';
     return s;
   }
@@ -2519,7 +2767,7 @@ h1, h2, h3, p { margin: 0; }
           textId: tpl.id,
           turn: S.turn,
           tone: tpl.tone || 'happy',
-          text: fillTemplate(tpl.text, memberName, g.name, opts.albumTitle || '', opts.city || ''),
+          text: fillTemplate(tpl.text, memberName, g.name, opts.albumTitle || '', opts.city || '', opts.views || ''),
           albumId: opts.albumId || null
         };
         recentIds[tpl.id] = 1;
@@ -2530,7 +2778,7 @@ h1, h2, h3, p { margin: 0; }
         var gt = generic[Math.floor(Math.random() * generic.length)];
         item = {
           id: U.uid('fan'), type: type, ftype: 'core', memberId: memberId, textId: gt.id, turn: S.turn, tone: gt.tone || 'happy',
-          text: fillTemplate(gt.text, memberName, g.name, opts.albumTitle || '', opts.city || ''), albumId: opts.albumId || null
+          text: fillTemplate(gt.text, memberName, g.name, opts.albumTitle || '', opts.city || '', opts.views || ''), albumId: opts.albumId || null
         };
       }
       g.fanFeed.push(item);
@@ -2973,6 +3221,9 @@ h1, h2, h3, p { margin: 0; }
       /* Phase 1 추가: 초기 캐쉬 수급(투자 유치 · 소규모 공연·행사) */
       invest: { taken: {} },
       smallShowTurn: -1,
+      /* Phase 2 추가: 지연 이벤트 큐(별도 네임스페이스) · 스페셜 스케줄 활동 기록 */
+      delayedQueue: [],
+      specialLog: [],
       lastReport: null,
       log: []
     };
@@ -3002,6 +3253,8 @@ h1, h2, h3, p { margin: 0; }
     /* Phase 1-A/C: 기존 세이브에 없을 때만 DNA·팬덤 필드를 채움 (반복 실행해도 결과 동일) */
     if (K.fan && K.fan.migrate) K.fan.migrate(S);
     if (K.dna && K.dna.migrate) K.dna.migrate(S);
+    /* Phase 2: 지연 이벤트 큐 · 스페셜 해금 · 앨범 컴백 상태 (없을 때만 · 멱등) */
+    if (K.comeback && K.comeback.migrate) K.comeback.migrate(S);
     S.v = D.VERSION;
     return S;
   };
@@ -3614,6 +3867,11 @@ h1, h2, h3, p { margin: 0; }
     // 5-b) 💼 투자 유치 약속(코버넌트) 기한 도래 판정
     var investResults = (K.invest && K.invest.settle) ? K.invest.settle(S) : [];
 
+    // 5-c) ⏳ PHASE 2 지연 이벤트 — 기한이 된 과거 선택의 후과 1개 (월 최대 1개 · 추가 AP 없음)
+    var delayedResults = (K.delayed && K.delayed.process) ? K.delayed.process(S) : [];
+    // 5-d) PHASE 2 스페셜 스케줄 해금 조건 동기화 (최초 달성 시 영구 해금)
+    if (K.special && K.special.sync) K.special.sync(S);
+
     // 6) 차트 갱신
     S.chart = E.buildChart(S);
 
@@ -3639,7 +3897,7 @@ h1, h2, h3, p { margin: 0; }
       fixed: fixed, officeUp: officeUp, practiceUp: practiceUp, salary: salary, expense: expense,
       net: net, fans: S.company.fans, rep: S.company.rep, global: S.company.global,
       pop: M.maxPop(S), bankrupt: bankrupt,
-      events: S.pendingEvents.length, investResults: investResults
+      events: S.pendingEvents.length, investResults: investResults, delayedResults: delayedResults
     };
   };
 
@@ -4149,6 +4407,652 @@ h1, h2, h3, p { margin: 0; }
   };
 })();
 
+/* ==== 05b-comeback.js ==== */
+/* ============================================================
+ * K-POP IDOL SUCCESS 2027 — 05b · PHASE 2
+ *   B. COMEBACK LIVE — 티저 공개 → D-DAY 쇼케이스 → 음악방송 1위 후보/1위 → 앙코르·직캠
+ *      · 기존 월별 차트(chartRank/chartScore) · 핵심 발매 공식은 절대 건드리지 않음
+ *      · 음악방송 1위는 album.musicShow 별도 상태로 앨범당 1회 판정
+ *      · M = 0.4Q + 0.3F + 0.2S + 0.1R ±3 (0~100 정규화 · 명확한 라이벌 1위 후보 비교)
+ *   ⏳ 지연 이벤트 — 선택의 38% → 2~3개월 뒤 후속 결과 (S.delayedQueue · 최대 6 · 월 최대 1개)
+ *   ✨ 스페셜 스케줄 5종 — 최초 달성 시 영구 해금(group.specialUnlocked) · 1 AP
+ * ============================================================ */
+(function () {
+  'use strict';
+  var K = (window.KPOP = window.KPOP || {});
+  var D = K.data;
+  var U = K.util;
+  function M() { return K.model; }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function r1(v) { return Math.round(v * 10) / 10; }
+  function esc(s) { return U.esc(s); }
+
+  /* ============================================================
+   * B. COMEBACK LIVE
+   * ============================================================ */
+  var CB = (K.comeback = {});
+
+  /** 티저 문구 — 앨범 id 해시로 결정론적 선택 (저장 불필요) */
+  CB.teaserText = function (album) {
+    var key = 'comeback-teaser-v1:' + ((album && album.id) || 'alb');
+    return {
+      photo: K.dna.pick(key + ':photo', D.TEASER_PHOTO),
+      highlight: K.dna.pick(key + ':highlight', D.TEASER_HIGHLIGHT)
+    };
+  };
+
+  /** 앨범 컴백 상태 기본값 (없을 때만) */
+  CB.ensureAlbum = function (a) {
+    if (!a) return a;
+    if (a.musicShow === undefined) a.musicShow = null;
+    if (!a.comeback || typeof a.comeback !== 'object') {
+      a.comeback = a.status === 'released'
+        ? { stage: 'done', legacy: true, teaserTurn: a.createdTurn == null ? null : a.createdTurn, ddayTurn: a.releasedTurn == null ? null : a.releasedTurn, broadcastTurn: null }
+        : { stage: 'teaser', legacy: false, teaserTurn: a.createdTurn == null ? null : a.createdTurn, ddayTurn: null, broadcastTurn: null };
+    }
+    return a;
+  };
+
+  /** 앨범 제작 완료 → 티저 공개 (스테이지 1/3 · 순수 연출 + 팬 반응) */
+  CB.onProduce = function (S, album, g) {
+    if (!album) return null;
+    album.musicShow = null;
+    album.comeback = { stage: 'teaser', legacy: false, teaserTurn: S.turn, ddayTurn: null, broadcastTurn: null };
+    var teaser = CB.teaserText(album);
+    var fanPosts = [];
+    try {
+      if (g) fanPosts = K.fan.add(S, g, 'teaser', { albumId: album.id, albumTitle: album.title, count: 1 });
+    } catch (e) { console.warn('teaser fan feed', e); }
+    return { teaser: teaser, fanPosts: fanPosts };
+  };
+
+  /* ---------- 음악방송 점수 (0~100 정규화) ---------- */
+  CB.parts = function (S, album, g) {
+    var ms = D.MUSIC_SHOW;
+    var q = clamp(r1(clamp(album.quality || 0, 0, ms.qMax) / ms.qMax * 100), 0, 100);
+    var f = clamp(r1(100 * Math.log10(1 + ((g && g.fandom) || 0) / ms.fDiv) / 4), 0, 100);
+    var s = clamp(r1(100 * Math.log10(1 + (album.streamNow || 0) / ms.sDiv) / 4), 0, 100);
+    var r = clamp(r1(S.company.rep || 0), 0, 100);
+    var w = ms.weights;
+    var base = r1(w.q * q + w.f * f + w.s * s + w.r * r);
+    return { q: q, f: f, s: s, r: r, base: base };
+  };
+
+  /** 라이벌 1위 경쟁곡 기준선 (월별 차트와 별개의 음악방송 무대 점수) */
+  CB.rivalBase = function (S) {
+    var yearNo = U.dateOf(S.turn).yearNo;
+    return 46 + S.turn * 0.75 + (S.rivalBoost || 0) * 0.5 + (S.company.rep || 0) * 0.12 + (yearNo - 1) * 3;
+  };
+  CB.makeRivals = function (S, g) {
+    var base = CB.rivalBase(S);
+    var names = U.shuffle(D.RIVAL_NAMES);
+    var agencies = U.shuffle(D.AGENCIES);
+    var songs = U.shuffle(D.SONG_TITLES);
+    var out = [];
+    for (var i = 0; i < 3; i++) {
+      out.push({ name: names[i], agency: agencies[i], song: songs[i], score: clamp(r1(base + U.rnd(-6, 4)), 0, 100) });
+    }
+    out.sort(function (a, b) { return b.score - a.score; });
+    return out;
+  };
+
+  /** 음악방송 1위 판정 — 앨범당 1회 (album.musicShow 가 있으면 재판정 금지 · 보상 중복 금지) */
+  CB.judge = function (S, album, g) {
+    if (!album) return null;
+    if (album.musicShow) return album.musicShow;     /* 이미 판정됨 — 그대로 반환 */
+    if (album.comeback && album.comeback.legacy) return null;  /* 구버전 앨범 소급 판정 없음 */
+    if (!g) g = M().groupById(S, album.groupId);
+    if (!g) return null;
+    var msDef = D.MUSIC_SHOW;
+    var parts = CB.parts(S, album, g);
+    var noise = r1(U.rnd(-msDef.noise, msDef.noise));
+    var score = clamp(r1(parts.base + noise), 0, 100);
+    var rivals = CB.makeRivals(S, g);
+    var rank = 1;
+    for (var i = 0; i < rivals.length; i++) if (rivals[i].score > score) rank += 1;
+    var tier = rank === 1 ? 'win' : (rank <= 3 ? 'candidate' : 'none');
+    var won = rank === 1;
+
+    /* 1위 보상 — 앨범당 1회 (인기 +2~4 · 팬덤 +2~3%) */
+    var rewards = { popGain: 0, fandomPct: 0, fandomGain: 0 };
+    if (won) {
+      var pg = U.rint(msDef.winPop[0], msDef.winPop[1]);
+      var fp = U.rnd(msDef.winFanPct[0], msDef.winFanPct[1]);
+      var fg = Math.round((g.fandom || 0) * fp);
+      g.popularity = clamp(Math.round((g.popularity + pg) * 10) / 10, 0, 100);
+      g.fandom = Math.round((g.fandom || 0) + fg);
+      rewards = { popGain: pg, fandomPct: r1(fp * 100), fandomGain: fg };
+    }
+
+    /* 직캠 — 1위 후보 이상일 때 앨범당 1회 (멤버 개인 인기 +2~5 · 조회수 연출) */
+    var fancam = null;
+    if (tier === 'win' || tier === 'candidate') {
+      var mem = K.dna.spotlight(S, g, 'star');
+      if (!mem) { var mlist = M().groupMembers(S, g); mem = mlist.length ? mlist[0] : null; }
+      if (mem) {
+        var views = Math.round(g.fandom * 0.25 + (mem.popularity || 20) * 400 + ((mem.stats && mem.stats.star) || 0) * 250 + U.rnd(0, Math.max(1500, (g.fandom || 0) * 0.15)));
+        views = Math.max(1000, Math.round(views / 100) * 100);
+        var pu = K.dna.addPop(mem, U.rint(msDef.fancamPop[0], msDef.fancamPop[1]));
+        fancam = { memberId: mem.id, memberName: mem.name, turn: S.turn, views: views, popGain: pu ? pu.gain : 0 };
+      }
+    }
+
+    /* 팬 반응 피드 — 1위/후보 · 직캠 · 앙코르 (앨범당 1회씩만 호출됨) */
+    var feedPosts = [];
+    try {
+      var feedOpts = { memberId: fancam ? fancam.memberId : null, albumId: album.id, albumTitle: album.title, views: fancam ? U.fmtFans(fancam.views) : '' };
+      if (won) feedPosts = feedPosts.concat(K.fan.add(S, g, 'win', feedOpts));
+      else if (tier === 'candidate') feedPosts = feedPosts.concat(K.fan.add(S, g, 'nominee', feedOpts));
+      if (fancam) {
+        var fOpts = { memberId: fancam.memberId, albumId: album.id, albumTitle: album.title, views: U.fmtFans(fancam.views) };
+        feedPosts = feedPosts.concat(K.fan.add(S, g, 'fancam', fOpts));
+      }
+      if (won) feedPosts = feedPosts.concat(K.fan.add(S, g, 'encore', { memberId: fancam ? fancam.memberId : null, albumId: album.id, albumTitle: album.title }));
+    } catch (e) { console.warn('music show fan feed', e); }
+
+    var result = {
+      turn: S.turn, label: U.dateOf(S.turn).label,
+      q: parts.q, f: parts.f, s: parts.s, r: parts.r, base: parts.base, noise: noise, score: score,
+      rivals: rivals, top: rivals[0], rank: rank, tier: tier, won: won,
+      rewards: rewards, fancam: fancam,
+      encore: won ? { done: true, turn: S.turn, text: D.MUSIC_SHOW.encoreText } : null,
+      albumId: album.id, albumTitle: album.title, groupId: g.id, groupName: g.name,
+      feedIds: feedPosts.map(function (p) { return p.id; })
+    };
+    album.musicShow = result;
+    return result;
+  };
+
+  /** 앨범 발매(AP 1) 직후 — D-DAY 쇼케이스 + 음악방송 1위 판정 (추가 AP 없음) */
+  CB.onRelease = function (S, album, releaseResult) {
+    if (!album) return null;
+    CB.ensureAlbum(album);
+    album.comeback.ddayTurn = S.turn;
+    album.comeback.stage = 'dday';
+    if (album.comeback.legacy) { album.comeback.stage = 'done'; return null; }
+    var g = M().groupById(S, album.groupId);
+    if (!g) return null;
+    var ms = CB.judge(S, album, g);
+    if (ms) {
+      album.comeback.broadcastTurn = S.turn;
+      album.comeback.stage = ms.won ? 'encore' : (ms.fancam ? 'fancam' : 'done');
+    }
+    S.company.fans = M().totalFandom(S);
+    return ms;
+  };
+
+  /* ---------- 연출 HTML ---------- */
+  CB.resultBadge = function (ms) {
+    if (!ms) return { icon: '🎤', label: '무대 대기', cls: 'none' };
+    if (ms.tier === 'win') return { icon: '🏆', label: '음악방송 1위 수상!', cls: 'win' };
+    if (ms.tier === 'candidate') return { icon: '🎖️', label: '1위 후보 · ' + ms.rank + '위', cls: 'candidate' };
+    return { icon: '🎤', label: '무대 완료 · ' + ms.rank + '위', cls: 'none' };
+  };
+
+  CB.stepsHtml = function (album, ms) {
+    var cb = (album && album.comeback) || {};
+    var tLbl = cb.teaserTurn != null ? U.dateOf(cb.teaserTurn).label : '';
+    var dLbl = cb.ddayTurn != null ? U.dateOf(cb.ddayTurn).label : '';
+    return '<div class="cb-steps">' +
+      '<span class="done">① 티저 공개 ✓<small>' + esc(tLbl) + '</small></span>' +
+      '<span class="' + (ms ? 'done' : 'now') + '">② D-DAY 쇼케이스' + (ms ? ' ✓' : ' 대기') + '<small>' + esc(ms ? (U.dateOf(ms.turn).label) : (dLbl || '발매 시')) + '</small></span>' +
+      (ms
+        ? '<span class="' + (ms.won ? 'win' : ms.tier === 'candidate' ? 'cand' : 'done') + '">③ 음악방송 ' + (ms.won ? '1위 🏆' : ms.rank + '위') + '<small>' + esc(U.dateOf(ms.turn).label) + '</small></span>'
+        : '<span>③ 음악방송 무대<small>D-DAY 자동 판정</small></span>') +
+      '</div>';
+  };
+
+  /** 음악방송 스코어보드 카드 (발매 결과 모달 · 앨범 상세 공용) */
+  CB.scoreHtml = function (ms) {
+    if (!ms) return '';
+    var badge = CB.resultBadge(ms);
+    var w = D.MUSIC_SHOW.weights;
+    var top = ms.top || (ms.rivals && ms.rivals[0]) || { name: '라이벌', agency: '', song: '', score: 0 };
+    var rows = [];
+    (ms.rivals || []).forEach(function (r) { rows.push({ mine: false, name: r.name, agency: r.agency, song: r.song, score: r.score }); });
+    rows.push({ mine: true, name: ms.groupName, agency: '우리 앨범', song: ms.albumTitle, score: ms.score });
+    rows.sort(function (a, b) { if (b.score !== a.score) return b.score - a.score; return (a.mine ? -1 : 1) - (b.mine ? -1 : 1); });
+    var listHtml = rows.map(function (r, i) {
+      return '<li class="' + (r.mine ? 'mine' : '') + (r.mine && ms.won ? ' beat' : '') + '">' +
+        '<span class="ms-rk">' + (i + 1) + '위</span>' +
+        '<span class="ms-rn"><b>' + esc(r.name) + '</b><small>“' + esc(r.song) + '” · ' + esc(r.agency) + '</small></span>' +
+        '<b class="ms-rs">' + r.score.toFixed(1) + '</b></li>';
+    }).join('');
+
+    var tail = '';
+    if (ms.tier === 'none') tail += '<div class="ms-note">1위 후보에 들지 못했어요. 다음 컴백을 더 단단히 준비해요.</div>';
+    if (ms.encore) tail += '<div class="ms-encore"><b>🎉 앙코르 무대!</b><small>' + esc(ms.encore.text) + '</small></div>';
+    if (ms.fancam) tail += '<div class="ms-fancam"><span class="ms-fc-ic" aria-hidden="true">📹</span><div class="ms-fc-txt"><b>' + esc(ms.fancam.memberName) + ' 직캠 · 조회수 ' + U.fmtFans(ms.fancam.views) + '</b><small>이번 컴백의 주인공 · 개인 인기 +' + ms.fancam.popGain + '</small></div></div>';
+    if (ms.won && ms.rewards) tail += '<div class="ms-rewards">보상: 인기 +' + ms.rewards.popGain + ' · 팬덤 +' + ms.rewards.fandomPct + '% (+' + U.fmtFans(ms.rewards.fandomGain) + '명)</div>';
+    else if (ms.tier === 'candidate') tail += '<div class="ms-note">아쉽게 1위를 놓쳤지만 직캠이 화제를 모았어요.</div>';
+
+    return '<div class="ms-card ' + badge.cls + '">' +
+      '<div class="ms-head"><span class="ms-badge">🎤 MUSIC SHOW</span><span class="ms-step">COMEBACK 3/3</span></div>' +
+      '<div class="ms-verdict"><span class="ms-trophy" aria-hidden="true">' + badge.icon + '</span><b class="ms-verdict-txt">' + esc(badge.label) + '</b></div>' +
+      '<div class="ms-score-row">' +
+        '<div class="ms-score"><span>종합 점수</span><b>' + ms.score.toFixed(1) + '</b><small>/100</small></div>' +
+        '<div class="ms-rival-top"><span>1위 경쟁곡</span><b>' + esc(top.name) + ' · “' + esc(top.song) + '”</b><small>' + esc(top.agency) + ' · ' + top.score.toFixed(1) + '점</small></div>' +
+      '</div>' +
+      '<div class="ms-parts">' +
+        '<span class="ms-part"><i>Q</i>퀄리티 <b>' + ms.q.toFixed(1) + '</b><em>×' + w.q + '</em></span>' +
+        '<span class="ms-part"><i>F</i>팬덤 <b>' + ms.f.toFixed(1) + '</b><em>×' + w.f + '</em></span>' +
+        '<span class="ms-part"><i>S</i>스트리밍 <b>' + ms.s.toFixed(1) + '</b><em>×' + w.s + '</em></span>' +
+        '<span class="ms-part"><i>R</i>평판 <b>' + ms.r.toFixed(1) + '</b><em>×' + w.r + '</em></span>' +
+      '</div>' +
+      '<div class="ms-formula">M = 0.4Q + 0.3F + 0.2S + 0.1R ' + (ms.noise >= 0 ? '+ ' : '− ') + Math.abs(ms.noise).toFixed(1) + ' <small>(랜덤 ±3)</small></div>' +
+      '<ul class="ms-rivals">' + listHtml + '</ul>' +
+      tail +
+    '</div>';
+  };
+
+  /** 발매 결과 모달에 붙는 COMEBACK LIVE 블록 (D-DAY + 음악방송) */
+  CB.releaseHtml = function (S, album, ms) {
+    if (!ms) return '';
+    return '<div class="cb-live">' +
+      '<div class="section-title">🎬 COMEBACK LIVE <span class="muted">티저 → D-DAY → 음악방송 1위 후보</span></div>' +
+      CB.stepsHtml(album, ms) +
+      CB.scoreHtml(ms) +
+      '</div>';
+  };
+
+  /** 앨범 상세 — 발매 대기 앨범: 티저 카드 (스테이지 1/3) */
+  CB.readyCardHtml = function (album) {
+    var c = D.conceptById(album.conceptId);
+    var t = CB.teaserText(album);
+    return '<div class="cb-card cb-teaser" style="--cc:' + c.color + '">' +
+      '<div class="cb-head"><span class="cb-badge">🎬 TEASER</span><span class="cb-step">COMEBACK 1/3</span></div>' +
+      '<div class="cb-teaser-title">' + esc(c.name) + ' · 티저 공개</div>' +
+      '<div class="cb-teaser-art" aria-hidden="true"><span>TEASER</span><b>“' + esc(album.title) + '”</b><small>' + esc(album.groupName || '') + '</small></div>' +
+      '<p class="cb-line"><b>🖼️ 컨셉 · 포토</b> ' + esc(t.photo) + '</p>' +
+      '<p class="cb-line"><b>🎧 하이라이트</b> ' + esc(t.highlight) + '</p>' +
+      '<div class="cb-steps">' +
+        '<span class="done">① 티저 공개 ✓</span>' +
+        '<span class="now">② D-DAY 쇼케이스<small>발매 시</small></span>' +
+        '<span>③ 음악방송 무대<small>D-DAY 판정</small></span>' +
+      '</div>' +
+      '<p class="muted small">발매(AP 1)하면 D-DAY 쇼케이스와 음악방송 1위 후보 판정이 자동으로 이어집니다.</p>' +
+      '</div>';
+  };
+
+  /** 앨범 상세 — 발매 앨범: COMEBACK LIVE 카드 */
+  CB.releasedCardHtml = function (album) {
+    var ms = album.musicShow;
+    if (!ms) return '';
+    return '<div class="section-title">🎬 COMEBACK LIVE <span class="muted">음악방송 1위 판정 · 앨범당 1회</span></div>' +
+      CB.stepsHtml(album, ms) +
+      CB.scoreHtml(ms);
+  };
+
+  /* ============================================================
+   * ⏳ 지연 이벤트 — 선택의 후과
+   *   · S.delayedQueue (pendingEvents 와 별도 네임스페이스) · 최대 6 · 월 최대 1개 발동
+   *   · 선택의 38% 확률로 2~3개월 뒤 후속 결과 (자동 처리 · 추가 AP 없음)
+   *   · 반드시 "과거 선택 ↔ 결과"를 함께 보여줌
+   * ============================================================ */
+  var DL = (K.delayed = {});
+  DL.CHANCE = 0.38;
+  DL.MIN_DELAY = 2;
+  DL.MAX_DELAY = 3;
+  DL.MAX_QUEUE = 6;
+
+  function grp(S, id) { return M() ? M().groupById(S, id) : null; }
+  function mem(S, id) { return M() ? M().traineeById(S, id) : null; }
+  function firstGroup(S, id) { return grp(S, id) || (S.groups && S.groups.length ? S.groups[0] : null); }
+
+  DL.DEFS = {
+    hit_song: [{
+      key: 'hit_song_afterglow', fromChoice: '확인',
+      prepare: function (S, ev) {
+        var a = ev && ev.payload ? M().albumById(S, ev.payload.albumId) : null;
+        if (!a) return null;
+        return { albumId: a.id, groupId: a.groupId, title: a.title };
+      },
+      apply: function (S, ctx) {
+        var g = grp(S, ctx.groupId);
+        if (!g) return { text: '그때의 역주행 열풍이 다시 회자됐어요.', changes: [] };
+        g.popularity = clamp(Math.round((g.popularity + 2) * 10) / 10, 0, 100);
+        g.fandom = Math.round((g.fandom || 0) * 1.03);
+        S.company.fans = M().totalFandom(S);
+        return { text: '“' + ctx.title + '” 역주행 열풍이 아직 이어지고 있어요. 라디오와 예능에서 다시 불려 나오며 인기가 한 번 더 올랐습니다.', changes: ['인기 +2', '팬덤 +3%'] };
+      }
+    }],
+    member_star: [{
+      key: 'member_star_afterglow', fromChoice: '확인',
+      prepare: function (S, ev) {
+        if (!ev || !ev.payload) return null;
+        var m = mem(S, ev.payload.memberId), g = grp(S, ev.payload.groupId);
+        if (!m || !g) return null;
+        return { memberId: m.id, groupId: g.id };
+      },
+      apply: function (S, ctx) {
+        var m = mem(S, ctx.memberId), g = grp(S, ctx.groupId);
+        if (!m || !g) return { text: '그 멤버의 직캠이 다시 화제가 됐어요.', changes: [] };
+        var pu = K.dna.addPop(m, U.rint(2, 3));
+        g.fandom = Math.round((g.fandom || 0) * 1.02);
+        S.company.fans = M().totalFandom(S);
+        return { text: m.name + '의 직캠이 다시 화제에 오르며 개인 팬덤이 더 커졌어요. 방송사에서도 다시 불러 달라는 연락이 왔습니다.', changes: [m.name + ' 개인 인기 +' + (pu ? pu.gain : 0), '팬덤 +2%'] };
+      }
+    }],
+    global_fandom: [{
+      key: 'global_fandom_project', fromChoice: '확인',
+      prepare: function (S) { return (S.groups && S.groups.length) ? {} : null; },
+      apply: function (S) {
+        S.company.global = clamp(Math.round((S.company.global + 2) * 10) / 10, 0, 100);
+        (S.groups || []).forEach(function (g) { g.fandom = Math.round((g.fandom || 0) * 1.02); g.global = clamp((g.global || 0) + 1, 0, 100); });
+        S.company.fans = M().totalFandom(S);
+        return { text: '해외 팬들이 자발적으로 만든 번역·응원 프로젝트가 결실을 맺었어요. 해외 커뮤니티에서 이름이 한 번 더 퍼졌습니다.', changes: ['글로벌 +2', '전체 팬덤 +2%'] };
+      }
+    }],
+    sponsor: [
+      {
+        key: 'sponsor_followup', fromChoice: '계약 수락',
+        prepare: function (S, ev) { var g = ev && ev.payload ? grp(S, ev.payload.groupId) : null; return g ? { groupId: g.id, brand: ev.payload.brand || '브랜드' } : null; },
+        apply: function (S, ctx) {
+          var g = grp(S, ctx.groupId);
+          S.company.rep = clamp(S.company.rep + 2, 0, 100);
+          if (g) g.popularity = clamp(Math.round((g.popularity + 1) * 10) / 10, 0, 100);
+          return { text: '“' + ctx.brand + '”과의 광고 캠페인이 좋은 반응을 얻으며 브랜드 평판이 올랐어요. 후속 시즌 제안도 들어왔습니다.', changes: ['평판 +2', '인기 +1'] };
+        }
+      },
+      {
+        key: 'sponsor_declined', fromChoice: '정중히 거절',
+        prepare: function (S) { return (S.groups && S.groups.length) ? {} : null; },
+        apply: function (S) {
+          S.company.rep = clamp(S.company.rep + 1, 0, 100);
+          (S.groups || []).forEach(function (g) { g.fandom = Math.round((g.fandom || 0) * 1.015); });
+          S.company.fans = M().totalFandom(S);
+          return { text: '광고를 정중히 거절하고 활동에 집중한 선택이 팬들에게 “진심으로 음악하는 팀”이라는 인상을 남겼어요.', changes: ['평판 +1', '팬덤 +1.5%'] };
+        }
+      }
+    ],
+    conflict: [
+      {
+        key: 'conflict_talk', fromChoice: '진심 어린 대화',
+        prepare: function (S, ev) {
+          var g = ev && ev.payload ? grp(S, ev.payload.groupId) : null;
+          if (!g) return null;
+          var ma = null, mb = null;
+          (S.trainees || []).forEach(function (t) { if (t.name === ev.payload.a) ma = t; if (t.name === ev.payload.b) mb = t; });
+          return { groupId: g.id, aId: ma ? ma.id : null, bId: mb ? mb.id : null };
+        },
+        apply: function (S, ctx) {
+          var g = grp(S, ctx.groupId); if (!g) return { text: '그날의 대화가 시간이 지나 빛을 발했어요.', changes: [] };
+          g.chemistry = clamp((g.chemistry || 70) + 2, 0, 100);
+          if (ctx.aId && ctx.bId) K.dna.pairBump(g, ctx.aId, ctx.bId, 4);
+          return { text: '그날의 솔직한 대화가 시간이 지나 빛을 발했어요. 두 멤버가 먼저 서로를 챙기며 무대 위 호흡이 더 좋아졌습니다.', changes: ['케미 +2', '친밀도 +4'] };
+        }
+      },
+      {
+        key: 'conflict_schedule', fromChoice: '냉정한 스케줄 조정',
+        prepare: function (S, ev) { var g = ev && ev.payload ? grp(S, ev.payload.groupId) : null; return g ? { groupId: g.id } : null; },
+        apply: function (S, ctx) {
+          var g = grp(S, ctx.groupId); if (!g) return { text: '스케줄 조정의 영향이 남았어요.', changes: [] };
+          g.chemistry = clamp((g.chemistry || 70) - 1, 0, 100);
+          M().groupMembers(S, g).forEach(function (m) { m.condition = clamp(m.condition - 4, 0, 100); });
+          return { text: '그때의 냉정한 스케줄 조정이 조금씩 후유증으로 남았어요. 멤버들이 지쳐 보이고 팀 분위기도 살짝 가라앉았습니다.', changes: ['케미 −1', '전원 컨디션 −4'] };
+        }
+      }
+    ],
+    fatigue: [
+      {
+        key: 'fatigue_rest', fromChoice: '휴식 부여',
+        prepare: function (S, ev) { var m = ev && ev.payload ? mem(S, ev.payload.memberId) : null; return m ? { memberId: m.id } : null; },
+        apply: function (S, ctx) {
+          var m = mem(S, ctx.memberId); if (!m) return { text: '푹 쉰 멤버가 컨디션을 되찾았어요.', changes: [] };
+          m.condition = clamp(m.condition + 8, 0, 100);
+          return { text: '그때 푹 쉬게 해 준 선택이 컨디션 관리의 시작이 됐어요. ' + m.name + '이(가) 다시 무대 위에서 힘이 넘칩니다.', changes: [m.name + ' 컨디션 +8'] };
+        }
+      },
+      {
+        key: 'fatigue_pushed', fromChoice: '그대로 진행',
+        prepare: function (S, ev) { var m = ev && ev.payload ? mem(S, ev.payload.memberId) : null; return m ? { memberId: m.id } : null; },
+        apply: function (S, ctx) {
+          var m = mem(S, ctx.memberId); if (!m) return { text: '강행군의 여파가 돌아왔어요.', changes: [] };
+          m.condition = clamp(m.condition - 8, 0, 100);
+          if (m.groupId) { var g = grp(S, m.groupId); if (g) g.popularity = clamp(Math.round((g.popularity - 1) * 10) / 10, 0, 100); }
+          return { text: '그때 무리해서 이어 간 강행군의 여파가 돌아왔어요. ' + m.name + '의 컨디션이 다시 내려갔습니다.', changes: [m.name + ' 컨디션 −8', '인기 −1'] };
+        }
+      }
+    ],
+    rival_agency: [{
+      key: 'rival_agency_buzz', fromChoice: '확인',
+      prepare: function (S, ev) { return { group: (ev && ev.payload && ev.payload.group) || '신인 그룹' }; },
+      apply: function (S, ctx) {
+        S.rivalBoost = (S.rivalBoost || 0) + 2;
+        return { text: '그때 등장한 ' + ctx.group + '이(가) 첫 주 활동을 마치고 음악방송에서 화제를 모았어요. 경쟁이 한층 더 치열해집니다.', changes: ['경쟁 기준선 +2'] };
+      }
+    }],
+    scandal: [
+      {
+        key: 'scandal_apology', fromChoice: '공식 사과문 발표',
+        prepare: function (S) { return { }; },
+        apply: function (S) {
+          S.company.rep = clamp(S.company.rep + 1, 0, 100);
+          (S.groups || []).forEach(function (g) { g.fandom = Math.round((g.fandom || 0) * 1.015); });
+          S.company.fans = M().totalFandom(S);
+          return { text: '그때의 사과문이 진정성 있게 받아들여져 여론이 안정됐어요. 시간이 지나며 “잘 대처했다”는 평가가 늘고 있습니다.', changes: ['평판 +1', '팬덤 +1.5%'] };
+        }
+      },
+      {
+        key: 'scandal_legal', fromChoice: '법적 대응 예고',
+        prepare: function (S, ev) { var g = ev && ev.payload ? grp(S, ev.payload.groupId) : null; return g ? { groupId: g.id } : {}; },
+        apply: function (S, ctx) {
+          var g = grp(S, ctx.groupId);
+          S.company.rep = clamp(S.company.rep + 1, 0, 100);
+          if (g) { g.fandom = Math.round((g.fandom || 0) * 1.02); g.popularity = clamp(Math.round((g.popularity + 1) * 10) / 10, 0, 100); }
+          S.company.fans = M().totalFandom(S);
+          return { text: '법적 대응 결과가 세상에 알려지며 “원칙대로 대응했다”는 평가가 나왔어요. 코어 팬덤이 더 단단해졌습니다.', changes: ['평판 +1', '팬덤 +2%', '인기 +1'] };
+        }
+      }
+    ],
+    rebound: [{
+      key: 'rebound_reunion', fromChoice: '확인',
+      prepare: function (S) { return {}; },
+      apply: function (S) {
+        S.flags.nextAlbumBonus = (S.flags.nextAlbumBonus || 0) + 2;
+        return { text: '그때 데모를 들고 온 작곡가와 다시 연락이 닿았어요. 다음 앨범에 넣을 곡을 하나 더 받았습니다.', changes: ['다음 앨범 퀄리티 +2'] };
+      }
+    }],
+    investor: [
+      {
+        key: 'investor_growth', fromChoice: '투자 유치',
+        prepare: function (S) { return {}; },
+        apply: function (S) {
+          S.company.rep = clamp(S.company.rep + 1, 0, 100);
+          return { text: '그때 유치한 투자금으로 준비한 프로젝트가 성과를 냈어요. 투자자들의 신뢰가 올라갔습니다.', changes: ['평판 +1'] };
+        }
+      },
+      {
+        key: 'investor_independent', fromChoice: '거절',
+        prepare: function (S) { return {}; },
+        apply: function (S) {
+          S.company.rep = clamp(S.company.rep + 1, 0, 100);
+          return { text: '그때 독립 경영을 택한 결정이 “뚝심 있는 회사”라는 신뢰를 쌓았어요.', changes: ['평판 +1'] };
+        }
+      }
+    ],
+    lovecall: [{
+      key: 'lovecall_reaction', fromChoice: '확인',
+      prepare: function (S, ev) { var g = ev && ev.payload ? grp(S, ev.payload.groupId) : null; return g ? { groupId: g.id, memberId: ev.payload.memberId || null } : null; },
+      apply: function (S, ctx) {
+        var g = grp(S, ctx.groupId), m = ctx.memberId ? mem(S, ctx.memberId) : null;
+        if (g) g.popularity = clamp(Math.round((g.popularity + 2) * 10) / 10, 0, 100);
+        var pu = m ? K.dna.addPop(m, U.rint(1, 2)) : null;
+        return { text: '그 예능 방송의 숏폼 클립이 뒤늦게 퍼지며 재조명됐어요. “저 멤버 누구야?”라는 댓글이 쏟아졌습니다.', changes: (g ? ['인기 +2'] : []).concat(pu ? [m.name + ' 개인 인기 +' + pu.gain] : []) };
+      }
+    }],
+    fan_support: [{
+      key: 'fan_support_wrap', fromChoice: '확인',
+      prepare: function (S, ev) { var g = ev && ev.payload ? grp(S, ev.payload.groupId) : null; return g ? { groupId: g.id } : null; },
+      apply: function (S, ctx) {
+        var g = grp(S, ctx.groupId); if (!g) return { text: '팬 서포트 프로젝트가 결산됐어요.', changes: [] };
+        g.fandom = Math.round((g.fandom || 0) * 1.03);
+        K.fan.shift(g, { core: 3, personal: 1, light: -2, global: -2 });
+        S.company.fans = M().totalFandom(S);
+        return { text: '그때 열린 팬 서포트 프로젝트의 결산 영상이 공개되며 “팬과 아티스트가 함께 만든 추억”으로 회자됐어요.', changes: ['팬덤 +3%', '코어팬 결집 ↑'] };
+      }
+    }],
+    collab: [{
+      key: 'collab_replay', fromChoice: '확인',
+      prepare: function (S, ev) { var g = ev && ev.payload ? grp(S, ev.payload.groupId) : null; return g ? { groupId: g.id, rival: ev.payload.rival || '해외 그룹' } : null; },
+      apply: function (S, ctx) {
+        var g = grp(S, ctx.groupId);
+        if (g) { g.global = clamp(Math.round((g.global + 2) * 10) / 10, 0, 100); g.popularity = clamp(Math.round((g.popularity + 1) * 10) / 10, 0, 100); }
+        S.company.global = clamp(Math.round((S.company.global + 1) * 10) / 10, 0, 100);
+        return { text: '그때 ' + ctx.rival + '과(와)의 합동 무대 영상이 해외에서 다시 재조명됐어요. “다음 합동 무대도 보고 싶다”는 댓글이 이어집니다.', changes: ['글로벌 +2', '인기 +1'] };
+      }
+    }],
+    tour_buzz: [{
+      key: 'tour_buzz_after', fromChoice: '확인',
+      prepare: function (S) { return (S.groups && S.groups.length) ? {} : null; },
+      apply: function (S) {
+        S.company.global = clamp(Math.round((S.company.global + 1) * 10) / 10, 0, 100);
+        (S.groups || []).forEach(function (g) { g.popularity = clamp(Math.round((g.popularity + 1) * 10) / 10, 0, 100); });
+        return { text: '투어 후기 영상이 다시 2차 화제를 모았어요. “다음 투어는 꼭 가야지”라는 글이 커뮤니티에 올라오고 있습니다.', changes: ['글로벌 +1', '전체 그룹 인기 +1'] };
+      }
+    }]
+  };
+
+  DL.titleOf = function (eventId) {
+    var def = K.events && K.events.LIST ? K.events.LIST[eventId] : null;
+    return def ? def.title : eventId;
+  };
+  DL.iconOf = function (eventId) {
+    var def = K.events && K.events.LIST ? K.events.LIST[eventId] : null;
+    return def ? def.icon : '⏳';
+  };
+  DL.findDef = function (entry) {
+    if (!entry) return null;
+    var defs = DL.DEFS[entry.sourceEventId];
+    if (!defs) return null;
+    for (var i = 0; i < defs.length; i++) if (defs[i].key === entry.defKey) return defs[i];
+    return null;
+  };
+
+  /** 이벤트 선택 직후 — 38% 확률로 2~3개월 뒤 후속 결과 예약 (큐 최대 6) */
+  DL.schedule = function (S, ev, choice) {
+    if (!S || !ev) return null;
+    if (!Array.isArray(S.delayedQueue)) S.delayedQueue = [];
+    if (S.delayedQueue.length >= DL.MAX_QUEUE) return null;
+    var defs = DL.DEFS[ev.id];
+    if (!defs) return null;
+    var ci = (typeof choice === 'number' && choice >= 0) ? choice : 0;
+    var def = defs[ci] || defs[0];
+    if (!def) return null;
+    var ctx = null;
+    try { ctx = def.prepare ? def.prepare(S, ev, ci) : {}; } catch (e) { ctx = null; }
+    if (ctx == null) return null;
+    /* 같은 이벤트의 같은 후과가 이미 큐에 있으면 중복 예약하지 않음 */
+    for (var i = 0; i < S.delayedQueue.length; i++) {
+      if (S.delayedQueue[i] && S.delayedQueue[i].defKey === def.key) return null;
+    }
+    if (!U.chance(DL.CHANCE)) return null;
+    var entry = {
+      id: U.uid('dly'),
+      sourceEventId: ev.id,
+      sourceTitle: DL.titleOf(ev.id),
+      sourceIcon: DL.iconOf(ev.id),
+      choice: ci,
+      choiceLabel: def.fromChoice || '',
+      chosenTurn: S.turn,
+      chosenLabel: U.dateOf(S.turn).label,
+      dueTurn: S.turn + U.rint(DL.MIN_DELAY, DL.MAX_DELAY),
+      defKey: def.key,
+      ctx: ctx
+    };
+    S.delayedQueue.push(entry);
+    return entry;
+  };
+
+  /** 월말 정산 시 호출 — 기한이 된 지연 이벤트 1개만 발동 → 결과 배열 (없으면 []) */
+  DL.process = function (S) {
+    var out = [];
+    if (!S || !Array.isArray(S.delayedQueue) || !S.delayedQueue.length) return out;
+    var cands = [];
+    for (var i = 0; i < S.delayedQueue.length; i++) {
+      var q = S.delayedQueue[i];
+      if (q && q.dueTurn <= S.turn) cands.push({ q: q, i: i });
+    }
+    if (!cands.length) return out;
+    cands.sort(function (a, b) { return (a.q.dueTurn - b.q.dueTurn) || (a.q.chosenTurn - b.q.chosenTurn); });
+    var pick = cands[0];
+    var entry = pick.q;
+    var def = DL.findDef(entry);
+    S.delayedQueue.splice(pick.i, 1);
+    if (!def) return out;
+    var res = { text: '', changes: [] };
+    try { res = def.apply(S, entry.ctx || {}, entry) || res; } catch (e) { console.warn('delayed apply error', e); }
+    out.push({
+      id: entry.id, sourceEventId: entry.sourceEventId, sourceTitle: entry.sourceTitle, sourceIcon: entry.sourceIcon,
+      fromChoice: entry.choiceLabel, chosenTurn: entry.chosenTurn, chosenLabel: entry.chosenLabel,
+      dueTurn: entry.dueTurn, firedTurn: S.turn, firedLabel: U.dateOf(S.turn).label,
+      text: res.text || '', changes: res.changes || []
+    });
+    return out;
+  };
+
+  /* ============================================================
+   * ✨ 스페셜 스케줄 5종 — 최초 달성 시 영구 해금 · 1 AP
+   *   라디오(인기 15) · 화보(비주얼 55) · 자체 콘텐츠(케미 75) · OST(보컬 65) · 유닛(멤버 3명 이상)
+   * ============================================================ */
+  var SP = (K.special = {});
+  SP.byId = function (id) { return D.specialById(id); };
+  SP.ensureGroup = function (g) {
+    if (!g) return g;
+    if (!g.specialUnlocked || typeof g.specialUnlocked !== 'object' || Object.prototype.toString.call(g.specialUnlocked) === '[object Array]') g.specialUnlocked = {};
+    return g;
+  };
+  SP.avgOf = function (S, g, key) { return M().groupStatAvg(S, g, key); };
+  SP.currentValue = function (S, g, sp) {
+    if (!g || !sp) return 0;
+    if (sp.reqType === 'pop') return Math.round((g.popularity || 0) * 10) / 10;
+    if (sp.reqType === 'visual') return Math.round(SP.avgOf(S, g, 'visual'));
+    if (sp.reqType === 'vocal') return Math.round(SP.avgOf(S, g, 'vocal'));
+    if (sp.reqType === 'chem') return Math.round(g.chemistry || 70);
+    if (sp.reqType === 'members') return (g.members || []).length;
+    return 0;
+  };
+  SP.reqMet = function (S, g, sp) {
+    if (!g || !sp) return false;
+    return SP.currentValue(S, g, sp) >= sp.reqValue;
+  };
+  SP.isUnlocked = function (S, g, sp) {
+    if (!g || !sp) return false;
+    if (g.specialUnlocked && g.specialUnlocked[sp.id] === true) return true;
+    return SP.reqMet(S, g, sp);
+  };
+  SP.progressText = function (S, g, sp) {
+    return sp.reqText + ' (현재 ' + SP.currentValue(S, g, sp) + ')';
+  };
+  /** 해금 조건을 달성한 스페셜을 영구 해금으로 기록 → 새로 해금된 목록 반환 */
+  SP.sync = function (S) {
+    var newly = [];
+    if (!S || !Array.isArray(S.groups)) return newly;
+    S.groups.forEach(function (g) {
+      SP.ensureGroup(g);
+      D.SPECIALS.forEach(function (sp) {
+        if (g.specialUnlocked[sp.id] !== true && SP.reqMet(S, g, sp)) {
+          g.specialUnlocked[sp.id] = true;
+          newly.push({ groupId: g.id, groupName: g.name, specialId: sp.id, name: sp.name, icon: sp.icon });
+        }
+      });
+    });
+    return newly;
+  };
+
+  /* ============================================================
+   * 마이그레이션 — 없을 때만 채움 · 반복 실행해도 결과 동일 (멱등)
+   * ============================================================ */
+  CB.migrate = function (S) {
+    if (!S || typeof S !== 'object') return S;
+    if (!Array.isArray(S.delayedQueue)) S.delayedQueue = [];
+    if (!Array.isArray(S.specialLog)) S.specialLog = [];
+    (S.groups || []).forEach(function (g) { SP.ensureGroup(g); });
+    (S.albums || []).forEach(function (a) { CB.ensureAlbum(a); });
+    return S;
+  };
+})();
+
 /* ==== 06-actions.js ==== */
 /* ============================================================
  * K-POP IDOL SUCCESS 2027 — 06 · 게임 액션 (상태 변이 + 검증)
@@ -4341,6 +5245,7 @@ h1, h2, h3, p { margin: 0; }
       m.trained += 1;
       return { id: m.id, name: m.name, gains: gains, condition: m.condition, overall: D.overallStat(m), dnaPct: dnaPct, persIcon: K.dna.persOf(m).icon, persName: K.dna.persOf(m).name };
     });
+    if (K.special && K.special.sync) K.special.sync(S);
     K.store.save(S);
     return { ok: true, program: program, results: results, cost: cost };
   };
@@ -4458,8 +5363,11 @@ h1, h2, h3, p { margin: 0; }
     S.albums.push(album);
     S.company.funds -= cost;
     S.ap -= 1;
+    /* PHASE 2 · COMEBACK LIVE 1단계: 티저 공개 (컨셉 포토 · 하이라이트 반응 · 팬 피드) */
+    var teaser = null;
+    try { teaser = K.comeback.onProduce(S, album, g); } catch (e) { console.warn('teaser error', e); }
     K.store.save(S);
-    return { ok: true, album: album, cost: cost };
+    return { ok: true, album: album, cost: cost, teaser: teaser };
   };
 
   A.releaseAlbum = function (albumId) {
@@ -4474,8 +5382,13 @@ h1, h2, h3, p { margin: 0; }
 
     S.ap -= 1;
     var result = E.releaseAlbum(S, album);
+    /* PHASE 2 · COMEBACK LIVE 2~3단계: D-DAY 쇼케이스 → 음악방송 1위 판정(앨범당 1회) → 앙코르·직캠
+     *  · 추가 AP 없음 · 기존 chartRank/chartScore 와 별도(album.musicShow)로만 기록 */
+    var comeback = null;
+    try { comeback = K.comeback.onRelease(S, album, result); } catch (e) { console.warn('comeback error', e); }
+    if (K.special && K.special.sync) K.special.sync(S);
     K.store.save(S);
-    return { ok: true, result: result, album: album, genre: D.genreById(album.genreId), concept: D.conceptById(album.conceptId) };
+    return { ok: true, result: result, album: album, genre: D.genreById(album.genreId), concept: D.conceptById(album.conceptId), comeback: comeback };
   };
 
   /* ============================================================
@@ -4594,6 +5507,7 @@ h1, h2, h3, p { margin: 0; }
       });
     } catch (e) { console.warn('activity fan extras', e); }
 
+    if (K.special && K.special.sync) K.special.sync(S);
     K.store.save(S);
 
     return {
@@ -4740,8 +5654,11 @@ h1, h2, h3, p { margin: 0; }
     if (!S || !S.pendingEvents.length) return { ok: false };
     var ev = S.pendingEvents.shift();
     var res = K.events.apply(S, ev, choice);
+    /* PHASE 2 · ⏳ 지연 이벤트: 선택의 38% 확률로 2~3개월 뒤 후속 결과 예약 (별도 큐 S.delayedQueue) */
+    var delayed = null;
+    try { delayed = K.delayed.schedule(S, ev, choice); } catch (e) { console.warn('delayed schedule error', e); }
     K.store.save(S);
-    return { ok: true, res: res, ev: ev, remaining: S.pendingEvents.length };
+    return { ok: true, res: res, ev: ev, remaining: S.pendingEvents.length, delayedScheduled: !!delayed };
   };
 
   A.clearYearEnd = function () {
@@ -4853,6 +5770,114 @@ h1, h2, h3, p { margin: 0; }
       participants: participants.map(function (m) { return { id: m.id, name: m.name }; }),
       income: income, repGain: repGain, fandomGain: fandomGain, popGain: popGain, globalGain: globalGain,
       popUps: popUps, fanPosts: fanPosts
+    };
+  };
+
+  /* ============================================================
+   * PHASE 2 · ✨ 스페셜 스케줄 5종 (최초 달성 시 영구 해금 · AP 1)
+   *   · 라디오(인기 15) · 화보(비주얼 55) · 자체 콘텐츠(케미 75) · OST(보컬 65) · 유닛(멤버 3명 이상)
+   *   · DNA 성격·특성·포지션 + 친밀도 보너스(총합 +10% 상한)가 기존 활동과 같은 방식으로 반영
+   *   · 유닛은 참여 멤버 2~3명 선택 → g.members 배열은 변경하지 않고 S.specialLog 에만 기록
+   * ============================================================ */
+  A.specialActivity = function (groupId, specialId, opts) {
+    var S = state();
+    if (!S) return fail('게임이 시작되지 않았습니다.');
+    var g = M.groupById(S, groupId);
+    if (!g) return fail('스케줄을 진행할 그룹을 선택하세요.');
+    var sp = D.specialById(specialId);
+    if (!sp) return fail('스페셜 스케줄을 찾을 수 없습니다.');
+    K.special.ensureGroup(g);
+    if (!K.special.isUnlocked(S, g, sp)) return fail(sp.name + '은(는) ' + K.special.progressText(S, g, sp) + ' 달성 시 해금됩니다.');
+    if (!needAp(S)) return fail('이번 달 행동력(AP)이 부족합니다.');
+    if (!needFunds(S, sp.cost)) return fail('자금이 부족합니다. (진행비 ' + U.fmtWon(sp.cost) + ')');
+
+    var unitMembers = null;
+    if (sp.id === 'unit') {
+      opts = opts || {};
+      var ids = (opts.memberIds || []).filter(function (v, i, a) { return a.indexOf(v) === i; });
+      if (ids.length < 2 || ids.length > 3) return fail('유닛은 그룹 멤버 중 2~3명을 선택해 주세요.');
+      unitMembers = [];
+      for (var i = 0; i < ids.length; i++) {
+        if (g.members.indexOf(ids[i]) < 0) return fail('유닛에는 이 그룹의 멤버만 참여할 수 있습니다.');
+        var um = M.traineeById(S, ids[i]);
+        if (um) unitMembers.push(um);
+      }
+      if (unitMembers.length < 2) return fail('유닛은 그룹 멤버 중 2~3명을 선택해 주세요.');
+    }
+
+    /* 해금 조건을 지금 달성했다면 영구 해금 확정 */
+    if (g.specialUnlocked[sp.id] !== true) g.specialUnlocked[sp.id] = true;
+
+    S.ap -= 1;
+    S.company.funds -= sp.cost;
+
+    var managerMult = M.staffHired(S, 'manager') ? 1.15 : 1;
+    var marketerMult = M.staffHired(S, 'marketer') ? 1.25 : 1;
+    /* DNA 보너스 — 유닛은 참여 멤버 중에서만 고름 (총합 +10% 상한 유지) */
+    var dna = K.dna.activityBonus(S, g, sp.act, unitMembers ? { members: unitMembers } : {});
+    var dnaMult = 1 + dna.pct / 100;
+
+    var popGain = Math.round(Math.max(0, U.rint(sp.pop[0], sp.pop[1])) * U.clamp(1 - g.popularity / 130, 0.15, 1) * dnaMult * 10) / 10;
+    var fanPct = sp.fanPct ? U.rnd(sp.fanPct[0], sp.fanPct[1]) : 0;
+    if (sp.id === 'owncontent') fanPct *= marketerMult;   /* 마케터: 자체 콘텐츠·홍보 효과 */
+    if (sp.id === 'unit') fanPct *= managerMult;         /* 매니저: 팬 소통·행사 운영 */
+    fanPct *= dnaMult;
+    var fandomGain = fanPct > 0 ? Math.max(100, Math.round((g.fandom || 0) * fanPct)) : 0;
+    var income = sp.income ? Math.round(U.rnd(sp.income[0], sp.income[1]) * (sp.id === 'photo' ? marketerMult : 1) * dnaMult) : 0;
+    var repGain = sp.rep ? U.rint(sp.rep[0], sp.rep[1]) : 0;
+    var chemGain = sp.chem ? U.rint(sp.chem[0], sp.chem[1]) : 0;
+    var intimGain = sp.intimacy || 0;
+
+    g.fandom = Math.round((g.fandom || 0) + fandomGain);
+    g.popularity = U.clamp(Math.round((g.popularity + popGain) * 10) / 10, 0, 100);
+    if (repGain) S.company.rep = U.clamp(S.company.rep + repGain, 0, 100);
+    if (chemGain) g.chemistry = U.clamp((g.chemistry || 70) + chemGain, 0, 100);
+    if (intimGain) K.dna.intimacyBump(g, g.members, intimGain);
+    if (income) S.company.funds += income;
+    S.company.fans = M.totalFandom(S);
+
+    /* 개인 인기 — 스포트라이트 멤버(또는 유닛 참여 멤버 전원) */
+    var popUps = [];
+    var spotlight = null;
+    try {
+      if (sp.id === 'unit' && unitMembers) {
+        unitMembers.forEach(function (m) {
+          var p = K.dna.addPop(m, U.rint(sp.unitPop[0], sp.unitPop[1]));
+          if (p) popUps.push(p);
+        });
+        spotlight = unitMembers[0];
+      } else if (sp.popStat) {
+        spotlight = K.dna.spotlight(S, g, sp.popStat);
+        if (spotlight) {
+          var pu = K.dna.addPop(spotlight, U.rint(sp.popRange[0], sp.popRange[1]));
+          if (pu) popUps.push(pu);
+        }
+      }
+    } catch (e) { console.warn('special pop extras', e); }
+
+    var fanPosts = [];
+    try {
+      if (sp.shift) K.fan.shift(g, sp.shift);
+      fanPosts = K.fan.add(S, g, sp.id, { memberId: spotlight ? spotlight.id : null, albumTitle: sp.name, count: 1 });
+    } catch (e2) { console.warn('special fan extras', e2); }
+
+    var rec = {
+      turn: S.turn, label: U.dateOf(S.turn).label, groupId: g.id, groupName: g.name,
+      specialId: sp.id, name: sp.name, icon: sp.icon,
+      memberIds: (sp.id === 'unit' && unitMembers) ? unitMembers.map(function (m) { return m.id; }) : [],
+      memberNames: (sp.id === 'unit' && unitMembers) ? unitMembers.map(function (m) { return m.name; }) : [],
+      popGain: popGain, fandomGain: fandomGain, income: income, cost: sp.cost, repGain: repGain, chemGain: chemGain, intimGain: intimGain
+    };
+    if (!Array.isArray(S.specialLog)) S.specialLog = [];
+    S.specialLog.push(rec);
+    if (S.specialLog.length > 60) S.specialLog.shift();
+
+    if (K.special.sync) K.special.sync(S);
+    K.store.save(S);
+    return {
+      ok: true, special: sp, group: g, popGain: popGain, fandomGain: fandomGain, income: income, cost: sp.cost,
+      repGain: repGain, chemGain: chemGain, intimGain: intimGain, dna: dna, popUps: popUps, fanPosts: fanPosts,
+      unitMemberIds: rec.memberIds, unitMemberNames: rec.memberNames
     };
   };
 
@@ -5352,6 +6377,16 @@ h1, h2, h3, p { margin: 0; }
               return '<li><span class="li-main">' + ir.icon + ' ' + esc(ir.name) + '<small>' + esc(ir.label) + ' · ' + esc(ir.text) + '</small></span><b class="' + (ir.ok ? 'pos' : 'neg') + '">' + esc((ir.changes || [])[0] || '') + '</b></li>';
             }).join('') + '</ul></div>'
         : '') +
+      /* PHASE 2 · ⏳ 지연 이벤트 — 그 달에 발동이 없으면 섹션 자체를 숨김 */
+      (r.delayedResults && r.delayedResults.length
+        ? '<div class="report-block delayed-block"><div class="block-label">⏳ 과거 선택의 결과</div><ul class="line-items">' +
+            r.delayedResults.map(function (dr) {
+              return '<li><span class="li-main">' + (dr.sourceIcon || '⏳') + ' ' + esc(dr.text) +
+                '<small>' + esc(dr.chosenLabel) + ' · “' + esc(dr.sourceTitle) + '”에서 ‘' + esc(dr.fromChoice) + '’ 선택 → ' + esc(dr.firedLabel) + ' 후과</small>' +
+                ((dr.changes && dr.changes.length) ? '<small class="dl-changes">↳ ' + esc(dr.changes.join(' · ')) + '</small>' : '') +
+                '</span></li>';
+            }).join('') + '</ul></div>'
+        : '') +
       '<div class="report-strip">' +
         '<span>총 팬덤 <b>' + U.fmtFans(r.fans) + '</b></span>' +
         '<span>평판 <b>' + Math.round(r.rep) + '</b></span>' +
@@ -5833,6 +6868,25 @@ h1, h2, h3, p { margin: 0; }
   }
   UI.smallShowListHtml = smallShowListHtml;
 
+  /* PHASE 2 · ✨ 스페셜 스케줄 5종 — 최초 달성 시 영구 해금 · 1 AP */
+  function specialListHtml(S, g) {
+    K.special.ensureGroup(g);
+    return '<div class="act-list special-list">' + D.SPECIALS.map(function (sp) {
+      var unlocked = K.special.isUnlocked(S, g, sp);
+      var can = unlocked && S.ap >= 1 && S.company.funds >= sp.cost;
+      var subline = unlocked ? esc(sp.desc) : ('🔒 ' + esc(K.special.progressText(S, g, sp)) + ' 달성 시 영구 해금');
+      var actAttr = sp.id === 'unit'
+        ? ' data-act="special-unit-open" data-gid="' + g.id + '"'
+        : ' data-act="special-run" data-gid="' + g.id + '" data-sid="' + sp.id + '"';
+      return '<button type="button" class="act-row special-row' + (unlocked ? '' : ' locked') + '"' + actAttr + disabledAttr(can) + '>' +
+        '<span class="act-icon">' + sp.icon + '</span>' +
+        '<span class="act-info"><b>' + esc(sp.name) + (unlocked ? '' : ' <span class="sp-lock">🔒</span>') + '</b><small>' + subline + '</small></span>' +
+        '<span class="act-cost">' + (unlocked ? U.fmtWon(sp.cost) : '잠김') + '<em>AP 1</em></span>' +
+        '</button>';
+    }).join('') + '</div>';
+  }
+  UI.specialListHtml = specialListHtml;
+
   /* ============================================================
    * 1. 회사
    * ============================================================ */
@@ -6278,6 +7332,10 @@ h1, h2, h3, p { margin: 0; }
         '</button>';
     }).join('') + '</div>';
 
+    // ✨ 스페셜 스케줄 5종 (PHASE 2 — 최초 달성 시 영구 해금 · AP 1 · 기존 활동 5종과 합쳐 10종)
+    html += '<div class="section-title">✨ 스페셜 스케줄 <span class="muted">최초 달성 시 영구 해금 · AP 1</span></div>' +
+      specialListHtml(S, g);
+
     // 🎤 소규모 공연·행사 (신인 그룹도 바로 — 월 1회 · AP 1 · 즉시 캐시)
     html += '<div class="section-title">🎤 소규모 공연 · 행사 <span class="muted">월 1회 · AP 1</span></div>' +
       smallShowListHtml(S, { count: g.members.length, gid: g.id });
@@ -6474,17 +7532,54 @@ h1, h2, h3, p { margin: 0; }
         (g ? '<div class="btn-row"><button type="button" class="btn" data-act="group-open" data-id="' + g.id + '">' + esc(g.name) + ' 관리</button>' +
           '<button type="button" class="btn btn-primary" data-act="album-new-open" data-gid="' + g.id + '">다음 앨범 제작</button></div>' : '');
     } else {
+      /* PHASE 2 · COMEBACK LIVE 1단계 — 티저 공개 (컨셉 포토 · 하이라이트 반응) */
+      html += K.comeback.readyCardHtml(a);
       html += '<div class="preview-box"><div class="pv-row"><span>상태</span><b>발매 대기 중</b></div>' +
         '<div class="pv-row"><span>발매 시</span><b>차트 진입 · 음반 판매 정산</b></div>' +
         '<div class="pv-row"><span>필요 행동력</span><b>AP 1</b></div></div>' +
         '<button type="button" class="btn btn-primary btn-block" data-act="album-release" data-id="' + a.id + '"' + disabledAttr(S.ap >= 1) + '>🎵 지금 발매하기 · AP 1</button>';
     }
+    if (a.status === 'released') html += K.comeback.releasedCardHtml(a);
     if (a.status === 'released' && g) {
       var albPosts = (g.fanFeed || []).filter(function (it) { return it.albumId === a.id; });
       html += '<div class="section-title">💬 앨범 반응 <span class="muted">팬 피드</span></div>' +
         '<div class="fan-card sm">' + fanFeedHtml(albPosts.slice(-6), { empty: '이 앨범에 대한 팬 반응이 아직 없어요.' }) + '</div>';
     }
     return { title: '앨범 상세', html: html };
+  };
+
+  /* ✨ 유닛 무대 — 참여 멤버 2~3명 선택 (PHASE 2 스페셜 스케줄 · g.members 배열은 변경하지 않음) */
+  UI.subRenderers.specialUnit = function (S, sub) {
+    var g = M.groupById(S, sub.gid || sub.id);
+    if (!g) return { title: '유닛 무대', html: '<p class="muted">그룹을 찾을 수 없습니다.</p>' };
+    var sp = D.specialById('unit');
+    var ms = M.groupMembers(S, g);
+    var sel = sub.sel || [];
+    var unlocked = K.special.isUnlocked(S, g, sp);
+    var can = unlocked && S.ap >= 1 && S.company.funds >= sp.cost && sel.length >= 2 && sel.length <= 3;
+    var html = '<p class="muted small">유닛에 참여할 멤버를 2~3명 선택하세요. 그룹 멤버 구성은 그대로 유지되고, 참여 멤버만 개인 인기가 오릅니다.</p>';
+    if (!unlocked) html += '<div class="hint-line">🔒 ' + esc(K.special.progressText(S, g, sp)) + ' 달성 시 영구 해금</div>';
+    html += '<div class="section-title">참여 멤버 <span class="muted">' + sel.length + '/3명</span></div>';
+    html += '<div class="pick-list">' + ms.map(function (m) {
+      var on = sel.indexOf(m.id) >= 0;
+      var pv = Math.round(typeof m.popularity === 'number' ? m.popularity : 0);
+      return '<button type="button" class="pick-card' + (on ? ' on' : '') + '" data-act="unit-toggle" data-id="' + m.id + '">' +
+        '<span class="check" aria-hidden="true">' + (on ? '✓' : '') + '</span>' +
+        '<span class="avatar sm ' + m.gender + '">' + esc(m.name.slice(0, 1)) + '</span>' +
+        '<span class="pc-info"><b>' + esc(m.name) + '</b><small>' + K.dna.persOf(m).icon + ' ' + esc(K.dna.persOf(m).name) + ' · ♥ ' + pv + '</small></span>' +
+        '</button>';
+    }).join('') + '</div>';
+    html += '<div class="preview-box">' +
+      '<div class="pv-row"><span>스케줄</span><b>👯 유닛 무대</b></div>' +
+      '<div class="pv-row"><span>효과</span><b>' + esc(sp.desc) + '</b></div>' +
+      '<div class="pv-row"><span>진행비</span><b class="neg">−' + U.fmtWon(sp.cost) + '</b></div>' +
+      '<div class="pv-row"><span>필요 행동력</span><b>AP 1</b></div>' +
+      '</div>';
+    html += '<button type="button" class="btn btn-primary btn-block" data-act="special-run" data-gid="' + g.id + '" data-sid="unit"' + disabledAttr(can) + '>👯 유닛 무대 진행 · AP 1</button>';
+    if (!can && unlocked) {
+      html += '<div class="hint-line">' + (sel.length < 2 ? '멤버를 2명 이상 선택하세요.' : sel.length > 3 ? '유닛은 최대 3명까지 참여할 수 있습니다.' : S.ap < 1 ? '행동력(AP)이 부족합니다.' : '자금이 부족합니다. (' + U.fmtWon(sp.cost) + ')') + '</div>';
+    }
+    return { title: '👯 유닛 무대', html: html };
   };
 
   /* 🎀 팬덤 꾸미기 서브 — 팬덤명 · 응원봉 색상/모양 */
@@ -7253,7 +8348,18 @@ h1, h2, h3, p { margin: 0; }
       var r = res.result, a = res.album;
       K.audio.play(res.genre.track, true);
       K.audio.sfx(r.rank <= 10 ? 'fanfare' : 'chart');
-      var body = '<div class="release-hero" style="--rc:' + a.color + '">' +
+      /* PHASE 2 · COMEBACK LIVE — D-DAY 쇼케이스 + 음악방송 1위 후보/1위 · 앙코르 · 직캠 */
+      var ms = res.comeback || null;
+      var msPosts = [];
+      if (ms && ms.feedIds && ms.feedIds.length) {
+        var mg = M.groupById(S(), ms.groupId);
+        if (mg) msPosts = (mg.fanFeed || []).filter(function (it) { return ms.feedIds.indexOf(it.id) >= 0; });
+      }
+      var body = '<div class="dday-banner" style="--rc:' + a.color + '">' +
+          '<b>🎤 D-DAY 컴백 쇼케이스</b>' +
+          '<small>' + U.esc(res.group ? res.group.name : a.groupName) + ' · “' + U.esc(a.title) + '” 공개!</small>' +
+        '</div>' +
+        '<div class="release-hero" style="--rc:' + a.color + '">' +
           UI.cover(a, 'lg') +
           '<div class="rh-rank"><span>차트</span><b>' + r.rank + '위</b><small>퀄리티 ' + r.quality + '</small></div>' +
         '</div>' +
@@ -7267,6 +8373,8 @@ h1, h2, h3, p { margin: 0; }
         '</div>' +
         popUpsHtml(r.popUps) +
         fanPostsHtml(r.fanPosts, '💬 발매 직후 팬 반응') +
+        (ms ? K.comeback.releaseHtml(S(), a, ms) : '') +
+        (msPosts.length ? fanPostsHtml(msPosts, '💬 음악방송 팬 반응') : '') +
         (res.genre.track ? '<p class="muted small center">🎵 타이틀곡 장르 BGM으로 전환 · 앨범 컬러가 화면 테마에 반영됩니다</p>' : '');
       var showResult = function () {
         UI.modal({ icon: '💿', kicker: U.esc(res.group ? res.group.name : a.groupName), title: '“' + a.title + '” 발매!', body: body, wide: true, actions: [{ id: 'ok', label: '확인', primary: true }] });
@@ -7436,6 +8544,50 @@ h1, h2, h3, p { margin: 0; }
       UI.toast('🎀 팬덤명 「' + res.fandomName + '」 저장 완료!');
       UI.sub = { type: 'group', id: gid };
       UI.renderSheet();
+    },
+    /* ---- PHASE 2: ✨ 스페셜 스케줄 5종 · ⏳ 지연 이벤트 ---- */
+    'special-unit-open': function (el) {
+      UI.pushSub({ type: 'specialUnit', gid: el.getAttribute('data-gid'), sel: [] });
+    },
+    'unit-toggle': function (el) {
+      var sub = UI.sub; if (!sub || sub.type !== 'specialUnit') return;
+      var id = el.getAttribute('data-id');
+      var i = sub.sel.indexOf(id);
+      if (i >= 0) sub.sel.splice(i, 1);
+      else {
+        if (sub.sel.length >= 3) { UI.toast('유닛은 최대 3명까지 참여할 수 있어요', 'error'); return; }
+        sub.sel.push(id);
+      }
+      UI.renderSheet();
+    },
+    'special-run': function (el) {
+      var gid = el.getAttribute('data-gid');
+      var sid = el.getAttribute('data-sid');
+      var opts = {};
+      if (sid === 'unit' && UI.sub && UI.sub.type === 'specialUnit') opts.memberIds = (UI.sub.sel || []).slice();
+      var res = A.specialActivity(gid, sid, opts);
+      if (!res.ok) return toastErr(res);
+      K.audio.sfx('success');
+      var sp = res.special;
+      var body = '<div class="report-strip two">' +
+          (res.popGain ? '<span>인기 <b class="pos">+' + res.popGain + '</b></span>' : '') +
+          (res.fandomGain ? '<span>팬덤 <b class="pos">+' + U.fmtFans(res.fandomGain) + '</b></span>' : '') +
+          (res.income ? '<span>수입 <b class="pos">+' + U.fmtWon(res.income) + '</b></span>' : '') +
+          (res.repGain ? '<span>평판 <b class="pos">+' + res.repGain + '</b></span>' : '') +
+          (res.chemGain ? '<span>케미 <b class="pos">+' + res.chemGain + '</b></span>' : '') +
+          (res.intimGain ? '<span>친밀도 <b class="pos">+' + res.intimGain + '</b></span>' : '') +
+        '</div>' +
+        dnaLineHtml(res.dna) +
+        '<ul class="delta-list">' +
+          '<li>진행비 −' + U.fmtWon(res.cost) + ' · AP 1' + (res.income ? ' · 순수익 ' + U.fmtWon(res.income - res.cost, { plus: true }) : '') + '</li>' +
+          (res.unitMemberNames && res.unitMemberNames.length ? '<li>유닛 참여: ' + U.esc(res.unitMemberNames.join(', ')) + '</li>' : '') +
+        '</ul>' +
+        popUpsHtml(res.popUps) +
+        fanPostsHtml(res.fanPosts);
+      var sUnit = sid === 'unit';
+      if (sUnit) UI.sub = { type: 'group', id: gid };
+      UI.modal({ icon: sp.icon, kicker: U.esc(res.group.name), title: sp.name + ' 성료!', body: body, actions: [{ id: 'ok', label: '확인', primary: true }] });
+      sync();
     },
     'advance': function () { if (UI.modalStack.length) return; UI.confirmAdvance(); }
   };
