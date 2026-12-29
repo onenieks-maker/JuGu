@@ -92,8 +92,11 @@
     this.roundsDraw = 0;
 
     this.input = { mx: 0, mz: 0, jump: false, jumpHold: false, block: false, light: false, heavy: false, special: false, dodge: false, ultimate: false, assist: false, swap: -1 };
-    // 인풋 버퍼(약 180ms = 11F): 모션 끝무렵·경직 직전에 눌러도 다음 가능한 프레임에 즉시 발동
+    // 인풋 버퍼: 중립·공격 중 11F(약 180ms) — 모션 끝무렵에 눌러도 다음 가능한 프레임에 즉시 발동
+    // 피격·넉백·다운·기상으로 조작이 잠긴 동안 들어온 선입력(공격/강타/특수/회피/궁극)은 경직 해제 프레임까지 유지(최대 75F≈1.25초)
     this.BUFFER_F = 11;
+    this.BUFFER_LOCK_F = 75;
+    this._bufHoldF = 0;
     this.buf = { jump: 0, light: 0, heavy: 0, special: 0, dodge: 0, ultimate: 0, assist: 0 };
     this.bufSwap = -1; this.bufSwapF = 0;
     this.bufferedFired = 0;
@@ -269,10 +272,26 @@
     const b = this.buf;
     b.jump = b.light = b.heavy = b.special = b.dodge = b.ultimate = b.assist = 0;
     this.bufSwap = -1; this.bufSwapF = 0;
+    this._bufHoldF = 0;
+  };
+  // 조작이 잠긴 경직 상태(피격·넉백·다운·기상·가드 브레이크) — 이 동안 들어온 선입력은 해제 프레임까지 버퍼에 유지
+  Battle.prototype._bufferLocked = function (m) {
+    return !!m && (m.state === 'hit' || m.state === 'knockback' || m.state === 'knockdown' || m.state === 'getup' || m.state === 'guardBreak');
+  };
+  Battle.prototype._hasBuffered = function () {
+    const b = this.buf;
+    return b.jump > 0 || b.light > 0 || b.heavy > 0 || b.special > 0 || b.dodge > 0 || b.ultimate > 0 || b.assist > 0 || this.bufSwapF > 0;
   };
   // 고정 스텝당 1F씩 감쇠 (히트스톱 중에는 감쇠하지 않음)
   Battle.prototype._tickBuffer = function () {
     const b = this.buf;
+    if (!this._hasBuffered()) { this._bufHoldF = 0; return; }
+    if (this._bufferLocked(this.playerActive())) {
+      // 경직 중 선입력은 감쇠를 보류해 경직이 풀리는 프레임에 바로 발동. 단 무한정 쌓이지 않게 최대 BUFFER_LOCK_F까지만 유지
+      if (this._bufHoldF < this.BUFFER_LOCK_F) { this._bufHoldF++; return; }
+    } else {
+      this._bufHoldF = 0;
+    }
     if (b.jump > 0) b.jump--;
     if (b.light > 0) b.light--;
     if (b.heavy > 0) b.heavy--;

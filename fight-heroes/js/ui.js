@@ -47,6 +47,7 @@
       self.drag.on = false; self.drag.id = null;
       // 눌린 채로 포커스를 잃은 버튼/스틱 상태 정리
       document.querySelectorAll('.tbtn.pressed').forEach(function (el) { el.classList.remove('pressed'); });
+      if (self._resetButtonPointers) self._resetButtonPointers();
       const sb = $('stickBase'); if (sb) sb.classList.remove('on');
       const k = $('stickKnob'); if (k) k.style.transform = '';
     });
@@ -106,15 +107,38 @@
 
     // 터치 버튼 — pointerleave로 눌림이 조기 취소되지 않도록 pointerup/pointercancel/lostpointercapture만 사용.
     // 포인터 ID를 버튼별로 추적해 여러 손가락이 동시에 눌러도 상태가 꼬이지 않게 한다.
+    // 안전장치: 캡처 실패·취소·창 blur로 버튼이 pointerup을 놓쳐도 전역 pointerup/pointercancel에서 눌림을 해제한다.
     const btns = document.querySelectorAll('.tbtn');
+    const btnPointers = new Map();   // pointerId → up 함수 (전역 안전 해제용)
+    self._btnResets = [];
+    const assignPointer = function (id, fn) {
+      const old = btnPointers.get(id);
+      if (old) old();                 // 같은 pointerId에 중복 pointerdown이 오면 이전 눌림 정리
+      btnPointers.set(id, fn);
+    };
+    self._resetButtonPointers = function () {
+      btnPointers.clear();
+      self._btnResets.forEach(function (fn) { try { fn(); } catch (err) {} });
+    };
+    global.addEventListener('pointerup', function (e) { const fn = btnPointers.get(e.pointerId); if (fn) fn(e); });
+    global.addEventListener('pointercancel', function (e) { const fn = btnPointers.get(e.pointerId); if (fn) fn(e); });
     btns.forEach(function (b) {
       const name = b.getAttribute('data-btn');
       self.touchButtons[name] = b;
       const activeIds = new Set();
+      const releaseAll = function () {
+        activeIds.clear();
+        b.classList.remove('pressed');
+        if (name === 'block') self.blockTouch = false;
+        if (name === 'jump') self.jumpHeld = false;
+      };
+      self._btnResets.push(releaseAll);
       const down = function (e) {
         if (e.pointerType === 'mouse' && e.button !== 0) return;
         e.preventDefault(); e.stopPropagation();
+        if (activeIds.has(e.pointerId)) return;   // 같은 포인터의 중복 down 무시
         activeIds.add(e.pointerId);
+        assignPointer(e.pointerId, up);
         b.classList.add('pressed');
         b.classList.remove('denied');
         // 즉시 시각 피드백(짧은 탭도 보이게)
@@ -123,13 +147,16 @@
         if (name === 'block') self.blockTouch = true;
         else if (name === 'swap') self.swapCycle = true;
         else if (name === 'jump') self.jumpHeld = true;
-        if (self.edges[name] !== undefined) self.edges[name] = true;
+        // swap은 swapCycle로만 처리한다(edges.swap은 숫자 인덱스 채널이라 true로 오염시키지 않음)
+        if (name !== 'swap' && self.edges[name] !== undefined) self.edges[name] = true;
         try { b.setPointerCapture(e.pointerId); } catch (err) {}
         // 사용 불가(쿨타임·게이지·조건) 사유 안내
         if (FH.UI && FH.UI.touchDenied) FH.UI.touchDenied(name, b);
       };
       const up = function (e) {
-        activeIds.delete(e.pointerId);
+        if (e && e.pointerId !== undefined && btnPointers.get(e.pointerId) === up) btnPointers.delete(e.pointerId);
+        if (e && e.pointerId !== undefined) activeIds.delete(e.pointerId);
+        else activeIds.clear();
         if (activeIds.size > 0) return;
         b.classList.remove('pressed');
         if (name === 'block') self.blockTouch = false;
