@@ -59,6 +59,19 @@
     const url = S.base + fname;
     const forceFetch = (typeof location !== 'undefined' && /[?&]glb=fetch/.test(location.search || ''));
     const inline = (!forceFetch && global.GLB_INLINE && global.GLB_INLINE[fname]) || null;
+    /* [v7.15 · P1 로딩 분할] 보스 GLB 인라인 번들(models_bosses.js)은 지연 로딩 — 첫 보스 요청 때 로더를 깨우고 다시 시도 */
+    if (kind === 'boss' && !inline && !forceFetch && !S._lazyBossOff && typeof global.__heroesLoadBossModels === 'function') {
+      const p0 = Promise.resolve().then(function () { return global.__heroesLoadBossModels(); }).then(function () {
+        if (S.loading[key] === p0) delete S.loading[key];
+        return load(kind, id);
+      }, function (err) {
+        S._lazyBossOff = true;            /* 번들 로드 실패 → 다음부터는 일반 경로(fetch 또는 실패) */
+        if (S.loading[key] === p0) delete S.loading[key];
+        return load(kind, id);
+      });
+      S.loading[key] = p0;
+      return p0;
+    }
     const t0 = (typeof performance !== 'undefined' ? performance.now() : Date.now());
     S.stats.requested++;
     const p = new Promise(function (resolve, reject) {

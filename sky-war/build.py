@@ -30,7 +30,9 @@ def read(path):
 
 
 def media_js():
-    """media/ 폴더의 스토리 MP4·포스터 JPG 를 data URI 로 묶어 JS 리터럴을 만든다."""
+    """media/ 폴더의 스토리 MP4·포스터 JPG 를 data URI 로 묶어 JS 리터럴을 만든다.
+    [v7.15 · P1 로딩 분할] 이 리터럴은 index.html 에 인라인하지 않고 별도 파일 story_media.js 로 저장한다 —
+    타이틀 진입에 필요 없는 스토리 영상(약 3.9MB base64)을 첫 시청/목록 열기 때 지연 로딩한다."""
     entries = []
     total = 0
     if os.path.isdir(MEDIA):
@@ -47,9 +49,9 @@ def media_js():
             total += len(raw)
             b64 = base64.b64encode(raw).decode('ascii')
             entries.append('"%s":"data:%s;base64,%s"' % (key, mime, b64))
-    js = '/* 스토리 영상 · 포스터 (data URI 인라인 %d개, 원본 %.2f MB) */\nwindow.SW_MEDIA = {%s};\n' % (
+    js = '/* 스토리 영상 · 포스터 (data URI %d개, 원본 %.2f MB) — story_media.js 지연 로딩 */\nwindow.SW_MEDIA = {%s};\n' % (
         len(entries), total / 1048576.0, ','.join(entries))
-    return js, total
+    return js, total, len(entries)
 
 
 def main():
@@ -62,7 +64,13 @@ def main():
             raise SystemExit('three.min.js 에 %r 가 있어 인라인 불가' % token)
         if token in mini3d:
             raise SystemExit('mini3d-runtime.js 에 %r 가 있어 인라인 불가' % token)
-    mjs, media_bytes = media_js()
+    mjs, media_bytes, media_n = media_js()
+    media_path = os.path.join(ROOT, 'story_media.js')
+    with open(media_path, 'w', encoding='utf-8') as f:
+        f.write(mjs)
+    media_boot = ('/* [v7.15 · P1 로딩 분할] 스토리 영상·포스터 %d개(원본 %.2f MB)는 story_media.js 로 지연 로딩 */\n'
+                  'window.__SW_MEDIA_SRC = \'./story_media.js\';\n'
+                  'window.SW_MEDIA = window.SW_MEDIA || null;\n') % (media_n, media_bytes / 1048576.0)
     parts = []
     for name in ORDER:
         parts.append('/* ==================== %s ==================== */\n%s' % (name, read(os.path.join(SRC, name))))
@@ -71,7 +79,7 @@ def main():
         raise SystemExit('소스에 </script 가 있어 인라인 불가')
 
     html = (tpl.replace('/*__CSS__*/', css).replace('/*__THREE__*/', three)
-               .replace('/*__MEDIA__*/', mjs).replace('/*__MINI3D__*/', mini3d).replace('/*__SRC__*/', js))
+               .replace('/*__MEDIA__*/', media_boot).replace('/*__MINI3D__*/', mini3d).replace('/*__SRC__*/', js))
     # 빌드 검산: 자리표시자가 모두 치환됐는지
     for leftover in ('/*__CSS__*/', '/*__THREE__*/', '/*__MEDIA__*/', '/*__MINI3D__*/', '/*__SRC__*/'):
         if leftover in html:
@@ -81,8 +89,9 @@ def main():
         f.write(html)
     h = hashlib.sha256(html.encode('utf-8')).hexdigest()[:12]
     print('built %s  %.2f MB  sha256:%s' % (os.path.relpath(OUT, ROOT), len(html.encode('utf-8')) / 1048576.0, h))
-    print('  css %.1f KB · three %.1f KB · mini3d %.1f KB · media %.2f MB · game js %.1f KB' % (
+    print('  css %.1f KB · three %.1f KB · mini3d %.1f KB · media(offload→story_media.js) %.2f MB · game js %.1f KB' % (
         len(css) / 1024.0, len(three) / 1024.0, len(mini3d) / 1024.0, media_bytes / 1048576.0, len(js) / 1024.0))
+    print('  wrote story_media.js  %.2f MB' % (os.path.getsize(media_path) / 1048576.0))
     return 0
 
 

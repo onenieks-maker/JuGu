@@ -524,6 +524,26 @@
   var story = { idx: -1, mode: '', video: null, capIdx: -1, done: false, noResume: false };
 
   function mediaUri(name) { var M = window.SW_MEDIA || {}; return M[name] || ''; }
+  /* [v7.15 · P1 로딩 분할] 스토리 영상·포스터(SW_MEDIA)는 index.html 이 아니라 story_media.js 로 분리되어 있어
+     시네마 목록·스토리 브리핑을 처음 열 때 지연 로딩한다. 실패(오프라인 파일 누락 등)하면 영상 없이 기존 폴백(즉시 종료). */
+  var mediaLoad = null;
+  function mediaReady() { try { return !!(window.SW_MEDIA && Object.keys(window.SW_MEDIA).length); } catch (e) { return false; } }
+  function ensureStoryMedia() {
+    if (mediaReady()) return Promise.resolve(window.SW_MEDIA);
+    if (mediaLoad) return mediaLoad;
+    mediaLoad = new Promise(function (res) {
+      var src = window.__SW_MEDIA_SRC || './story_media.js';
+      var s = document.createElement('script');
+      var done = false;
+      function fin() { if (done) return; done = true; res(window.SW_MEDIA || {}); }
+      s.src = src; s.async = true;
+      s.onload = fin;
+      s.onerror = function () { mediaLoad = null; fin(); };
+      setTimeout(fin, 8000);
+      (document.head || document.documentElement).appendChild(s);
+    });
+    return mediaLoad;
+  }
   /* storySeen: 시청한 스토리(테마 0~4) — 20전선(200스테이지)에서도 테마=스토리 단위로 판정한다 (구버전 값 0~4 그대로) */
   function storySeen(stageIdx) { return (SW.save.storySeen || []).indexOf(SW.stageTheme(stageIdx)) >= 0; }
   function markStorySeen(stageIdx) {
@@ -629,16 +649,24 @@
     var v = back.querySelector('#storyVideo');
     story.video = v;
     var uri = mediaUri(s.vid);
-    if (v && uri) {
-      try {
-        v.src = uri; v.loop = false;
-        var p = v.play(); if (p && p.catch) p.catch(function () { });
-      } catch (e) { }
-      v.addEventListener('timeupdate', onStoryTime);
-      v.addEventListener('ended', onStoryEnd);
-    } else {
-      onStoryEnd();
+    function attachStoryVideo() {
+      if (!story.video || story.idx !== i) return;
+      var u = mediaUri(s.vid);
+      if (story.video && u) {
+        try {
+          story.video.poster = mediaUri('_' + s.vid + '.jpg') || '';
+          story.video.src = u; story.video.loop = false;
+          var p = story.video.play(); if (p && p.catch) p.catch(function () { });
+        } catch (e) { }
+        story.video.addEventListener('timeupdate', onStoryTime);
+        story.video.addEventListener('ended', onStoryEnd);
+      } else {
+        onStoryEnd();
+      }
     }
+    if (v && uri) attachStoryVideo();
+    else if (mediaReady()) onStoryEnd();
+    else ensureStoryMedia().then(function () { if (story.idx === i && story.video && !story.done) attachStoryVideo(); });
     updateStoryCap(0);
   }
 
@@ -650,6 +678,16 @@
     story.noResume = false;
     story.idx = -1; story.mode = 'cinema'; story.done = false;
     modal.onClose = onStoryClose;
+    if (!mediaReady()) {
+      ensureStoryMedia().then(function () {
+        if (story.mode !== 'cinema' || !modal.back || story.idx !== -1) return;
+        var cur = modal.back.querySelector('.cine-list');
+        if (!cur || !mediaReady()) return;
+        var wrap = document.createElement('div'); wrap.innerHTML = cinemaHtml();
+        var nl = wrap.querySelector('.cine-list');
+        if (nl && cur.parentNode) cur.parentNode.replaceChild(nl, cur);
+      });
+    }
   }
 
   /* ============================================================

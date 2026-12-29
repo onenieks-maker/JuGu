@@ -57725,6 +57725,8 @@ class Arena3D {
   buildHero(heroKey, accent) {
     const THREE = T();
     const hero = HEROES[heroKey] || HEROES.striker;
+    /* [v7.15 · J-01 draw ≤120] Low 품질은 장식 파츠(부츠·손·림광·개성 오브) 생략 + 정적 파츠를 재질 버킷으로 병합한 경량 리그 */
+    const lite = this.quality === 0;
     const root = new THREE.Group();
     const bodyMat = new THREE.MeshStandardMaterial({ color: 0x3a4a63, metalness: 0.5, roughness: 0.45, emissive: 0x101a2c, emissiveIntensity: 0.7 });
     const accentMat = new THREE.MeshStandardMaterial({
@@ -57749,8 +57751,10 @@ class Arena3D {
     const legGeo = new THREE.CapsuleGeometry(0.13, 0.34, 4, 8);
     const legL = new THREE.Group(); legL.position.set(-0.17, 0.52, 0);
     const l1 = new THREE.Mesh(legGeo, bodyMat); l1.position.y = -0.18; l1.castShadow = true; legL.add(l1);
-    const bootL = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.12, 0.34), accentMat);
-    bootL.position.set(0, -0.44, 0.05); legL.add(bootL);
+    if (!lite) {
+      const bootL = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.12, 0.34), accentMat);
+      bootL.position.set(0, -0.44, 0.05); legL.add(bootL);
+    }
     const legR = legL.clone(); legR.position.x = 0.17;
     root.add(legL, legR);
 
@@ -57783,38 +57787,41 @@ class Arena3D {
     const armGeo = new THREE.CapsuleGeometry(0.1, 0.3, 4, 8);
     const armR = new THREE.Group(); armR.position.set(0.36, 1.12, 0);
     const a1 = new THREE.Mesh(armGeo, bodyMat); a1.position.y = -0.2; a1.castShadow = true; armR.add(a1);
-    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), accentMat);
-    hand.position.y = -0.4; armR.add(hand);
+    if (!lite) {
+      const hand = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), accentMat);
+      hand.position.y = -0.4; armR.add(hand);
+    }
     const armL = armR.clone(); armL.position.x = -0.36;
     root.add(armR, armL);
 
     // 히어로 개성
     const extras = new THREE.Group();
+    const extrasParent = lite ? root : extras;   // Low: 정적 병합(accent/team 버킷)에 흡수 → 드로우 0 추가
     if (heroKey === 'striker') {
       const crest = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.34, 6), accentMat);
       crest.position.set(0, 1.86, -0.02); crest.rotation.x = -0.25;
-      extras.add(crest);
+      extrasParent.add(crest);
       const crest2 = crest.clone(); crest2.scale.setScalar(0.7); crest2.position.set(0, 1.82, -0.16);
-      extras.add(crest2);
+      extrasParent.add(crest2);
     } else if (heroKey === 'guardian') {
       const shield = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.62, 0.08), teamMat);
       shield.position.set(0, 1.05, -0.3); shield.rotation.x = 0.08;
-      extras.add(shield);
+      extrasParent.add(shield);
       const spike = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.26, 5), accentMat);
       spike.position.set(0, 1.42, -0.3); spike.rotation.x = Math.PI;
-      extras.add(spike);
+      extrasParent.add(spike);
     } else if (heroKey === 'speeder') {
       const wingGeo = new THREE.BoxGeometry(0.5, 0.06, 0.16);
       for (const s of [-1, 1]) {
         const w = new THREE.Mesh(wingGeo, accentMat);
         w.position.set(s * 0.26, 1.3, -0.22);
         w.rotation.z = s * 0.5; w.rotation.y = s * 0.4;
-        extras.add(w);
+        extrasParent.add(w);
       }
       const ant = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.3, 5), accentMat);
       ant.position.set(0.1, 1.9, 0); ant.rotation.z = 0.3;
-      extras.add(ant);
-    } else {
+      extrasParent.add(ant);
+    } else if (!lite) {
       const orbs = [];
       for (let i = 0; i < 3; i++) {
         const o = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 8), accentMat);
@@ -57822,7 +57829,7 @@ class Arena3D {
       }
       extras.userData.orbs = orbs;
     }
-    root.add(extras);
+    if (!lite) root.add(extras);
 
     // 팀 링
     const ring = new THREE.Mesh(
@@ -57840,13 +57847,16 @@ class Arena3D {
     aura.scale.set(1.8, 1.8, 1); aura.position.y = 0.1;
     root.add(aura);
 
-    // 림라이트: 캐릭터 뒤쪽에서 번지는 히어로 컬러 발광
-    const rim = new THREE.Sprite(new THREE.SpriteMaterial({
-      map: this.glow, color: hero.color, transparent: true, opacity: 0.32,
-      blending: THREE.AdditiveBlending, depthWrite: false, fog: false
-    }));
-    rim.scale.set(1.9, 2.1, 1); rim.position.set(0, 1.2, -0.2);
-    root.add(rim);
+    // 림라이트: 캐릭터 뒤쪽에서 번지는 히어로 컬러 발광 (Low 는 생략 — 아우라 스프라이트로 충분)
+    let rim = null;
+    if (!lite) {
+      rim = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: this.glow, color: hero.color, transparent: true, opacity: 0.32,
+        blending: THREE.AdditiveBlending, depthWrite: false, fog: false
+      }));
+      rim.scale.set(1.9, 2.1, 1); rim.position.set(0, 1.2, -0.2);
+      root.add(rim);
+    }
 
     // 접지 그림자 (루트 회전과 무관하게 월드 바닥에 고정)
     const shadow = new THREE.Mesh(
@@ -57953,7 +57963,19 @@ class Arena3D {
   }
 
   setQuality(q) {
+    const wasLite = this.quality === 0;
     this.quality = q;
+    /* [v7.15 · J-01] Low↔그 외 전환 시 리그 경량/상세 구조가 달라지므로 캐시된 캐릭터 모델을 재생성한다(다음 render 에서 ensureModel 이 다시 만든다) */
+    if (wasLite !== (q === 0) && this.models && this.models.size) {
+      try {
+        for (const [, m] of this.models) {
+          this.scene.remove(m.root);
+          if (m.shadow) { this.scene.remove(m.shadow); disposeTree(m.shadow); }
+          disposeTree(m.root);
+        }
+        this.models.clear();
+      } catch (e0) {}
+    }
     const sizes = [512, 1024, 2048, 2048];
     const d = this.dirLight;
     if (d && d.shadow) {
@@ -61255,7 +61277,15 @@ class App {
       /* [v7.2.1] WebGL 컨텍스트 손실/복구 안내 — three.js 자동 복구와 함께 사용자 토스트 */
       try {
         canvas.addEventListener('webglcontextlost', (ev) => { try { ev.preventDefault(); } catch (e0) {} this._glLost = true; try { this.toast('3D 그래픽 복구 중… 잠시만 기다려 주세요', true); } catch (e1) {} }, false);
-        /* [Phase B-1 · G-04] webglcontextrestored 는 기본 restore=false — 자동 3D 복귀 없이 2.5D 폴백 유지(같은 세션 재시도 금지) */
+        /* [v7.15 · J-01] Mini3D 1.6초 타임아웃 안에 webglcontextrestored 가 오면 3D 를 그대로 이어간다 —
+           three r160 이 initGLContext() 로 GL 상태를 재초기화하므로 별도 재생성 없이 렌더가 재개된다. 타임아웃 시에만 2.5D 폴백. */
+        canvas.addEventListener('webglcontextrestored', () => {
+          this._glLost = false;
+          if (this.renderMode === 'webgl' && this.renderer) {
+            try { this.applyQuality(); this.resize(); } catch (e0) {}
+            try { this.toast('3D 그래픽이 복구되었습니다'); } catch (e1) {}
+          }
+        }, false);
       } catch (e) {}
     } else {
       this.start25D(canvas);
@@ -61333,9 +61363,15 @@ class App {
           this.autoQ = q; this.autoBudget = budget || null;
           if (this.settings.qualityAuto !== false) this.applyQuality();
         },
-        /* [Phase B-1 · G-04] 기본 restore=false — webglcontextrestored 가 와도 2.5D 폴백 유지 */
-        onContextRestored: () => false,
-        restore: () => false,
+        /* [v7.15 · J-01] 컨텍스트가 타임아웃 안에 복구되면(webglcontextrestored) 3D 재개 — 복구 실패·이미 2.5D 폴백이면 false(종전 G-04 2.5D 폴백 유지) */
+        onContextRestored: () => {
+          if (this.renderMode === 'canvas2d' || !this.renderer) return false;
+          try { if (this.renderer.resetState) this.renderer.resetState(); } catch (e0) {}
+          this._glLost = false;
+          try { this.applyQuality(); this.resize(); } catch (e1) {}
+          return true;
+        },
+        restore: () => this.renderMode !== 'canvas2d' && !!this.renderer,
         fallback: (reason) => { this.fallbackReason = String(reason || ''); this.switchTo25D(reason); },
         disposeResources: () => { try { if (this.arena3d) this.arena3d.dispose(); } catch (e) { } }
       });

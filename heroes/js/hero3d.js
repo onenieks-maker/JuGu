@@ -1152,8 +1152,98 @@ function mergeStaticMeshes(THREE, root, skipFn, opts) {
         });
         mergeStaticMeshes(T, rig.root, function (o) { return __skip.has(o); }, { namePrefix: 'rigroot' });
       } catch (eMerge) {}
+      /* [v7.15 · P1] Low 품질 적 리그 컴팩트 — 관절당 1메시(정점 색)로 병합(적 1기 39~40 → 11 드로우) */
+      if (kind === 'enemy' && opts.low) {
+        try { compactRigLow(rig); } catch (eLow) {}
+      }
     }
     return rig;
+  }
+
+  /* [v7.15 · P1] Low 품질 적 리그 컴팩트
+     GLB 적 리그: 관절 13개(hips/torso/head/shoulder·elbow·hand×2/leg·knee×2) + 메시 39~40개.
+     · 손(handL/R)·무기(weapon) 관절은 애니메이션되지 않으므로 팔꿈치(elbow)로 접는다.
+     · 애니메이션 관절 11개마다 직속 서브트리 메시를 "정점 색"(원 재질 color, 발광 파츠는 emissive) 하나로 병합해 1메시=1드로우.
+     → 적 1기 11 드로우(HEROES 전투 피크 386 → ~186, 목표 ≤200). High/Medium 리그와 원본 GLB 캐시는 건드리지 않는다. */
+  let LOW_RIG_MAT = null;
+  function lowRigMat() {
+    if (LOW_RIG_MAT) return LOW_RIG_MAT;
+    LOW_RIG_MAT = new T.MeshStandardMaterial({ vertexColors: true, metalness: 0.55, roughness: 0.38 });
+    LOW_RIG_MAT.name = 'hero_low_rig';
+    return LOW_RIG_MAT;
+  }
+  function compactRigLow(rig) {
+    const J = rig.joints || {};
+    const keep = ['hips', 'torso', 'head', 'shoulderL', 'shoulderR', 'elbowL', 'elbowR', 'legL', 'legR', 'kneeL', 'kneeR'];
+    const targets = [];
+    for (let i = 0; i < keep.length; i++) { const o = J[keep[i]]; if (o) targets.push(o); }
+    if (!targets.length) return 0;
+    const tset = new Set(targets);
+    rig.root.updateMatrixWorld(true);
+    const mat = lowRigMat();
+    let made = 0;
+    for (let ti = 0; ti < targets.length; ti++) {
+      const tj = targets[ti];
+      const inv = new T.Matrix4().copy(tj.matrixWorld).invert();
+      const meshes = [];
+      (function walk(o) {
+        for (let i = 0; i < o.children.length; i++) {
+          const c = o.children[i];
+          if (tset.has(c)) continue;   /* 다른 애니메이션 관절은 별도 메시로 유지 */
+          if (c.isMesh && !c.isSkinnedMesh && c.geometry && c.geometry.attributes && c.geometry.attributes.position) meshes.push(c);
+          walk(c);
+        }
+      })(tj);
+      if (!meshes.length) continue;
+      const parts = []; let total = 0;
+      for (let i = 0; i < meshes.length; i++) {
+        const o = meshes[i];
+        let g;
+        try { g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(); } catch (e) { continue; }
+        const m = new T.Matrix4().multiplyMatrices(inv, o.matrixWorld);
+        g.applyMatrix4(m);
+        const cnt = g.attributes.position.count;
+        const col = new Float32Array(cnt * 3);
+        const sm = Array.isArray(o.material) ? o.material[0] : o.material;
+        let r = 0.5, gg = 0.5, b = 0.5;
+        if (sm && sm.color) { r = sm.color.r; gg = sm.color.g; b = sm.color.b; }
+        if (sm && sm.emissive && (sm.emissive.r + sm.emissive.g + sm.emissive.b) > 0.05 && (sm.emissiveIntensity || 0) > 0.25) {
+          r = sm.emissive.r; gg = sm.emissive.g; b = sm.emissive.b;   /* 발광 파츠(눈·바이저·코어)는 발광색으로 */
+        }
+        for (let k = 0; k < cnt; k++) { col[k * 3] = r; col[k * 3 + 1] = gg; col[k * 3 + 2] = b; }
+        parts.push({ g: g, col: col, cnt: cnt });
+        total += cnt;
+      }
+      if (!parts.length) continue;
+      const pos = new Float32Array(total * 3), nor = new Float32Array(total * 3), colAll = new Float32Array(total * 3);
+      let off = 0;
+      for (let i = 0; i < parts.length; i++) {
+        const p = parts[i];
+        pos.set(p.g.attributes.position.array.subarray(0, p.cnt * 3), off * 3);
+        if (p.g.attributes.normal) nor.set(p.g.attributes.normal.array.subarray(0, p.cnt * 3), off * 3);
+        colAll.set(p.col, off * 3);
+        off += p.cnt;
+        try { p.g.dispose(); } catch (e) {}
+      }
+      const ng = new T.BufferGeometry();
+      ng.setAttribute('position', new T.BufferAttribute(pos, 3));
+      ng.setAttribute('normal', new T.BufferAttribute(nor, 3));
+      ng.setAttribute('color', new T.BufferAttribute(colAll, 3));
+      ng.computeBoundingSphere();
+      const mm = new T.Mesh(ng, mat);
+      mm.castShadow = true; mm.receiveShadow = false;
+      mm.name = 'lowrig_' + (tj.name || ti);
+      mm.userData.mergedCount = parts.length;
+      tj.add(mm);
+      for (let i = 0; i < meshes.length; i++) { const o = meshes[i]; if (o.parent) o.parent.remove(o); }
+      made++;
+    }
+    try {
+      if (J.handL && J.handL.parent) J.handL.parent.remove(J.handL);
+      if (J.handR && J.handR.parent) J.handR.parent.remove(J.handR);
+    } catch (e) {}
+    delete J.handL; delete J.handR;
+    return made;
   }
 
   function createRig(kind, id, opts) {

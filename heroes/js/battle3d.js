@@ -2363,13 +2363,13 @@
           S.stats.bossModel = r.fromGLB ? 'glb' : 'proc';
           r.homeScale = r.root.scale.clone();
         } else {
-          const pk = 'enemy:' + e.type + ':' + (e.elite ? 1 : 0) + ':' + (e.strongElite ? 1 : 0) + (glbReady ? ':g' : ':p');
+          const pk = 'enemy:' + e.type + ':' + (e.elite ? 1 : 0) + ':' + (e.strongElite ? 1 : 0) + (glbReady ? ':g' : ':p') + (S.quality === 'low' ? ':L' : ':H');
           const pool = S.enemyRigPool[pk] || [];
           if (pool.length) {
             r = pool.pop(); S.stats.pools.enemyReused++;
             r.root.visible = true; r.root.rotation.set(0, 0, 0); r.root.scale.copy(r.homeScale);
           } else {
-            r = H3.createRig('enemy', e.type, { elite: !!e.elite, strongElite: !!e.strongElite });
+            r = H3.createRig('enemy', e.type, { elite: !!e.elite, strongElite: !!e.strongElite, low: S.quality === 'low' });
             r.poolKey = pk; r.kind = 'enemy'; r.isBoss = false; r.homeScale = r.root.scale.clone();
             r.root.traverse(function (o) { if (o.isMesh) { o.castShadow = true; o.receiveShadow = S.quality !== 'low'; } });
           }

@@ -542,7 +542,26 @@
 <script src="./js/vendor/mini3d-runtime.js"></script><!-- [Phase 2] 공통 Mini3D 게임 런타임 -->
 <script src="./js/vendor/vendor_extra.js"></script><!-- [v4.3] three r160 공식 GLTFLoader + GSAP 번들(gzip 슬롯 절약) -->
 <script src="./js/models/models_heroes.js"></script>
-<script src="./js/models/models_bosses.js"></script>
+<!-- [v7.15 · P1 로딩 분할] 보스 55종 GLB 인라인 번들(models_bosses.js, 4.4MB)은 타이틀에 필요 없으므로 지연 로딩 — 첫 보스 GLB 요청 시 GLBModels.load 가 아래 로더를 호출한다 -->
+<script>
+  window.__heroesLoadBossModels = (function () {
+    var src = './js/models/models_bosses.js';
+    var p = null, failed = false;
+    return function () {
+      try { if (window.GLB_INLINE && window.GLB_INLINE['boss_destroyer.glb']) return Promise.resolve(true); } catch (e0) {}
+      if (failed) return Promise.reject(new Error('boss bundle unavailable'));
+      if (p) return p;
+      p = new Promise(function (res, rej) {
+        var s = document.createElement('script');
+        s.src = src; s.async = true;
+        s.onload = function () { res(true); };
+        s.onerror = function () { p = null; failed = true; rej(new Error('boss bundle load failed')); };
+        (document.head || document.documentElement).appendChild(s);
+      });
+      return p;
+    };
+  })();
+</script>
 <script src="./js/glb_models.js"></script>
 <script src="./js/hero3d.js"></script>
 <script src="./js/preview3d_bundle.js"></script>
