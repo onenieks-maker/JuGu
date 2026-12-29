@@ -24,6 +24,7 @@
       for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
       A.ready = true;
     } catch (e) { A.ctx = null; A.ready = false; }
+    if (A.ctx && A.ctx.state === 'suspended') { try { A.ctx.resume(); } catch (e1) { } }
     return A.ctx;
   };
 
@@ -103,6 +104,7 @@
   A.sfx = function (name) {
     if (A._logOn) { A.log.push(name); if (A.log.length > 200) A.log.shift(); }
     if (!A.on || !A.ctx) return;
+    if (A.ctx.state === 'suspended') { try { A.ctx.resume(); } catch (e0) { } }
     var s = S[name]; if (!s) return;
     var now = SW.now() / 1000;
     if (A.last[name] && now - A.last[name] < s.th) return;
@@ -116,6 +118,13 @@
    *  BGM — Suno v6.1 상황별 4곡 (타이틀 · 일반전 · 보스전 · 최종전)
    *   · <audio> 크로스페이드 · 중복 재생 방지 · 첫 터치 이후 재생 ·
    *     visibilitychange 정지/복귀 · SFX 토글과 별개의 BGM 토글
+   *   [v0.8.1 · 2026-12-29] 모바일 실기(안드로이드 크롬·WebView)에서 게임 중 BGM 이
+   *     멈추지 않도록 재생 복구 계층을 보강했다.
+   *     (1) 문서 어디를 처음 만져도(캡처 단계) AudioContext·<audio> 잠금 해제
+   *     (2) play() 가 NotAllowedError/AbortError 로 거부되면 다음 제스처·타이머에서 자동 재시도
+   *     (3) 0.5초 감시자(watchdog) — 원하는 곡이 멈춰 있으면 스스로 다시 재생
+   *     (4) 일시정지/백그라운드 복귀는 재생 위치를 유지하고 이어서 재생
+   *     (5) 페이드 종료 시 '지금 원하는 곡'은 절대 멈추지 않음, 볼륨 0 고착 복구
    * ============================================================ */
   A.BGM_SRC = {
     title: 'audio/bgm_title.mp3', battle: 'audio/bgm_battle.mp3',
@@ -125,8 +134,11 @@
   A.BGM_VOL = 0.55;
   var bgm = A.bgm = {
     on: true, key: '', want: '', el: null, els: {}, playing: false,
-    pausedByGame: false, hiddenPaused: false, lastErr: '', attached: false
+    pausedByGame: false, hiddenPaused: false, lastErr: '', attached: false,
+    blocked: false, tries: 0, okCount: 0, lastTry: 0, lastErrAt: 0, retryT: null, watchdog: null, pending: null
   };
+
+  function nowMs() { return (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now(); }
 
   var fades = [], fadeTick = null;
   function ensureTicker() {
@@ -139,14 +151,21 @@
         try { f.el.volume = Math.max(0, Math.min(1, f.from + (f.to - f.from) * k)); } catch (e) { }
         if (k >= 1) {
           fades.splice(i, 1);
-          if (f.stop) { try { f.el.pause(); f.el.currentTime = 0; } catch (e2) { } }
+          if (f.stop) {
+            /* 'pause' = 위치 유지 일시정지 / 그 외(stop) = 지금 원하는 곡이 아닐 때만 정지+처음으로 */
+            if (f.stop === 'pause') {
+              try { f.el.pause(); } catch (e1) { }
+            } else if (bgm.el !== f.el || !bgm.want || bgm.pausedByGame || bgm.hiddenPaused) {
+              try { f.el.pause(); f.el.currentTime = 0; } catch (e2) { }
+            }
+          }
         }
       }
     }, 40);
   }
   function fadeAdd(el, to, dur, stop) {
     for (var i = fades.length - 1; i >= 0; i--) if (fades[i].el === el) fades.splice(i, 1);
-    fades.push({ el: el, from: el.volume, to: to, t: 0, dur: dur || 0.5, stop: !!stop });
+    fades.push({ el: el, from: el.volume, to: to, t: 0, dur: dur || 0.5, stop: stop || false });
     ensureTicker();
   }
   function bgmEl(key) {
@@ -155,13 +174,85 @@
     try {
       el = new Audio(A.BGM_SRC[key]);
       el.loop = true; el.preload = 'auto'; el.volume = 0;
-      try { el.setAttribute('playsinline', ''); } catch (e0) { }
-      el.addEventListener('error', function () { bgm.lastErr = 'load-error:' + key; });
+      try { el.setAttribute('playsinline', ''); el.setAttribute('webkit-playsinline', ''); } catch (e0) { }
+      el.addEventListener('error', function () {
+        bgm.lastErr = 'load-error:' + key; bgm.lastErrAt = nowMs();
+        /* 로딩 실패(일시적 네트워크·디코더 오류) → 한 번 다시 불러오기 */
+        if (!bgm.errRetry || bgm.errRetry[key] !== 1) { bgm.errRetry = bgm.errRetry || {}; bgm.errRetry[key] = 1; try { el.load(); } catch (e) { } }
+      });
+      el.addEventListener('playing', function () { if (bgm.el === el) { bgm.blocked = false; bgm.playing = true; bgm.lastErr = ''; } });
+      el.addEventListener('pause', function () { if (bgm.el === el) bgm.playing = false; });
       bgm.els[key] = el;
     } catch (e) { bgm.lastErr = String(e && e.message || e); el = null; }
     return el;
   }
   A.bgmSrc = function (key) { return A.BGM_SRC[key] || ''; };
+
+  function onPlaying(el) {
+    if (bgm.el !== el) return;
+    bgm.playing = true; bgm.blocked = false; bgm.lastErr = ''; bgm.okCount++;
+    try { if (el.volume <= 0.001) fadeAdd(el, A.BGM_VOL, 0.35, false); } catch (e) { }
+  }
+  function scheduleRetry(el, ms) {
+    if (bgm.retryT) return;
+    bgm.retryT = setTimeout(function () {
+      bgm.retryT = null;
+      try {
+        if (typeof document !== 'undefined' && document.hidden) return;
+        if (!bgm.on || !bgm.want || bgm.pausedByGame || bgm.hiddenPaused) return;
+        if (!bgm.el || bgm.el !== el || !el.paused) return;
+        tryPlay(el);
+      } catch (e) { }
+    }, ms || 250);
+  }
+  /* 모든 <audio>.play() 는 이 함수로 — 거부되어도 상태를 기록하고 다음 기회에 스스로 다시 시도 */
+  function tryPlay(el) {
+    if (!el) return;
+    if (bgm.pending && bgm.pending.el === el && !el.paused) return;
+    bgm.lastTry = nowMs(); bgm.tries++;
+    var p;
+    try { p = el.play(); }
+    catch (e) { bgm.lastErr = String(e && e.message || e); bgm.lastErrAt = nowMs(); bgm.blocked = true; scheduleRetry(el, 300); return; }
+    if (!p || typeof p.then !== 'function') { onPlaying(el); return; }
+    var rec = { el: el, p: p };
+    bgm.pending = rec;
+    p.then(function () {
+      if (bgm.pending === rec) bgm.pending = null;
+      onPlaying(el);
+    }, function (err) {
+      if (bgm.pending === rec) bgm.pending = null;
+      var name = (err && err.name) || String(err);
+      bgm.lastErr = name; bgm.lastErrAt = nowMs();
+      if (name === 'NotAllowedError') {
+        /* 자동재생 차단 — 다음 사용자 제스처(onGesture) 또는 감시자가 재시도 */
+        bgm.blocked = true;
+      } else if (name === 'AbortError') {
+        scheduleRetry(el, 120);           /* 로딩/일시정지 경합으로 중단됨 → 곧 다시 */
+      } else if (name !== 'NotSupportedError') {
+        scheduleRetry(el, 500);
+      }
+    });
+  }
+
+  function ensureWatchdog() {
+    if (bgm.watchdog) return;
+    bgm.watchdog = setInterval(function () {
+      try {
+        if (!bgm.on || !bgm.want) return;
+        if (bgm.pausedByGame || bgm.hiddenPaused) return;
+        if (typeof document !== 'undefined' && document.hidden) return;
+        var el = bgm.el; if (!el) return;
+        if (!el.paused) {
+          /* 재생 중인데 볼륨이 0에 고착(페이드 중단·초기화 등) → 끌어올린다 */
+          if (el.volume <= 0.001 && !fades.length) fadeAdd(el, A.BGM_VOL, 0.3, false);
+          return;
+        }
+        if (bgm.pending && bgm.pending.el === el) return;
+        if (nowMs() - bgm.lastTry < 900) return;     /* 과도한 재시도 방지 */
+        tryPlay(el);
+      } catch (e) { }
+    }, 500);
+  }
 
   /* 상황별 재생 — 같은 곡이 이미 재생 중이면 아무 일도 하지 않는다(중복 재생 방지) */
   A.playBgm = function (key) {
@@ -171,37 +262,38 @@
     if (bgm.key === key && bgm.el && !bgm.el.paused) return;
     var el = bgmEl(key); if (!el) return;
     var old = bgm.el;
-    if (old && old !== el) fadeAdd(old, 0, 0.45, true);
+    if (old && old !== el) fadeAdd(old, 0, 0.45, 'stop');
     bgm.key = key; bgm.el = el; bgm.pausedByGame = false;
+    ensureWatchdog();
     if (bgm.hiddenPaused) return;
     if (old !== el) { try { el.volume = 0; } catch (e) { } }
-    try {
-      var p = el.play();
-      if (p && p.catch) p.catch(function (err) { bgm.lastErr = String(err && err.name || err); });
-    } catch (e2) { bgm.lastErr = String(e2 && e2.message || e2); }
-    try { el.currentTime = el.currentTime; } catch (e3) { }
+    tryPlay(el);
     fadeAdd(el, A.BGM_VOL, 0.5, false);
   };
 
   A.stopBgm = function (dur) {
     bgm.want = ''; bgm.key = '';
-    if (bgm.el) { fadeAdd(bgm.el, 0, dur || 0.4, true); }
-    bgm.el = null;
+    if (bgm.el) { fadeAdd(bgm.el, 0, dur || 0.4, 'stop'); }
+    bgm.el = null; bgm.playing = false;
   };
 
+  /* 일시정지 — 위치를 유지한 채 페이드아웃 후 멈춘다(재개 시 이어서 재생) */
   A.pauseBgm = function () {
     bgm.pausedByGame = true;
-    if (bgm.el && !bgm.el.paused) fadeAdd(bgm.el, 0, 0.2, true);
+    if (bgm.el) {
+      if (!bgm.el.paused) fadeAdd(bgm.el, 0, 0.2, 'pause');
+      else { try { if (bgm.el.volume > 0 && bgm.el.currentTime > 0) fadeAdd(bgm.el, 0, 0.2, 'pause'); } catch (e) { } }
+    }
   };
 
   A.resumeBgm = function () {
     bgm.pausedByGame = false;
     if (!bgm.on || !bgm.want) return;
     var el = bgm.el || bgmEl(bgm.want); if (!el) return;
-    bgm.el = el;
-    if (el.paused && !bgm.hiddenPaused) {
-      try { var p = el.play(); if (p && p.catch) p.catch(function () { }); } catch (e) { }
-    }
+    bgm.el = el; bgm.key = bgm.want;
+    ensureWatchdog();
+    if (bgm.hiddenPaused) return;
+    if (el.paused) tryPlay(el);
     fadeAdd(el, A.BGM_VOL, 0.35, false);
   };
 
@@ -212,38 +304,55 @@
         var el = bgm.el || bgmEl(bgm.want);
         if (el) {
           bgm.el = el; bgm.key = bgm.want;
-          if (el.paused && !bgm.hiddenPaused && !bgm.pausedByGame) {
-            try { var p = el.play(); if (p && p.catch) p.catch(function () { }); } catch (e) { }
+          if (!bgm.hiddenPaused && !bgm.pausedByGame) {
+            ensureWatchdog();
+            if (el.paused) tryPlay(el);
+            fadeAdd(el, A.BGM_VOL, 0.35, false);
           }
-          fadeAdd(el, A.BGM_VOL, 0.35, false);
         }
       }
     } else if (bgm.el) {
-      fadeAdd(bgm.el, 0, 0.2, true);
+      fadeAdd(bgm.el, 0, 0.2, 'pause');
     }
   };
 
-  /* 첫 사용자 터치/키 입력: AudioContext + 보류 중인 BGM 재생 */
+  /* 첫 사용자 터치/키 입력: AudioContext + 보류 중인 BGM 재생 (재생 중이어도 볼륨 0 고착은 복구) */
   A.onGesture = function () {
     A.init();
+    A.resume();
     if (!bgm.on || !bgm.want) return;
     var el = bgm.el || bgmEl(bgm.want);
     if (!el) return;
-    if (el.paused && !bgm.hiddenPaused && !bgm.pausedByGame) {
-      try { var p = el.play(); if (p && p.catch) p.catch(function () { }); } catch (e) { }
+    bgm.el = el; bgm.key = bgm.want;
+    ensureWatchdog();
+    if (bgm.hiddenPaused || bgm.pausedByGame) return;
+    if (el.paused) {
+      tryPlay(el);
       fadeAdd(el, A.BGM_VOL, 0.5, false);
+    } else if (el.volume <= 0.001 && !fades.length) {
+      fadeAdd(el, A.BGM_VOL, 0.3, false);
     }
   };
 
   A.attach = function () {
     if (bgm.attached || typeof document === 'undefined') return;
     bgm.attached = true;
+    /* 어느 버튼을 누르든(캡처 단계) 그 제스처 안에서 잠금 해제 — 첫 터치가 출격 버튼이 아니어도 된다 */
+    var unlock = function () { try { A.onGesture(); } catch (e) { } };
+    ['pointerdown', 'touchstart', 'touchend', 'mousedown', 'keydown', 'click'].forEach(function (ev) {
+      try { window.addEventListener(ev, unlock, { capture: true, passive: true }); }
+      catch (e) { window.addEventListener(ev, unlock, true); }
+    });
+    ensureWatchdog();
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) {
         if (bgm.el && !bgm.el.paused) { bgm.hiddenPaused = true; try { bgm.el.pause(); } catch (e) { } }
       } else if (bgm.hiddenPaused) {
         bgm.hiddenPaused = false;
-        if (bgm.on && bgm.want && !bgm.pausedByGame) A.playBgm(bgm.want);
+        if (bgm.on && bgm.want && !bgm.pausedByGame) {
+          var el = bgm.el || bgmEl(bgm.want); bgm.el = el; bgm.key = bgm.want;
+          if (el) { if (el.paused) tryPlay(el); fadeAdd(el, A.BGM_VOL, 0.25, false); }
+        }
       }
     });
   };
@@ -256,7 +365,8 @@
       dur: el && isFinite(el.duration) ? +el.duration.toFixed(1) : 0,
       vol: el ? +el.volume.toFixed(2) : 0, src: el ? el.src : '',
       pausedByGame: bgm.pausedByGame, hiddenPaused: bgm.hiddenPaused,
-      lastErr: bgm.lastErr, loaded: Object.keys(bgm.els)
+      lastErr: bgm.lastErr, blocked: bgm.blocked, tries: bgm.tries, okCount: bgm.okCount,
+      loaded: Object.keys(bgm.els)
     };
   };
 })();

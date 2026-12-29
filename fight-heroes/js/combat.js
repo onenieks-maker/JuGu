@@ -1410,6 +1410,10 @@
     const nxt = team.members[targetIdx];
     if (!nxt || nxt === cur || !nxt.alive || !cur || !cur.alive) return false;
     if (cur.state !== 'idle' && cur.state !== 'block' && cur.state !== 'walk' && cur.state !== 'run') return false;
+    /* [v7.15 · 2026-12-29] 연계 공격 중인 멤버로 교체하면 연계를 먼저 정리한다.
+       (정리하지 않으면 연계가 끝나는 순간 _updateAssists 가 '지금 조작 중인 활성 캐릭터'를
+        visible=false 로 숨겨 투명인간이 되고 입력까지 막혔다) */
+    if (nxt.assisting) this._cancelAssist(nxt);
     // 퇴장
     cur.rig.group.visible = false; cur.state = 'idle'; cur.stateF = 0; cur.move = null; cur.vel.set(0, 0, 0); cur.mvx = 0; cur.mvz = 0;
     cur.benchTimer = 0; cur.benchStartHp = cur.hp;
@@ -1461,11 +1465,25 @@
     return true;
   };
 
+  /* [v7.15 · 2026-12-29] 연계 중단 — 연계 기록을 걷어내고 상태를 되돌린다(교체·KO 투입 경합용) */
+  Battle.prototype._cancelAssist = function (m) {
+    for (let i = this.assists.length - 1; i >= 0; i--) {
+      if (this.assists[i] && this.assists[i].member === m) this.assists.splice(i, 1);
+    }
+    if (m) m.assisting = false;
+  };
+
   Battle.prototype._updateAssists = function (dt) {
     for (let i = this.assists.length - 1; i >= 0; i--) {
       const a = this.assists[i];
       const m = a.member;
-      if (a.done || !m.alive) { m.rig.group.visible = false; m.assisting = false; this.assists.splice(i, 1); continue; }
+      if (a.done || !m.alive) {
+        m.assisting = false;
+        /* [v7.15] 지금 활성 캐릭터라면 절대 숨기지 않는다(투명인간 고착 방지) */
+        const actNow = a.team.members[a.team.active];
+        if (m !== actNow || !m.alive) m.rig.group.visible = false;
+        this.assists.splice(i, 1); continue;
+      }
       a.t += dt;
       // 등장 후 0.3초에 연계 공격 발동
       if (!a.fired && a.t >= 0.3) {
@@ -1546,6 +1564,7 @@
       if (nextIdx >= 0) {
         const cur = lteam.members[lteam.active];
         const nxt = lteam.members[nextIdx];
+        if (nxt.assisting) this._cancelAssist(nxt);   /* [v7.15] 연계 중 멤버가 투입될 때 연계 정리 */
         cur.rig.group.visible = false;
         nxt.pos.copy(cur.pos); nxt.y = 0; nxt.vy = 0; nxt.grounded = true; nxt.vel.set(0, 0, 0); nxt.mvx = 0; nxt.mvz = 0;
         nxt.state = 'tagIn'; nxt.stateF = 0; nxt.invuln = C.TAG.INVULN_F + 10; nxt.move = null; nxt.comboCount = 0; nxt.comboWindow = 0; nxt.benchTimer = 0;
@@ -1658,7 +1677,27 @@
     }
   };
 
+  /* [v7.15 · 2026-12-29] 활성 파이터 가시성 자가 치유 — 어떤 경로로도 현재 조작 중인 캐릭터가
+     투명해지지 않도록 매 프레임 보정한다(교체·연계·KO 투입 경합, 컨텍스트 복구 후 등). */
+  Battle.prototype._ensureActiveVisible = function () {
+    for (let ti = 0; ti < 2; ti++) {
+      const team = this.teams[ti === 0 ? 'player' : 'cpu'];
+      if (!team) continue;
+      const act = team.members[team.active];
+      if (act && act.alive && !act.assisting && act.rig && act.rig.group && act.rig.group.visible === false) {
+        act.rig.group.visible = true;
+        if (act.rig.group.position) act.rig.group.position.set(act.pos.x, act.y || 0, act.pos.z);
+      }
+      for (let i = 0; i < team.members.length; i++) {
+        const m = team.members[i];
+        if (m === act || m.assisting || !m.rig || !m.rig.group) continue;
+        if (m.rig.group.visible) m.rig.group.visible = false;
+      }
+    }
+  };
+
   Battle.prototype._updateRigsOnly = function (dt) {
+    this._ensureActiveVisible();
     const members = [];
     ['player', 'cpu'].forEach(function (side) { this.teams[side].members.forEach(function (m) { members.push(m); }); }, this);
     for (let i = 0; i < members.length; i++) {

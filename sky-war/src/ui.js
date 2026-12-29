@@ -1116,7 +1116,7 @@
    *  이벤트 바인딩
    * ============================================================ */
   function bind() {
-    el.btnStart.addEventListener('click', function () { SW.audio.init(); SW.audio.sfx('ui'); showHangar(); });
+    el.btnStart.addEventListener('click', function () { SW.audio.onGesture(); SW.audio.sfx('ui'); showHangar(); });
     el.btnRank.addEventListener('click', function () { SW.audio.sfx('ui'); openModal(rankHtml(), 'rank'); });
     el.btnHelp.addEventListener('click', function () { SW.audio.sfx('ui'); openModal(helpHtml(), 'help'); });
     el.btnStory.addEventListener('click', function () { SW.audio.onGesture(); SW.audio.sfx('ui'); openCinema(); });
