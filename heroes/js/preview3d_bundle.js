@@ -709,6 +709,8 @@
     try {
       const probe = document.createElement('canvas');
       const g = probe.getContext('webgl2') || probe.getContext('webgl') || probe.getContext('experimental-webgl');
+      /* [v7.14] probe 컨텍스트 즉시 반납 */
+      if (g) { try { const lx = g.getExtension('WEBGL_lose_context'); if (lx) lx.loseContext(); } catch (e0) {} }
       if (!g) { S.failed = true; S.stats.fallback++; return false; }
     } catch (e) { S.failed = true; S.stats.fallback++; return false; }
     try {

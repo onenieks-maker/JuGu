@@ -76,6 +76,8 @@ ol{margin:0;padding:0;list-style:none}
 .stage{position:relative;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden}
 .stage-poster{position:absolute;inset:0;display:flex;align-items:flex-end;cursor:pointer}
 .stage-bg{position:absolute;inset:0;background:linear-gradient(140deg,#1d1b33 0%,#0c0c13 62%,#0a0a10 100%);background-size:cover;background-position:center;opacity:.72;transition:opacity .3s}
+.stage-offline{position:absolute;left:14px;top:14px;z-index:2;padding:4px 10px;border-radius:999px;background:rgba(7,7,12,.82);border:1px solid var(--line2);color:var(--accent-2);font-size:.75rem;font-weight:800;letter-spacing:.02em;pointer-events:none}
+.stage-offline[hidden]{display:none}
 .stage-veil{position:absolute;inset:0;background:linear-gradient(180deg, rgba(7,7,10,.12) 0%, rgba(7,7,10,.42) 46%, rgba(7,7,10,.94) 100%)}
 .stage-play{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:74px;height:74px;border-radius:50%;
   display:grid;place-items:center;background:rgba(139,124,246,.92);color:#0b0b12;border:2px solid rgba(255,255,255,.22);
@@ -280,6 +282,7 @@ html.fs-lock,html.fs-lock body{overflow:hidden!important}
         <div class="stage-poster" id="stage-poster" role="button" tabindex="0" aria-label="추천 영상 재생">
           <div class="stage-bg" id="stage-bg" aria-hidden="true"></div>
           <div class="stage-veil" aria-hidden="true"></div>
+          <span class="stage-offline" id="stage-offline" hidden>오프라인 미리보기 불가 · 썸네일은 온라인에서 표시됩니다</span>
           <button class="stage-play" id="btn-play" type="button" aria-label="지금 재생">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5-12-7.5z" fill="currentColor"/></svg>
           </button>
@@ -499,7 +502,9 @@ html.fs-lock,html.fs-lock body{overflow:hidden!important}
     searchResults: [],
     lastSearch: '',
     booting: true,
-    view: 'home'
+    view: 'home',
+    thumbsOnline: false,   /* [v1.4] CDN(i.ytimg.com) 썸네일 사용 가능 여부 — 오프라인/차단 시 인라인 SVG 폴백 */
+    thumbsProbed: false
   };
 
   function initStore() {
@@ -650,8 +655,33 @@ html.fs-lock,html.fs-lock body{overflow:hidden!important}
 
   /* ════════════════════ 4. 렌더 ════════════════════ */
   function catLabel(id) { return CAT_MAP[id] ? CAT_MAP[id].label : (id || 'OTHER').toUpperCase(); }
+  /* [v1.4] 오프라인/CDN 차단 썸네일 폴백 — 외부 요청 없이 인라인 SVG(data URI) 기본 이미지 */
+  function escXml(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  var __offlineThumbCache = {};
+  function offlineThumb(category) {
+    var label = catLabel(category);
+    if (__offlineThumbCache[label]) return __offlineThumbCache[label];
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180">' +
+      '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#241f45"/><stop offset="1" stop-color="#0d0d16"/></linearGradient></defs>' +
+      '<rect width="320" height="180" fill="url(#g)"/>' +
+      '<circle cx="160" cy="72" r="26" fill="none" stroke="#8b7cf6" stroke-opacity=".6" stroke-width="2"/>' +
+      '<path d="M152 58 L176 72 L152 86 Z" fill="#8b7cf6" fill-opacity=".75"/>' +
+      '<text x="160" y="124" text-anchor="middle" font-family="sans-serif" font-size="18" font-weight="800" fill="#c4b5ff">' + escXml(label) + '</text>' +
+      '<text x="160" y="152" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#9a95b8">오프라인 미리보기 불가</text></svg>';
+    var uri = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    __offlineThumbCache[label] = uri;
+    return uri;
+  }
+  function thumbSrc(v) {
+    if (!state.thumbsOnline) return offlineThumb(v && v.category);
+    return (v && v.thumbnail) || ('https://i.ytimg.com/vi/' + v.id + '/mqdefault.jpg');
+  }
+  function thumbImg(v) {
+    var cat = (v && v.category) || '';
+    return '<img loading="lazy" alt="" data-jgt-thumb="1" data-cat="' + esc(cat) + '" src="' + esc(thumbSrc(v)) + '">';
+  }
   function thumbHtml(v, cls) {
-    return '<div class="' + (cls || 'vthumb') + '"><img loading="lazy" alt="" src="' + esc(v.thumbnail || ('https://i.ytimg.com/vi/' + v.id + '/mqdefault.jpg')) + '" onerror="this.style.display=\'none\';var f=this.parentNode.querySelector(\'.fallback\');if(f)f.style.display=\'grid\'"><span class="fallback" style="display:none">' + esc(catLabel(v.category)) + '</span></div>';
+    return '<div class="' + (cls || 'vthumb') + '">' + thumbImg(v) + '<span class="fallback" style="display:none">' + esc(catLabel(v.category)) + '</span></div>';
   }
   function renderSyncChip() {
     var chip = $('#btn-auth'), label = $('#sync-label');
@@ -664,16 +694,18 @@ html.fs-lock,html.fs-lock body{overflow:hidden!important}
     var recs = state.curation && state.curation.items ? state.curation.items : [];
     var show = cur || recs[0] || null;
     if (!show) { title.textContent = '추천 영상을 불러오는 중…'; return; }
+    var offNote = $('#stage-offline');
+    if (offNote) offNote.hidden = !!state.thumbsOnline;
     if (cur) {
       cat.textContent = catLabel(cur.category);
       title.textContent = cur.title;
       sub.textContent = (cur.channel || '') + (cur.category ? ' · ' + (CAT_MAP[cur.category] ? CAT_MAP[cur.category].full : cur.category) : '');
-      bg.style.backgroundImage = 'url("' + (cur.thumbnail || ('https://i.ytimg.com/vi/' + cur.id + '/hqdefault.jpg')) + '")';
+      bg.style.backgroundImage = state.thumbsOnline ? 'url("' + (cur.thumbnail || ('https://i.ytimg.com/vi/' + cur.id + '/hqdefault.jpg')) + '")' : '';
     } else {
       cat.textContent = catLabel(show.category);
       title.textContent = show.title;
       sub.textContent = '오늘의 추천 1위 · ' + (show.channel || '') + ' — 재생 버튼을 누르면 시작합니다';
-      bg.style.backgroundImage = 'url("' + (show.thumbnail || ('https://i.ytimg.com/vi/' + show.id + '/hqdefault.jpg')) + '")';
+      bg.style.backgroundImage = state.thumbsOnline ? 'url("' + (show.thumbnail || ('https://i.ytimg.com/vi/' + show.id + '/hqdefault.jpg')) + '")' : '';
     }
     var playing = state.watch && !state.watch.finalized && state.player;
     $('#stage-poster').classList.toggle('hidden', !!playing);
@@ -721,7 +753,7 @@ html.fs-lock,html.fs-lock body{overflow:hidden!important}
       var dur = fmtDur(it.duration_sec);
       var views = fmtViews(it.view_count);
       html += '<li><div class="vcard' + (isNow ? ' now' : '') + '" role="button" tabindex="0" data-play="' + esc(it.id) + '" data-ctx="rec">' +
-        '<div class="vthumb"><img loading="lazy" alt="" src="' + esc(it.thumbnail) + '" onerror="this.style.display=\'none\';var f=this.parentNode.querySelector(\'.fallback\');if(f)f.style.display=\'grid\'"><span class="fallback" style="display:none">' + esc(catLabel(it.category)) + '</span>' +
+        '<div class="vthumb">' + thumbImg(it) + '<span class="fallback" style="display:none">' + esc(catLabel(it.category)) + '</span>' +
         '<span class="vmatch">' + (it.matchPct != null ? it.matchPct + '%' : 'AI') + '</span>' +
         '<span class="vorder">' + esc(it.order) + '</span>' +
         (dur ? '<span class="vbadge">' + dur + '</span>' : '') + '</div>' +
@@ -827,7 +859,7 @@ html.fs-lock,html.fs-lock body{overflow:hidden!important}
       var v = vById(it.id) || it;
       var dur = fmtDur(v.duration_sec);
       html += '<li><div class="vcard" role="button" tabindex="0" data-play="' + esc(it.id) + '" data-ctx="search">' +
-        '<div class="vthumb"><img loading="lazy" alt="" src="' + esc(v.thumbnail) + '" onerror="this.style.display=\'none\';var f=this.parentNode.querySelector(\'.fallback\');if(f)f.style.display=\'grid\'"><span class="fallback" style="display:none">' + esc(catLabel(v.category)) + '</span>' +
+        '<div class="vthumb">' + thumbImg(v) + '<span class="fallback" style="display:none">' + esc(catLabel(v.category)) + '</span>' +
         (dur ? '<span class="vbadge">' + dur + '</span>' : '') + '</div>' +
         '<div class="vbody"><p class="vtitle">' + esc(v.title) + '</p>' +
         '<div class="vmeta"><span class="cc">' + esc(catLabel(v.category)) + '</span><span class="sep">·</span><span>' + esc(v.channel || '') + '</span>' + (fmtViews(v.view_count) ? '<span class="sep">·</span><span>' + fmtViews(v.view_count) + '</span>' : '') + '</div></div></div></li>';
@@ -1592,6 +1624,37 @@ html.fs-lock,html.fs-lock body{overflow:hidden!important}
   function renderAll() {
     renderSyncChip(); renderChips(); renderHome(); renderQueue(); renderDashboard(); renderHistory(); renderSearch(); renderStage(); renderNowActions();
   }
+  /* [v1.4] 썸네일 CDN 연결 1회 확인 — 실패하면 모든 카드가 인라인 SVG 기본 이미지로 즉시 전환 */
+  function setThumbsOnline(ok) {
+    if (state.thumbsProbed && state.thumbsOnline === ok) return;
+    state.thumbsOnline = !!ok; state.thumbsProbed = true;
+    try {
+      renderHome(); renderStage(); renderNowActions(); renderQueue(); renderDashboard(); renderHistory();
+      if (state.view === 'search') renderSearch();
+    } catch (e) {}
+  }
+  function probeThumbs() {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) { setThumbsOnline(false); return; }
+    var first = SEED_ROWS && SEED_ROWS[0] ? SEED_ROWS[0][0] : 'dQw4w9WgXcQ';
+    var url = 'https://i.ytimg.com/vi/' + first + '/mqdefault.jpg';
+    var done = false;
+    function finish(ok) { if (done) return; done = true; setThumbsOnline(ok); }
+    try {
+      var ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+      var to = setTimeout(function () { try { if (ctl) ctl.abort(); } catch (e1) {} finish(false); }, 2500);
+      fetch(url, { method: 'HEAD', mode: 'no-cors', cache: 'no-store', signal: ctl ? ctl.signal : undefined })
+        .then(function () { clearTimeout(to); finish(true); })
+        .catch(function () { clearTimeout(to); finish(false); });
+    } catch (e) { finish(false); }
+  }
+  /* 이미지 로드 실패(CDN 차단 등) → 전역 오프라인 모드 전환 + 인라인 SVG 폴백 재렌더 */
+  document.addEventListener('error', function (ev) {
+    var t = ev.target;
+    if (!t || t.tagName !== 'IMG' || !t.hasAttribute('data-jgt-thumb')) return;
+    if (state.thumbsOnline) setThumbsOnline(false);
+  }, true);
+  window.addEventListener('offline', function () { setThumbsOnline(false); });
+  window.addEventListener('online', function () { probeThumbs(); });
   function boot() {
     initStore();
     renderChips();
@@ -1619,6 +1682,7 @@ html.fs-lock,html.fs-lock body{overflow:hidden!important}
       }
     } catch (e) {}
     renderAll();
+    probeThumbs();
     /* 클라우드 세션 복구 */
     if (state.session && state.session.access_token) {
       state.cloud = true; renderSyncChip();

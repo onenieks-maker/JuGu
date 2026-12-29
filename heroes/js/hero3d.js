@@ -958,6 +958,72 @@
   const EXT_TARGET_HEIGHT = 2.6; /* 원본 boss_destroyer 실측 로컬 높이(2.59 ≈ 월드 5.56 @ root 2.15배) */
   const EXT_FIT_CACHE = new WeakMap();
 
+/* [v7.14 · 2026-12-29] 정적 메시 재질별 병합 유틸 — 같은 재질의 정적 메시를 하나의 BufferGeometry 로 합쳐 드로우콜을 줄인다. */
+function mergeStaticMeshes(THREE, root, skipFn, opts) {
+  opts = opts || {};
+  try {
+    root.updateMatrixWorld(true);
+    const inv = new THREE.Matrix4().copy(root.matrixWorld).invert();
+    const buckets = new Map();
+    function walk(o) {
+      if (o !== root && skipFn && skipFn(o)) return;
+      if (o !== root && o.isMesh && !o.isInstancedMesh && !o.isSkinnedMesh && o.visible && o.children.length === 0 &&
+          o.geometry && o.material && !Array.isArray(o.material) && o.material.uuid &&
+          o.geometry.attributes && o.geometry.attributes.position &&
+          !(o.geometry.morphAttributes && Object.keys(o.geometry.morphAttributes).length)) {
+        const key = o.material.uuid + '|' + (o.renderOrder || 0) + '|' + (o.castShadow ? 1 : 0) + '|' + (o.receiveShadow ? 1 : 0);
+        let b = buckets.get(key);
+        if (!b) { b = []; buckets.set(key, b); }
+        b.push(o);
+        return;
+      }
+      for (let i = 0; i < o.children.length; i++) walk(o.children[i]);
+    }
+    walk(root);
+    let n = 0;
+    buckets.forEach(function (list) {
+      if (list.length < 2) return;
+      let total = 0, hasUv = false;
+      const prepped = [];
+      for (let i = 0; i < list.length; i++) {
+        const o = list[i];
+        const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
+        const m = new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld);
+        g.applyMatrix4(m);
+        if (g.attributes.uv) hasUv = true;
+        total += g.attributes.position.count;
+        prepped.push({ g: g, o: o });
+      }
+      const pos = new Float32Array(total * 3), nor = new Float32Array(total * 3);
+      const uv = hasUv ? new Float32Array(total * 2) : null;
+      let off = 0;
+      for (let i = 0; i < prepped.length; i++) {
+        const g = prepped[i].g, c = g.attributes.position.count;
+        pos.set(g.attributes.position.array.subarray(0, c * 3), off * 3);
+        if (g.attributes.normal) nor.set(g.attributes.normal.array.subarray(0, c * 3), off * 3);
+        if (uv && g.attributes.uv) uv.set(g.attributes.uv.array.subarray(0, c * 2), off * 2);
+        off += c;
+        g.dispose();
+      }
+      const ng = new THREE.BufferGeometry();
+      ng.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      ng.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+      if (uv) ng.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+      ng.computeBoundingSphere();
+      const first = list[0];
+      const mesh = new THREE.Mesh(ng, first.material);
+      mesh.castShadow = first.castShadow; mesh.receiveShadow = first.receiveShadow;
+      mesh.renderOrder = first.renderOrder || 0;
+      mesh.name = (opts.namePrefix || 'merged') + ':' + list.length;
+      mesh.userData.mergedCount = list.length;
+      root.add(mesh);
+      for (let i = 0; i < list.length; i++) { const o = list[i]; if (o.parent) o.parent.remove(o); }
+      n++;
+    });
+    return n;
+  } catch (e) { return 0; }
+}
+
   function buildRigFromGLB(kind, id, opts) {
     opts = opts || {};
     const G = global.GLBModels;
@@ -1069,6 +1135,23 @@
         const ar2 = new T.Mesh(geo('ringFlat'), amat2); ar2.rotation.x = -Math.PI / 2; ar2.position.y = 0.03; ar2.scale.set(1.12, 1.12, 1); ag.add(ar2);
         rig.root.add(ag); rig.phaseAura = ag; rig.phaseAuraMat = amat; rig.phaseAuraMat2 = amat2;
       } catch (e) {}
+    }
+    /* [v7.14] GLB 리그 정적 파츠를 관절별·재질별 병합 — 73메시 리그를 대폭 축소(관절 회전은 그대로, 무기·방패·오라 등 동적 노드는 제외) */
+    if (!extAnim) {
+      try {
+        const __skip = new Set();
+        Object.keys(J).forEach(function (k) { __skip.add(J[k]); });
+        ['shield', 'weapon', 'orb', 'halo', 'magicRings', 'mysticHalo', 'mysticOrbs', 'cosmicOrbs', 'bossHalo', 'board', 'flameNodes', 'rotors', 'mysticRingsBoss'].forEach(function (k) {
+          const v = rig[k]; if (!v) return;
+          if (Array.isArray(v)) v.forEach(function (o) { __skip.add(o); }); else __skip.add(v);
+        });
+        __skip.add(rig.root);
+        Object.keys(J).forEach(function (k) {
+          const j = J[k];
+          mergeStaticMeshes(T, j, function (o) { return __skip.has(o); }, { namePrefix: 'rig' });
+        });
+        mergeStaticMeshes(T, rig.root, function (o) { return __skip.has(o); }, { namePrefix: 'rigroot' });
+      } catch (eMerge) {}
     }
     return rig;
   }
@@ -1752,6 +1835,8 @@
     try {
       const probe = document.createElement('canvas');
       const g = probe.getContext('webgl2') || probe.getContext('webgl') || probe.getContext('experimental-webgl');
+      /* [v7.14] probe 컨텍스트 즉시 반납 */
+      if (g) { try { const lx = g.getExtension('WEBGL_lose_context'); if (lx) lx.loseContext(); } catch (e0) {} }
       if (!g) return null;
     } catch (e) { return null; }
     let renderer;

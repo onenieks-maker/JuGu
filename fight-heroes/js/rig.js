@@ -344,6 +344,73 @@
     return p;
   }
 
+
+/* [v7.14 · 2026-12-29] 정적 메시 재질별 병합 유틸 — 같은 재질의 정적 메시를 하나의 BufferGeometry 로 합쳐 드로우콜을 줄인다. */
+function mergeStaticMeshes(THREE, root, skipFn, opts) {
+  opts = opts || {};
+  try {
+    root.updateMatrixWorld(true);
+    const inv = new THREE.Matrix4().copy(root.matrixWorld).invert();
+    const buckets = new Map();
+    function walk(o) {
+      if (o !== root && skipFn && skipFn(o)) return;
+      if (o !== root && o.isMesh && !o.isInstancedMesh && !o.isSkinnedMesh && o.visible && o.children.length === 0 &&
+          o.geometry && o.material && !Array.isArray(o.material) && o.material.uuid &&
+          o.geometry.attributes && o.geometry.attributes.position &&
+          !(o.geometry.morphAttributes && Object.keys(o.geometry.morphAttributes).length)) {
+        const key = o.material.uuid + '|' + (o.renderOrder || 0) + '|' + (o.castShadow ? 1 : 0) + '|' + (o.receiveShadow ? 1 : 0);
+        let b = buckets.get(key);
+        if (!b) { b = []; buckets.set(key, b); }
+        b.push(o);
+        return;
+      }
+      for (let i = 0; i < o.children.length; i++) walk(o.children[i]);
+    }
+    walk(root);
+    let n = 0;
+    buckets.forEach(function (list) {
+      if (list.length < 2) return;
+      let total = 0, hasUv = false;
+      const prepped = [];
+      for (let i = 0; i < list.length; i++) {
+        const o = list[i];
+        const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
+        const m = new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld);
+        g.applyMatrix4(m);
+        if (g.attributes.uv) hasUv = true;
+        total += g.attributes.position.count;
+        prepped.push({ g: g, o: o });
+      }
+      const pos = new Float32Array(total * 3), nor = new Float32Array(total * 3);
+      const uv = hasUv ? new Float32Array(total * 2) : null;
+      let off = 0;
+      for (let i = 0; i < prepped.length; i++) {
+        const g = prepped[i].g, c = g.attributes.position.count;
+        pos.set(g.attributes.position.array.subarray(0, c * 3), off * 3);
+        if (g.attributes.normal) nor.set(g.attributes.normal.array.subarray(0, c * 3), off * 3);
+        if (uv && g.attributes.uv) uv.set(g.attributes.uv.array.subarray(0, c * 2), off * 2);
+        off += c;
+        g.dispose();
+      }
+      const ng = new THREE.BufferGeometry();
+      ng.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      ng.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+      if (uv) ng.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+      ng.computeBoundingSphere();
+      const first = list[0];
+      const mesh = new THREE.Mesh(ng, first.material);
+      mesh.castShadow = first.castShadow; mesh.receiveShadow = first.receiveShadow;
+      mesh.renderOrder = first.renderOrder || 0;
+      mesh.name = (opts.namePrefix || 'merged') + ':' + list.length;
+      mesh.userData.mergedCount = list.length;
+      root.add(mesh);
+      for (let i = 0; i < list.length; i++) { const o = list[i]; if (o.parent) o.parent.remove(o); }
+      n++;
+    });
+    return n;
+  } catch (e) { return 0; }
+}
+
   /* ---------------- Rig ---------------- */
   function Rig(hero, opts) {
     opts = opts || {};
@@ -384,13 +451,24 @@
       this.model = g;
     } else {
       this.model = raw.clone(true);
+      const __matShare = {};
       this.model.traverse(function (o) {
         if (o.isMesh) {
-          o.material = o.material.clone();
+          /* [v7.14] 같은 원본 재질은 파이터 내에서 1개 클론으로 공유 → 정적 파츠 병합 가능(히트 플래시도 공유 재질에 일괄 적용) */
+          const src = o.material;
+          const mk = src && src.uuid ? src.uuid : null;
+          let cl = mk ? __matShare[mk] : null;
+          if (!cl) {
+            cl = src.clone();
+            if (mk) __matShare[mk] = cl;
+            self.mats.push(cl);
+          }
+          o.material = cl;
           o.castShadow = true; o.receiveShadow = false;
-          o.userData.baseEmissive = o.material.emissive ? o.material.emissive.clone() : null;
-          o.userData.baseEmissiveI = o.material.emissiveIntensity || 1;
-          self.mats.push(o.material);
+          if (o.userData.baseEmissive === undefined) {
+            o.userData.baseEmissive = cl.emissive ? cl.emissive.clone() : null;
+            o.userData.baseEmissiveI = cl.emissiveIntensity || 1;
+          }
         }
       });
     }
@@ -411,6 +489,16 @@
         }
       });
     }
+
+    // [v7.14] 정적 파츠를 관절(조인트)별·재질별로 병합 — 파츠 51개 → 대폭 감소, 관절 회전 애니메이션은 그대로
+    try {
+      const __jointSet = new Set();
+      JOINTS.forEach(function (jn) {
+        const j = self.joints[jn];
+        if (j) { __jointSet.add(j); mergeStaticMeshes(T, j, null, { namePrefix: 'rig' }); }
+      });
+      mergeStaticMeshes(T, self.model, function (o) { return __jointSet.has(o) || o.userData.isOutline || o.userData.isShell; }, { namePrefix: 'rigroot' });
+    } catch (eMerge) {}
 
     // 팀 링
     const ringCol = this.isPlayer ? 0x3df2ff : 0xff4a5a;

@@ -177,6 +177,7 @@
     rain.position.y = 14; G.add(rain);
     return {
       group: G, key: key,
+      animated: [],
       update: function (dt, t) {
         const arr = rain.geometry.attributes.position.array;
         for (let i = 0; i < rain.userData.count; i++) { arr[i * 3 + 1] -= 11 * dt; if (arr[i * 3 + 1] < 0) arr[i * 3 + 1] = 14; }
@@ -247,6 +248,7 @@
     const dust = makeParticles(140, 0xffcf8a, 0.07, R + 3, 8, 0.7, 0.5); G.add(dust);
     return {
       group: G, key: key,
+      animated: torches.map(function (o) { return o.m; }),
       update: function (dt, t) {
         updateParticles(dust, dt);
         torches.forEach(function (o) {
@@ -315,6 +317,7 @@
     const embers = makeParticles(180, 0xffb347, 0.09, R + 4, 10, 1.6, 0.8); G.add(embers);
     return {
       group: G, key: key,
+      animated: [crater, floor],
       update: function (dt, t) {
         updateParticles(embers, dt);
         floor.material.emissiveIntensity = 1.0 + Math.sin(t * 2.2) * 0.22;
@@ -381,6 +384,7 @@
     const dust = makeParticles(150, 0xbfd6ff, 0.08, R + 5, 9, 0.5, 0.65); G.add(dust);
     return {
       group: G, key: key,
+      animated: [ring1, ring2, stars].concat(rocks),
       update: function (dt, t) {
         updateParticles(dust, dt);
         ring1.rotation.z += dt * 0.25; ring2.rotation.z -= dt * 0.4;
@@ -390,6 +394,72 @@
       }
     };
   }
+
+/* [v7.14 · 2026-12-29] 정적 메시 재질별 병합 유틸 — 같은 재질의 정적 메시를 하나의 BufferGeometry 로 합쳐 드로우콜을 줄인다. */
+function mergeStaticMeshes(THREE, root, skipFn, opts) {
+  opts = opts || {};
+  try {
+    root.updateMatrixWorld(true);
+    const inv = new THREE.Matrix4().copy(root.matrixWorld).invert();
+    const buckets = new Map();
+    function walk(o) {
+      if (o !== root && skipFn && skipFn(o)) return;
+      if (o !== root && o.isMesh && !o.isInstancedMesh && !o.isSkinnedMesh && o.visible && o.children.length === 0 &&
+          o.geometry && o.material && !Array.isArray(o.material) && o.material.uuid &&
+          o.geometry.attributes && o.geometry.attributes.position &&
+          !(o.geometry.morphAttributes && Object.keys(o.geometry.morphAttributes).length)) {
+        const key = o.material.uuid + '|' + (o.renderOrder || 0) + '|' + (o.castShadow ? 1 : 0) + '|' + (o.receiveShadow ? 1 : 0);
+        let b = buckets.get(key);
+        if (!b) { b = []; buckets.set(key, b); }
+        b.push(o);
+        return;
+      }
+      for (let i = 0; i < o.children.length; i++) walk(o.children[i]);
+    }
+    walk(root);
+    let n = 0;
+    buckets.forEach(function (list) {
+      if (list.length < 2) return;
+      let total = 0, hasUv = false;
+      const prepped = [];
+      for (let i = 0; i < list.length; i++) {
+        const o = list[i];
+        const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
+        const m = new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld);
+        g.applyMatrix4(m);
+        if (g.attributes.uv) hasUv = true;
+        total += g.attributes.position.count;
+        prepped.push({ g: g, o: o });
+      }
+      const pos = new Float32Array(total * 3), nor = new Float32Array(total * 3);
+      const uv = hasUv ? new Float32Array(total * 2) : null;
+      let off = 0;
+      for (let i = 0; i < prepped.length; i++) {
+        const g = prepped[i].g, c = g.attributes.position.count;
+        pos.set(g.attributes.position.array.subarray(0, c * 3), off * 3);
+        if (g.attributes.normal) nor.set(g.attributes.normal.array.subarray(0, c * 3), off * 3);
+        if (uv && g.attributes.uv) uv.set(g.attributes.uv.array.subarray(0, c * 2), off * 2);
+        off += c;
+        g.dispose();
+      }
+      const ng = new THREE.BufferGeometry();
+      ng.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      ng.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+      if (uv) ng.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+      ng.computeBoundingSphere();
+      const first = list[0];
+      const mesh = new THREE.Mesh(ng, first.material);
+      mesh.castShadow = first.castShadow; mesh.receiveShadow = first.receiveShadow;
+      mesh.renderOrder = first.renderOrder || 0;
+      mesh.name = (opts.namePrefix || 'merged') + ':' + list.length;
+      mesh.userData.mergedCount = list.length;
+      root.add(mesh);
+      for (let i = 0; i < list.length; i++) { const o = list[i]; if (o.parent) o.parent.remove(o); }
+      n++;
+    });
+    return n;
+  } catch (e) { return 0; }
+}
 
   const BUILDERS = { neo: buildNeoCity, titan: buildTitan, hell: buildHell, infinity: buildInfinity };
 
@@ -421,6 +491,11 @@
       const a = BUILDERS[def.id](def, opts);
       a.id = def.id; a.def = def;
       a.group.name = 'arena_' + def.id;
+      // [v7.14] 아레나 정적 메시 재질별 병합(애니메이션 오브젝트는 제외) — 드로우콜 절감
+      try {
+        const __animSet = new Set(a.animated || []);
+        mergeStaticMeshes(T, a.group, function (o) { return __animSet.has(o); }, { namePrefix: 'arena' });
+      } catch (eMerge) {}
       // 그림자 설정
       if (a.key) {
         a.key.castShadow = !!(opts.shadows !== false);

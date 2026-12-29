@@ -85,7 +85,7 @@ a { color: inherit; text-decoration: none; }
 .gh-home:hover { background: rgba(69,227,255,.16); color: #fff; }
 
 .title-hero { margin-top: 2vh; max-width: 720px; }
-.title-kicker { font-family: 'Barlow Condensed', sans-serif; letter-spacing: .34em; font-size: clamp(11px, 1.3vw, 15px); color: var(--cyan); font-weight: 700; }
+.title-kicker { font-family: 'Barlow Condensed', sans-serif; letter-spacing: .34em; font-size: clamp(12px, 1.3vw, 15px); color: var(--cyan); font-weight: 700; }
 .title-main {
   margin: 2px 0 0; font-family: 'Black Han Sans', 'Do Hyeon', sans-serif; font-weight: 400; line-height: .92;
   font-size: clamp(52px, 10.5vw, 132px); letter-spacing: -0.01em;
@@ -467,7 +467,7 @@ body.touch-on #hudHint, body.touch-on .pause-keys, body.touch-on .set-keys { dis
   .title-menu { align-self: stretch; width: 100%; margin-top: auto; gap: 5px; }
   .menu-item { min-height: 48px; padding: 5px 14px 5px 18px; border-radius: 10px; }
   .menu-item b { font-size: 19px; }
-  .menu-item span { font-size: 10.5px; }
+  .menu-item span { font-size: 11.5px; }  /* [v7.14] 모바일 390px 소형 글씨 상향(10.5→11.5px) */
   .menu-item:hover, .menu-item:focus-visible { transform: none; }
 
   .select-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: 28vh auto minmax(0, 1fr); grid-template-areas: "stage" "side" "grid"; }

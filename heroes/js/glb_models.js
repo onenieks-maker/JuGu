@@ -155,6 +155,8 @@
       if (typeof document === 'undefined') return false;
       const probe = document.createElement('canvas');
       const g = probe.getContext('webgl2') || probe.getContext('webgl') || probe.getContext('experimental-webgl');
+      /* [v7.14] probe 컨텍스트 즉시 반납 — 상시 WebGL 컨텍스트 점유 제거 */
+      if (g) { try { const lx = g.getExtension('WEBGL_lose_context'); if (lx) lx.loseContext(); } catch (e0) {} }
       return !!g;
     } catch (e) { return false; }
   }
