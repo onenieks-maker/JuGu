@@ -56160,9 +56160,8 @@ const VIZ = (function () {
         try { const le = pgl.getExtension('WEBGL_lose_context'); if (le) le.loseContext(); } catch (e1) { }
       } catch (e0) { S.supported = false; return false; }
       renderer = new T.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
-      /* [v7.2.2] 컨텍스트 손실/복구 안내 — three.js 자동 복구와 함께 토스트 + 복구 후 레이아웃 재계산 */
+      /* [Phase B-1 · G-04] 컨텍스트 손실·복구 안내 — 손실 토스트만 유지, webglcontextrestored 는 기본 restore=false(2D 폴백 유지) */
       canvas.addEventListener('webglcontextlost', function (ev) { try { ev.preventDefault(); } catch (e0) {} S.glLost = true; try { toast('3D 그래픽 복구 중… 잠시만 기다려 주세요', true); } catch (e1) { } }, false);
-      canvas.addEventListener('webglcontextrestored', function () { S.glLost = false; try { toast('3D 그래픽이 복구되었습니다'); } catch (e2) { } try { layout(); } catch (e3) { } }, false);
       renderer.setClearColor(0x000000, 0);
       if ('outputColorSpace' in renderer && T.SRGBColorSpace) renderer.outputColorSpace = T.SRGBColorSpace;
       scene = new T.Scene();
@@ -56270,7 +56269,9 @@ const VIZ = (function () {
           else { if (S.low2d) exit2D(); try { layout(); } catch (e1) { } }
         },
         onContextLost: function () { S.glLost = true; enter2D('context-lost'); },
-        onContextRestored: function () { S.glLost = false; try { layout(); } catch (e2) { } if (S.quality === 'low') S.low2d = true; else exit2D(); return true; },
+        /* [Phase B-1 · G-04] 기본 restore=false — webglcontextrestored 가 와도 2D 스펙트럼 폴백 유지(같은 세션 재시도 금지) */
+        onContextRestored: function () { return false; },
+        restore: function () { return false; },
         fallback: function (reason) { S.glLost = true; enter2D(reason); },
         disposeResources: function () { disposeGLResources(); }
       });

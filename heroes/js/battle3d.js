@@ -650,20 +650,9 @@
         }, false);
         S.canvas.addEventListener('webglcontextrestored', function () {
           S.contextRestored++;
-          // [v7.1→v7.4] 컨텍스트 복구 시 3D 모드 재장전 (다음 전투부터 자동 3D) + 안내 토스트 · 잔류 동적 오브젝트/타임라인 정리
-          try {
-            const gl = S.renderer && S.renderer.getContext && S.renderer.getContext();
-            if (gl && !(gl.isContextLost && gl.isContextLost())) {
-              S.contextLost = false; S.supported = true; S.active = false;
-              try { if (S.renderer.shadowMap) S.renderer.shadowMap.needsUpdate = true; } catch (eSM) {}
-              try { ['ultTl', 'bossTl', 'finalTl', 'lightTl'].forEach(function (k) { if (S.gsapState[k]) { S.gsapState[k].kill(); S.gsapState[k] = null; } }); } catch (eG) {}
-              try { S.fxObjs.forEach(function (f) { try { S.scene.remove(f.obj); disposeObj(f.obj); } catch (eFX) {} }); S.fxObjs.clear(); } catch (eFX2) {}
-              S.shockwaves.forEach(function (f) { try { f.cleanup && f.cleanup(); } catch (eSW) {} }); S.shockwaves.length = 0;
-              S.cine.v.amt = 0; S.cine.mode = ''; S.kick = 0; S.extraShake = 0;
-              S.stats.contextRestoredCount = (S.stats.contextRestoredCount || 0) + 1;
-            }
-          } catch (e) {}
-          try { if (global.UI && UI.toast) UI.toast('3D 그래픽이 복구되었습니다 — 다음 전투부터 3D로 표시됩니다', 'ok'); } catch (e) {}
+          /* [Phase B-1 · G-04] 기본 restore=false 정책 — webglcontextrestored 가 와도 2D 폴백을 유지한다(같은 세션 자동 재시도 금지 · 다음 진입 시 새 Renderer).
+             Mini3D attach의 restore(false) 가 fallback('restore-failed') 을 호출해 2D 상태를 유지한다. */
+          try { if (global.UI && UI.toast) UI.toast('3D 그래픽을 복구하지 못해 2D로 계속합니다 · 세이브는 그대로입니다', 'ok'); } catch (e) {}
         }, false);
       } catch (e) {}
       S.supported = true;
@@ -686,6 +675,9 @@
       S.mini3d = M.attach({
         id: 'heroes-battle3d', canvas: S.canvas, renderer: S.renderer, scene: S.scene, camera: S.camera,
         applyQuality: function (q) { S.miniQuality = q; },
+        /* [Phase B-1 · G-04] 기본 restore=false — webglcontextrestored 가 와도 2D 폴백 유지(같은 세션 자동 재시도 금지) */
+        onContextRestored: function () { return false; },
+        restore: function () { return false; },
         fallback: function (reason) {
           /* 2D 폴백 계약: HEROES 기존 2D 캔버스 폴백으로 전환(빈 화면 금지 · 세이브 유지) */
           S.contextLost = true; S.supported = false; S.active = false;

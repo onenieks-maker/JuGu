@@ -2484,6 +2484,7 @@
 <div class="enh-fx-layer" id="enhFx"></div>
 
 <script src="three.min.js"></script>
+<script src="mini3d-runtime.js"></script>
 <script>window.pk3dHook = window.pk3dHook || function () {};</script>
 <script>
 /* =========================================================
@@ -9491,7 +9492,8 @@ window.pk3dHook = function (name) {
 var PK3D = (function () {
   "use strict";
   var KEY = "pk3d_v1";
-  var S = { inited: false, supported: false, enabled: true, running: false, raf: 0, frames: 0, W: 1, H: 1, unit: 1, t: 0, last: 0, mode: "idle" };
+  var S = { inited: false, supported: false, enabled: true, running: false, raf: 0, frames: 0, W: 1, H: 1, unit: 1, t: 0, last: 0, mode: "idle", mini3d: null, quality: "high" };
+  var dprCap = 2;   /* [Phase B-1] Mini3D 등급별 DPR 상한(low 1.0 · medium 1.5 · high 2.0) */
   var renderer = null, scene = null, camera = null, canvas = null, arenaEl = null;
   var ballGrp = null, shadow = null, platGrp = null, platRim = null, platRim2 = null, haloGrp = null, haloMat = null, haloMat2 = null, dust = null, dustMat = null, fxGroup = null;
   var B = { mode: "rest", rx: 0, ry: 0, x: 0, y: 0, z: 0.1, scale: 1, rotX: 0, rotZ: 0, anim: null, wob: null, hide: false };
@@ -9535,9 +9537,7 @@ var PK3D = (function () {
         if (!pgl) { S.supported = false; return false; }
         try { var le = pgl.getExtension("WEBGL_lose_context"); if (le) le.loseContext(); } catch (e1) {}
       } catch (e2) { S.supported = false; return false; }
-      /* [v7.2.1] WebGL 컨텍스트 손실/복구 안내 — three.js 자동 복구와 함께 사용자 토스트 */
-      canvas.addEventListener("webglcontextlost", function (ev) { try { ev.preventDefault(); } catch (e0) {} S.glLost = true; try { toast("3D 그래픽 복구 중… 잠시만 기다려 주세요"); } catch (e1) {} }, false);
-      canvas.addEventListener("webglcontextrestored", function () { S.glLost = false; try { toast("3D 그래픽이 복구되었습니다"); } catch (e2) {} }, false);
+      /* [Phase B-1 · G-04] 컨텍스트 손실·복구는 Mini3D attach 콜백이 단일 경로(기본 restore=false → 2D 폴백 유지) */
       renderer = new T.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true, powerPreference: "low-power" });
       renderer.setClearColor(0x000000, 0);
       if ("outputColorSpace" in renderer && T.SRGBColorSpace) renderer.outputColorSpace = T.SRGBColorSpace;
@@ -9588,8 +9588,43 @@ var PK3D = (function () {
       fxGroup = new T.Group(); scene.add(fxGroup);
 
       S.supported = true;
+      attachMini3D();
       return true;
     } catch (e) { S.supported = false; renderer = null; return false; }
+  }
+
+  /* [Phase B-1 · G-01/G-04] Mini3D 공통 런타임 부착 — 실제 renderer 가 있는 이 클로저 내부에서 attach(최초 렌더 전).
+     · 컨텍스트 손실: 렌더 중지(RAF stop) → 1.6초 내 2D 폴백(3D 캔버스 클래스 해제·토스트) → 게임 진행·세이브 유지
+     · 복구: 기본 restore=false — webglcontextrestored 가 와도 2D 유지(같은 세션 자동 재시도 금지) */
+  function attachMini3D() {
+    try {
+      var M = window.Mini3D;
+      if (!M || !M.attach || !renderer) return false;
+      M.init({ profile: "game", quality: "auto", fallback: "2d" });
+      S.mini3d = M.attach({
+        id: "pokemon-catch-3d", canvas: canvas, renderer: renderer, scene: scene, camera: camera,
+        applyQuality: function (q, budget) {
+          dprCap = Math.min(2, (budget && budget.dprCap) || 2);
+          S.quality = q;
+          try { layout(); } catch (eQ) { }
+        },
+        onContextLost: function () {
+          S.glLost = true;
+          try { stop(); } catch (e0) { }
+          try { toast("3D 그래픽 복구 중… 잠시만 기다려 주세요"); } catch (e1) { }
+        },
+        onContextRestored: function () { return false; },
+        restore: function () { return false; },
+        fallback: function (reason) {
+          S.glLost = true; S.supported = false;
+          try { stop(); } catch (e2) { }
+          try { var a = document.getElementById("arena"); if (a) a.classList.remove("viz3d"); } catch (e3) { }
+          try { toast("3D 그래픽을 복구하지 못해 2D로 계속 진행합니다"); } catch (e4) { }
+        },
+        disposeResources: function () { }
+      });
+      return true;
+    } catch (eM) { S.mini3d = null; return false; }
   }
 
   function layout() {
@@ -9597,7 +9632,7 @@ var PK3D = (function () {
     var r = arenaEl.getBoundingClientRect();
     var w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height));
     S.W = w; S.H = h; S.unit = h / 7;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2, dprCap));
     renderer.setSize(w, h, false);
     camera.aspect = w / h; camera.updateProjectionMatrix();
     var u = S.unit;

@@ -61164,7 +61164,7 @@ class App {
       /* [v7.2.1] WebGL 컨텍스트 손실/복구 안내 — three.js 자동 복구와 함께 사용자 토스트 */
       try {
         canvas.addEventListener('webglcontextlost', (ev) => { try { ev.preventDefault(); } catch (e0) {} this._glLost = true; try { this.toast('3D 그래픽 복구 중… 잠시만 기다려 주세요', true); } catch (e1) {} }, false);
-        canvas.addEventListener('webglcontextrestored', () => { this._glLost = false; try { this.toast('3D 그래픽이 복구되었습니다'); } catch (e2) {} }, false);
+        /* [Phase B-1 · G-04] webglcontextrestored 는 기본 restore=false — 자동 3D 복귀 없이 2.5D 폴백 유지(같은 세션 재시도 금지) */
       } catch (e) {}
     } else {
       this.start25D(canvas);
@@ -61242,7 +61242,9 @@ class App {
           this.autoQ = q; this.autoBudget = budget || null;
           if (this.settings.qualityAuto !== false) this.applyQuality();
         },
-        onContextRestored: () => { try { this.renderer.resetState && this.renderer.resetState(); } catch (e) { } return true; },
+        /* [Phase B-1 · G-04] 기본 restore=false — webglcontextrestored 가 와도 2.5D 폴백 유지 */
+        onContextRestored: () => false,
+        restore: () => false,
         fallback: (reason) => { this.fallbackReason = String(reason || ''); this.switchTo25D(reason); },
         disposeResources: () => { try { if (this.arena3d) this.arena3d.dispose(); } catch (e) { } }
       });

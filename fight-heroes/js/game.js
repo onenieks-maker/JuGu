@@ -65,16 +65,20 @@
     this.settings = FH.Store.getSettings();
     this.renderer.outputColorSpace = T.SRGBColorSpace;
     this.renderer.shadowMap.type = T.PCFSoftShadowMap;
-    this.autoStep = 0; this._perf = { n: 0, acc: 0, bad: 0 };
-    this.applyRendererSettings();
+    /* [Phase B-1 · G-06] 품질 판단의 유일한 주체는 Mini3D — 앱 자체 autoStep·_autoQuality 제거(이중 자동 하향 없음).
+       attach 가 현재 품질로 applyQuality 를 1회 실행하므로, Mini3D 미부착(폴백 경로)일 때만 설정 등급을 직접 적용한다. */
+    this.effectiveQuality = 'high';
+    try { FH.Motion = { shake: this.settings.shake !== false }; } catch (eM) { }
     this.resize();
     this.initMini3D();
+    if (!this.mini3d) this.applyRendererSettings();
     global.addEventListener('resize', function () { Game.resize(); });
-    // [v2] WebGL 컨텍스트 손실/복구 핸들러
+    // [v2] WebGL 컨텍스트 손실/복구 — [Phase B-1 · G-04] Mini3D attach 콜백이 단일 경로(기본 restore=false → 2D 유지)
     this.glStatus = 'ok';
     const self0 = this;
-    this.canvas.addEventListener('webglcontextlost', function (ev) { try { ev.preventDefault(); } catch (e) {} self0._onGlLost(); }, false);
-    this.canvas.addEventListener('webglcontextrestored', function () { self0._onGlRestored(); }, false);
+    if (!this.mini3d) {
+      this.canvas.addEventListener('webglcontextlost', function (ev) { try { ev.preventDefault(); } catch (e) {} self0._onGlLost(); }, false);
+    }
 
     this.input = new FH.Input();
     UI.init();
@@ -102,28 +106,29 @@
     });
   };
 
-  /* [Phase 2] 공통 Mini3D 게임 런타임 부착 — FPS·draw·메트릭 표준화 + 컨텍스트 손실/복구·2D 폴백 계약.
-     FIGHT HEROES 고유의 autoStep 품질 조정은 유지하고, Mini3D 에는 현재 품질을 수동 동기화한다.
-     [2026-12-29 Phase A · P2-07] 사용자 설정이 기본 HIGH 인 경우 Mini3D 는 'auto' 로 두어
-     저사양(모바일·소프트웨어 GL·저코어)에서 자동 low 로 시작하고, Mini3D 자동 하향 이벤트를
-     앱 autoStep(DPR·그림자) 과 연동한다. */
+  /* [Phase B-1 · G-06] 공통 Mini3D 게임 런타임 부착 — Mini3D 가 품질 판단의 유일한 주체다.
+     · 사용자 설정 HIGH(기본) = Mini3D 'auto' (저사양에서 자동 low 시작·자동 하향 허용)
+     · 사용자 설정 MED/LOW = 수동 등급으로 잠금(Mini3D setQuality('manual:*'))
+     · applyQuality(q, budget) 는 Mini3D 가 내려준 등급을 DPR·노출·그림자에 그대로 적용만 한다(재질·지오메트리 재생성 없음).
+     · 'quality' 이벤트는 UI/로그 동기화용(effectiveQuality·console.info)으로만 사용한다. */
   Game.initMini3D = function () {
     var self = this;
     try {
       var M = global.Mini3D;
       if (!M || !M.attach || !this.renderer) return false;
-      var qm = { HIGH: 'high', MED: 'medium', LOW: 'low' };
+      var qm = { MED: 'medium', LOW: 'low' };
       var q0 = this.settings.quality === 'HIGH' ? 'auto' : (qm[this.settings.quality] || 'auto');
       M.init({ profile: 'game', quality: q0, fallback: '2d' });
       this.mini3d = M.attach({
         id: 'fight-heroes-3d', canvas: this.canvas, renderer: this.renderer,
-        applyQuality: function (q) {
-          /* Mini3D 자동 하향(high→medium→low) → 앱 autoStep(1: DPR·노출, 2: 그림자 OFF·DPR 1) 동기화 */
-          try {
-            var want = q === 'low' ? 2 : (q === 'medium' ? 1 : 0);
-            if (want > self.autoStep) { self.autoStep = want; self.applyRendererSettings(); self.resize(); }
-          } catch (eQ0) { }
+        applyQuality: function (q, budget) {
+          /* Mini3D 단일 판단 결과(q)를 실행만 한다: HIGH→DPR≤2·그림자 유지·노출 1.14 / MED→DPR≤1.5·노출 1.08 / LOW→DPR 1·그림자 OFF·노출 1.08 */
+          try { self.applyQualityProfile(q); self.resize(); } catch (eQ0) { }
         },
+        onContextLost: function () { try { self._onGlLost(); } catch (e) { } },
+        /* [Phase B-1 · G-04] 기본 2D 유지 — webglcontextrestored 가 와도 1회 복원 시도가 false 면 2D 폴백 유지(같은 세션 자동 재시도 금지) */
+        onContextRestored: function () { return false; },
+        restore: function () { return false; },
         fallback: function (reason) {
           /* 2D 폴백 계약: 기존 컨텍스트 손실 오버레이 + render2d 폴백/안전 타이틀 복귀 경로 유지 */
           try { if (global.console && console.info) console.info('[FH] Mini3D fallback:', reason); } catch (e0) { }
@@ -131,8 +136,33 @@
         },
         disposeResources: function () { }
       });
+      try {
+        M.on('quality', function (p) {
+          try {
+            self.effectiveQuality = (p && p.quality) || self.effectiveQuality;
+            if (global.console && console.info) console.info('[FH] Mini3D quality →', p && p.quality, '(' + (p && p.reason) + ')');
+          } catch (e) { }
+        });
+      } catch (eOn) { }
       return true;
     } catch (e) { this.mini3d = null; return false; }
+  };
+
+  /* Mini3D 등급(q) → 시각 프로파일. 기존 autoStep 1/2 가 쓰던 값(DPR·노출·그림자)을 그대로 등급별로 유지한다. */
+  Game.applyQualityProfile = function (q) {
+    q = (q === 'low' || q === 'medium' || q === 'high') ? q : 'high';
+    try {
+      const dpr = global.devicePixelRatio || 1;
+      const cap = q === 'low' ? 1 : q === 'medium' ? 1.5 : 2;
+      this.renderer.setPixelRatio(Math.min(dpr, cap));
+      this.renderer.shadowMap.enabled = !!(this.settings.shadows && q !== 'low');
+      /* [v2] ACES 필름 톤매핑 — 하이라이트 롤오프로 네온·이펙트 발광이 더 풍부해짐 (포스트프로세싱 없이 저비용) */
+      if (T.ACESFilmicToneMapping !== undefined) {
+        this.renderer.toneMapping = T.ACESFilmicToneMapping;
+        this.renderer.toneMappingExposure = q === 'high' ? 1.14 : 1.08;
+      }
+      this.effectiveQuality = q;
+    } catch (e) { }
   };
 
   Game.applyRendererSettings = function () {
@@ -140,22 +170,13 @@
     try { FH.Motion = { shake: this.settings.shake !== false }; } catch (eM) { }
     try {
       if (this.mini3d && global.Mini3D) {
-        /* HIGH(기본) = auto 유지(자동 하향 허용), MED/LOW = 사용자가 고른 품질로 고정 */
-        global.Mini3D.setQuality(q === 'HIGH' ? 'auto' : ({ HIGH: 'high', MED: 'medium', LOW: 'low' }[q] || 'auto'));
+        /* HIGH(기본) = auto(자동 하향 허용), MED/LOW = 사용자가 고른 등급으로 수동 잠금 */
+        global.Mini3D.setQuality(q === 'HIGH' ? 'auto' : ({ MED: 'medium', LOW: 'low' }[q] || 'auto'));
+        return;
       }
     } catch (eQ) { }
-    const dpr = global.devicePixelRatio || 1;
-    let pr = q === 'HIGH' ? Math.min(dpr, 2) : q === 'MED' ? Math.min(dpr, 1.5) : 1;
-    // [v2] 자동 품질 조정 단계(세션 전용, 세이브/설정과 독립) — 저FPS 지속 시 해상도·그림자 단계 하향
-    if (this.autoStep >= 1) pr = Math.min(pr, 1.25);
-    if (this.autoStep >= 2) pr = Math.min(pr, 1);
-    this.renderer.setPixelRatio(pr);
-    this.renderer.shadowMap.enabled = !!(this.settings.shadows && q !== 'LOW' && this.autoStep < 2);
-    // [v2] ACES 필름 톤매핑 — 하이라이트 롤오프로 네온·이펙트 발광이 더 풍부해짐 (포스트프로세싱 없이 저비용)
-    if (T.ACESFilmicToneMapping !== undefined) {
-      this.renderer.toneMapping = T.ACESFilmicToneMapping;
-      this.renderer.toneMappingExposure = this.autoStep >= 1 ? 1.08 : 1.14;
-    }
+    /* Mini3D 미부착(폴백) 경로: 설정 등급을 그대로 시각 프로파일에 적용 */
+    this.applyQualityProfile(q === 'HIGH' ? 'high' : (q === 'MED' ? 'medium' : 'low'));
   };
 
   /* [v2] 경량 환경 큐브맵 — 바닥·금속 반사감 (arena.js getEnvMap 공유) */
@@ -807,34 +828,12 @@
       if (this.glStatus === 'lost') { /* 컨텍스트 복구 대기 — 렌더 생략 */ }
       else {
         this._frameBody(dt);
-        // [v2] 자동 품질 조정 — 저FPS 지속 시 단계 하향 (1: DPR·노출, 2: 그림자 OFF＋DPR 1)
-        this._autoQuality(dt);
+        /* [Phase B-1 · G-06] 앱 자체 자동 품질 하향(_autoQuality) 제거 — 품질 판단은 Mini3D 단일 주체 */
       }
     } catch (e) {
       if (global.console && console.error) console.error('frame error:', e && e.message, e && e.stack);
     }
     requestAnimationFrame(function (t) { self.frame(t); });
-  };
-
-  /* [v2] 저FPS 지속 감지 → 렌더 해상도·그림자를 세션 한정으로 단계 하향 (설정·세이브 미변경) */
-  Game._autoQuality = function (dt) {
-    if (this.state === 'battle' && this.paused) return;
-    if (this.state === 'loading' || this.state === 'settings') return;
-    if (this.settings.quality === 'LOW') return;
-    const p = this._perf;
-    p.n++; p.acc += dt;
-    if (p.acc < 2.4) return;
-    const fps = p.n / p.acc;
-    if (p.n >= 10 && fps < 26) p.bad++; else p.bad = Math.max(0, p.bad - 1);
-    p.n = 0; p.acc = 0;
-    this.lastFps = Math.round(fps * 10) / 10;
-    if (p.bad >= 2 && this.autoStep < 2) {
-      this.autoStep++;
-      p.bad = 0;
-      this.applyRendererSettings();
-      this.resize();
-      if (global.console && console.info) console.info('auto quality step →', this.autoStep, '(fps', Math.round(fps) + ')');
-    }
   };
 
   Game._frameBody = function (dt) {

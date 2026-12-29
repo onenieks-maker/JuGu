@@ -2,7 +2,7 @@
    · HTML/내비게이션: 네트워크 우선(새 빌드 즉시 반영) → 실패 시 캐시
    · 해시된 정적 자산: 캐시 우선
    · install: CORE + index.html 이 참조하는 해시 자산(js/css)까지 프리캐시 */
-const CACHE = 'tkd-v9'
+const CACHE = 'tkd-v10'
 const CORE = [
   './',
   './index.html',

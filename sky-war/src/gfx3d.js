@@ -1432,13 +1432,9 @@
           g.lost = true; g.mode = '2d';
           if (SW.on3dLost) { try { SW.on3dLost(); } catch (e) { } }
         },
-        onContextRestored: function () {
-          g.lost = false;
-          try { r.resetState && r.resetState(); } catch (e) { }
-          if (g.mode === '2d') { g.mode = '3d'; if (SW.on3dRestored) { try { SW.on3dRestored(); } catch (e2) { } } }
-          return g.mode === '3d';
-        },
-        restore: function () { return g.mode === '3d'; },
+        /* [Phase B-1 · G-04] 기본 restore=false — webglcontextrestored 가 와도 2D 폴백 유지(같은 세션 자동 재시도 금지 · 다음 진입 시 새 Renderer) */
+        onContextRestored: function () { return false; },
+        restore: function () { return false; },
         fallback: function (reason) {
           g.lost = true; g.mode = '2d'; g.fallbackReason = String(reason || 'fallback');
           if (SW.on3dFallback) { try { SW.on3dFallback(g.fallbackReason); } catch (e3) { } }
@@ -2112,7 +2108,7 @@
       return true;
     } catch (e) { return false; }
   };
-  /* QA · 복구: 손실 전에 잡아 둔 WEBGL_lose_context 로 컨텍스트 복구를 요청한다(Mini3D onContextRestored → 3D 재개) */
+  /* QA · 복구: 손실 전에 잡아 둔 WEBGL_lose_context 로 컨텍스트 복구 이벤트를 유발한다([Phase B-1 · G-04] 정책상 restore=false → 2D 폴백 유지 확인용) */
   g.restoreContext = function () {
     try {
       var ext = g._lce;

@@ -8,12 +8,13 @@
     <link rel="icon" type="image/png" href="./icons/icon-192.png" />
     <link rel="apple-touch-icon" href="./icons/icon-192.png" />
     <title>삼국지: 천하무쌍</title>
-    <script type="module" crossorigin src="./assets/index-Dj5CQk8z.js"></script>
+    <script type="module" crossorigin src="./assets/index-CWNqKkuu.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-COXpcDdE.css">
   </head>
   <body>
     <div id="root"></div>
     <script src="./assets/three.min.js"></script>
+    <script src="./assets/mini3d-runtime.js"></script>
 <script>
       /* [v7.2.2] WebGL 미지원 기기 가드 — three.js 가 콘솔 에러를 내기 전에 감지해 3D 아레나만 조용히 생략(전투 UI·로직은 2D 그대로 동작) */
       (function () {
@@ -67,7 +68,7 @@
             if (ev.target && ev.target.tagName === 'CANVAS') show('3D 그래픽 복구 중… 잠시만 기다려 주세요', 6000); } catch (e) {}
         }, true);
         document.addEventListener('webglcontextrestored', function (ev) {
-          try { if (ev.target && ev.target.tagName === 'CANVAS') show('3D 그래픽이 복구되었습니다', 2200); } catch (e) {}
+          try { if (ev.target && ev.target.tagName === 'CANVAS') show('3D 그래픽을 복구하지 못해 2D로 계속 진행합니다', 2400); } catch (e) {}
         }, true);
       })();
     </script>
