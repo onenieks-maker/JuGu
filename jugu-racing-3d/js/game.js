@@ -32,7 +32,7 @@
       v: 1, credits: 3000,
       unlocked: ['spark-rs', 'coupe-gt', 'sedan-e', 'suv-titan', 'rally-gravel', 'hatch-turbo'],
       records: { bestLap: {}, topSpeed: 0, bestDrift: 0, wins: 0, races: 0, driftBest: {} },
-      settings: { quality: 'auto', motionBlur: true, sound: true, manual: false, difficulty: 'medium', camera: 'chase' },
+      settings: { quality: 'auto', motionBlur: true, sound: true, manual: false, difficulty: 'medium', camera: 'chase', assist: true },
       selected: { carId: 'spark-rs', trackId: 'city-circuit', mode: 'grandprix', colorIdx: 0 }
     };
   }
@@ -47,6 +47,7 @@
       for (var i = 0; i < d.unlocked.length; i++) if (s.unlocked.indexOf(d.unlocked[i]) < 0) s.unlocked.push(d.unlocked[i]);
       s.records = Object.assign({}, d.records, s.records || {});
       s.settings = Object.assign({}, d.settings, s.settings || {});
+      if (s.settings.assist == null) s.settings.assist = true;
       s.selected = Object.assign({}, d.selected, s.selected || {});
       if (!Cars.get(s.selected.carId) || Cars.get(s.selected.carId).id !== s.selected.carId) s.selected.carId = d.selected.carId;
       if (!Tracks.get(s.selected.trackId) || Tracks.get(s.selected.trackId).id !== s.selected.trackId) s.selected.trackId = d.selected.trackId;
@@ -145,6 +146,7 @@
     renderGarage(); renderTrackList(); renderRecords();
     segSet('qualitySeg', G.save.settings.quality || 'auto');
     $('motionToggle').classList.toggle('on', !!G.save.settings.motionBlur);
+    var at = $('assistToggle'); if (at) at.classList.toggle('on', G.save.settings.assist !== false);
   }
   function statBars(car) {
     var p = clamp(car.powerHp / 700, 0.05, 1), w = clamp(1 - (car.mass - 900) / 1400, 0.1, 1), g = clamp((car.tire.grip * (car.muR != null ? 1 : 1)) - 0.7, 0.1, 0.5) * 2;
@@ -368,22 +370,35 @@
     try {
       var pmrem = new THREE.PMREMGenerator(G.renderer);
       var envScene = new THREE.Scene();
-      var c = document.createElement('canvas'); c.width = 16; c.height = 128;
+      var c = document.createElement('canvas'); c.width = 32; c.height = 256;
       var ctx = c.getContext('2d');
-      var gr = ctx.createLinearGradient(0, 0, 0, 128);
-      gr.addColorStop(0, sky.top); gr.addColorStop(0.55, sky.horizon); gr.addColorStop(1, sky.night ? '#101020' : sky.bottom);
-      ctx.fillStyle = gr; ctx.fillRect(0, 0, 16, 128);
+      var gr = ctx.createLinearGradient(0, 0, 0, 256);
+      gr.addColorStop(0, sky.top); gr.addColorStop(0.40, sky.horizon); gr.addColorStop(0.52, sky.night ? '#1a1836' : sky.bottom); gr.addColorStop(1, sky.night ? '#05050c' : sky.bottom);
+      ctx.fillStyle = gr; ctx.fillRect(0, 0, 32, 256);
       var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
-      var sph = new THREE.Mesh(new THREE.SphereGeometry(40, 12, 8), new THREE.MeshBasicMaterial({ map: t, side: THREE.BackSide }));
+      var sph = new THREE.Mesh(new THREE.SphereGeometry(40, 16, 12), new THREE.MeshBasicMaterial({ map: t, side: THREE.BackSide }));
       envScene.add(sph);
-      /* 태양/조명 패널 */
-      var panel = new THREE.Mesh(new THREE.PlaneGeometry(16, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(sky.sun).multiplyScalar(sky.night ? 0.8 : 3.5) }));
-      panel.position.set(14, 16, 10); panel.lookAt(0, 0, 0); envScene.add(panel);
-      var panel2 = new THREE.Mesh(new THREE.PlaneGeometry(10, 5), new THREE.MeshBasicMaterial({ color: sky.night ? 0x5a2bff : 0x88aaff }));
-      panel2.position.set(-16, 8, -12); panel2.lookAt(0, 0, 0); envScene.add(panel2);
-      var tex = pmrem.fromScene(envScene, 0.02, 0.1, 80).texture;
+      var disposables = [];
+      function panel(w, h, x, y, z, color, intensity) {
+        var m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(intensity), side: THREE.DoubleSide }));
+        m.position.set(x, y, z); m.lookAt(0, 0, 0); envScene.add(m); disposables.push(m);
+        return m;
+      }
+      var day = !sky.night;
+      /* 스튜디오 소프트박스: 천장 스트립 + 측면 대형 라이트 패널 + 저편 글로우 → 페인트 클리어코트 반사 */
+      panel(22, 6, 0, 20, 2, sky.sun, day ? 6.0 : 2.2);
+      panel(16, 3.2, 12, 14, 10, sky.sun, day ? 5.0 : 1.6);
+      panel(16, 3.2, -12, 14, -10, sky.sun, day ? 3.6 : 1.2);
+      panel(18, 2.4, 16, 6, 0, day ? '#eaf4ff' : '#7a5cff', day ? 2.6 : 2.4);
+      panel(18, 2.4, -16, 6, 0, day ? '#dce8ff' : '#ff3fd2', day ? 2.2 : 2.2);
+      panel(10, 8, 0, 7, -20, day ? sky.horizon : '#3d7bff', day ? 2.4 : 1.6);
+      panel(10, 8, 0, 7, 20, day ? sky.horizon : '#ffb347', day ? 2.0 : 1.2);
+      var fl = new THREE.Mesh(new THREE.CircleGeometry(36, 24), new THREE.MeshBasicMaterial({ color: day ? '#2a2d33' : '#0a0a14' }));
+      fl.rotation.x = -Math.PI / 2; fl.position.y = -0.5; envScene.add(fl); disposables.push(fl);
+      var tex = pmrem.fromScene(envScene, 0.015, 0.1, 80).texture;
       pmrem.dispose();
-      t.dispose(); sph.geometry.dispose(); sph.material.dispose(); panel.geometry.dispose(); panel.material.dispose(); panel2.geometry.dispose(); panel2.material.dispose();
+      t.dispose(); sph.geometry.dispose(); sph.material.dispose();
+      disposables.forEach(function (p) { p.geometry.dispose(); p.material.dispose(); });
       return tex;
     } catch (e) { return null; }
   }
@@ -397,7 +412,17 @@
     G.state = 'loading';
     $('lobby').hidden = true; $('pauseOverlay').hidden = true; $('resultOverlay').hidden = true; $('hud').hidden = true; $('loading').hidden = false;
     $('loadingSub').textContent = Tracks.get(G.setup.trackId).name + ' · ' + Cars.get(G.setup.carId).name + ' 준비 중…';
-    setTimeout(buildRace, 40);
+    G.raceToken = (G.raceToken || 0) + 1;
+    var tk = G.raceToken, started = false;
+    function tryStart() {
+      if (started || G.state !== 'loading' || G.raceToken !== tk) return;
+      var bOK = true; try { bOK = Tracks.buildingsInfo ? Tracks.buildingsInfo().done : true; } catch (e0) {}
+      if (!Cars.modelsDone() || !bOK) { setTimeout(tryStart, 70); return; }
+      started = true; setTimeout(buildRace, 20);
+    }
+    setTimeout(tryStart, 30);
+    /* 최대 대기 4초 후에는 로드된 것만으로 시작(폴백) */
+    setTimeout(function () { if (!started && G.state === 'loading' && G.raceToken === tk) { started = true; buildRace(); } }, 4000);
   }
 
   function buildRace() {
@@ -491,6 +516,7 @@
   function createRacer(def, isPlayer, slot) {
     var spec = Cars.physicsSpec(def);
     if (isPlayer && G.setup && G.setup.manual) spec.autoTransmission = false;
+    if (G.save.settings.assist === false) { spec.esc = 0; spec.tcs = 0; }
     var veh = new P.Vehicle(spec, G.track.physicsTrack);
     var grid = G.track.grid[slot % G.track.grid.length];
     veh.reset(grid.x, grid.z, grid.yaw, grid.s);
@@ -727,7 +753,7 @@
         if (G.state === 'lobby') {
           if (tab === 'garage') renderGarage();
           else if (tab === 'track') renderTrackList();
-          else if (tab === 'settings') { renderRecords(); segSet('qualitySeg', G.save.settings.quality || 'auto'); $('motionToggle').classList.toggle('on', !!G.save.settings.motionBlur); }
+          else if (tab === 'settings') { renderRecords(); segSet('qualitySeg', G.save.settings.quality || 'auto'); $('motionToggle').classList.toggle('on', !!G.save.settings.motionBlur); var at2 = $('assistToggle'); if (at2) at2.classList.toggle('on', G.save.settings.assist !== false); }
           else if (tab === 'race') renderLobby();
         }
         $('panels').scrollTop = 0; Audio.click();
@@ -748,6 +774,7 @@
     seg('pauseQualitySeg', function (v) { G.save.settings.quality = v; saveGame(); applyQualitySetting(v); segSet('pauseQualitySeg', v); });
     $('soundToggle').addEventListener('click', function () { G.save.settings.sound = !G.save.settings.sound; saveGame(); applySoundSetting(); renderLobby(); });
     $('motionToggle').addEventListener('click', function () { G.save.settings.motionBlur = !G.save.settings.motionBlur; saveGame(); renderLobby(); });
+    var assistEl = $('assistToggle'); if (assistEl) assistEl.addEventListener('click', function () { G.save.settings.assist = (G.save.settings.assist === false); saveGame(); Audio.click(); renderLobby(); });
     $('resetSaveBtn').addEventListener('click', function () {
       if (!root.confirm || root.confirm('세이브 데이터(크레딧·해금·기록)를 모두 초기화할까요?')) {
         G.save = defaultSave(); saveGame(); renderLobby();
@@ -1000,12 +1027,22 @@
       /* 브레이크등·헤드라이트 */
       r.car.tailMat.emissiveIntensity = v.brake > 0.1 ? 2.8 : (G.track.def.sky.night ? 1.1 : 0.55);
       r.car.headMat.emissiveIntensity = G.track.def.sky.night ? 2.4 : 0.85;
-      /* 휠 인스턴스 */
+      /* 휠: GLB 분리 휠 노드는 직접 회전·조향, 절차적 차량은 공용 InstancedMesh */
+      var hideWheels = (r.isPlayer && G.camKeys[G.camMode] === 'cockpit');
+      var glbWheels = (r.car.glb && r.car.wheels && r.car.wheels.length);
+      if (glbWheels) {
+        var gwList = r.car.wheels;
+        for (var gw = 0; gw < gwList.length; gw++) {
+          var wn = gwList[gw];
+          if (wn.wheel) wn.wheel.rotation.x = v.wheelAngle;
+          if (wn.steer) wn.steer.rotation.y = v.steer;
+        }
+      }
       if (G.wheels) {
         var dummy = G.wheelDummy;
         var wl = r.car.wheelLocal, wr = r.car.wheelRadius;
         var cy = Math.cos(v.yaw), sy = Math.sin(v.yaw);
-        var hideWheels = (r.isPlayer && G.camKeys[G.camMode] === 'cockpit');
+        hideWheels = hideWheels || glbWheels;
         for (var w = 0; w < 4; w++) {
           var loc = wl[w];
           var wy = loc.y + (sus.wheel[w] || 0) * 0.35;
@@ -1305,6 +1342,9 @@
     /* 저장된 품질 설정 적용 */
     try { if (root.Mini3D && G.save.settings.quality !== 'auto') root.Mini3D.setQuality(G.save.settings.quality); } catch (e) {}
     if (root.Mini3D) { try { G.quality = root.Mini3D.getMetrics().quality; G.budget = root.Mini3D.getMetrics().budget; } catch (e) {} }
+    /* CC0 GLB 차량 모델 백그라운드 로드(실패·file:// 시 절차적 모델 자동 폴백) */
+    try { if (G.renderMode === 'webgl') Cars.loadModels(THREE, './models/cars/', function (st) { try { console.log('[racing] CC0 GLB 차량 모델', st.ok + '/' + st.total, '로드'); } catch (e) {} }); } catch (eL) {}
+    try { if (G.renderMode === 'webgl') Tracks.loadBuildings(THREE, './models/buildings/', function (st) { try { console.log('[racing] CC0 GLB 건물 모델', st.ok + '/' + st.total, '로드'); } catch (e) {} }); } catch (eB) {}
     G.rafId = requestAnimationFrame(frame);
     /* 대기 중 숨겨진 로딩 제거 */
     $('loading').hidden = true;
@@ -1338,13 +1378,14 @@
         mode: G.setup ? G.setup.mode : null, trackId: G.setup ? G.setup.trackId : null, carId: G.setup ? G.setup.carId : null,
         camMode: G.camKeys[G.camMode], camName: G.camNames[G.camMode], raceTime: G.raceTime, countdownT: G.countdownT,
         renderer: G.renderer ? { calls: G.renderer.info.render.calls, triangles: G.renderer.info.render.triangles, geometries: G.renderer.info.memory.geometries, textures: G.renderer.info.memory.textures, pixelRatio: G.renderer.getPixelRatio(), size: [G.renderer.domElement.width, G.renderer.domElement.height] } : null,
-        mini3d: m, racers: G.racers.map(function (r) {
+        mini3d: m, models: Cars.modelsInfo ? Cars.modelsInfo() : null, buildings: Tracks.buildingsInfo ? Tracks.buildingsInfo() : null,
+        racers: G.racers.map(function (r) {
           return { name: r.name, def: r.def.id, isPlayer: r.isPlayer, x: Math.round(r.veh.x * 100) / 100, z: Math.round(r.veh.z * 100) / 100, y: Math.round(r.y * 100) / 100,
             s: Math.round(r.veh.s * 10) / 10, d: Math.round(r.veh.d * 100) / 100, speedKmh: Math.round(r.veh.speedKmh * 10) / 10, gear: r.veh.gear, rpm: Math.round(r.veh.rpm),
             lap: r.lap, lapsDone: r.lapsDone, lapTimes: r.lapTimes, bestLap: r.bestLap, position: r.position, raceDist: Math.round(r.raceDist * 10) / 10,
             finished: r.finished, finishTime: r.finishTime, topSpeed: Math.round(r.topSpeed * 10) / 10, driftScore: Math.round(r.driftScore),
             slipAngle: Math.round(r.veh.slipAngle * 1000) / 1000, offRoad: r.veh.offRoad, onRoad: r.veh.onRoad, wallHit: r.veh.wallHit > 0, carHit: r.veh.carHit > 0,
-            wrongWay: r.wrongWay, hasDriver: !!r.driver };
+            wrongWay: r.wrongWay, hasDriver: !!r.driver, glb: !!r.car.glb, escActive: !!r.veh.escActive, escTorque: Math.round(r.veh.escTorque || 0), tcsCut: Math.round((r.veh.tcsCut || 0) * 100) / 100 };
         })
       };
       return info;

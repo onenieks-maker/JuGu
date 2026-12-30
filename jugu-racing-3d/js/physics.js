@@ -26,6 +26,11 @@
   var MAX_SUBSTEPS = 40;           /* 프레임당 최대 스텝(저fps에서도 실시간 유지, 스파이럴 방지 상한) */
   var RHO = 1.225;                 /* 공기 밀도 kg/m³ */
   var G = 9.81;
+  /* ── 그립·보조 튜닝 상수 (2026-12-31: "너무 잘 미끄러진다" 피드백 반영) ── */
+  var GRIP_LAT_K = 1.10;           /* 횡 타이어 그립 전역 상향(아스팔트 스포츠카 1.1~1.25 g) */
+  var TIRE_STIFF_K = 1.22;         /* Pacejka 강성 B 상향 → 피크 슬립각 축소(민감·안정된 코너링) */
+  var HB_REAR_GRIP = 0.60;         /* 핸드브레이크 시 후륜 그립 감소폭(드리프트 강도) */
+  var DRIFT_HOLD_T = 1.25;         /* 핸드브레이크 후 드리프트 유지(ESC/TCS 해제 유예) 시간 s */
 
   function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
   function lerp(a, b, t) { return a + (b - a) * t; }
@@ -153,6 +158,7 @@
     this.normalLoad = 0;
     this.latGripG = 0;
     this.tcsCut = 0;
+    this.driftLatch = 0; this.escTorque = 0; this.escActive = false; this.escCut = 0;
     this.frozen = false;
     this.airborne = false;
     this.lastWallNormal = { x: 0, z: 0 };
@@ -170,6 +176,7 @@
     this.sus.heave = 0; this.sus.heaveV = 0; this.sus.wheel = [0, 0, 0, 0];
     this.slipF = 0; this.slipR = 0; this.slipAngle = 0; this.skid = 0; this.wheelSpin = 0;
     this.distance = 0; this.wallHit = 0; this.carHit = 0; this.reverseTimer = 0;
+    this.tcsCut = 0; this.driftLatch = 0; this.escTorque = 0; this.escActive = false; this.escCut = 0;
     this.revUsed = false; this.revArm = true; this.downforce = 0; this.normalLoad = 0;
     this.s = s || 0; this.d = 0; this.trackIdx = -1;
     if (this.track) {
@@ -319,11 +326,20 @@
     var drivetrainEff = sp.drivetrainEff || 0.9;
     var Fdrive = (torque * gr * sp.finalDrive * drivetrainEff) / this.wheelR;   /* gr<0: 후진 → 음수 */
     if (this.gear < 0) Fdrive = -(torque * Math.abs(gr) * sp.finalDrive * drivetrainEff) / this.wheelR;
-    /* 트랙션 컨트롤(선택): 휠스핀이 발생하면 다음 스텝에서 구동력을 부드럽게 줄인다 */
+    /* 주행 보조 권한: 핸드브레이크/드리프트 중에는 ESC·TCS를 풀어 드리프트를 허용한다.
+       핸드브레이크를 놓아도 DRIFT_HOLD_T 동안 유예 → 스로틀로 드리프트 유지 가능 */
+    var hb = this.handbrake;
+    if (hb > 0.25) this.driftLatch = DRIFT_HOLD_T;
+    else if (this.driftLatch > 0) this.driftLatch = Math.max(0, this.driftLatch - dt);
+    var driftHold = clamp(this.driftLatch / DRIFT_HOLD_T, 0, 1);
     var tcs = sp.tcs || 0;
-    if (tcs > 0) {
-      if (this.tcsCut > 0) Fdrive *= (1 - this.tcsCut * tcs);
+    var tcsAuth = tcs * (1 - clamp(hb * 2.0, 0, 1)) * (1 - 0.9 * driftHold);
+    /* 트랙션 컨트롤(기본 ON): 휠스핀이 발생하면 다음 스텝에서 구동력을 부드럽게 줄인다 */
+    if (tcsAuth > 0.01) {
+      if (this.tcsCut > 0) Fdrive *= (1 - this.tcsCut * tcsAuth);
     }
+    /* ESC 선행 구동력 컷(오버스티어 감지 시 엔진 토크 저감 — 전 스텝에서 계산된 escCut) */
+    if (this.escCut > 0.01) Fdrive *= (1 - 0.85 * this.escCut);
     /* 엔진 브레이크: 진행 반대 */
     if (Math.abs(this.vx) > 0.2) Fdrive -= sgn(this.vx) * engBrake * Math.abs(gr) * sp.finalDrive / this.wheelR;
 
@@ -354,9 +370,9 @@
     else { Fdf = 0; Fdr = Fdrive; }
 
     /* 핸드브레이크: 뒷바퀴 잠금(강한 제동 + 슬라이드 그립) */
-    var hb = this.handbrake;
     Fbr += hb * (sp.handbrakeForce || this.mass * 9);
-    var rearGripMul = 1 - 0.45 * hb;
+    /* 핸드브레이크 순간엔 큰 그립 감소, 놓은 뒤 driftHold 유예 동안도 후륜 그립을 낮춰 파워 슬라이드 유지 */
+    var rearGripMul = (1 - HB_REAR_GRIP * hb) * (1 - 0.34 * driftHold);
 
     /* ── 5·6·7. 슬립각·횡력 (Pacejka) ────────────────────────────────── */
     var spd = Math.sqrt(this.vx * this.vx + this.vy * this.vy);
@@ -370,7 +386,7 @@
     this.slipAngle = spd > 2 ? Math.atan2(Math.abs(this.vy), Math.max(0.5, Math.abs(this.vx))) : 0;
 
     var tire = sp.tire || {};
-    var B = tire.B || 10.5, C = tire.C || 1.48, grip = tire.grip || 1.0;
+    var B = (tire.B || 10.5) * TIRE_STIFF_K, C = tire.C || 1.48, grip = (tire.grip || 1.0) * GRIP_LAT_K;
     var muF = mu * grip * (sp.muF || 1.0);
     var muR = mu * grip * (sp.muR || 1.0) * rearGripMul;
     var peakF = muF * Fzf, peakR = muR * Fzr;
@@ -393,8 +409,8 @@
     var spinF = Math.max(0, Math.abs(FxfReq) - maxFxf);
     var spinR = Math.max(0, Math.abs(FxrReq) - maxFxr);
     this.wheelSpin = clamp((spinF + spinR) / (W * 0.35), 0, 1);
-    if (tcs > 0 && this.handbrake < 0.2) {
-      if (this.wheelSpin > 0.22) this.tcsCut = Math.min(1, this.tcsCut + dt * 7);
+    if (tcsAuth > 0.05) {
+      if (this.wheelSpin > 0.24) this.tcsCut = Math.min(1, this.tcsCut + dt * 6);
       else this.tcsCut = Math.max(0, this.tcsCut - dt * 5);
     } else this.tcsCut = Math.max(0, this.tcsCut - dt * 6);
     var Fxf = clamp(FxfReq, -maxFxf, maxFxf);
@@ -421,8 +437,39 @@
       gradeF = -W * Math.sin(this.track.samples[this.trackIdx].slope);
     }
 
-    /* 합력(로컬) */
-    var Fx = Fxf + Fxr + FdragX + FdragY * 0 + gradeF;
+    /* ── 13. ESC(자세 제어) — 요레이트·차체 슬립각을 목표 상태로 되돌리는 요 모멘트 ──
+       드라이버가 원하는 요레이트(자전거 모델, 타이어 한계로 클램프)와 실제 요레이트/슬립각의
+       오차에 비례한 보정 모멘트를 생성한다(개별 브레이크 차동 ≈ 요 모멘트). 기본 ON.
+       핸드브레이크·드리프트 유지 구간에서는 해제되어 드리프트가 자연스럽게 터진다. */
+    var escSpec = sp.esc == null ? 1.0 : sp.esc;
+    var escAuth = escSpec * (1 - clamp(hb * 1.6, 0, 1)) * (1 - driftHold);
+    var mEsc = 0, escAct = 0, escMax = 0;
+    var vxAbs = Math.abs(this.vx);
+    this.escActive = false;
+    if (escAuth > 0.02 && vxAbs > 3.5) {
+      var kinOmega = this.vx * Math.tan(this.steer) / (this.L + 0.0014 * this.vx * this.vx);
+      var limOmega = mu * G * 0.94 / Math.max(4, vxAbs);
+      var omegaRef = clamp(kinOmega, -limOmega, limOmega);
+      var vSafe = Math.max(1.5, vxAbs);
+      var beta = Math.atan2(this.vy, vSafe);
+      var betaRef = -Math.atan2(this.b * omegaRef, vSafe);
+      var eYaw = this.omega - omegaRef; if (Math.abs(eYaw) < 0.035) eYaw = 0;
+      var eBeta = beta - betaRef; if (Math.abs(eBeta) < 0.018) eBeta = 0;
+      escMax = 0.85 * mu * this.mass * G * (this.trackWidth * 0.5);
+      /* 비선형 게인 스케줄: 슬립 오차가 커질수록 강하게 개입(상시 미세 개입은 억제) */
+      var gBeta = 30 * (1 + 1.5 * clamp((Math.abs(eBeta) - 0.05) / 0.15, 0, 1));
+      var rawEsc = -(this.Izz * 9.0 * eYaw) + (this.Izz * gBeta * eBeta);
+      /* 오버스티어 제어(-)는 강하게, 언더스티어 보조(+)는 약하게 */
+      mEsc = clamp(rawEsc, -escMax, escMax * 0.30) * escAuth;
+      escAct = Math.abs(mEsc) / (escMax || 1);
+      this.escActive = Math.abs(mEsc) > escMax * 0.05;
+      this.escCut = escAuth * clamp((Math.abs(eBeta) - 0.05) / 0.12, 0, 1);
+    } else this.escCut = 0;
+    this.escTorque = mEsc;
+
+    /* 합력(로컬) — ESC 작동 시 미세 제동 저항(개별 브레이크 소모) */
+    var escDrag = escAct > 0.02 ? sgn(this.vx) * escAct * this.mass * G * 0.12 * clamp(vxAbs / 10, 0, 1) : 0;
+    var Fx = Fxf + Fxr + FdragX + FdragY * 0 + gradeF - escDrag;
     var Fy = Fyf + Fyr + FdragY;
 
     /* ── 9. 서스펜션 피치·롤·범프 (스프링-댐퍼) ──────────────────────── */
@@ -458,7 +505,7 @@
     /* ── 3·6·7. 병진·회전 운동방정식 ─────────────────────────────────── */
     var vxNew = this.vx + (ax + this.omega * this.vy) * dt;
     var vyNew = this.vy + (ay - this.omega * this.vx) * dt;
-    var torqueY = this.a * Fyf - this.b * Fyr;   /* 전륜 횡력 → +X 방향 요 */
+    var torqueY = this.a * Fyf - this.b * Fyr + mEsc;   /* 전륜 횡력 → +X 방향 요 + ESC 보정 */
     /* 요 감쇠(타이어 정렬 토크 근사) */
     torqueY -= this.omega * (sp.yawDamping || 520);
     var omegaNew = this.omega + (torqueY / this.Izz) * dt;
@@ -482,11 +529,13 @@
     this.vx = vxNew; this.vy = vyNew; this.omega = omegaNew;
 
     /* ── 4. 조향각(속도 감응 + 조향 속도 제한) ───────────────────────── */
+    /* 고속일수록 최대 조향각을 비선형으로 크게 줄이고(휙 돌아감 방지), 조향 속도도 완만하게 */
     var steerMax = sp.steeringMax || 0.55;
     var speedFactor = sp.steerSpeedFactor == null ? 0.55 : sp.steerSpeedFactor;
-    var maxDelta = steerMax * (1 - speedFactor * clamp(spd / (sp.steerSpeedRef || 68), 0, 1));
+    var atten = 1 / (1 + (speedFactor / 0.55) * 1.15 * Math.pow(Math.abs(spd) / 26, 1.75));
+    var maxDelta = steerMax * atten;
     var targetDelta = this.steerInput * maxDelta;
-    var rate = sp.steerRate || 3.0;
+    var rate = (sp.steerRate || 3.0) * (0.32 + 0.68 / (1 + Math.pow(spd / 28, 2)));
     var diff = targetDelta - this.steer;
     var maxStep = rate * dt * (Math.abs(targetDelta) < Math.abs(this.steer) ? 1.9 : 1.0);
     this.steer += clamp(diff, -maxStep, maxStep);

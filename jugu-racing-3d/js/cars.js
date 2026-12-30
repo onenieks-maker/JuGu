@@ -7,6 +7,9 @@
    · 브레이크등(제동 시 emissive 강조)·헤드라이트(점등) 재질 반환
    · 색상 커스터마이징: bodyMat.color
    · THREE.LOD(근거리 4메시 / 원거리 단일 메시)
+   · 2026-12-31: CC0 GLB 실제 차량 모델(models/cars/*.glb, 12종) — 로컬 GLTFLoader 로 비동기 로드,
+     파트별(페인트·스모크 글래스·카본 트림·타이어·브러시드 휠·레드 캘리퍼) MeshPhysicalMaterial 업그레이드,
+     휠 노드 회전·조향(드라이버블 GLB / 분리 휠 GLB). 로드 실패·file:// CORS 시 절차적 PBR 모델로 자동 폴백.
    ══════════════════════════════════════════════════════════════════════════ */
 (function (root, factory) {
   var api = factory();
@@ -52,7 +55,7 @@
       maxBrakeForce: 19500, brakeBias: 0.64, handbrakeForce: 12000, cd: 0.31, area: 2.0, cla: 1.1,
       tire: { B: 10.6, C: 1.5, grip: 1.1 }, steeringMax: 0.52, steerRate: 3.1, steerSpeedFactor: 0.56,
       drivetrainEff: 0.9, rollingResistance: 0.013, tcs: 0.55, engineBrake: 30,
-      colors: ['#ff5722', '#ffc107', '#d50000', '#00bcd4', '#1a1a1a'],
+      colors: ['#c1121f', '#ffc107', '#d50000', '#00bcd4', '#1a1a1a'],
       dims: { len: 4.60, wid: 2.02, hei: 1.16, belt: 0.68, hoodH: 0.56, roofStart: -0.50, roofEnd: 0.12, spoiler: 0.75, wheelR: 0.35 }
     },
     {
@@ -64,7 +67,7 @@
       maxBrakeForce: 23000, brakeBias: 0.65, handbrakeForce: 13000, cd: 0.30, area: 2.05, cla: 1.6,
       tire: { B: 10.8, C: 1.5, grip: 1.14 }, awdSplit: 0.36, steeringMax: 0.52, steerRate: 3.3, steerSpeedFactor: 0.58,
       drivetrainEff: 0.9, rollingResistance: 0.013, tcs: 0.7, engineBrake: 34,
-      colors: ['#7c4dff', '#00e5ff', '#ff1744', '#ffd600', '#263238'],
+      colors: ['#a8101a', '#20242c', '#00e5ff', '#ffd600', '#7c4dff'],
       dims: { len: 4.72, wid: 2.06, hei: 1.10, belt: 0.64, hoodH: 0.50, roofStart: -0.48, roofEnd: 0.10, spoiler: 0.95, wheelR: 0.35 }
     },
     {
@@ -123,8 +126,8 @@
       idleRpm: 950, redlineRpm: 7800, shiftUpRpm: 7700, shiftDownRpm: 2200, shiftTime: 0.18,
       maxBrakeForce: 16000, brakeBias: 0.6, handbrakeForce: 15000, cd: 0.33, area: 1.98, cla: 0.5,
       tire: { B: 10.0, C: 1.44, grip: 1.04 }, muR: 0.94, steeringMax: 0.66, steerRate: 3.8, steerSpeedFactor: 0.5,
-      drivetrainEff: 0.9, rollingResistance: 0.015, tcs: 0.1, engineBrake: 24,
-      colors: ['#e91e63', '#ff9800', '#00b8d4', '#111111', '#ffea00'],
+      drivetrainEff: 0.9, rollingResistance: 0.015, tcs: 0.1, engineBrake: 24, esc: 0.72,
+      colors: ['#b5121b', '#ff9800', '#00b8d4', '#111111', '#ffea00'],
       dims: { len: 4.45, wid: 1.88, hei: 1.26, belt: 0.74, hoodH: 0.68, roofStart: -0.55, roofEnd: 0.18, spoiler: 0.9, wheelR: 0.34 }
     },
     {
@@ -237,7 +240,196 @@
   }
   function box(THREE, w, h, l) { return new THREE.BoxGeometry(w, h, l); }
 
+  /* ══════════════════════════════════════════════════════════════════════
+     CC0 GLB 차량 모델 (models/cars/<id>.glb) — 비동기 로드 + 재질 업그레이드
+     ══════════════════════════════════════════════════════════════════════ */
+  var MODELS = {};                 /* carId → { scene, len, wheelR, scale, wheels[], mats, meta } */
+  var MODEL_STATE = { total: 0, settled: 0, ok: 0, fail: 0, done: false, loading: false, callbacks: [] };
+
+  function modelsDone() { return MODEL_STATE.done; }
+  function modelsInfo() { return { total: MODEL_STATE.total, ok: MODEL_STATE.ok, fail: MODEL_STATE.fail, done: MODEL_STATE.done, ids: Object.keys(MODELS) }; }
+  function whenModelsReady(cb, timeoutMs) {
+    if (MODEL_STATE.done || !MODEL_STATE.loading) { try { cb(); } catch (e) {} return; }
+    var called = false;
+    function once() { if (called) return; called = true; try { cb(); } catch (e) {} }
+    MODEL_STATE.callbacks.push(once);
+    setTimeout(function () { if (!called) { MODEL_STATE.done = true; once(); } }, timeoutMs || 5000);
+  }
+
+  /* 파트별 재질 업그레이드(공용) — 참고: 맥라렌 P1 GTR 스타일 딥 메탈릭 레드 + 카본 + 스모크 글래스 */
+  function upgradeTemplateMaterials(THREE, root) {
+    var baseTex = null, normalTex = null;
+    root.traverse(function (o) {
+      if (o.isMesh && o.material) {
+        if (o.material.name === 'paint' || o.material.name === 'trim') {
+          if (o.material.map) baseTex = o.material.map;
+          if (o.material.normalMap) normalTex = o.material.normalMap;
+        }
+      }
+    });
+    function findMat(name) { var r = null; root.traverse(function (o) { if (o.isMesh && o.material && o.material.name === name) r = o.material; }); return r; }
+    var srcPaint = findMat('paint'), srcTrim = findMat('trim'), srcGlass = findMat('glass');
+    if (srcPaint && srcPaint.map) baseTex = srcPaint.map;
+    if (srcPaint && srcPaint.normalMap) normalTex = srcPaint.normalMap;
+    if (!baseTex && srcTrim) baseTex = srcTrim.map;
+    if (!normalTex && srcTrim) normalTex = srcTrim.normalMap;
+
+    var paintProto = new THREE.MeshPhysicalMaterial({
+      color: 0xffffff, map: baseTex || null, normalMap: normalTex || null,
+      metalness: 0.82, roughness: 0.20, clearcoat: 1.0, clearcoatRoughness: 0.08,
+      envMapIntensity: 1.85, reflectivity: 1.0
+    });
+    paintProto.name = 'paint';
+    if (normalTex) { paintProto.normalScale = new THREE.Vector2(0.85, 0.85); }
+    var glassMat = new THREE.MeshPhysicalMaterial({
+      color: 0x05070b, metalness: 0.88, roughness: 0.05, clearcoat: 1.0, clearcoatRoughness: 0.03,
+      envMapIntensity: 2.3, transparent: false
+    });
+    glassMat.name = 'glass';
+    /* 트림 = 노출 카본 파이버/새틴 블랙 (페인트 텍셀을 중립화한 공용 아틀라스의 흰 번짐을 피하려 단색+노멀) */
+    var trimMat = new THREE.MeshStandardMaterial({
+      color: 0x0d0f12, metalness: 0.5, roughness: 0.32, envMapIntensity: 1.25, normalMap: normalTex || null
+    });
+    trimMat.name = 'trim';
+    if (normalTex) trimMat.normalScale = new THREE.Vector2(0.8, 0.8);
+    var tireMat = new THREE.MeshStandardMaterial({ color: 0x0b0b0d, metalness: 0.0, roughness: 0.90, envMapIntensity: 0.7 });
+    tireMat.name = 'tire';
+    var rimMat = new THREE.MeshPhysicalMaterial({ color: 0xcfd4dc, metalness: 0.95, roughness: 0.26, clearcoat: 0.5, clearcoatRoughness: 0.18, envMapIntensity: 1.7 });
+    rimMat.name = 'rim';
+    var caliperMat = new THREE.MeshPhysicalMaterial({ color: 0xd0141c, metalness: 0.5, roughness: 0.34, clearcoat: 0.9, clearcoatRoughness: 0.12, envMapIntensity: 1.3, emissive: 0x2a0000, emissiveIntensity: 0.35 });
+    caliperMat.name = 'caliper';
+    var MAP = { paint: paintProto, glass: glassMat, trim: trimMat, tire: tireMat, rim: rimMat, caliper: caliperMat };
+    var disposed = {};
+    root.traverse(function (o) {
+      if (o.isMesh && o.material && o.material.name && MAP[o.material.name]) {
+        var old = o.material;
+        o.material = MAP[o.material.name];
+        if (!disposed[old.uuid]) { disposed[old.uuid] = true; try { old.dispose(); } catch (e) {} }
+        o.castShadow = true; o.receiveShadow = false;
+        o.frustumCulled = true;
+      }
+    });
+    return { paint: paintProto, glass: glassMat, trim: trimMat, tire: tireMat, rim: rimMat, caliper: caliperMat };
+  }
+
+  function prepareTemplate(THREE, def, gltf) {
+    var scene = gltf.scene || (gltf.scenes && gltf.scenes[0]);
+    if (!scene) throw new Error('empty gltf');
+    scene.updateMatrixWorld(true);
+    var box = new THREE.Box3().setFromObject(scene);
+    var size = new THREE.Vector3(); box.getSize(size); var ctr = new THREE.Vector3(); box.getCenter(ctr);
+    if (!(size.z > 0.01)) throw new Error('bad gltf size');
+    var mats = upgradeTemplateMaterials(THREE, scene);
+    var scale = def.dims.len / size.z;
+    var wheelR = 0.34;
+    var wheels = [];
+    var names = ['FrontLeft', 'FrontRight', 'RearLeft', 'RearRight'];
+    for (var i = 0; i < 4; i++) {
+      var nm = names[i];
+      var steerN = scene.getObjectByName(nm + 'Steer') || null;
+      var wheelN = scene.getObjectByName(nm + 'Wheel') || null;
+      if (!wheelN) continue;
+      var wb = new THREE.Box3().setFromObject(wheelN);
+      var ws = new THREE.Vector3(); wb.getSize(ws);
+      var rW = Math.max(ws.y, ws.z) * 0.5;
+      if (rW > wheelR * 0.6 && rW < wheelR * 1.8) wheelR = (i === 0 ? rW : (wheelR + rW) / 2);
+      wheels.push({ name: nm, steer: steerN, wheel: wheelN, front: i < 2, left: i % 2 === 0 });
+    }
+    var meta = { scene: scene, len: size.z, wid: size.x, hei: size.y, ctr: ctr, box: box, scale: scale, wheelR: wheelR, wheels: wheels, mats: mats };
+    scene.traverse(function (o) { if (o.isMesh) { o.castShadow = true; } });
+    return meta;
+  }
+
+  function loadModels(THREE, basePath, onSettled) {
+    if (MODEL_STATE.loading || MODEL_STATE.done) return;
+    if (!THREE || !THREE.GLTFLoader) { MODEL_STATE.done = true; return; }
+    MODEL_STATE.loading = true; MODEL_STATE.total = DEFS.length; MODEL_STATE.settled = 0; MODEL_STATE.ok = 0; MODEL_STATE.fail = 0;
+    if (typeof location !== 'undefined' && location.protocol === 'file:') {
+      /* file:// 에서는 fetch CORS 제한 → 절차적 모델 유지(폴백) */
+      MODEL_STATE.done = true; MODEL_STATE.loading = false;
+      try { if (onSettled) onSettled(MODEL_STATE); } catch (e) {}
+      return;
+    }
+    function settle() {
+      MODEL_STATE.settled++;
+      if (MODEL_STATE.settled >= MODEL_STATE.total) {
+        MODEL_STATE.done = true; MODEL_STATE.loading = false;
+        var cbs = MODEL_STATE.callbacks.splice(0); cbs.forEach(function (f) { try { f(); } catch (e) {} });
+        try { if (onSettled) onSettled(MODEL_STATE); } catch (e) {}
+      }
+    }
+    DEFS.forEach(function (def) {
+      var loader = new THREE.GLTFLoader();
+      loader.load(basePath + def.id + '.glb', function (gltf) {
+        try { MODELS[def.id] = prepareTemplate(THREE, def, gltf); MODEL_STATE.ok++; }
+        catch (e) { MODEL_STATE.fail++; try { console.warn('[cars] GLB 준비 실패', def.id, e && e.message); } catch (e2) {} }
+        settle();
+      }, undefined, function () { MODEL_STATE.fail++; settle(); });
+    });
+  }
+
+  /* GLB 차량 인스턴스 생성 — 반환 인터페이스는 절차적 buildCar 와 동일(+ glb/wheels) */
+  function buildCarGLB(THREE, def, colorHex, tpl) {
+    var d = def.dims;
+    var group = new THREE.Group(); group.name = 'car-' + def.id;
+    var root = tpl.scene.clone(true);
+    root.scale.setScalar(tpl.scale);
+    root.position.set(-tpl.ctr.x * tpl.scale, -tpl.box.min.y * tpl.scale, -tpl.ctr.z * tpl.scale);
+    group.add(root);
+    /* 이 차량 전용 페인트 재질(리버리 색) */
+    var bodyMat = tpl.mats.paint.clone();
+    bodyMat.color.set(colorHex || def.colors[0]);
+    var matMap = { paint: bodyMat, glass: tpl.mats.glass, trim: tpl.mats.trim, tire: tpl.mats.tire, rim: tpl.mats.rim, caliper: tpl.mats.caliper };
+    root.traverse(function (o) {
+      if (o.isMesh) {
+        var nm = o.material && o.material.name;
+        if (nm && matMap[nm]) o.material = matMap[nm];
+        o.castShadow = true; o.receiveShadow = false;
+      }
+    });
+    /* 브레이크등·헤드라이트 (발광 스트립) */
+    var tailMat = new THREE.MeshStandardMaterial({ color: 0x330000, emissive: 0xff1b1b, emissiveIntensity: 0.65, roughness: 0.4, toneMapped: false });
+    var headMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff1c9, emissiveIntensity: 0.75, roughness: 0.3, toneMapped: false });
+    var tail = new THREE.Mesh(new THREE.BoxGeometry(d.wid * 0.50, 0.035, 0.03), tailMat);
+    tail.position.set(0, d.belt * 0.84, -d.len * 0.492); group.add(tail);
+    var head = new THREE.Mesh(new THREE.BoxGeometry(d.wid * 0.34, 0.028, 0.03), headMat);
+    head.position.set(0, d.hoodH * 0.74, d.len * 0.492); group.add(head);
+
+    /* 휠 노드(복제본에서 이름으로 재탐색) */
+    var wheels = [];
+    for (var i = 0; i < tpl.wheels.length; i++) {
+      var tw = tpl.wheels[i];
+      var wheelN = root.getObjectByName(tw.name + 'Wheel');
+      if (!wheelN) continue;
+      var steerN = tw.steer ? root.getObjectByName(tw.name + 'Steer') : null;
+      wheels.push({ name: tw.name, wheel: wheelN, steer: steerN, front: tw.front, left: tw.left });
+    }
+    var wb = def.cgFront + def.cgRear;
+    var wx = def.trackWidth ? def.trackWidth / 2 : d.wid / 2 - 0.085;
+    var frontZ = def.cgFront, rearZ = -def.cgRear;
+    var wr = def.wheelRadius || d.wheelR;
+    var wheelLocal = [
+      { x: wx, y: wr, z: frontZ, steer: true, front: true },
+      { x: -wx, y: wr, z: frontZ, steer: true, front: true },
+      { x: wx, y: wr, z: rearZ, steer: false, front: false },
+      { x: -wx, y: wr, z: rearZ, steer: false, front: false }
+    ];
+    var farMat = new THREE.MeshStandardMaterial({ color: colorHex || def.colors[0], metalness: 0.5, roughness: 0.35 });
+    var far = new THREE.Mesh(new THREE.BoxGeometry(d.wid, d.hei * 0.82, d.len), farMat);
+    far.position.y = d.hei * 0.45;
+    var lod = new THREE.LOD();
+    lod.addLevel(group, 0); lod.addLevel(far, 85);
+    return {
+      lod: lod, group: group, bodyMat: bodyMat, farMat: farMat, glassMat: tpl.mats.glass,
+      tailMat: tailMat, headMat: headMat, dims: d, wheelLocal: wheelLocal,
+      wheelRadius: tpl.wheelR * tpl.scale, wheelBase: wb,
+      glb: true, wheels: wheels, meshRoot: root
+    };
+  }
+
   function buildCar(THREE, def, colorHex) {
+    var tpl = MODELS[def.id];
+    if (tpl) { try { return buildCarGLB(THREE, def, colorHex, tpl); } catch (e) { try { console.warn('[cars] GLB 인스턴스 실패 → 절차적 폴백', def.id, e && e.message); } catch (e2) {} } }
     var d = def.dims;
     var group = new THREE.Group();
     group.name = 'car-' + def.id;
@@ -317,6 +509,14 @@
   /* LOD 자원 해제 */
   function disposeCar(car) {
     if (!car) return;
+    if (car.glb) {
+      try { car.bodyMat && car.bodyMat.dispose(); } catch (e) {}
+      try { car.farMat && car.farMat.dispose(); } catch (e) {}
+      try { car.tailMat && car.tailMat.dispose(); } catch (e) {}
+      try { car.headMat && car.headMat.dispose(); } catch (e) {}
+      try { car.lod.traverse(function (o) { if (o.isMesh && o.material === car.farMat && o.geometry) o.geometry.dispose(); }); } catch (e2) {}
+      return;
+    }
     car.lod.traverse(function (o) {
       if (o.isMesh) {
         /* 지오메트리는 차량 id 캐시 공용이므로 dispose 하지 않음(재사용) */
@@ -332,5 +532,6 @@
     _geoCache = {};
   }
 
-  return { DEFS: DEFS, get: get, physicsSpec: physicsSpec, buildCar: buildCar, disposeCar: disposeCar, clearGeoCache: clearGeoCache };
+  return { DEFS: DEFS, get: get, physicsSpec: physicsSpec, buildCar: buildCar, disposeCar: disposeCar, clearGeoCache: clearGeoCache,
+    loadModels: loadModels, modelsDone: modelsDone, modelsInfo: modelsInfo, whenModelsReady: whenModelsReady };
 });

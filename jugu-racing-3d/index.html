@@ -151,6 +151,10 @@
           <button class="toggle on" id="motionToggle" type="button" aria-label="모션 블러"></button>
         </div>
         <div class="opt-row">
+          <div><div class="ol">주행 보조 (ESC · TCS)</div><div class="os">자세제어·트랙션 컨트롤 기본 ON — 핸드브레이크(Space)로 드리프트</div></div>
+          <button class="toggle on" id="assistToggle" type="button" aria-label="주행 보조 ESC TCS"></button>
+        </div>
+        <div class="opt-row">
           <div><div class="ol">속도계 · HUD</div><div class="os">속도·RPM·미니맵·랩타임 항상 표시</div></div>
           <span class="os">ON</span>
         </div>
@@ -213,6 +217,7 @@
 </div>
 
 <script src="./vendor/three.min.js"></script>
+<script src="./vendor/gltfloader.js"></script>
 <script src="./vendor/mini3d-runtime.js"></script>
 <script src="./js/physics.js"></script>
 <script src="./js/cars.js"></script>

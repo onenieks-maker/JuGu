@@ -5,6 +5,8 @@
    · 도로 충돌 판정 = samples[](중심선·접선·법선·반폭·숄더·마찰계수·구배) — 시각 메시와 무관
    · 시각: 도로 리본(캔버스 텍스처)·연석·가드레일·체커 시작선·지형(높이 보간)·
             하늘 돔·구름(InstancedMesh)·트리/건물/네온/바위/건초(InstancedMesh)
+   · 2026-12-31: 도심·야간 트랙 근경 건물을 CC0 GLB(models/buildings/*.glb) 실제 입면 모델로 교체
+     (원경 스카이라인은 기존 InstancedMesh 박스 유지), 도로·연석·하늘 텍스처 고해상도 보강
    · 레이싱 라인·코너 한계속도(레이싱 profile)를 샘플별로 미리 계산 → AI 가 소비
    ══════════════════════════════════════════════════════════════════════════ */
 (function (root, factory) {
@@ -82,37 +84,75 @@
 
   function makeRoadTexture(THREE, def) {
     var dirt = def.env === 'rally';
-    return canvasTex(THREE, 128, 256, function (ctx, w, h) {
+    var wet = def.env === 'neon';
+    return canvasTex(THREE, 256, 512, function (ctx, w, h) {
       ctx.fillStyle = def.road.base; ctx.fillRect(0, 0, w, h);
-      /* 노면 노이즈 */
       var seed = 7;
       function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
-      for (var i = 0; i < (dirt ? 2600 : 1300); i++) {
-        var x = rnd() * w, y = rnd() * h, r = rnd() * (dirt ? 3.2 : 1.8) + 0.4;
-        var a = rnd() * (dirt ? 0.22 : 0.12);
-        ctx.fillStyle = rnd() > 0.5 ? 'rgba(255,255,255,' + a + ')' : 'rgba(0,0,0,' + a * 1.4 + ')';
+      /* 아스팔트 골재(다중 스케일 노이즈) */
+      var n = dirt ? 9000 : 7200;
+      for (var i = 0; i < n; i++) {
+        var x = rnd() * w, y = rnd() * h, r = rnd() * (dirt ? 2.6 : 1.5) + 0.35;
+        var a = rnd() * (dirt ? 0.20 : 0.10);
+        ctx.fillStyle = rnd() > 0.5 ? 'rgba(255,255,255,' + a + ')' : 'rgba(0,0,0,' + a * 1.5 + ')';
         ctx.fillRect(x, y, r, r);
+      }
+      /* 미세 균열/패치(저대비) */
+      for (var p = 0; p < 8; p++) {
+        ctx.strokeStyle = 'rgba(0,0,0,' + (0.06 + rnd() * 0.06) + ')'; ctx.lineWidth = 0.6 + rnd() * 1.2;
+        ctx.beginPath(); var px = rnd() * w, py = rnd() * h; ctx.moveTo(px, py);
+        for (var q = 0; q < 4; q++) { px += (rnd() - 0.5) * 44; py += 18 + rnd() * 30; ctx.lineTo(px, py); }
+        ctx.stroke();
+      }
+      /* 종방향 타이어 라인(차로별 미세한 광택·마모 차이) */
+      var g1 = ctx.createLinearGradient(0, 0, w, 0);
+      var dk = dirt ? 0.10 : (wet ? 0.22 : 0.10);
+      g1.addColorStop(0.00, 'rgba(0,0,0,0)'); g1.addColorStop(0.22, 'rgba(0,0,0,' + dk + ')'); g1.addColorStop(0.30, 'rgba(0,0,0,0)');
+      g1.addColorStop(0.50, 'rgba(255,255,255,' + dk * 0.45 + ')'); g1.addColorStop(0.70, 'rgba(0,0,0,0)');
+      g1.addColorStop(0.78, 'rgba(0,0,0,' + dk + ')'); g1.addColorStop(0.90, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g1; ctx.fillRect(0, 0, w, h);
+      if (wet) {
+        /* 젖은 노면 하이라이트 스트릭 */
+        for (var ws = 0; ws < 46; ws++) {
+          var wx = rnd() * w, wy = rnd() * h, wl = 30 + rnd() * 120;
+          var gg = ctx.createLinearGradient(0, wy, 0, wy + wl);
+          gg.addColorStop(0, 'rgba(160,200,255,0)'); gg.addColorStop(0.5, 'rgba(170,210,255,' + (0.05 + rnd() * 0.08) + ')'); gg.addColorStop(1, 'rgba(160,200,255,0)');
+          ctx.fillStyle = gg; ctx.fillRect(wx, wy, 1.5 + rnd() * 2.5, wl);
+        }
       }
       if (dirt) {
         /* 타이어 자국(차선) */
-        ctx.fillStyle = 'rgba(40,26,14,0.28)';
-        ctx.fillRect(w * 0.24, 0, w * 0.09, h); ctx.fillRect(w * 0.67, 0, w * 0.09, h);
-        ctx.fillStyle = 'rgba(255,240,210,0.25)';
-        ctx.fillRect(w * 0.47, 0, w * 0.06, h);
+        ctx.fillStyle = 'rgba(40,26,14,0.30)';
+        ctx.fillRect(w * 0.24, 0, w * 0.10, h); ctx.fillRect(w * 0.66, 0, w * 0.10, h);
+        ctx.fillStyle = 'rgba(255,240,210,0.22)';
+        ctx.fillRect(w * 0.475, 0, w * 0.05, h);
       } else {
-        /* 가장자리 실선 */
+        /* 가장자리 실선(페인트 마모 표현) */
         ctx.fillStyle = def.road.line;
         ctx.fillRect(w * 0.035, 0, w * 0.035, h); ctx.fillRect(w * 0.93, 0, w * 0.035, h);
+        for (var m = 0; m < 260; m++) {
+          ctx.fillStyle = 'rgba(0,0,0,' + (0.10 + rnd() * 0.2) + ')';
+          var mx = (rnd() < 0.5 ? w * 0.035 : w * 0.93) + rnd() * w * 0.035;
+          ctx.fillRect(mx, rnd() * h, 1 + rnd() * 2, 1 + rnd() * 3);
+        }
         /* 중앙 점선 */
         ctx.fillStyle = def.road.center;
-        ctx.fillRect(w * 0.478, 0, w * 0.044, h * 0.55);
+        ctx.fillRect(w * 0.478, w * 0.05, w * 0.044, h * 0.50);
+        /* 점선 끝 하이라이트 */
+        ctx.fillStyle = 'rgba(255,255,255,0.10)'; ctx.fillRect(w * 0.49, w * 0.05, w * 0.02, h * 0.5);
       }
-    });
+    }, { aniso: 8 });
   }
   function makeCurbTexture(THREE) {
-    return canvasTex(THREE, 16, 64, function (ctx, w, h) {
+    return canvasTex(THREE, 32, 128, function (ctx, w, h) {
       ctx.fillStyle = '#e63329'; ctx.fillRect(0, 0, w, h / 2);
       ctx.fillStyle = '#f4f4f4'; ctx.fillRect(0, h / 2, w, h / 2);
+      /* 입체감 있는 셰이딩 + 미세 오염 */
+      var g = ctx.createLinearGradient(0, 0, w, 0);
+      g.addColorStop(0, 'rgba(0,0,0,0.28)'); g.addColorStop(0.35, 'rgba(255,255,255,0.16)'); g.addColorStop(1, 'rgba(0,0,0,0.30)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+      var seed = 3; function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+      for (var i = 0; i < 260; i++) { ctx.fillStyle = 'rgba(20,20,20,' + rnd() * 0.16 + ')'; ctx.fillRect(rnd() * w, rnd() * h, 1 + rnd() * 2, 1 + rnd() * 2); }
     });
   }
   function makeCheckerTexture(THREE) {
@@ -125,10 +165,16 @@
     });
   }
   function makeSkyTexture(THREE, sky) {
-    return canvasTex(THREE, 16, 256, function (ctx, w, h) {
+    return canvasTex(THREE, 32, 512, function (ctx, w, h) {
       var g = ctx.createLinearGradient(0, 0, 0, h);
-      g.addColorStop(0, sky.top); g.addColorStop(0.55, sky.horizon); g.addColorStop(1, sky.bottom);
+      g.addColorStop(0.00, sky.top); g.addColorStop(0.30, sky.top);
+      g.addColorStop(0.46, sky.horizon); g.addColorStop(0.52, sky.night ? '#2a1f5e' : sky.horizon);
+      g.addColorStop(0.60, sky.bottom); g.addColorStop(1.00, sky.night ? '#04040a' : sky.bottom);
       ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+      /* 지평선 대기 글로우 밴드 */
+      var hg = ctx.createLinearGradient(0, h * 0.42, 0, h * 0.60);
+      hg.addColorStop(0, 'rgba(255,255,255,0)'); hg.addColorStop(0.5, sky.night ? 'rgba(120,90,255,0.22)' : 'rgba(255,255,255,0.30)'); hg.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = hg; ctx.fillRect(0, h * 0.42, w, h * 0.18);
     }, { srgb: true });
   }
   /* 건물 창문 텍스처(야간 발광 포함) */
@@ -166,6 +212,38 @@
     out.setIndex(idx);
     return out;
   }
+
+  /* ── CC0 GLB 건물 템플릿 (models/buildings/*.glb) ─────────────────────── */
+  var BLDG_NAMES = ['apartment-tower-block', 'glass-office-building', 'mid-rise-office-building', 'modern-commercial-building', 'cyberpunk-city-building', 'brick-apartment-building'];
+  var BLDG = {}; var BLDG_STATE = { loading: false, done: false, total: 0, settled: 0, ok: 0, fail: 0 };
+  function loadBuildings(THREE, basePath, onSettled) {
+    if (BLDG_STATE.loading || BLDG_STATE.done) return;
+    if (!THREE || !THREE.GLTFLoader) { BLDG_STATE.done = true; return; }
+    if (typeof location !== 'undefined' && location.protocol === 'file:') { BLDG_STATE.done = true; return; }
+    BLDG_STATE.loading = true; BLDG_STATE.total = BLDG_NAMES.length;
+    BLDG_NAMES.forEach(function (nm) {
+      var loader = new THREE.GLTFLoader();
+      loader.load(basePath + nm + '.glb', function (gltf) {
+        try {
+          var root = gltf.scene || gltf.scenes[0];
+          root.updateMatrixWorld(true);
+          var box = new THREE.Box3().setFromObject(root);
+          var size = new THREE.Vector3(); box.getSize(size);
+          var map = null, nrm = null;
+          root.traverse(function (o) { if (o.isMesh && o.material) { if (o.material.map) map = o.material.map; if (o.material.normalMap) nrm = o.material.normalMap; } });
+          var dayMat = new THREE.MeshStandardMaterial({ map: map, normalMap: nrm, color: new THREE.Color(1.18, 1.18, 1.20), roughness: 0.58, metalness: 0.05, envMapIntensity: 0.8 });
+          dayMat.name = 'building';
+          var nightMat = dayMat.clone(); nightMat.color = new THREE.Color(0.14, 0.15, 0.24); nightMat.envMapIntensity = 0.9; nightMat.emissive = new THREE.Color(0xbcd2ff); nightMat.emissiveMap = map; nightMat.emissiveIntensity = 0.16; nightMat.name = 'building-night';
+          root.traverse(function (o) { if (o.isMesh) { try { o.material.dispose(); } catch (e) {} o.material = dayMat; o.castShadow = false; o.receiveShadow = false; o.userData.sharedGeo = true; } });
+          BLDG[nm] = { scene: root, h: size.y, w: size.x, d: size.z, minY: box.min.y, dayMat: dayMat, nightMat: nightMat };
+          BLDG_STATE.ok++;
+        } catch (e) { BLDG_STATE.fail++; }
+        BLDG_STATE.settled++;
+        if (BLDG_STATE.settled >= BLDG_STATE.total) { BLDG_STATE.done = true; BLDG_STATE.loading = false; try { if (onSettled) onSettled(BLDG_STATE); } catch (e) {} }
+      }, undefined, function () { BLDG_STATE.fail++; BLDG_STATE.settled++; if (BLDG_STATE.settled >= BLDG_STATE.total) { BLDG_STATE.done = true; BLDG_STATE.loading = false; try { if (onSettled) onSettled(BLDG_STATE); } catch (e) {} } });
+    });
+  }
+  function buildingsInfo() { return { ok: BLDG_STATE.ok, fail: BLDG_STATE.fail, total: BLDG_STATE.total, done: BLDG_STATE.done, names: Object.keys(BLDG) }; }
 
   /* ── 트랙 빌드 ───────────────────────────────────────────────────────── */
   function build(THREE, def) {
@@ -478,18 +556,49 @@
         emissive: night ? 0xffffff : 0x000000, emissiveMap: night ? winTex : null, emissiveIntensity: night ? 0.9 : 0
       });
       disposeList.push(bMat);
-      var COUNT = 150;
+      /* 근경: CC0 GLB 실제 건물(입면·창문·옥상 디테일), 원경: InstancedMesh 스카이라인 박스 */
+      var bNames = Object.keys(BLDG);
+      var glbUsed = 0;
+      if (bNames.length) {
+        var pick = night ? ['cyberpunk-city-building', 'cyberpunk-city-building', 'glass-office-building', 'apartment-tower-block', 'mid-rise-office-building', 'modern-commercial-building']
+                         : ['glass-office-building', 'apartment-tower-block', 'mid-rise-office-building', 'modern-commercial-building', 'brick-apartment-building', 'apartment-tower-block'];
+        pick = pick.filter(function (nm) { return !!BLDG[nm]; });
+        var GCOUNT = night ? 16 : 20;
+        var stepB = Math.max(2, Math.floor(N / 46));
+        for (var gi2 = 0; gi2 < N && glbUsed < GCOUNT; gi2 += stepB) {
+          for (var sideG = -1; sideG <= 1 && glbUsed < GCOUNT; sideG += 2) {
+            if (rand() < 0.12) continue;
+            var sg = along(gi2);
+            var tplB = BLDG[pick[(glbUsed * 3 + (sideG > 0 ? 0 : 1)) % pick.length]];
+            if (!tplB) continue;
+            var hTarget = (night ? 20 : 14) + rand() * (night ? 34 : 26);
+            var scB = hTarget / tplB.h;
+            var wRad = Math.max(tplB.w, tplB.d) * scB * 0.5;
+            var offB = wallDist + 5.0 + rand() * 8 + wRad;
+            var bxB = sg.x + sg.nx * sideG * offB, bzB = sg.z + sg.nz * sideG * offB;
+            var instB = tplB.scene.clone(true);
+            instB.traverse(function (o) { if (o.isMesh) { o.material = night ? tplB.nightMat : tplB.dayMat; o.castShadow = false; o.receiveShadow = false; o.frustumCulled = true; o.userData.sharedGeo = true; } });
+            instB.scale.setScalar(scB);
+            instB.position.set(bxB, -0.18, bzB);
+            instB.rotation.y = Math.atan2(sg.tx, sg.tz) + (rand() - 0.5) * 0.5;
+            sceneryGroup.add(instB);
+            glbUsed++;
+          }
+        }
+      }
+      var COUNT = bNames.length ? 90 : 150;
       var bMesh = new THREE.InstancedMesh(bGeo, bMat, COUNT);
       bMesh.frustumCulled = false;
       var used = 0;
+      var farBase = bNames.length ? wallDist + 48 : wallDist + 7;
       for (var bi = 0; bi < N && used < COUNT; bi += 3) {
         for (var sideB = -1; sideB <= 1 && used < COUNT; sideB += 2) {
           if (rand() < 0.18) continue;
           var sp2 = along(bi);
-          var off = wallDist + 7 + rand() * 34;
+          var off = farBase + rand() * (bNames.length ? 85 : 34);
           var bx = sp2.x + sp2.nx * sideB * off + (rand() - 0.5) * 8;
           var bz = sp2.z + sp2.nz * sideB * off + (rand() - 0.5) * 8;
-          var bh = (night ? 14 : 10) + rand() * 44;
+          var bh = (night ? 16 : 12) + rand() * 46 + (bNames.length ? rand() * 26 : 0);
           var bw = 9 + rand() * 12;
           placeInst(bMesh, used++, bx, -0.18, bz, bh, Math.atan2(sp2.tx, sp2.tz) + (rand() - 0.5) * 0.3, bw, 9 + rand() * 10);
         }
@@ -620,7 +729,7 @@
     /* 12) 리소스 해제 */
     function dispose() {
       group.traverse(function (o) {
-        if (o.isMesh || o.isPoints) {
+        if ((o.isMesh || o.isPoints) && !(o.userData && o.userData.sharedGeo)) {
           if (o.geometry && o.geometry !== undefined) { try { o.geometry.dispose(); } catch (e) {} }
         }
       });
@@ -648,5 +757,5 @@
     return t;
   }
 
-  return { DEFS: DEFS, get: get, build: build };
+  return { DEFS: DEFS, get: get, build: build, loadBuildings: loadBuildings, buildingsInfo: buildingsInfo };
 });

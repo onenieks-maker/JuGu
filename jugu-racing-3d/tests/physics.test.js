@@ -1,4 +1,5 @@
 /* JuGu Racing 3D — PHASE 2 물리엔진 단위 테스트 (Node, 의존성 0)
+   + 2026-12-31 그립·ESC/TCS·속도감응 조향 회귀 테스트(28~36)
    실행: node jugu-racing-3d/tests/physics.test.js
    검증: 가속·변속·제동·코너링·드리프트·충돌·벽 반사·노면 마찰·공기저항·서스펜션·고정 타임스텝 */
 'use strict';
@@ -324,6 +325,107 @@ function placeOnTrack(v, track, sMeters) {
     if (!isFinite(c.x) || !isFinite(c.z) || !isFinite(c.vx) || !isFinite(c.omega) || !isFinite(c.rpm)) { finite = false; break; }
   }
   check('27. 난폭 입력 20초 시뮬레이션 NaN/Inf 0', finite, 'x=' + rnd(c.x) + ', z=' + rnd(c.z) + ', v=' + rnd(c.speedKmh, 1) + ' km/h, |d|=' + rnd(Math.abs(c.d), 2));
+})();
+
+/* ── 2026-12-31: 그립·ESC/TCS·속도감응 조향 튜닝 회귀 테스트 ─────────────── */
+(function testEscStability() {
+  /* 110 km/h 정속 후 풀 조향 + 부분 스로틀 3.2 s: ESC(기본 ON)에서 스핀아웃 없음 */
+  function runCorner(over, kmh, thr, secs) {
+    var track = makeTrack({ R: 4000, N: 800, halfW: 2000, shoulder: 500 });
+    var v = new P.Vehicle(spec(over), track);
+    placeOnTrack(v, track, 0);
+    for (var i = 0; i < Math.round(20 / DT); i++) { v.setInput({ throttle: 1 }); v.step(DT); if (v.speedKmh >= kmh) break; }
+    var yaw0 = v.yaw, maxSlip = 0, reversed = false, omegaMax = 0;
+    for (var j = 0; j < Math.round(secs / DT); j++) {
+      v.setInput({ throttle: thr, steer: 1 });
+      v.step(DT);
+      if (v.slipAngle > maxSlip) maxSlip = v.slipAngle;
+      if (Math.abs(v.omega) > omegaMax) omegaMax = Math.abs(v.omega);
+      if (v.omega < -0.05) reversed = true;           /* 회전 방향 반전 = 스핀아웃 */
+    }
+    return { maxSlip: maxSlip, reversed: reversed, omegaMax: omegaMax, dyaw: v.yaw - yaw0, speed: v.speedKmh, esc: v.escActive };
+  }
+  var on = runCorner({}, 110, 0.6, 3.2);
+  var off = runCorner({ esc: 0 }, 110, 0.9, 3.2);
+  check('28. 고속 코너링 ESC ON: 스핀아웃 0·최대 슬립각 < 12°', !on.reversed && on.maxSlip < 0.21 && on.speed > 75,
+    'maxSlip=' + rnd(on.maxSlip * 57.3, 1) + '°, omegaMax=' + rnd(on.omegaMax) + ' rad/s, v=' + rnd(on.speed, 0) + ' km/h');
+  check('29. ESC OFF 대비 ON: 슬립각·요레이트 억제', off.maxSlip > on.maxSlip * 1.5 || off.reversed,
+    'ON=' + rnd(on.maxSlip * 57.3, 1) + '° / OFF=' + rnd(off.maxSlip * 57.3, 1) + '° (OFF reversed=' + off.reversed + ')');
+
+  /* RWD 풀 스로틀 출발 코너 (80 km/h) — 예전엔 스핀아웃(88°) */
+  var pw = runCorner({ driveType: 'RWD', muR: 0.96, tcs: 0.5 }, 80, 0.95, 3.0);
+  check('30. RWD 풀 스로틀 코너링: 스핀아웃 0 (최대 슬립각 < 15°)', !pw.reversed && pw.maxSlip < 0.26,
+    'maxSlip=' + rnd(pw.maxSlip * 57.3, 1) + '°, v=' + rnd(pw.speed, 0) + ' km/h');
+})();
+
+(function testHandbrakeDriftOnly() {
+  var track = makeTrack({ R: 4000, N: 800, halfW: 2000, shoulder: 500 });
+  function maneuver(useHb) {
+    var v = new P.Vehicle(spec({ driveType: 'RWD' }), track);
+    placeOnTrack(v, track, 0);
+    for (var i = 0; i < Math.round(20 / DT); i++) { v.setInput({ throttle: 0.8 }); v.step(DT); if (v.speedKmh >= 85) break; }
+    var maxSlip = 0, hbN = Math.round(0.45 / DT);
+    for (var j = 0; j < Math.round(1.6 / DT); j++) {
+      v.setInput({ throttle: 0.85, steer: 1, handbrake: (useHb && j < hbN) ? 1 : 0 });
+      v.step(DT);
+      if (v.slipAngle > maxSlip) maxSlip = v.slipAngle;
+    }
+    return maxSlip;
+  }
+  var normal = maneuver(false), drift = maneuver(true);
+  check('31. 일반 코너링(핸드브레이크 OFF) 슬립각 < 10°', normal < 0.175, 'slip=' + rnd(normal * 57.3, 1) + '°');
+  check('32. 핸드브레이크 드리프트 슬립각 > 15° (일반 대비 2배+)', drift > 0.26 && drift > normal * 2,
+    'handbrake=' + rnd(drift * 57.3, 1) + '° vs normal=' + rnd(normal * 57.3, 1) + '°');
+})();
+
+(function testSpeedSensitiveSteering() {
+  function steerAt(kmh) {
+    var track = makeTrack({ R: 6000, N: 800, halfW: 3000, shoulder: 500 });
+    var v = new P.Vehicle(spec(), track);
+    placeOnTrack(v, track, 0);
+    v.vx = kmh / 3.6; v.vy = 0; v.gear = Math.max(1, Math.min(6, Math.round(kmh / 35) + 1)); v.rpm = 4000;
+    for (var k = 0; k < Math.round(1.2 / DT); k++) { v.setInput({ throttle: 0.25, steer: 1 }); v.step(DT); }
+    return v.steer;
+  }
+  var low = steerAt(25), high = steerAt(130);
+  check('33. 속도 감응 조향: 130 km/h 최대 조향각 < 25 km/h의 45%', high < low * 0.45 && low > 0.3,
+    'low=' + rnd(low * 57.3, 1) + '° / high=' + rnd(high * 57.3, 1) + '° (x' + rnd(high / low, 2) + ')');
+})();
+
+(function testTcsAndSurfaceBalance() {
+  /* 저마찰(젖은/자갈 μ0.55) 풀가속 발진: TCS 가 휠스핀을 억제(tcsCut>0) */
+  var wet = makeTrack({ R: 4000, N: 800, halfW: 2000, shoulder: 500, mu: 0.55 });
+  var v = new P.Vehicle(spec({ tcs: 0.6 }), wet);
+  placeOnTrack(v, wet, 0);
+  var maxCut = 0, cutSteps = 0, steps = Math.round(3 / DT);
+  for (var i = 0; i < steps; i++) { v.setInput({ throttle: 1 }); v.step(DT); if (v.tcsCut > maxCut) maxCut = v.tcsCut; if (v.tcsCut > 0.3) cutSteps++; }
+  /* 핸드브레이크 중에는 TCS 해제(드리프트 허용) */
+  for (var h = 0; h < Math.round(0.6 / DT); h++) { v.setInput({ throttle: 0.5, steer: 1, handbrake: 1 }); v.step(DT); }
+  var cutDuringHb = v.tcsCut;
+  check('34. TCS: 저마찰 풀가속에서 구동력 컷(tcsCut) 작동 · 핸드브레이크 중 해제', maxCut > 0.5 && cutSteps > 20 && cutDuringHb < 0.05,
+    'tcsCut max=' + rnd(maxCut) + ', cut steps=' + cutSteps + '/' + steps + ', handbrake cut=' + rnd(cutDuringHb));
+  /* 노면별 그립 차이 유지: 아스팔트 > 젖은 > 오프로드 */
+  function latG(mu) {
+    var t = makeTrack({ R: 4000, N: 800, halfW: 2000, shoulder: 500, mu: mu });
+    var c = new P.Vehicle(spec(), t); placeOnTrack(c, t, 0);
+    c.vx = 25; c.gear = 3; c.rpm = 4500;
+    var mx = 0;
+    for (var k = 0; k < Math.round(1.5 / DT); k++) { c.setInput({ throttle: 0.3, steer: 0.55 }); c.step(DT); var g = Math.abs(c.vx * c.omega) / 9.81; if (g > mx) mx = g; }
+    return mx;
+  }
+  var gDry = latG(1.0), gWet = latG(0.86), gDirt = latG(0.68);
+  check('35. 노면별 코너링 그립 차이 유지(아스팔트>젖음>오프로드)', gDry > gWet * 1.06 && gWet > gDirt * 1.12,
+    'dry=' + rnd(gDry) + 'g, wet=' + rnd(gWet) + 'g, dirt=' + rnd(gDirt) + 'g');
+  /* 구동방식 차이 유지: 저마찰 풀가속 시 AWD > FWD/RWD (구동력 배분) */
+  function accel(drive, split) {
+    var t = makeTrack({ R: 4000, N: 800, halfW: 2000, shoulder: 500, mu: 0.6 });
+    var c = new P.Vehicle(spec(Object.assign({ driveType: drive, tcs: 0.5 }, split || {})), t); placeOnTrack(c, t, 0);
+    for (var k = 0; k < Math.round(4 / DT); k++) { c.setInput({ throttle: 1 }); c.step(DT); }
+    return c.speedKmh;
+  }
+  var vF = accel('FWD'), vR = accel('RWD'), vA = accel('AWD');
+  check('36. 구동방식 특성 유지: 저마찰 발진 AWD > FWD·RWD', vA > vF * 1.03 && vA > vR * 1.03,
+    'FWD=' + rnd(vF, 1) + ', RWD=' + rnd(vR, 1) + ', AWD=' + rnd(vA, 1) + ' km/h @4s');
 })();
 
 var fail = results.filter(function (r) { return !r.ok; });
