@@ -97,7 +97,7 @@ def main():
     # 1) 필수 페이지
     PAGES = ['index.html', 'jg-beat/index.html', 'jg-video/index.html', 'heroes/index.html', 'sky-war/index.html', 'kpop-idol-2027/index.html', 'pokemon-catch/index.html', 'three-kingdoms/index.html',
              'jihu-quest/index.html', 'pokemon-football/index.html', 'hyper-dodge/index.html', 'fight-heroes/index.html',
-             't-log/index.html']
+             't-log/index.html', 'jugu-racing-3d/index.html']
     for p in PAGES:
         ok(os.path.exists(os.path.join(ROOT, p)), '페이지 존재 %s' % p)
 
@@ -265,7 +265,9 @@ def main():
     ok('t2_02_level_up.mp3' not in portal, '포털: 구 BGM(R2D Level up) 잔존 없음')
     ok('Portal HOME' in H('jg-beat/index.html') and 'id="topHome"' in H('jg-beat/index.html'), 'JG:BEAT: 🏠 Portal HOME 링크')
     jugu_hrefs = re.findall(r'<a class="card" href="([^"]+)"', portal)
-    ok(jugu_hrefs[:5] == ['./heroes/', './sky-war/', './kpop-idol-2027/', './fight-heroes/', 'https://onenieks-maker.github.io/TRAVEL-LOG/'], '포털: JG STUDIO HEROES → SKY WAR → K-POP IDOL SUCCESS 2027 → FIGHT HEROES → T-Log 순서 %s' % jugu_hrefs[:5])
+    ok(jugu_hrefs[:6] == ['./heroes/', './sky-war/', './kpop-idol-2027/', './fight-heroes/', './jugu-racing-3d/', 'https://onenieks-maker.github.io/TRAVEL-LOG/'], '포털: JG STUDIO HEROES → SKY WAR → K-POP IDOL SUCCESS 2027 → FIGHT HEROES → JuGu Racing 3D → T-Log 순서 %s' % jugu_hrefs[:6])
+    _jr_card = portal.split('href="./jugu-racing-3d/"', 1)[1].split('</a>', 1)[0] if 'href="./jugu-racing-3d/"' in portal else ''
+    ok('🏎️' in _jr_card and 'JuGu Racing 3D' in _jr_card and portal.find('href="./jugu-racing-3d/"') < portal.find('TRAVEL-LOG'), '포털: JuGu Racing 3D 카드(🏎️) — T-Log 바로 위')
     _sw_card = portal.split('href="./sky-war/"', 1)[1].split('</a>', 1)[0] if 'href="./sky-war/"' in portal else ''
     ok('✈️' in _sw_card and 'HEROES: SKY WAR' in _sw_card, '포털: HEROES: SKY WAR 카드(✈️) — HEROES: RISE OF LEGENDS 바로 아래')
     ok(0 < portal.find('href="./heroes/"') < portal.find('href="./sky-war/"') < portal.find('href="./kpop-idol-2027/"') < portal.find('href="./fight-heroes/"'),
@@ -274,14 +276,14 @@ def main():
     ok('🎤' in _kp_card and 'K-POP IDOL SUCCESS 2027' in _kp_card and 'K-POP 엔터 경영 시뮬레이션' in _kp_card, '포털: K-POP IDOL SUCCESS 2027 카드(🎤·한 줄 설명) — SKY WAR 바로 아래')
     _fh_card = portal.split('href="./fight-heroes/"', 1)[1].split('</a>', 1)[0] if 'href="./fight-heroes/"' in portal else ''
     ok('🥊' in _fh_card and 'FIGHT HEROES : 대격돌' in _fh_card and '1v1' in _fh_card and '3v3' in _fh_card, '포털: FIGHT HEROES : 대격돌 카드(🥊·1v1·3v3) — K-POP 카드 아래')
-    ok(jugu_hrefs[5:] == ['./pokemon-catch/', './three-kingdoms/', './jihu-quest/', './pokemon-football/', './hyper-dodge/'], '포털: 게임 5종 링크 %s' % jugu_hrefs[5:])
+    ok(jugu_hrefs[6:] == ['./pokemon-catch/', './three-kingdoms/', './jihu-quest/', './pokemon-football/', './hyper-dodge/'], '포털: 게임 5종 링크 %s' % jugu_hrefs[6:])
     ok('eco-law' not in portal, '포털: 삭제된 eco-law 링크 없음')
     # 대문 게이트: 8 GAMES 삭제 · 8개 모듈(4행×2열 좌우 균형 · 2026-12-27 SKY WAR 추가)
     _gate = portal.split('class="g-modules"', 1)[1].split('</ul>', 1)[0] if 'class="g-modules"' in portal else ''
     _gate_items = re.findall(r'<li[^>]*>(.*?)</li>', _gate, re.S)
     ok('8 GAMES' not in portal, '포털: 대문 게이트 8 GAMES 항목 삭제')
-    ok(len(_gate_items) == 8 and all(lbl in _gate for lbl in ('JG STUDIO', 'JG:BEAT', 'JG:VIDEO', 'JG:TUBE', 'HEROES', 'SKY WAR', 'FIGHT HEROES', 'T-LOG')),
-       '포털: 대문 게이트 8개 모듈(SKY WAR 추가 · 4행×2열 좌우 균형) %s' % [re.sub(r'<[^>]+>', ' ', it).split()[0] if re.sub(r'<[^>]+>', ' ', it).split() else '?' for it in _gate_items])
+    ok(len(_gate_items) == 9 and all(lbl in _gate for lbl in ('JG STUDIO', 'JG:BEAT', 'JG:VIDEO', 'JG:TUBE', 'HEROES', 'SKY WAR', 'FIGHT HEROES', 'JUGU RACING 3D', 'T-LOG')),
+       '포털: 대문 게이트 9개 모듈(SKY WAR·JuGu Racing 3D 추가) %s' % [re.sub(r'<[^>]+>', ' ', it).split()[0] if re.sub(r'<[^>]+>', ' ', it).split() else '?' for it in _gate_items])
     _swh = H('sky-war/index.html')
     ok('<title>HEROES: SKY WAR</title>' in _swh and 'skw_save_v1' in _swh, 'SKY WAR: 타이틀·세이브 키')
     ok('id="hgBack"' in _swh and 'id="stBack"' in _swh and "addEventListener('popstate'" in _swh, 'SKY WAR: 상단 뒤로(‹)·시스템 popstate 직전 화면 복귀')
