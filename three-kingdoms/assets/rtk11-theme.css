@@ -1,0 +1,534 @@
+/*! ══════════════════════════════════════════════════════════════════════════
+   삼국지: 천하무쌍 — 삼국지11식 수묵·한지·낙관 리스킨 v2.0 (rtk11-theme.css)
+   · 기존 CSS(index-*.css) 위에 덧씌우는 테마 레이어. 외부 CDN 0건.
+   · 팔레트: 한지 #EFE6D2 · 수묵 먹 #141210 · 한지 패널 #1F1B16 · 먹선 #3A3228
+             금박 #C9A24B · 주홍 낙관 #B83B2E · 청옥 #3E6B62
+   ══════════════════════════════════════════════════════════════════════════ */
+:root {
+  --rtk-hanji: #EFE6D2;
+  --rtk-ink: #141210;
+  --rtk-panel: #1F1B16;
+  --rtk-line: #3A3228;
+  --rtk-gold: #C9A24B;
+  --rtk-gold-soft: rgba(201, 162, 75, .34);
+  --rtk-red: #B83B2E;
+  --rtk-jade: #3E6B62;
+  --gold: #C9A24B;
+  --ink: #141210;
+  color-scheme: dark;
+}
+
+html, body { background: #141210; }
+
+body {
+  color: var(--rtk-hanji);
+  font-family: Pretendard, 'Noto Sans KR', 'Noto Sans CJK KR', system-ui, -apple-system, sans-serif;
+  background:
+    radial-gradient(130% 100% at 50% 0%, #241d17 0%, #17140f 48%, #0d0b09 100%) fixed;
+}
+
+/* ── 한지 결 질감 + 수묵 비네팅 (CSS/SVG data URI만 사용 · 오프라인) ───────── */
+body::before {
+  content: "";
+  position: fixed; inset: 0; z-index: 1; pointer-events: none;
+  opacity: .5;
+  background-image:
+    radial-gradient(120% 95% at 50% 50%, transparent 52%, rgba(8, 6, 5, .62) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.86' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.42'/%3E%3C/svg%3E");
+  background-size: 100% 100%, 180px 180px;
+  mix-blend-mode: soft-light;
+}
+/* 이중 먹선 + 금박 모서리 프레임 */
+body::after {
+  content: "";
+  position: fixed; inset: 7px; z-index: 88; pointer-events: none;
+  border: 1px solid rgba(201, 162, 75, .20);
+  box-shadow: inset 0 0 0 3px rgba(20, 18, 16, .38), inset 0 0 0 4px rgba(58, 50, 40, .55);
+  background:
+    linear-gradient(var(--rtk-gold), var(--rtk-gold)) left 6px top 6px / 18px 1px no-repeat,
+    linear-gradient(var(--rtk-gold), var(--rtk-gold)) left 6px top 6px / 1px 18px no-repeat,
+    linear-gradient(var(--rtk-gold), var(--rtk-gold)) right 6px top 6px / 18px 1px no-repeat,
+    linear-gradient(var(--rtk-gold), var(--rtk-gold)) right 6px top 6px / 1px 18px no-repeat,
+    linear-gradient(var(--rtk-gold), var(--rtk-gold)) left 6px bottom 6px / 18px 1px no-repeat,
+    linear-gradient(var(--rtk-gold), var(--rtk-gold)) left 6px bottom 6px / 1px 18px no-repeat,
+    linear-gradient(var(--rtk-gold), var(--rtk-gold)) right 6px bottom 6px / 18px 1px no-repeat,
+    linear-gradient(var(--rtk-gold), var(--rtk-gold)) right 6px bottom 6px / 1px 18px no-repeat;
+  opacity: .8;
+}
+
+/* ── 서체 — 제목·장수명·전법명에 전통 명조/붓글씨 계열 ──────────────────── */
+.font-display, h1, h2, h3.font-display {
+  font-family: 'Nanum Myeongjo', 'Noto Serif KR', 'Noto Serif CJK KR', 'Batang', 'BatangChe', Georgia, serif !important;
+}
+body .font-display { letter-spacing: .04em; }
+.font-mono, .font-mono * { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important; }
+
+/* ── 배경 — 따뜻한 수묵·한지 톤으로 블렌딩 ───────────────────────────────── */
+.bg-warroom {
+  background-color: #141210;
+  background-image:
+    linear-gradient(180deg, rgba(38, 30, 22, .68), rgba(26, 21, 16, .88) 58%, rgba(14, 12, 9, .97)),
+    url(../assets/bg/war-room.webp) !important;
+  background-size: cover; background-position: center;
+  background-blend-mode: multiply, luminosity;
+}
+.bg-battlefield {
+  background-color: #141210;
+  background-image:
+    linear-gradient(180deg, rgba(40, 29, 19, .56), rgba(26, 20, 14, .78) 45%, rgba(12, 10, 8, .95)),
+    url(../assets/bg/battlefield-dusk.webp) !important;
+  background-size: cover; background-position: center 30%;
+  background-blend-mode: multiply, luminosity;
+}
+
+/* ── 패널·프레임 — 한지 패널 + 이중 먹선 + 금박 ─────────────────────────── */
+.panel {
+  position: relative;
+  background:
+    linear-gradient(180deg, rgba(34, 29, 23, .97), rgba(24, 20, 16, .98)) !important;
+  border: 1px solid rgba(201, 162, 75, .36) !important;
+  box-shadow:
+    0 12px 44px rgba(0, 0, 0, .62),
+    inset 0 1px rgba(239, 230, 210, .07),
+    inset 0 0 0 3px rgba(20, 18, 16, .45),
+    inset 0 0 0 4px rgba(58, 50, 40, .55) !important;
+  border-radius: 3px !important;
+}
+.panel-soft {
+  background: linear-gradient(180deg, rgba(31, 27, 22, .90), rgba(20, 17, 14, .92)) !important;
+  border: 1px solid rgba(58, 50, 40, .95) !important;
+  border-radius: 3px !important;
+  box-shadow: inset 0 0 0 1px rgba(201, 162, 75, .07);
+}
+header.border-b {
+  border-bottom-color: rgba(201, 162, 75, .26) !important;
+  background: linear-gradient(180deg, rgba(26, 22, 17, .94), rgba(18, 15, 12, .84)) !important;
+  backdrop-filter: blur(6px);
+}
+.border-gold-500\/20 { border-color: rgba(201, 162, 75, .24) !important; }
+
+/* ── 버튼 — 먹빛 바탕 + 금박 테두리 / 금박 촉 · 주홍 낙관 ───────────────── */
+.btn {
+  border-radius: 2px !important;
+  border-color: rgba(201, 162, 75, .42) !important;
+  background: linear-gradient(180deg, #372d22 0%, #221b15 60%, #171310 100%) !important;
+  color: #f0e6d2 !important;
+  letter-spacing: .04em;
+  box-shadow: inset 0 0 0 1px rgba(20, 18, 16, .55), 0 2px 8px rgba(0, 0, 0, .35);
+}
+.btn:hover { filter: brightness(1.12); }
+.btn-primary {
+  background: linear-gradient(180deg, #e2c26b 0%, #c9a24b 52%, #96742f 100%) !important;
+  border-color: rgba(239, 230, 210, .45) !important;
+  color: #1a1208 !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .28);
+  box-shadow: inset 0 0 0 1px rgba(26, 18, 8, .25), 0 3px 14px rgba(201, 162, 75, .22);
+}
+.btn-blood {
+  background: linear-gradient(180deg, #c9483a 0%, #b83b2e 55%, #7c251d 100%) !important;
+  border-color: rgba(239, 230, 210, .34) !important;
+  color: #f9ece6 !important;
+  box-shadow: inset 0 0 0 1px rgba(20, 18, 16, .35), 0 3px 14px rgba(184, 59, 46, .3);
+}
+.btn-ghost {
+  background: rgba(239, 230, 210, .05) !important;
+  border-color: rgba(201, 162, 75, .30) !important;
+  box-shadow: none;
+}
+
+/* ── 게이지 — 체력(주홍)·분노(금박) ─────────────────────────────────────── */
+.hp-bar { background: linear-gradient(90deg, #b83b2e, #d76a55 70%, #e9a282) !important; }
+.hp-trail { background: linear-gradient(90deg, #f3e4bf, #e2c26b) !important; }
+.rage-bar { background: linear-gradient(90deg, #8a6a2f, #c9a24b 60%, #f1e2b6) !important; }
+.rage-trail { background: linear-gradient(90deg, rgba(239, 230, 210, .5), rgba(226, 194, 107, .5)) !important; }
+
+/* ── 타이틀 화면 — 수묵 표제 + 주홍 낙관 ────────────────────────────────── */
+body.rtk-screen-title .bg-battlefield {
+  background-image:
+    linear-gradient(180deg, rgba(36, 27, 19, .52), rgba(22, 17, 12, .78) 48%, rgba(10, 8, 6, .95)),
+    url(../assets/bg/battlefield-dusk.webp) !important;
+  background-blend-mode: multiply, normal;
+}
+body.rtk-screen-title h1,
+body.rtk-screen-home h1 {
+  position: relative;
+  display: inline-block;
+  color: #efe6d2 !important;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, .85), 0 0 1px #c9a24b;
+  letter-spacing: .22em !important;
+}
+body.rtk-screen-title h1::before,
+body.rtk-screen-home h1::before {
+  content: "";
+  position: absolute; left: -18px; right: -18px; bottom: -6px; height: 10px;
+  background: radial-gradient(60% 100% at 50% 50%, rgba(201, 162, 75, .42), transparent 75%);
+  filter: blur(2px); pointer-events: none;
+}
+body.rtk-screen-title h1::after,
+body.rtk-screen-home h1::after {
+  content: "無雙";
+  position: absolute; right: -46px; top: 2px;
+  width: 30px; padding: 3px 0 4px;
+  display: flex; align-items: center; justify-content: center;
+  font: 700 13px/1.05 'Nanum Myeongjo', 'Noto Serif KR', 'Noto Serif CJK KR', 'Batang', serif;
+  letter-spacing: 0; color: #f6ead9;
+  writing-mode: vertical-rl;
+  background: linear-gradient(160deg, #c44334, #a33227 70%, #842419);
+  border: 1px solid rgba(246, 234, 217, .75);
+  box-shadow: inset 0 0 0 2px rgba(132, 36, 25, .85), inset 0 0 0 3px rgba(246, 234, 217, .4), 0 3px 10px rgba(0, 0, 0, .55);
+  transform: rotate(3deg);
+  opacity: .94;
+}
+body.rtk-screen-home h1::after { content: "將"; right: -32px; width: 24px; font-size: 12px; }
+body.rtk-screen-title .btn-primary,
+#rtk-start-cta { letter-spacing: .34em; }
+body.rtk-screen-title p.mb-2 { color: var(--rtk-gold) !important; letter-spacing: .52em !important; }
+
+/* ── 수묵 입자 캔버스 ───────────────────────────────────────────────────── */
+#rtk-fx {
+  position: fixed; inset: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 6; opacity: .85;
+}
+body.rtk-screen-battle #rtk-fx { z-index: 24; opacity: .7; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   전투 HUD — 기력 게이지 · 특기 낙관
+   ══════════════════════════════════════════════════════════════════════════ */
+.rtk-ext {
+  position: absolute; left: 0; right: 0; bottom: 0; top: 0;
+  pointer-events: none; border-radius: inherit; overflow: hidden;
+  z-index: 2;
+}
+/* 기력 스트립 — 카드 하단 5px */
+.rtk-ki {
+  position: absolute; left: 3px; right: 3px; bottom: 2px; height: 4px;
+  border-radius: 3px;
+  background: rgba(10, 8, 6, .82);
+  box-shadow: 0 0 0 1px rgba(58, 50, 40, .9), inset 0 1px 1px rgba(0, 0, 0, .6);
+  overflow: hidden;
+}
+.rtk-ki > i {
+  display: block; height: 100%; width: 70%;
+  border-radius: 3px;
+  transition: width .28s cubic-bezier(.22, .85, .32, 1);
+  box-shadow: 0 0 6px rgba(201, 162, 75, .35);
+}
+.rtk-ki-num {
+  position: absolute; left: 24px; top: 3px;
+  font: 700 8px/1.2 ui-monospace, Menlo, monospace;
+  color: #efe6d2; letter-spacing: .02em;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .95);
+  padding: 1px 3px 1px 2px;
+  background: rgba(14, 12, 10, .68);
+  border-radius: 2px;
+  border-left: 2px solid var(--rtk-jade);
+  pointer-events: none;
+}
+/* 특기 낙관 (붉은 사각 인장) */
+.rtk-spec-seal {
+  position: absolute; left: 4px; top: 4px;
+  width: 18px; height: 18px;
+  display: inline-flex; align-items: center; justify-content: center;
+  pointer-events: auto; cursor: help;
+  font: 700 11px/1 'Nanum Myeongjo', 'Noto Serif KR', 'Noto Serif CJK KR', 'Batang', serif;
+  color: #f8ecdf;
+  background: linear-gradient(155deg, #c44334, #a33227 68%, #7e2218);
+  border: 1px solid rgba(248, 236, 223, .72);
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1.5px rgba(126, 34, 24, .9), inset 0 0 0 2px rgba(248, 236, 223, .35), 0 2px 6px rgba(0, 0, 0, .55);
+  transform: rotate(-3deg);
+  text-shadow: 0 1px 0 rgba(70, 18, 12, .6);
+  user-select: none;
+  z-index: 3;
+}
+.rtk-spec-seal:active { transform: rotate(-3deg) scale(1.15); }
+@media (min-width: 640px) {
+  .rtk-spec-seal { width: 20px; height: 20px; font-size: 12px; left: 5px; top: 5px; }
+  .rtk-ki-num { font-size: 9px; left: 28px; top: 4px; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   계략 바 (火計 · 混亂 · 僞報 · 鼓舞)
+   ══════════════════════════════════════════════════════════════════════════ */
+#rtk-strat-bar {
+  position: fixed; z-index: 45;
+  display: none; align-items: stretch; gap: 4px;
+  padding: 4px 5px;
+  background: linear-gradient(180deg, rgba(32, 27, 21, .96), rgba(20, 17, 14, .97));
+  border: 1px solid rgba(201, 162, 75, .45);
+  border-radius: 3px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .6), inset 0 0 0 2px rgba(20, 18, 16, .6), inset 0 0 0 3px rgba(58, 50, 40, .55);
+  box-sizing: border-box;
+  pointer-events: auto;
+}
+#rtk-strat-bar .rtk-sb-tag {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 0 5px 0 3px;
+  font: 700 10px/1 'Nanum Myeongjo', 'Noto Serif KR', 'Noto Serif CJK KR', 'Batang', serif;
+  letter-spacing: .12em; color: var(--rtk-gold);
+  border-right: 1px solid rgba(201, 162, 75, .28);
+  white-space: nowrap; flex: 0 0 auto;
+}
+#rtk-strat-bar .rtk-strat-btn {
+  flex: 1 1 0; min-width: 0;
+  display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+  padding: 4px 3px;
+  border: 1px solid rgba(201, 162, 75, .36);
+  border-radius: 2px;
+  background: linear-gradient(180deg, #362c21, #1d1712);
+  color: #f0e6d2;
+  cursor: pointer;
+  transition: filter .15s ease, transform .1s ease, border-color .15s ease;
+  font-family: Pretendard, 'Noto Sans KR', 'Noto Sans CJK KR', sans-serif;
+  white-space: nowrap;
+}
+#rtk-strat-bar .rtk-strat-btn:hover:not(:disabled) { filter: brightness(1.16); border-color: rgba(201, 162, 75, .8); }
+#rtk-strat-bar .rtk-strat-btn:active:not(:disabled) { transform: translateY(1px); }
+#rtk-strat-bar .rtk-strat-btn:disabled,
+#rtk-strat-bar .rtk-strat-btn.is-low {
+  opacity: .42; cursor: not-allowed; filter: grayscale(.5);
+}
+#rtk-strat-bar .rtk-sb-seal {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 16px; height: 16px; flex: 0 0 auto;
+  font: 700 10px/1 'Nanum Myeongjo', 'Noto Serif KR', 'Noto Serif CJK KR', 'Batang', serif;
+  color: #f8ecdf;
+  background: linear-gradient(155deg, #c44334, #9c2f24 70%, #7e2218);
+  border: 1px solid rgba(248, 236, 223, .62);
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1.5px rgba(126, 34, 24, .85);
+}
+#rtk-strat-bar .rtk-sb-ko {
+  font-size: 11px; font-weight: 700; letter-spacing: .02em;
+  color: #f0e6d2; overflow: hidden; text-overflow: ellipsis;
+}
+#rtk-strat-bar .rtk-sb-cost {
+  font: 700 9px/1 ui-monospace, Menlo, monospace;
+  color: var(--rtk-gold);
+  background: rgba(10, 8, 6, .6);
+  border-radius: 2px; padding: 2px 3px;
+  flex: 0 0 auto;
+}
+@media (max-width: 420px) {
+  #rtk-strat-bar { gap: 3px; padding: 3px 4px; }
+  #rtk-strat-bar .rtk-sb-tag { display: none; }
+  #rtk-strat-bar .rtk-sb-ko { font-size: 10px; }
+  #rtk-strat-bar .rtk-sb-seal { width: 15px; height: 15px; font-size: 9px; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   컷인 연출 (전법 · 필살 · 계략 · 연계 · 회심)
+   ══════════════════════════════════════════════════════════════════════════ */
+.rtk-cutin {
+  position: fixed; inset: 0; z-index: 95;
+  display: flex; align-items: center; justify-content: center;
+  pointer-events: auto; cursor: pointer;
+  overflow: hidden;
+  animation: rtkCutIn .18s ease-out both;
+}
+.rtk-cutin.is-out { animation: rtkCutOut .16s ease-in both; }
+.rtk-ci-ink {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(75% 38% at 50% 50%, rgba(10, 8, 6, .78), rgba(10, 8, 6, .3) 62%, transparent 78%),
+    linear-gradient(90deg, transparent 0%, rgba(12, 10, 8, .86) 12%, rgba(12, 10, 8, .9) 88%, transparent 100%);
+  -webkit-mask-image:
+    radial-gradient(120% 70% at 50% 50%, #000 36%, rgba(0, 0, 0, .55) 58%, transparent 78%);
+  mask-image: radial-gradient(120% 70% at 50% 50%, #000 36%, rgba(0, 0, 0, .55) 58%, transparent 78%);
+}
+.rtk-ci-ink::before {
+  content: ""; position: absolute; left: -4%; right: -4%; top: 50%; height: 74%; transform: translateY(-50%) skewY(-2.4deg);
+  background:
+    linear-gradient(90deg, transparent, rgba(201, 162, 75, .5) 18%, rgba(239, 230, 210, .62) 50%, rgba(201, 162, 75, .5) 82%, transparent) 0 24% / 100% 2px no-repeat,
+    linear-gradient(90deg, transparent, rgba(58, 50, 40, .9) 14%, rgba(20, 18, 16, .92) 50%, rgba(58, 50, 40, .9) 86%, transparent) 0 50% / 100% 58% no-repeat,
+    linear-gradient(90deg, transparent, rgba(201, 162, 75, .40) 20%, rgba(239, 230, 210, .5) 50%, rgba(201, 162, 75, .40) 80%, transparent) 0 78% / 100% 1px no-repeat;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+  filter: drop-shadow(0 0 26px rgba(0, 0, 0, .8));
+}
+.rtk-ci-band {
+  position: relative; z-index: 2;
+  display: flex; align-items: center; gap: 18px;
+  width: min(820px, 92vw);
+  padding: 14px 22px 14px 14px;
+  animation: rtkBandIn .26s cubic-bezier(.18, .86, .28, 1.08) both;
+}
+.rtk-ci-portrait {
+  position: relative; flex: 0 0 auto;
+  width: 96px; height: 124px;
+  border: 1px solid rgba(201, 162, 75, .65);
+  background: linear-gradient(160deg, #2c241b, #15110d);
+  box-shadow: 0 10px 34px rgba(0, 0, 0, .75), inset 0 0 0 3px rgba(20, 18, 16, .7), inset 0 0 0 4px rgba(201, 162, 75, .22);
+  overflow: hidden;
+  transform: rotate(-1.6deg);
+}
+.rtk-ci-art { width: 100%; height: 100%; object-fit: cover; display: block; }
+.rtk-ci-calli {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  background:
+    radial-gradient(90% 70% at 50% 30%, rgba(201, 162, 75, .18), transparent 70%),
+    linear-gradient(180deg, #2a2219, #14110d);
+  padding: 4px;
+}
+.rtk-ci-hanja {
+  font: 700 34px/1.05 'Nanum Myeongjo', 'Noto Serif KR', 'Noto Serif CJK KR', 'Batang', serif;
+  color: #efe6d2; letter-spacing: .02em; text-shadow: 0 2px 10px rgba(0, 0, 0, .8);
+  text-align: center;
+}
+.rtk-ci-uname {
+  font: 700 11px/1 'Noto Serif KR', 'Noto Serif CJK KR', 'Batang', serif;
+  color: var(--rtk-gold); letter-spacing: .12em;
+}
+.rtk-ci-text { min-width: 0; flex: 1 1 auto; text-align: left; }
+.rtk-ci-kind {
+  font: 700 11px/1 'Nanum Myeongjo', 'Noto Serif KR', 'Noto Serif CJK KR', 'Batang', serif;
+  letter-spacing: .42em; color: var(--rtk-gold);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, .8);
+}
+.rtk-ci-name {
+  margin-top: 5px;
+  font: 800 clamp(24px, 4.2vw, 40px)/1.12 'Nanum Myeongjo', 'Noto Serif KR', 'Noto Serif CJK KR', 'Batang', serif;
+  color: #f6eddc;
+  letter-spacing: .06em;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, .9), 0 0 22px rgba(201, 162, 75, .35);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.rtk-ci-sub {
+  margin-top: 6px;
+  font-size: 11px; letter-spacing: .06em; color: #cfc3ad;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .85);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.rtk-ci-seal {
+  flex: 0 0 auto; align-self: center;
+  width: 62px; height: 62px;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(155deg, #c9483a 0%, #b83b2e 55%, #842419 100%);
+  border: 2px solid rgba(247, 234, 220, .82);
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 4px rgba(132, 36, 25, .9), inset 0 0 0 5px rgba(247, 234, 220, .45), 0 8px 26px rgba(0, 0, 0, .6);
+  transform: rotate(-7deg);
+  animation: rtkSealSlam .34s cubic-bezier(.2, .9, .3, 1.2) both;
+}
+.rtk-ci-seal span {
+  font: 700 30px/1 'Nanum Myeongjo', 'Noto Serif KR', 'Noto Serif CJK KR', 'Batang', serif;
+  color: #fbf1e4; text-shadow: 0 2px 0 rgba(84, 20, 14, .6);
+}
+/* 종류별 포인트 컬러 */
+.rtk-cutin.k-strat .rtk-ci-ink::before { background-position: 0 24%, 0 50%, 0 78%; }
+.rtk-cutin.k-strat .rtk-ci-kind { color: #e2c26b; }
+.rtk-cutin.k-chain .rtk-ci-kind { color: #8fc4b5; }
+.rtk-cutin.k-chain .rtk-ci-seal { background: linear-gradient(155deg, #4e8075, #3e6b62 55%, #274943); box-shadow: inset 0 0 0 4px rgba(39, 73, 67, .9), inset 0 0 0 5px rgba(247, 234, 220, .4), 0 8px 26px rgba(0, 0, 0, .6); }
+.rtk-cutin.k-crit .rtk-ci-seal { background: linear-gradient(155deg, #e2c26b, #c9a24b 55%, #8a6a2f); }
+.rtk-cutin.k-crit .rtk-ci-seal span { color: #231809; text-shadow: none; }
+.rtk-cutin.k-ult .rtk-ci-name { color: #ffe9c0; text-shadow: 0 2px 4px rgba(0, 0, 0, .95), 0 0 30px rgba(184, 59, 46, .55); }
+
+/* 회심(會心) 미니 컷인 — 화면을 가리지 않는 작은 낙관 스탬프 */
+.rtk-cutin.is-mini { align-items: flex-start; justify-content: center; padding-top: 16vh; pointer-events: none; cursor: default; }
+.rtk-cutin.is-mini .rtk-ci-ink { display: none; }
+.rtk-cutin.is-mini .rtk-ci-band {
+  width: auto; max-width: 86vw; gap: 10px; padding: 8px 14px;
+  background: linear-gradient(180deg, rgba(30, 25, 19, .94), rgba(16, 13, 10, .95));
+  border: 1px solid rgba(201, 162, 75, .6);
+  border-radius: 3px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .65), inset 0 0 0 2px rgba(20, 18, 16, .6), inset 0 0 0 3px rgba(58, 50, 40, .6);
+  animation: rtkBandIn .2s ease-out both;
+}
+.rtk-cutin.is-mini .rtk-ci-portrait { display: none; }
+.rtk-cutin.is-mini .rtk-ci-name { font-size: 20px; margin-top: 2px; }
+.rtk-cutin.is-mini .rtk-ci-seal { width: 38px; height: 38px; }
+.rtk-cutin.is-mini .rtk-ci-seal span { font-size: 19px; }
+.rtk-cutin.is-mini .rtk-ci-sub { margin-top: 3px; font-size: 10px; }
+
+@keyframes rtkCutIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes rtkCutOut { from { opacity: 1; } to { opacity: 0; } }
+@keyframes rtkBandIn {
+  0% { opacity: 0; transform: translateX(46px) scale(.94); }
+  100% { opacity: 1; transform: translateX(0) scale(1); }
+}
+@keyframes rtkSealSlam {
+  0% { opacity: 0; transform: rotate(-22deg) scale(2.6); }
+  60% { opacity: 1; transform: rotate(-4deg) scale(.92); }
+  100% { opacity: 1; transform: rotate(-7deg) scale(1); }
+}
+@media (max-width: 640px) {
+  .rtk-ci-band { gap: 12px; padding: 10px 14px 10px 10px; }
+  .rtk-ci-portrait { width: 72px; height: 96px; }
+  .rtk-ci-hanja { font-size: 26px; }
+  .rtk-ci-seal { width: 46px; height: 46px; }
+  .rtk-ci-seal span { font-size: 22px; }
+  .rtk-ci-name { font-size: 23px; }
+  .rtk-ci-sub { font-size: 10px; }
+  .rtk-cutin.is-mini .rtk-ci-seal { width: 32px; height: 32px; }
+  .rtk-cutin.is-mini .rtk-ci-seal span { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rtk-cutin, .rtk-ci-band, .rtk-ci-seal { animation-duration: .01s !important; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   도감·편성 카드 특기 낙관 + 상세 모달 특기 카드
+   ══════════════════════════════════════════════════════════════════════════ */
+.rtk-seal {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 26px; height: 26px; flex: 0 0 auto;
+  font: 700 15px/1 'Nanum Myeongjo', 'Noto Serif KR', 'Noto Serif CJK KR', 'Batang', serif;
+  color: #f8ecdf;
+  background: linear-gradient(155deg, #c44334, #a33227 68%, #7e2218);
+  border: 1px solid rgba(248, 236, 223, .72);
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1.5px rgba(126, 34, 24, .9), inset 0 0 0 2px rgba(248, 236, 223, .35), 0 2px 6px rgba(0, 0, 0, .55);
+  text-shadow: 0 1px 0 rgba(70, 18, 12, .6);
+}
+.rtk-seal-card {
+  position: absolute; right: 3px; top: 3px; z-index: 4;
+  pointer-events: none; transform: rotate(3deg);
+  width: 20px; height: 20px; font-size: 12px;
+}
+.rtk-seal-card.rtk-seal-sm { width: 18px; height: 18px; font-size: 11px; right: 2px; top: 2px; }
+@media (min-width: 640px) {
+  .rtk-seal-card { width: 24px; height: 24px; font-size: 14px; right: 4px; top: 4px; }
+}
+.rtk-spec-card {
+  display: flex; align-items: center; gap: 10px;
+  margin: 0 0 10px; padding: 8px 10px;
+  background: linear-gradient(180deg, rgba(38, 31, 24, .9), rgba(24, 20, 16, .92));
+  border: 1px solid rgba(201, 162, 75, .4);
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 2px rgba(20, 18, 16, .5);
+}
+.rtk-spec-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.rtk-spec-body b {
+  font: 700 13px/1.25 'Nanum Myeongjo', 'Noto Serif KR', 'Noto Serif CJK KR', 'Batang', serif;
+  color: #f0e2c4; letter-spacing: .06em;
+}
+.rtk-spec-body span { font-size: 10px; color: #cbbfa9; line-height: 1.35; }
+
+/* ── 툴팁 ───────────────────────────────────────────────────────────────── */
+#rtk-tip {
+  position: fixed; z-index: 96; display: none;
+  max-width: 260px;
+  padding: 7px 10px;
+  font-size: 11px; line-height: 1.4; color: #f4ead6;
+  background: linear-gradient(180deg, rgba(38, 31, 24, .98), rgba(20, 17, 14, .99));
+  border: 1px solid rgba(201, 162, 75, .62);
+  border-radius: 3px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .7), inset 0 0 0 2px rgba(20, 18, 16, .55);
+  pointer-events: none;
+  text-align: center;
+}
+
+/* ── 모바일(390px) 안전 보정 ────────────────────────────────────────────── */
+@media (max-width: 640px) {
+  body::after { inset: 4px; opacity: .65; }
+  .rtk-ki-num { font-size: 8px; left: 22px; top: 3px; }
+  .rtk-spec-seal { width: 16px; height: 16px; font-size: 10px; left: 3px; top: 3px; }
+  /* 모바일: 타이틀 낙관 크기 축소 + 전투 상단 바 컴팩트(가로 오버플로·줄바꿈 방지) */
+  body.rtk-screen-title h1::after { width: 24px; font-size: 11px; right: -34px; top: 0; }
+  body.rtk-screen-home h1::after { width: 20px; font-size: 10px; right: -26px; top: 0; }
+  .btn { letter-spacing: 0; }
+  [data-testid="battle-exit"] { white-space: nowrap; padding: 4px 6px !important; font-size: 10px !important; }
+  [data-testid="battle-speed"], [data-testid="battle-auto"] { padding: 3px 5px !important; font-size: 10px !important; }
+  [data-testid="battle-log-open"], [data-testid="battle-quick-settings"] { padding: 3px 4px !important; font-size: 12px !important; }
+  body.rtk-screen-battle header { gap: 4px; padding-left: 6px; padding-right: 6px; }
+}
