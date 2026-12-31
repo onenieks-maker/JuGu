@@ -366,39 +366,63 @@
     G.particles = null; G.rain = null; G.sun = null; G.hemi = null; G.envTex = null; G.fog = null;
     G.scene = null; G.camera = null; G.minimap.path = null;
   }
+  /* 2026-12-31 매끈화: 뾰족한 흰 줄무늬 패널(강도 6.0) 대신 부드러운 그라데이션 소프트박스 →
+     차체 곡면 하이라이트가 자연스럽게 흐르는 PMREM 스튜디오 환경맵 */
   function makeEnvMap(sky) {
     try {
       var pmrem = new THREE.PMREMGenerator(G.renderer);
       var envScene = new THREE.Scene();
-      var c = document.createElement('canvas'); c.width = 32; c.height = 256;
+      var W = 1024, H = 512;
+      var c = document.createElement('canvas'); c.width = W; c.height = H;
       var ctx = c.getContext('2d');
-      var gr = ctx.createLinearGradient(0, 0, 0, 256);
-      gr.addColorStop(0, sky.top); gr.addColorStop(0.40, sky.horizon); gr.addColorStop(0.52, sky.night ? '#1a1836' : sky.bottom); gr.addColorStop(1, sky.night ? '#05050c' : sky.bottom);
-      ctx.fillStyle = gr; ctx.fillRect(0, 0, 32, 256);
-      var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
-      var sph = new THREE.Mesh(new THREE.SphereGeometry(40, 16, 12), new THREE.MeshBasicMaterial({ map: t, side: THREE.BackSide }));
-      envScene.add(sph);
-      var disposables = [];
-      function panel(w, h, x, y, z, color, intensity) {
-        var m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(intensity), side: THREE.DoubleSide }));
-        m.position.set(x, y, z); m.lookAt(0, 0, 0); envScene.add(m); disposables.push(m);
-        return m;
-      }
       var day = !sky.night;
-      /* 스튜디오 소프트박스: 천장 스트립 + 측면 대형 라이트 패널 + 저편 글로우 → 페인트 클리어코트 반사 */
-      panel(22, 6, 0, 20, 2, sky.sun, day ? 6.0 : 2.2);
-      panel(16, 3.2, 12, 14, 10, sky.sun, day ? 5.0 : 1.6);
-      panel(16, 3.2, -12, 14, -10, sky.sun, day ? 3.6 : 1.2);
-      panel(18, 2.4, 16, 6, 0, day ? '#eaf4ff' : '#7a5cff', day ? 2.6 : 2.4);
-      panel(18, 2.4, -16, 6, 0, day ? '#dce8ff' : '#ff3fd2', day ? 2.2 : 2.2);
-      panel(10, 8, 0, 7, -20, day ? sky.horizon : '#3d7bff', day ? 2.4 : 1.6);
-      panel(10, 8, 0, 7, 20, day ? sky.horizon : '#ffb347', day ? 2.0 : 1.2);
-      var fl = new THREE.Mesh(new THREE.CircleGeometry(36, 24), new THREE.MeshBasicMaterial({ color: day ? '#2a2d33' : '#0a0a14' }));
-      fl.rotation.x = -Math.PI / 2; fl.position.y = -0.5; envScene.add(fl); disposables.push(fl);
-      var tex = pmrem.fromScene(envScene, 0.015, 0.1, 80).texture;
+      var gr = ctx.createLinearGradient(0, 0, 0, H);
+      gr.addColorStop(0, sky.top); gr.addColorStop(0.40, sky.horizon); gr.addColorStop(0.52, sky.night ? '#1a1836' : sky.bottom); gr.addColorStop(1, sky.night ? '#05050c' : sky.bottom);
+      ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
+      /* 반사 베이스를 살짝 어둡게 → 도장 색이 하늘 반사로 파스텔처럼 뜨지 않고 깊게 유지 */
+      ctx.fillStyle = 'rgba(0,0,0,' + (day ? 0.42 : 0.30) + ')'; ctx.fillRect(0, 0, W, H);
+      function rgb(hex) {
+        if (hex && hex.charAt(0) === '#') {
+          if (hex.length === 4) hex = '#' + hex.charAt(1) + hex.charAt(1) + hex.charAt(2) + hex.charAt(2) + hex.charAt(3) + hex.charAt(3);
+          return [parseInt(hex.substr(1, 2), 16), parseInt(hex.substr(3, 2), 16), parseInt(hex.substr(5, 2), 16)];
+        }
+        return [255, 255, 255];
+      }
+      function softbox(u, v, rx, ry, hex, alpha) {
+        var p = rgb(hex);
+        ctx.save();
+        ctx.translate(u * W, v * H);
+        ctx.scale(rx * W, ry * H);
+        var rg = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+        rg.addColorStop(0, 'rgba(' + p[0] + ',' + p[1] + ',' + p[2] + ',' + alpha + ')');
+        rg.addColorStop(0.45, 'rgba(' + p[0] + ',' + p[1] + ',' + p[2] + ',' + (alpha * 0.55).toFixed(3) + ')');
+        rg.addColorStop(1, 'rgba(' + p[0] + ',' + p[1] + ',' + p[2] + ',0)');
+        ctx.fillStyle = rg;
+        ctx.beginPath(); ctx.arc(0, 0, 1, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+      if (day) {
+        softbox(0.50, 0.10, 0.42, 0.10, sky.sun, 0.95);
+        softbox(0.14, 0.20, 0.22, 0.08, '#ffffff', 0.55);
+        softbox(0.86, 0.20, 0.22, 0.08, '#ffffff', 0.50);
+        softbox(0.24, 0.42, 0.20, 0.12, '#eaf4ff', 0.62);
+        softbox(0.76, 0.42, 0.20, 0.12, '#dce8ff', 0.55);
+        softbox(0.62, 0.30, 0.09, 0.14, sky.sun, 0.85);
+      } else {
+        softbox(0.50, 0.12, 0.34, 0.08, '#7a5cff', 0.55);
+        softbox(0.20, 0.40, 0.20, 0.12, '#ff3fd2', 0.60);
+        softbox(0.78, 0.40, 0.20, 0.12, '#3d7bff', 0.60);
+        softbox(0.50, 0.46, 0.06, 0.14, '#ffb347', 0.55);
+        softbox(0.32, 0.25, 0.14, 0.08, '#58e0ff', 0.35);
+      }
+      var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+      var envMat = new THREE.MeshBasicMaterial({ map: t, side: THREE.BackSide });
+      envMat.color.setScalar(day ? 1.00 : 1.40);
+      var sph = new THREE.Mesh(new THREE.SphereGeometry(40, 32, 20), envMat);
+      envScene.add(sph);
+      var tex = pmrem.fromScene(envScene, 0.02, 0.1, 80).texture;
       pmrem.dispose();
       t.dispose(); sph.geometry.dispose(); sph.material.dispose();
-      disposables.forEach(function (p) { p.geometry.dispose(); p.material.dispose(); });
       return tex;
     } catch (e) { return null; }
   }

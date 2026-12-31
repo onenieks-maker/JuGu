@@ -256,47 +256,43 @@
     setTimeout(function () { if (!called) { MODEL_STATE.done = true; once(); } }, timeoutMs || 5000);
   }
 
-  /* 파트별 재질 업그레이드(공용) — 참고: 맥라렌 P1 GTR 스타일 딥 메탈릭 레드 + 카본 + 스모크 글래스 */
+  /* 파트별 재질 업그레이드(공용) — 2026-12-31 매끈화: AI 노멀맵 제거 + 실제 자동차 메탈릭 도장 밸런스
+     (metalness 0.82·envMapIntensity 1.85는 액체금속처럼 반사를 과장했음 → 0.62 / 1.05) */
   function upgradeTemplateMaterials(THREE, root) {
-    var baseTex = null, normalTex = null;
+    var baseTex = null;
     root.traverse(function (o) {
       if (o.isMesh && o.material) {
         if (o.material.name === 'paint' || o.material.name === 'trim') {
           if (o.material.map) baseTex = o.material.map;
-          if (o.material.normalMap) normalTex = o.material.normalMap;
         }
       }
     });
     function findMat(name) { var r = null; root.traverse(function (o) { if (o.isMesh && o.material && o.material.name === name) r = o.material; }); return r; }
     var srcPaint = findMat('paint'), srcTrim = findMat('trim'), srcGlass = findMat('glass');
     if (srcPaint && srcPaint.map) baseTex = srcPaint.map;
-    if (srcPaint && srcPaint.normalMap) normalTex = srcPaint.normalMap;
     if (!baseTex && srcTrim) baseTex = srcTrim.map;
-    if (!normalTex && srcTrim) normalTex = srcTrim.normalMap;
 
     var paintProto = new THREE.MeshPhysicalMaterial({
-      color: 0xffffff, map: baseTex || null, normalMap: normalTex || null,
-      metalness: 0.82, roughness: 0.20, clearcoat: 1.0, clearcoatRoughness: 0.08,
-      envMapIntensity: 1.85, reflectivity: 1.0
+      color: 0xffffff, map: baseTex || null,
+      metalness: 0.62, roughness: 0.30, clearcoat: 0.90, clearcoatRoughness: 0.08,
+      envMapIntensity: 1.05, reflectivity: 1.0
     });
     paintProto.name = 'paint';
-    if (normalTex) { paintProto.normalScale = new THREE.Vector2(0.85, 0.85); }
     var glassMat = new THREE.MeshPhysicalMaterial({
-      color: 0x05070b, metalness: 0.88, roughness: 0.05, clearcoat: 1.0, clearcoatRoughness: 0.03,
-      envMapIntensity: 2.3, transparent: false
+      color: 0x05070b, metalness: 0.55, roughness: 0.06, clearcoat: 1.0, clearcoatRoughness: 0.04,
+      envMapIntensity: 1.25, transparent: false
     });
     glassMat.name = 'glass';
-    /* 트림 = 노출 카본 파이버/새틴 블랙 (페인트 텍셀을 중립화한 공용 아틀라스의 흰 번짐을 피하려 단색+노멀) */
+    /* 트림 = 노출 카본 파이버/새틴 블랙 (AI 노멀맵 없이 깔끔한 새틴) */
     var trimMat = new THREE.MeshStandardMaterial({
-      color: 0x0d0f12, metalness: 0.5, roughness: 0.32, envMapIntensity: 1.25, normalMap: normalTex || null
+      color: 0x0d0f12, metalness: 0.35, roughness: 0.42, envMapIntensity: 0.95
     });
     trimMat.name = 'trim';
-    if (normalTex) trimMat.normalScale = new THREE.Vector2(0.8, 0.8);
     var tireMat = new THREE.MeshStandardMaterial({ color: 0x0b0b0d, metalness: 0.0, roughness: 0.90, envMapIntensity: 0.7 });
     tireMat.name = 'tire';
-    var rimMat = new THREE.MeshPhysicalMaterial({ color: 0xcfd4dc, metalness: 0.95, roughness: 0.26, clearcoat: 0.5, clearcoatRoughness: 0.18, envMapIntensity: 1.7 });
+    var rimMat = new THREE.MeshPhysicalMaterial({ color: 0x8f959e, metalness: 0.78, roughness: 0.40, clearcoat: 0.3, clearcoatRoughness: 0.22, envMapIntensity: 0.85 });
     rimMat.name = 'rim';
-    var caliperMat = new THREE.MeshPhysicalMaterial({ color: 0xd0141c, metalness: 0.5, roughness: 0.34, clearcoat: 0.9, clearcoatRoughness: 0.12, envMapIntensity: 1.3, emissive: 0x2a0000, emissiveIntensity: 0.35 });
+    var caliperMat = new THREE.MeshPhysicalMaterial({ color: 0xd0141c, metalness: 0.5, roughness: 0.34, clearcoat: 0.9, clearcoatRoughness: 0.12, envMapIntensity: 1.1, emissive: 0x2a0000, emissiveIntensity: 0.35 });
     caliperMat.name = 'caliper';
     var MAP = { paint: paintProto, glass: glassMat, trim: trimMat, tire: tireMat, rim: rimMat, caliper: caliperMat };
     var disposed = {};
