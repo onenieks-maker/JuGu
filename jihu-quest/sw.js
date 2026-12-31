@@ -2,7 +2,7 @@
    · HTML/내비게이션: 네트워크 우선(새 빌드 즉시 반영) → 실패 시 캐시
    · 정적 자산: 캐시 우선 → 없으면 네트워크 후 캐시
    · install: CORE + index.html 이 참조하는 해시 자산(js/css)까지 프리캐시 */
-const CACHE = 'jihu-quest-v7'
+const CACHE = 'jihu-quest-v8'
 const CORE = [
   './',
   './index.html',
@@ -14,6 +14,8 @@ const CORE = [
   './assets/audio/speech_ko.mp3',
   './assets/audio/speech_en.mp3',
   './assets/jq-speech-data.js',
+  './story/story-engine.js',
+  './story/story-data.js',
 ]
 
 async function precache() {
