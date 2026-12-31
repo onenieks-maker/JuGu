@@ -21,7 +21,7 @@ THREE = os.path.join(ROOT, 'vendor', 'three.min.js')
 MINI3D = os.path.join(ROOT, '..', 'assets', 'mini3d-runtime.js')  # Phase 2 공통 Mini3D Runtime (JuGu/assets 정본)
 
 # 로드 순서: 상수/유틸 → 데이터 → 아트 → 오디오 → 멀티플레이 어댑터 → 3D → 2D → 게임 → UI
-ORDER = ['core.js', 'data.js', 'art.js', 'audio.js', 'net.js', 'gfx3d.js', 'gfx2d.js', 'game.js', 'ui.js']
+ORDER = ['reality-high.js', 'core.js', 'data.js', 'art.js', 'audio.js', 'net.js', 'gfx3d.js', 'gfx2d.js', 'game.js', 'ui.js']
 
 
 def read(path):

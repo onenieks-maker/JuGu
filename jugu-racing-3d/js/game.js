@@ -232,6 +232,8 @@
       G.renderer = renderer;
       G.rawRender = renderer.render.bind(renderer);
       G.renderMode = 'webgl';
+      /* [High 전용 리얼리티] 도장·카본·아스팔트 PBR 마이크로 디테일 + 환경 반사 부스트 + 쿨 림 라이트 + 차량 접지 AO (High 전용) */
+      try { if (root.JGRH) G.reality = root.JGRH.attach(renderer, { THREE: THREE, isHigh: function () { return G.quality === 'high' && G.renderMode === 'webgl'; }, exposure: 1.14, env: { mode: 'off' }, rim: { color: 0xa9d4ff, intensity: 0.6, pos: [-40, 55, -70] }, envBoost: 1.25 }); } catch (eRH) { }
     } catch (e) {
       console.warn('[racing] WebGL 불가 → 2D 폴백 모드', e && e.message);
       G.renderer = null; G.renderMode = '2d';
@@ -551,6 +553,7 @@
     car.lod.rotation.order = 'YXZ';
     car.lod.rotation.y = grid.yaw;
     G.scene.add(car.lod);
+    try { var __rc = root.JGRH && root.JGRH.active(); if (__rc) __rc.ao(car.lod, 1.15, 0.06, 0.62, 2.35); } catch (eAo) { }
     var r = {
       def: def, veh: veh, car: car, isPlayer: !!isPlayer, color: colorHex, name: isPlayer ? 'YOU' : def.name,
       driver: null, prevS: grid.s, raceDist: 0, started: false, lap: 1, lapsDone: 0,

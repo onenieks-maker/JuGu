@@ -661,6 +661,8 @@
       detectQuality();
       applyQuality();
       attachMini3D();
+      /* [High 전용 리얼리티] 절차적 PBR 마이크로 디테일·림 밸런스·노출 — Low/Medium 에서는 JGRH 가 즉시 비활성 */
+      try { if (global.JGRH && S.renderer) S.reality = global.JGRH.attach(S.renderer, { THREE: T, isHigh: function () { return S.quality === "high"; }, exposure: 1.22, env: { mode: "off" }, rim: { color: 0x7fd0ff, intensity: 0.85, pos: [5, 7, -9] }, envBoost: 1.35 }); } catch (eRH) {}
       return true;
     } catch (e) {
       S.supported = false; return false;

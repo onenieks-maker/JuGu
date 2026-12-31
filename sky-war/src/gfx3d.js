@@ -1365,6 +1365,8 @@
     g.scene.add(g.rim);
 
     try { g.envTex = makeEnv(); g.scene.environment = g.envTex; } catch (eEnv) { g.envTex = null; }
+    /* [High 전용 리얼리티] 기체·구조물 PBR 마이크로 디테일·환경 반사 부스트·림 밸런스 (High 에서만) */
+    try { if (window.JGRH) g.reality = window.JGRH.attach(r, { THREE: T, isHigh: function () { return g.quality === 'high'; }, exposure: 1.2, env: { mode: 'off' }, rim: { color: 0x8fd8ff, intensity: 0.9, pos: [-50, 40, 90] }, envBoost: 1.35 }); } catch (eRH) { }
 
     g.bgRoot = new T.Group(); g.scene.add(g.bgRoot);
     g.world = new T.Group(); g.scene.add(g.world);

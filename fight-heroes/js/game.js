@@ -71,6 +71,8 @@
     try { FH.Motion = { shake: this.settings.shake !== false }; } catch (eM) { }
     this.resize();
     this.initMini3D();
+    /* [High 전용 리얼리티] 갑옷·아레나 PBR 마이크로 디테일·림 밸런스·노출 — effectiveQuality 가 high 일 때만 동작 */
+    try { if (global.JGRH && this.renderMode === "webgl" && this.renderer && this.renderer.isWebGLRenderer) this.reality = global.JGRH.attach(this.renderer, { THREE: T, isHigh: function () { return Game.effectiveQuality === "high"; }, exposure: 1.2, env: { mode: "off" }, rim: { color: 0x7fc8ff, intensity: 0.8, pos: [7, 8, -12] }, envBoost: 1.35 }); } catch (eRH) {}
     if (!this.mini3d) this.applyRendererSettings();
     global.addEventListener('resize', function () { Game.resize(); });
     // [v2] WebGL 컨텍스트 손실/복구 — [Phase B-1 · G-04] Mini3D attach 콜백이 단일 경로(기본 restore=false → 2D 유지)
