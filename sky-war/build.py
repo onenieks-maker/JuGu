@@ -71,6 +71,12 @@ def main():
     media_boot = ('/* [v7.15 · P1 로딩 분할] 스토리 영상·포스터 %d개(원본 %.2f MB)는 story_media.js 로 지연 로딩 */\n'
                   'window.__SW_MEDIA_SRC = \'./story_media.js\';\n'
                   'window.SW_MEDIA = window.SW_MEDIA || null;\n') % (media_n, media_bytes / 1048576.0)
+    story_dir = os.path.join(ROOT, 'story')
+    story_js = ''
+    for sname in ('story-engine.js', 'story-data.js'):
+        story_js += '/* ==================== story/%s ==================== */\n%s\n' % (sname, read(os.path.join(story_dir, sname)))
+    if '</script' in story_js:
+        raise SystemExit('story 소스에 </script 가 있어 인라인 불가')
     parts = []
     for name in ORDER:
         parts.append('/* ==================== %s ==================== */\n%s' % (name, read(os.path.join(SRC, name))))
@@ -79,9 +85,9 @@ def main():
         raise SystemExit('소스에 </script 가 있어 인라인 불가')
 
     html = (tpl.replace('/*__CSS__*/', css).replace('/*__THREE__*/', three)
-               .replace('/*__MEDIA__*/', media_boot).replace('/*__MINI3D__*/', mini3d).replace('/*__SRC__*/', js))
+               .replace('/*__MEDIA__*/', media_boot).replace('/*__MINI3D__*/', mini3d).replace('/*__SRC__*/', js).replace('/*__STORY__*/', story_js))
     # 빌드 검산: 자리표시자가 모두 치환됐는지
-    for leftover in ('/*__CSS__*/', '/*__THREE__*/', '/*__MEDIA__*/', '/*__MINI3D__*/', '/*__SRC__*/'):
+    for leftover in ('/*__CSS__*/', '/*__THREE__*/', '/*__MEDIA__*/', '/*__MINI3D__*/', '/*__SRC__*/', '/*__STORY__*/'):
         if leftover in html:
             raise SystemExit('치환되지 않은 자리표시자: ' + leftover)
 
@@ -92,6 +98,7 @@ def main():
     print('  css %.1f KB · three %.1f KB · mini3d %.1f KB · media(offload→story_media.js) %.2f MB · game js %.1f KB' % (
         len(css) / 1024.0, len(three) / 1024.0, len(mini3d) / 1024.0, media_bytes / 1048576.0, len(js) / 1024.0))
     print('  wrote story_media.js  %.2f MB' % (os.path.getsize(media_path) / 1048576.0))
+    print('  story inline engine+data %.1f KB' % (len(story_js) / 1024.0))
     return 0
 
 

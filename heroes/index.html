@@ -573,6 +573,9 @@
 <script src="./js/universe_ui.js"></script>
 <script src="./js/sandbox.js"></script>
 <script src="./js/main.js"></script>
+<!-- [Phase 1 · 스토리] 공용 스토리 엔진 + 아스트라 사가 데이터 (기존 게임 코드 수정 없음) -->
+<script src="./story/story-engine.js"></script>
+<script src="./story/story-data.js"></script>
 <script>
 /* 정적 웹(GitHub Pages · file://)에서만 🏠 Portal HOME 링크 표시 — 미니앱(Pickle 앱 내)에서는 숨김 */
 try { if (/github\.io$/i.test(location.hostname) || location.protocol === 'file:') document.querySelectorAll('.gh-home').forEach(function (a) { a.hidden = false; }); } catch (e) { }
