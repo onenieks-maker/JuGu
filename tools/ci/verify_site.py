@@ -32,7 +32,6 @@ def warn(cond, msg):
     if not cond: warns.append(msg)
 
 EXTERNAL_LINKS_ALLOWED = (
-    'https://onenieks-maker.github.io/TRAVEL-LOG/',   # 별도 저장소(T-Log) — 독립 배포 링크
     'https://onenieks-maker.github.io/JuGu/',
 )
 
@@ -265,9 +264,12 @@ def main():
     ok('t2_02_level_up.mp3' not in portal, '포털: 구 BGM(R2D Level up) 잔존 없음')
     ok('Portal HOME' in H('jg-beat/index.html') and 'id="topHome"' in H('jg-beat/index.html'), 'JG:BEAT: 🏠 Portal HOME 링크')
     jugu_hrefs = re.findall(r'<a class="card" href="([^"]+)"', portal)
-    ok(jugu_hrefs[:6] == ['./heroes/', './sky-war/', './kpop-idol-2027/', './fight-heroes/', './jugu-racing-3d/', 'https://onenieks-maker.github.io/TRAVEL-LOG/'], '포털: JG STUDIO HEROES → SKY WAR → K-POP IDOL SUCCESS 2027 → FIGHT HEROES → JuGu Racing 3D → T-Log 순서 %s' % jugu_hrefs[:6])
+    ok(jugu_hrefs[:6] == ['./heroes/', './sky-war/', './kpop-idol-2027/', './fight-heroes/', './jugu-racing-3d/', './t-log/'], '포털: JG STUDIO HEROES → SKY WAR → K-POP IDOL SUCCESS 2027 → FIGHT HEROES → JuGu Racing 3D → T-Log(./t-log/) 순서 %s' % jugu_hrefs[:6])
     _jr_card = portal.split('href="./jugu-racing-3d/"', 1)[1].split('</a>', 1)[0] if 'href="./jugu-racing-3d/"' in portal else ''
-    ok('🏎️' in _jr_card and 'JuGu Racing 3D' in _jr_card and portal.find('href="./jugu-racing-3d/"') < portal.find('TRAVEL-LOG'), '포털: JuGu Racing 3D 카드(🏎️) — T-Log 바로 위')
+    ok('🏎️' in _jr_card and 'JuGu Racing 3D' in _jr_card and portal.find('href="./jugu-racing-3d/"') < portal.find('href="./t-log/"'), '포털: JuGu Racing 3D 카드(🏎️) — T-Log 바로 위')
+    ok('href="./t-log/"' in portal and 'TRAVEL-LOG' not in portal, '포털: T-Log 카드 현행 경로(./t-log/) · 구 TRAVEL-LOG 링크 제거')
+    _t404 = H('t-log/404.html')
+    ok("var base = '/JuGu/t-log/'" in _t404 and 'TRAVEL-LOG' not in _t404, 'T-Log 404 폴백: base=/JuGu/t-log/ · 구 TRAVEL-LOG 경로 제거')
     _sw_card = portal.split('href="./sky-war/"', 1)[1].split('</a>', 1)[0] if 'href="./sky-war/"' in portal else ''
     ok('✈️' in _sw_card and 'HEROES: SKY WAR' in _sw_card, '포털: HEROES: SKY WAR 카드(✈️) — HEROES: RISE OF LEGENDS 바로 아래')
     ok(0 < portal.find('href="./heroes/"') < portal.find('href="./sky-war/"') < portal.find('href="./kpop-idol-2027/"') < portal.find('href="./fight-heroes/"'),
@@ -277,6 +279,20 @@ def main():
     _fh_card = portal.split('href="./fight-heroes/"', 1)[1].split('</a>', 1)[0] if 'href="./fight-heroes/"' in portal else ''
     ok('🥊' in _fh_card and 'FIGHT HEROES : 대격돌' in _fh_card and '1v1' in _fh_card and '3v3' in _fh_card, '포털: FIGHT HEROES : 대격돌 카드(🥊·1v1·3v3) — K-POP 카드 아래')
     ok(jugu_hrefs[6:] == ['./pokemon-catch/', './three-kingdoms/', './jihu-quest/', './pokemon-football/', './hyper-dodge/'], '포털: 게임 5종 링크 %s' % jugu_hrefs[6:])
+    # 최근 실행 기록(jugu_portal_history_v1) — 게임 카드 11개 아래 · 개별/전체 지우기 · 게임 세이브 키 비침범
+    _pg = portal.split('<section class="panel" id="panel-game"', 1)[1].split('</section>', 1)[0] if '<section class="panel" id="panel-game"' in portal else ''
+    ok('<section class="recent" id="recent" aria-labelledby="recent-title" hidden>' in _pg and 'id="recent-list"' in _pg and 'id="recent-clear"' in _pg and '최근 실행' in _pg and 'RECENTLY PLAYED' in _pg and '전체 지우기' in _pg and _pg.find('href="./hyper-dodge/"') < _pg.find('id="recent"'),
+       '포털: 최근 실행 섹션(숨김 기본·전체 지우기) — 게임 카드 11개 아래(panel-game 내부)')
+    _app_ids = ('heroes', 'sky-war', 'kpop-idol-2027', 'fight-heroes', 'jugu-racing-3d', 't-log', 'pokemon-catch', 'three-kingdoms', 'jihu-quest', 'pokemon-football', 'hyper-dodge', 'jg-beat', 'jg-video', 'jg-tube')
+    _miss_ids = [a for a in _app_ids if ('data-app-id="%s"' % a) not in portal]
+    ok(not _miss_ids, '포털: 최근 실행 대상 앱 ID 14개(게임 카드 11 + 폴더 탭 3) %s' % (_miss_ids[:4] or ''))
+    _recent_block = portal.split('<!-- [RECENT] 최근 실행 기록 모듈 -->', 1)[1].split('</script>', 1)[0] if '<!-- [RECENT] 최근 실행 기록 모듈 -->' in portal else ''
+    ok('HISTORY_KEY = \'jugu_portal_history_v1\'' in _recent_block and 'localStorage.getItem(HISTORY_KEY)' in _recent_block and 'localStorage.setItem(HISTORY_KEY' in _recent_block and 'localStorage.removeItem' not in _recent_block and 'localStorage.clear' not in _recent_block,
+       '포털: 최근 실행 — 전용 키 jugu_portal_history_v1 읽기·쓰기만 수행')
+    ok(bool(_recent_block) and 'button.recent-del' in _recent_block and "id = btn.getAttribute('data-del')" in _recent_block and 'items = []; save(); render();' in _recent_block,
+       '포털: 최근 실행 — 개별 삭제(×)·전체 지우기 버튼 동작')
+    ok(bool(_recent_block) and all(k not in _recent_block for k in ('heroes_rise_active_profile', 'skw_save_v1', 'kpop2027_save_v1', 'jq:state:v1', 'pk_seen_v1')),
+       '포털: 최근 실행 모듈 — 게임 세이브 키 비침범(읽기·쓰기·삭제 없음)')
     ok('eco-law' not in portal, '포털: 삭제된 eco-law 링크 없음')
     # 대문 게이트: 8 GAMES 삭제 · 8개 모듈(4행×2열 좌우 균형 · 2026-12-27 SKY WAR 추가)
     _gate = portal.split('class="g-modules"', 1)[1].split('</ul>', 1)[0] if 'class="g-modules"' in portal else ''
