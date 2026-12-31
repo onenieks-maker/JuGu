@@ -340,11 +340,20 @@
     if (MODEL_STATE.loading || MODEL_STATE.done) return;
     if (!THREE || !THREE.GLTFLoader) { MODEL_STATE.done = true; return; }
     MODEL_STATE.loading = true; MODEL_STATE.total = DEFS.length; MODEL_STATE.settled = 0; MODEL_STATE.ok = 0; MODEL_STATE.fail = 0;
-    if (typeof location !== 'undefined' && location.protocol === 'file:') {
+    /* 2026-12-31: Pickle 미니앱처럼 fetch가 막힌 격리 환경용 — 페이지에 base64로 내장된 GLB 데이터(window.__JGR_MODEL_DATA__) 우선 사용 */
+    var gwin = (typeof window !== 'undefined') ? window : (typeof globalThis !== 'undefined' ? globalThis : null);
+    var inline = gwin && gwin.__JGR_MODEL_DATA__ ? gwin.__JGR_MODEL_DATA__ : null;
+    if (!inline && typeof location !== 'undefined' && location.protocol === 'file:') {
       /* file:// 에서는 fetch CORS 제한 → 절차적 모델 유지(폴백) */
       MODEL_STATE.done = true; MODEL_STATE.loading = false;
       try { if (onSettled) onSettled(MODEL_STATE); } catch (e) {}
       return;
+    }
+    function b64ToBuffer(uri) {
+      var i = uri.indexOf(','); var b64 = i >= 0 ? uri.slice(i + 1) : uri;
+      var bin = atob(b64); var n = bin.length; var u8 = new Uint8Array(n);
+      for (var k = 0; k < n; k++) u8[k] = bin.charCodeAt(k);
+      return u8.buffer;
     }
     function settle() {
       MODEL_STATE.settled++;
@@ -356,11 +365,18 @@
     }
     DEFS.forEach(function (def) {
       var loader = new THREE.GLTFLoader();
-      loader.load(basePath + def.id + '.glb', function (gltf) {
+      function onOk(gltf) {
         try { MODELS[def.id] = prepareTemplate(THREE, def, gltf); MODEL_STATE.ok++; }
         catch (e) { MODEL_STATE.fail++; try { console.warn('[cars] GLB 준비 실패', def.id, e && e.message); } catch (e2) {} }
         settle();
-      }, undefined, function () { MODEL_STATE.fail++; settle(); });
+      }
+      function onFail() { MODEL_STATE.fail++; settle(); }
+      var ikey = 'models/cars/' + def.id + '.glb';
+      if (inline && inline[ikey]) {
+        try { loader.parse(b64ToBuffer(inline[ikey]), '', onOk, onFail); } catch (e) { onFail(); }
+      } else {
+        loader.load(basePath + def.id + '.glb', onOk, undefined, onFail);
+      }
     });
   }
 

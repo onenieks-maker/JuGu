@@ -219,11 +219,24 @@
   function loadBuildings(THREE, basePath, onSettled) {
     if (BLDG_STATE.loading || BLDG_STATE.done) return;
     if (!THREE || !THREE.GLTFLoader) { BLDG_STATE.done = true; return; }
-    if (typeof location !== 'undefined' && location.protocol === 'file:') { BLDG_STATE.done = true; return; }
+    /* 2026-12-31: Pickle 미니앱처럼 fetch가 막힌 격리 환경용 — 페이지에 base64로 내장된 GLB 데이터(window.__JGR_MODEL_DATA__) 우선 사용 */
+    var gwin = (typeof window !== 'undefined') ? window : (typeof globalThis !== 'undefined' ? globalThis : null);
+    var inline = gwin && gwin.__JGR_MODEL_DATA__ ? gwin.__JGR_MODEL_DATA__ : null;
+    if (!inline && typeof location !== 'undefined' && location.protocol === 'file:') { BLDG_STATE.done = true; return; }
+    function b64ToBuffer(uri) {
+      var i = uri.indexOf(','); var b64 = i >= 0 ? uri.slice(i + 1) : uri;
+      var bin = atob(b64); var n = bin.length; var u8 = new Uint8Array(n);
+      for (var k = 0; k < n; k++) u8[k] = bin.charCodeAt(k);
+      return u8.buffer;
+    }
+    function finishOne() {
+      BLDG_STATE.settled++;
+      if (BLDG_STATE.settled >= BLDG_STATE.total) { BLDG_STATE.done = true; BLDG_STATE.loading = false; try { if (onSettled) onSettled(BLDG_STATE); } catch (e) {} }
+    }
     BLDG_STATE.loading = true; BLDG_STATE.total = BLDG_NAMES.length;
     BLDG_NAMES.forEach(function (nm) {
       var loader = new THREE.GLTFLoader();
-      loader.load(basePath + nm + '.glb', function (gltf) {
+      function onOk(gltf) {
         try {
           var root = gltf.scene || gltf.scenes[0];
           root.updateMatrixWorld(true);
@@ -238,9 +251,15 @@
           BLDG[nm] = { scene: root, h: size.y, w: size.x, d: size.z, minY: box.min.y, dayMat: dayMat, nightMat: nightMat };
           BLDG_STATE.ok++;
         } catch (e) { BLDG_STATE.fail++; }
-        BLDG_STATE.settled++;
-        if (BLDG_STATE.settled >= BLDG_STATE.total) { BLDG_STATE.done = true; BLDG_STATE.loading = false; try { if (onSettled) onSettled(BLDG_STATE); } catch (e) {} }
-      }, undefined, function () { BLDG_STATE.fail++; BLDG_STATE.settled++; if (BLDG_STATE.settled >= BLDG_STATE.total) { BLDG_STATE.done = true; BLDG_STATE.loading = false; try { if (onSettled) onSettled(BLDG_STATE); } catch (e) {} } });
+        finishOne();
+      }
+      function onFail() { BLDG_STATE.fail++; finishOne(); }
+      var ikey = 'models/buildings/' + nm + '.glb';
+      if (inline && inline[ikey]) {
+        try { loader.parse(b64ToBuffer(inline[ikey]), '', onOk, onFail); } catch (e) { onFail(); }
+      } else {
+        loader.load(basePath + nm + '.glb', onOk, undefined, onFail);
+      }
     });
   }
   function buildingsInfo() { return { ok: BLDG_STATE.ok, fail: BLDG_STATE.fail, total: BLDG_STATE.total, done: BLDG_STATE.done, names: Object.keys(BLDG) }; }
