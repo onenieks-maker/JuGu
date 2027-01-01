@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>페이지를 찾을 수 없습니다 — JuGu</title>
+    <script>
+      // GitHub Pages 프로젝트 사이트(/JuGu/) 루트 404 — 요청한 경로에 맞는 화면으로 되돌린다.
+      //  · /JuGu/t-log/<path> → /JuGu/t-log/#/<path>  (T-Log 해시 라우터 딥링크 폴백)
+      //  · 그 밖의 /JuGu/<path> → /JuGu/ 포털 대문
+      (function () {
+        var l = window.location;
+        var ROOT = '/JuGu/';
+        var TLOG = '/JuGu/t-log/';
+        if (l.pathname.indexOf(TLOG) === 0) {
+          var rest = l.pathname.slice(TLOG.length);
+          rest = rest.replace(/^\/+/, '');
+          if (rest === 'index.html') rest = '';
+          l.replace(l.protocol + '//' + l.host + TLOG + l.search + (rest ? '#/' + rest : '') + l.hash);
+          return;
+        }
+        l.replace(l.protocol + '//' + l.host + ROOT + l.search + l.hash);
+      })();
+    </script>
+  </head>
+  <body>
+    <noscript>화면을 열려면 JavaScript를 켜 주세요. <a href="https://onenieks-maker.github.io/JuGu/">JuGu 포털 열기</a></noscript>
+  </body>
+</html>

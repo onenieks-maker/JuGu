@@ -270,6 +270,10 @@ def main():
     ok('href="./t-log/"' in portal and 'TRAVEL-LOG' not in portal, '포털: T-Log 카드 현행 경로(./t-log/) · 구 TRAVEL-LOG 링크 제거')
     _t404 = H('t-log/404.html')
     ok("var base = '/JuGu/t-log/'" in _t404 and 'TRAVEL-LOG' not in _t404, 'T-Log 404 폴백: base=/JuGu/t-log/ · 구 TRAVEL-LOG 경로 제거')
+    _r404_path = os.path.join(ROOT, '404.html')
+    _r404 = open(_r404_path, encoding='utf-8', errors='replace').read() if os.path.exists(_r404_path) else ''
+    ok("var TLOG = '/JuGu/t-log/'" in _r404 and "var ROOT = '/JuGu/'" in _r404 and 'l.replace(' in _r404,
+       '루트 404 폴백(GitHub Pages): /JuGu/t-log/<path> → /JuGu/t-log/#/<path> · 그 밖의 /JuGu/ 경로 → /JuGu/ 포털')
     _sw_card = portal.split('href="./sky-war/"', 1)[1].split('</a>', 1)[0] if 'href="./sky-war/"' in portal else ''
     ok('✈️' in _sw_card and 'HEROES: SKY WAR' in _sw_card, '포털: HEROES: SKY WAR 카드(✈️) — HEROES: RISE OF LEGENDS 바로 아래')
     ok(0 < portal.find('href="./heroes/"') < portal.find('href="./sky-war/"') < portal.find('href="./kpop-idol-2027/"') < portal.find('href="./fight-heroes/"'),

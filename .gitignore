@@ -5,3 +5,7 @@ __pycache__/
 jg-tube/supabase/.temp/
 .DS_Store
 Thumbs.db
+
+# [2027-01-01] SKY WAR QA 스크린샷(로컬 산출물) — 새 스크린샷이 저장소에 실수로 커밋되지 않도록 차단
+# (이미 추적 중인 파일은 gitignore와 무관하게 그대로 유지)
+sky-war/test/shots/
