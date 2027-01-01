@@ -61,10 +61,18 @@ kbd {
 #screen-menu { background: #04070d; }
 .menu-bg {
   position: fixed; inset: 0;
-  background: url("../assets/bg_city.jpg") center 30%/cover no-repeat;
+  background: url("../assets/art/astra-keyart-01.webp") center 30%/cover no-repeat;
   opacity: 0.72; transform: scale(1.03);
   filter: saturate(1.15) contrast(1.05);
 }
+/* [AIReel 2027-01-01] 아스트라 사가 키아트 2종 크로스페이드 — 타이틀 배경 */
+.menu-bg::before {
+  content: ""; position: absolute; inset: 0;
+  background: url("../assets/art/astra-keyart-02.webp") center 30%/cover no-repeat;
+  opacity: 0; animation: keyartCross 18s ease-in-out infinite;
+}
+@keyframes keyartCross { 0%, 42% { opacity: 0; } 50%, 92% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .menu-bg::before { animation: none; opacity: 0; } }
 .menu-bg::after {
   content: ""; position: absolute; inset: 0;
   background:

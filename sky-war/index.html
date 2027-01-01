@@ -53672,7 +53672,7 @@ window.THREE = THREE;
 
 </script>
 <script>
-/* [v7.15 · P1 로딩 분할] 스토리 영상·포스터 10개(원본 2.83 MB)는 story_media.js 로 지연 로딩 */
+/* [v7.15 · P1 로딩 분할] 스토리 영상·포스터 15개(원본 3.32 MB)는 story_media.js 로 지연 로딩 */
 window.__SW_MEDIA_SRC = './story_media.js';
 window.SW_MEDIA = window.SW_MEDIA || null;
 
@@ -62224,6 +62224,8 @@ window.SW_MEDIA = window.SW_MEDIA || null;
   var story = { idx: -1, mode: '', video: null, capIdx: -1, done: false, noResume: false };
 
   function mediaUri(name) { var M = window.SW_MEDIA || {}; return M[name] || ''; }
+  /* [AIReel 2027-01-01] 스토리 포스터: 신규 AI 일러스트(webp) 우선, 없으면 기존 jpg 포스터 폴백 */
+  function storyPoster(vid) { return mediaUri('_' + vid + '.webp') || mediaUri('_' + vid + '.jpg'); }
   /* [v7.15 · P1 로딩 분할] 스토리 영상·포스터(SW_MEDIA)는 index.html 이 아니라 story_media.js 로 분리되어 있어
      시네마 목록·스토리 브리핑을 처음 열 때 지연 로딩한다. 실패(오프라인 파일 누락 등)하면 영상 없이 기존 폴백(즉시 종료). */
   var mediaLoad = null;
@@ -62305,7 +62307,7 @@ window.SW_MEDIA = window.SW_MEDIA || null;
     h += '<div class="cine-head"><h3 class="m-title">스토리 영상</h3><p class="m-sub">5편 · 모두 다시보기 가능</p></div><div class="cine-list">';
     for (var i = 0; i < SW.STORIES.length; i++) {
       var s = SW.STORIES[i], seen = storySeen(s.stage);
-      var poster = mediaUri('_' + s.vid + '.jpg');
+      var poster = storyPoster(s.vid);
       h += '<button class="cine-item' + (seen ? ' seen' : '') + '" data-act="storyPlay" data-ep="' + i + '" type="button">' +
         '<span class="cine-thumb">' + (poster ? '<img src="' + poster + '" alt="">' : '') + '<i>▶</i></span>' +
         '<span class="cine-mid"><span class="cine-ep">' + s.ep + ' · ' + s.code + '</span><span class="cine-nm">' + s.title + '</span></span>' +
@@ -62317,7 +62319,7 @@ window.SW_MEDIA = window.SW_MEDIA || null;
 
   function storyHtml(i, briefing) {
     var s = SW.STORIES[i], st = (briefing && SW.STAGES[ui.selStage] && SW.STAGES[ui.selStage].theme === s.chapter) ? SW.STAGES[ui.selStage] : SW.STAGES[s.stage];
-    var poster = mediaUri('_' + s.vid + '.jpg');
+    var poster = storyPoster(s.vid);
     var h = '<div class="story-top"><span class="story-ep">' + s.ep + '</span><span class="story-code">' + s.code + '</span>' +
       '<button class="story-skip" data-act="storySkip" type="button">SKIP ▶▶</button></div>' +
       '<div class="story-screen"><video id="storyVideo" playsinline webkit-playsinline preload="auto"' + (poster ? ' poster="' + poster + '"' : '') + '></video>' +
@@ -62354,7 +62356,7 @@ window.SW_MEDIA = window.SW_MEDIA || null;
       var u = mediaUri(s.vid);
       if (story.video && u) {
         try {
-          story.video.poster = mediaUri('_' + s.vid + '.jpg') || '';
+          story.video.poster = storyPoster(s.vid) || '';
           story.video.src = u; story.video.loop = false;
           var p = story.video.play(); if (p && p.catch) p.catch(function () { });
         } catch (e) { }

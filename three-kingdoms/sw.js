@@ -2,7 +2,7 @@
    · HTML/내비게이션: 네트워크 우선(새 빌드 즉시 반영) → 실패 시 캐시
    · 해시된 정적 자산: 캐시 우선
    · install: CORE + index.html 이 참조하는 해시 자산(js/css)까지 프리캐시 */
-const CACHE = 'tkd-v13'
+const CACHE = 'tkd-v14'
 const CORE = [
   './',
   './index.html',
@@ -10,6 +10,10 @@ const CORE = [
   './icons/icon-512.png',
   './assets/bg/battlefield-dusk.webp',
   './assets/bg/war-room.webp',
+  './assets/bg/battlefield-charge.webp',
+  './assets/bg/fortress-siege.webp',
+  './assets/bg/naval-yangtze.webp',
+  './assets/bg/war-council.webp',
   './assets/audio/bgm_main.mp3',
   './assets/audio/bgm_battle.mp3',
   './assets/audio/bgm_boss.mp3',

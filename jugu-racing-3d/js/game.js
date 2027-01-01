@@ -1039,8 +1039,11 @@
       return '<tr class="' + (r.isPlayer ? 'me' : '') + '"><td>' + (i + 1) + '</td><td>' + nm + '</td><td>' + (r.finished ? fmtT(r.finishTime) : '-') + '</td><td>' + fmtT(r.bestLap) + '</td></tr>';
     }).join('');
 
+    var podium = (kind === 'race' && me <= 3) || (kind === 'time' && bonus > 0);
+    var podiumWin = (kind === 'race' && me === 1) || (kind === 'time' && bonus === 1500);
     $('resultBody').innerHTML =
       '<h2>JuGu Racing 3D</h2>' +
+      (podium ? '<div class="result-podium' + (podiumWin ? ' win' : '') + '" role="img" aria-label="포디움 트로피"></div>' : '') +
       '<div class="result-hero"><div class="result-pos">' + (kind === 'race' ? me + '위' : '완료') + '</div><div><div class="rt">' + title + '</div><div class="rs">' + sub + '</div></div></div>' +
       '<div class="res-grid">' +
         '<div class="res-item gold"><div class="k">최고 랩타임</div><div class="v">' + fmtT(player.bestLap) + '</div></div>' +

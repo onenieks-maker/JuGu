@@ -42,6 +42,12 @@ def media_js():
                 mime, key = 'video/mp4', os.path.splitext(name)[0]
             elif low.endswith('.jpg'):
                 mime, key = 'image/jpeg', '_' + name
+            elif low.endswith('.webp'):
+                mime = 'image/webp'
+                base = os.path.splitext(name)[0]
+                if base.startswith('skywar-'):
+                    base = 'story_' + base[len('skywar-'):].replace('-', '_')
+                key = '_' + base + '.webp'
             else:
                 continue
             path = os.path.join(MEDIA, name)
