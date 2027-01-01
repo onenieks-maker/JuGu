@@ -34,6 +34,7 @@
     </div>
     <div class="map-wrap">
       <canvas id="minimap" width="244" height="244" aria-label="미니맵"></canvas>
+      <div id="hudDriver"><img id="hudDriverImg" src="./assets/drivers/luna.webp" alt="" width="22" height="28"><span id="hudDriverName">루나</span></div>
       <div id="driftBox"><div class="ds">DRIFT SCORE</div><div class="dv" id="driftVal">0</div><div class="dc" id="driftCombo"></div></div>
     </div>
     <div class="speedo">
@@ -80,16 +81,36 @@
   <!-- ══════════ 로비 ══════════ -->
   <div id="lobby">
     <header class="lobby-head">
-      <div class="logo"><span class="flag" aria-hidden="true"></span><b>JuGu Racing&nbsp;3D</b></div>
+      <div class="logo"><span class="flag" aria-hidden="true"></span><b>JuGu Racing&nbsp;3D</b><span class="logo-sub">HYPER GARAGE</span></div>
       <div class="credits" id="credits">₡ 0</div>
     </header>
-    <nav class="tabs" role="tablist" aria-label="메뉴">
-      <button class="tab-btn on" type="button" data-tab="race">레이스</button>
-      <button class="tab-btn" type="button" data-tab="garage">차고</button>
-      <button class="tab-btn" type="button" data-tab="track">트랙</button>
-      <button class="tab-btn" type="button" data-tab="settings">설정</button>
-    </nav>
-    <div class="panels" id="panels">
+    <div class="lobby-body">
+      <section class="show-stage" id="showStage" aria-label="3D 개러지 쇼룸">
+        <div class="stage-top">
+          <span class="stage-chip gold" id="stageCar">하이퍼 X</span>
+          <span class="stage-chip cyan" id="stageSpec">AWD · 708 hp</span>
+        </div>
+        <div class="stage-driver" id="stageDriverCard">
+          <img id="stageDriverImg" src="./assets/drivers/luna.webp" alt="" width="112" height="150">
+          <div class="sd-meta">
+            <div class="sd-k">DRIVER</div>
+            <div class="sd-name" id="stageDriverName">루나</div>
+            <div class="sd-role" id="stageDriverRole">스트리트 튜너</div>
+            <button type="button" class="sd-btn" id="stageDriverBtn">드라이버 변경</button>
+          </div>
+        </div>
+        <div class="stage-foot">
+          <span class="stage-hint" id="stageHint">3D SHOWROOM</span>
+        </div>
+      </section>
+      <div class="lobby-side">
+        <nav class="tabs" role="tablist" aria-label="메뉴">
+          <button class="tab-btn on" type="button" data-tab="race">레이스</button>
+          <button class="tab-btn" type="button" data-tab="garage">차고</button>
+          <button class="tab-btn" type="button" data-tab="track">트랙</button>
+          <button class="tab-btn" type="button" data-tab="settings">설정</button>
+        </nav>
+        <div class="panels" id="panels">
       <!-- 레이스 -->
       <section class="tab-panel on" id="panel-race" role="tabpanel">
         <div class="sec-title">게임 모드</div>
@@ -124,6 +145,8 @@
       </section>
       <!-- 차고 -->
       <section class="tab-panel" id="panel-garage" role="tabpanel">
+        <div class="sec-title" id="driverSecTitle">드라이버 5인 · 레이싱 크루</div>
+        <div class="driver-grid" id="driverGrid"></div>
         <div class="sec-title">차량 12종 · 보유/해금</div>
         <div class="grid2" id="garageGrid"></div>
       </section>
@@ -166,14 +189,19 @@
         </div>
         <div class="btn-row"><button class="btn danger" id="resetSaveBtn" type="button">세이브 초기화</button></div>
       </section>
+        </div>
+      </div>
     </div>
   </div>
 
   <!-- ══════════ 로딩 ══════════ -->
   <div id="loading" hidden>
-    <div class="spinner"></div>
-    <div class="lt">JuGu Racing 3D</div>
-    <div class="ls" id="loadingSub">트랙 준비 중…</div>
+    <div class="load-banner" aria-hidden="true"></div>
+    <div class="load-inner">
+      <div class="spinner"></div>
+      <div class="lt">JuGu Racing 3D</div>
+      <div class="ls" id="loadingSub">트랙 준비 중…</div>
+    </div>
   </div>
 
   <!-- ══════════ 일시정지 ══════════ -->
@@ -220,12 +248,15 @@
 <script src="./vendor/gltfloader.js"></script>
 <script src="./vendor/mini3d-runtime.js"></script>
 <script src="./js/reality-high.js"></script>
+<script src="./js/kit.js"></script>
 <script src="./js/physics.js"></script>
 <script src="./js/cars.js"></script>
+<script src="./js/drivers.js"></script>
 <script src="./js/tracks.js"></script>
 <script src="./js/ai.js"></script>
 <script src="./js/audio.js"></script>
 <script src="./js/fallback2d.js"></script>
+<script src="./js/showroom.js"></script>
 <script src="./js/game.js"></script>
 </body>
 </html>

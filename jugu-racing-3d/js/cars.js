@@ -17,6 +17,7 @@
   root.JGRCars = api;
 })(typeof window !== 'undefined' ? window : globalThis, function () {
   'use strict';
+  var WIN = (typeof window !== 'undefined') ? window : (typeof globalThis !== 'undefined' ? globalThis : {});
 
   function tc(a) { return a; }
 
@@ -67,7 +68,8 @@
       maxBrakeForce: 23000, brakeBias: 0.65, handbrakeForce: 13000, cd: 0.30, area: 2.05, cla: 1.6,
       tire: { B: 10.8, C: 1.5, grip: 1.14 }, awdSplit: 0.36, steeringMax: 0.52, steerRate: 3.3, steerSpeedFactor: 0.58,
       drivetrainEff: 0.9, rollingResistance: 0.013, tcs: 0.7, engineBrake: 34,
-      colors: ['#a8101a', '#20242c', '#00e5ff', '#ffd600', '#7c4dff'],
+      colors: ['#6a5cff', '#a8101a', '#20242c', '#00e5ff', '#ffd600'],
+      colorStyles: ['iridescent'],
       dims: { len: 4.72, wid: 2.06, hei: 1.10, belt: 0.64, hoodH: 0.50, roofStart: -0.48, roofEnd: 0.10, spoiler: 0.95, wheelR: 0.35 }
     },
     {
@@ -183,6 +185,11 @@
   function get(id) {
     for (var i = 0; i < DEFS.length; i++) if (DEFS[i].id === id) return DEFS[i];
     return DEFS[0];
+  }
+  /* 컬러 인덱스별 특수 프리셋 스타일(예: 하이퍼 X 0번 = 이리데센트) */
+  function colorStyle(def, ci) {
+    if (!def || !def.colorStyles) return null;
+    return def.colorStyles[ci] || null;
   }
 
   /* 물리 스펙 객체(복사본) */
@@ -329,7 +336,7 @@
       var ws = new THREE.Vector3(); wb.getSize(ws);
       var rW = Math.max(ws.y, ws.z) * 0.5;
       if (rW > wheelR * 0.6 && rW < wheelR * 1.8) wheelR = (i === 0 ? rW : (wheelR + rW) / 2);
-      wheels.push({ name: nm, steer: steerN, wheel: wheelN, front: i < 2, left: i % 2 === 0 });
+      wheels.push({ name: nm, steer: steerN, wheel: wheelN, front: i < 2, left: i % 2 === 0, halfW: ws.x * 0.5 });
     }
     var meta = { scene: scene, len: size.z, wid: size.x, hei: size.y, ctr: ctr, box: box, scale: scale, wheelR: wheelR, wheels: wheels, mats: mats };
     scene.traverse(function (o) { if (o.isMesh) { o.castShadow = true; } });
@@ -381,7 +388,8 @@
   }
 
   /* GLB 차량 인스턴스 생성 — 반환 인터페이스는 절차적 buildCar 와 동일(+ glb/wheels) */
-  function buildCarGLB(THREE, def, colorHex, tpl) {
+  function buildCarGLB(THREE, def, colorHex, tpl, opts) {
+    opts = opts || {};
     var d = def.dims;
     var group = new THREE.Group(); group.name = 'car-' + def.id;
     var root = tpl.scene.clone(true);
@@ -414,7 +422,7 @@
       var wheelN = root.getObjectByName(tw.name + 'Wheel');
       if (!wheelN) continue;
       var steerN = tw.steer ? root.getObjectByName(tw.name + 'Steer') : null;
-      wheels.push({ name: tw.name, wheel: wheelN, steer: steerN, front: tw.front, left: tw.left });
+      wheels.push({ name: tw.name, wheel: wheelN, steer: steerN, front: tw.front, left: tw.left, halfW: tw.halfW });
     }
     var wb = def.cgFront + def.cgRear;
     var wx = def.trackWidth ? def.trackWidth / 2 : d.wid / 2 - 0.085;
@@ -431,17 +439,21 @@
     far.position.y = d.hei * 0.45;
     var lod = new THREE.LOD();
     lod.addLevel(group, 0); lod.addLevel(far, 85);
-    return {
+    var out = {
       lod: lod, group: group, bodyMat: bodyMat, farMat: farMat, glassMat: tpl.mats.glass,
       tailMat: tailMat, headMat: headMat, dims: d, wheelLocal: wheelLocal,
       wheelRadius: tpl.wheelR * tpl.scale, wheelBase: wb,
-      glb: true, wheels: wheels, meshRoot: root
+      glb: true, wheels: wheels, meshRoot: root,
+      metrics: { W: tpl.wid * tpl.scale, L: tpl.len * tpl.scale, H: tpl.hei * tpl.scale }
     };
+    try { if (WIN.JGRKit) WIN.JGRKit.enhanceCar(THREE, out, def, opts); } catch (eK) { try { console.warn('[cars] 키트 적용 실패', def.id, eK && eK.message); } catch (eK2) {} }
+    return out;
   }
 
-  function buildCar(THREE, def, colorHex) {
+  function buildCar(THREE, def, colorHex, opts) {
+    opts = opts || {};
     var tpl = MODELS[def.id];
-    if (tpl) { try { return buildCarGLB(THREE, def, colorHex, tpl); } catch (e) { try { console.warn('[cars] GLB 인스턴스 실패 → 절차적 폴백', def.id, e && e.message); } catch (e2) {} } }
+    if (tpl) { try { return buildCarGLB(THREE, def, colorHex, tpl, opts); } catch (e) { try { console.warn('[cars] GLB 인스턴스 실패 → 절차적 폴백', def.id, e && e.message); } catch (e2) {} } }
     var d = def.dims;
     var group = new THREE.Group();
     group.name = 'car-' + def.id;
@@ -511,16 +523,20 @@
     lod.addLevel(group, 0);
     lod.addLevel(far, 85);
 
-    return {
+    var procOut = {
       lod: lod, group: group, bodyMat: bodyMat, farMat: farMat, glassMat: glassMat,
       tailMat: tailMat, headMat: headMat, dims: d, wheelLocal: wheelLocal,
-      wheelRadius: wr, wheelBase: wb
+      wheelRadius: wr, wheelBase: wb,
+      metrics: { W: d.wid, L: d.len, H: d.hei }
     };
+    try { if (WIN.JGRKit) WIN.JGRKit.enhanceCar(THREE, procOut, def, opts); } catch (eK) { try { console.warn('[cars] 키트 적용 실패(절차)', def.id, eK && eK.message); } catch (eK2) {} }
+    return procOut;
   }
 
   /* LOD 자원 해제 */
   function disposeCar(car) {
     if (!car) return;
+    try { if (WIN.JGRKit) WIN.JGRKit.disposeCarKit(THREE, car); } catch (eD) {}
     if (car.glb) {
       try { car.bodyMat && car.bodyMat.dispose(); } catch (e) {}
       try { car.farMat && car.farMat.dispose(); } catch (e) {}
@@ -545,5 +561,5 @@
   }
 
   return { DEFS: DEFS, get: get, physicsSpec: physicsSpec, buildCar: buildCar, disposeCar: disposeCar, clearGeoCache: clearGeoCache,
-    loadModels: loadModels, modelsDone: modelsDone, modelsInfo: modelsInfo, whenModelsReady: whenModelsReady };
+    colorStyle: colorStyle, loadModels: loadModels, modelsDone: modelsDone, modelsInfo: modelsInfo, whenModelsReady: whenModelsReady };
 });

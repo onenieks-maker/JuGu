@@ -33,7 +33,7 @@
       unlocked: ['spark-rs', 'coupe-gt', 'sedan-e', 'suv-titan', 'rally-gravel', 'hatch-turbo'],
       records: { bestLap: {}, topSpeed: 0, bestDrift: 0, wins: 0, races: 0, driftBest: {} },
       settings: { quality: 'auto', motionBlur: true, sound: true, manual: false, difficulty: 'medium', camera: 'chase', assist: true },
-      selected: { carId: 'spark-rs', trackId: 'city-circuit', mode: 'grandprix', colorIdx: 0 }
+      selected: { carId: 'spark-rs', trackId: 'city-circuit', mode: 'grandprix', colorIdx: 0, driverId: 'luna' }
     };
   }
   function loadSave() {
@@ -53,6 +53,8 @@
       if (!Tracks.get(s.selected.trackId) || Tracks.get(s.selected.trackId).id !== s.selected.trackId) s.selected.trackId = d.selected.trackId;
       if (!modeById(s.selected.mode) || modeById(s.selected.mode).id !== s.selected.mode) s.selected.mode = d.selected.mode;
       if (s.unlocked.indexOf(s.selected.carId) < 0) s.selected.carId = d.selected.carId;
+      if (root.JGRDrivers && root.JGRDrivers.get) { var _dv = root.JGRDrivers.get(s.selected.driverId); if (!_dv || _dv.id !== s.selected.driverId) s.selected.driverId = d.selected.driverId; }
+      else s.selected.driverId = d.selected.driverId;
       return s;
     } catch (e) { return defaultSave(); }
   }
@@ -91,6 +93,12 @@
     };
   }
   function creditsText(n) { return '₡ ' + Number(n || 0).toLocaleString('ko-KR'); }
+  function driverDef() {
+    var id = (G.save && G.save.selected && G.save.selected.driverId) || 'luna';
+    if (root.JGRDrivers && root.JGRDrivers.get) return root.JGRDrivers.get(id);
+    return { id: 'luna', name: '루나', role: '스트리트 튜너', tag: '밸런스' };
+  }
+  function driverPortrait(id) { return './assets/drivers/' + id + '.webp'; }
 
   function renderLobby() {
     setupFromSave();
@@ -147,6 +155,41 @@
     segSet('qualitySeg', G.save.settings.quality || 'auto');
     $('motionToggle').classList.toggle('on', !!G.save.settings.motionBlur);
     var at = $('assistToggle'); if (at) at.classList.toggle('on', G.save.settings.assist !== false);
+    /* 3D 쇼룸 스테이지 · 드라이버 카드 동기화 */
+    updateStage(car, st);
+    syncShowroom(car, st);
+  }
+  function updateStage(car, st) {
+    var drv = driverDef();
+    var sc = $('stageCar'), sp = $('stageSpec'), di = $('stageDriverImg'), dn = $('stageDriverName'), drl = $('stageDriverRole'), hint = $('stageHint');
+    if (sc) sc.textContent = car.name + ' · ' + car.cat;
+    if (sp) sp.textContent = car.driveType + ' · ' + car.powerHp + ' hp · ' + car.mass + ' kg';
+    if (di) { di.src = driverPortrait(drv.id); di.alt = drv.name; }
+    if (dn) dn.textContent = drv.name;
+    if (drl) drl.textContent = drv.role + ' · ' + (drv.tag || '');
+    if (hint) hint.textContent = (G.showroom ? '3D HYPER GARAGE' : 'SHOWROOM') + ' · ' + String(G.quality || '').toUpperCase();
+  }
+  function syncShowroom(car, st) {
+    var stage = $('showStage');
+    if (G.renderMode !== 'webgl' || !G.renderer || !root.JGRShowroom || !root.THREE) {
+      if (stage) stage.classList.add('no3d');
+      return;
+    }
+    if (!G.showroom) {
+      try { G.showroom = root.JGRShowroom.create(root.THREE, G.renderer, { stageEl: stage, quality: G.quality }); }
+      catch (eS) { G.showroom = null; try { console.warn('[racing] showroom 생성 실패', eS && eS.message); } catch (eS2) {} }
+    }
+    if (!G.showroom) { if (stage) stage.classList.add('no3d'); return; }
+    if (stage) stage.classList.remove('no3d');
+    var drv = driverDef();
+    var ci = (st.colorIdx || 0) % car.colors.length;
+    try {
+      G.showroom.setQuality(G.quality || 'high');
+      G.showroom.show({ def: car, colorHex: car.colors[ci], style: Cars.colorStyle ? Cars.colorStyle(car, ci) : null, driverId: drv.id });
+      G.showroom.resize();
+    } catch (eSh) { try { console.warn('[racing] showroom 갱신 실패', eSh && eSh.message); } catch (eSh2) {} }
+    var hint = $('stageHint');
+    if (hint) hint.textContent = '3D HYPER GARAGE · ' + String(G.quality || '').toUpperCase();
   }
   function statBars(car) {
     var p = clamp(car.powerHp / 700, 0.05, 1), w = clamp(1 - (car.mass - 900) / 1400, 0.1, 1), g = clamp((car.tire.grip * (car.muR != null ? 1 : 1)) - 0.7, 0.1, 0.5) * 2;
@@ -160,6 +203,7 @@
   }
   function renderGarage() {
     var st = G.setup;
+    renderDrivers();
     $('garageGrid').innerHTML = Cars.DEFS.map(function (c) {
       var owned = G.save.unlocked.indexOf(c.id) >= 0;
       var on = c.id === st.carId;
@@ -184,6 +228,26 @@
         if (!c || G.save.credits < c.price || G.save.unlocked.indexOf(c.id) >= 0) return;
         G.save.credits -= c.price; G.save.unlocked.push(c.id); G.save.selected.carId = c.id; G.save.selected.colorIdx = 0; saveGame();
         Audio.beep(1040, 0.16, 0.25); renderLobby();
+      });
+    });
+  }
+  function renderDrivers() {
+    var grid = $('driverGrid'); if (!grid) return;
+    var cur = driverDef().id;
+    var list = (root.JGRDrivers && root.JGRDrivers.DEFS) || [];
+    grid.innerHTML = list.map(function (d) {
+      return '<button type="button" class="driver-card' + (d.id === cur ? ' on' : '') + '" data-driver="' + d.id + '" aria-pressed="' + (d.id === cur ? 'true' : 'false') + '">' +
+        '<span class="dc-photo"><img src="' + driverPortrait(d.id) + '" alt="' + d.name + '" loading="lazy" width="360" height="480"></span>' +
+        '<span class="dc-tag">' + (d.tag || '') + '</span><span class="dc-pick" aria-hidden="true">✓</span>' +
+        '<span class="dc-name">' + d.name + '</span><span class="dc-role">' + d.role + '</span></button>';
+    }).join('');
+    Array.prototype.forEach.call(grid.querySelectorAll('.driver-card'), function (b) {
+      b.addEventListener('click', function () {
+        var id = b.getAttribute('data-driver');
+        if (driverDef().id === id) return;
+        G.save.selected.driverId = id; saveGame();
+        try { Audio.click(); Audio.beep(880 + Math.random() * 120, 0.08, 0.12); } catch (eA) {}
+        renderLobby();
       });
     });
   }
@@ -255,6 +319,7 @@
         onContextRestored: function () {
           if (G.renderMode === '2d' || !G.renderer) return false;
           try { if (G.renderer.resetState) G.renderer.resetState(); } catch (e0) {}
+          try { if (G.showroom && G.showroom.onRestore) G.showroom.onRestore(); } catch (e1) {}
           applyQuality();
           return true;
         },
@@ -288,6 +353,7 @@
       if (G.post) resizePost();
     }
     if (FB.active) FB.resize();
+    try { if (G.showroom) { G.showroom.setQuality(q); G.showroom.resize(); } } catch (eSh) {}
     var pq = $('pauseQos');
     if (pq) pq.textContent = '현재: ' + (root.Mini3D ? root.Mini3D.getMetrics().qualityLabel : q) + ' · ' + Math.round(G.fps) + ' fps · ' + (G.renderMode === 'webgl' ? '3D' : '2D');
   }
@@ -433,6 +499,7 @@
     if (G.state === 'loading') return;
     Audio.init(); if (G.save.settings.sound) Audio.resume();
     setupFromSave();
+    try { if (G.showroom) G.showroom.hide(); } catch (eH) {}
     var mode = modeById(G.setup.mode);
     if (mode.track) G.setup.trackId = mode.track;
     G.state = 'loading';
@@ -508,6 +575,13 @@
       /* 플레이어: 마지막 그리드 슬롯(추월 재미) */
       var player = createRacer(Cars.get(setup.carId), true, aiCount);
       G.player = player;
+      /* 드라이버 HUD 표시 */
+      try {
+        var _drv = driverDef();
+        var _hdi = $('hudDriverImg'), _hdn = $('hudDriverName');
+        if (_hdi) _hdi.src = driverPortrait(_drv.id);
+        if (_hdn) _hdn.textContent = _drv.name;
+      } catch (eHd) {}
 
       /* 공용 휠 InstancedMesh (24개) */
       buildWheels(G.racers.length);
@@ -548,7 +622,8 @@
     veh.reset(grid.x, grid.z, grid.yaw, grid.s);
     veh.trackIdx = grid.idx; veh.d = grid.d;
     var colorHex = isPlayer ? def.colors[(G.setup.colorIdx || 0) % def.colors.length] : def.colors[(slot * 2) % def.colors.length];
-    var car = Cars.buildCar(THREE, def, colorHex);
+    var colorCi = isPlayer ? (G.setup.colorIdx || 0) % def.colors.length : (slot * 2) % def.colors.length;
+    var car = Cars.buildCar(THREE, def, colorHex, { style: Cars.colorStyle ? Cars.colorStyle(def, colorCi) : null });
     car.lod.position.set(grid.x, grid.y, grid.z);
     car.lod.rotation.order = 'YXZ';
     car.lod.rotation.y = grid.yaw;
@@ -786,6 +861,14 @@
         $('panels').scrollTop = 0; Audio.click();
       });
     });
+    /* 스테이지 드라이버 변경 → 차고 탭의 드라이버 섹션으로 */
+    var sdb = $('stageDriverBtn');
+    if (sdb) sdb.addEventListener('click', function () {
+      var gb = document.querySelector('.tab-btn[data-tab="garage"]');
+      if (gb) gb.click();
+      try { $('panels').scrollTop = 0; } catch (e0) {}
+      Audio.click();
+    });
     $('startBtn').addEventListener('click', function () { Audio.init(); Audio.click(); startRace(); });
 
     /* 세그먼트/토글 */
@@ -831,6 +914,7 @@
       G.renderer.setSize(root.innerWidth, root.innerHeight, false);
       if (G.camera) { G.camera.aspect = root.innerWidth / root.innerHeight; G.camera.updateProjectionMatrix(); }
       resizePost();
+      try { if (G.showroom) G.showroom.resize(); } catch (eSh) {}
     }
     if (FB.active) FB.resize();
   }
@@ -906,7 +990,7 @@
       base = tbl[me - 1] != null ? tbl[me - 1] : 300;
       if (me === 1) { G.save.records.wins = (G.save.records.wins || 0) + 1; }
       title = me === 1 ? '🏆 우승!' : (me + '위 완주');
-      sub = mode.name + ' · ' + track.def.name + ' · ' + track.def.laps + '랩';
+      sub = mode.name + ' · ' + track.def.name + ' · ' + track.def.laps + '랩 · ' + driverDef().name;
     } else if (kind === 'time') {
       base = 900;
       var avg = track.racing.avgLap || 40;
@@ -1339,6 +1423,13 @@
     G.fpsAcc += rawDt; G.fpsFrames++;
     if (G.fpsAcc >= 0.5) { G.fps = G.fpsFrames / G.fpsAcc; G.fpsAcc = 0; G.fpsFrames = 0; }
 
+    if (G.state === 'lobby' || G.state === 'boot') {
+      /* 로비: 3D 개러지 쇼룸만 스테이지 영역에 렌더 */
+      if (G.showroom && G.renderMode === 'webgl' && G.renderer && !document.hidden) {
+        try { G.showroom.render(now, dt); } catch (eSr) {}
+      }
+      return;
+    }
     if (G.state === 'racing' || G.state === 'countdown' || G.state === 'finished') {
       if (!G.paused) {
         updateRace(dt);
@@ -1370,7 +1461,7 @@
     try { if (root.Mini3D && G.save.settings.quality !== 'auto') root.Mini3D.setQuality(G.save.settings.quality); } catch (e) {}
     if (root.Mini3D) { try { G.quality = root.Mini3D.getMetrics().quality; G.budget = root.Mini3D.getMetrics().budget; } catch (e) {} }
     /* CC0 GLB 차량 모델 백그라운드 로드(실패·file:// 시 절차적 모델 자동 폴백) */
-    try { if (G.renderMode === 'webgl') Cars.loadModels(THREE, './models/cars/', function (st) { try { console.log('[racing] CC0 GLB 차량 모델', st.ok + '/' + st.total, '로드'); } catch (e) {} }); } catch (eL) {}
+    try { if (G.renderMode === 'webgl') Cars.loadModels(THREE, './models/cars/', function (st) { try { console.log('[racing] CC0 GLB 차량 모델', st.ok + '/' + st.total, '로드'); } catch (e) {} if (G.state === 'lobby') { try { renderLobby(); } catch (eR) {} } }); } catch (eL) {}
     try { if (G.renderMode === 'webgl') Tracks.loadBuildings(THREE, './models/buildings/', function (st) { try { console.log('[racing] CC0 GLB 건물 모델', st.ok + '/' + st.total, '로드'); } catch (e) {} }); } catch (eB) {}
     G.rafId = requestAnimationFrame(frame);
     /* 대기 중 숨겨진 로딩 제거 */
@@ -1416,6 +1507,12 @@
         })
       };
       return info;
+    },
+    getShowroom: function () { try { return G.showroom ? G.showroom.state() : null; } catch (e) { return null; } },
+    selectDriver: function (id) {
+      var d = root.JGRDrivers ? root.JGRDrivers.get(id) : null;
+      if (!d || d.id !== id) return false;
+      G.save.selected.driverId = id; saveGame(); if (G.state === 'lobby') renderLobby(); return true;
     }
   };
 
