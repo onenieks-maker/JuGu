@@ -21,34 +21,38 @@
       desc: '빌딩 숲 사이 90° 코너와 시케인. 초보자에게 딱 맞는 마른 아스팔트 서킷.',
       waypoints: [[0, 0, 0], [240, 0, 0], [360, 40, 0], [420, 130, 0], [400, 230, 0], [300, 290, 0], [210, 270, 0], [170, 200, 0], [90, 210, 0], [20, 160, 0], [-20, 70, 0]],
       halfW: 7.5, shoulder: 1.2, mu: 1.0, muSh: 0.5, curb: true, wallH: 1.1, terrain: 'flat',
-      sky: { top: '#1a4f8f', horizon: '#8fc3ef', bottom: '#c8d8e4', fog: '#b8d3ea', fogDensity: 0.00045, sun: '#fff4dc', sunI: 2.6, hemiSky: '#bfe0ff', hemiGround: '#6b6257', hemiI: 0.9, sunDir: [0.45, 0.8, 0.35], night: false },
-      road: { base: '#3b3e44', line: '#e8e8e8', center: '#f2c230', rough: 0.85 },
-      ground: '#565b60', fogNear: 0
+      /* 2027-01-01 골든아워: 낮은 태양의 따뜻한 역광 + 쿨 블루 하늘 반사 */
+      sky: { top: '#1b3f7a', horizon: '#ffb066', bottom: '#ffd6a4', fog: '#e8b487', fogDensity: 0.00052, sun: '#ffc98c', sunI: 3.0, hemiSky: '#9ec4ff', hemiGround: '#7a6350', hemiI: 0.82, sunDir: [0.46, 0.30, 0.38], night: false, rimI: 0.62, rim: '#8fb6ff',
+             cloud: { hi: '#ffe7cf', lo: '#ff8f5c', amt: 0.92 }, sunDisc: 1 },
+      road: { base: '#3b3d42', line: '#ececec', center: '#f2c230', rough: 0.85 },
+      ground: '#5d5b55', fogNear: 0
     },
     {
       id: 'mountain-winding', name: '산악 와인딩', sub: 'Mountain Winding · 1.5km', env: 'mountain', laps: 2,
       desc: '고저차 20m, 연속 S-커브와 급코너. 가드레일이 좁아 브레이크 포인트가 승부처.',
       waypoints: [[0, 0, 2], [120, -30, 6], [260, 10, 10], [360, -60, 14], [490, -30, 18], [560, 70, 20], [520, 170, 16], [390, 150, 12], [300, 230, 9], [170, 200, 7], [70, 270, 5], [-40, 210, 3], [-30, 90, 2], [50, 40, 2]],
       halfW: 6.5, shoulder: 1.4, mu: 0.96, muSh: 0.48, curb: false, wallH: 1.0, terrain: 'hills',
-      sky: { top: '#2a5d8a', horizon: '#a9d0e8', bottom: '#d6e3ea', fog: '#b9d2e2', fogDensity: 0.0007, sun: '#ffeccd', sunI: 2.4, hemiSky: '#cfe6ff', hemiGround: '#4a5a3a', hemiI: 0.85, sunDir: [0.3, 0.75, 0.5], night: false },
-      road: { base: '#43454a', line: '#e6e6e6', center: '#e8c02c', rough: 0.82 },
-      ground: '#3d6b35'
+      sky: { top: '#27497f', horizon: '#ffbd7a', bottom: '#ffe2bd', fog: '#e6b98f', fogDensity: 0.00062, sun: '#ffd29a', sunI: 3.1, hemiSky: '#a6c8ff', hemiGround: '#5a4a36', hemiI: 0.78, sunDir: [0.34, 0.27, 0.5], night: false, rimI: 0.66, rim: '#8ab2ff',
+             cloud: { hi: '#ffe9d2', lo: '#ff955f', amt: 0.95 }, sunDisc: 1 },
+      road: { base: '#414348', line: '#e9e9e9', center: '#e8c02c', rough: 0.82 },
+      ground: '#3f6b37'
     },
     {
       id: 'coast-highway', name: '해안 고속도로', sub: 'Coast Highway · 2.2km', env: 'coast', laps: 2,
       desc: '긴 직선과 고속 스위퍼, 바다 옆 해안 교량. 최고속과 다운포스를 시험한다.',
       waypoints: [[0, 0, 2], [220, 0, 4], [460, -30, 7], [660, -10, 8], [820, 70, 6], [850, 220, 5], [760, 330, 3], [560, 350, 2], [380, 300, 2], [200, 350, 3], [60, 300, 4], [-60, 190, 3], [-50, 70, 2]],
       halfW: 9.5, shoulder: 2.0, mu: 1.0, muSh: 0.55, curb: true, wallH: 1.1, terrain: 'coast',
-      sky: { top: '#0e3d73', horizon: '#ffb26b', bottom: '#ffd9a0', fog: '#ffcf9a', fogDensity: 0.0004, sun: '#ffd9a8', sunI: 2.5, hemiSky: '#a9d2ff', hemiGround: '#8a7a5a', hemiI: 0.9, sunDir: [0.7, 0.32, 0.4], night: false },
-      road: { base: '#3d4046', line: '#f0f0f0', center: '#f5c633', rough: 0.78 },
-      ground: '#7fae6a'
+      sky: { top: '#123a6e', horizon: '#ff9e57', bottom: '#ffca90', fog: '#ffbe8a', fogDensity: 0.00042, sun: '#ffcf96', sunI: 3.0, hemiSky: '#9cc4ff', hemiGround: '#8a6a48', hemiI: 0.85, sunDir: [0.72, 0.20, 0.38], night: false, rimI: 0.70, rim: '#86aeff',
+             cloud: { hi: '#ffd9b8', lo: '#ff7b45', amt: 1.0 }, sunDisc: 1 },
+      road: { base: '#3c3e44', line: '#f0f0f0', center: '#f5c633', rough: 0.76 },
+      ground: '#7da868'
     },
     {
       id: 'neon-circuit', name: '야간 네온 서킷', sub: 'Neon Night Circuit · 1.5km', env: 'neon', laps: 3,
       desc: '젖은 노면 같은 야간 반사, 네온 조명과 헤어핀. 미끄러운 밤 코스.',
       waypoints: [[0, 0, 0], [170, -20, 0], [290, 30, 0], [300, 130, 0], [210, 170, 0], [225, 255, 0], [320, 320, 0], [250, 420, 0], [90, 400, 0], [10, 310, 0], [-60, 190, 0], [-40, 70, 0]],
       halfW: 7.0, shoulder: 1.2, mu: 0.86, muSh: 0.46, curb: true, wallH: 1.0, terrain: 'flat',
-      sky: { top: '#05030f', horizon: '#22145a', bottom: '#0c0a24', fog: '#140c30', fogDensity: 0.0015, sun: '#a9b8ff', sunI: 2.2, hemiSky: '#7a6bff', hemiGround: '#2a1a3a', hemiI: 1.1, sunDir: [0.3, 0.7, 0.4], night: true },
+      sky: { top: '#05030f', horizon: '#22145a', bottom: '#0c0a24', fog: '#140c30', fogDensity: 0.0015, sun: '#a9b8ff', sunI: 2.2, hemiSky: '#7a6bff', hemiGround: '#2a1a3a', hemiI: 1.1, sunDir: [0.3, 0.7, 0.4], night: true, rimI: 0.5, rim: '#8f7bff' },
       road: { base: '#191a22', line: '#9ff6ff', center: '#ff4fd8', rough: 0.22 },
       ground: '#0b0c18'
     },
@@ -57,7 +61,8 @@
       desc: '흙·자갈 노면(μ 0.68), 점프 크레스트와 좁은 코너. AWD 랠리카가 유리하다.',
       waypoints: [[0, 0, 1], [150, -30, 2], [310, 10, 3], [400, 95, 4], [390, 205, 5], [270, 250, 4], [190, 195, 3], [115, 270, 2.5], [15, 310, 2], [-95, 235, 1.5], [-115, 120, 1], [-55, 40, 0.6]],
       halfW: 6.5, shoulder: 3.0, mu: 0.68, muSh: 0.55, curb: false, wallH: 0.7, terrain: 'dirt',
-      sky: { top: '#7d5a3a', horizon: '#e8c79a', bottom: '#f0d9b5', fog: '#d9bd92', fogDensity: 0.0011, sun: '#ffe2b0', sunI: 2.6, hemiSky: '#ffe9c9', hemiGround: '#6a4e33', hemiI: 0.95, sunDir: [0.5, 0.62, 0.3], night: false },
+      sky: { top: '#6a4b36', horizon: '#ffc07a', bottom: '#f7dcb2', fog: '#e3c49c', fogDensity: 0.0011, sun: '#ffd9a0', sunI: 3.0, hemiSky: '#ffe2bb', hemiGround: '#6a4e33', hemiI: 0.85, sunDir: [0.5, 0.42, 0.3], night: false, rimI: 0.55, rim: '#9fc0ff',
+             cloud: { hi: '#ffe6c8', lo: '#ff9d63', amt: 0.7 }, sunDisc: 1 },
       road: { base: '#6b5236', line: '#e6d4b0', center: '#d9c08d', rough: 0.95 },
       ground: '#6b5537'
     }
@@ -82,78 +87,211 @@
     return t;
   }
 
-  function makeRoadTexture(THREE, def) {
+  /* ── 2027-01-01 골든아워 PBR 트랙 텍스처 ──────────────────────────────────
+     알베도(아스팔트 골재 + 타이어 스키드 마크 + 패치) · 러프니스(젖은/기름진 패치) · 범프(마이크로 그레인)
+     전부 100% 절차적 Canvas — 파일 추가 0.                                       */
+  function hexRgb(hex) {
+    var s = String(hex || '#ffffff').replace('#', '');
+    if (s.length === 3) s = s.charAt(0) + s.charAt(0) + s.charAt(1) + s.charAt(1) + s.charAt(2) + s.charAt(2);
+    return [parseInt(s.substr(0, 2), 16) || 255, parseInt(s.substr(2, 2), 16) || 255, parseInt(s.substr(4, 2), 16) || 255];
+  }
+  function softEllipse(ctx, cx, cy, rx, ry, c, a) {
+    if (!(rx > 0) || !(ry > 0) || !(a > 0)) return;
+    ctx.save(); ctx.translate(cx, cy); ctx.scale(rx, ry);
+    var rg = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+    rg.addColorStop(0, 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a.toFixed(3) + ')');
+    rg.addColorStop(0.5, 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + (a * 0.5).toFixed(3) + ')');
+    rg.addColorStop(1, 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',0)');
+    ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(0, 0, 1, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+  }
+  function makeRoadTextures(THREE, def) {
     var dirt = def.env === 'rally';
     var wet = def.env === 'neon';
-    return canvasTex(THREE, 256, 512, function (ctx, w, h) {
+    var warm = !!def.sky.sunDisc;             /* 골든아워 트랙 — 아스팔트에 옅은 노을 틴트 */
+    var W = 512, H = 1024;
+    function mkRnd(s0) { var s = s0; return function () { s = (s * 16807) % 2147483647; return s / 2147483647; }; }
+    var rnd = mkRnd(7);
+
+    /* 1) 알베도 ------------------------------------------------------------------ */
+    var map = canvasTex(THREE, W, H, function (ctx, w, h) {
       ctx.fillStyle = def.road.base; ctx.fillRect(0, 0, w, h);
-      var seed = 7;
-      function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
-      /* 아스팔트 골재(다중 스케일 노이즈) */
-      var n = dirt ? 9000 : 7200;
-      for (var i = 0; i < n; i++) {
-        var x = rnd() * w, y = rnd() * h, r = rnd() * (dirt ? 2.6 : 1.5) + 0.35;
-        var a = rnd() * (dirt ? 0.20 : 0.10);
-        ctx.fillStyle = rnd() > 0.5 ? 'rgba(255,255,255,' + a + ')' : 'rgba(0,0,0,' + a * 1.5 + ')';
-        ctx.fillRect(x, y, r, r);
+      if (warm) { ctx.fillStyle = 'rgba(255,168,96,0.055)'; ctx.fillRect(0, 0, w, h); }
+      /* 큰 얼룩(보수 패치·오일 자국) */
+      for (var b = 0; b < 12; b++) {
+        var bx = rnd() * w, by = rnd() * h, brx = 30 + rnd() * 90, bry = 40 + rnd() * 150;
+        var dark = rnd() > 0.42;
+        softEllipse(ctx, bx, by, brx, bry, dark ? [0, 0, 0] : [255, 235, 210], dark ? 0.10 + rnd() * 0.10 : 0.045 + rnd() * 0.04);
       }
-      /* 미세 균열/패치(저대비) */
-      for (var p = 0; p < 8; p++) {
-        ctx.strokeStyle = 'rgba(0,0,0,' + (0.06 + rnd() * 0.06) + ')'; ctx.lineWidth = 0.6 + rnd() * 1.2;
+      /* 아스팔트 골재(다중 스케일 마이크로 그레인) */
+      var n = dirt ? 22000 : 26000;
+      for (var i = 0; i < n; i++) {
+        var x = rnd() * w, y = rnd() * h, r = rnd() * (dirt ? 2.6 : 1.9) + 0.5;
+        var a = rnd() * (dirt ? 0.20 : 0.13);
+        ctx.fillStyle = rnd() > 0.5 ? 'rgba(255,246,232,' + a.toFixed(3) + ')' : 'rgba(0,0,0,' + (a * 1.6).toFixed(3) + ')';
+        ctx.fillRect(x, y, r, r * (dirt ? 1 : 1.35));
+      }
+      /* 미세 균열(저대비) */
+      for (var p = 0; p < 12; p++) {
+        ctx.strokeStyle = 'rgba(0,0,0,' + (0.07 + rnd() * 0.08) + ')'; ctx.lineWidth = 0.6 + rnd() * 1.3;
         ctx.beginPath(); var px = rnd() * w, py = rnd() * h; ctx.moveTo(px, py);
         for (var q = 0; q < 4; q++) { px += (rnd() - 0.5) * 44; py += 18 + rnd() * 30; ctx.lineTo(px, py); }
         ctx.stroke();
       }
-      /* 종방향 타이어 라인(차로별 미세한 광택·마모 차이) */
+      /* 종방향 타이어 라인(차로별 마모·광택 차이) */
       var g1 = ctx.createLinearGradient(0, 0, w, 0);
-      var dk = dirt ? 0.10 : (wet ? 0.22 : 0.10);
-      g1.addColorStop(0.00, 'rgba(0,0,0,0)'); g1.addColorStop(0.22, 'rgba(0,0,0,' + dk + ')'); g1.addColorStop(0.30, 'rgba(0,0,0,0)');
-      g1.addColorStop(0.50, 'rgba(255,255,255,' + dk * 0.45 + ')'); g1.addColorStop(0.70, 'rgba(0,0,0,0)');
-      g1.addColorStop(0.78, 'rgba(0,0,0,' + dk + ')'); g1.addColorStop(0.90, 'rgba(0,0,0,0)');
+      var dk = dirt ? 0.12 : (wet ? 0.24 : 0.13);
+      g1.addColorStop(0.00, 'rgba(0,0,0,0)'); g1.addColorStop(0.20, 'rgba(0,0,0,' + dk + ')'); g1.addColorStop(0.32, 'rgba(0,0,0,0)');
+      g1.addColorStop(0.50, 'rgba(255,255,255,' + (dk * 0.45).toFixed(3) + ')'); g1.addColorStop(0.66, 'rgba(0,0,0,0)');
+      g1.addColorStop(0.80, 'rgba(0,0,0,' + dk + ')'); g1.addColorStop(0.92, 'rgba(0,0,0,0)');
       ctx.fillStyle = g1; ctx.fillRect(0, 0, w, h);
+      /* 타이어 스키드 마크 — 곡선으로 길게 긁힌 검은 자국(차선 위주) */
+      var skN = dirt ? 8 : (wet ? 14 : 26);
+      for (var sk = 0; sk < skN; sk++) {
+        var lane = rnd(); var sx = w * (lane < 0.5 ? 0.18 + rnd() * 0.20 : 0.62 + rnd() * 0.20);
+        var wd = 1.6 + rnd() * 5.2, len = 90 + rnd() * Math.min(360, h - 140), sy0 = 8 + rnd() * (h - len - 16);
+        var drift = (rnd() - 0.5) * 46, a0 = 0.10 + rnd() * 0.20;
+        ctx.save(); ctx.translate(sx, sy0);
+        var sg = ctx.createLinearGradient(0, 0, 0, len);
+        sg.addColorStop(0, 'rgba(8,8,10,0)'); sg.addColorStop(0.14, 'rgba(8,8,10,' + a0.toFixed(3) + ')');
+        sg.addColorStop(0.82, 'rgba(8,8,10,' + (a0 * 0.85).toFixed(3) + ')'); sg.addColorStop(1, 'rgba(8,8,10,0)');
+        ctx.strokeStyle = sg; ctx.lineWidth = wd; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.bezierCurveTo(drift, len * 0.33, -drift * 0.8, len * 0.66, drift * 0.45, len); ctx.stroke();
+        if (rnd() > 0.55) {   /* 타이어 두 줄기 */
+          ctx.strokeStyle = sg; ctx.lineWidth = wd * 0.62;
+          ctx.beginPath(); ctx.moveTo(wd * 1.5, 0); ctx.bezierCurveTo(drift + wd * 1.5, len * 0.33, -drift * 0.8 + wd * 1.5, len * 0.66, drift * 0.45 + wd * 1.5, len); ctx.stroke();
+        }
+        ctx.restore();
+      }
       if (wet) {
         /* 젖은 노면 하이라이트 스트릭 */
-        for (var ws = 0; ws < 46; ws++) {
-          var wx = rnd() * w, wy = rnd() * h, wl = 30 + rnd() * 120;
-          var gg = ctx.createLinearGradient(0, wy, 0, wy + wl);
-          gg.addColorStop(0, 'rgba(160,200,255,0)'); gg.addColorStop(0.5, 'rgba(170,210,255,' + (0.05 + rnd() * 0.08) + ')'); gg.addColorStop(1, 'rgba(160,200,255,0)');
-          ctx.fillStyle = gg; ctx.fillRect(wx, wy, 1.5 + rnd() * 2.5, wl);
+        for (var ws = 0; ws < 60; ws++) {
+          var wx2 = rnd() * w, wy2 = rnd() * h, wl2 = 30 + rnd() * 140;
+          var gg = ctx.createLinearGradient(0, wy2, 0, wy2 + wl2);
+          gg.addColorStop(0, 'rgba(160,200,255,0)'); gg.addColorStop(0.5, 'rgba(175,214,255,' + (0.05 + rnd() * 0.09).toFixed(3) + ')'); gg.addColorStop(1, 'rgba(160,200,255,0)');
+          ctx.fillStyle = gg; ctx.fillRect(wx2, wy2, 1.5 + rnd() * 2.5, wl2);
         }
       }
       if (dirt) {
-        /* 타이어 자국(차선) */
+        /* 타이어 자국(차선) + 자갈 하이라이트 */
         ctx.fillStyle = 'rgba(40,26,14,0.30)';
         ctx.fillRect(w * 0.24, 0, w * 0.10, h); ctx.fillRect(w * 0.66, 0, w * 0.10, h);
         ctx.fillStyle = 'rgba(255,240,210,0.22)';
         ctx.fillRect(w * 0.475, 0, w * 0.05, h);
+        for (var pe = 0; pe < 520; pe++) {
+          var qx = rnd() * w, qy = rnd() * h, qr = 1 + rnd() * 2.4;
+          ctx.fillStyle = 'rgba(210,190,160,' + (0.12 + rnd() * 0.22).toFixed(3) + ')';
+          ctx.beginPath(); ctx.arc(qx, qy, qr, 0, 6.3); ctx.fill();
+        }
       } else {
-        /* 가장자리 실선(페인트 마모 표현) */
+        /* 가장자리 실선(페인트 마모) */
         ctx.fillStyle = def.road.line;
         ctx.fillRect(w * 0.035, 0, w * 0.035, h); ctx.fillRect(w * 0.93, 0, w * 0.035, h);
-        for (var m = 0; m < 260; m++) {
+        for (var m = 0; m < 520; m++) {
           ctx.fillStyle = 'rgba(0,0,0,' + (0.10 + rnd() * 0.2) + ')';
           var mx = (rnd() < 0.5 ? w * 0.035 : w * 0.93) + rnd() * w * 0.035;
           ctx.fillRect(mx, rnd() * h, 1 + rnd() * 2, 1 + rnd() * 3);
         }
-        /* 중앙 점선 */
+        /* 중앙 점선(2개 — 9m 주기) */
         ctx.fillStyle = def.road.center;
-        ctx.fillRect(w * 0.478, w * 0.05, w * 0.044, h * 0.50);
-        /* 점선 끝 하이라이트 */
-        ctx.fillStyle = 'rgba(255,255,255,0.10)'; ctx.fillRect(w * 0.49, w * 0.05, w * 0.02, h * 0.5);
+        ctx.fillRect(w * 0.478, h * 0.05, w * 0.044, h * 0.30);
+        ctx.fillRect(w * 0.478, h * 0.55, w * 0.044, h * 0.30);
+        ctx.fillStyle = 'rgba(255,255,255,0.10)';
+        ctx.fillRect(w * 0.49, h * 0.05, w * 0.02, h * 0.30); ctx.fillRect(w * 0.49, h * 0.55, w * 0.02, h * 0.30);
+        /* 차선 페인트 미세 마모 */
+        for (var pm = 0; pm < 260; pm++) {
+          ctx.fillStyle = 'rgba(0,0,0,' + (0.10 + rnd() * 0.22) + ')';
+          ctx.fillRect(w * 0.478 + rnd() * w * 0.044, rnd() * h, 1 + rnd() * 2, 1 + rnd() * 4);
+        }
+      }
+    }, { aniso: 8 });
+
+    /* 2) 러프니스 — 타이어 라인·오일 패치·스키드가 더 매끈(어두운 값) ------------------ */
+    var rnd2 = mkRnd(41);
+    var rough = canvasTex(THREE, 256, 512, function (ctx, w, h) {
+      ctx.fillStyle = wet ? '#9a9a9a' : (dirt ? '#f2f2f2' : '#d6d6d6'); ctx.fillRect(0, 0, w, h);
+      for (var b = 0; b < 14; b++) {
+        var bx = rnd2() * w, by = rnd2() * h;
+        softEllipse(ctx, bx, by, 18 + rnd2() * 46, 24 + rnd2() * 70, [40, 40, 40], 0.28 + rnd2() * 0.30);
+      }
+      var g = ctx.createLinearGradient(0, 0, w, 0);
+      g.addColorStop(0.0, 'rgba(0,0,0,0)'); g.addColorStop(0.2, 'rgba(0,0,0,0.34)'); g.addColorStop(0.32, 'rgba(0,0,0,0)');
+      g.addColorStop(0.66, 'rgba(0,0,0,0)'); g.addColorStop(0.8, 'rgba(0,0,0,0.34)'); g.addColorStop(0.92, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+      for (var s = 0; s < 22; s++) {
+        var sx = rnd2() * w, sy = rnd2() * h, sl = 30 + rnd2() * 130;
+        ctx.strokeStyle = 'rgba(0,0,0,' + (0.14 + rnd2() * 0.26).toFixed(3) + ')'; ctx.lineWidth = 1 + rnd2() * 3;
+        ctx.beginPath(); ctx.moveTo(sx, sy); ctx.quadraticCurveTo(sx + (rnd2() - 0.5) * 20, sy + sl * 0.5, sx + (rnd2() - 0.5) * 10, sy + sl); ctx.stroke();
+      }
+      /* 미세 그레인(거칠기 변화) */
+      for (var i = 0; i < 9000; i++) {
+        var v = rnd2(); ctx.fillStyle = v > 0.5 ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.06)';
+        ctx.fillRect(rnd2() * w, rnd2() * h, 1.4, 1.4);
+      }
+    }, { srgb: false });
+
+    /* 3) 범프 — 아스팔트 마이크로 그레인 ---------------------------------------------- */
+    var rnd3 = mkRnd(73);
+    var bump = canvasTex(THREE, 256, 256, function (ctx, w, h) {
+      ctx.fillStyle = '#808080'; ctx.fillRect(0, 0, w, h);
+      for (var i = 0; i < 16000; i++) {
+        var v = rnd3(); ctx.fillStyle = v > 0.5 ? 'rgba(255,255,255,' + (0.05 + rnd3() * 0.16).toFixed(3) + ')' : 'rgba(0,0,0,' + (0.05 + rnd3() * 0.16).toFixed(3) + ')';
+        ctx.fillRect(rnd3() * w, rnd3() * h, 1 + rnd3() * 2.2, 1 + rnd3() * 2.2);
+      }
+      for (var e = 0; e < 26; e++) softEllipse(ctx, rnd3() * w, rnd3() * h, 10 + rnd3() * 26, 10 + rnd3() * 26, [255, 255, 255], 0.10 + rnd3() * 0.10);
+    }, { srgb: false });
+
+    return { map: map, rough: rough, bump: bump };
+  }
+  function makeCurbTexture(THREE) {
+    return canvasTex(THREE, 64, 256, function (ctx, w, h) {
+      /* 레드/화이트 연석 — 입체 베벨 + 마모 + 타이어 스크럽 */
+      var g0 = ctx.createLinearGradient(0, 0, w, 0);
+      g0.addColorStop(0, 'rgba(0,0,0,0.42)'); g0.addColorStop(0.18, 'rgba(255,255,255,0.20)');
+      g0.addColorStop(0.55, 'rgba(255,255,255,0.05)'); g0.addColorStop(1, 'rgba(0,0,0,0.46)');
+      /* 레드 블록 */
+      var gr = ctx.createLinearGradient(0, 0, 0, h / 2);
+      gr.addColorStop(0, '#ff5a3c'); gr.addColorStop(0.16, '#e03127'); gr.addColorStop(0.82, '#c9231d'); gr.addColorStop(1, '#8f1512');
+      ctx.fillStyle = gr; ctx.fillRect(0, 0, w, h / 2);
+      /* 화이트 블록 */
+      var gw = ctx.createLinearGradient(0, h / 2, 0, h);
+      gw.addColorStop(0, '#ffffff'); gw.addColorStop(0.16, '#f4f1ea'); gw.addColorStop(0.82, '#dcd7cc'); gw.addColorStop(1, '#9f9a8e');
+      ctx.fillStyle = gw; ctx.fillRect(0, h / 2, w, h / 2);
+      ctx.fillStyle = g0; ctx.fillRect(0, 0, w, h);
+      /* 블록 경계 홈 */
+      ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(0, 0, w, 3); ctx.fillRect(0, h / 2 - 2, w, 3);
+      ctx.fillStyle = 'rgba(255,255,255,0.22)'; ctx.fillRect(0, h / 2 + 1, w, 2);
+      var seed = 3; function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+      /* 페인트 칩·오염 */
+      for (var i = 0; i < 520; i++) {
+        ctx.fillStyle = rnd() > 0.4 ? 'rgba(30,30,30,' + (rnd() * 0.22).toFixed(3) + ')' : 'rgba(255,255,255,' + (rnd() * 0.10).toFixed(3) + ')';
+        ctx.fillRect(rnd() * w, rnd() * h, 1 + rnd() * 3, 1 + rnd() * 3);
+      }
+      /* 타이어 스크럽(안쪽 가장자리 — 블랙 러버 자국) */
+      for (var k = 0; k < 16; k++) {
+        var sy = rnd() * h, sl = 10 + rnd() * 34;
+        var sg = ctx.createLinearGradient(0, sy, 0, sy + sl);
+        sg.addColorStop(0, 'rgba(10,10,12,0)'); sg.addColorStop(0.5, 'rgba(10,10,12,' + (0.12 + rnd() * 0.22).toFixed(3) + ')'); sg.addColorStop(1, 'rgba(10,10,12,0)');
+        ctx.fillStyle = sg; ctx.fillRect(0, sy, w * (0.35 + rnd() * 0.55), sl);
       }
     }, { aniso: 8 });
   }
-  function makeCurbTexture(THREE) {
-    return canvasTex(THREE, 32, 128, function (ctx, w, h) {
-      ctx.fillStyle = '#e63329'; ctx.fillRect(0, 0, w, h / 2);
-      ctx.fillStyle = '#f4f4f4'; ctx.fillRect(0, h / 2, w, h / 2);
-      /* 입체감 있는 셰이딩 + 미세 오염 */
-      var g = ctx.createLinearGradient(0, 0, w, 0);
-      g.addColorStop(0, 'rgba(0,0,0,0.28)'); g.addColorStop(0.35, 'rgba(255,255,255,0.16)'); g.addColorStop(1, 'rgba(0,0,0,0.30)');
+  /* W-빔 가드레일(아연 도금 요철 + 볼트) — 금속 반사용 */
+  function makeRailTexture(THREE) {
+    return canvasTex(THREE, 64, 64, function (ctx, w, h) {
+      var g = ctx.createLinearGradient(0, 0, 0, h);
+      g.addColorStop(0.00, '#8b9199'); g.addColorStop(0.12, '#e8ebf0'); g.addColorStop(0.30, '#7e858e');
+      g.addColorStop(0.50, '#b9bfc8'); g.addColorStop(0.68, '#737a83'); g.addColorStop(0.86, '#e2e5ea'); g.addColorStop(1.00, '#868c94');
       ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-      var seed = 3; function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
-      for (var i = 0; i < 260; i++) { ctx.fillStyle = 'rgba(20,20,20,' + rnd() * 0.16 + ')'; ctx.fillRect(rnd() * w, rnd() * h, 1 + rnd() * 2, 1 + rnd() * 2); }
-    });
+      var seed = 11; function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+      for (var i = 0; i < 60; i++) {   /* 스크래치·오염 */
+        ctx.fillStyle = rnd() > 0.5 ? 'rgba(255,255,255,' + (rnd() * 0.16).toFixed(3) + ')' : 'rgba(30,34,40,' + (rnd() * 0.18).toFixed(3) + ')';
+        ctx.fillRect(rnd() * w, rnd() * h, 1 + rnd() * 6, 1);
+      }
+      /* 볼트 + 이음매 */
+      ctx.fillStyle = 'rgba(28,32,38,0.75)'; ctx.fillRect(w * 0.42, h * 0.42, 6, 6);
+      ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.fillRect(w * 0.42, h * 0.42, 6, 2);
+      ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(0, 0, 2, h);
+    }, { aniso: 4 });
   }
   function makeCheckerTexture(THREE) {
     return canvasTex(THREE, 128, 32, function (ctx, w, h) {
@@ -164,17 +302,57 @@
       }
     });
   }
+  /* 하늘 돔 — 그라데이션 + 지평선 대기 글로우 + 구름 밴드(위 밝음·아래 노을빛) */
   function makeSkyTexture(THREE, sky) {
-    return canvasTex(THREE, 32, 512, function (ctx, w, h) {
+    return canvasTex(THREE, 512, 512, function (ctx, w, h) {
       var g = ctx.createLinearGradient(0, 0, 0, h);
-      g.addColorStop(0.00, sky.top); g.addColorStop(0.30, sky.top);
-      g.addColorStop(0.46, sky.horizon); g.addColorStop(0.52, sky.night ? '#2a1f5e' : sky.horizon);
-      g.addColorStop(0.60, sky.bottom); g.addColorStop(1.00, sky.night ? '#04040a' : sky.bottom);
+      g.addColorStop(0.00, sky.top); g.addColorStop(0.24, sky.top);
+      g.addColorStop(0.42, sky.horizon); g.addColorStop(0.50, sky.night ? '#2a1f5e' : sky.horizon);
+      g.addColorStop(0.58, sky.bottom); g.addColorStop(1.00, sky.night ? '#04040a' : sky.bottom);
       ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
       /* 지평선 대기 글로우 밴드 */
-      var hg = ctx.createLinearGradient(0, h * 0.42, 0, h * 0.60);
-      hg.addColorStop(0, 'rgba(255,255,255,0)'); hg.addColorStop(0.5, sky.night ? 'rgba(120,90,255,0.22)' : 'rgba(255,255,255,0.30)'); hg.addColorStop(1, 'rgba(255,255,255,0)');
-      ctx.fillStyle = hg; ctx.fillRect(0, h * 0.42, w, h * 0.18);
+      var hg = ctx.createLinearGradient(0, h * 0.32, 0, h * 0.58);
+      hg.addColorStop(0, 'rgba(255,255,255,0)');
+      hg.addColorStop(0.6, sky.night ? 'rgba(120,90,255,0.24)' : 'rgba(255,206,150,0.46)');
+      hg.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = hg; ctx.fillRect(0, h * 0.32, w, h * 0.26);
+      var cl = sky.cloud;
+      if (cl) {
+        var seed = 1337; function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+        var hi = hexRgb(cl.hi), lo = hexRgb(cl.lo);
+        var n = Math.round(78 * (cl.amt || 0.9));
+        function wrapBlob(cx, cy, rx, ry, c, a) {
+          softEllipse(ctx, cx, cy, rx, ry, c, a);
+          softEllipse(ctx, cx - w, cy, rx, ry, c, a);
+          softEllipse(ctx, cx + w, cy, rx, ry, c, a);
+        }
+        for (var i = 0; i < n; i++) {
+          var band = rnd();                                    /* 0=상층 1=지평선 근처 */
+          var cx = rnd() * w, cy = h * (0.14 + band * 0.31);
+          var rx = (22 + rnd() * 88) * (0.6 + band * 0.85), ry = 2.6 + rnd() * 5.5 + band * 3.6;
+          var a = (0.10 + rnd() * 0.22) * (0.55 + band * 0.6);
+          wrapBlob(cx, cy + ry * 0.6, rx, ry, lo, a * 0.9);
+          wrapBlob(cx - rx * 0.12, cy - ry * 0.5, rx * 0.82, ry * 0.72, hi, a);
+        }
+        /* 상층운 옅은 줄무늬 */
+        for (var j = 0; j < 16; j++) {
+          var sy = h * (0.08 + rnd() * 0.26), sx = rnd() * w, sl = 50 + rnd() * 150;
+          wrapBlob(sx, sy, sl, 1.4 + rnd() * 2.0, hi, 0.08 + rnd() * 0.12);
+        }
+      }
+    }, { srgb: true });
+  }
+  /* 태양 디스크 + 글로우 스프라이트 텍스처 */
+  function makeSunTexture(THREE) {
+    return canvasTex(THREE, 256, 256, function (ctx, w, h) {
+      var g = ctx.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
+      g.addColorStop(0.00, 'rgba(255,252,242,1)');
+      g.addColorStop(0.085, 'rgba(255,247,226,0.98)');
+      g.addColorStop(0.14, 'rgba(255,224,168,0.72)');
+      g.addColorStop(0.30, 'rgba(255,178,110,0.26)');
+      g.addColorStop(0.60, 'rgba(255,140,80,0.07)');
+      g.addColorStop(1.00, 'rgba(255,120,60,0)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
     }, { srgb: true });
   }
   /* 건물 창문 텍스처(야간 발광 포함) */
@@ -349,12 +527,15 @@
       geo.computeVertexNormals();
       return geo;
     }
-    var roadTex = makeRoadTexture(THREE, def);
+    var roadTexs = makeRoadTextures(THREE, def);
+    var roadTex = roadTexs.map;
     roadTex.repeat.set(1, 1);
-    disposeList.push(roadTex);
+    disposeList.push(roadTex, roadTexs.rough, roadTexs.bump);
     var roadMat = new THREE.MeshStandardMaterial({
-      map: roadTex, roughness: def.road.rough, metalness: def.env === 'neon' ? 0.45 : 0.05,
-      envMapIntensity: def.env === 'neon' ? 1.6 : 0.7
+      map: roadTex, roughnessMap: roadTexs.rough, bumpMap: roadTexs.bump,
+      bumpScale: def.env === 'rally' ? 0.045 : 0.022,
+      roughness: def.env === 'neon' ? 0.62 : (def.road.rough + 0.10), metalness: def.env === 'neon' ? 0.45 : 0.06,
+      envMapIntensity: def.env === 'neon' ? 1.6 : 0.85
     });
     disposeList.push(roadMat);
     var road = new THREE.Mesh(ribbon(def.halfW, 0.02, 9.0), roadMat);
@@ -364,7 +545,7 @@
     /* 5) 연석 */
     if (def.curb) {
       var curbTex = makeCurbTexture(THREE); disposeList.push(curbTex);
-      var curbMat = new THREE.MeshStandardMaterial({ map: curbTex, roughness: 0.6, metalness: 0.1 });
+      var curbMat = new THREE.MeshStandardMaterial({ map: curbTex, roughness: 0.52, metalness: 0.12, envMapIntensity: 1.0 });
       disposeList.push(curbMat);
       var curbInner = def.halfW, curbOuter = def.halfW + 0.95;
       var cgeo = (function () {
@@ -396,7 +577,7 @@
     /* 6) 가드레일 (양쪽 벽면 리본) */
     var wallDist = def.halfW + def.shoulder;
     (function () {
-      var pos = [], idx = [], nrm = [];
+      var pos = [], idx = [], nrm = [], uvs = [];
       for (var side = 1; side >= -1; side -= 2) {
         var base = pos.length / 3;
         for (var i = 0; i < N; i++) {
@@ -404,6 +585,8 @@
           var wx = s.x + s.nx * side * wallDist, wz = s.z + s.nz * side * wallDist;
           pos.push(wx, s.y, wz, wx, s.y + def.wallH, wz);
           nrm.push(-side * s.nx, 0.25, -side * s.nz, -side * s.nx, 0.25, -side * s.nz);
+          var u = s.s / 2.4;   /* W-빔 볼트 2.4m 주기 */
+          uvs.push(u, 0, u, 1);
         }
         for (var j = 0; j < N; j++) {
           var a = base + j * 2, b = a + 1, c2 = base + ((j + 1) % N) * 2, d = c2 + 1;
@@ -413,10 +596,15 @@
       var geo = new THREE.BufferGeometry();
       geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
       geo.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
+      geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
       geo.setIndex(idx);
+      var railTex = def.env === 'rally' ? null : makeRailTexture(THREE);
+      if (railTex) disposeList.push(railTex);
       var railMat = new THREE.MeshStandardMaterial({
-        color: def.env === 'neon' ? '#181a2e' : (def.env === 'rally' ? '#b07840' : '#c9ccd2'),
-        roughness: 0.45, metalness: def.env === 'neon' ? 0.7 : 0.55, side: THREE.DoubleSide,
+        map: railTex, color: def.env === 'neon' ? '#181a2e' : (def.env === 'rally' ? '#b07840' : '#e2e6ec'),
+        roughness: def.env === 'rally' ? 0.62 : 0.30,
+        metalness: def.env === 'rally' ? 0.25 : (def.env === 'neon' ? 0.7 : 0.82), side: THREE.DoubleSide,
+        envMapIntensity: def.env === 'neon' ? 1.2 : 1.45,
         emissive: def.env === 'neon' ? '#2b1bff' : '#000000', emissiveIntensity: def.env === 'neon' ? 0.9 : 0
       });
       disposeList.push(railMat);
@@ -550,6 +738,69 @@
       var starMat = new THREE.PointsMaterial({ color: 0xcfe0ff, size: 3.2, sizeAttenuation: false, fog: false, transparent: true, opacity: 0.85 });
       disposeList.push(starGeo); disposeList.push(starMat);
       group.add(new THREE.Points(starGeo, starMat));
+    }
+
+    /* 9-b) 골든아워 태양 디스크 + 대기 산란 헤일로 (가산 스프라이트 2장) */
+    var _cx0 = (minX + maxX) / 2, _cz0 = (minZ + maxZ) / 2;
+    (function () {
+      var skyS = def.sky;
+      if (skyS.night || skyS.sunDisc === 0) return;
+      var sd = skyS.sunDir || [0.4, 0.3, 0.4];
+      var dl = Math.sqrt(sd[0] * sd[0] + sd[1] * sd[1] + sd[2] * sd[2]) || 1;
+      var ux = sd[0] / dl, uy = sd[1] / dl, uz = sd[2] / dl;
+      var sunTex = makeSunTexture(THREE); disposeList.push(sunTex);
+      function addSun(scale, opacity, color, dist) {
+        var mat = new THREE.SpriteMaterial({ map: sunTex, color: new THREE.Color(color || skyS.sun || '#ffe0b0'), transparent: true, opacity: opacity, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
+        disposeList.push(mat);
+        var sp = new THREE.Sprite(mat);
+        sp.scale.set(scale, scale, 1);
+        sp.position.set(_cx0 + ux * dist, Math.max(30, uy * dist), _cz0 + uz * dist);
+        sp.renderOrder = -9;
+        group.add(sp);
+      }
+      addSun(780, 0.50, skyS.horizon || skyS.sun, 1320);   /* 넓은 대기 헤일로 */
+      addSun(250, 0.95, '#fff3d8', 1320);                  /* 태양 코어 */
+    })();
+
+    /* 9-c) 원경 산맥 실루엣 — 비도심 트랙 깊이감(1드로우콜 InstancedMesh) — 트랙 코리도를 절대 침범하지 않게 배치 */
+    if (def.env === 'mountain' || def.env === 'coast' || def.env === 'rally') {
+      (function () {
+        var rndm = (function () { var s = 4242; return function () { s = (s * 16807) % 2147483647; return s / 2147483647; }; })();
+        var RIDGE = def.env === 'mountain' ? 34 : 24;
+        var coneG = new THREE.ConeGeometry(1, 1, 5, 1); coneG.__fxGeo = true; disposeList.push(coneG);
+        var hz = new THREE.Color(def.sky.horizon), gcol = new THREE.Color(def.ground).lerp(hz, 0.40);
+        var ridgeMat = new THREE.MeshStandardMaterial({ color: gcol, roughness: 1.0, metalness: 0.0, flatShading: true, fog: false });
+        disposeList.push(ridgeMat);
+        var ridge = new THREE.InstancedMesh(coneG, ridgeMat, RIDGE);
+        ridge.frustumCulled = false;
+        var dmy = new THREE.Object3D();
+        var spanXm = maxX - minX, spanZm = maxZ - minZ, spanMax = Math.max(spanXm, spanZm);
+        function distToTrack(px, pz) {
+          var bd = 1e18, st = Math.max(1, Math.round(N / 70));
+          for (var ii = 0; ii < N; ii += st) { var dx = px - samples[ii].x, dz = pz - samples[ii].z, d2 = dx * dx + dz * dz; if (d2 < bd) bd = d2; }
+          return Math.sqrt(bd);
+        }
+        var placed = 0;
+        for (var k = 0; k < RIDGE; k++) {
+          var okPos = false, px = 0, pz = 0, hgt = 0, wid = 0;
+          for (var att = 0; att < 8 && !okPos; att++) {
+            var ang = (k / RIDGE) * Math.PI * 2 + rndm() * 0.5;
+            var rad = spanMax * (0.62 + rndm() * 0.22) + att * 90;
+            hgt = 60 + rndm() * 105; wid = 120 + rndm() * 170;
+            px = _cx0 + Math.cos(ang) * rad; pz = _cz0 + Math.sin(ang) * rad;
+            if (distToTrack(px, pz) > wid * 0.55 + 60) okPos = true;
+          }
+          if (!okPos) continue;
+          dmy.position.set(px, hgt * 0.5 - 6, pz);
+          dmy.rotation.set(0, rndm() * 6.28, 0);
+          dmy.scale.set(wid, hgt, wid);
+          dmy.updateMatrix(); ridge.setMatrixAt(placed++, dmy.matrix);
+        }
+        ridge.count = placed;
+        ridge.instanceMatrix.needsUpdate = true;
+        ridge.name = 'ridge';
+        if (placed > 0) group.add(ridge);
+      })();
     }
 
     /* 10) 환경 소품 (InstancedMesh) */

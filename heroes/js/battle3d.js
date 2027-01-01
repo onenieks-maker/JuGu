@@ -31,7 +31,9 @@
     perf: { frames: 0, acc: 0, badStreak: 0, goodStreak: 0, lastCheck: 0, fps: 60 },
     stats: { frames: 0, fxPeak: 0, lastMode: 'normal', hulkRendered: false, hulkHeightRatio: 0, heroMeshes: 0, motions: {}, pools: { enemyReused: 0, projReused: 0 }, bossMeshes: {}, bossFeatures: {}, bossIntro: false, ultProfiles: {}, lastUltProfile: '', afterimages: 0, smoke: 0, themeProps: 0, themeBatches: 0, skyInstanced: 0 },
     // [REBORN MAX] 잔상·연기 풀 · 테마 구조물
-    ghostPool: [], smokePool: [], themeProps: null, themePropKey: 0, farSky: null, farSkyMat: null, ghostT: 0, ghostIdx: 0, smokeIdx: 0
+    ghostPool: [], smokePool: [], themeProps: null, themePropKey: 0, farSky: null, farSkyMat: null, ghostT: 0, ghostIdx: 0, smokeIdx: 0,
+    // [2027-01-01] 아크 검기 트레일 · 화염 버스트 풀 · 대기 먼지 · 지평선 역광 · 백라이트
+    arcPool: [], flamePool: [], arcIdx: 0, flameIdx: 0, motes: null, horizonGlow: null, backLight: null, _arcPrev: null, _ultArcRef: null
   }; ;
 
   /* ---- [v4.1] GSAP CINEMATICS · HIT DEBRIS · SHOCKWAVE · FREEZE GUARD STATE ---- */
@@ -69,19 +71,163 @@
     S.texCache[key] = t;
     return t;
   }
+  /* =================================================================
+   * [2027-01-01 투기장 바닥 PBR] 석재 판석 + 모래 먼지 + 균열 — 알베도/러프니스/범프 3장
+   *  · 테마 색을 곱해 쓰는 중성 회색 판석이라 6개 챕터 색감을 그대로 따라간다.
+   *  · 전부 절차적 Canvas(1회 생성 · 캐시) — 파일 추가 0.
+   * ================================================================= */
+  const GFLOOR_REPEAT = [26, 3];
+  function _gRnd(seed) { let s = seed; return function () { s = (s * 16807) % 2147483647; return s / 2147483647; }; }
   function groundTex() {
-    return canvasTex('ground', 256, 256, function (c, w, h) {
-      c.fillStyle = '#141c2f'; c.fillRect(0, 0, w, h);
-      // 아스팔트 노이즈
-      for (let i = 0; i < 900; i++) {
-        c.fillStyle = 'rgba(255,255,255,' + (Math.random() * 0.035) + ')';
-        c.fillRect(Math.random() * w, Math.random() * h, 2, 2);
+    return canvasTex('ground_v2', 512, 512, function (c, w, h) {
+      const rnd = _gRnd(20270101);
+      c.fillStyle = '#23252b'; c.fillRect(0, 0, w, h);           /* 줄눈(이음매) */
+      const rows = 4, cols = 4, rh = h / rows, cw = w / cols;
+      /* 판석 — 행마다 반 판씩 엇박자 */
+      for (let r = 0; r < rows; r++) {
+        const off = (r % 2) * (cw * 0.5);
+        for (let k = -1; k < cols; k++) {
+          const x = k * cw + off, y = r * rh;
+          const tone = 0.84 + rnd() * 0.34;
+          const rr = Math.round(112 * tone), gg = Math.round(114 * tone), bb = Math.round(120 * tone + (rnd() - 0.5) * 10);
+          const lg = c.createLinearGradient(x, y, x + cw, y + rh);
+          lg.addColorStop(0, 'rgb(' + Math.min(255, rr + 14) + ',' + Math.min(255, gg + 14) + ',' + Math.min(255, bb + 15) + ')');
+          lg.addColorStop(0.55, 'rgb(' + rr + ',' + gg + ',' + bb + ')');
+          lg.addColorStop(1, 'rgb(' + (rr - 14) + ',' + (gg - 14) + ',' + (bb - 12) + ')');
+          c.fillStyle = lg; c.fillRect(x + 2, y + 2, cw - 4, rh - 4);
+          /* 모서리 베벨 */
+          c.fillStyle = 'rgba(255,255,255,0.10)'; c.fillRect(x + 2, y + 2, cw - 4, 2); c.fillRect(x + 2, y + 2, 2, rh - 4);
+          c.fillStyle = 'rgba(0,0,0,0.30)'; c.fillRect(x + 2, y + rh - 4, cw - 4, 2); c.fillRect(x + cw - 4, y + 2, 2, rh - 4);
+          /* 판석 내부 미세 염록 */
+          for (let m = 0; m < 26; m++) {
+            c.fillStyle = rnd() > 0.5 ? 'rgba(255,255,255,' + (rnd() * 0.06).toFixed(3) + ')' : 'rgba(0,0,0,' + (rnd() * 0.08).toFixed(3) + ')';
+            c.fillRect(x + 4 + rnd() * (cw - 8), y + 4 + rnd() * (rh - 8), 2 + rnd() * 10, 1 + rnd() * 3);
+          }
+        }
       }
-      c.strokeStyle = 'rgba(110,190,255,0.30)'; c.lineWidth = 2;
-      c.strokeRect(0, 0, w, h);
-      c.strokeStyle = 'rgba(110,190,255,0.12)'; c.lineWidth = 1;
-      c.beginPath(); c.moveTo(w / 2, 0); c.lineTo(w / 2, h); c.moveTo(0, h / 2); c.lineTo(w, h / 2); c.stroke();
-    }, { repeat: [90, 4] });
+      /* 모래 바람이 쏠린 자리 — 따뜻한 모래 먼지 포근 */
+      for (let i = 0; i < 26; i++) {
+        const sx = rnd() * w, sy = rnd() * h, rx = 26 + rnd() * 90, ry = 14 + rnd() * 46;
+        c.save(); c.translate(sx, sy); c.scale(rx, ry);
+        const g = c.createRadialGradient(0, 0, 0, 0, 0, 1);
+        const al = 0.10 + rnd() * 0.20;
+        g.addColorStop(0, 'rgba(206,184,142,' + al.toFixed(3) + ')'); g.addColorStop(0.55, 'rgba(196,172,130,' + (al * 0.5).toFixed(3) + ')'); g.addColorStop(1, 'rgba(190,164,122,0)');
+        c.fillStyle = g; c.beginPath(); c.arc(0, 0, 1, 0, Math.PI * 2); c.fill(); c.restore();
+      }
+      /* 균열 — 판석을 가로지르는 가는 금 */
+      for (let i = 0; i < 16; i++) {
+        c.strokeStyle = 'rgba(8,8,10,' + (0.30 + rnd() * 0.35).toFixed(3) + ')'; c.lineWidth = 0.8 + rnd() * 1.4;
+        let px = rnd() * w, py = rnd() * h; c.beginPath(); c.moveTo(px, py);
+        for (let q = 0; q < 5; q++) { px += (rnd() - 0.5) * 46; py += (rnd() - 0.5) * 46; c.lineTo(px, py); }
+        c.stroke();
+      }
+      /* 휙 긁힌 흠집 · 발자국 먼지 */
+      for (let i = 0; i < 70; i++) {
+        c.strokeStyle = 'rgba(255,255,255,' + (0.04 + rnd() * 0.10).toFixed(3) + ')'; c.lineWidth = 0.6 + rnd() * 1.0;
+        const x0 = rnd() * w, y0 = rnd() * h, a = rnd() * 6.28, l = 8 + rnd() * 34;
+        c.beginPath(); c.moveTo(x0, y0); c.lineTo(x0 + Math.cos(a) * l, y0 + Math.sin(a) * l); c.stroke();
+      }
+      /* 모래 알갱이 · 자갈 */
+      for (let i = 0; i < 1500; i++) {
+        c.fillStyle = rnd() > 0.45 ? 'rgba(224,206,170,' + (0.10 + rnd() * 0.22).toFixed(3) + ')' : 'rgba(0,0,0,' + (0.06 + rnd() * 0.14).toFixed(3) + ')';
+        c.fillRect(rnd() * w, rnd() * h, 1 + rnd() * 2, 1 + rnd() * 2);
+      }
+      for (let i = 0; i < 120; i++) {
+        const px = rnd() * w, py = rnd() * h, pr = 1 + rnd() * 2.4;
+        c.fillStyle = 'rgba(30,30,34,0.45)'; c.beginPath(); c.arc(px, py + 0.8, pr, 0, 6.3); c.fill();
+        c.fillStyle = 'rgba(170,168,160,0.55)'; c.beginPath(); c.arc(px, py, pr * 0.8, 0, 6.3); c.fill();
+      }
+    }, { repeat: GFLOOR_REPEAT });
+  }
+  function groundRoughTex() {
+    /* 러프니스 — 젖은 듯 광택 있는 마모 구역(어두움)과 거친 줄눈·모래(밝음) */
+    return canvasTex('ground_rough_v2', 256, 256, function (c, w, h) {
+      const rnd = _gRnd(77);
+      c.fillStyle = '#8c8c8c'; c.fillRect(0, 0, w, h);
+      const rows = 4, cols = 4, rh = h / rows, cw = w / cols;
+      for (let r = 0; r < rows; r++) {
+        const off = (r % 2) * (cw * 0.5);
+        for (let k = -1; k < cols; k++) {
+          const x = k * cw + off, y = r * rh, v = Math.round(88 + rnd() * 78);
+          c.fillStyle = 'rgb(' + v + ',' + v + ',' + v + ')'; c.fillRect(x + 1, y + 1, cw - 2, rh - 2);
+        }
+      }
+      c.strokeStyle = 'rgba(240,240,240,0.95)'; c.lineWidth = 2;           /* 줄눈 = 매우 거침 */
+      for (let r = 0; r <= rows; r++) { c.beginPath(); c.moveTo(0, r * rh); c.lineTo(w, r * rh); c.stroke(); }
+      for (let r = 0; r < rows; r++) { const off = (r % 2) * (cw * 0.5); for (let k = 0; k <= cols; k++) { const x = (k * cw + off) % w; c.beginPath(); c.moveTo(x, r * rh); c.lineTo(x, (r + 1) * rh); c.stroke(); } }
+      for (let i = 0; i < 14; i++) {   /* 모래 쏠림 = 거침 */
+        const sx = rnd() * w, sy = rnd() * h, rx = 14 + rnd() * 42, ry = 8 + rnd() * 22;
+        c.save(); c.translate(sx, sy); c.scale(rx, ry); const g = c.createRadialGradient(0, 0, 0, 0, 0, 1);
+        g.addColorStop(0, 'rgba(244,244,244,0.62)'); g.addColorStop(0.6, 'rgba(236,236,236,0.3)'); g.addColorStop(1, 'rgba(230,230,230,0)');
+        c.fillStyle = g; c.beginPath(); c.arc(0, 0, 1, 0, Math.PI * 2); c.fill(); c.restore();
+      }
+      for (let i = 0; i < 12; i++) {   /* 닳아 반질반질한 구역 */
+        const sx = rnd() * w, sy = rnd() * h, rx = 18 + rnd() * 46, ry = 10 + rnd() * 26;
+        c.save(); c.translate(sx, sy); c.scale(rx, ry); const g = c.createRadialGradient(0, 0, 0, 0, 0, 1);
+        g.addColorStop(0, 'rgba(40,40,40,0.55)'); g.addColorStop(0.6, 'rgba(60,60,60,0.25)'); g.addColorStop(1, 'rgba(70,70,70,0)');
+        c.fillStyle = g; c.beginPath(); c.arc(0, 0, 1, 0, Math.PI * 2); c.fill(); c.restore();
+      }
+      for (let i = 0; i < 4200; i++) { c.fillStyle = rnd() > 0.5 ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.06)'; c.fillRect(rnd() * w, rnd() * h, 1.6, 1.6); }
+    }, { repeat: GFLOOR_REPEAT, srgb: false });
+  }
+  function groundBumpTex() {
+    /* 범프 — 판석 요철 + 줄눈 홈 + 모래 알갱이 */
+    return canvasTex('ground_bump_v2', 256, 256, function (c, w, h) {
+      const rnd = _gRnd(131);
+      c.fillStyle = '#8a8a8a'; c.fillRect(0, 0, w, h);
+      const rows = 4, cols = 4, rh = h / rows, cw = w / cols;
+      for (let r = 0; r < rows; r++) {
+        const off = (r % 2) * (cw * 0.5);
+        for (let k = -1; k < cols; k++) {
+          const x = k * cw + off, y = r * rh, v = Math.round(120 + rnd() * 44);
+          c.fillStyle = 'rgb(' + v + ',' + v + ',' + v + ')'; c.fillRect(x + 2, y + 2, cw - 4, rh - 4);
+          c.fillStyle = 'rgba(255,255,255,0.35)'; c.fillRect(x + 2, y + 2, cw - 4, 2);
+          c.fillStyle = 'rgba(0,0,0,0.30)'; c.fillRect(x + 2, y + rh - 4, cw - 4, 2);
+        }
+      }
+      c.strokeStyle = '#1c1c1c'; c.lineWidth = 3;                          /* 줄눈 홈 */
+      for (let r = 0; r <= rows; r++) { c.beginPath(); c.moveTo(0, r * rh); c.lineTo(w, r * rh); c.stroke(); }
+      for (let r = 0; r < rows; r++) { const off = (r % 2) * (cw * 0.5); for (let k = 0; k <= cols; k++) { const x = (k * cw + off) % w; c.beginPath(); c.moveTo(x, r * rh); c.lineTo(x, (r + 1) * rh); c.stroke(); } }
+      for (let i = 0; i < 6000; i++) {
+        const v = rnd() > 0.5 ? 255 : 0, a = 0.04 + rnd() * 0.14;
+        c.fillStyle = 'rgba(' + v + ',' + v + ',' + v + ',' + a.toFixed(3) + ')'; c.fillRect(rnd() * w, rnd() * h, 1 + rnd() * 2, 1 + rnd() * 2);
+      }
+      for (let i = 0; i < 160; i++) {   /* 모래 알갱이 돌기 */
+        c.fillStyle = 'rgba(210,210,210,0.5)'; c.beginPath(); c.arc(rnd() * w, rnd() * h, 1 + rnd() * 1.6, 0, 6.3); c.fill();
+      }
+    }, { repeat: GFLOOR_REPEAT, srgb: false });
+  }
+  /* [2027-01-01] 아크 검기 트레일 텍스처 — 부채꼴 크레센트(꼬리→머리로 밝아지는 그라데이션) */
+  function slashArcTex() {
+    return canvasTex('slasharc_v2', 128, 128, function (c, w, h) {
+      const cx = w / 2, cy = h / 2, R = 52;
+      for (let pass = 0; pass < 3; pass++) {
+        const lw = [15, 7.5, 3][pass], alphaK = [0.32, 0.62, 1.0][pass];
+        c.lineCap = 'round';
+        for (let k = 0; k < 56; k++) {
+          const a0 = -1.10 + (k / 56) * 2.20, a1 = -1.10 + ((k + 1.5) / 56) * 2.20;
+          const al = Math.pow(k / 56, 1.7) * alphaK;
+          c.strokeStyle = 'rgba(255,255,255,' + al.toFixed(3) + ')';
+          c.lineWidth = lw;
+          c.beginPath(); c.arc(cx, cy, R, a0, a1); c.stroke();
+        }
+      }
+      /* 내부 잔상 번짐(해일 느낌) */
+      const g = c.createRadialGradient(cx, cy, R - 26, cx, cy, R + 10);
+      g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.78, 'rgba(255,255,255,0.22)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+      c.fillStyle = g; c.beginPath(); c.arc(cx, cy, R + 12, 0, Math.PI * 2); c.fill();
+    }, { srgb: true });
+  }
+  /* [2027-01-01] 화염·불꽃 스파크 텍스처 — 위로 피어오르는 불꽃 혀 */
+  function flameTex() {
+    return canvasTex('flame_v1', 64, 64, function (c, w, h) {
+      const g = c.createRadialGradient(32, 36, 1, 32, 34, 30);
+      g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.24, 'rgba(255,240,210,0.86)'); g.addColorStop(0.55, 'rgba(255,190,110,0.40)'); g.addColorStop(1, 'rgba(255,120,40,0)');
+      c.fillStyle = g; c.fillRect(0, 0, w, h);
+      const g2 = c.createRadialGradient(32, 20, 1, 32, 20, 22);
+      g2.addColorStop(0, 'rgba(255,255,240,0.72)'); g2.addColorStop(1, 'rgba(255,170,60,0)');
+      c.fillStyle = g2; c.beginPath(); c.ellipse(32, 20, 12, 20, 0, 0, Math.PI * 2); c.fill();
+    }, { srgb: true });
   }
   function windowTex(variant) {
     // [v7.4] 도시 빌딩 창문 텍스처 — 층간 띠·기둥 라인·창틀·켜진 창 비율(변형 3종)로 윤곽이 또렷한 고해상도(128×256)
@@ -456,6 +602,7 @@
     if (S.fillLight) S.fillLight.visible = extra;
     if (S.heroRimLight) S.heroRimLight.visible = extra;
     if (S.groundBounce) S.groundBounce.visible = extra;
+    if (S.backLight) S.backLight.visible = extra;
     try { if (S.scene) { S.scene.environment = extra ? S.envMap : null; } } catch (e) {}
     S.miniQuality = S.quality;
     try { if (S.mini3d && global.Mini3D) global.Mini3D.setQuality(S.quality); } catch (eM) { }
@@ -523,6 +670,8 @@
       if ('radius' in key.shadow) key.shadow.radius = 3.2;
       S.scene.add(key); S.scene.add(key.target); S.keyLight = key;
       const rim = new T.DirectionalLight(0xff6a4a, 1.15); rim.position.set(6, 6, -10); S.scene.add(rim); S.rimLight = rim;
+      // [2027-01-01] 따뜻한 역광(백라이트) — 스카이라인 쪽 낮은 각도에서 실루엣·지면을 비춰 입체감 강화
+      const backL = new T.DirectionalLight(0xffb070, 1.35); backL.position.set(-3, 3.6, -12); S.scene.add(backL); S.backLight = backL;
       // v4.0: 림라이트/필라이트/지면 반사광 3점 보강 — 캐릭터 입체감·금속 하이라이트 강화
       const fill = new T.DirectionalLight(0x73d8ff, 0.85); fill.position.set(5, 5, 11); S.scene.add(fill); S.fillLight = fill;
       const heroLight = new T.PointLight(0x7fe3ff, 7.5, 8.5, 2); heroLight.position.set(0, 2, 1); S.scene.add(heroLight); S.heroLight = heroLight;
@@ -531,7 +680,7 @@
 
       // 바닥
       // [v7.1] 바닥 광택 강화 — 금속도·낮은 거칠기로 EnvMap 반사감 상승
-      const gmat = new T.MeshStandardMaterial({ map: groundTex(), color: 0xffffff, metalness: 0.46, roughness: 0.42, envMap: S.envMap || null, envMapIntensity: 0.9 });
+      const gmat = new T.MeshStandardMaterial({ map: groundTex(), roughnessMap: groundRoughTex(), bumpMap: groundBumpTex(), bumpScale: 0.085, color: 0xffffff, metalness: 0.34, roughness: 0.66, envMap: S.envMap || null, envMapIntensity: 0.9 });
       const ground = new T.Mesh(new T.PlaneGeometry(220, 18), gmat);
       ground.rotation.x = -Math.PI / 2; ground.position.set(24, 0, 0); ground.receiveShadow = true; S.scene.add(ground); S.ground = ground; S.gmat = gmat;
       // 도로 변 발광 라인
@@ -539,6 +688,40 @@
         const strip = new T.Mesh(new T.BoxGeometry(220, 0.05, 0.08), H3.mat('#5fe6ff', { em: '#5fe6ff', ei: 1.2, metal: 0.4, rough: 0.3 }));
         strip.position.set(24, 0.03, side * (DEPTH_Z / 2 + 0.3)); S.scene.add(strip);
       });
+      // [2027-01-01] 지평선 역광 글로우 — 스카이라인 뒤 대기 산란(가산 평면 1장, 테마 색상으로 보정)
+      try {
+        const gc = document.createElement('canvas'); gc.width = 256; gc.height = 128;
+        const gx = gc.getContext('2d');
+        const gg = gx.createRadialGradient(128, 108, 4, 128, 108, 128);
+        gg.addColorStop(0, 'rgba(255,255,255,0.95)'); gg.addColorStop(0.30, 'rgba(255,255,255,0.44)'); gg.addColorStop(0.62, 'rgba(255,255,255,0.13)'); gg.addColorStop(1, 'rgba(255,255,255,0)');
+        gx.fillStyle = gg; gx.fillRect(0, 0, 256, 128);
+        const gtex = new T.CanvasTexture(gc); gtex.colorSpace = T.SRGBColorSpace;
+        const hgMat = new T.MeshBasicMaterial({ map: gtex, transparent: true, opacity: 0.46, depthWrite: false, blending: T.AdditiveBlending, fog: false, side: T.DoubleSide, color: 0xff8a4a });
+        hgMat.__fx = true;
+        const hgMesh = new T.Mesh(new T.PlaneGeometry(132, 36), hgMat);
+        hgMesh.position.set(24, 4.2, -44); hgMesh.renderOrder = -5; hgMesh.name = 'horizonGlow';
+        S.scene.add(hgMesh); S.horizonGlow = hgMesh;
+      } catch (eHG) {}
+      // [2027-01-01] 대기 먼지 — 빛에 떠도는 미립자(Points 1드로잉, 220개 · Low는 90개)
+      try {
+        const MN = 220;
+        const mc = document.createElement('canvas'); mc.width = 32; mc.height = 32;
+        const mcx = mc.getContext('2d'); const mg = mcx.createRadialGradient(16, 16, 0, 16, 16, 16);
+        mg.addColorStop(0, 'rgba(255,255,255,1)'); mg.addColorStop(0.4, 'rgba(255,255,255,0.5)'); mg.addColorStop(1, 'rgba(255,255,255,0)');
+        mcx.fillStyle = mg; mcx.fillRect(0, 0, 32, 32);
+        const mtex = new T.CanvasTexture(mc); mtex.colorSpace = T.SRGBColorSpace;
+        const mpos = new Float32Array(MN * 3); const mbase = [];
+        for (let i = 0; i < MN; i++) {
+          const x = rand(-10, 34), y = rand(0.2, 6.5), z = rand(-6, 6);
+          mpos[i * 3] = x; mpos[i * 3 + 1] = y; mpos[i * 3 + 2] = z;
+          mbase.push({ x: x, y: y, z: z, ph: Math.random() * 6.28, sp: 0.15 + Math.random() * 0.35 });
+        }
+        const mgeo = new T.BufferGeometry(); mgeo.setAttribute('position', new T.BufferAttribute(mpos, 3));
+        const mmat = new T.PointsMaterial({ size: 0.085, map: mtex, transparent: true, opacity: 0.46, depthWrite: false, blending: T.AdditiveBlending, color: 0xffd9a8, sizeAttenuation: true, fog: false });
+        mmat.__fx = true;
+        const mpts = new T.Points(mgeo, mmat); mpts.frustumCulled = false; mpts.renderOrder = 3; mpts.name = 'dustMotes';
+        S.scene.add(mpts); S.motes = { pts: mpts, pos: mpos, base: mbase, n: MN, mat: mmat };
+      } catch (eMot) {}
       // 스카이라인 — [v7.4] 3D 도시 빌딩 전장 (고층 빌딩 · 창문 불빛 · 스카이라인 · 구조물 윤곽)
       try { if (S.skyline) { try { S.scene.remove(S.skyline); } catch (e0) {} } buildCity(); } catch (eCity) { S.stats.cityError = String((eCity && eCity.message) || eCity); }
       // 달
@@ -631,6 +814,30 @@
         const pz = new T.Mesh(puffGeo, pm); pz.visible = false; pz.frustumCulled = false; S.scene.add(pz);
         S.smokePool.push({ mesh: pz, t: 0, dur: 0.6, active: false, vy: 0, vx: 0, base: 0.6 });
       }
+      // [2027-01-01] 아크 검기 트레일 풀(8) — 골든/시안 크레센트가 부채꼴로 스윕하며 사라진다
+      try {
+        const arcTex = slashArcTex();
+        for (let i = 0; i < 8; i++) {
+          const am = new T.MeshBasicMaterial({ map: arcTex, transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending, color: 0xffd166, side: T.DoubleSide, toneMapped: false });
+          am.__fx = true;
+          const aGeo = new T.PlaneGeometry(1, 1); aGeo.__fxGeo = true;
+          const aMesh = new T.Mesh(aGeo, am); aMesh.visible = false; aMesh.frustumCulled = false; aMesh.renderOrder = 5;
+          S.scene.add(aMesh);
+          S.arcPool.push({ mesh: aMesh, active: false, t: 0, dur: 0.2, rot0: 0, sweep: 0, scale: 1, s0: 0.8, tilt: 0 });
+        }
+      } catch (eArc) {}
+      // [2027-01-01] 화염·불꽃 스파크 버스트 풀(12)
+      try {
+        const fTex = flameTex();
+        for (let i = 0; i < 12; i++) {
+          const fm = new T.MeshBasicMaterial({ map: fTex, transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending, color: 0xffb347 });
+          fm.__fx = true;
+          const fGeo = new T.PlaneGeometry(1, 1); fGeo.__fxGeo = true;
+          const fMesh = new T.Mesh(fGeo, fm); fMesh.visible = false; fMesh.frustumCulled = false; fMesh.renderOrder = 4;
+          S.scene.add(fMesh);
+          S.flamePool.push({ mesh: fMesh, active: false, t: 0, dur: 0.4, vx: 0, vy: 0, vz: 0, s0: 0.4, s1: 1.1 });
+        }
+      } catch (eFl) {}
       // [v4.1] Battle3D-originated burst particles (cinematics · hit sparks)
       S.p2.geo = new T.BufferGeometry();
       S.p2.pos = new Float32Array(S.p2.max * 3); S.p2.col = new Float32Array(S.p2.max * 3);
@@ -733,6 +940,10 @@
     // [REBORN MAX] 잔상·연기 풀·필살기 플래그 초기화
     if (S.ghostPool) S.ghostPool.forEach(function (g) { g.active = false; g.mesh.visible = false; });
     if (S.smokePool) S.smokePool.forEach(function (p) { p.active = false; p.mesh.visible = false; });
+    // [2027-01-01] 검기 아크·화염 버스트 풀 초기화
+    if (S.arcPool) S.arcPool.forEach(function (a) { a.active = false; a.mesh.visible = false; });
+    if (S.flamePool) S.flamePool.forEach(function (f) { f.active = false; f.mesh.visible = false; });
+    S._arcPrev = null; S._ultArcRef = null;
     S.ghostT = 0; S._q2 = S._p2 = S._m2 = S._s2 = false;
   }
 
@@ -1294,9 +1505,14 @@
       if (S.fillLight) { S.fillLight.color.set(t3.rim || '#73d8ff'); S.fillLight.intensity = 0.62 + Math.min(1, (t3.hemiInt || 1)) * 0.3; }
       if (S.heroRimLight) { S.heroRimLight.color.set(t3.rim || '#ffd28a'); S.heroRimLight.intensity = 3.0 + (t3.rimInt || 1.6) * 0.9; }
       if (S.groundBounce) { S.groundBounce.color.set(t3.hemiGround || '#5f86ff'); S.groundBounce.intensity = 1.9 + (t3.hemiInt || 1) * 0.5; }
+      // [2027-01-01] 테마별 따뜻한 역광 + 지평선 글로우 + 대기 먼지 색 정합 · 바닥 알베도 톤 보정
+      if (S.backLight) { S.backLight.color.copy(new T.Color(t3.rim || '#ff8a5c')).lerp(new T.Color('#ffb070'), 0.55); S.backLight.intensity = 0.95 + (t3.rimInt || 1) * 0.55; }
+      if (S.horizonGlow) { S.horizonGlow.material.color.copy(new T.Color(t3.rim || '#ff8a4a')).lerp(new T.Color('#ffb070'), 0.5); S.horizonGlow.material.opacity = (0.30 + Math.min(0.26, (t3.rimInt || 1) * 0.14)) * (S.quality === 'low' ? 0.7 : 1); }
+      if (S.motes) { S.motes.mat.color.copy(new T.Color(t3.key || '#ffe2b8')).lerp(new T.Color('#ffc27a'), 0.5); }
+      if (S.gmat && S.gmat.color) { S.gmat.color.set(t3.ground || '#ffffff').multiplyScalar(0.62); }
       if ('environmentIntensity' in S.scene) S.scene.environmentIntensity = 0.42 + Math.min(1.4, (t3.keyInt || 2.7)) * 0.08;
       if (S.moon && S.moon.material) S.moon.material.color.set(t3.moon);
-      if (S.ground && S.ground.material && S.ground.material.color) S.ground.material.color.set(t3.ground);
+      // (바닥 알베도 톤은 위 applyTheme 상단에서 보정)
       if (S.skyMats) S.skyMats.forEach(function (m, i) { if (m && m.emissive) m.emissive.set(t3.win[i] || t3.win[0]); });
       if (S.renderer) S.renderer.toneMappingExposure = t3.exposure != null ? t3.exposure : 1.12;
       if (S.farSkyMat) { try { S.farSkyMat.color.copy(new T.Color(t3.bg || '#070b18')).lerp(new T.Color(t3.rim || '#5fe6ff'), 0.16); } catch (e2) {} }
@@ -1622,6 +1838,99 @@
       } catch (e) {}
     }
   }
+  /* [2027-01-01] 아크 검기 트레일 — 공격/스킬/필살기 모션 시작 순간 부채꼴 크레센트 스폰 */
+  function spawnSlashArc(h, rig, facing, color, opts) {
+    if (!S.arcPool || !S.arcPool.length) return;
+    opts = opts || {};
+    let a = null;
+    for (let i = 0; i < S.arcPool.length; i++) { if (!S.arcPool[i].active) { a = S.arcPool[i]; break; } }
+    if (!a) a = S.arcPool[S.arcIdx++ % S.arcPool.length];
+    try {
+      const big = opts.kind === 'heavy' || opts.kind === 'ult' || opts.kind === 'skill';
+      const hx = wx(h.x) + (facing || 1) * (big ? 0.55 : 0.42);
+      const hy = (opts.y != null ? opts.y : 1.02) + (rig && rig.isHulk ? 0.5 : 0);
+      const hz = wz(h.depth) + 0.25;
+      a.active = true; a.t = 0; a.dur = opts.dur || (big ? 0.26 : 0.17);
+      a.s0 = opts.scale || (big ? 1.35 : 0.95);
+      a.scale = a.s0; a.sweep = (opts.dir || 1) * (1.1 + Math.random() * 0.5);
+      a.rot0 = (opts.kind === 'kick' ? -0.5 : 0.25) * (opts.dir || 1) + (Math.random() - 0.5) * 0.4;
+      a.tilt = (opts.tilt != null ? opts.tilt : 0.32) * (Math.random() > 0.5 ? 1 : -1);
+      a.mesh.position.set(hx, hy, hz);
+      a.mesh.material.color.set(color || '#ffd166');
+      a.mesh.material.opacity = 0; a.mesh.visible = true;
+      a.mesh.rotation.set(a.tilt * 0.55, 0, a.rot0);
+      a.mesh.scale.set(a.scale, a.scale, 1);
+      S.stats.slashArcs = (S.stats.slashArcs || 0) + 1;
+    } catch (e) {}
+  }
+  /* [2027-01-01] 화염·불꽃 스파크 버스트 — 타격 지점에서 타오르며 피어오른다 */
+  function spawnFlameBurst(x, y, z, color, n, opts) {
+    if (!S.flamePool || !S.flamePool.length) return;
+    opts = opts || {};
+    const lowQ = S.quality === 'low' ? 0.5 : 1;
+    const cnt = Math.max(1, Math.round((n || 5) * lowQ));
+    const warm = [new T.Color('#ffb347'), new T.Color('#ffd166'), new T.Color('#ff7a2e')];
+    for (let k = 0; k < cnt; k++) {
+      let f = null;
+      for (let i = 0; i < S.flamePool.length; i++) { if (!S.flamePool[i].active) { f = S.flamePool[i]; break; } }
+      if (!f) f = S.flamePool[S.flameIdx++ % S.flamePool.length];
+      try {
+        f.active = true; f.t = 0; f.dur = rand(0.28, 0.5);
+        f.s0 = rand(0.25, 0.5) * (opts.big ? 1.5 : 1); f.s1 = f.s0 * rand(2.0, 3.2);
+        f.vx = rand(-1.6, 1.6); f.vy = rand(0.8, 2.6) * (opts.up || 1); f.vz = rand(-0.8, 0.8);
+        const c = color ? new T.Color(color).lerp(warm[k % 3], 0.6) : warm[k % 3];
+        f.mesh.material.color.copy(c);
+        f.mesh.material.opacity = 0;
+        f.mesh.position.set(x + rand(-0.2, 0.2), y + rand(-0.1, 0.25), z + rand(-0.15, 0.25));
+        f.mesh.scale.set(f.s0, f.s0 * 1.25, 1);
+        f.mesh.visible = true;
+        S.stats.flameBursts = (S.stats.flameBursts || 0) + 1;
+      } catch (e) {}
+    }
+  }
+  /* [2027-01-01] 검기 아크·화염 버스트 업데이트 */
+  function updateSlashFx(B, dt) {
+    if (S.fxFreeze) dt = 0;   /* QA 전용: 프레임 고정 캡처 */
+    try {
+      if (S.arcPool) {
+        for (let i = 0; i < S.arcPool.length; i++) {
+          const a = S.arcPool[i]; if (!a.active) continue;
+          a.t += dt; const p = a.t / a.dur;
+          if (p >= 1) { a.active = false; a.mesh.visible = false; continue; }
+          const ease = 1 - Math.pow(1 - p, 2.2);
+          const sc = a.s0 * (0.72 + ease * 0.62);
+          a.mesh.scale.set(sc, sc, 1);
+          a.mesh.rotation.z = a.rot0 + a.sweep * ease;
+          a.mesh.material.opacity = Math.sin(Math.min(1, p * 1.15) * Math.PI) * 0.95;
+        }
+      }
+      if (S.flamePool) {
+        for (let i = 0; i < S.flamePool.length; i++) {
+          const f = S.flamePool[i]; if (!f.active) continue;
+          f.t += dt; const p = f.t / f.dur;
+          if (p >= 1) { f.active = false; f.mesh.visible = false; continue; }
+          const ease = 1 - Math.pow(1 - p, 2);
+          const sc = f.s0 + (f.s1 - f.s0) * ease;
+          f.mesh.scale.set(sc, sc * 1.3, 1);
+          f.mesh.position.x += f.vx * dt; f.mesh.position.y += f.vy * dt * (1 - p * 0.6); f.mesh.position.z += f.vz * dt;
+          f.mesh.material.opacity = Math.sin(Math.min(1, p * 1.3) * Math.PI) * 0.9;
+        }
+      }
+      /* 대기 먼지 — 천천히 떠오르며 일렁인다 */
+      if (S.motes) {
+        const mo = S.motes, n = S.quality === 'low' ? 90 : mo.n, arr = mo.pos, bs = mo.base, tt = B.time;
+        for (let i = 0; i < n; i++) {
+          const b = bs[i];
+          arr[i * 3] = b.x + Math.sin(tt * b.sp + b.ph) * 0.9 + Math.sin(tt * 0.13 + b.ph) * 1.3;
+          arr[i * 3 + 1] = b.y + Math.sin(tt * b.sp * 0.8 + b.ph * 1.7) * 0.3 + ((b.ph + tt * b.sp * 0.16) % 1) * 0.7;
+          arr[i * 3 + 2] = b.z + Math.cos(tt * b.sp * 0.9 + b.ph) * 0.8;
+        }
+        mo.pts.geometry.setDrawRange(0, n);
+        mo.pts.geometry.attributes.position.needsUpdate = true;
+        mo.mat.opacity = (S.quality === 'low' ? 0.28 : 0.4) + 0.12 * Math.sin(tt * 0.7);
+      }
+    } catch (e) {}
+  }
   function flashHitLight(x, y, z, color, intensity) {
     if (!S.hitLights.length) return;
     const h = S.hitLights[S.hitLightIdx % S.hitLights.length]; S.hitLightIdx++;
@@ -1670,6 +1979,9 @@
       }
       S.kick = Math.max(S.kick || 0, big ? (opts.crit ? 22 : 17) : (mid ? 9 : 5.5));
       S.stats.impactKicks++;
+      /* [2027-01-01] 화염·불꽃 스파크 버스트 + 찰나의 미세 카메라 쉐이크 */
+      spawnFlameBurst(X, Y, Z + 0.12, '#' + col.getHexString(), big ? 8 : (mid ? 5 : 3), { big: big });
+      S.extraShake = Math.max(S.extraShake || 0, big ? (opts.crit ? 9 : 7) : (mid ? 4.5 : 3));
     } catch (eIK) {}
     // [REBORN MAX] 강타·크리티컬·필살기 타격 시 연기·먼지 퍼프
     if (opts.crit || opts.isBoss || opts.src === 'ult' || opts.src === 'event' || opts.src === 'air') {
@@ -2279,6 +2591,39 @@
     H3.animate(rig, hst);
     const _ak = h.id + ':' + hAnim + (hAnim === 'ATTACK' && h.strikeKind ? ':' + h.strikeKind : ''); S.stats.heroAnims[_ak] = (S.stats.heroAnims[_ak] || 0) + 1;
     S.stats.lastHeroAnim = hAnim; S.stats.lastHeroModel = rig.fromGLB ? 'glb' : 'proc';
+    /* [2027-01-01] 아크 검기 트레일 — 기본 공격·스킬·공중 공격 모션 시작 순간 스폰 */
+    try {
+      const _atk = (hAnim === 'ATTACK' || hAnim === 'SKILL' || hAnim === 'AIR_COMBO' || hAnim === 'JUMP_ATTACK');
+      const _at = h.animT || 0;
+      const _gcol = (h.cfg && h.cfg.glow) || '#9fd0ff';
+      if (_atk && h.alive && (S._arcPrev == null || _at < S._arcPrev - 0.01)) {
+        if (hAnim === 'ATTACK') {
+          const sk = h.strikeKind || 'punch';
+          if (sk === 'heavy') {
+            spawnSlashArc(h, rig, facing, '#ffd166', { kind: 'heavy', scale: 2.9, dur: 0.32, y: 1.1 });
+            spawnSlashArc(h, rig, facing, _gcol, { kind: 'heavy', dir: -1, scale: 2.4, dur: 0.30, y: 0.98, tilt: -0.4 });
+          } else if (sk === 'kick') {
+            spawnSlashArc(h, rig, facing, '#ffe08a', { kind: 'kick', scale: 2.2, dur: 0.23, y: 0.78, tilt: 0.5 });
+          } else if (sk === 'air' || sk === 'air_finish') {
+            spawnSlashArc(h, rig, facing, _gcol, { kind: sk === 'air_finish' ? 'heavy' : 'punch', scale: sk === 'air_finish' ? 2.8 : 2.2, dur: 0.25, y: 1.2 });
+          } else {
+            spawnSlashArc(h, rig, facing, '#ffd166', { kind: 'punch', scale: 2.0, dur: 0.21, y: 1.06 });
+          }
+        } else if (hAnim === 'SKILL') {
+          spawnSlashArc(h, rig, facing, '#ffd166', { kind: 'skill', scale: 2.8, dur: 0.34, y: 1.1 });
+          spawnSlashArc(h, rig, facing, _gcol, { kind: 'skill', dir: -1, scale: 2.4, dur: 0.32, y: 0.95, tilt: -0.35 });
+        } else {
+          spawnSlashArc(h, rig, facing, _gcol, { kind: 'punch', scale: 2.3, dur: 0.25, y: 1.15 });
+        }
+      }
+      S._arcPrev = _atk ? _at : null;
+      /* 필살기 액션 시작 순간 — 큰 시안/골든 아크 2장 */
+      if (isUlt && ultT >= 0 && B.ultAnim.heroId === h.id && S._ultArcRef !== B.ultAnim) {
+        S._ultArcRef = B.ultAnim;
+        spawnSlashArc(h, rig, facing, _gcol, { kind: 'ult', scale: 4.0, dur: 0.5, y: 1.3 });
+        spawnSlashArc(h, rig, facing, '#ffd166', { kind: 'ult', dir: -1, scale: 3.3, dur: 0.46, y: 1.05, tilt: -0.45 });
+      }
+    } catch (eArc2) {}
     // [v7.4] 2인 협동 필살기 — 파트너 3D 리그를 나란히 세우고 동시에 필살기 포즈
     try {
       if (B.coopUlt && B.coopUlt.b) {
@@ -2647,6 +2992,8 @@
 
     /* ---- [v4.1] 충격파·히트 파편·동적 라이트·시네마틱 파티클 ---- */
     updateStageFx(B, dt);
+    /* [2027-01-01] 검기 아크 트레일 · 화염 버스트 · 대기 먼지 업데이트 */
+    updateSlashFx(B, dt);
 
     /* ---- 렌더 ---- */
     if (S.shadowsOn) {

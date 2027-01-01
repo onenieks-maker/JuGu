@@ -273,9 +273,9 @@
       g.add(hood); owned.push(hg);
     }
 
-    /* 2) 프론트 스플리터(얇은 카본) + 오렌지 립 */
-    addMesh(THREE, g, box(THREE, W * 0.86, 0.016, 0.30), M.carbon, 0, 0.030, hl - 0.04, 0, 0, 0, owned);
-    addMesh(THREE, g, box(THREE, W * 0.82, 0.008, 0.014), M.orange, 0, 0.031, hl + 0.108, 0, 0, 0, owned);
+    /* 2) 프론트 스플리터(얇은 카본) + 오렌지 립 — 2027-01-01: 노즈 하단면(y≈0.18)에 밀짝 밀어 넣어 하공 간격 제거 */
+    addMesh(THREE, g, box(THREE, W * 0.76, 0.014, 0.50), M.carbon, 0, 0.170, hl - 0.19, 0, 0, 0, owned);
+    addMesh(THREE, g, box(THREE, W * 0.72, 0.008, 0.014), M.orange, 0, 0.171, hl + 0.062, 0, 0, 0, owned);
 
     /* 3) 사이드 스커트 카본 블레이드 + 오렌지 헤어라인 (표면 밀착 리본) */
     if (K && K.ribbons && K.ribbons.skirt) {

@@ -67,7 +67,7 @@
     renderer: null, rawRender: null, scene: null, camera: null, mini3d: null,
     track: null, world: null, racers: [], player: null,
     wheels: null, wheelDummy: null, wheelCap: 0,
-    sun: null, hemi: null, envTex: null, fog: null,
+    sun: null, hemi: null, rim: null, fill: null, rimBase: 0.6, fillBase: 0.3, envTex: null, fog: null,
     post: null, motion: false,
     particles: null, rain: null,
     camMode: 0, camKeys: ['chase', 'bumper', 'cockpit', 'replay'], camNames: ['추적', '범퍼', '콕핏', '리플레이'],
@@ -366,6 +366,8 @@
         }
       }
       if (G.camera) { G.camera.aspect = root.innerWidth / root.innerHeight; G.camera.updateProjectionMatrix(); }
+      if (G.rim) G.rim.intensity = (G.rimBase || 0.6) * (q === 'low' ? 0.62 : (q === 'medium' ? 0.85 : 1));
+      if (G.fill) G.fill.intensity = (G.fillBase || 0.3) * (q === 'low' ? 0.6 : 1);
       if (G.post) resizePost();
     }
     if (FB.active) FB.resize();
@@ -448,6 +450,7 @@
     }
     G.track = null; G.world = null; G.racers = []; G.player = null; G.wheels = null;
     G.particles = null; G.rain = null; G.sun = null; G.hemi = null; G.envTex = null; G.fog = null;
+    G.rim = null; G.fill = null;
     G.scene = null; G.camera = null; G.minimap.path = null;
   }
   /* 2026-12-31 매끈화: 뾰족한 흰 줄무늬 패널(강도 6.0) 대신 부드러운 그라데이션 소프트박스 →
@@ -550,13 +553,20 @@
       scene.fog = new THREE.FogExp2(new THREE.Color(sky.fog).getHex(), sky.fogDensity);
       G.fog = scene.fog;
 
-      var hemi = new THREE.HemisphereLight(new THREE.Color(sky.hemiSky).getHex(), new THREE.Color(sky.hemiGround).getHex(), sky.hemiI * 0.62);
+      var hemi = new THREE.HemisphereLight(new THREE.Color(sky.hemiSky).getHex(), new THREE.Color(sky.hemiGround).getHex(), sky.hemiI * 0.56);
       scene.add(hemi); G.hemi = hemi;
-      var sun = new THREE.DirectionalLight(new THREE.Color(sky.sun).getHex(), sky.sunI * 0.62);
+      /* [2027-01-01 골든아워] 따뜻한 태양 방향광 + 쿨 스카이 헴리 + 반대편 쿨 림/필 라이트 */
+      var sun = new THREE.DirectionalLight(new THREE.Color(sky.sun).getHex(), sky.sunI * 0.82);
       sun.position.set(sky.sunDir[0] * 80, sky.sunDir[1] * 80, sky.sunDir[2] * 80);
       sun.castShadow = true;
       scene.add(sun); scene.add(sun.target);
       G.sun = sun;
+      var rim = new THREE.DirectionalLight(new THREE.Color(sky.rim || '#8fb6ff').getHex(), sky.rimI != null ? sky.rimI : 0.6);
+      rim.position.set(-sky.sunDir[0] * 70, 48, -sky.sunDir[2] * 70);
+      scene.add(rim); G.rim = rim; G.rimBase = rim.intensity;
+      var fill = new THREE.DirectionalLight(new THREE.Color(sky.hemiSky).getHex(), sky.night ? 0.16 : 0.30);
+      fill.position.set(sky.sunDir[2] * 42, 30, -sky.sunDir[0] * 42);
+      scene.add(fill); G.fill = fill; G.fillBase = fill.intensity;
 
       G.envTex = makeEnvMap(sky);
       if (G.envTex) scene.environment = G.envTex;
@@ -933,6 +943,7 @@
       try { if (G.showroom) G.showroom.resize(); } catch (eSh) {}
     }
     if (FB.active) FB.resize();
+    try { resizeSpeedLines(); } catch (eSL0) {}
   }
   function applyQualitySetting(v) {
     try { if (root.Mini3D) root.Mini3D.setQuality(v); } catch (e) {}
@@ -1063,6 +1074,7 @@
     if (G.rain) G.rain = null;
     $('hud').hidden = true; $('pauseOverlay').hidden = true; $('resultOverlay').hidden = true; $('loading').hidden = true;
     $('lobby').hidden = false;
+    try { resetSpeedLines(); } catch (eSL) {}
     var gl = $('gl'); if (gl) gl.style.display = 'none';
     FB.hide();
     FB.active = false;
@@ -1287,6 +1299,77 @@
         -sy * back * 0.25 + (Math.random() - 0.5) * 1.5, 0.5 + Math.random() * 0.8, -cy * back * 0.25 + (Math.random() - 0.5) * 1.5,
         col[0], col[1], col[2], 0.55 + Math.random() * 0.45);
     }
+    /* [2027-01-01 속도감] 부스트 스파크(고속 가감속 시 배기에서 튀는 오렌지 스파크) + 고속 주행 시 뒷바퀴 먼지 엷은 잔상 */
+    for (var i2 = 0; i2 < G.racers.length; i2++) {
+      var r2 = G.racers[i2]; if (!r2.isPlayer) continue;
+      var v2 = r2.veh; if (v2.speedKmh < 55) break;
+      var sy2 = Math.sin(v2.yaw), cy2 = Math.cos(v2.yaw);
+      var budget2 = Math.max(40, Math.min(G.particles.cap, (G.budget && G.budget.particles) || 250));
+      if (G.particles.list.length > budget2 * 0.86) break;
+      if (v2.throttle > 0.7 && Math.random() < (G.quality === 'low' ? 0.14 : (G.quality === 'medium' ? 0.26 : 0.42))) {
+        var bx = v2.x - sy2 * (2.15 + Math.random() * 0.25), bz = v2.z - cy2 * (2.15 + Math.random() * 0.25);
+        spawnParticle(bx + (Math.random() - 0.5) * 0.5, r2.y + 0.16 + Math.random() * 0.1, bz + (Math.random() - 0.5) * 0.5,
+          -sy2 * (2 + Math.random() * 3) + (Math.random() - 0.5) * 2.4, 0.35 + Math.random() * 1.5, -cy2 * (2 + Math.random() * 3) + (Math.random() - 0.5) * 2.4,
+          1.0, 0.5 + Math.random() * 0.26, 0.12, 0.2 + Math.random() * 0.24);
+      }
+      if (v2.speedKmh > 125 && def.env !== 'neon' && Math.random() < (G.quality === 'low' ? 0.08 : 0.18)) {
+        var side2 = Math.random() > 0.5 ? 1 : -1;
+        var lx2 = side2 * r2.car.wheelLocal[2].x, lz2 = r2.car.wheelLocal[2].z;
+        var wx2 = v2.x + lx2 * cy2 + lz2 * sy2, wz2 = v2.z - lx2 * sy2 + lz2 * cy2;
+        spawnParticle(wx2, r2.y + 0.1 + Math.random() * 0.12, wz2,
+          -sy2 * 1.6 + (Math.random() - 0.5) * 0.9, 0.3 + Math.random() * 0.5, -cy2 * 1.6 + (Math.random() - 0.5) * 0.9,
+          0.72, 0.68, 0.62, 0.3 + Math.random() * 0.22);
+      }
+    }
+  }
+
+  /* ── 스피드 라인 (가장자리 절제된 방사형 스트릭 · 2D 캠버스 오버레이) ──────── */
+  var _sl = { cvs: null, ctx: null, w: 0, h: 0, t: 0, alpha: 0 };
+  function ensureSpeedLines() {
+    if (_sl.cvs) return;
+    _sl.cvs = $('speedLines'); if (!_sl.cvs) return;
+    _sl.ctx = _sl.cvs.getContext('2d');
+  }
+  function resizeSpeedLines() {
+    ensureSpeedLines(); if (!_sl.cvs) return;
+    var sc = 0.6;   /* 내부 해상도 60% — GPU 부담 최소 */
+    _sl.w = Math.max(1, Math.round(root.innerWidth * sc)); _sl.h = Math.max(1, Math.round(root.innerHeight * sc));
+    _sl.cvs.width = _sl.w; _sl.cvs.height = _sl.h;
+  }
+  function resetSpeedLines() {
+    _sl.alpha = 0; _sl.t = 0;
+    if (_sl.ctx) _sl.ctx.clearRect(0, 0, _sl.w, _sl.h);
+    if (_sl.cvs) _sl.cvs.style.opacity = '0';
+  }
+  function drawSpeedLines(kmh, dt) {
+    ensureSpeedLines(); if (!_sl.ctx) return;
+    var target = clamp((kmh - 110) / 150, 0, 1);      /* 110km/h 부터 서서히 */
+    if (G.quality === 'low') target *= 0.5;
+    _sl.alpha += (target - _sl.alpha) * Math.min(1, dt * 6);
+    if (_sl.alpha < 0.02) { if (_sl.cvs.style.opacity !== '0') _sl.cvs.style.opacity = '0'; _sl.t = 0; return; }
+    if (!_sl.w) resizeSpeedLines();
+    _sl.cvs.style.opacity = String(Math.min(1, _sl.alpha).toFixed(3));
+    _sl.t += dt;
+    var ctx = _sl.ctx, w = _sl.w, h = _sl.h, cx = w / 2, cy = h * 0.46;
+    ctx.clearRect(0, 0, w, h);
+    var n = G.quality === 'low' ? 10 : (G.quality === 'medium' ? 18 : 26);
+    ctx.lineCap = 'round';
+    var tick = Math.floor(_sl.t * 16);
+    for (var i = 0; i < n; i++) {
+      var sd = i * 12.9898 + tick * 4.13;
+      var r1 = Math.abs((Math.sin(sd * 1.37) * 43758.5453) % 1);
+      var r2 = Math.abs((Math.sin(sd * 2.71) * 12543.21) % 1);
+      var ang = r1 * Math.PI * 2;
+      var rad = 0.62 + r2 * 0.34;
+      var len = (0.05 + r1 * 0.16) * _sl.alpha;
+      var ca = Math.cos(ang), sa = Math.sin(ang);
+      var x0 = cx + ca * rad * w * 0.5, y0 = cy + sa * rad * h * 0.54;
+      var x1 = cx + ca * (rad + len) * w * 0.5, y1 = cy + sa * (rad + len) * h * 0.54;
+      var a = (0.08 + 0.26 * r2) * _sl.alpha;
+      ctx.strokeStyle = 'rgba(255,244,226,' + a.toFixed(3) + ')';
+      ctx.lineWidth = 0.9 + r1 * 2.0;
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+    }
   }
 
   /* ── 카메라 ───────────────────────────────────────────────────────────── */
@@ -1334,6 +1417,17 @@
     var sh = 0;
     if (G.shake > 0) { G.shake = Math.max(0, G.shake - dt * 1.8); sh = G.shake * 0.12; }
     cam.position.set(G.camPos.x + (Math.random() - 0.5) * sh, G.camPos.y + (Math.random() - 0.5) * sh, G.camPos.z);
+    /* [2027-01-01 속도감] 고속 주행 미세 카메라 진동 — 속도²에 비례, Low는 약하게 */
+    if (kmh > 45 && mode !== 'replay' && !snap) {
+      var kf = clamp((kmh - 45) / 205, 0, 1);
+      var vib = kf * kf * (G.quality === 'low' ? 0.010 : (G.quality === 'high' ? 0.034 : 0.020));
+      if (vib > 0.0005) {
+        var tv = (G.raceTime || 0) * 41;
+        cam.position.x += Math.sin(tv * 1.13) * vib;
+        cam.position.y += Math.sin(tv * 1.71 + 1.3) * vib * 0.75;
+        cam.position.z += Math.cos(tv * 0.93 + 0.4) * vib * 0.4;
+      }
+    }
     G.camLook.set(lx, ly, lz);
     cam.up.set(0, 1, 0);
     cam.lookAt(G.camLook);
@@ -1415,7 +1509,7 @@
     var usePost = G.post && G.quality === 'high' && G.save.settings.motionBlur && G.player;
     if (usePost) {
       var kmh = G.player.veh.speedKmh;
-      var strength = clamp((kmh - 40) / 200, 0, 1) * 0.085;
+      var strength = clamp((kmh - 55) / 215, 0, 1) * 0.072;
       G.post.mat.uniforms.uStrength.value = strength;
       if (strength > 0.002) {
         G.renderer.setRenderTarget(G.post.rt);
@@ -1455,6 +1549,7 @@
         if (G.state !== 'finished' || G.result) updateCamera(dt, false);
         if (G.state === 'racing' || G.state === 'countdown' || G.state === 'finished') updateHUD(dt);
       }
+      if (G.player) drawSpeedLines(G.player.veh.speedKmh, dt);
       renderFrame(dt);
     }
   }

@@ -4498,6 +4498,8 @@
     }
     // [v7.12] 미세 히트스톱 강화 — 크리티컬·필살기에서 프레임 스냅이 더 묵직하게
     B.hitstop = Math.min(0.28, Math.max(B.hitstop, (opts.hitstop || (crit ? 0.07 : 0.042)) * (opts.src === 'ult' ? 1.5 : opts.src === 'skill' ? 1.2 : 1)));
+    // [2027-01-01] 큰 타격은 찰나의 히트스톱을 한 프레임 더 — 묵직한 정지감
+    if (crit || opts.src === 'ult' || opts.src === 'event') B.hitstop = Math.min(0.30, B.hitstop + 0.018);
     addShake((opts.shake || 2.6) * 1.3);
     if (crit) { flashScreen('#ffffff', 0.14); edgeFlash('#ffe066', 0.9); playSfx('critSfx', 32); }
     else if ((opts.shake || 0) >= 9) { edgeFlash(opts.color || '#ffffff', 0.7); playSfx('metalHit', 44); }
