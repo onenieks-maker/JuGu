@@ -1,5 +1,5 @@
 /*! ══════════════════════════════════════════════════════════════════════════
-   삼국지: 천하무쌍 — 오호대장군(五虎大將軍) 결성 이벤트 레이어 v1.0
+   삼국지: 천하무쌍 — 오호대장군(五虎大將軍) 결성 이벤트 레이어 v1.1 (6초 시네마틱 인트로 영상 연동)
    (tk-five-tigers.js · 스타일: assets/tk-five-tigers.css)
    ──────────────────────────────────────────────────────────────────────────
    · 기존 번들(index-*.js)·rtk11-engine.js·스토리 엔진·게임 세이브는 수정하지 않는다.
@@ -16,9 +16,17 @@
   'use strict';
   if (window.FIVE_TIGERS) return;
 
-  var VERSION = '1.0.0';
+  var VERSION = '1.1.0';
   var STORE_KEY = 'tkd-five-tigers-v1';
   var SAVE_KEYS = ['tkd-save-backup-v1', 'slot-1'];
+  /* ── 6초 시네마틱 인트로 영상(0원 자체 제작: 기존 AIReel 초상 5장 + 자체 합성 오디오) ──
+     · 1280×720 · 30fps · 6.2s · H.264/AAC · 1.27MiB — three-kingdoms/assets/tk-five-tigers-intro.mp4
+     · Pickle 미니앱(폴더에 mp4 업로드 불가)에서는 페이지에 내장된 data URI(window.__TKD_MEDIA_DATA__)를 사용
+     · 로드 실패/재생 차단/시간 초과 시 기존 5인 점등 컷신으로 자동 폴백 */
+  var VIDEO_SRC = './assets/tk-five-tigers-intro.mp4';
+  var VIDEO_DATA_KEY = 'assets/tk-five-tigers-intro.mp4';
+  var VIDEO_TIMEOUT_MS = 4000;
+  var VIDEO_VOLUME = 0.4;
 
   /* ── 1. 오호대장군 5인 (실제 번들 장수 ID·초상 경로와 1:1) ─────────────── */
   var TIGERS = [
@@ -294,7 +302,7 @@
         '</div>' +
         '<div class="tkd-ftp-foot">' +
           '<button type="button" class="tkd-ftp-play" id="tkd-ftp-play">▶ 결성 컷신 미리보기 (체험)</button>' +
-          '<div class="tkd-ftp-footnote">다섯 장수를 모두 보유하면 자동으로 결성 컷신이 1회 재생됩니다 · 언제든 다시보기 가능</div>' +
+          '<div class="tkd-ftp-footnote">다섯 장수를 모두 보유하면 자동으로 결성 시네마틱(6초)이 1회 재생됩니다 · 언제든 다시보기·소리 토글·건너뛰기</div>' +
         '</div>' +
       '</div>';
     panelEl.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); if (ev.target === panelEl) closePanel(); });
@@ -371,7 +379,8 @@
   function isPanelOpen() { return !!(panelEl && !panelEl.classList.contains('tkd-ft-hidden')); }
 
   /* ── 10. 결성 컷신 ───────────────────────────────────────────────────── */
-  var cut = { el: null, step: -1, timer: 0, final: false, skipped: false, mode: 'auto', count: 0 };
+  var cut = { el: null, step: -1, timer: 0, final: false, skipped: false, mode: 'auto', count: 0,
+    videoEl: null, videoMode: false, videoReady: false, videoFailed: false, videoTimer: 0, sound: false };
   function cardHtml(t, i) {
     return '<div class="tkd-ftc-card" data-id="' + t.id + '" data-i="' + i + '">' +
       '<div class="tkd-ftc-frame">' +
@@ -413,7 +422,13 @@
       '<div class="tkd-ftc-embers" aria-hidden="true">' + embers + '</div>' +
       '<div class="tkd-ftc-top">' +
         '<div class="tkd-ftc-kicker">특별 이벤트 <b>五虎大將軍</b></div>' +
-        '<button type="button" class="tkd-ftc-skip" data-act="skip">건너뛰기 <kbd>Esc</kbd></button>' +
+        '<div class="tkd-ftc-topbtns">' +
+          '<button type="button" class="tkd-ftc-snd" data-act="sound" aria-pressed="false" aria-label="소리 켜기">🔇 소리 켜기</button>' +
+          '<button type="button" class="tkd-ftc-skip" data-act="skip">건너뛰기 <kbd>Esc</kbd></button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="tkd-ftc-video" id="tkd-ftc-video" aria-hidden="true">' +
+        '<div class="tkd-ftc-vframe"><video id="tkd-ftc-video-el" playsinline webkit-playsinline preload="auto" muted tabindex="-1" disablepictureinpicture></video></div>' +
       '</div>' +
       '<div class="tkd-ftc-stage">' +
         '<div class="tkd-ftc-head">' +
@@ -446,8 +461,96 @@
     var doneBtn = root.querySelector('.tkd-ftc-done');
     if (doneBtn) doneBtn.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); closeCut(); });
     document.addEventListener('keydown', onCutKey, true);
+    var sndBtn = root.querySelector('.tkd-ftc-snd');
+    if (sndBtn) sndBtn.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); toggleCutSound(); });
     if (reduced) finishCut();
-    else nextStep();
+    else if (opts.noVideo) { root.classList.add('is-fallback'); nextStep(); }
+    else { root.classList.add('is-vwait'); startIntroVideo(); }
+  }
+
+  /* ── 10-b. 시네마틱 인트로 영상 재생 · 소리 토글 · 폴백 ──────────────── */
+  function videoSrc() {
+    try {
+      var tbl = window.__TKD_MEDIA_DATA__;
+      if (tbl && typeof tbl === 'object' && tbl[VIDEO_DATA_KEY]) return tbl[VIDEO_DATA_KEY];
+    } catch (e) { }
+    return VIDEO_SRC;
+  }
+  function setSoundLabel(on) {
+    if (!cut.el) return;
+    var b = cut.el.querySelector('.tkd-ftc-snd');
+    if (!b) return;
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.setAttribute('aria-label', on ? '소리 끄기' : '소리 켜기');
+    b.innerHTML = on ? '🔊 소리 켜짐' : '🔇 소리 켜기';
+    b.classList.toggle('is-on', !!on);
+  }
+  function cutFoot(text) { if (!cut.el) return; var f = cut.el.querySelector('#tkd-ftc-foot'); if (f) f.textContent = text; }
+  function toggleCutSound() {
+    if (!cut.el || !cut.videoEl) return;
+    cut.sound = !cut.sound;
+    try { cut.videoEl.muted = !cut.sound; cut.videoEl.volume = VIDEO_VOLUME; } catch (e) { }
+    setSoundLabel(cut.sound);
+    if (cut.videoMode && !cut.final) cutFoot((cut.sound ? '🔊 소리 켜짐 · 볼륨 ' + Math.round(VIDEO_VOLUME * 100) + '%' : '🔇 무음') + ' · 건너뛰기 — Esc');
+    if (cut.sound && cut.videoEl.paused && !cut.final && !cut.videoEl.ended) { try { var p = cut.videoEl.play(); if (p && p.catch) p.catch(function () { }); } catch (e1) { } }
+  }
+  function startIntroVideo() {
+    if (!cut.el) return;
+    var v = cut.el.querySelector('#tkd-ftc-video-el');
+    if (!v) { videoFallback(); return; }
+    cut.videoEl = v; cut.videoMode = false; cut.videoReady = false; cut.videoFailed = false; cut.sound = false;
+    v.muted = true; v.volume = VIDEO_VOLUME;
+    v.addEventListener('playing', onVideoPlaying);
+    v.addEventListener('timeupdate', onVideoPlaying);
+    v.addEventListener('ended', onVideoEnded);
+    v.addEventListener('error', onVideoError);
+    try { v.src = videoSrc(); v.load(); } catch (e) { }
+    var p = null;
+    try { p = v.play(); } catch (e1) { p = null; }
+    if (p && typeof p.catch === 'function') p.catch(function () { /* 자동재생 차단 → 타임아웃 폴백이 처리 */ });
+    clearTimeout(cut.videoTimer);
+    cut.videoTimer = setTimeout(function () { if (cut.el && !cut.videoReady && !cut.final) videoFallback(); }, VIDEO_TIMEOUT_MS);
+    cutFoot('시네마틱 인트로 준비 중… · Esc — 건너뛰기');
+  }
+  function onVideoPlaying() {
+    if (!cut.el || !cut.videoEl || cut.final) return;
+    var v = cut.videoEl;
+    if (cut.videoMode) return;
+    if (!(v.currentTime > 0.01 || (v.readyState >= 2 && !v.paused))) return;
+    cut.videoReady = true;
+    clearTimeout(cut.videoTimer);
+    cut.videoMode = true;
+    cut.el.classList.remove('is-vwait');
+    cut.el.classList.add('is-video');
+    setSoundLabel(!!cut.sound);
+    cutFoot('🔇 무음 · 소리 켜기 가능 · 건너뛰기 — Esc');
+  }
+  function onVideoEnded() {
+    if (!cut.el || !cut.videoEl || cut.final) return;
+    if (!cut.videoMode) onVideoPlaying();
+    finishCut();
+  }
+  function onVideoError() {
+    if (!cut.el || cut.final) return;
+    videoFallback();
+  }
+  function videoFallback() {
+    if (!cut.el || cut.final) return;
+    clearTimeout(cut.videoTimer);
+    var wasMode = cut.videoMode;
+    cut.videoFailed = true; cut.videoMode = false; cut.videoReady = false;
+    cut.el.classList.remove('is-vwait', 'is-video');
+    var v = cut.videoEl || cut.el.querySelector('#tkd-ftc-video-el');
+    if (v) { try { v.pause(); } catch (e) { } try { v.removeAttribute('src'); v.load(); } catch (e1) { } }
+    cut.videoEl = null;
+    if (wasMode) {
+      /* 영상 도중 오류 → 남은 모션 없이 기존 최종 시트로 */
+      if (cut.step < TIGERS.length - 1) cut.skipped = true;
+      finishCut();
+    } else if (cut.step < 0 && !cut.final) {
+      cutFoot('클릭 또는 Enter — 다음 · Esc — 건너뛰기');
+      nextStep();
+    }
   }
   function setQuote(text, who) {
     if (!cut.el) return;
@@ -479,7 +582,10 @@
   function finishCut() {
     if (!cut.el) return;
     clearTimeout(cut.timer);
-    if (cut.step < TIGERS.length - 1 && !prefersReduced()) cut.skipped = true;
+    clearTimeout(cut.videoTimer);
+    var videoNaturalEnd = !!(cut.videoMode && cut.videoEl && cut.videoEl.ended);
+    if (cut.videoEl && cut.videoMode && !cut.final) { try { cut.videoEl.pause(); } catch (e) { } }
+    if (!videoNaturalEnd && cut.step < TIGERS.length - 1 && !prefersReduced()) cut.skipped = true;
     var cards = cut.el.querySelectorAll('.tkd-ftc-card');
     for (var i = 0; i < cards.length; i++) cards[i].classList.add('is-lit');
     var dots = cut.el.querySelectorAll('.tkd-ftc-steps i');
@@ -496,7 +602,10 @@
   function closeCut() {
     if (!cut.el) return;
     clearTimeout(cut.timer);
+    clearTimeout(cut.videoTimer);
     document.removeEventListener('keydown', onCutKey, true);
+    if (cut.videoEl) { try { cut.videoEl.pause(); } catch (e0) { } try { cut.videoEl.removeAttribute('src'); cut.videoEl.load(); } catch (e1) { } }
+    cut.videoEl = null; cut.videoMode = false; cut.videoReady = false; cut.videoTimer = 0; cut.sound = false;
     var el = cut.el;
     cut.el = null;
     try { el.remove(); } catch (e) { }
@@ -509,7 +618,8 @@
   function onCutClick(ev) {
     if (!cut.el) return;
     var t = ev.target;
-    if (t && t.closest && t.closest('.tkd-ftc-skip, .tkd-ftc-done')) return;
+    if (t && t.closest && t.closest('.tkd-ftc-skip, .tkd-ftc-done, .tkd-ftc-snd')) return;
+    if (cut.videoMode && !cut.final) return;   /* 시네마틱 재생 중 클릭은 건너뛰지 않음 — 건너뛰기 버튼·Esc만 */
     ev.preventDefault(); ev.stopPropagation();
     if (cut.final) closeCut(); else nextStep();
   }
@@ -519,7 +629,7 @@
       return;
     }
     if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); if (cut.final) closeCut(); else finishCut(); }
-    else if (ev.key === 'Enter' || ev.key === ' ' || ev.key === 'ArrowRight') { ev.preventDefault(); ev.stopPropagation(); if (cut.final) closeCut(); else nextStep(); }
+    else if (ev.key === 'Enter' || ev.key === ' ' || ev.key === 'ArrowRight') { ev.preventDefault(); ev.stopPropagation(); if (cut.final) closeCut(); else if (cut.videoMode) finishCut(); else nextStep(); }
   }
   function hasVisibleDialog() {
     var dlgs = document.querySelectorAll('[role="dialog"]');
@@ -699,8 +809,20 @@
     openPanel: openPanel, closePanel: closePanel, isPanelOpen: isPanelOpen,
     openCutscene: openCutscene, replay: function () { openCutscene({ replay: true }); }, preview: function () { openCutscene({ preview: true }); },
     closeCutscene: closeCut, isCutOpen: function () { return !!cut.el; },
-    cutState: function () { return cut.el ? { mode: cut.mode, step: cut.step, final: cut.final, skipped: cut.skipped, lit: cut.el.querySelectorAll('.tkd-ftc-card.is-lit').length } : null; },
-    advance: function () { if (cut.el && !cut.final) nextStep(); else if (cut.el) closeCut(); },
+    cutState: function () {
+      if (!cut.el) return null;
+      var out = { mode: cut.mode, step: cut.step, final: cut.final, skipped: cut.skipped, lit: cut.el.querySelectorAll('.tkd-ftc-card.is-lit').length,
+        videoMode: !!cut.videoMode, videoFailed: !!cut.videoFailed, sound: !!cut.sound, cls: cut.el.className };
+      if (cut.videoEl) {
+        var v = cut.videoEl;
+        out.video = { t: Math.round(v.currentTime * 1000) / 1000, dur: v.duration || 0, paused: v.paused, ended: v.ended, muted: v.muted,
+          volume: Math.round(v.volume * 100) / 100, readyState: v.readyState, w: v.videoWidth, h: v.videoHeight,
+          srcKind: (v.currentSrc || '').indexOf('data:') === 0 ? 'data-uri' : 'file' };
+      }
+      return out;
+    },
+    VIDEO: { src: VIDEO_SRC, dataKey: VIDEO_DATA_KEY, volume: VIDEO_VOLUME, timeoutMs: VIDEO_TIMEOUT_MS },
+    advance: function () { if (cut.el && !cut.final) { if (cut.videoMode) finishCut(); else nextStep(); } else if (cut.el) closeCut(); },
     getBattle: function () { return bt.info ? JSON.parse(JSON.stringify(bt.info)) : null; },
     resetStore: function () { state = freshState(); saveState(); }
   };

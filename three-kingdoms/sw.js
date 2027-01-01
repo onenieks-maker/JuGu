@@ -2,7 +2,7 @@
    · HTML/내비게이션: 네트워크 우선(새 빌드 즉시 반영) → 실패 시 캐시
    · 해시된 정적 자산: 캐시 우선
    · install: CORE + index.html 이 참조하는 해시 자산(js/css)까지 프리캐시 */
-const CACHE = 'tkd-v15'
+const CACHE = 'tkd-v16'
 const CORE = [
   './',
   './index.html',
@@ -21,6 +21,7 @@ const CORE = [
   './story/story-data.js',
   './assets/tk-five-tigers.css',
   './assets/tk-five-tigers.js',
+  './assets/tk-five-tigers-intro.mp4',
   './assets/generals/guanyu.webp',
   './assets/generals/zhangfei.webp',
   './assets/generals/zhaoyun.webp',
@@ -73,6 +74,9 @@ self.addEventListener('fetch', (event) => {
     )
     return
   }
+
+  // [v16] 영상·오디오 Range 요청은 가로채지 않는다 — 브라우저가 206 부분 응답을 직접 받게(캐시된 200 응답을 Range 요청에 돌려주면 일부 브라우저에서 재생 실패)
+  if (request.headers.has('range')) return
 
   event.respondWith(
     caches.match(request).then((cached) => {

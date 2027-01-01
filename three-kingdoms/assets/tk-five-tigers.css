@@ -1,5 +1,5 @@
 /*! ══════════════════════════════════════════════════════════════════════════
-   삼국지: 천하무쌍 — 오호대장군(五虎大將軍) 결성 이벤트 레이어 v1.0
+   삼국지: 천하무쌍 — 오호대장군(五虎大將軍) 결성 이벤트 레이어 v1.1 (6초 시네마틱 인트로 영상 연동)
    (tk-five-tigers.css · tk-five-tigers.js 전용 스타일 · 외부 CDN 0건)
    · 팔레트: 한지 크림 #F8EFDD · 금박 #E2C26B/#C9A24B · 주홍 #B83B2E · 먹 #12100D
    · z-index: 고정 버튼 99971 · 패널 99992(스토리 런처 99980·루트 99990 위) · 결성 컷신 99996
@@ -285,6 +285,7 @@
 }
 @media (max-width: 420px) {
   .tkd-ftc-top { padding-top: calc(8px + env(safe-area-inset-top)); }
+  .tkd-ftc-snd { padding: 0 10px; font-size: 11px; }
   .tkd-ftc-kicker { font-size: 9px; letter-spacing: .1em; }
   .tkd-ftc-kicker b { font-size: 11px; margin-left: 3px; }
   .tkd-ftc-skip { padding: 0 10px; font-size: 11px; }
@@ -309,6 +310,25 @@
   .tkd-ftc-foot { font-size: 10px; }
 }
 
+/* ═══ 5-b. 결성 컷신 — 6초 시네마틱 인트로 영상(오호대장군 · 0원 자체 제작) ═════════
+   · 재생 중: 상단 [소리 토글][건너뛰기 Esc], 클릭은 건너뛰지 않음
+   · 종료/건너뛰기 → 영상 페이드아웃 + 기존 최종 시트(.tkd-ftc-final) 크로스페이드
+   · 로드 실패 → is-video 제거 후 기존 5인 점등 컷신 폴백(.tkd-ftc-stage) */
+.tkd-ftc-topbtns { display: flex; align-items: center; gap: 8px; flex: none; }
+.tkd-ftc-snd { display: none; flex: none; min-height: 44px; padding: 0 13px; border-radius: 999px; border: 1px solid rgba(226, 194, 107, .55); background: rgba(12, 9, 7, .72); color: #fbeed4; font-family: var(--ft-sans); font-size: 12px; font-weight: 800; letter-spacing: .02em; cursor: pointer; align-items: center; gap: 6px; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); white-space: nowrap; }
+#tkd-ft-cut.is-video .tkd-ftc-snd { display: inline-flex; }
+.tkd-ftc-snd.is-on { border-color: var(--ft-gold); color: #fff2d0; box-shadow: 0 0 14px rgba(226, 194, 107, .35); }
+.tkd-ftc-snd:hover, .tkd-ftc-snd:focus-visible { border-color: var(--ft-gold); outline: none; box-shadow: 0 0 14px rgba(226, 194, 107, .35); }
+.tkd-ftc-video { position: absolute; inset: 0; z-index: 3; display: none; align-items: center; justify-content: center; padding: 56px 14px 44px; pointer-events: none; transition: opacity .32s ease; }
+#tkd-ft-cut.is-video .tkd-ftc-video { display: flex; }
+#tkd-ft-cut.is-video .tkd-ftc-stage { display: none; }
+#tkd-ft-cut.is-video.is-final .tkd-ftc-video { opacity: 0; }
+#tkd-ft-cut.is-video .tkd-ftc-foot { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; }
+#tkd-ft-cut.is-video.is-final .tkd-ftc-snd { display: none; }
+#tkd-ft-cut.is-vwait .tkd-ftc-stage { opacity: 0; visibility: hidden; }
+.tkd-ftc-vframe { position: relative; width: min(100%, calc((100vh - 118px) * 16 / 9), 1120px); aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: #000; border: 1px solid rgba(226, 194, 107, .5); box-shadow: 0 0 0 1px rgba(20, 12, 8, .85), 0 18px 50px rgba(0, 0, 0, .8), 0 0 46px rgba(226, 194, 107, .14); }
+.tkd-ftc-vframe video { display: block; width: 100%; height: 100%; object-fit: contain; background: #000; }
+
 /* ═══ 6. 전투 시너지 표식 ════════════════════════════════════════════════ */
 .tkd-ft-mark { position: absolute; right: -3px; top: -3px; z-index: 4; width: 18px; height: 18px; border-radius: 5px; display: flex; align-items: center; justify-content: center; pointer-events: none; font-family: var(--ft-serif); font-size: 11px; font-weight: 900; color: #2a1a08; background: linear-gradient(155deg, #f6e0a0, #c9a24b 58%, #8a6a2f); box-shadow: 0 0 0 1px rgba(20, 18, 16, .65), 0 0 10px rgba(226, 194, 107, .55); }
 .tkd-ft-mark-sm { position: static; width: 15px; height: 15px; font-size: 9px; border-radius: 4px; margin-left: 3px; }
@@ -319,4 +339,18 @@
   .tkd-ftc-embers { display: none; }
   #tkd-ft-cut *, #tkd-ft-cut *::before, #tkd-ft-cut *::after { animation-duration: .01s !important; animation-delay: 0s !important; transition-duration: .01s !important; }
   .tkd-ftc-card { transition: none; }
+}
+
+/* ═══ 5-c. 시네마틱 영상 프레임 — 반응형 크기(기본 규칙 뒤에 와서 우선) ═════════════ */
+@media (max-width: 900px) {
+  /* 세로 폰: 영상 프레임을 화면 폭에 꽉 차게(레터박스 프레임 좌우 여백 제거) */
+  .tkd-ftc-vframe { width: 100%; border-radius: 0; border-left: 0; border-right: 0; }
+  .tkd-ftc-video { padding: 52px 0 40px; }
+}
+@media (max-width: 900px) and (max-height: 520px) {
+  /* 가로 회전(짧은 높이): 남는 높이를 영상에 최대한 배분 */
+  .tkd-ftc-video { padding: 42px 6px 20px; }
+  .tkd-ftc-vframe { width: min(100%, calc((100vh - 66px) * 16 / 9), 1120px); border-radius: 10px; border-left: 1px solid rgba(226, 194, 107, .5); border-right: 1px solid rgba(226, 194, 107, .5); }
+  .tkd-ftc-top { padding-top: calc(2px + env(safe-area-inset-top)); }
+  .tkd-ftc-foot { font-size: 10px; }
 }
