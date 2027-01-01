@@ -310,8 +310,8 @@
     if (!box) return;
     try {
       box.style.setProperty('--cc-a', c.colorA); box.style.setProperty('--cc-b', c.colorB);
-      if (el['cc-portrait-a']) el['cc-portrait-a'].style.backgroundImage = 'url("' + ((c.a && c.a.cfg && c.a.cfg.art) || 'assets/events/ev_avengers.jpg') + '")';
-      if (el['cc-portrait-b']) el['cc-portrait-b'].style.backgroundImage = 'url("' + ((c.b && c.b.cfg && c.b.cfg.art) || 'assets/events/ev_avengers.jpg') + '")';
+      if (el['cc-portrait-a']) el['cc-portrait-a'].style.backgroundImage = 'url("' + ((c.a && c.a.cfg && c.a.cfg.art) || 'assets/art/astra-keyart-01.webp') + '")';
+      if (el['cc-portrait-b']) el['cc-portrait-b'].style.backgroundImage = 'url("' + ((c.b && c.b.cfg && c.b.cfg.art) || 'assets/art/astra-keyart-01.webp') + '")';
       if (el['cc-name-a']) el['cc-name-a'].textContent = (c.a && c.a.cfg && c.a.cfg.name) || c.heroA;
       if (el['cc-name-b']) el['cc-name-b'].textContent = (c.b && c.b.cfg && c.b.cfg.name) || c.heroB;
       if (el['cc-role-a']) el['cc-role-a'].textContent = 'DUO A · 리드';
@@ -669,7 +669,7 @@
       'stage-cut', 'sc-art', 'sc-svg', 'sc-badge', 'sc-tag', 'sc-title', 'sc-sub', 'sc-portrait', 'sc-stamp', 'eb-art'];
     ids.forEach(function (id) { el[id] = $(id); });
     if (global.Battle3D) { try { global.Battle3D.init(); } catch (e) {} }
-    imgBg = new Image(); imgBg.src = 'assets/bg_city.jpg';
+    imgBg = new Image(); imgBg.src = 'assets/art/arc-01-city.webp';
     imgBoss = new Image(); imgBoss.src = 'assets/boss_destroyer.jpg';
 
     window.addEventListener('resize', function () { if (B.active) resize(); });
@@ -8815,17 +8815,18 @@
    * [v5.0] 스테이지 이벤트 컷 — 진입 · 보스 등장 · 페이즈 전환 · 필살기 컷인
    *   파트별 일러스트(assets/events/*.jpg) + 챕터 테마 팔레트 + 시드 기반 SVG 스카이라인/달/광선
    * ================================================================= */
+  /* [AIReel 2027-01-01] 스테이지 이벤트 컷 일러스트 — 아스트라 사가 4개 아크(도시→침공→우주→최종) */
   const STAGE_CUT_ART = {
-    avengers: 'assets/events/ev_avengers.jpg',
-    cosmic: 'assets/events/ev_cosmic.jpg',
-    xmen: 'assets/events/ev_xmen.jpg',
-    doomsday: 'assets/events/ev_doomsday.jpg'
+    city: 'assets/art/arc-01-city.webp',
+    invasion: 'assets/art/arc-02-invasion.webp',
+    cosmic: 'assets/art/arc-03-cosmic.webp',
+    doomsday: 'assets/art/arc-04-final.webp'
   };
   function cutPartKey(chapter, mode) {
     if (mode === 'doomsday' || chapter >= 41) return 'doomsday';
-    if (chapter >= 36) return 'xmen';
     if (chapter >= 31) return 'cosmic';
-    return 'avengers';
+    if (chapter >= 11) return 'invasion';
+    return 'city';
   }
   function cutThemeFor(chapter) {
     if (B.iwTheme && DATA.CHAPTER_THEMES[B.iwTheme]) return DATA.CHAPTER_THEMES[B.iwTheme];
@@ -8885,7 +8886,7 @@
     const accent = o.accent || theme.accent || '#45e3ff';
     const accent2 = o.accent2 || (DATA.HEROES_DB[(B.heroes && B.heroes[0] && B.heroes[0].id) || 'mymanman'] || {}).glow || '#ffffff';
     const partKey = o.artKey || cutPartKey(chapter, B.mode === 'doomsday' ? 'doomsday' : '');
-    const art = STAGE_CUT_ART[partKey] || STAGE_CUT_ART.avengers;
+    const art = STAGE_CUT_ART[partKey] || STAGE_CUT_ART.city;
     let tag = o.tag, title = o.title, sub = o.sub, badge = o.badge, stamp = o.stamp;
     const hero = (B.heroes && B.heroes[0]) || null;
     if (kind === 'stage') {
@@ -8958,7 +8959,7 @@
         const theme = cutThemeFor(chapter);
         const accent = cut.accent || theme.accent || '#ff3b5c';
         const artKey = cut.artKey || cutPartKey(chapter, cut.mode === 'doomsday' ? 'doomsday' : (B.mode === 'doomsday' ? 'doomsday' : ''));
-        ebArt.style.backgroundImage = 'url("' + (STAGE_CUT_ART[artKey] || STAGE_CUT_ART.avengers) + '")';
+        ebArt.style.backgroundImage = 'url("' + (STAGE_CUT_ART[artKey] || STAGE_CUT_ART.city) + '")';
         bo.style.setProperty('--eb-accent', accent);
         bo.classList.add('has-art');
         bo.dataset.cutKind = cut.kind || 'event';

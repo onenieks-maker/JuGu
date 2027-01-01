@@ -767,7 +767,7 @@
   var CINEMAS = {
     opening: {
       id: 'opening', cat: 'cinema', catLabel: 'OPENING', video: 'cinema/opening', badge: 'OPENING', title: '오프닝 — 영웅들의 귀환',
-      sub: 'HEROES: RISE OF LEGENDS · 시그니처 메인 테마 (G BEAT NO TITLE)', dur: 6.6, poster: 'assets/events/ev_avengers.jpg', color: '#45e3ff', accent: '#45e3ff',
+      sub: 'HEROES: RISE OF LEGENDS · 시그니처 메인 테마 (G BEAT NO TITLE)', dur: 6.6, poster: 'assets/art/astra-keyart-01.webp', color: '#45e3ff', accent: '#45e3ff',
       cues: [
         { t: 0.15, text: '혼돈이 도시를 삼킨다.' },
         { t: 2.4, text: '빛이 사라진 순간 —' },
@@ -777,7 +777,7 @@
     },
     stage1_intro: {
       id: 'stage1_intro', cat: 'cinema', catLabel: '작전 브리핑', video: 'cinema/stage1_intro', badge: '작전 브리핑', title: 'CHAPTER 1 · 도시 침공 — STAGE 1-1 도심 진입',
-      sub: '첫 스테이지 시작 · 작전 설명', dur: 7.6, poster: 'assets/events/ev_avengers.jpg', color: '#45e3ff', accent: '#45e3ff',
+      sub: '첫 스테이지 시작 · 작전 설명', dur: 7.6, poster: 'assets/art/arc-01-city.webp', color: '#45e3ff', accent: '#45e3ff',
       cues: [
         { t: 0.15, text: '작전 개시.' },
         { t: 1.65, text: '기계 군단이 도심을 장악했다.' },
@@ -787,7 +787,7 @@
     },
     final_boss: {
       id: 'final_boss', cat: 'cinema', catLabel: 'FINAL BOSS', video: 'cinema/final_boss', badge: 'FINAL BOSS', title: '최종 보스 — 최후의 결전',
-      sub: '모든 차원의 운명이 걸린 마지막 전장', dur: 9.4, poster: 'assets/events/ev_doomsday.jpg', color: '#ff3b5c', accent: '#ff3b5c',
+      sub: '모든 차원의 운명이 걸린 마지막 전장', dur: 9.4, poster: 'assets/art/arc-04-final.webp', color: '#ff3b5c', accent: '#ff3b5c',
       cues: [
         { t: 0.15, text: '마지막 관문이 열린다.' },
         { t: 2.5, text: '모든 차원을 집어삼키려는 최종 보스가 깨어난다.' },
@@ -818,7 +818,7 @@
     { id: 'event', name: '뒷모습 이벤트' }
   ];
 
-  function heroArt(hid) { var c = HDB[hid]; return (c && c.art) || 'assets/events/ev_avengers.jpg'; }
+  function heroArt(hid) { var c = HDB[hid]; return (c && c.art) || 'assets/art/astra-keyart-01.webp'; }
   function heroName(hid) { var c = HDB[hid]; return (c && c.name) || hid; }
   function heroUltName(hid) { var c = HDB[hid]; return (c && c.skills && c.skills[3] && c.skills[3].name) || '필살기'; }
 
@@ -881,7 +881,7 @@
     COOP_DEFS.forEach(function (c) {
       out.push({
         id: 'coop_' + c.key, cat: 'coop', catLabel: 'CO-OP ULTIMATE', video: 'coop/' + c.key, badge: 'CO-OP ULTIMATE',
-        title: c.name, sub: c.sub, poster: c.a ? heroArt(c.a) : 'assets/events/ev_avengers.jpg', color: c.color, color2: c.color2, stinger: 'coop_cast'
+        title: c.name, sub: c.sub, poster: c.a ? heroArt(c.a) : 'assets/art/astra-keyart-01.webp', color: c.color, color2: c.color2, stinger: 'coop_cast'
       });
     });
     HERO_ORDER.forEach(function (hid) {
