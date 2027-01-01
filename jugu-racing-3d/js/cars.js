@@ -278,6 +278,8 @@
     var srcPaint = findMat('paint'), srcTrim = findMat('trim'), srcGlass = findMat('glass');
     if (srcPaint && srcPaint.map) baseTex = srcPaint.map;
     if (!baseTex && srcTrim) baseTex = srcTrim.map;
+    /* 2027-01-01 고화질 2차: 리버리 텍스처 이방성 필터(최대 8) → 비스듬한 각도에서도 선명한 텍스처 */
+    if (baseTex) { try { baseTex.anisotropy = 8; baseTex.minFilter = THREE.LinearMipmapLinearFilter; baseTex.magFilter = THREE.LinearFilter; baseTex.needsUpdate = true; } catch (eAn) { } }
 
     var paintProto = new THREE.MeshPhysicalMaterial({
       color: 0xffffff, map: baseTex || null,

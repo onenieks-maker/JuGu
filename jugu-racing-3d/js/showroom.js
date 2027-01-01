@@ -1,19 +1,22 @@
 /*! ══════════════════════════════════════════════════════════════════════════
-   JuGu Showroom v1.0 — 하이테크 3D 개러지 쇼룸 (2027-01-01)
+   JuGu Showroom v2.0 — 하이테크 3D 개러지 쇼룸 (2027-01-01 고화질 2차 폴리싱)
    ──────────────────────────────────────────────────────────────────────────
    · 로비/차고 화면의 3D 스테이지(showStage)에만 scissor 렌더 → 나머지 UI 뒤로는 그리지 않음
-   · 천장 LED 바 트러스, 짙은 에폭시 콘크리트 반사 바닥(절차적 PBR + 바닥 마킹),
+   · 천장 LED 트러스, 짙은 에폭시 콘크리트 반사 바닥(절차적 PBR + 바닥 마킹),
      텔레메트리 모니터 월(캔버스 텍스처), 타이어 랙·공구 캐비닛·페그보드 소품,
      블루/시안 + 웜 오렌지 림라이트, PMREMGenerator.fromScene 환경맵(High)
-   · 선택 차량 + 선택 드라이버(3D 피규어)를 턴테이블 위에 배치, 천천히 회전
+   · v2.0: 로우폴리 3D 드라이버 피규어 제거 → 고해상도 투명 전신 스탠딩 일러스트를
+     차량 옆 시네마틱 빌보드 레이어로 배치(접지 그림자·액센트 라이트 풀 포함).
+     드라이버 선택 시 A/B 레이어 크로스페이드(High/Medium 0.28s, Low 즉시 교체).
+   · v2.0: 쇼룸 전용 노출(ACES)·스튜디오 소프트박스 환경맵·배경 디밍으로 차량 곡면 반사 강조.
    · Low/Medium 보호: Low = 그림자 OFF·환경맵 경량·정적 구도·30fps 상한
-   · WebGL 실패/2D 폴백에서는 생성되지 않고, CSS 폴백 배경(showroom-hero.webp)이 대신 보인다
+   · WebGL 실패/2D 폴백에서는 생성되지 않고, CSS 폴백 배경(showroom-hero.webp)이 대신 보인다.
    ══════════════════════════════════════════════════════════════════════════ */
 (function (root) {
   'use strict';
   if (root.JGRShowroom && root.JGRShowroom.__jgr) return;
 
-  var VERSION = '1.0.0';
+  var VERSION = '2.0.0';
 
   function cvs(w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
   function rnd(seed) { var s = seed; return function () { s = (s * 16807) % 2147483647; return s / 2147483647; }; }
@@ -204,12 +207,14 @@
     var S = {
       quality: opts.quality || 'high', key: '', visible: true, active: true,
       car: null, driverObj: null, wheels: [], ownGeos: [], ownMats: [], ownTex: [],
-      envHigh: null, envLow: null, lastRender: 0, frames: 0, renders: 0, t0: (typeof performance !== 'undefined' ? performance.now() : Date.now()), damp: 0
+      envHigh: null, envLow: null, lastRender: 0, frames: 0, renders: 0, t0: (typeof performance !== 'undefined' ? performance.now() : Date.now()), damp: 0,
+      stand: { layers: [], active: 0, curId: null, tex: {}, loading: {}, fades: 0, pending: null, heroH: 1.75, baseY: 0.086, pos: [-1.98, 0.086, 1.78] },
+      exposure: { high: 1.16, medium: 1.08, low: 1.00 }
     };
 
     var scene = new THREE.Scene();
     scene.background = new THREE.Color(0x05070d);
-    scene.fog = new THREE.Fog(0x05070d, 20, 46);
+    scene.fog = new THREE.Fog(0x05070d, 13, 36);
     var camera = new THREE.PerspectiveCamera(34, 16 / 9, 0.1, 120);
     var target = new THREE.Vector3(-0.22, 0.70, 0.12);
     var camDir = new THREE.Vector3(0.50, 0.235, 0.835).normalize();
@@ -231,6 +236,104 @@
       m.position.set(x || 0, y || 0, z || 0);
       if (rx) m.rotation.x = rx; if (ry) m.rotation.y = ry; if (rz) m.rotation.z = rz;
       (parent || staticGroup).add(m); return m;
+    }
+
+    /* ── 드라이버 전신 스탠딩 빌보드(투명 WebP) + 접지 그림자 + 액센트 라이트 풀 ── */
+    var standCfg = S.stand;
+    function standAsset(id) {
+      if (root.JGRDrivers && root.JGRDrivers.stand) return root.JGRDrivers.stand(id);
+      return './assets/drivers/stand/' + id + '.webp';
+    }
+    function standDef(id) { return (root.JGRDrivers && root.JGRDrivers.get) ? root.JGRDrivers.get(id) : { id: id || 'luna', height: 1.75, accent: '#8f7cff' }; }
+    var standLoader = new THREE.TextureLoader();
+    var standMaxAn = 4; try { standMaxAn = Math.min(8, renderer.capabilities.getMaxAnisotropy()); } catch (eAn) { }
+    function makeStandLayer() {
+      var mat = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false, opacity: 0, color: 0xf4f7ff, side: THREE.DoubleSide, fog: false });
+      mat.__fx = true; mat.userData.__jgrhSkip = true;
+      var geo = new THREE.PlaneGeometry(1, 1); S.ownGeos.push(geo);
+      var m = new THREE.Mesh(geo, mat);
+      m.visible = false; m.renderOrder = 5; m.frustumCulled = false;
+      driverHolder.add(m);
+      return { mesh: m, mat: mat, id: null, op: 0, target: 0 };
+    }
+    var standLayers = [makeStandLayer(), makeStandLayer()];
+    standCfg.layers = standLayers;
+    var footShadowTex = (function () {
+      var c = cvs(128, 128), g = c.getContext('2d');
+      var rg = g.createRadialGradient(64, 64, 4, 64, 64, 64);
+      rg.addColorStop(0, 'rgba(0,0,0,0.92)'); rg.addColorStop(0.45, 'rgba(0,0,0,0.55)'); rg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = rg; g.fillRect(0, 0, 128, 128);
+      var t = new THREE.CanvasTexture(c); S.ownTex.push(t); return t;
+    })();
+    var footShadowGeo = new THREE.PlaneGeometry(1, 1); S.ownGeos.push(footShadowGeo);
+    var footShadowMat = new THREE.MeshBasicMaterial({ map: footShadowTex, transparent: true, opacity: 0.8, depthWrite: false, toneMapped: false, fog: false }); S.ownMats.push(footShadowMat);
+    var footShadow = new THREE.Mesh(footShadowGeo, footShadowMat);
+    footShadow.rotation.x = -Math.PI / 2; footShadow.renderOrder = 2; footShadow.position.set(standCfg.pos[0], 0.0875, standCfg.pos[2]);
+    footShadow.scale.set(0.78, 0.46, 1); driverHolder.add(footShadow);
+    var footPoolTex = (function () {
+      var c = cvs(128, 128), g = c.getContext('2d'); var rg = g.createRadialGradient(64, 64, 2, 64, 64, 64);
+      rg.addColorStop(0, 'rgba(255,255,255,0.7)'); rg.addColorStop(0.5, 'rgba(255,255,255,0.2)'); rg.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = rg; g.fillRect(0, 0, 128, 128);
+      var t = new THREE.CanvasTexture(c); S.ownTex.push(t); return t;
+    })();
+    var footPoolGeo = new THREE.PlaneGeometry(1, 1); S.ownGeos.push(footPoolGeo);
+    var footPoolMat = new THREE.MeshBasicMaterial({ map: footPoolTex, transparent: true, opacity: 0.26, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false, color: 0x8f7cff }); S.ownMats.push(footPoolMat);
+    var footPool = new THREE.Mesh(footPoolGeo, footPoolMat);
+    footPool.rotation.x = -Math.PI / 2; footPool.renderOrder = 1; footPool.position.set(standCfg.pos[0], 0.088, standCfg.pos[2]); footPool.scale.set(2.3, 1.25, 1); driverHolder.add(footPool);
+
+    /* file:// 오프라인에서는 외부 이미지 WebGL 텍스처 업로드가 CORS 로 차단 → 빌보드 생략(콘솔 에러 0) */
+    standCfg.disabled = !!(root.location && root.location.protocol === 'file:');
+    function standTexture(id) {
+      if (standCfg.disabled) return null;
+      if (standCfg.tex[id]) return standCfg.tex[id];
+      if (standCfg.loading[id]) return null;
+      standCfg.loading[id] = true;
+      try {
+        standLoader.load(standAsset(id), function (tx) {
+          try { if (THREE.SRGBColorSpace) tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = standMaxAn; tx.generateMipmaps = true; tx.minFilter = THREE.LinearMipmapLinearFilter; tx.magFilter = THREE.LinearFilter; tx.needsUpdate = true; } catch (eT) { }
+          standCfg.tex[id] = tx; standCfg.loading[id] = false; standCfg.loaded = (standCfg.loaded || 0) + 1;
+          if (standCfg.pending === id) { try { applyStand(id); } catch (eA) { } }
+          S.needRender = true;
+        }, undefined, function () { standCfg.loading[id] = false; standCfg.loadErr = (standCfg.loadErr || 0) + 1; });
+      } catch (eL) { standCfg.loading[id] = false; standCfg.loadErr = (standCfg.loadErr || 0) + 1; }
+      return null;
+    }
+
+    function applyStand(id, instant) {
+      id = id || 'luna';
+      if (standCfg.appliedId === id) { standCfg.pending = null; standCfg.curId = id; return; }
+      if (standCfg.disabled) { standCfg.appliedId = id; standCfg.curId = id; standCfg.pending = null; return; }
+      var tx = standTexture(id);
+      if (!tx) { standCfg.pending = id; standCfg.curId = id; S.needRender = true; return; }
+      standCfg.appliedId = id;
+      standCfg.pending = null;
+      var d = standDef(id);
+      var h = d.height || 1.75;
+      var img = tx.image || {};
+      var aspect = (img.width && img.height) ? (img.width / img.height) : 0.36;
+      var from = standLayers[standCfg.active], to = standLayers[1 - standCfg.active];
+      to.id = id; to.mat.map = tx; to.mat.needsUpdate = true;
+      to.mesh.scale.set(h * aspect, h, 1);
+      to.mesh.position.set(standCfg.pos[0], standCfg.pos[1] + h * 0.5 + 0.001, standCfg.pos[2]);
+      to.mesh.visible = true;
+      var lowQ = (S.quality === 'low');
+      if (lowQ || instant) { to.op = 1; to.target = 1; from.op = 0; from.target = 0; from.mesh.visible = false; }
+      else { to.op = 0; to.target = 1; from.target = 0; }
+      to.mat.opacity = to.op; from.mat.opacity = from.op;
+      standCfg.active = 1 - standCfg.active;
+      standCfg.curId = id; standCfg.fades++;
+      footShadow.scale.set(Math.min(0.95, h * 0.46), Math.min(0.55, h * 0.27), 1);
+      try { footPoolMat.color.set(d.accent || '#8f7cff'); } catch (ec) { }
+      S.needRender = true;
+    }
+
+    function standFaceCamera() {
+      var cx = camera.position.x, cz = camera.position.z;
+      for (var i = 0; i < standLayers.length; i++) {
+        var m = standLayers[i].mesh;
+        if (!m.visible) continue;
+        m.rotation.y = Math.atan2(cx - standCfg.pos[0], cz - standCfg.pos[2]);
+      }
     }
 
     /* ── 바닥 & 마킹 ── */
@@ -280,7 +383,7 @@
 
     /* ── 벽 · 기둥 · 천장 ── */
     var wallTex = regTex(wallCanvas()); wallTex.wrapS = wallTex.wrapT = THREE.RepeatWrapping; wallTex.repeat.set(4, 2);
-    var wallMat = regMat(new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.55, metalness: 0.42, envMapIntensity: 0.85 }));
+    var wallMat = regMat(new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.55, metalness: 0.42, envMapIntensity: 0.6, color: 0xa6b0be }));
     var wallBack = mesh(regGeo(new THREE.BoxGeometry(32, 7.4, 0.5)), wallMat, 0, 3.7, -8.4);
     wallBack.receiveShadow = true;
     var wallL = mesh(regGeo(new THREE.BoxGeometry(0.5, 7.4, 22)), wallMat, -11.5, 3.7, -2);
@@ -301,7 +404,7 @@
       var grp = new THREE.Group(); grp.position.set(x, y, z); if (ry) grp.rotation.y = ry; staticGroup.add(grp);
       mesh(regGeo(new THREE.BoxGeometry(w + 0.12, h + 0.12, 0.08)), monFrameMat, 0, 0, -0.045, 0, 0, 0, grp);
       var t = regTex(telemetryCanvas(kind));
-      var mat = regMat(new THREE.MeshBasicMaterial({ map: t, toneMapped: false }));
+      var mat = regMat(new THREE.MeshBasicMaterial({ map: t, toneMapped: false, color: 0x8ea3b8 }));
       mat.userData.__jgrhSkip = true;
       mesh(regGeo(new THREE.PlaneGeometry(w, h)), mat, 0, 0, 0.002, 0, 0, 0, grp);
       return grp;
@@ -313,22 +416,22 @@
     monitor('grid', 1.18, 0.60, 0.45, 2.40, -8.03);
     /* 스크린 광 확산(블룸 대용) */
     var glowT = regTex((function () { var c = cvs(128, 128), g = c.getContext('2d'); var rg = g.createRadialGradient(64, 64, 2, 64, 64, 64); rg.addColorStop(0, 'rgba(80,200,255,0.8)'); rg.addColorStop(1, 'rgba(80,200,255,0)'); g.fillStyle = rg; g.fillRect(0, 0, 128, 128); return c; })());
-    var screenGlow = regMat(new THREE.MeshBasicMaterial({ map: glowT, transparent: true, opacity: 0.32, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+    var screenGlow = regMat(new THREE.MeshBasicMaterial({ map: glowT, transparent: true, opacity: 0.14, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
     screenGlow.__jgrhSkip = true;
     mesh(regGeo(new THREE.PlaneGeometry(6.6, 3.4)), screenGlow, -0.8, 3.15, -8.02);
 
     /* 네온 사인 */
     var signTex = regTex(signCanvas());
-    var signMat = regMat(new THREE.MeshBasicMaterial({ map: signTex, transparent: true, opacity: 0.95, toneMapped: false }));
+    var signMat = regMat(new THREE.MeshBasicMaterial({ map: signTex, transparent: true, opacity: 0.82, toneMapped: false, color: 0xc4d4e4 }));
     signMat.userData.__jgrhSkip = true;
     mesh(regGeo(new THREE.PlaneGeometry(2.95, 0.47)), signMat, -5.45, 3.5, -8.0);
 
     /* ── 페그보드 + 공구 캐비닛(좌측) ── */
     var pegTex = regTex(pegboardCanvas());
-    var pegMat = regMat(new THREE.MeshStandardMaterial({ map: pegTex, roughness: 0.6, metalness: 0.35 }));
+    var pegMat = regMat(new THREE.MeshStandardMaterial({ map: pegTex, roughness: 0.6, metalness: 0.35, color: 0x8e98a4 }));
     mesh(regGeo(new THREE.PlaneGeometry(2.7, 1.35)), pegMat, -5.55, 2.35, -8.13);
     var cabTex = regTex(cabinetCanvas());
-    var cabMat = regMat(new THREE.MeshStandardMaterial({ map: cabTex, roughness: 0.42, metalness: 0.45 }));
+    var cabMat = regMat(new THREE.MeshStandardMaterial({ map: cabTex, roughness: 0.42, metalness: 0.45, color: 0x878d97 }));
     var cab = mesh(regGeo(new THREE.BoxGeometry(2.7, 1.15, 0.85)), cabMat, -5.55, 0.575, -7.3);
     cab.castShadow = false;
     mesh(regGeo(new THREE.BoxGeometry(2.8, 0.06, 0.95)), regMat(new THREE.MeshStandardMaterial({ color: 0x1a1e26, roughness: 0.35, metalness: 0.7 })), -5.55, 1.18, -7.3);
@@ -338,7 +441,7 @@
 
     /* ── 타이어 랙 & 타이어 스택 ── */
     var tireMat = regMat(new THREE.MeshStandardMaterial({ color: 0x0d0e11, roughness: 0.92, metalness: 0.0, envMapIntensity: 0.5 }));
-    var rackMat = regMat(new THREE.MeshStandardMaterial({ color: 0x394252, roughness: 0.42, metalness: 0.75 }));
+    var rackMat = regMat(new THREE.MeshStandardMaterial({ color: 0x28303c, roughness: 0.42, metalness: 0.75 }));
     var tireGeo = regGeo(new THREE.TorusGeometry(0.27, 0.115, 8, 20));
     var rack = [];
     function rackBar(w, h, d, x, y, z) { return mesh(regGeo(new THREE.BoxGeometry(w, h, d)), rackMat, x, y, z); }
@@ -386,7 +489,7 @@
     /* LED 바 (천장 조명관) — 인스턴스 */
     var ledPos = [];
     for (var lz = 0; lz < 3; lz++) for (var lx2 = -1; lx2 <= 1; lx2++) ledPos.push({ x: lx2 * 5.2, y: 6.15, z: [-4.6, 0.4, 4.6][lz], len: 2.9 });
-    var ledMat = regMat(new THREE.MeshBasicMaterial({ color: 0xdaf4ff, toneMapped: false }));
+    var ledMat = regMat(new THREE.MeshBasicMaterial({ color: 0xaec9de, toneMapped: false }));
     ledMat.userData.__jgrhSkip = true;
     var ledMesh = new THREE.InstancedMesh(regGeo(new THREE.BoxGeometry(1, 1, 1)), ledMat, ledPos.length);
     for (var li = 0; li < ledPos.length; li++) {
@@ -394,17 +497,17 @@
     }
     ledMesh.instanceMatrix.needsUpdate = true; staticGroup.add(ledMesh);
     /* 형광등 글레어(가산 평면) */
-    var glareMat = regMat(new THREE.MeshBasicMaterial({ map: glowT, color: 0xbfe8ff, transparent: true, opacity: 0.32, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+    var glareMat = regMat(new THREE.MeshBasicMaterial({ map: glowT, color: 0xbfe8ff, transparent: true, opacity: 0.20, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
     glareMat.__jgrhSkip = true;
     for (var gl2 = 0; gl2 < 3; gl2++) { var gm = mesh(regGeo(new THREE.PlaneGeometry(9.5, 1.6)), glareMat, 0, 5.9, [-4.6, 0.4, 4.6][gl2], -Math.PI / 2, 0, 0); gm.renderOrder = 1; }
     /* 벽면 라이트 스트립: 오렌지(우측 백월) + 시안(좌측) */
     mesh(regGeo(new THREE.BoxGeometry(6.4, 0.09, 0.06)), ringOrangeMat, 5.2, 4.05, -8.1);
     mesh(regGeo(new THREE.BoxGeometry(0.09, 3.2, 0.06)), ringCyanMat, -7.55, 3.4, -8.1);
     mesh(regGeo(new THREE.BoxGeometry(4.8, 0.07, 0.06)), ringCyanMat, -4.8, 1.72, -8.1);
-    var orangeGlow = regMat(new THREE.MeshBasicMaterial({ map: glowT, color: 0xff7a2a, transparent: true, opacity: 0.3, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+    var orangeGlow = regMat(new THREE.MeshBasicMaterial({ map: glowT, color: 0xff7a2a, transparent: true, opacity: 0.19, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
     orangeGlow.__jgrhSkip = true;
     var og = mesh(regGeo(new THREE.PlaneGeometry(8.5, 2.6)), orangeGlow, 5.2, 3.9, -8.05); og.renderOrder = 1;
-    var cyanGlow = regMat(new THREE.MeshBasicMaterial({ map: glowT, color: 0x35c8ff, transparent: true, opacity: 0.24, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+    var cyanGlow = regMat(new THREE.MeshBasicMaterial({ map: glowT, color: 0x35c8ff, transparent: true, opacity: 0.14, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
     cyanGlow.__jgrhSkip = true;
     var cg = mesh(regGeo(new THREE.PlaneGeometry(5.5, 3.2)), cyanGlow, -4.6, 3.4, -8.04); cg.renderOrder = 1;
 
@@ -412,16 +515,17 @@
     var ductMat = regMat(new THREE.MeshStandardMaterial({ color: 0x1e2530, roughness: 0.5, metalness: 0.6 }));
     var duct = mesh(regGeo(new THREE.CylinderGeometry(0.34, 0.34, 25, 14)), ductMat, 0, 6.9, -6.9, 0, 0, Math.PI / 2);
 
-    /* ── 조명 ── */
-    var hemi = new THREE.HemisphereLight(0x6f8fd8, 0x0a0c12, 0.55); scene.add(hemi);
-    var key = new THREE.DirectionalLight(0xeef7ff, 1.9); key.position.set(5.5, 9, 6.5); key.target.position.set(0, 0.5, 0); scene.add(key); scene.add(key.target);
+    /* ── 조명(v2.0 밸런스: 웜화이트 키 + 시안 필 + 웜 오렌지 림 + 쿨 블루 림) ── */
+    var hemi = new THREE.HemisphereLight(0x8fa4cc, 0x0b0d13, 0.36); scene.add(hemi);
+    var key = new THREE.DirectionalLight(0xfff4e6, 2.10); key.position.set(5.5, 9, 6.5); key.target.position.set(0, 0.5, 0); scene.add(key); scene.add(key.target);
     key.castShadow = true;
     key.shadow.mapSize.set(2048, 2048);
     key.shadow.camera.near = 1; key.shadow.camera.far = 32; key.shadow.camera.left = -6.5; key.shadow.camera.right = 6.5; key.shadow.camera.top = 6.5; key.shadow.camera.bottom = -6.5;
     key.shadow.bias = -0.0007; key.shadow.normalBias = 0.02;
-    var fill = new THREE.DirectionalLight(0x3fc8ff, 0.85); fill.position.set(-7, 4.2, -2.5); scene.add(fill);
-    var rim = new THREE.DirectionalLight(0xff8a3a, 0.95); rim.position.set(7, 3.2, -6.5); scene.add(rim);
-    var warm = new THREE.DirectionalLight(0xffd9a8, 0.35); warm.position.set(0, 2.2, 7); scene.add(warm);
+    var fill = new THREE.DirectionalLight(0x55c4ff, 0.60); fill.position.set(-7, 4.2, -2.5); scene.add(fill);
+    var rim = new THREE.DirectionalLight(0xff8a3a, 0.78); rim.position.set(7, 3.2, -6.5); scene.add(rim);
+    var rim2 = new THREE.DirectionalLight(0x5aa8ff, 0.42); rim2.position.set(-6.5, 3.6, -6.0); scene.add(rim2);
+    var warm = new THREE.DirectionalLight(0xffd9a8, 0.22); warm.position.set(0, 2.2, 7); scene.add(warm);
 
     /* ── 환경맵 ── */
     function buildEnvLow() {
@@ -447,21 +551,32 @@
       try {
         var es = new THREE.Scene();
         es.background = new THREE.Color(0x05070d);
-        var room = new THREE.Mesh(new THREE.BoxGeometry(26, 12, 26), new THREE.MeshBasicMaterial({ color: 0x0a101b, side: THREE.BackSide, toneMapped: false }));
+        var room = new THREE.Mesh(new THREE.BoxGeometry(26, 12, 26), new THREE.MeshBasicMaterial({ color: 0x0b111c, side: THREE.BackSide, toneMapped: false }));
         room.position.set(0, 4.5, -2); es.add(room);
         function panel(col, w, h, x, y, z, rx, ry, rz) {
           var m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide, toneMapped: false }));
           m.position.set(x, y, z); m.rotation.set(rx || 0, ry || 0, rz || 0); es.add(m); return m;
         }
-        for (var i = -1; i <= 1; i++) { panel(0xd8f2ff, 9.5, 0.6, 0, 10.2, i * 3.4, Math.PI / 2, 0, 0); panel(0x9fdcff, 5, 0.2, i * 3.6, 10.1, 0, Math.PI / 2, 0, Math.PI / 2); }
-        panel(0x2fd8ff, 0.7, 5.5, -11, 4.6, -10, 0, 0, 0);
-        panel(0x3298ff, 8, 3.4, -12.8, 4, 0, 0, Math.PI / 2, 0);
-        panel(0xff7a2a, 7, 0.55, 5.2, 4.2, -10.5, 0, 0, 0);
-        panel(0xff8a3a, 5, 2.2, 8.5, 3.2, -10.4, 0, 0, 0);
-        panel(0x1a2436, 18, 12, 0, 0.02, 0, -Math.PI / 2, 0, 0);
-        panel(0x35e6ff, 6.2, 0.35, 0, 0.15, 3.2, 0, 0, 0);
+        /* 천장 스트립 소프트박스 4줄 — 차체 곡면에 길고 고운 하이라이트 반사 */
+        panel(0xdfeefb, 0.55, 15, -4.2, 10.3, -1.0, Math.PI / 2, 0, 0);
+        panel(0xd6e8f6, 0.85, 15, -1.5, 10.3, -1.0, Math.PI / 2, 0, 0);
+        panel(0xd6e8f6, 0.85, 15, 1.5, 10.3, -1.0, Math.PI / 2, 0, 0);
+        panel(0xf6e4cc, 0.55, 15, 4.2, 10.3, -1.0, Math.PI / 2, 0, 0);
+        /* 좌우 벽 소프트박스 — 왼쪽 쿨 시안, 오른쪽 웜 오렌지 */
+        panel(0x6cc0f0, 9, 2.2, -12.6, 4.6, -0.5, 0, Math.PI / 2, 0);
+        panel(0x2a72cc, 6.5, 1.4, -12.6, 2.2, -0.5, 0, Math.PI / 2, 0);
+        panel(0xf2a462, 8, 1.8, 12.6, 4.4, 0.0, 0, -Math.PI / 2, 0);
+        /* 백월(차 뒤) — 오렌지 스트립 + 쿨 블루 블록 */
+        panel(0xf2742a, 8.5, 0.42, 4.6, 4.35, -11.0, 0, 0, 0);
+        panel(0x3282e8, 6.5, 2.2, -3.8, 3.6, -11.0, 0, 0, 0);
+        /* 전방(+Z) 하이 소프트박스 — 본넷·앞유리에 밝은 반사 */
+        panel(0xe8dccb, 7.5, 2.2, 2.2, 6.6, 11.4, 0, Math.PI, 0);
+        panel(0xdaeefc, 0.7, 11, -2.8, 5.4, 11.4, 0, Math.PI, 0);
+        /* 바닥 바운스 */
+        panel(0x1a2436, 20, 14, 0, 0.02, 0, -Math.PI / 2, 0, 0);
+        panel(0x2aa8d8, 0.5, 9, 0, 0.12, 3.8, -Math.PI / 2, 0, 0);
         var pm2 = new THREE.PMREMGenerator(renderer);
-        var env = pm2.fromScene(es, 0.03, 0.1, 70).texture;
+        var env = pm2.fromScene(es, 0.022, 0.1, 70).texture;
         try { pm2.dispose(); } catch (e1) { }
         es.traverse(function (o) { if (o.isMesh) { try { o.geometry.dispose(); o.material.dispose(); } catch (e2) { } } });
         return env;
@@ -546,19 +661,13 @@
         S.car = null;
       }
     }
-    function clearDriver() {
-      if (S.driverObj) {
-        try { driverHolder.remove(S.driverObj.group); } catch (e) { }
-        try { Drivers.dispose3D(THREE, S.driverObj); } catch (e1) { }
-        S.driverObj = null;
-      }
-    }
-
     function show(o) {
       if (!o || !o.def) return;
-      var key = [o.def.id, o.colorHex || '', o.style || '', o.driverId || '', 'm' + (Cars.modelsInfo ? Cars.modelsInfo().ok : 0)].join('|');
+      var key = [o.def.id, o.colorHex || '', o.style || '', 'm' + (Cars.modelsInfo ? Cars.modelsInfo().ok : 0)].join('|');
       S.visible = true; S.active = true;
-      if (key === S.key && S.car) return;
+      /* 드라이버 스탠딩은 차량 재빌드 없이 A/B 레이어 크로스페이드로 즉시 교체 */
+      try { applyStand(o.driverId || 'luna'); } catch (eD0) { }
+      if (key === S.key && S.car) { S.needRender = true; return; }
       S.key = key;
       S.lockTurn = false;
       clearCar();
@@ -574,17 +683,6 @@
           /* 쇼룸 스탠스: 앞바퀴 살짝 조향 */
           for (var w = 0; w < car.wheels.length; w++) { var wn = car.wheels[w]; if (wn.steer && wn.left) wn.steer.rotation.y = 0.20; }
         }
-      }
-      clearDriver();
-      if (Drivers && o.driverId) {
-        try {
-          var bd = Drivers.build3D(THREE, o.driverId);
-          bd.baseY = 0.085;
-          bd.group.position.set(-1.95, 0.085, 1.80);
-          bd.group.rotation.y = 0.72;
-          driverHolder.add(bd.group);
-          S.driverObj = bd;
-        } catch (eD) { S.driverObj = null; }
       }
       S.needRender = true;
     }
@@ -607,8 +705,18 @@
       /* 턴테이블 회전: High/Medium 은 은은한 왕복, Low 는 정적 구도 */
       if (q !== 'low' && !S.lockTurn) carHolder.rotation.y = 0.34 + Math.sin(t * 0.30) * 0.22;
       else if (!S.lockTurn) carHolder.rotation.y = 0.42;
-      if (S.driverObj && q !== 'low') { try { S.driverObj.update(t); } catch (eU) { } }
-      if (S.driverObj && q === 'low') { try { S.driverObj.group.position.y = S.driverObj.baseY; } catch (eU2) { } }
+      /* 드라이버 스탠딩 크로스페이드(0.28s) + 빌보드가 카메라를 향하도록 */
+      if (dt > 0.1) dt = 0.1;
+      for (var li = 0; li < 2; li++) {
+        var LL = standCfg.layers[li];
+        if (LL.op !== LL.target) {
+          var stp = dt / 0.28;
+          if (LL.op < LL.target) LL.op = Math.min(LL.target, LL.op + stp); else LL.op = Math.max(LL.target, LL.op - stp);
+          LL.mat.opacity = LL.op;
+          if (LL.op <= 0) LL.mesh.visible = false;
+        }
+      }
+      standFaceCamera();
 
       var dpr = renderer.getPixelRatio ? renderer.getPixelRatio() : 1;
       var px = Math.max(0, Math.floor(r.left)), py = Math.max(0, Math.floor(ch - r.bottom));
@@ -623,7 +731,12 @@
       renderer.setScissorTest(true);
       renderer.setViewport(px, py, pw, ph);
       renderer.setScissor(px, py, pw, ph);
+      /* 쇼룸 전용 노출(ACES) — 렌더 후 원복해 레이스 화면 노출에는 영향 없음 */
+      var oldExp = renderer.toneMappingExposure;
+      var ex = S.exposure[q] != null ? S.exposure[q] : S.exposure.high;
+      try { renderer.toneMappingExposure = ex; } catch (eE) { }
       renderer.render(scene, camera);
+      try { renderer.toneMappingExposure = oldExp; } catch (eE2) { }
       renderer.setScissorTest(false);
       renderer.setViewport(0, 0, cw, ch);
       S.renders++; S.frames++;
@@ -643,7 +756,10 @@
 
     function dispose() {
       try { clearCar(); } catch (e) { }
-      try { clearDriver(); } catch (e1) { }
+      try {
+        for (var sk in standCfg.tex) { try { standCfg.tex[sk].dispose(); } catch (eT0) { } }
+        standCfg.tex = {}; standCfg.curId = null; standCfg.appliedId = null; standCfg.pending = null;
+      } catch (e1) { }
       try { staticGroup.traverse(function (o) { if (o.isMesh) { /* 개별 등록 지오/재질은 아래에서 해제 */ } }); } catch (e2) { }
       for (var i = 0; i < S.ownGeos.length; i++) { try { S.ownGeos[i].dispose(); } catch (e3) { } }
       for (var j = 0; j < S.ownMats.length; j++) { try { S.ownMats[j].dispose(); } catch (e4) { } }
@@ -657,8 +773,12 @@
       var info = renderer.info;
       return {
         version: VERSION, quality: S.quality, visible: S.visible, key: S.key, renders: S.renders,
-        car: S.car ? { id: S.car.group.name, glb: !!S.car.glb, hasKit: !!S.car.kit, carbonPanels: S.car.kitCarbonGeos ? S.car.kitCarbonGeos.length : 0 } : null,
-        driver: S.driverObj ? S.driverObj.def.id : null,
+        car: S.car ? { id: S.car.group.name, glb: !!S.car.glb, hasKit: !!S.car.kit, hoodCarbon: !!(S.car.kit && S.car.kit.hood), kitParts: S.car.kit ? S.car.kit.geos.length : 0 } : null,
+        driver: standCfg.appliedId || standCfg.curId,
+        stand: { id: standCfg.appliedId || standCfg.curId, pending: standCfg.pending, disabled: !!standCfg.disabled, texLoaded: Object.keys(standCfg.tex).length, fades: standCfg.fades, activeLayer: standCfg.active,
+                 layers: standCfg.layers.map(function (L) { return { id: L.id, op: Number(L.op.toFixed(3)), visible: L.mesh.visible, w: Number(L.mesh.scale.x.toFixed(3)), h: Number(L.mesh.scale.y.toFixed(3)) }; }) },
+        exposure: S.exposure[S.quality] || S.exposure.high,
+        fog: scene.fog ? [scene.fog.near, scene.fog.far] : null,
         env: S.quality === 'high' ? (S.envHigh ? 'fromScene' : 'equirect') : 'equirect',
         shadow: !!key.castShadow, shadowSize: key.shadow.mapSize.x,
         calls: info.render ? info.render.calls : 0, triangles: info.render ? info.render.triangles : 0,

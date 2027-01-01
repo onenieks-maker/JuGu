@@ -1,87 +1,92 @@
 /*! ══════════════════════════════════════════════════════════════════════════
-   JuGu Kit v1.0 — 하이퍼카 비주얼 업그레이드 키트 (2027-01-01)
+   JuGu Kit v2.0 — 하이퍼 X 비주얼 업그레이드 키트 (2027-01-01 고화질 2차 폴리싱)
    ──────────────────────────────────────────────────────────────────────────
-   · 레퍼런스: 이리데센트 블루-퍼플 메탈릭 + 카본 파이버 + 오렌지 에어로 핀스트라이프
-     + LED 라이트 바 + 대형 GT 윙 + 시안 네온 림 + 브레이크 디스크/캘리퍼
-   · 외부 CDN/텍스처 없음 — 100% 절차적 CanvasTexture (카본 트윌·브레이크 디스크·글로우)
-   · 적용 대상: 하이퍼 X(hyper-x) 히어로 차량. GLB 차체의 실제 삼각형을 잘라
-     카본 후드/사이드 인테이크/윙 엔드플레이트를 정밀 오버레이하고,
-     에어로 파츠(스플리터·스커트·디퓨저·LED·휠 링·캘리퍼)를 절차적으로 부착한다.
-   · 비파괴: 물리 스펙·휠 회전·조향 노드·세이브에는 손대지 않는다.
+   · v1.0 의 거친 카본 오버레이(GLB 삼각형 절단)와 허공에 뜬 LED 박스/윙 엔드플레이트를 제거.
+   · 대신 GLB 실표면을 베이크한 데이터(js/kit-data.js)로:
+       1) 매끈한 카본 본넷 패널 — 파라메트릭 격자(17×37), 표면 밀착(+4.5mm), 경계는 곡선.
+       2) 프론트 LED DRL — 차체 곡면을 따라 흐르는 얇은 리본(2cm·끝단 테이퍼) + 은은한 글로우.
+       3) 리어 LED 라이트 바 — 테일 곡면 밀착 리본(기존 스톡 박스는 숨김, 제동 시 밝아짐).
+       4) 윙 트레일링 엣지 오렌지 핀스트라이프 — 절제된 두께(1.4cm)·낮은 발광.
+       5) 사이드 스커트 카본 블레이드 + 오렌지 헤어라인(1cm 미만).
+       6) 리파인드 스플리터/디퓨저(얇은 카본 + 오렌지 립), 시안 네온 림링·디스크·캘리퍼.
+   · 외부 CDN/텍스처 없음 — 100% 절차적 CanvasTexture.
+   · 비파괴: 물리 스펙·휠 노드·세이브 무변경. GLB가 없으면(절차적 폴백) 에어로 박스만 적용.
    ══════════════════════════════════════════════════════════════════════════ */
 (function (root) {
   'use strict';
   if (root.JGRKit && root.JGRKit.__jgrkit) return;
 
-  var VERSION = '1.0.0';
+  var VERSION = '2.0.0';
   var CACHE = null;
-  var GEO_CACHE = {};
 
   function cvs(w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
-  function rnd(seed) { var s = seed; return function () { s = (s * 16807) % 2147483647; return s / 2147483647; }; }
 
-  /* ── 절차적 카본 파이버 2×2 트윌 (color / bump / rough) ─────────────── */
+  /* ── 절차적 카본 파이버 2×2 트윌 (미세·저대비 → 고급스러운 새틴 카본) ── */
   function carbonCanvases() {
     var N = 256, C = cvs(N, N), B = cvs(N, N), R = cvs(N, N);
     var gc = C.getContext('2d'), gb = B.getContext('2d'), gr = R.getContext('2d');
-    gc.fillStyle = '#101318'; gc.fillRect(0, 0, N, N);
-    gb.fillStyle = '#7a7a7a'; gb.fillRect(0, 0, N, N);
-    gr.fillStyle = '#8f8f8f'; gr.fillRect(0, 0, N, N);
+    gc.fillStyle = '#0e1116'; gc.fillRect(0, 0, N, N);
+    gb.fillStyle = '#808080'; gb.fillRect(0, 0, N, N);
+    gr.fillStyle = '#8a8a8a'; gr.fillRect(0, 0, N, N);
     var cells = 16, cell = N / cells;
     for (var i = 0; i < cells; i++) {
       for (var j = 0; j < cells; j++) {
-        var horiz = ((i + j) % 4) < 2;        /* 2×2 트윌: 가로/세로 번갈아 */
+        var horiz = ((i + j) % 4) < 2;
         var x = i * cell, y = j * cell;
         var g1 = horiz ? gc.createLinearGradient(x, y, x + cell, y) : gc.createLinearGradient(x, y, x, y + cell);
         var g2 = horiz ? gb.createLinearGradient(x, y, x + cell, y) : gb.createLinearGradient(x, y, x, y + cell);
         if (horiz) {
-          g1.addColorStop(0, '#14171d'); g1.addColorStop(0.42, '#3b434f'); g1.addColorStop(0.58, '#333b46'); g1.addColorStop(1, '#12151a');
-          g2.addColorStop(0, '#5a5a5a'); g2.addColorStop(0.45, '#e2e2e2'); g2.addColorStop(0.6, '#cfcfcf'); g2.addColorStop(1, '#555');
+          g1.addColorStop(0, '#15181e'); g1.addColorStop(0.42, '#343c48'); g1.addColorStop(0.58, '#2c333d'); g1.addColorStop(1, '#13161b');
+          g2.addColorStop(0, '#6e6e6e'); g2.addColorStop(0.45, '#d2d2d2'); g2.addColorStop(0.6, '#c2c2c2'); g2.addColorStop(1, '#6a6a6a');
         } else {
-          g1.addColorStop(0, '#0f1216'); g1.addColorStop(0.42, '#252c35'); g1.addColorStop(0.58, '#20262e'); g1.addColorStop(1, '#0c0f13');
-          g2.addColorStop(0, '#3a3a3a'); g2.addColorStop(0.45, '#a9a9a9'); g2.addColorStop(0.6, '#989898'); g2.addColorStop(1, '#383838');
+          g1.addColorStop(0, '#101318'); g1.addColorStop(0.42, '#232a33'); g1.addColorStop(0.58, '#1e242c'); g1.addColorStop(1, '#0d1014');
+          g2.addColorStop(0, '#585858'); g2.addColorStop(0.45, '#a8a8a8'); g2.addColorStop(0.6, '#989898'); g2.addColorStop(1, '#555');
         }
         gc.fillStyle = g1; gc.fillRect(x, y, cell, cell);
         gb.fillStyle = g2; gb.fillRect(x, y, cell, cell);
-        /* 파이버 가닥 미세선 */
-        gc.strokeStyle = horiz ? 'rgba(255,255,255,0.10)' : 'rgba(255,255,255,0.05)'; gc.lineWidth = 1;
+        gc.strokeStyle = horiz ? 'rgba(255,255,255,0.07)' : 'rgba(255,255,255,0.04)'; gc.lineWidth = 1;
         for (var k = 2; k < cell; k += 4) {
           gc.beginPath();
           if (horiz) { gc.moveTo(x, y + k); gc.lineTo(x + cell, y + k); } else { gc.moveTo(x + k, y); gc.lineTo(x + k, y + cell); }
           gc.stroke();
         }
-        gc.strokeStyle = 'rgba(0,0,0,0.32)'; gc.strokeRect(x + 0.5, y + 0.5, cell - 1, cell - 1);
-        var rv = 132 + Math.floor(((i * 7 + j * 13) % 9) * 4); gr.fillStyle = 'rgb(' + rv + ',' + rv + ',' + rv + ')'; gr.fillRect(x, y, cell, cell);
+        gc.strokeStyle = 'rgba(0,0,0,0.30)'; gc.strokeRect(x + 0.5, y + 0.5, cell - 1, cell - 1);
+        var rv = 136 + Math.floor(((i * 7 + j * 13) % 9) * 3); gr.fillStyle = 'rgb(' + rv + ',' + rv + ',' + rv + ')'; gr.fillRect(x, y, cell, cell);
       }
     }
     return { color: C, bump: B, rough: R };
   }
 
-  /* ── 브레이크 디스크(드릴드 로터) 텍스처 ─────────────────────────────── */
   function discCanvas() {
     var N = 128, c = cvs(N, N), g = c.getContext('2d'), cx = N / 2;
     g.fillStyle = '#20242a'; g.fillRect(0, 0, N, N);
     var rg = g.createRadialGradient(cx, cx, 8, cx, cx, cx);
     rg.addColorStop(0, '#0f1114'); rg.addColorStop(0.32, '#2a2e35'); rg.addColorStop(0.42, '#5a6068'); rg.addColorStop(0.72, '#8b9199'); rg.addColorStop(0.9, '#4b5058'); rg.addColorStop(1, '#191c20');
     g.fillStyle = rg; g.beginPath(); g.arc(cx, cx, cx, 0, 6.3); g.fill();
-    /* 동심 브러시 링 */
     for (var r = 14; r < 58; r += 3) { g.strokeStyle = 'rgba(255,255,255,' + (0.04 + (r % 4) * 0.015) + ')'; g.lineWidth = 1; g.beginPath(); g.arc(cx, cx, r, 0, 6.3); g.stroke(); }
-    /* 드릴 홀 */
     for (var k = 0; k < 12; k++) {
       var a = k / 12 * Math.PI * 2;
-      for (var rr = 30; rr <= 50; rr += 8) {
-        g.fillStyle = 'rgba(0,0,0,0.55)'; g.beginPath(); g.arc(cx + Math.cos(a + rr * 0.02) * rr, cx + Math.sin(a + rr * 0.02) * rr, 1.7, 0, 6.3); g.fill();
-      }
+      for (var rr = 30; rr <= 50; rr += 8) { g.fillStyle = 'rgba(0,0,0,0.55)'; g.beginPath(); g.arc(cx + Math.cos(a + rr * 0.02) * rr, cx + Math.sin(a + rr * 0.02) * rr, 1.7, 0, 6.3); g.fill(); }
     }
     return c;
   }
 
-  /* ── 부드러운 원형 글로우(라이트 블룸·접지 광) ──────────────────────── */
   function glowCanvas() {
     var N = 128, c = cvs(N, N), g = c.getContext('2d');
     var rg = g.createRadialGradient(N / 2, N / 2, 1, N / 2, N / 2, N / 2);
     rg.addColorStop(0, 'rgba(255,255,255,0.95)'); rg.addColorStop(0.35, 'rgba(255,255,255,0.42)'); rg.addColorStop(1, 'rgba(255,255,255,0)');
     g.fillStyle = rg; g.fillRect(0, 0, N, N);
+    return c;
+  }
+
+  /* 리본 글로우용 가로 페더 텍스처 (v 방향으로 부드럽게 사라지는 띠) */
+  function stripGlowCanvas() {
+    var W = 8, H = 64, c = cvs(W, H), g = c.getContext('2d'), im = g.createImageData(W, H);
+    for (var y = 0; y < H; y++) {
+      var t = (y + 0.5) / H * 2 - 1; var a = Math.pow(Math.max(0, 1 - t * t), 1.6);
+      for (var x = 0; x < W; x++) { var i = (y * W + x) * 4; im.data[i] = 255; im.data[i + 1] = 255; im.data[i + 2] = 255; im.data[i + 3] = Math.round(a * 255); }
+    }
+    g.putImageData(im, 0, 0);
     return c;
   }
 
@@ -102,98 +107,46 @@
     } else if (kind === 'glow') {
       t = new THREE.CanvasTexture(glowCanvas());
       if (THREE.SRGBColorSpace) t.colorSpace = THREE.SRGBColorSpace;
+    } else if (kind === 'strip') {
+      t = new THREE.CanvasTexture(stripGlowCanvas());
+      t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping;
+      if (THREE.SRGBColorSpace) t.colorSpace = THREE.SRGBColorSpace;
     }
     CACHE[kind] = t;
     return t;
   }
 
-  /* ── 공용 재질(캐시) ─────────────────────────────────────────────────── */
+  /* ── 공용 재질(캐시, 차량 인스턴스 공유 — dispose 하지 않음) ─────────── */
   function mats(THREE) {
     CACHE = CACHE || {};
     if (CACHE.mats) return CACHE.mats;
     var carbon = new THREE.MeshPhysicalMaterial({
       color: 0xffffff, map: tex(THREE, 'carbon.color'),
-      bumpMap: tex(THREE, 'carbon.bump'), bumpScale: 0.012,
-      roughnessMap: tex(THREE, 'carbon.rough'), roughness: 0.5, metalness: 0.45,
-      clearcoat: 0.85, clearcoatRoughness: 0.16, envMapIntensity: 1.15, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2
+      bumpMap: tex(THREE, 'carbon.bump'), bumpScale: 0.004,
+      roughnessMap: tex(THREE, 'carbon.rough'), roughness: 0.46, metalness: 0.34,
+      clearcoat: 0.96, clearcoatRoughness: 0.07, envMapIntensity: 1.35, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2
     });
     carbon.name = 'jgr-carbon'; carbon.userData.__jgrhSkip = true;
-    var orange = new THREE.MeshStandardMaterial({ color: 0x2a1206, emissive: 0xff6a12, emissiveIntensity: 1.15, roughness: 0.38, metalness: 0.25 });
-    orange.name = 'jgr-orange';
-    var cyan = new THREE.MeshStandardMaterial({ color: 0x052028, emissive: 0x36f2ff, emissiveIntensity: 1.9, roughness: 0.3, metalness: 0.1 });
-    cyan.name = 'jgr-cyan';
-    var led = new THREE.MeshBasicMaterial({ color: 0xdff7ff, toneMapped: false });
-    led.name = 'jgr-led';
-    var ledBlue = new THREE.MeshBasicMaterial({ color: 0x9fe9ff, toneMapped: false });
-    ledBlue.name = 'jgr-led-blue';
+    /* 오렌지 핀스트라이프 — 절제된 발광(레퍼런스 2번) */
+    var orange = new THREE.MeshStandardMaterial({ color: 0x3a1708, emissive: 0xff5f10, emissiveIntensity: 0.85, roughness: 0.42, metalness: 0.3 });
+    orange.name = 'jgr-orange'; orange.userData.__jgrhSkip = true;
+    var cyan = new THREE.MeshStandardMaterial({ color: 0x06222a, emissive: 0x2fe6ff, emissiveIntensity: 1.15, roughness: 0.32, metalness: 0.1 });
+    cyan.name = 'jgr-cyan'; cyan.userData.__jgrhSkip = true;
+    var led = new THREE.MeshBasicMaterial({ color: 0xeefaff, toneMapped: false, side: THREE.DoubleSide });
+    led.name = 'jgr-led'; led.userData.__jgrhSkip = true;
     var disc = new THREE.MeshStandardMaterial({ map: tex(THREE, 'disc'), color: 0xcfd4da, metalness: 0.85, roughness: 0.34, envMapIntensity: 0.9 });
     disc.name = 'jgr-disc';
-    var caliper = new THREE.MeshPhysicalMaterial({ color: 0xff6a12, metalness: 0.45, roughness: 0.36, clearcoat: 0.7, clearcoatRoughness: 0.2, emissive: 0x2a0d00, emissiveIntensity: 0.4, envMapIntensity: 1.0 });
+    var caliper = new THREE.MeshPhysicalMaterial({ color: 0xff6a12, metalness: 0.45, roughness: 0.36, clearcoat: 0.7, clearcoatRoughness: 0.2, emissive: 0x2a0d00, emissiveIntensity: 0.35, envMapIntensity: 1.0 });
     caliper.name = 'jgr-caliper';
-    var dark = new THREE.MeshStandardMaterial({ color: 0x0b0d11, roughness: 0.48, metalness: 0.55, envMapIntensity: 0.85 });
-    dark.name = 'jgr-dark';
-    CACHE.mats = { carbon: carbon, orange: orange, cyan: cyan, led: led, ledBlue: ledBlue, disc: disc, caliper: caliper, dark: dark };
+    CACHE.mats = { carbon: carbon, orange: orange, cyan: cyan, led: led, disc: disc, caliper: caliper,
+      glowStrip: null, glowTail: null, glowHead: null };
     return CACHE.mats;
   }
 
-  /* ── GLB 차체 삼각형 영역 추출(정밀 카본 오버레이) ───────────────────── */
-  function extractRegion(THREE, geo, pred, normalOffset) {
-    var pos = geo.attributes.position, nrm = geo.attributes.normal, idx = geo.index;
-    if (!pos) return null;
-    geo.computeBoundingBox();
-    var bb = geo.boundingBox, cx = (bb.min.x + bb.max.x) / 2, cy0 = bb.min.y, cz = (bb.min.z + bb.max.z) / 2;
-    var hx = (bb.max.x - bb.min.x) / 2 || 1, hy = (bb.max.y - bb.min.y) || 1, hz = (bb.max.z - bb.min.z) / 2 || 1;
-    var count = idx ? idx.count : pos.count;
-    var P = [], N = [], U = [];
-    var cen = new THREE.Vector3(), tn = new THREE.Vector3();
-    var off = normalOffset == null ? 0.006 : normalOffset;
-    var va = new THREE.Vector3();
-    for (var t = 0; t < count; t += 3) {
-      var ia = idx ? idx.getX(t) : t, ib = idx ? idx.getX(t + 1) : t + 1, ic = idx ? idx.getX(t + 2) : t + 2;
-      var ax = pos.getX(ia), ay = pos.getY(ia), az = pos.getZ(ia);
-      var bx = pos.getX(ib), by = pos.getY(ib), bz = pos.getZ(ib);
-      var cxx = pos.getX(ic), cyy = pos.getY(ic), czz = pos.getZ(ic);
-      cen.set((ax + bx + cxx) / 3, (ay + by + cyy) / 3, (az + bz + czz) / 3);
-      var tnx = 0, tny = 0, tnz = 0;
-      if (nrm) { tnx = (nrm.getX(ia) + nrm.getX(ib) + nrm.getX(ic)) / 3; tny = (nrm.getY(ia) + nrm.getY(ib) + nrm.getY(ic)) / 3; tnz = (nrm.getZ(ia) + nrm.getZ(ib) + nrm.getZ(ic)) / 3; }
-      tn.set(tnx, tny, tnz);
-      if (tn.lengthSq() < 1e-9) continue;
-      tn.normalize();
-      var nx = (cen.x - cx) / hx, ny = (cen.y - cy0) / hy, nz = (cen.z - cz) / hz;
-      if (!pred(nx, ny, nz, tn)) continue;
-      var ids = [ia, ib, ic];
-      for (var k = 0; k < 3; k++) {
-        var ii = ids[k];
-        var px = pos.getX(ii), py = pos.getY(ii), pz = pos.getZ(ii);
-        var pnx = nrm ? nrm.getX(ii) : tn.x, pny = nrm ? nrm.getY(ii) : tn.y, pnz = nrm ? nrm.getZ(ii) : tn.z;
-        var ll = Math.sqrt(pnx * pnx + pny * pny + pnz * pnz) || 1;
-        P.push(px + pnx / ll * off, py + pny / ll * off, pz + pnz / ll * off);
-        N.push(pnx / ll, pny / ll, pnz / ll);
-        /* 카본 트윌 UV: 0.8m 타일 기준으로 차체 좌표에서 직접 생성 */
-        U.push((px + pz * 0.35) / 0.82, (pz - px * 0.18) / 0.82);
-        va.set(0, 0, 0);
-      }
-    }
-    if (!P.length) return null;
-    var g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
-    g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
-    g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
-    g.computeBoundingSphere();
-    return g;
-  }
-
-  /* ── Shape→Extrude 측판(엔드플레이트 등) ─────────────────────────────── */
-  function extrudeZY(THREE, pts, thickness) {
-    var sh = new THREE.Shape();
-    sh.moveTo(pts[0][0], pts[0][1]);
-    for (var i = 1; i < pts.length; i++) sh.lineTo(pts[i][0], pts[i][1]);
-    sh.closePath();
-    var g = new THREE.ExtrudeGeometry(sh, { depth: thickness, bevelEnabled: false, steps: 1, curveSegments: 4 });
-    g.rotateY(-Math.PI / 2);          /* shape X → 차량 Z, extrude Z → 차량 X */
-    g.translate(thickness / 2, 0, 0);  /* X 중심 정렬 */
-    g.computeVertexNormals();
-    return g;
+  function glowStripMat(THREE, color, opacity) {
+    var m = new THREE.MeshBasicMaterial({ map: tex(THREE, 'strip'), color: color, transparent: true, opacity: opacity, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, side: THREE.DoubleSide, fog: false });
+    m.name = 'jgr-glow-strip'; m.userData.__jgrhSkip = true; m.__fx = true;
+    return m;
   }
 
   function box(THREE, w, h, d) { return new THREE.BoxGeometry(w, h, d); }
@@ -209,7 +162,6 @@
     return m;
   }
 
-  /* ── 이리데센트 클리어코트(레퍼런스 대표 프리셋) ─────────────────────── */
   function applyIridescent(THREE, mat, baseHex) {
     if (!mat) return;
     mat.color.set(baseHex || '#6a5cff');
@@ -225,7 +177,73 @@
     mat.needsUpdate = true;
   }
 
-  /* ── 하이퍼 X 전용 에어로 키트 ───────────────────────────────────────── */
+  /* ── 베이크 데이터 → 지오메트리 ───────────────────────────────────────── */
+  function data() { return root.JGRKitData || null; }
+
+  function buildHoodGeometry(THREE, hd) {
+    var nu = hd.nu, nv = hd.nv, n = nu * nv;
+    var pos = new Float32Array(n * 3), nrm = new Float32Array(n * 3), uv = new Float32Array(n * 2);
+    for (var i = 0; i < n; i++) {
+      var x = hd.pos[i * 3], y = hd.pos[i * 3 + 1], z = hd.pos[i * 3 + 2];
+      pos[i * 3] = x; pos[i * 3 + 1] = y; pos[i * 3 + 2] = z;
+      nrm[i * 3] = hd.nrm[i * 3]; nrm[i * 3 + 1] = hd.nrm[i * 3 + 1]; nrm[i * 3 + 2] = hd.nrm[i * 3 + 2];
+      uv[i * 2] = x / 0.36; uv[i * 2 + 1] = z / 0.36;
+    }
+    var idx = [];
+    for (var j = 0; j < nv - 1; j++) for (var i2 = 0; i2 < nu - 1; i2++) {
+      var a = j * nu + i2, b = a + 1, c = a + nu, d2 = c + 1;
+      idx.push(a, c, b, b, c, d2);
+    }
+    var g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
+    g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    g.setIndex(idx);
+    g.computeBoundingSphere();
+    return g;
+  }
+
+  /* 리본 지오메트리: data = [x,y,z,nx,ny,nz,hw, ...] */
+  function buildRibbonGeometry(THREE, arr, opts) {
+    opts = opts || {};
+    var n = arr.length / 7, mirror = !!opts.mirror, wScale = opts.widthScale || 1, offN = opts.offsetN || 0;
+    var P = [], Nn = [], HW = [];
+    for (var i = 0; i < n; i++) {
+      var s = mirror ? -1 : 1;
+      P.push(new THREE.Vector3(arr[i * 7] * s, arr[i * 7 + 1], arr[i * 7 + 2]));
+      Nn.push(new THREE.Vector3(arr[i * 7 + 3] * s, arr[i * 7 + 4], arr[i * 7 + 5]).normalize());
+      HW.push(arr[i * 7 + 6] * wScale);
+    }
+    var nv = n * 2, pos = new Float32Array(nv * 3), nrm = new Float32Array(nv * 3), uv = new Float32Array(nv * 2);
+    var T = new THREE.Vector3(), S = new THREE.Vector3(), V = new THREE.Vector3();
+    for (var k = 0; k < n; k++) {
+      var a = P[Math.max(0, k - 1)], b = P[Math.min(n - 1, k + 1)];
+      T.subVectors(b, a); if (T.lengthSq() < 1e-12) T.set(0, 0, 1); T.normalize();
+      S.crossVectors(Nn[k], T); if (S.lengthSq() < 1e-10) S.set(1, 0, 0); S.normalize();
+      for (var side = 0; side < 2; side++) {
+        var sg = side === 0 ? 1 : -1;
+        V.copy(P[k]).addScaledVector(S, HW[k] * sg).addScaledVector(Nn[k], offN);
+        var o = (k * 2 + side);
+        pos[o * 3] = V.x; pos[o * 3 + 1] = V.y; pos[o * 3 + 2] = V.z;
+        nrm[o * 3] = Nn[k].x; nrm[o * 3 + 1] = Nn[k].y; nrm[o * 3 + 2] = Nn[k].z;
+        uv[o * 2] = k / (n - 1); uv[o * 2 + 1] = side === 0 ? 0 : 1;
+      }
+    }
+    var idx = [];
+    for (var q = 0; q < n - 1; q++) {
+      var v0 = q * 2, v1 = v0 + 1, v2 = v0 + 2, v3 = v0 + 3;
+      if (mirror) idx.push(v0, v2, v1, v1, v2, v3); else idx.push(v0, v1, v2, v1, v3, v2);
+    }
+    var g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
+    g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    g.setIndex(idx);
+    g.computeBoundingSphere();
+    return g;
+  }
+
+  /* ── 하이퍼 X 전용 키트 ───────────────────────────────────────────────── */
   function addHyperKit(THREE, car, def, style, opts) {
     var d = def.dims || {};
     var M = mats(THREE);
@@ -233,79 +251,110 @@
     var W = mt.W, L = mt.L, H = mt.H;
     var hw = W / 2, hl = L / 2;
     var g = new THREE.Group(); g.name = 'jgr-kit';
-    var owned = [];
-    /* 1) 프론트 스플리터 + 오렌지 립 */
-    addMesh(THREE, g, box(THREE, W * 0.94, 0.035, 0.44), M.carbon, 0, 0.082, hl - 0.14, 0, 0, 0, owned);
-    addMesh(THREE, g, box(THREE, W * 0.90, 0.014, 0.022), M.orange, 0, 0.098, hl + 0.083, 0, 0, 0, owned);
-    /* 2) 사이드 스커트 + 오렌지 핀스트라이프 */
-    for (var s = -1; s <= 1; s += 2) {
-      addMesh(THREE, g, box(THREE, 0.10, 0.055, L * 0.52), M.carbon, s * (hw - 0.02), 0.082, -0.04, 0, 0, 0, owned);
-      addMesh(THREE, g, box(THREE, 0.022, 0.022, L * 0.50), M.orange, s * (hw + 0.032), 0.088, -0.04, 0, 0, 0, owned);
-      /* 사이드 인테이크 카본 핀(2단) */
-      addMesh(THREE, g, box(THREE, 0.035, 0.05, 0.48), M.carbon, s * (hw - 0.02), 0.42, -0.62, 0, 0, 0, owned);
-      addMesh(THREE, g, box(THREE, 0.035, 0.04, 0.36), M.carbon, s * (hw - 0.03), 0.33, -0.58, 0, 0, 0, owned);
-      /* 프론트 카나드(윙렛) */
-      addMesh(THREE, g, box(THREE, 0.26, 0.018, 0.10), M.carbon, s * (hw - 0.16), 0.215, hl - 0.40, 0, 0, s * 0.16, owned);
+    var owned = [];      /* 고유 지오메트리 */
+    var ownedMats = [];  /* 고유 재질 */
+    var K = data();
+
+    /* 0) GLB 스톡 헤드/테일 박스 숨김(허공에 뜨는 원인) */
+    try {
+      for (var ci = 0; ci < car.group.children.length; ci++) {
+        var ch = car.group.children[ci];
+        if (ch && ch.isMesh && (ch.material === car.headMat || ch.material === car.tailMat)) ch.visible = false;
+      }
+    } catch (e0) { }
+
+    /* 1) 카본 본넷 패널 (베이크 표면 격자) */
+    var hood = null;
+    if (K && K.hood && car.glb) {
+      var hg = buildHoodGeometry(THREE, K.hood);
+      hood = new THREE.Mesh(hg, M.carbon);
+      hood.name = 'jgr-carbon-hood'; hood.castShadow = false; hood.receiveShadow = false;
+      hood.userData.__kit = true;
+      g.add(hood); owned.push(hg);
     }
-    /* 3) 리어 디퓨저 + 핀 + 오렌지 트림 */
-    addMesh(THREE, g, box(THREE, W * 0.66, 0.10, 0.30), M.carbon, 0, 0.16, -hl + 0.10, 0, 0, 0, owned);
+
+    /* 2) 프론트 스플리터(얇은 카본) + 오렌지 립 */
+    addMesh(THREE, g, box(THREE, W * 0.86, 0.016, 0.30), M.carbon, 0, 0.030, hl - 0.04, 0, 0, 0, owned);
+    addMesh(THREE, g, box(THREE, W * 0.82, 0.008, 0.014), M.orange, 0, 0.031, hl + 0.108, 0, 0, 0, owned);
+
+    /* 3) 사이드 스커트 카본 블레이드 + 오렌지 헤어라인 (표면 밀착 리본) */
+    if (K && K.ribbons && K.ribbons.skirt) {
+      var sk = K.ribbons.skirt, skl = K.ribbons.skirtline;
+      for (var sm = 0; sm < 2; sm++) {
+        var mir = sm === 1;
+        var gsk = buildRibbonGeometry(THREE, sk, { mirror: mir });
+        var msk = new THREE.Mesh(gsk, M.carbon); msk.castShadow = false; g.add(msk); owned.push(gsk);
+        var gsl = buildRibbonGeometry(THREE, skl, { mirror: mir, offsetN: 0.003 });
+        var msl = new THREE.Mesh(gsl, M.orange); msl.castShadow = false; g.add(msl); owned.push(gsl);
+      }
+    }
+
+    /* 4) 리어 디퓨저(얇은 카본 램프 + 핀 5 + 오렌지 트림) — 후방으로 올라가는 램프 */
+    var diff = new THREE.Group(); diff.name = 'jgr-diffuser';
+    diff.position.set(0, 0.155, -hl + 0.16); diff.rotation.x = 0.33; g.add(diff);
+    addMesh(THREE, diff, box(THREE, W * 0.68, 0.016, 0.32), M.carbon, 0, 0, 0, 0, 0, 0, owned);
     for (var f = -2; f <= 2; f++) {
-      addMesh(THREE, g, box(THREE, 0.022, 0.15, 0.36), M.carbon, f * 0.19, 0.135, -hl + 0.02, 0.18, 0, 0, owned);
+      addMesh(THREE, diff, box(THREE, 0.014, 0.070, 0.29), M.carbon, f * 0.26, -0.020, 0, 0, 0, 0, owned);
     }
-    addMesh(THREE, g, box(THREE, W * 0.62, 0.016, 0.022), M.orange, 0, 0.22, -hl + 0.235, 0, 0, 0, owned);
-    /* 4) GT 윙 엔드플레이트(카본 + 오렌지 엣지) — 기존 윙 양 끝을 감싼다 */
-    var epPts = [[-1.86, 0.95], [-2.22, 0.98], [-2.37, 1.08], [-2.36, 1.17], [-2.04, 1.17], [-1.85, 1.10]];
-    var epGeo = extrudeZY(THREE, epPts, 0.034);
-    for (var e = -1; e <= 1; e += 2) {
-      addMesh(THREE, g, epGeo, M.carbon, e * (hw - 0.012), 0, 0, 0, 0, 0, owned);
-      addMesh(THREE, g, box(THREE, 0.04, 0.026, 0.46), M.orange, e * (hw - 0.012), 1.166, -2.11, 0, 0, 0, owned);
+    addMesh(THREE, diff, box(THREE, W * 0.62, 0.008, 0.012), M.orange, 0, 0.012, -0.158, 0, 0, 0, owned);
+
+    /* 5) 프론트 LED DRL 리본(곡면 밀착) + 글로우 */
+    if (K && K.ribbons && K.ribbons.drl) {
+      var glowHeadMat = glowStripMat(THREE, 0xa8e4ff, 0.42);
+      ownedMats.push(glowHeadMat);
+      for (var dm = 0; dm < 2; dm++) {
+        var md = dm === 1;
+        var gd = buildRibbonGeometry(THREE, K.ribbons.drl, { mirror: md, offsetN: 0.0015, widthScale: 0.88 });
+        var mLed = new THREE.Mesh(gd, M.led); mLed.castShadow = false; mLed.renderOrder = 4; g.add(mLed); owned.push(gd);
+        var gg = buildRibbonGeometry(THREE, K.ribbons.drl, { mirror: md, widthScale: 4.4, offsetN: 0.0035 });
+        var mGl = new THREE.Mesh(gg, glowHeadMat); mGl.castShadow = false; mGl.renderOrder = 3; g.add(mGl); owned.push(gg);
+      }
+      car.kitLedMat = M.led;
     }
-    /* 5) 프론트 LED 주간주행등 바(사선 슬래시) */
-    for (var sd = -1; sd <= 1; sd += 2) {
-      addMesh(THREE, g, box(THREE, 0.24, 0.026, 0.04), M.led, sd * 0.58, 0.455, hl - 0.26, 0, -sd * 0.30, -sd * 0.46, owned);
-      addMesh(THREE, g, box(THREE, 0.17, 0.022, 0.035), M.ledBlue, sd * 0.80, 0.35, hl - 0.36, 0, -sd * 0.44, -sd * 1.0, owned);
-      /* 사이드 미러 캡 카본 */
-      addMesh(THREE, g, box(THREE, 0.14, 0.055, 0.10), M.carbon, sd * (hw + 0.05), 0.66, 0.32, 0, 0, 0, owned);
-    }
-    /* 6) 풀 LED 리어 라이트 바 + 브레이크 글로우 */
+
+    /* 6) 리어 LED 라이트 바 리본(테일 곡면 밀착, car.tailMat 공유 → 제동 시 밝아짐) + 레드 글로우 */
     var tailGlowMat = null;
-    if (car.tailMat) {
-      addMesh(THREE, g, box(THREE, W * 0.62, 0.045, 0.03), car.tailMat, 0, 0.615, -hl + 0.035, 0, 0, 0, owned);
-      addMesh(THREE, g, box(THREE, W * 0.72, 0.016, 0.02), car.tailMat, 0, 0.565, -hl + 0.05, 0, 0, 0, owned);
-      tailGlowMat = new THREE.MeshBasicMaterial({ map: tex(THREE, 'glow'), color: 0xff2a1a, transparent: true, opacity: 0.42, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
-      tailGlowMat.__jgrhSkip = true; tailGlowMat.__fx = true;
-      var tg = addMesh(THREE, g, new THREE.PlaneGeometry(W * 0.55, 0.32), tailGlowMat, 0, 0.59, -hl + 0.005, 0, Math.PI, 0, owned);
-      tg.castShadow = false; tg.renderOrder = 2;
+    if (K && K.ribbons && K.ribbons.tail && car.tailMat) {
+      var gt = buildRibbonGeometry(THREE, K.ribbons.tail, { offsetN: 0.0015 });
+      var mTail = new THREE.Mesh(gt, car.tailMat); mTail.castShadow = false; mTail.renderOrder = 4; g.add(mTail); owned.push(gt);
+      tailGlowMat = glowStripMat(THREE, 0xff3524, 0.34);
+      ownedMats.push(tailGlowMat);
+      var gtg = buildRibbonGeometry(THREE, K.ribbons.tail, { widthScale: 4.6, offsetN: 0.0035 });
+      var mTg = new THREE.Mesh(gtg, tailGlowMat); mTg.castShadow = false; mTg.renderOrder = 3; g.add(mTg); owned.push(gtg);
       car.kitTailGlow = tailGlowMat;
     }
-    /* 7) (루프 트림 제거 — 차체 곡면과 맞지 않아 제외) */
 
-    /* 8) 휠: 시안 네온 림링 + 브레이크 디스크 + 오렌지 캘리퍼 */
+    /* 7) 윙 트레일링 엣지 오렌지 핀스트라이프 (표면 밀착 리본) */
+    if (K && K.ribbons && K.ribbons.wing) {
+      var gw = buildRibbonGeometry(THREE, K.ribbons.wing, { offsetN: 0.012 });
+      var mw = new THREE.Mesh(gw, M.orange); mw.castShadow = false; g.add(mw); owned.push(gw);
+    }
+
+    /* 8) 휠: 시안 네온 림링(절제) + 브레이크 디스크 + 오렌지 캘리퍼 */
     var wheelKit = [];
     if (car.wheels && car.wheels.length) {
       var wR = car.wheelRadius || 0.386;
-      var ringGeo = new THREE.TorusGeometry(wR * 0.76, 0.014, 8, 44);
+      var ringGeo = new THREE.TorusGeometry(wR * 0.74, 0.0095, 8, 56);
       ringGeo.rotateY(Math.PI / 2);
-      var glowGeo = new THREE.TorusGeometry(wR * 0.76, 0.034, 6, 32);
+      var glowGeo = new THREE.TorusGeometry(wR * 0.74, 0.024, 6, 36);
       glowGeo.rotateY(Math.PI / 2);
       var discGeo = new THREE.CylinderGeometry(wR * 0.60, wR * 0.60, 0.03, 24, 1);
       discGeo.rotateZ(Math.PI / 2);
       var calGeo = box(THREE, 0.045, 0.10, 0.13);
       var cyanGlow = (style === 'iridescent');
-      var ringMat = M.cyan;
-      var glowMat = new THREE.MeshBasicMaterial({ color: 0x2fe6ff, transparent: true, opacity: 0.30, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
-      glowMat.__jgrhSkip = true; glowMat.__fx = true;
+      var glowWheelMat = new THREE.MeshBasicMaterial({ color: 0x2fe6ff, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+      glowWheelMat.__jgrhSkip = true; glowWheelMat.__fx = true;
+      ownedMats.push(glowWheelMat);
       for (var wi = 0; wi < car.wheels.length; wi++) {
         var wn = car.wheels[wi];
         var wnode = wn.wheel; if (!wnode) continue;
         var sign = wn.left ? 1 : -1;
         var faceX = sign * ((wn.halfW != null ? wn.halfW : 0.15) + 0.012);
         if (cyanGlow) {
-          var ring = new THREE.Mesh(ringGeo, ringMat); ring.position.x = faceX; ring.castShadow = false; wnode.add(ring); wheelKit.push({ mesh: ring, geo: ringGeo, mat: null });
-          var gl = new THREE.Mesh(glowGeo, glowMat); gl.position.x = faceX; gl.castShadow = false; wnode.add(gl); wheelKit.push({ mesh: gl, geo: glowGeo, mat: glowMat });
+          var ring = new THREE.Mesh(ringGeo, M.cyan); ring.position.x = faceX; ring.castShadow = false; wnode.add(ring); wheelKit.push({ mesh: ring, geo: ringGeo, mat: null });
+          var gl = new THREE.Mesh(glowGeo, glowWheelMat); gl.position.x = faceX; gl.castShadow = false; wnode.add(gl); wheelKit.push({ mesh: gl, geo: glowGeo, mat: null });
         }
         var disc = new THREE.Mesh(discGeo, M.disc); disc.castShadow = false; disc.position.set(sign * 0.085, 0, 0); wnode.add(disc); wheelKit.push({ mesh: disc, geo: discGeo, mat: null });
-        /* 캘리퍼: 휠 부모(스티어 노드/루트)에 부착 → 조향은 따라가고 회전은 하지 않음 */
         var holder = wnode.parent;
         if (holder) {
           var cal = new THREE.Mesh(calGeo, M.caliper); cal.castShadow = false;
@@ -316,17 +365,11 @@
       }
     }
     car.group.add(g);
-    /* 키트 소유 지오메트리(공유 캐시 제외) 목록 */
     var uniqueGeo = owned.filter(function (x, i) { return owned.indexOf(x) === i; });
-    car.kit = {
-      group: g, geos: uniqueGeo, wheelKit: wheelKit, ownedAll: owned,
-      tailGlow: tailGlowMat, sharedGeos: [epGeo]
-    };
-    /* epGeo는 두 엔드플레이트가 공유 → dispose 시 한 번만 */
+    car.kit = { group: g, geos: uniqueGeo, mats: ownedMats, wheelKit: wheelKit, tailGlow: tailGlowMat, hood: hood };
     return car.kit;
   }
 
-  /* ── 메인 진입점: 모든 차량 빌더 마지막에 호출 ───────────────────────── */
   function enhanceCar(THREE, car, def, opts) {
     opts = opts || {};
     if (!car || !def) return car;
@@ -334,27 +377,6 @@
     var isHyper = def.id === 'hyper-x';
     if (style === 'iridescent') applyIridescent(THREE, car.bodyMat, opts.heroHex || (def.colors && def.colors[0]));
     if (!isHyper) return car;
-
-    /* 카본 오버레이: GLB 차체의 실제 삼각형 영역(후드·사이드·윙 엔드플레이트) */
-    if (car.glb && car.meshRoot) {
-      var body = null;
-      car.meshRoot.traverse(function (o) { if (!body && o.isMesh && o.material === car.bodyMat) body = o; });
-      if (body && body.geometry) {
-        var carbon = mats(THREE).carbon;
-        var hood = extractRegion(THREE, body.geometry, function (nx, ny, nz, tn) {
-          return nz > 0.36 && ny > 0.26 && ny < 0.90 && Math.abs(nx) < 0.54 && tn.y > 0.08;
-        }, 0.006);
-        var extraGeos = [];
-        [hood].forEach(function (g) {
-          if (!g) return;
-          var m = new THREE.Mesh(g, carbon);
-          m.castShadow = false; m.receiveShadow = false; m.name = 'jgr-carbon-panel';
-          m.__kit = true; g.__ownerMesh = m;
-          body.add(m); extraGeos.push(g);
-        });
-        car.kitCarbonGeos = extraGeos;
-      }
-    }
     try { addHyperKit(THREE, car, def, style, opts); } catch (eKit) { try { console.warn('[kit] hyper kit 실패', eKit && eKit.message); } catch (e2) { } }
     return car;
   }
@@ -367,31 +389,20 @@
         if (k.group && k.group.parent) k.group.parent.remove(k.group);
         var done = [];
         function dg(g) { if (g && done.indexOf(g) < 0) { done.push(g); try { g.dispose(); } catch (e0) { } } }
-        for (var i = 0; i < k.ownedAll.length; i++) dg(k.ownedAll[i]);
-        for (var j = 0; j < k.sharedGeos.length; j++) dg(k.sharedGeos[j]);
-        /* 휠 키트 제거 */
+        for (var i = 0; i < k.geos.length; i++) dg(k.geos[i]);
+        for (var mi = 0; mi < (k.mats ? k.mats.length : 0); mi++) { try { k.mats[mi].dispose(); } catch (e1) { } }
         for (var w = 0; w < k.wheelKit.length; w++) {
           var wk = k.wheelKit[w];
           if (wk.mesh && wk.mesh.parent) wk.mesh.parent.remove(wk.mesh);
-          if (wk.mat) { try { wk.mat.dispose(); } catch (e1) { } }
-          if (wk.geo && !(car.wheels && car.wheels.length)) dg(wk.geo);
+          if (wk.mat) { try { wk.mat.dispose(); } catch (e2) { } }
         }
-        /* 휠 링/디스크 지오는 키트 생성 시 1회 생성되어 휠들이 공유 → 여기서 해제 */
         if (car.wheels && car.wheels.length) {
-          for (var q = 0; q < k.wheelKit.length; q++) dg(k.wheelKit[q].geo);
+          for (var q = 0; q < k.wheelKit.length; q++) { var wm = k.wheelKit[q]; if (!wm.mat) dg(wm.geo); }
         }
-        if (k.tailGlow) { try { k.tailGlow.dispose(); } catch (e2) { } }
         car.kit = null;
       }
-      if (car.kitCarbonGeos) {
-        for (var c = 0; c < car.kitCarbonGeos.length; c++) {
-          var cg = car.kitCarbonGeos[c];
-          try { if (cg.__ownerMesh && cg.__ownerMesh.parent) cg.__ownerMesh.parent.remove(cg.__ownerMesh); } catch (e3) { }
-          try { cg.dispose(); } catch (e4) { }
-        }
-        car.kitCarbonGeos = null;
-      }
-      if (car.kitTailGlow) { try { car.kitTailGlow.dispose(); } catch (e5) { } car.kitTailGlow = null; }
+      if (car.kitTailGlow) { try { car.kitTailGlow.dispose(); } catch (e3) { } car.kitTailGlow = null; }
+      car.kitLedMat = null;
     } catch (e) { }
   }
 

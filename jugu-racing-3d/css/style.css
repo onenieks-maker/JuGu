@@ -58,8 +58,8 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 .stage-driver { position: absolute; left: 14px; bottom: 14px; z-index: 2; display: flex; align-items: flex-end; gap: 10px;
   padding: 8px 12px 8px 8px; border-radius: 16px; background: linear-gradient(120deg, rgba(8,12,22,.86), rgba(10,16,28,.6));
   border: 1px solid rgba(120,170,230,.28); backdrop-filter: blur(10px); max-width: calc(100% - 28px); }
-.stage-driver img { width: 64px; height: 86px; object-fit: cover; object-position: center 18%; border-radius: 10px;
-  border: 1px solid rgba(255,255,255,.2); background: #e9ebf0; flex: none; display: block; }
+.stage-driver img { width: 64px; height: 86px; object-fit: contain; object-position: center bottom; border-radius: 10px;
+  border: 1px solid rgba(255,255,255,.16); background: radial-gradient(120% 90% at 50% 12%, #243352 0%, #0a0f1a 72%); flex: none; display: block; }
 .sd-meta { min-width: 0; }
 .sd-meta .sd-k { font-size: 9.5px; font-weight: 800; letter-spacing: 2px; color: var(--cyan); }
 .sd-name { font-size: 18px; font-weight: 900; margin-top: 1px; line-height: 1.15; }
@@ -133,8 +133,13 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 .driver-card:active { transform: scale(.98); }
 .driver-card.on { border-color: var(--gold); background: linear-gradient(160deg, rgba(255,194,51,.16), rgba(20,26,42,.95) 60%);
   box-shadow: 0 0 0 1px rgba(255,194,51,.5), 0 8px 20px rgba(0,0,0,.35); }
-.driver-card .dc-photo { aspect-ratio: 3 / 4; overflow: hidden; background: #e8ebf1; }
-.driver-card .dc-photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 22%; display: block; }
+.driver-card .dc-photo { position: relative; aspect-ratio: 3 / 4; overflow: hidden;
+  background: radial-gradient(115% 82% at 50% 14%, var(--dacc, #5b7cff) 0%, rgba(13, 20, 35, .92) 56%, #070b14 100%); }
+.driver-card .dc-photo::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(6, 10, 18, 0) 58%, rgba(6, 10, 18, .72) 100%); }
+.driver-card .dc-photo img { position: relative; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; display: block;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .55)); }
+.driver-card.on .dc-photo { box-shadow: inset 0 0 0 2px rgba(255, 194, 51, .55); }
 .driver-card .dc-name { font-size: 12.5px; font-weight: 900; padding: 6px 7px 0; line-height: 1.2; }
 .driver-card .dc-role { font-size: 9.5px; color: var(--dim); padding: 2px 7px 0; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .driver-card .dc-tag { position: absolute; top: 6px; left: 6px; font-size: 9px; font-weight: 800; padding: 2px 5px; border-radius: 6px;
@@ -202,7 +207,7 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 .map-wrap { position: absolute; left: 8px; top: 96px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
 #hudDriver { display: flex; align-items: center; gap: 6px; background: rgba(8,12,22,.72); border: 1px solid rgba(140,170,230,.25);
   border-radius: 10px; padding: 3px 8px 3px 3px; width: max-content; backdrop-filter: blur(6px); }
-#hudDriver img { width: 22px; height: 28px; object-fit: cover; object-position: center 18%; border-radius: 6px; border: 1px solid rgba(255,255,255,.2); background: #e9ebf0; display: block; }
+#hudDriver img { width: 22px; height: 28px; object-fit: contain; object-position: center bottom; border-radius: 6px; border: 1px solid rgba(255,255,255,.2); background: radial-gradient(120% 90% at 50% 12%, #2a3c60 0%, #0a0f1a 74%); display: block; }
 #hudDriver span { font-size: 11px; font-weight: 800; color: #dbeafe; white-space: nowrap; }
 #minimap { width: 108px; height: 108px; border-radius: 50%; background: rgba(8,12,22,.6); border: 1px solid rgba(140,170,230,.28); }
 @media (min-height: 700px) { #minimap { width: 122px; height: 122px; } }

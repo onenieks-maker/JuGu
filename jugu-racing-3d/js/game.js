@@ -99,6 +99,20 @@
     return { id: 'luna', name: '루나', role: '스트리트 튜너', tag: '밸런스' };
   }
   function driverPortrait(id) { return './assets/drivers/' + id + '.webp'; }
+  /* 드라이버 포트레이트 부드러운 페이드 교체(스테이지 카드·HUD) */
+  function fadeSwapImg(img, src, alt) {
+    if (!img) return;
+    if (alt != null) img.alt = alt;
+    if (img.getAttribute('src') === src) return;
+    img.style.transition = 'opacity .16s ease';
+    var tok = (img.__fadeTok || 0) + 1; img.__fadeTok = tok;
+    img.style.opacity = '0';
+    var done = function () { if (img.__fadeTok !== tok) return; requestAnimationFrame(function () { if (img.__fadeTok === tok) img.style.opacity = '1'; }); };
+    img.onload = done;
+    img.setAttribute('src', src);
+    try { if (img.decode) img.decode().then(done).catch(function () { }); } catch (eD) { }
+    if (img.complete && img.naturalWidth > 0) setTimeout(done, 24);
+  }
 
   function renderLobby() {
     setupFromSave();
@@ -164,7 +178,7 @@
     var sc = $('stageCar'), sp = $('stageSpec'), di = $('stageDriverImg'), dn = $('stageDriverName'), drl = $('stageDriverRole'), hint = $('stageHint');
     if (sc) sc.textContent = car.name + ' · ' + car.cat;
     if (sp) sp.textContent = car.driveType + ' · ' + car.powerHp + ' hp · ' + car.mass + ' kg';
-    if (di) { di.src = driverPortrait(drv.id); di.alt = drv.name; }
+    if (di) fadeSwapImg(di, driverPortrait(drv.id), drv.name);
     if (dn) dn.textContent = drv.name;
     if (drl) drl.textContent = drv.role + ' · ' + (drv.tag || '');
     if (hint) hint.textContent = (G.showroom ? '3D HYPER GARAGE' : 'SHOWROOM') + ' · ' + String(G.quality || '').toUpperCase();
@@ -236,8 +250,8 @@
     var cur = driverDef().id;
     var list = (root.JGRDrivers && root.JGRDrivers.DEFS) || [];
     grid.innerHTML = list.map(function (d) {
-      return '<button type="button" class="driver-card' + (d.id === cur ? ' on' : '') + '" data-driver="' + d.id + '" aria-pressed="' + (d.id === cur ? 'true' : 'false') + '">' +
-        '<span class="dc-photo"><img src="' + driverPortrait(d.id) + '" alt="' + d.name + '" loading="lazy" width="360" height="480"></span>' +
+      return '<button type="button" class="driver-card' + (d.id === cur ? ' on' : '') + '" data-driver="' + d.id + '" aria-pressed="' + (d.id === cur ? 'true' : 'false') + '" style="--dacc:' + (d.accent || '#5b7cff') + ';--dacc2:' + (d.accent2 || '#cfe2ff') + '">' +
+        '<span class="dc-photo"><img src="' + driverPortrait(d.id) + '" alt="' + d.name + '" loading="lazy" width="480" height="640"></span>' +
         '<span class="dc-tag">' + (d.tag || '') + '</span><span class="dc-pick" aria-hidden="true">✓</span>' +
         '<span class="dc-name">' + d.name + '</span><span class="dc-role">' + d.role + '</span></button>';
     }).join('');
@@ -331,7 +345,9 @@
   function applyQuality() {
     var q = G.quality, b = G.budget || {};
     if (G.renderMode === 'webgl' && G.renderer) {
-      var dpr = Math.min(root.devicePixelRatio || 1, b.dprCap || 1.5);
+      var cap = b.dprCap || 1.5;
+      if (q === 'high' && cap < 2) cap = 2;   /* High: devicePixelRatio 최대 2까지 반영(고화질 선명도) */
+      var dpr = Math.min(root.devicePixelRatio || 1, cap);
       try {
         G.renderer.setPixelRatio(dpr);
         G.renderer.setSize(root.innerWidth, root.innerHeight, false);
@@ -579,7 +595,7 @@
       try {
         var _drv = driverDef();
         var _hdi = $('hudDriverImg'), _hdn = $('hudDriverName');
-        if (_hdi) _hdi.src = driverPortrait(_drv.id);
+        if (_hdi) fadeSwapImg(_hdi, driverPortrait(_drv.id), _drv.name);
         if (_hdn) _hdn.textContent = _drv.name;
       } catch (eHd) {}
 
