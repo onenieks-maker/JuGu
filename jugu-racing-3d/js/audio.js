@@ -12,6 +12,8 @@
   function Sound() {
     this.ctx = null; this.ready = false; this.muted = false;
     this.master = null; this.engine = null; this.skid = null; this.noiseBuf = null;
+    this.muffler = null; this.lastGear = null; this.lastThrottle = null;
+    this.fxStats = { shifts: 0, blowoffs: 0 };
     this.volume = 0.7;
   }
   Sound.prototype.init = function () {
@@ -42,6 +44,17 @@
       o1.start(); o2.start();
       this.engine = { o1: o1, o2: o2, filt: filt, gain: g };
 
+      /* [2027-01-02] 저음 머플러 톤: 서브 사인+트라이앵글 → 저역 로우패스(150Hz) → 게인 (0 KB 절차 합성) */
+      var mg = ctx.createGain(); mg.gain.value = 0;
+      var mf = ctx.createBiquadFilter(); mf.type = 'lowpass'; mf.frequency.value = 150; mf.Q.value = 0.7;
+      var o3 = ctx.createOscillator(); o3.type = 'sine'; o3.frequency.value = 34;
+      var o4 = ctx.createOscillator(); o4.type = 'triangle'; o4.frequency.value = 46;
+      var g4 = ctx.createGain(); g4.gain.value = 0.35;
+      o3.connect(mf); o4.connect(g4); g4.connect(mf); mf.connect(mg); mg.connect(this.master);
+      o3.start(); o4.start();
+      this.muffler = { o3: o3, o4: o4, filt: mf, gain: mg };
+      this.lastGear = null; this.lastThrottle = null;
+
       /* 스키드: 노이즈 → bandpass → gain */
       var ns = ctx.createBufferSource(); ns.buffer = buf; ns.loop = true;
       var sf = ctx.createBiquadFilter(); sf.type = 'bandpass'; sf.frequency.value = 1700; sf.Q.value = 0.9;
@@ -62,8 +75,8 @@
     this.volume = Math.max(0, Math.min(1, v));
     try { if (this.master && !this.muted) this.master.gain.value = this.volume; } catch (e) {}
   };
-  /* 매 프레임: rpm(0..redline), throttle 0..1, speed, skid 0..1, offRoad */
-  Sound.prototype.update = function (rpm, throttle, speed, skid, offRoad) {
+  /* 매 프레임: rpm(0..redline), throttle 0..1, speed, skid 0..1, offRoad, gear */
+  Sound.prototype.update = function (rpm, throttle, speed, skid, offRoad, gear) {
     if (!this.ready || !this.ctx || this.ctx.state !== 'running') return;
     try {
       var t = this.ctx.currentTime;
@@ -76,9 +89,57 @@
       var load = 0.10 + throttle * 0.24 + Math.min(0.12, speed / 400);
       this.engine.gain.gain.setTargetAtTime(load, t, 0.05);
 
+      /* [2027-01-02] 저음 머플러 톤: 가속 시 서브 저역을 두껍게 */
+      if (this.muffler) {
+        var lowBase = Math.max(14, Math.min(150, rpm / 60 * 0.95));
+        this.muffler.o3.frequency.setTargetAtTime(lowBase, t, 0.04);
+        this.muffler.o4.frequency.setTargetAtTime(lowBase * 1.5, t, 0.04);
+        var mgv = (0.085 + throttle * 0.17 + Math.min(0.05, speed / 900)) * (offRoad ? 0.8 : 1);
+        this.muffler.gain.gain.setTargetAtTime(mgv, t, 0.05);
+        this.muffler.filt.frequency.setTargetAtTime(120 + throttle * 160 + rpm * 0.035, t, 0.06);
+      }
+
       var sk = Math.max(0, Math.min(1, skid));
       this.skid.gain.gain.setTargetAtTime(sk * 0.22 * (offRoad ? 0.7 : 1), t, 0.04);
       this.skid.filt.frequency.setTargetAtTime(offRoad ? 700 : 1700, t, 0.1);
+
+      /* [2027-01-02] 기어 변속 팝콘 · 고회전 스로틀 오프 시 블로우오프 */
+      if (gear != null) {
+        if (this.lastGear != null && gear !== this.lastGear && gear > 0 && this.lastGear > 0) this.shiftPop(rpm);
+        this.lastGear = gear;
+      }
+      if (this.lastThrottle != null && this.lastThrottle > 0.65 && throttle < 0.15 && rpm > 3200) this.blowOff();
+      this.lastThrottle = throttle;
+    } catch (e) {}
+  };
+  /* 짧은 팝콘/배기 퍼프 — 변속 순간 */
+  Sound.prototype.shiftPop = function (rpm) {
+    if (!this.ready || !this.ctx || this.ctx.state !== 'running' || this.muted) return;
+    try {
+      var ctx = this.ctx, t = ctx.currentTime;
+      var src = ctx.createBufferSource(); src.buffer = this.noiseBuf; src.playbackRate.value = 1.05 + Math.random() * 0.4;
+      var f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 760 + Math.random() * 420; f.Q.value = 0.8;
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.34, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.11);
+      src.connect(f); f.connect(g); g.connect(this.master); src.start(t); src.stop(t + 0.16);
+      var o = ctx.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(96, t); o.frequency.exponentialRampToValueAtTime(46, t + 0.09);
+      var og = ctx.createGain(); og.gain.setValueAtTime(0.30, t); og.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
+      o.connect(og); og.connect(this.master); o.start(t); o.stop(t + 0.15);
+      this.fxStats.shifts++;
+    } catch (e) {}
+  };
+  /* 블로우오프 밸브 — 고회전에서 가속 페달을 뗄 때 '슈우~' */
+  Sound.prototype.blowOff = function () {
+    if (!this.ready || !this.ctx || this.ctx.state !== 'running' || this.muted) return;
+    try {
+      var ctx = this.ctx, t = ctx.currentTime;
+      var src = ctx.createBufferSource(); src.buffer = this.noiseBuf; src.playbackRate.value = 1.35 + Math.random() * 0.2;
+      var f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 2.2;
+      f.frequency.setValueAtTime(2900, t); f.frequency.exponentialRampToValueAtTime(1100, t + 0.28);
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.21, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.32);
+      src.connect(f); f.connect(g); g.connect(this.master); src.start(t); src.stop(t + 0.36);
+      this.fxStats.blowoffs++;
     } catch (e) {}
   };
   Sound.prototype.silenceEngine = function () {
@@ -87,6 +148,8 @@
       var t = this.ctx.currentTime;
       this.engine.gain.gain.setTargetAtTime(0.0001, t, 0.08);
       this.skid.gain.gain.setTargetAtTime(0.0001, t, 0.08);
+      if (this.muffler) this.muffler.gain.gain.setTargetAtTime(0.0001, t, 0.08);
+      this.lastGear = null; this.lastThrottle = null;
     } catch (e) {}
   };
   Sound.prototype.crash = function (strength) {

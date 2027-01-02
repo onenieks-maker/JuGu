@@ -347,3 +347,14 @@ kbd { display: inline-block; background: rgba(255,255,255,.1); border: 1px solid
   .hud-top { top: 4px; }
   #countdown { font-size: 70px; top: 28%; }
 }
+
+/* ── [2027-01-02] 시간대·날씨 프리셋 세그먼트 (3버튼 한글 라벨 — 좁은 화면 줄바꿈 안전) ── */
+.preset-row { flex-wrap: wrap; }
+.preset-row > div:first-child { flex: 1 1 150px; min-width: 0; }
+#presetSeg { flex-wrap: wrap; justify-content: flex-end; }
+#presetSeg button { padding: 6px 9px; white-space: nowrap; }
+@media (max-width: 520px) {
+  .preset-row { flex-direction: column; align-items: stretch; }
+  #presetSeg { justify-content: stretch; }
+  #presetSeg button { flex: 1 1 auto; }
+}

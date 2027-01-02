@@ -170,8 +170,16 @@
             <button type="button" data-v="low">Low</button>
           </div>
         </div>
+        <div class="opt-row preset-row">
+          <div><div class="ol">시간대 · 날씨</div><div class="os">스카이·조명·도로 반사·빗방울 프리셋 (High에서 반사·대기산란·입자 강화)</div></div>
+          <div class="seg" id="presetSeg">
+            <button type="button" data-v="golden" class="on">골든아워 노을</button>
+            <button type="button" data-v="night">야간 네온</button>
+            <button type="button" data-v="rain">우천 젖은 도로</button>
+          </div>
+        </div>
         <div class="opt-row">
-          <div><div class="ol">모션 블러</div><div class="os">고속 방사형 블러 (High 품질 전용)</div></div>
+          <div><div class="ol">모션 블러</div><div class="os">120km/h+ 방사형 블러 + ACES 색감 (High 품질 전용)</div></div>
           <button class="toggle on" id="motionToggle" type="button" aria-label="모션 블러"></button>
         </div>
         <div class="opt-row">
@@ -257,6 +265,7 @@
 <script src="./js/tracks.js"></script>
 <script src="./js/ai.js"></script>
 <script src="./js/audio.js"></script>
+<script src="./js/fx-high.js"></script>
 <script src="./js/fallback2d.js"></script>
 <script src="./js/showroom.js"></script>
 <script src="./js/game.js"></script>

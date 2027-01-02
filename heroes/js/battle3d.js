@@ -608,6 +608,8 @@
     try { if (S.mini3d && global.Mini3D) global.Mini3D.setQuality(S.quality); } catch (eM) { }
     /* [2027-01-02 Meshy] 아레나 석주 — low 품질에서는 숨김(다른 배경 구조물 유지) */
     try { if (global.HeroesPillar3D) global.HeroesPillar3D.updateVisibility(S); } catch (ePv) { }
+    /* [2027-01-02 FX] PC High 전용 — 바닥 반사 광택·대기 스파크 (Low·Medium·모바일 자동 OFF) */
+    try { var fxPcHigh = S.quality === 'high' && ((global.innerWidth || 0) >= 900); if (S.floorSheen) S.floorSheen.visible = fxPcHigh; if (S.sparks) S.sparks.pts.visible = fxPcHigh; } catch (eFQ) { }
     if (S.supported && S.W > 1) resize(S.W, S.H, S.dpr);
     return S.quality;
   }
@@ -685,6 +687,21 @@
       const gmat = new T.MeshStandardMaterial({ map: groundTex(), roughnessMap: groundRoughTex(), bumpMap: groundBumpTex(), bumpScale: 0.085, color: 0xffffff, metalness: 0.34, roughness: 0.66, envMap: S.envMap || null, envMapIntensity: 0.9 });
       const ground = new T.Mesh(new T.PlaneGeometry(220, 18), gmat);
       ground.rotation.x = -Math.PI / 2; ground.position.set(24, 0, 0); ground.receiveShadow = true; S.scene.add(ground); S.ground = ground; S.gmat = gmat;
+      /* [2027-01-02 FX] PC High 전용 — 바닥 은은한 반사 광택(가산 시트 1장 · 0 DC 추가는 High에서만 1) */
+      try {
+        const rc = document.createElement('canvas'); rc.width = 256; rc.height = 256;
+        const rx = rc.getContext('2d');
+        const rg = rx.createLinearGradient(0, 0, 0, 256);
+        rg.addColorStop(0, 'rgba(255,255,255,0)'); rg.addColorStop(0.42, 'rgba(255,255,255,0.55)'); rg.addColorStop(0.64, 'rgba(255,255,255,0.26)'); rg.addColorStop(1, 'rgba(255,255,255,0)');
+        rx.fillStyle = rg; rx.fillRect(0, 0, 256, 256);
+        for (let i = 0; i < 24; i++) { const px = Math.random() * 256, py = 70 + Math.random() * 150, pr = 8 + Math.random() * 34; const g2 = rx.createRadialGradient(px, py, 1, px, py, pr); g2.addColorStop(0, 'rgba(255,255,255,0.22)'); g2.addColorStop(1, 'rgba(255,255,255,0)'); rx.fillStyle = g2; rx.fillRect(px - pr, py - pr, pr * 2, pr * 2); }
+        const rtex = new T.CanvasTexture(rc); rtex.colorSpace = T.SRGBColorSpace;
+        const rmat = new T.MeshBasicMaterial({ map: rtex, transparent: true, opacity: 0.28, depthWrite: false, blending: T.AdditiveBlending, color: 0xffd9a8, fog: false });
+        rmat.__fx = true;
+        const rgeo = new T.PlaneGeometry(220, 18); rgeo.__fxGeo = true;
+        const rmesh = new T.Mesh(rgeo, rmat); rmesh.rotation.x = -Math.PI / 2; rmesh.position.set(24, 0.018, 0); rmesh.renderOrder = 2; rmesh.name = 'floorSheen'; rmesh.visible = false;
+        S.scene.add(rmesh); S.floorSheen = rmesh;
+      } catch (eFS) {}
       // 도로 변 발광 라인
       [-1, 1].forEach(function (side) {
         const strip = new T.Mesh(new T.BoxGeometry(220, 0.05, 0.08), H3.mat('#5fe6ff', { em: '#5fe6ff', ei: 1.2, metal: 0.4, rough: 0.3 }));
@@ -724,6 +741,22 @@
         const mpts = new T.Points(mgeo, mmat); mpts.frustumCulled = false; mpts.renderOrder = 3; mpts.name = 'dustMotes';
         S.scene.add(mpts); S.motes = { pts: mpts, pos: mpos, base: mbase, n: MN, mat: mmat };
       } catch (eMot) {}
+      /* [2027-01-02 FX] PC High 전용 — 대기 스파크/먼지 입자(단일 Points 버퍼 · 1드로우콜) */
+      try {
+        const SN = 90;
+        const sc = document.createElement('canvas'); sc.width = 32; sc.height = 32;
+        const sx = sc.getContext('2d'); const sg = sx.createRadialGradient(16, 16, 0, 16, 16, 16);
+        sg.addColorStop(0, 'rgba(255,255,255,1)'); sg.addColorStop(0.35, 'rgba(255,255,255,0.55)'); sg.addColorStop(1, 'rgba(255,255,255,0)');
+        sx.fillStyle = sg; sx.fillRect(0, 0, 32, 32);
+        const stex = new T.CanvasTexture(sc); stex.colorSpace = T.SRGBColorSpace;
+        const spos = new Float32Array(SN * 3); const sbase = [];
+        for (let i = 0; i < SN; i++) { const x = rand(-10, 34), y = rand(0.3, 5.5), z = rand(-5, 5); spos[i * 3] = x; spos[i * 3 + 1] = y; spos[i * 3 + 2] = z; sbase.push({ x: x, y: y, z: z, ph: Math.random() * 6.28, sp: 0.5 + Math.random() * 1.2 }); }
+        const sgeo = new T.BufferGeometry(); sgeo.setAttribute('position', new T.BufferAttribute(spos, 3));
+        const smat = new T.PointsMaterial({ size: 0.11, map: stex, transparent: true, opacity: 0.5, depthWrite: false, blending: T.AdditiveBlending, color: 0xffd9a0, sizeAttenuation: true, fog: false });
+        smat.__fx = true;
+        const spts = new T.Points(sgeo, smat); spts.frustumCulled = false; spts.renderOrder = 3; spts.name = 'atmoSparks'; spts.visible = false;
+        S.scene.add(spts); S.sparks = { pts: spts, pos: spos, base: sbase, n: SN, mat: smat };
+      } catch (eSp) {}
       // 스카이라인 — [v7.4] 3D 도시 빌딩 전장 (고층 빌딩 · 창문 불빛 · 스카이라인 · 구조물 윤곽)
       try { if (S.skyline) { try { S.scene.remove(S.skyline); } catch (e0) {} } buildCity(); } catch (eCity) { S.stats.cityError = String((eCity && eCity.message) || eCity); }
       /* [2027-01-02 Meshy] 아레나 석주 콜로네이드 — 전장 뒤편(z=-6.4)에 InstancedMesh 10본(1 드로우콜). low 품질은 숨김 */
@@ -1513,6 +1546,8 @@
       if (S.backLight) { S.backLight.color.copy(new T.Color(t3.rim || '#ff8a5c')).lerp(new T.Color('#ffb070'), 0.55); S.backLight.intensity = 0.95 + (t3.rimInt || 1) * 0.55; }
       if (S.horizonGlow) { S.horizonGlow.material.color.copy(new T.Color(t3.rim || '#ff8a4a')).lerp(new T.Color('#ffb070'), 0.5); S.horizonGlow.material.opacity = (0.30 + Math.min(0.26, (t3.rimInt || 1) * 0.14)) * (S.quality === 'low' ? 0.7 : 1); }
       if (S.motes) { S.motes.mat.color.copy(new T.Color(t3.key || '#ffe2b8')).lerp(new T.Color('#ffc27a'), 0.5); }
+      if (S.floorSheen && S.floorSheen.material) { S.floorSheen.material.color.copy(new T.Color(t3.key || '#ffd9a8')).lerp(new T.Color(t3.rim || '#ff8a5c'), 0.45); S.floorSheen.material.opacity = 0.20 + Math.min(0.16, (t3.keyInt || 2.7) * 0.045); }
+      if (S.sparks) { S.sparks.mat.color.copy(new T.Color(t3.key || '#ffe2b8')).lerp(new T.Color(t3.rim || '#ffb070'), 0.6); }
       if (S.gmat && S.gmat.color) { S.gmat.color.set(t3.ground || '#ffffff').multiplyScalar(0.62); }
       if ('environmentIntensity' in S.scene) S.scene.environmentIntensity = 0.42 + Math.min(1.4, (t3.keyInt || 2.7)) * 0.08;
       if (S.moon && S.moon.material) S.moon.material.color.set(t3.moon);
@@ -1934,6 +1969,18 @@
         mo.pts.geometry.setDrawRange(0, n);
         mo.pts.geometry.attributes.position.needsUpdate = true;
         mo.mat.opacity = (S.quality === 'low' ? 0.28 : 0.4) + 0.12 * Math.sin(tt * 0.7);
+      }
+      /* [2027-01-02 FX] 대기 스파크 — High 전용, 위로 떠오르며 일렁이는 미립자 */
+      if (S.sparks && S.sparks.pts.visible) {
+        const sk = S.sparks, n2 = sk.n, arr2 = sk.pos, bs2 = sk.base, tt2 = B.time;
+        for (let i = 0; i < n2; i++) {
+          const b = bs2[i];
+          arr2[i * 3] = b.x + Math.sin(tt2 * b.sp * 0.7 + b.ph) * 0.7;
+          arr2[i * 3 + 1] = 0.25 + ((b.y + tt2 * b.sp * 0.32) % 5.6);
+          arr2[i * 3 + 2] = b.z + Math.cos(tt2 * b.sp * 0.6 + b.ph * 1.3) * 0.6;
+        }
+        sk.pts.geometry.attributes.position.needsUpdate = true;
+        sk.mat.opacity = 0.40 + 0.20 * Math.sin(tt2 * 1.3);
       }
     } catch (e) {}
   }
@@ -3391,7 +3438,9 @@
       // [v7.4] 3D 안정성 · 도시 빌딩 지표
       stability: { disposed: S.stats.disposed || 0, coopRigs: S.stats.coopRigs || 0, coopRigActive: !!(S.coopRig && S.coopRig.root && S.coopRig.root.visible), coopRigFrames: S.stats.coopRigFrames || 0, coopCinematics: S.stats.coopCinematics || 0, city: S.stats.city || null, cityVersion: S.stats.cityVersion || '', cityError: S.stats.cityError || '' },
       // [v7.1] IMPACT & CINEMATIC 2.0 지표
-      impact: { kick: Math.round((S.kick || 0) * 100) / 100, kicks: S.stats.impactKicks || 0, ultBeats: S.stats.ultBeats || 0, contactShadows: S.stats.contactShadows || 0, mists: S.mists ? S.mists.length : 0 }
+      impact: { kick: Math.round((S.kick || 0) * 100) / 100, kicks: S.stats.impactKicks || 0, ultBeats: S.stats.ultBeats || 0, contactShadows: S.stats.contactShadows || 0, mists: S.mists ? S.mists.length : 0 },
+      /* [2027-01-02 FX] PC High 전용 바닥 반사 광택·대기 스파크 지표 */
+      fxHigh: { sheen: !!(S.floorSheen && S.floorSheen.visible), sparks: !!(S.sparks && S.sparks.pts && S.sparks.pts.visible), dust: !!(S.motes && S.motes.pts && S.motes.pts.visible), sparkCount: S.sparks ? S.sparks.n : 0 }
     };
   }
 

@@ -1012,6 +1012,8 @@
       def: def, group: group, samples: samples, length: length, count: N, ds: ds,
       curve: curve, physicsTrack: physicsTrack, racing: racing, grid: grid,
       terrainHeight: terrainHeight, sky: def.sky,
+      /* [2027-01-02 JGRFX] High 전용 반사 셰이더·대기 산란 스카이 교체용 참조 */
+      road: road, roadMat: roadMat, skyDome: skyDome, skyMat: skyMat,
       dispose: dispose
     };
   }
@@ -1029,5 +1031,5 @@
     return t;
   }
 
-  return { DEFS: DEFS, get: get, build: build, loadBuildings: loadBuildings, buildingsInfo: buildingsInfo };
+  return { DEFS: DEFS, get: get, build: build, loadBuildings: loadBuildings, buildingsInfo: buildingsInfo, makeSkyTexture: makeSkyTexture };
 });

@@ -25,6 +25,36 @@
     { id: 'duel', name: 'AI 대전', ico: '⚔️', desc: '1:1 대결 — 난이도 선택', ai: 1, laps: 2, kind: 'race' }
   ];
   function modeById(id) { for (var i = 0; i < MODES.length; i++) if (MODES[i].id === id) return MODES[i]; return MODES[0]; }
+  function presetOfTrack() { return (G.weather && G.weather.preset) || (G.save && G.save.settings && G.save.settings.weather) || 'golden'; }
+
+  /* ── 레이스 보이스 (TTS MP3 · 음소거/사운드 설정 연동 · 자동재생 차단 가드) ── */
+  var VOICE_CUES = { count3: './assets/voice/three.mp3', count2: './assets/voice/two.mp3', count1: './assets/voice/one.mp3', go: './assets/voice/go.mp3', final: './assets/voice/final.mp3', finish: './assets/voice/finish.mp3' };
+  var VOICE = { el: {}, last: '', played: 0, blocked: 0, primed: false, err: '' };
+  function voiceAllowed() { try { return !!(G.save && G.save.settings.sound) && !(Audio && Audio.muted); } catch (e) { return false; } }
+  function primeVoice() {
+    if (VOICE.primed || !voiceAllowed()) return;
+    try {
+      VOICE.primed = true;
+      var el = new root.Audio(VOICE_CUES.go); el.preload = 'auto'; el.muted = true;
+      var p = el.play();
+      if (p && p.then) p.then(function () { try { el.pause(); el.currentTime = 0; el.muted = false; } catch (e) {} }).catch(function () { el.muted = false; });
+      else { try { el.pause(); el.muted = false; } catch (e) {} }
+      VOICE.el.go = el;
+    } catch (e) {}
+  }
+  function playVoice(name) {
+    if (!VOICE_CUES[name] || !voiceAllowed()) return false;
+    try {
+      var el = VOICE.el[name];
+      if (!el) { el = new root.Audio(VOICE_CUES[name]); el.preload = 'auto'; VOICE.el[name] = el; }
+      try { el.pause(); el.currentTime = 0; } catch (e0) {}
+      el.muted = false; el.volume = 0.85;
+      var p = el.play();
+      VOICE.last = name; VOICE.played++;
+      if (p && p.catch) p.catch(function (e) { VOICE.blocked++; VOICE.err = 'autoplay-blocked:' + name; });
+      return true;
+    } catch (e) { VOICE.err = String(e && e.message || e).slice(0, 80); return false; }
+  }
 
   /* ── 세이브 ──────────────────────────────────────────────────────────── */
   function defaultSave() {
@@ -32,7 +62,7 @@
       v: 1, credits: 3000,
       unlocked: ['spark-rs', 'coupe-gt', 'sedan-e', 'suv-titan', 'rally-gravel', 'hatch-turbo', 'meshy-gt'],
       records: { bestLap: {}, topSpeed: 0, bestDrift: 0, wins: 0, races: 0, driftBest: {} },
-      settings: { quality: 'auto', motionBlur: true, sound: true, manual: false, difficulty: 'medium', camera: 'chase', assist: true },
+      settings: { quality: 'auto', motionBlur: true, sound: true, manual: false, difficulty: 'medium', camera: 'chase', assist: true, weather: 'golden' },
       selected: { carId: 'spark-rs', trackId: 'city-circuit', mode: 'grandprix', colorIdx: 0, driverId: 'luna' }
     };
   }
@@ -164,6 +194,7 @@
     segSet('diffSeg', st.difficulty);
     segSet('transSeg', st.manual ? 'manual' : 'auto');
     $('soundToggle').classList.toggle('on', !!G.save.settings.sound);
+    if ($('presetSeg')) segSet('presetSeg', (G.save.settings.weather && root.JGRFX && root.JGRFX.PRESETS[G.save.settings.weather]) ? G.save.settings.weather : 'golden');
     $('startSub').textContent = mode.name + ' · ' + track.name + ' · ' + car.name + (mode.laps ? ' · ' + mode.laps + '랩' : '');
     renderGarage(); renderTrackList(); renderRecords();
     segSet('qualitySeg', G.save.settings.quality || 'auto');
@@ -372,6 +403,8 @@
     }
     if (FB.active) FB.resize();
     try { if (G.showroom) { G.showroom.setQuality(q); G.showroom.resize(); } } catch (eSh) {}
+    /* [2027-01-02 JGRFX] High + 데스크톱(≥900px)에서만 반사·대기산란·입자 ON, Low/Medium/모바일은 OFF */
+    try { if (G.fx) G.fx.setHigh(q === 'high' && G.renderMode === 'webgl' && ((root.innerWidth || 0) >= 900)); } catch (eFxq) {}
     var pq = $('pauseQos');
     if (pq) pq.textContent = '현재: ' + (root.Mini3D ? root.Mini3D.getMetrics().qualityLabel : q) + ' · ' + Math.round(G.fps) + ' fps · ' + (G.renderMode === 'webgl' ? '3D' : '2D');
   }
@@ -383,22 +416,40 @@
       var postScene = new THREE.Scene();
       var postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
       var mat = new THREE.ShaderMaterial({
-        uniforms: { tDiffuse: { value: rt.texture }, uStrength: { value: 0 } },
+        uniforms: {
+          tDiffuse: { value: rt.texture }, uStrength: { value: 0 }, uGrade: { value: 0 }, uVig: { value: 0 },
+          uShadowTint: { value: new THREE.Vector3(1, 1, 1) }, uHighTint: { value: new THREE.Vector3(1, 1, 1) },
+          uSat: { value: 1 }, uContrast: { value: 1 }
+        },
         vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
         fragmentShader: [
-          'uniform sampler2D tDiffuse; uniform float uStrength; varying vec2 vUv;',
+          'uniform sampler2D tDiffuse; uniform float uStrength; uniform float uGrade; uniform float uVig;',
+          'uniform vec3 uShadowTint; uniform vec3 uHighTint; uniform float uSat; uniform float uContrast; varying vec2 vUv;',
           'vec3 toSRGB(vec3 c){ return pow(max(c, 0.0), vec3(1.0/2.2)); }',
           'void main(){',
           '  vec4 base = texture2D(tDiffuse, vUv);',
           '  vec2 dir = vUv - 0.5;',
           '  vec3 acc = base.rgb; float wsum = 1.0;',
-          '  for (int i = 1; i <= 5; i++) {',
-          '    float f = float(i) / 5.0;',
-          '    vec2 uv = vUv - dir * (uStrength * f * (0.35 + length(dir) * 1.6));',
-          '    float w = 1.0 - f * 0.55;',
-          '    acc += texture2D(tDiffuse, clamp(uv, 0.001, 0.999)).rgb * w; wsum += w;',
+          '  if (uStrength > 0.0005) {',
+          '    for (int i = 1; i <= 5; i++) {',
+          '      float f = float(i) / 5.0;',
+          '      vec2 uv = vUv - dir * (uStrength * f * (0.35 + length(dir) * 1.6));',
+          '      float w = 1.0 - f * 0.55;',
+          '      acc += texture2D(tDiffuse, clamp(uv, 0.001, 0.999)).rgb * w; wsum += w;',
+          '    }',
           '  }',
-          '  gl_FragColor = vec4(toSRGB(acc / wsum), 1.0);',
+          '  vec3 c = acc / wsum;',
+          '  if (uGrade > 0.001) {',
+          '    c = max(c, 0.0);',
+          '    float l = dot(c, vec3(0.2126, 0.7152, 0.0722));',
+          '    c *= mix(uShadowTint, uHighTint, smoothstep(0.05, 0.80, l));',
+          '    c = (c - 0.18) * uContrast + 0.18;',
+          '    float l2 = dot(c, vec3(0.2126, 0.7152, 0.0722));',
+          '    c = mix(vec3(l2), c, uSat);',
+          '    float vig = smoothstep(0.28, 0.86, length(dir)) * uVig;',
+          '    c *= (1.0 - vig * 0.52);',
+          '  }',
+          '  gl_FragColor = vec4(toSRGB(clamp(c, 0.0, 1.0)), 1.0);',
           '}'
         ].join('\n'),
         depthTest: false, depthWrite: false
@@ -440,6 +491,7 @@
 
   /* ── 레이스 구성 ─────────────────────────────────────────────────────── */
   function disposeRace() {
+    if (G.fx) { try { G.fx.dispose(); } catch (eFx0) {} G.fx = null; }
     if (G.scene) {
       if (G.track) { try { G.scene.remove(G.track.group); G.track.dispose(); } catch (e) {} }
       G.racers.forEach(function (r) { try { G.scene.remove(r.car.lod); Cars.disposeCar(r.car); } catch (e) {} });
@@ -450,6 +502,7 @@
     }
     G.track = null; G.world = null; G.racers = []; G.player = null; G.wheels = null;
     G.particles = null; G.rain = null; G.sun = null; G.hemi = null; G.envTex = null; G.fog = null;
+    G.weather = null;
     G.rim = null; G.fill = null;
     G.scene = null; G.camera = null; G.minimap.path = null;
   }
@@ -542,13 +595,17 @@
       disposeRace();
       var setup = G.setup, mode = modeById(setup.mode);
       var def = Tracks.get(setup.trackId);
-      var track = Tracks.build(THREE, def);
+      /* [2027-01-02 프리셋] 시간대·날씨 3단(골든아워 노을 기본 / 야간 네온 / 우천 젖은 도로) — 스카이·조명·반사·빗방울만 전환, 물리는 그대로 */
+      var presetId = (G.save.settings.weather && root.JGRFX && root.JGRFX.PRESETS[G.save.settings.weather]) ? G.save.settings.weather : 'golden';
+      var resolved = root.JGRFX ? root.JGRFX.resolveSky(def, presetId) : { sky: def.sky, refl: 0.44, rain: def.env === 'neon' ? 1 : 0 };
+      var sky = resolved.sky;
+      var track = Tracks.build(THREE, Object.assign({}, def, { sky: sky }));
       G.track = track;
+      G.weather = { preset: presetId, refl: resolved.refl, rain: resolved.rain };
       FB.setTrack(track);
 
       var scene = new THREE.Scene();
       G.scene = scene;
-      var sky = def.sky;
       scene.background = new THREE.Color(sky.bottom);
       scene.fog = new THREE.FogExp2(new THREE.Color(sky.fog).getHex(), sky.fogDensity);
       G.fog = scene.fog;
@@ -611,7 +668,12 @@
 
       /* 공용 휠 InstancedMesh (24개) */
       buildWheels(G.racers.length);
-      buildParticles(def);
+      buildParticles(def, resolved.rain, presetId);
+      /* [2027-01-02 JGRFX] PC High 전용 반사·대기산란·입자 레이어 (Low·모바일 자동 OFF) */
+      try {
+        if (G.fx) { try { G.fx.dispose(); } catch (eFd) {} G.fx = null; }
+        if (root.JGRFX) G.fx = root.JGRFX.create(THREE, G, { track: track, sky: sky, preset: presetId, refl: resolved.refl });
+      } catch (eFx) { G.fx = null; }
 
       G.raceTime = 0; G.finishPending = 0; G.countdownT = 3.9; G.cdShown = -1; G.paused = false; G.result = null;
       G.camMode = 0; if (G.save.settings.camera && G.camKeys.indexOf(G.save.settings.camera) >= 0) G.camMode = G.camKeys.indexOf(G.save.settings.camera);
@@ -705,7 +767,7 @@
     ctx.fillStyle = g; ctx.fillRect(0, 0, 64, 64);
     var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; _puffTex = t; return t;
   }
-  function buildParticles(def) {
+  function buildParticles(def, rainOn, presetId) {
     var puffTex = makePuffTexture();
     if (G.particles) { try { G.scene.remove(G.particles.points); } catch (e) {} }
     var cap = 500;
@@ -720,16 +782,19 @@
     G.scene.add(points);
     G.particles = { points: points, geo: geo, pos: pos, col: col, mat: mat, list: [], cap: cap, max: 500 };
 
-    /* 비 (야간 네온 트랙) */
-    if (G.rain) { try { G.scene.remove(G.rain.points); } catch (e) {} G.rain = null; }
-    if (def.env === 'neon') {
-      var rc = 420, rpos = new Float32Array(rc * 3);
-      for (var i = 0; i < rc; i++) { rpos[i * 3] = (Math.random() - 0.5) * 60; rpos[i * 3 + 1] = Math.random() * 26; rpos[i * 3 + 2] = (Math.random() - 0.5) * 60; }
-      var rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.BufferAttribute(rpos, 3));
-      var rm = new THREE.PointsMaterial({ color: 0x9fd8ff, size: 0.16, map: puffTex, transparent: true, opacity: 0.55, depthWrite: false, sizeAttenuation: true, blending: THREE.AdditiveBlending });
-      var rp = new THREE.Points(rg, rm); rp.frustumCulled = false; G.scene.add(rp);
-      G.rain = { points: rp, geo: rg, pos: rpos, count: rc, mat: rm };
-    }
+    /* 비 — 야간 네온 트랙(기존) 또는 우천 프리셋 */
+    setupRain(rainOn ? 1 : 0, presetId === 'rain');
+  }
+  function setupRain(on, heavy) {
+    if (G.rain) { try { if (G.scene) G.scene.remove(G.rain.points); } catch (e) {} G.rain = null; }
+    if (!on || !G.scene) return;
+    var puffTex = makePuffTexture();
+    var rc = heavy ? 560 : 420, rpos = new Float32Array(rc * 3);
+    for (var i = 0; i < rc; i++) { rpos[i * 3] = (Math.random() - 0.5) * 60; rpos[i * 3 + 1] = Math.random() * 26; rpos[i * 3 + 2] = (Math.random() - 0.5) * 60; }
+    var rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.BufferAttribute(rpos, 3));
+    var rm = new THREE.PointsMaterial({ color: heavy ? 0xbcd6f2 : 0x9fd8ff, size: heavy ? 0.19 : 0.16, map: puffTex, transparent: true, opacity: heavy ? 0.68 : 0.55, depthWrite: false, sizeAttenuation: true, blending: THREE.AdditiveBlending });
+    var rp = new THREE.Points(rg, rm); rp.frustumCulled = false; G.scene.add(rp);
+    G.rain = { points: rp, geo: rg, pos: rpos, count: rc, mat: rm, heavy: !!heavy };
   }
   function spawnParticle(x, y, z, vx, vy, vz, r, g, b, life) {
     var P_ = G.particles; if (!P_) return;
@@ -761,9 +826,10 @@
     if (G.rain && G.player) {
       var rp = G.rain.pos, n = G.rain.count, cam = G.camera.position;
       var active = Math.min(n, Math.round(n * Math.min(1, budget / 250 + 0.3)));
+      var fallV = G.rain.heavy ? 44 : 34;
       for (var k = 0; k < active; k++) {
-        rp[k * 3 + 1] -= 34 * dt;
-        rp[k * 3] -= 8 * dt;
+        rp[k * 3 + 1] -= fallV * dt;
+        rp[k * 3] -= (G.rain.heavy ? 11 : 8) * dt;
         if (rp[k * 3 + 1] < cam.y - 6) {
           rp[k * 3] = cam.x + (Math.random() - 0.5) * 60;
           rp[k * 3 + 1] = cam.y + 16 + Math.random() * 8;
@@ -883,7 +949,7 @@
         if (G.state === 'lobby') {
           if (tab === 'garage') renderGarage();
           else if (tab === 'track') renderTrackList();
-          else if (tab === 'settings') { renderRecords(); segSet('qualitySeg', G.save.settings.quality || 'auto'); $('motionToggle').classList.toggle('on', !!G.save.settings.motionBlur); var at2 = $('assistToggle'); if (at2) at2.classList.toggle('on', G.save.settings.assist !== false); }
+          else if (tab === 'settings') { renderRecords(); segSet('qualitySeg', G.save.settings.quality || 'auto'); $('motionToggle').classList.toggle('on', !!G.save.settings.motionBlur); if ($('presetSeg')) segSet('presetSeg', (G.save.settings.weather && root.JGRFX && root.JGRFX.PRESETS[G.save.settings.weather]) ? G.save.settings.weather : 'golden'); var at2 = $('assistToggle'); if (at2) at2.classList.toggle('on', G.save.settings.assist !== false); }
           else if (tab === 'race') renderLobby();
         }
         $('panels').scrollTop = 0; Audio.click();
@@ -897,7 +963,7 @@
       try { $('panels').scrollTop = 0; } catch (e0) {}
       Audio.click();
     });
-    $('startBtn').addEventListener('click', function () { Audio.init(); Audio.click(); startRace(); });
+    $('startBtn').addEventListener('click', function () { Audio.init(); Audio.click(); primeVoice(); startRace(); });
 
     /* 세그먼트/토글 */
     function seg(id, fn) {
@@ -912,6 +978,7 @@
     seg('pauseQualitySeg', function (v) { G.save.settings.quality = v; saveGame(); applyQualitySetting(v); segSet('pauseQualitySeg', v); });
     $('soundToggle').addEventListener('click', function () { G.save.settings.sound = !G.save.settings.sound; saveGame(); applySoundSetting(); renderLobby(); });
     $('motionToggle').addEventListener('click', function () { G.save.settings.motionBlur = !G.save.settings.motionBlur; saveGame(); renderLobby(); });
+    seg('presetSeg', function (v) { applyWeatherPreset(v); });
     var assistEl = $('assistToggle'); if (assistEl) assistEl.addEventListener('click', function () { G.save.settings.assist = (G.save.settings.assist === false); saveGame(); Audio.click(); renderLobby(); });
     $('resetSaveBtn').addEventListener('click', function () {
       if (!root.confirm || root.confirm('세이브 데이터(크레딧·해금·기록)를 모두 초기화할까요?')) {
@@ -934,6 +1001,39 @@
       if (document.hidden && (G.state === 'racing' || G.state === 'countdown') && !G.paused) togglePause();
     });
     document.addEventListener('pointerdown', function () { Audio.init(); }, { once: true });
+  }
+  /* 시간대·날씨 프리셋 실시간 적용(로비 선택 → 다음 레이스 / 레이스 중 API 호출 시 즉시) */
+  function applyWeatherPreset(id) {
+    if (!root.JGRFX || !root.JGRFX.PRESETS[id]) return false;
+    G.save.settings.weather = id; saveGame();
+    if ($('presetSeg')) segSet('presetSeg', id);
+    if (G.state === 'lobby') { renderLobby(); return true; }
+    if (!G.track || !G.scene) return true;
+    var def = Tracks.get(G.setup ? G.setup.trackId : 'city-circuit');
+    var resolved = root.JGRFX.resolveSky(def, id);
+    var sky = resolved.sky;
+    G.weather = { preset: id, refl: resolved.refl, rain: resolved.rain };
+    G.track.def.sky = sky; G.track.sky = sky;
+    G.scene.background = new THREE.Color(sky.bottom);
+    if (G.fog) { G.fog.color.set(sky.fog); G.fog.density = sky.fogDensity; }
+    if (G.hemi) { G.hemi.color.set(sky.hemiSky); G.hemi.groundColor.set(sky.hemiGround); G.hemi.intensity = sky.hemiI * 0.56; }
+    if (G.sun) { G.sun.color.set(sky.sun); G.sun.intensity = sky.sunI * 0.82; }
+    if (G.rim) { G.rim.color.set(sky.rim || '#8fb6ff'); G.rim.intensity = (sky.rimI != null ? sky.rimI : 0.6); G.rimBase = G.rim.intensity; }
+    if (G.fill) { G.fill.color.set(sky.hemiSky); G.fill.intensity = sky.night ? 0.16 : 0.30; G.fillBase = G.fill.intensity; }
+    if (G.envTex) { try { G.envTex.dispose(); } catch (e0) {} }
+    G.envTex = makeEnvMap(sky); if (G.envTex) G.scene.environment = G.envTex;
+    try {
+      var nt = null, oldMap = G.track.skyMat ? G.track.skyMat.map : null;
+      if (G.track.skyMat) {
+        nt = Tracks.makeSkyTexture(THREE, sky);
+        G.track.skyMat.map = nt; G.track.skyMat.needsUpdate = true;
+      }
+      if (G.fx) G.fx.setSky(sky, id, resolved.refl, nt);
+      if (oldMap && nt && oldMap !== nt && oldMap.dispose) { try { oldMap.dispose(); } catch (e1) {} }
+    } catch (e2) {}
+    setupRain(resolved.rain ? 1 : 0, id === 'rain');
+    applyQuality();
+    return true;
   }
   function manualHint() { centerMsg('수동 변속 모드에서만 기어를 바꿀 수 있습니다 (설정→변속 방식)', 1400, false); }
   function onResize() {
@@ -1005,6 +1105,7 @@
       if (modeById(G.setup.mode).kind === 'free') return;
       G.state = 'finished'; G.finishPending = 1.0;
       Audio.beep(1320, 0.35, 0.3);
+      playVoice('finish'); centerMsg('FINISH!', 1300, false);
     }
   }
   function showResults() {
@@ -1121,8 +1222,10 @@
       var cd = $('countdown');
       if (n >= 1 && n <= 3 && n !== G.cdShown) {
         G.cdShown = n; cd.textContent = String(n); cd.classList.remove('go'); Audio.beep(760, 0.14, 0.28);
+        playVoice('count' + n);
       } else if (G.countdownT <= 0.9 && G.cdShown !== 0) {
         G.cdShown = 0; cd.textContent = 'GO!'; cd.classList.add('go'); Audio.beep(1320, 0.4, 0.32);
+        playVoice('go');
         G.state = 'racing'; G.raceTime = 0;
         G.racers.forEach(function (rc) { rc.prevS = rc.veh.s; rc.veh.frozen = false; });
         setTimeout(function () { if (G.state === 'racing') { cd.textContent = ''; } }, 900);
@@ -1237,7 +1340,10 @@
               }
               r.lapStart = G.raceTime; r.lapsDone++; r.lap = r.lapsDone + 1;
               if (totalLaps > 0 && r.lapsDone >= totalLaps) finishRacer(r);
-              else if (r.isPlayer && totalLaps > 0) { Audio.beep(1040, 0.12, 0.2); }
+              else if (r.isPlayer && totalLaps > 0) {
+                Audio.beep(1040, 0.12, 0.2);
+                if (r.lap === totalLaps) { playVoice('final'); centerMsg('FINAL LAP!', 1600, false); }
+              }
             }
           }
           r.prevS = v.s;
@@ -1279,9 +1385,11 @@
     /* 사운드 */
     if (!G.paused && G.save.settings.sound) {
       var pv = player.veh;
-      Audio.update(pv.rpm, pv.throttle, pv.speedKmh, pv.skid, pv.offRoad);
+      Audio.update(pv.rpm, pv.throttle, pv.speedKmh, pv.skid, pv.offRoad, pv.gear);
       var mb = $('btnMute'); if (mb) mb.textContent = G.save.settings.sound ? '🔊' : '🔇';
     }
+    /* [2027-01-02 JGRFX] High 전용 반사·대기산란·입자 업데이트 */
+    if (G.fx) { try { G.fx.update(dt, G); } catch (eFx) {} }
 
     /* 완료 대기 → 결과 */
     if (G.state === 'finished') {
@@ -1363,7 +1471,8 @@
   }
   function drawSpeedLines(kmh, dt) {
     ensureSpeedLines(); if (!_sl.ctx) return;
-    var target = clamp((kmh - 110) / 150, 0, 1);      /* 110km/h 부터 서서히 */
+    /* [2027-01-02] High: 120km/h+ 에서 속도 비례로 강해지는 방사형 스피드 라인 */
+    var target = (G.quality === 'high') ? clamp((kmh - 118) / 140, 0, 1) : clamp((kmh - 110) / 150, 0, 1);
     if (G.quality === 'low') target *= 0.5;
     _sl.alpha += (target - _sl.alpha) * Math.min(1, dt * 6);
     if (_sl.alpha < 0.02) { if (_sl.cvs.style.opacity !== '0') _sl.cvs.style.opacity = '0'; _sl.t = 0; return; }
@@ -1526,20 +1635,25 @@
       return;
     }
     if (!G.renderer || !G.camera) return;
-    var usePost = G.post && G.quality === 'high' && G.save.settings.motionBlur && G.player;
+    /* [2027-01-02 JGRFX] High 전용 경량 모션블러(120km/h+ 방사형, 최대 5탭 1패스) + ACES 영화 색감 그레이드 */
+    var usePost = !!(G.post && G.quality === 'high' && G.renderMode === 'webgl' && G.player);
     if (usePost) {
       var kmh = G.player.veh.speedKmh;
-      var strength = clamp((kmh - 55) / 215, 0, 1) * 0.072;
-      G.post.mat.uniforms.uStrength.value = strength;
-      if (strength > 0.002) {
-        G.renderer.setRenderTarget(G.post.rt);
-        G.renderer.render(G.scene, G.camera);
-        G.renderer.setRenderTarget(null);
-        G.rawRender(G.post.scene, G.post.cam);
-        return;
-      } else {
-        G.renderer.setRenderTarget(null);
-      }
+      var spd = clamp((kmh - 112) / 150, 0, 1);
+      var strength = (G.save.settings.motionBlur ? spd * spd * 0.085 + spd * 0.012 : 0);
+      var u = G.post.mat.uniforms;
+      u.uStrength.value = strength;
+      u.uGrade.value = 1.0;
+      u.uVig.value = (G.quality === 'high' ? 0.55 : 0) + spd * 0.55;   /* 고속 비네트 */
+      var gr = (root.JGRFX && root.JGRFX.grade(presetOfTrack())) || { sh: [1, 1, 1], hi: [1, 1, 1], sat: 1, con: 1 };
+      u.uShadowTint.value.set(gr.sh[0], gr.sh[1], gr.sh[2]);
+      u.uHighTint.value.set(gr.hi[0], gr.hi[1], gr.hi[2]);
+      u.uSat.value = gr.sat; u.uContrast.value = gr.con;
+      G.renderer.setRenderTarget(G.post.rt);
+      G.renderer.render(G.scene, G.camera);
+      G.renderer.setRenderTarget(null);
+      G.rawRender(G.post.scene, G.post.cam);
+      return;
     }
     G.renderer.render(G.scene, G.camera);
   }
@@ -1627,6 +1741,7 @@
     getInfo: function () {
       var m = null; try { m = root.Mini3D ? root.Mini3D.getMetrics() : null; } catch (e) {}
       var info = { state: G.state, paused: G.paused, renderMode: G.renderMode, quality: G.quality, budget: G.budget, fps: Math.round(G.fps * 10) / 10,
+        weather: presetOfTrack(), fx: G.fx ? G.fx.state() : null, voice: { last: VOICE.last, played: VOICE.played, blocked: VOICE.blocked, err: VOICE.err },
         mode: G.setup ? G.setup.mode : null, trackId: G.setup ? G.setup.trackId : null, carId: G.setup ? G.setup.carId : null,
         camMode: G.camKeys[G.camMode], camName: G.camNames[G.camMode], raceTime: G.raceTime, countdownT: G.countdownT,
         renderer: G.renderer ? { calls: G.renderer.info.render.calls, triangles: G.renderer.info.render.triangles, geometries: G.renderer.info.memory.geometries, textures: G.renderer.info.memory.textures, pixelRatio: G.renderer.getPixelRatio(), size: [G.renderer.domElement.width, G.renderer.domElement.height] } : null,
@@ -1643,6 +1758,10 @@
       return info;
     },
     getShowroom: function () { try { return G.showroom ? G.showroom.state() : null; } catch (e) { return null; } },
+    getFx: function () { try { return G.fx ? G.fx.state() : null; } catch (e) { return null; } },
+    setWeather: function (id) { return applyWeatherPreset(id); },
+    getVoice: function () { return { last: VOICE.last, played: VOICE.played, blocked: VOICE.blocked, primed: VOICE.primed, err: VOICE.err, allowed: voiceAllowed() }; },
+    playVoice: function (n) { return playVoice(n); },
     selectDriver: function (id) {
       var d = root.JGRDrivers ? root.JGRDrivers.get(id) : null;
       if (!d || d.id !== id) return false;
