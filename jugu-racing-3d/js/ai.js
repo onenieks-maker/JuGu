@@ -5,7 +5,8 @@
    · 코너 한계속도 프로파일(vmax) 기반 속도 제어·전방 제동
    · 추월 판단(전방 차량 감지 → 여유 있는 쪽으로 라인 이동)
    · 충돌 회피(옆차 접근 시 회피 조향) · 방어 주행(뒤차 근접 시 라인 유지)
-   · 난이도 3단: easy 0.80 / medium 0.90 / hard 0.98 (한계속도·스로틀 반응·실수 보정)
+   · 난이도 3단: easy 0.62 / medium 0.70 / hard 0.79 (2027-01-02 체감 20~25% 완화)
+   · 러버밴딩: 플레이어와의 진행도 격차에 따라 rubber(0.78~1.02) 부드럽게 보정(game.js가 갱신)
    · 트랙 이탈 방지: 목표 오프셋을 도로 안쪽으로 클램프, 스턱 시 리셋 콜백
    ══════════════════════════════════════════════════════════════════════════ */
 (function (root, factory) { root.JGRAI = factory(); })(typeof window !== 'undefined' ? window : globalThis, function () {
@@ -14,16 +15,45 @@
   function wrap(a) { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; }
 
   var DIFFICULTY = {
-    easy:   { skill: 0.80, brakeSkill: 0.82, look: 0.85, aggr: 0.35, label: '쉬움' },
-    medium: { skill: 0.90, brakeSkill: 0.90, look: 1.0,  aggr: 0.6,  label: '보통' },
-    hard:   { skill: 0.985, brakeSkill: 0.98, look: 1.1, aggr: 0.85, label: '어려움' }
+    easy:   { skill: 0.62, brakeSkill: 0.72, look: 0.85, aggr: 0.25, label: '쉬움' },
+    medium: { skill: 0.70, brakeSkill: 0.80, look: 0.95, aggr: 0.45, label: '보통' },
+    hard:   { skill: 0.79, brakeSkill: 0.88, look: 1.05, aggr: 0.65, label: '어려움' }
   };
+
+  /* 러버밴딩 파라미터 — gap은 플레이어 기준 진행도(+ = 플레이어가 앞섬, - = 뒤처짐) */
+  var RUBBER = {
+    startGap: 20,      /* 격차 20m부터 보정 시작 */
+    fullGap: 120,      /* 120m 이상에서 최대 보정 */
+    maxAhead: 1.02,    /* 플레이어가 앞설 때 추격 상한 */
+    rate: 0.9,         /* Rubber 보간 속도(1/s) — 약 1.1초 시상수 */
+    min: 0.65, max: 1.05,   /* rubber 안전 클램프 범위 */
+    floor: { easy: 0.78, medium: 0.82, hard: 0.88 }
+  };
+
+  /* 플레이어- AI 진행도 차이 → AI 속도 배율 목표값 */
+  function rubberTarget(diffKey, playerLeadMeters) {
+    var floorK = RUBBER.floor[diffKey] != null ? RUBBER.floor[diffKey] : RUBBER.floor.medium;
+    var gap = Number(playerLeadMeters);
+    if (!isFinite(gap)) return 1;
+    var span = RUBBER.fullGap - RUBBER.startGap;
+    if (gap >= 0) {
+      /* 플레이어가 앞설 때: 억지 추격이 되지 않도록 상한 1.02 이내로만 */
+      var tA = clamp((gap - RUBBER.startGap) / span, 0, 1);
+      tA = tA * tA * (3 - 2 * tA);
+      return 1 + (RUBBER.maxAhead - 1) * tA;
+    }
+    /* 플레이어가 뒤처질 때: 20m부터 완화 시작 → 120m 이상에서 난이도별 하한까지 감속 */
+    var tB = clamp((-gap - RUBBER.startGap) / span, 0, 1);
+    tB = tB * tB * (3 - 2 * tB);
+    return 1 - (1 - floorK) * tB;
+  }
 
   function Driver(vehicle, track, opts) {
     opts = opts || {};
     this.v = vehicle;
     this.track = track;                 /* JGRTracks.build() 결과 */
-    this.diff = DIFFICULTY[opts.difficulty || 'medium'];
+    this.diffKey = DIFFICULTY[opts.difficulty] ? opts.difficulty : 'medium';
+    this.diff = DIFFICULTY[this.diffKey];
     this.skill = (opts.skill || 1) * this.diff.skill;
     this.rubber = opts.rubberBand != null ? opts.rubberBand : 1;   /* 1 = 없음 */
     this.laneBias = opts.laneBias || ((Math.random() - 0.5) * 1.6);
@@ -47,7 +77,14 @@
       var ii = (idx + Math.round(lookDist * k / 3 / ds)) % N;
       if (R.vmax[ii] < targetV) targetV = R.vmax[ii];
     }
-    var skill = this.skill * this.rubber;
+    /* 러버밴딩 배율: NaN·급변 방지용 안전 클램프(정상 운용 범위 0.78~1.02는 건드리지 않음) */
+    var rubber = Number(this.rubber);
+    if (!isFinite(rubber)) rubber = 1;
+    rubber = clamp(rubber, RUBBER.min, RUBBER.max);
+    this.rubber = rubber;
+    var skill = this.skill * rubber;
+    if (!isFinite(skill)) skill = this.skill;
+    skill = clamp(skill, 0.40, 1.15);
     /* 차량 그립/다운포스에 따른 보정: 고성능 차일수록 한계속도 조금 더 */
     targetV = Math.min(targetV * skill, 95);
 
@@ -122,5 +159,5 @@
     v.setInput({ throttle: throttle, brake: brake, steer: steer, handbrake: 0 });
   };
 
-  return { Driver: Driver, DIFFICULTY: DIFFICULTY };
+  return { Driver: Driver, DIFFICULTY: DIFFICULTY, RUBBER: RUBBER, rubberTarget: rubberTarget };
 });

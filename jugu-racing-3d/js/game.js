@@ -647,6 +647,8 @@
     var grid = G.track.grid[slot % G.track.grid.length];
     veh.reset(grid.x, grid.z, grid.yaw, grid.s);
     veh.trackIdx = grid.idx; veh.d = grid.d;
+    /* 플레이어 전용 코너 안정화·벽 충돌 완화(opt-in — AI·물리 단위테스트는 기본값 유지) */
+    if (isPlayer) { veh.playerGripK = 1.11; veh.playerWallEase = true; }
     var colorHex = isPlayer ? def.colors[(G.setup.colorIdx || 0) % def.colors.length] : def.colors[(slot * 2) % def.colors.length];
     var colorCi = isPlayer ? (G.setup.colorIdx || 0) % def.colors.length : (slot * 2) % def.colors.length;
     var car = Cars.buildCar(THREE, def, colorHex, { style: Cars.colorStyle ? Cars.colorStyle(def, colorCi) : null });
@@ -657,7 +659,7 @@
     try { var __rc = root.JGRH && root.JGRH.active(); if (__rc) __rc.ao(car.lod, 1.15, 0.06, 0.62, 2.35); } catch (eAo) { }
     var r = {
       def: def, veh: veh, car: car, isPlayer: !!isPlayer, color: colorHex, name: isPlayer ? 'YOU' : def.name,
-      driver: null, prevS: grid.s, raceDist: 0, started: false, lap: 1, lapsDone: 0,
+      driver: null, prevS: grid.s, gridS: grid.s, raceDist: 0, started: false, lap: 1, lapsDone: 0,
       lapTimes: [], bestLap: 0, lapStart: 0, finished: false, finishTime: 0, position: slot + 1,
       wrongWayT: 0, wrongWay: false, driftScore: 0, driftCombo: 0, driftT: 0, topSpeed: 0, driftActive: false,
       prevWallHit: 0, prevCarHit: 0, y: grid.y, driftBank: 0
@@ -1094,6 +1096,18 @@
     });
   }
 
+  /* ── 러버밴딩: 플레이어-AI 진행도(그리드 오프셋 + 누적 주행거리) 격차로 AI 속도 배율 보정 ── */
+  function updateRubberBand(r, dt) {
+    var drv = r.driver, p = G.player;
+    if (!drv || !p || !p.veh || typeof AI.rubberTarget !== 'function') return;
+    var gap = ((p.gridS || 0) + p.raceDist) - ((r.gridS || 0) + r.raceDist);   /* + 이면 플레이어가 앞섬 */
+    var target = AI.rubberTarget(drv.diffKey || 'medium', gap);
+    var k = clamp(dt * ((AI.RUBBER && AI.RUBBER.rate) || 0.9), 0, 1);
+    var cur = Number(drv.rubber);
+    if (!isFinite(cur)) cur = 1;
+    drv.rubber = cur + (target - cur) * k;
+  }
+
   /* ── 레이스 업데이트 ──────────────────────────────────────────────────── */
   function updateRace(dt) {
     var mode = modeById(G.setup.mode), player = G.player, i, r;
@@ -1131,10 +1145,12 @@
         if (G.state === 'finished') { thr = 0; brk = 1; hb = 0; steerIn = 0; }
         player.veh.setInput({ throttle: thr, brake: brk, steer: steerIn, handbrake: hb });
       }
-      /* AI */
+      /* AI (러버밴딩은 실제 플레이어 주행 중일 때만 — attachPlayerDriver 데모 드라이버에는 미적용) */
+      var rbOn = (G.state === 'racing' && player && player.veh && !player.driver);
       for (i = 0; i < G.racers.length; i++) {
         r = G.racers[i];
         if (r.driver) {
+          if (!r.isPlayer && rbOn) updateRubberBand(r, dt);
           if (r.finished) r.veh.setInput({ throttle: 0.15, brake: 0.25, steer: r.driver ? 0 : 0 });
           else r.driver.update(dt, G.world.vehicles, G.raceTime);
         }

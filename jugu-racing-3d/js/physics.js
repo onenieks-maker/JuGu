@@ -162,6 +162,9 @@
     this.frozen = false;
     this.airborne = false;
     this.lastWallNormal = { x: 0, z: 0 };
+    /* 플레이어 전용 옵트인 완화(기본은 AI·단위테스트와 동일한 1.0 / false) */
+    this.playerGripK = 1.0;        /* >1 이면 횡 그립 배율(GRIP_LAT_K × 이 값) */
+    this.playerWallEase = false;   /* true 이면 벽 충돌 반발·스크레이프 감속 약 25% 완화 */
     this.reset(0, 0, 0);
   }
 
@@ -386,7 +389,8 @@
     this.slipAngle = spd > 2 ? Math.atan2(Math.abs(this.vy), Math.max(0.5, Math.abs(this.vx))) : 0;
 
     var tire = sp.tire || {};
-    var B = (tire.B || 10.5) * TIRE_STIFF_K, C = tire.C || 1.48, grip = (tire.grip || 1.0) * GRIP_LAT_K;
+    var gripK = Number(this.playerGripK); if (!(gripK > 0) || !isFinite(gripK)) this.playerGripK = gripK = 1.0;
+    var B = (tire.B || 10.5) * TIRE_STIFF_K, C = tire.C || 1.48, grip = (tire.grip || 1.0) * GRIP_LAT_K * gripK;
     var muF = mu * grip * (sp.muF || 1.0);
     var muR = mu * grip * (sp.muR || 1.0) * rearGripMul;
     var peakF = muF * Fzf, peakR = muR * Fzr;
@@ -584,7 +588,8 @@
     var vzw = this.vx * cy - this.vy * sy;
     var vn = vxw * nx + vzw * nz;               /* 벽 밖으로 나가는 속도 성분(+) */
     if (vn > 0) {
-      var e = 0.25;                             /* 반발 계수 */
+      var ease = this.playerWallEase === true;  /* 플레이어 전용: 덜 튕기고 덜 감속(opt-in) */
+      var e = ease ? 0.18 : 0.25;               /* 반발 계수 */
       var impact = vn;
       var J = this.mass * (1 + e) * vn;         /* 수직 임펄스 크기 */
       vxw -= (1 + e) * vn * nx;
@@ -592,7 +597,9 @@
       /* 접선(스크레이프) 감속 */
       var vnAfter = vxw * nx + vzw * nz;
       var txv = vxw - vnAfter * nx, tzv = vzw - vnAfter * nz;
-      var scrape = clamp(1 - (0.08 + Math.min(0.30, impact * 0.02)), 0.60, 1);
+      var scrapeLoss = 0.08 + Math.min(0.30, impact * 0.02);
+      if (ease) scrapeLoss *= 0.75;
+      var scrape = clamp(1 - scrapeLoss, 0.60, 1);
       vxw = vnAfter * nx + txv * scrape; vzw = vnAfter * nz + tzv * scrape;
       /* 바깥 끝(앞 or 뒤)에 걸리는 임펄스 → 요 토크 τy = rz·Fx - rx·Fz */
       var efx = Math.sin(this.yaw), efz = Math.cos(this.yaw);
@@ -601,7 +608,7 @@
       var lever = Math.abs(dFront) >= Math.abs(dRear) ? this.a : -this.b;
       var rx = efx * lever, rz = efz * lever;
       var Fx = -J * nx, Fz = -J * nz;
-      var dOmega = (rz * Fx - rx * Fz) / this.Izz * 0.6;
+      var dOmega = (rz * Fx - rx * Fz) / this.Izz * (ease ? 0.48 : 0.6);
       this.omega = clamp(this.omega + dOmega, -4, 4);
       this.vx = vxw * sy + vzw * cy;
       this.vy = vxw * cy - vzw * sy;
