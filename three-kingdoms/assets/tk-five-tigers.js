@@ -28,6 +28,22 @@
   var VIDEO_TIMEOUT_MS = 4000;
   var VIDEO_VOLUME = 0.4;
 
+  /* ── [2027-01-02] ElevenLabs 보이스 레이어 (관우 · 컷신 내레이터) ────────────
+     · Voice: elevenlabs.io (ElevenLabs Free 플랜 음성 — 출처 표기)
+     · 관우   assets/audio/vo_guanyu_eleven.mp3   "오호대장군의 이름으로, 단칼에 결판을 내리라!" (3.32초)
+         → 관우 출전(전투 시작) · 오호대장군 결성 컷신 최종 시트 · 관우 전법/필살 컷인
+     · 내레이터 assets/audio/vo_cutscene_eleven.mp3 "마침내 다섯 호랑이가 한자리에 모였으니, 천하가 진동하리라!" (4.60초)
+         → 오호대장군 결성 컷신 시작 (컷신 영상은 무음 자동재생 · 영상 소리를 켜면 내레이터 정지)
+     · 게임 오디오 설정(tkd-audio-v1: sound · voiceVolume) 연동 · 단일 채널 1회 재생 · 재생 중 BGM 자동 덕킹
+     · 기존 효과음·장수 보이스 샘플(vo_ult1/2 · vo_cry1/2)과 겹치지 않도록 재생 직전 기존 보이스를 정지한다. */
+  var VOICE_SOURCES = {
+    guanyu: './assets/audio/vo_guanyu_eleven.mp3',
+    cutscene: './assets/audio/vo_cutscene_eleven.mp3'
+  };
+  var VOICE_CREDIT = 'elevenlabs.io';
+  var VOICE_GAP = { guanyu: 2500, cutscene: 1200 };
+  var voice = { el: null, key: '', src: '', playing: false, pending: '', startedAt: 0, watchdog: 0, last: null, count: 0, blocked: 0 };
+
   /* ── 1. 오호대장군 5인 (실제 번들 장수 ID·초상 경로와 1:1) ─────────────── */
   var TIGERS = [
     { id: 'guanyu',     name: '관우', hanja: '關羽', epithet: '五虎之首 · 武聖',   quote: '오호의 이름은 하루에 새겨지지 않는다.',        art: './assets/generals/guanyu.webp' },
@@ -79,6 +95,118 @@
     try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; }
   }
   function pct(x) { return Math.round(x * 1000) / 10 + '%'; }
+
+  /* ── 4-b. ElevenLabs 보이스 재생 (단일 채널 · 게임 설정 연동 · BGM 덕킹) ── */
+  function audioSettings() {
+    try { if (window.__tkdAudio && window.__tkdAudio.settings) return window.__tkdAudio.settings; } catch (e0) { }
+    try { var raw = localStorage.getItem('tkd-audio-v1'); if (raw) return JSON.parse(raw); } catch (e1) { }
+    return null;
+  }
+  function voiceAllowed() {
+    var s = audioSettings();
+    if (s) {
+      if (s.sound === false) return false;
+      if (typeof s.voiceVolume === 'number' && s.voiceVolume <= 0) return false;
+    }
+    return true;
+  }
+  function voiceLevel() {
+    var s = audioSettings();
+    var v = (s && typeof s.voiceVolume === 'number') ? s.voiceVolume : 80;
+    return Math.max(0, Math.min(1, v / 100)) * 0.95;
+  }
+  var duckEl = null, duckPrev = 0;
+  function duckBgmOn() {
+    try {
+      var A = window.__tkdAudio; if (!A || !A.active || !A.els) return;
+      var el = A.els[A.active]; if (!el || duckEl) return;
+      duckEl = el; duckPrev = el.volume;
+      el.volume = Math.max(0, Math.min(1, duckPrev * 0.30));
+    } catch (e0) { }
+  }
+  function duckBgmOff() {
+    try {
+      if (!duckEl) return;
+      var A = window.__tkdAudio;
+      if (A && A.els && A.els[A.active] === duckEl && typeof A.targetVolume === 'function') duckEl.volume = A.targetVolume();
+      else duckEl.volume = duckPrev;
+    } catch (e0) { }
+    duckEl = null;
+  }
+  function clearVoiceWatchdog() { if (voice.watchdog) { try { clearTimeout(voice.watchdog); } catch (e0) { } voice.watchdog = 0; } }
+  function endVoice(reason) {
+    clearVoiceWatchdog();
+    var was = voice.key;
+    voice.playing = false;
+    duckBgmOff();
+    if (was) voice.last = { key: was, at: Date.now(), status: reason || 'ended' };
+  }
+  function armVoiceWatchdog(key) {
+    clearVoiceWatchdog();
+    var ms = 9000;
+    try { var a = voice.el, d = a && a.duration; if (isFinite(d) && d > 0) ms = Math.max(1500, d * 1000 + 1200); } catch (e0) { }
+    voice.watchdog = setTimeout(function () { if (voice.playing && voice.key === key) endVoice('timeout'); }, ms);
+  }
+  function silenceLegacyVoices() {
+    /* 기존 __tkdAudio.voice() 샘플(vo_ult1/2 · vo_cry1/2)과 겹치지 않게 재생 중인 것을 정지 */
+    try {
+      var A = window.__tkdAudio; if (!A || !A.voices) return;
+      for (var i = 0; i < A.voices.length; i++) { try { if (!A.voices[i].paused) { A.voices[i].pause(); A.voices[i].currentTime = 0; } } catch (e0) { } }
+    } catch (e1) { }
+  }
+  function playVoice(key, opts) {
+    opts = opts || {};
+    if (!VOICE_SOURCES[key]) return false;
+    if (!voiceAllowed()) return false;
+    var now = Date.now();
+    var gap = (typeof opts.gapMs === 'number') ? opts.gapMs : (VOICE_GAP[key] || 1500);
+    if (!opts.force && voice.key === key && (now - voice.startedAt) < gap) return false;
+    var el = voice.el;
+    if (!el) {
+      try { el = new Audio(); el.preload = 'auto'; el.setAttribute('playsinline', 'true'); el.style.display = 'none'; voice.el = el; } catch (e1) { return false; }
+    }
+    silenceLegacyVoices();
+    try { if (!el.paused) el.pause(); } catch (e2) { }
+    try { el.currentTime = 0; } catch (e3) { }
+    var src = VOICE_SOURCES[key];
+    if (voice.src !== src) { voice.src = src; el.src = src; }
+    voice.key = key; voice.startedAt = now; voice.playing = false; voice.pending = '';
+    try { el.volume = voiceLevel(); } catch (e4) { }
+    clearVoiceWatchdog();
+    el.onended = function () { if (voice.key === key) endVoice('ended'); };
+    el.onerror = function () { if (voice.key === key) endVoice('error'); };
+    duckBgmOn();
+    var pr = null;
+    try { pr = el.play(); } catch (e5) { endVoice('throw'); return false; }
+    if (pr && typeof pr.then === 'function') {
+      pr.then(function () {
+        if (voice.key !== key) return;
+        voice.playing = true; voice.pending = ''; voice.count += 1;
+        armVoiceWatchdog(key);
+      }).catch(function () {
+        /* 자동재생 차단 → 다음 사용자 클릭/키 입력에서 재시도 */
+        if (voice.key !== key) return;
+        voice.playing = false; voice.pending = key; voice.blocked += 1;
+        duckBgmOff();
+      });
+    } else {
+      voice.playing = true; voice.count += 1;
+      armVoiceWatchdog(key);
+    }
+    return true;
+  }
+  function stopVoice(reason) {
+    clearVoiceWatchdog();
+    voice.playing = false; voice.pending = '';
+    if (voice.el) { try { voice.el.pause(); } catch (e0) { } try { voice.el.currentTime = 0; } catch (e1) { } }
+    duckBgmOff();
+    if (voice.key) voice.last = { key: voice.key, at: Date.now(), status: reason || 'stopped' };
+  }
+  function retryPendingVoice() {
+    if (!voice.pending) return;
+    var k = voice.pending; voice.pending = '';
+    playVoice(k, { force: true });
+  }
 
   /* ── 5. 게임 세이브 읽기(읽기 전용) ──────────────────────────────────── */
   function readStoredSave() {
@@ -303,6 +431,7 @@
         '<div class="tkd-ftp-foot">' +
           '<button type="button" class="tkd-ftp-play" id="tkd-ftp-play">▶ 결성 컷신 미리보기 (체험)</button>' +
           '<div class="tkd-ftp-footnote">다섯 장수를 모두 보유하면 자동으로 결성 시네마틱(6초)이 1회 재생됩니다 · 언제든 다시보기·소리 토글·건너뛰기</div>' +
+          '<div class="tkd-ftp-credit">Voice: ' + VOICE_CREDIT + '</div>' +
         '</div>' +
       '</div>';
     panelEl.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); if (ev.target === panelEl) closePanel(); });
@@ -451,6 +580,7 @@
         '</div>' +
         '<button type="button" class="tkd-ftc-done" data-act="done">닫기</button>' +
       '</div>' +
+      '<div class="tkd-ftc-credit" aria-hidden="true">Voice: ' + VOICE_CREDIT + '</div>' +
       '<div class="tkd-ftc-foot" id="tkd-ftc-foot">클릭 또는 Enter — 다음 · Esc — 건너뛰기</div>';
     document.body.appendChild(root);
     cut.el = root; cut.step = -1; cut.final = false; cut.skipped = false; cut.count = 0;
@@ -464,8 +594,13 @@
     var sndBtn = root.querySelector('.tkd-ftc-snd');
     if (sndBtn) sndBtn.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); toggleCutSound(); });
     if (reduced) finishCut();
-    else if (opts.noVideo) { root.classList.add('is-fallback'); nextStep(); }
-    else { root.classList.add('is-vwait'); startIntroVideo(); }
+    else {
+      /* [2027-01-02] 컷신 내레이터(ElevenLabs) — 영상은 무음 자동재생이라 겹치지 않는다.
+         영상 소리를 켜면 toggleCutSound 가 내레이터를 멈추고, 영상 종료·폴백 뒤 최종 시트에서 관우 보이스가 이어진다. */
+      playVoice('cutscene', { gapMs: 1200 });
+      if (opts.noVideo) { root.classList.add('is-fallback'); nextStep(); }
+      else { root.classList.add('is-vwait'); startIntroVideo(); }
+    }
   }
 
   /* ── 10-b. 시네마틱 인트로 영상 재생 · 소리 토글 · 폴백 ──────────────── */
@@ -490,6 +625,7 @@
     if (!cut.el || !cut.videoEl) return;
     cut.sound = !cut.sound;
     try { cut.videoEl.muted = !cut.sound; cut.videoEl.volume = VIDEO_VOLUME; } catch (e) { }
+    if (cut.sound && voice.key === 'cutscene') stopVoice('video-sound-on');   /* 영상 사운드와 내레이터 겹침 방지 */
     setSoundLabel(cut.sound);
     if (cut.videoMode && !cut.final) cutFoot((cut.sound ? '🔊 소리 켜짐 · 볼륨 ' + Math.round(VIDEO_VOLUME * 100) + '%' : '🔇 무음') + ' · 건너뛰기 — Esc');
     if (cut.sound && cut.videoEl.paused && !cut.final && !cut.videoEl.ended) { try { var p = cut.videoEl.play(); if (p && p.catch) p.catch(function () { }); } catch (e1) { } }
@@ -549,6 +685,7 @@
       finishCut();
     } else if (cut.step < 0 && !cut.final) {
       cutFoot('클릭 또는 Enter — 다음 · Esc — 건너뛰기');
+      if (voice.key !== 'cutscene') playVoice('cutscene', { gapMs: 300 });   /* 영상 로드 실패 → 폴백 컷신에서도 내레이터 */
       nextStep();
     }
   }
@@ -598,9 +735,12 @@
     var foot = cut.el.querySelector('#tkd-ftc-foot');
     if (foot) foot.textContent = cut.mode === 'preview' ? '미리보기 — 실제 결성 기록과 시너지에는 영향이 없습니다 · 클릭 또는 Enter — 닫기' : '클릭 또는 Enter — 닫기';
     try { var dn = cut.el.querySelector('.tkd-ftc-done'); if (dn) dn.focus({ preventScroll: true }); } catch (e) { }
+    /* [2027-01-02] 결성 선언 — 관우 보이스(ElevenLabs). 내레이터가 아직 재생 중이면 단일 채널이 자연스럽게 교체한다. */
+    if (!prefersReduced()) playVoice('guanyu', { gapMs: 1500 });
   }
   function closeCut() {
     if (!cut.el) return;
+    stopVoice('cutscene-close');
     clearTimeout(cut.timer);
     clearTimeout(cut.videoTimer);
     document.removeEventListener('keydown', onCutKey, true);
@@ -731,6 +871,17 @@
     }
     engine.__fiveTigers = info;
     bt.info = info;
+    /* [2027-01-02] 관우 출전 보이스(ElevenLabs) — 관우가 출전 명단에 있으면 전투 시작 시 1회 */
+    try {
+      var guanyuOut = false;
+      for (var gi = 0; gi < engine.player.length; gi++) if (engine.player[gi] && engine.player[gi].id === 'guanyu') { guanyuOut = true; break; }
+      if (guanyuOut) {
+        var engRef = engine;
+        setTimeout(function () {
+          try { if (bt.engine === engRef && window.__tkdBattle && window.__tkdBattle.engine === engRef) playVoice('guanyu', { gapMs: 3000 }); } catch (eG0) { }
+        }, 900);
+      }
+    } catch (eG) { }
   }
   function updateBattleMarks() {
     /* 전투 HUD — 시너지가 활성일 때 출전 오호 장수 카드에 虎 표식 */
@@ -812,7 +963,8 @@
     cutState: function () {
       if (!cut.el) return null;
       var out = { mode: cut.mode, step: cut.step, final: cut.final, skipped: cut.skipped, lit: cut.el.querySelectorAll('.tkd-ftc-card.is-lit').length,
-        videoMode: !!cut.videoMode, videoFailed: !!cut.videoFailed, sound: !!cut.sound, cls: cut.el.className };
+        videoMode: !!cut.videoMode, videoFailed: !!cut.videoFailed, sound: !!cut.sound, cls: cut.el.className,
+        voice: { key: voice.key || null, playing: !!voice.playing, pending: voice.pending || null } };
       if (cut.videoEl) {
         var v = cut.videoEl;
         out.video = { t: Math.round(v.currentTime * 1000) / 1000, dur: v.duration || 0, paused: v.paused, ended: v.ended, muted: v.muted,
@@ -824,6 +976,21 @@
     VIDEO: { src: VIDEO_SRC, dataKey: VIDEO_DATA_KEY, volume: VIDEO_VOLUME, timeoutMs: VIDEO_TIMEOUT_MS },
     advance: function () { if (cut.el && !cut.final) { if (cut.videoMode) finishCut(); else nextStep(); } else if (cut.el) closeCut(); },
     getBattle: function () { return bt.info ? JSON.parse(JSON.stringify(bt.info)) : null; },
+    /* [2027-01-02] 관우 전법·필살 컷인 → 보이스 (rtk11-engine.js 컷인에서 호출) */
+    onUnitTactic: function (unitId, kind) {
+      if (unitId === 'guanyu' && (kind === '전법' || kind === '필살')) playVoice('guanyu', { gapMs: 300 });
+    },
+    voice: {
+      play: playVoice, stop: stopVoice, sources: VOICE_SOURCES, credit: VOICE_CREDIT,
+      state: function () {
+        var el = voice.el;
+        return {
+          key: voice.key || null, playing: !!voice.playing, pending: voice.pending || null, count: voice.count, blocked: voice.blocked,
+          src: voice.src || null, allowed: voiceAllowed(), volume: voiceLevel(), last: voice.last || null,
+          el: el ? { paused: !!el.paused, currentTime: Math.round((el.currentTime || 0) * 100) / 100, duration: el.duration || 0, readyState: el.readyState, volume: Math.round((el.volume || 0) * 100) / 100, srcKind: (el.currentSrc || el.src || '').indexOf('data:') === 0 ? 'data-uri' : 'file' } : null
+        };
+      }
+    },
     resetStore: function () { state = freshState(); saveState(); }
   };
 
@@ -834,6 +1001,9 @@
     tick();
     setInterval(tick, 350);
     document.addEventListener('visibilitychange', function () { if (!document.hidden) tick(); });
+    /* 자동재생 차단으로 보류된 보이스는 다음 사용자 입력(클릭·터치·키)에서 재시도 */
+    window.addEventListener('pointerdown', retryPendingVoice, true);
+    window.addEventListener('keydown', retryPendingVoice, true);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

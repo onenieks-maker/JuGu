@@ -131,7 +131,7 @@
       '<div class="set-row"><div class="sr-label"><b>배경 음악 (BGM)</b><small>켜기 / 끄기 · 루프 재생</small></div><button class="switch ' + (s.bgm ? 'on' : '') + '" id="music-sw-bgm" aria-label="BGM"><i></i></button></div>' +
       '<div class="set-row"><div class="sr-label"><b>BGM 볼륨</b><small>크로스페이드 0.6초 · 궁극기/보스 경보 시 덕킹(−74%)</small></div><input class="rng" id="music-rng-bgm" type="range" min="0" max="100" value="' + Math.round((s.bgmVol != null ? s.bgmVol : 0.55) * 100) + '"></div>' +
       '<div class="set-row"><div class="sr-label"><b>효과음 (SFX)</b><small>10종 입체 효과음 · Sub-bass + 어택 트랜지언트</small></div><button class="switch ' + (s.sfx ? 'on' : '') + '" id="music-sw-sfx" aria-label="SFX"><i></i></button></div>' +
-      '<div class="set-row"><div class="sr-label"><b>필살기 음성 (보이스)</b><small>궁극기 발동 시 영웅별 한국어 필살기 대사 1회 재생 · SFX OFF 시 자동 음소거</small></div><button class="switch ' + (s.voice !== false ? 'on' : '') + '" id="music-sw-voice" aria-label="필살기 음성"><i></i></button></div>' +
+      '<div class="set-row"><div class="sr-label"><b>필살기 음성 (보이스)</b><small>궁극기·스킬·출전 시 영웅별 한국어 대사 1회 재생 · SFX OFF 시 자동 음소거 · Voice: elevenlabs.io</small></div><button class="switch ' + (s.voice !== false ? 'on' : '') + '" id="music-sw-voice" aria-label="필살기 음성"><i></i></button></div>' +
       '<div class="set-row"><div class="sr-label"><b>SFX 볼륨</b><small>0 ~ 100%</small></div><input class="rng" id="music-rng-sfx" type="range" min="0" max="100" value="' + Math.round((s.sfxVol != null ? s.sfxVol : 0.9) * 100) + '"></div>' +
       '<div class="set-row"><div class="sr-label"><b>전체 마스터 볼륨</b><small>0 ~ 100%</small></div><input class="rng" id="music-rng-vol" type="range" min="0" max="100" value="' + Math.round(s.volume * 100) + '"></div>' +
       '</div>';

@@ -2,7 +2,7 @@
    · HTML/내비게이션: 네트워크 우선(새 빌드 즉시 반영) → 실패 시 캐시
    · 해시된 정적 자산: 캐시 우선
    · install: CORE + index.html 이 참조하는 해시 자산(js/css)까지 프리캐시 */
-const CACHE = 'tkd-v16'
+const CACHE = 'tkd-v17'
 const CORE = [
   './',
   './index.html',
@@ -17,6 +17,8 @@ const CORE = [
   './assets/audio/bgm_main.mp3',
   './assets/audio/bgm_battle.mp3',
   './assets/audio/bgm_boss.mp3',
+  './assets/audio/vo_guanyu_eleven.mp3',
+  './assets/audio/vo_cutscene_eleven.mp3',
   './story/story-engine.js',
   './story/story-data.js',
   './assets/tk-five-tigers.css',

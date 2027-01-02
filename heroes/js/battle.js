@@ -975,6 +975,19 @@
     if (A && A.resetVoiceErrors) { try { A.resetVoiceErrors(); } catch (eVR) {} }
     if (B.mode === 'boss' && A) { A.setBossTheme(null); A.setTrack('boss'); }
     if (A) A.applySettings(st.settings);
+    // [2027-01-02] ElevenLabs 출전 보이스 — 중무장 수호자(캡틴)·번개 영웅(토르)이 출전 명단에 있으면 전투 시작 시 1회
+    try {
+      if (A && A.playDeployVoice && A.hasDeployVoice && B.heroes) {
+        for (let di = 0; di < B.heroes.length; di++) {
+          const dh = B.heroes[di];
+          if (dh && A.hasDeployVoice(dh.id)) {
+            const depId = dh.id;
+            global.setTimeout(function () { if (B.active && A.hasDeployVoice(depId)) { try { A.playDeployVoice(depId, 0); } catch (eD0) {} } }, 1000);
+            break;
+          }
+        }
+      }
+    } catch (eDep) {}
     refreshStoneUI();
 
     // v2: 닥터 둠 선봉 등장 연출 (위압적 강림)
@@ -1635,6 +1648,8 @@
     const dir = h.facing;
     h.anim = 'SKILL'; h.animT = 0; h.animDur = 0.55;
     B.stats.actives++; B.skillsUsed++;
+    // [2027-01-02] ElevenLabs 스킬 보이스 — 캡틴·토르 스킬 시전 시 9초 간격으로 1회
+    if (A && A.playDeployVoice && A.hasDeployVoice && A.hasDeployVoice(h.id)) { try { A.playDeployVoice(h.id, 9000); } catch (eVS1) {} }
     if (isUniHero(h.id)) { uniActive(h, mult, dir, tgt); return; }
     if (h.id === 'mymanman') {
       const range = 640;
@@ -1779,6 +1794,8 @@
     if (tgt) h.facing = sgn(tgt.x - h.x);
     h.anim = 'SKILL'; h.animT = 0; h.animDur = 0.7;
     B.stats.specials++; B.skillsUsed++;
+    // [2027-01-02] ElevenLabs 스킬 보이스 — 캡틴·토르 특수기 시전 시 9초 간격으로 1회
+    if (A && A.playDeployVoice && A.hasDeployVoice && A.hasDeployVoice(h.id)) { try { A.playDeployVoice(h.id, 9000); } catch (eVS2) {} }
     if (isUniHero(h.id)) { uniSpecial(h, mult, tgt); return; }
     if (h.id === 'mymanman') {
       for (let i = 0; i < 6; i++) {
@@ -1979,6 +1996,8 @@
     }
     h.skill3Cd = sk.cd * cdr;
     B.stats.specials++; B.skillsUsed++;
+    // [2027-01-02] ElevenLabs 스킬 보이스 — 캡틴·토르 U 스킬 시전 시 9초 간격으로 1회
+    if (A && A.playDeployVoice && A.hasDeployVoice && A.hasDeployVoice(h.id)) { try { A.playDeployVoice(h.id, 9000); } catch (eVS3) {} }
     h.anim = 'SKILL'; h.animT = 0; h.animDur = 0.6;
     if (isUniHero(h.id)) { uniSkill3(h, mult, dir, tgt); return; }
     if (h.id === 'mymanman') {
@@ -2158,6 +2177,8 @@
     addEffect({ kind: 'ring', x: tgt.x, depth: tgt.depth, z: 0, r: 120, life: 0.32, color: tgt.cfg.glow || '#9fd0ff', big: false });
     addDmgText(tgt.x, tgt.depth, 150, 'SWAP!', tgt.cfg.glow || '#9fd0ff', false, 15);
     playSfx('swap');
+    // [2027-01-02] ElevenLabs 출전 보이스 — 교체 출전한 영웅이 캡틴·토르면 1회
+    if (A && A.playDeployVoice && A.hasDeployVoice && A.hasDeployVoice(tgt.id)) { try { A.playDeployVoice(tgt.id, 0); } catch (eVD1) {} }
     // v2: 닥터 둠 교체 등장 시 위압 연출
     if (tgt.id === 'irondoom') {
       addEffect({ kind: 'magicCircle', x: tgt.x, depth: tgt.depth, z: 4, r: 150, life: 0.6, color: '#7dffb0' });

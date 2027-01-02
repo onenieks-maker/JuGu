@@ -619,6 +619,12 @@
     document.body.appendChild(el);
     stats.cutins += 1;
     tr({ type: 'cutin', kind: opts.kind, name: opts.name || '', unit: id, seal: opts.seal || '' });
+    /* [2027-01-02] 관우 전법·필살 컷인 → ElevenLabs 관우 보이스 1회 재생 (tk-five-tigers.js 보이스 레이어) */
+    try {
+      if (id === 'guanyu' && (opts.kind === '전법' || opts.kind === '필살') && window.FIVE_TIGERS && typeof window.FIVE_TIGERS.onUnitTactic === 'function') {
+        window.FIVE_TIGERS.onUnitTactic(id, opts.kind);
+      }
+    } catch (eVT) { }
     var closed = false;
     var timer = setTimeout(close, opts.ms || 1000);
     function close() {
