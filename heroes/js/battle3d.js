@@ -606,6 +606,8 @@
     try { if (S.scene) { S.scene.environment = extra ? S.envMap : null; } } catch (e) {}
     S.miniQuality = S.quality;
     try { if (S.mini3d && global.Mini3D) global.Mini3D.setQuality(S.quality); } catch (eM) { }
+    /* [2027-01-02 Meshy] 아레나 석주 — low 품질에서는 숨김(다른 배경 구조물 유지) */
+    try { if (global.HeroesPillar3D) global.HeroesPillar3D.updateVisibility(S); } catch (ePv) { }
     if (S.supported && S.W > 1) resize(S.W, S.H, S.dpr);
     return S.quality;
   }
@@ -724,6 +726,8 @@
       } catch (eMot) {}
       // 스카이라인 — [v7.4] 3D 도시 빌딩 전장 (고층 빌딩 · 창문 불빛 · 스카이라인 · 구조물 윤곽)
       try { if (S.skyline) { try { S.scene.remove(S.skyline); } catch (e0) {} } buildCity(); } catch (eCity) { S.stats.cityError = String((eCity && eCity.message) || eCity); }
+      /* [2027-01-02 Meshy] 아레나 석주 콜로네이드 — 전장 뒤편(z=-6.4)에 InstancedMesh 10본(1 드로우콜). low 품질은 숨김 */
+      try { if (global.HeroesPillar3D) global.HeroesPillar3D.attach(T, S); } catch (ePil) { S.stats.pillarError = String((ePil && ePil.message) || ePil); }
       // 달
       const moon = new T.Mesh(new T.SphereGeometry(2.9, 20, 14), new T.MeshBasicMaterial({ color: 0xff8a6a, fog: false }));
       moon.position.set(24, 11.5, -36); S.scene.add(moon); S.moon = moon;
@@ -1523,6 +1527,8 @@
         if (S.cityHazeMat) S.cityHazeMat.color.copy(new T.Color(t3.bg || '#070b18')).lerp(new T.Color(t3.rim || '#5fe6ff'), 0.35);
       } catch (e3) {}
     } catch (e) {}
+    /* [2027-01-02 Meshy] 아레나 석주 색을 테마 강조색에 옅게 동기화 */
+    try { if (global.HeroesPillar3D) global.HeroesPillar3D.applyTheme(S, th); } catch (ePt) { }
     buildThemeProps(chapterId, th);
   }
 

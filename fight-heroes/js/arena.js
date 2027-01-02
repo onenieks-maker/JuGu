@@ -8,6 +8,48 @@
   const FH = global.FH = global.FH || {};
   const T = global.THREE;
 
+  /* =================================================================
+   * [2027-01-02 Meshy] TITAN COLOSSEUM 석주 — Meshy 10_heroes_arena_pillar.glb
+   *  · models/arena-pillar.glb (5,999→7,998 tri 데시메이트 · 176,792 B) — Pickle 미니앱에서는
+   *    sync inline_glb 로 페이지에 내장된 window.__FH_MODEL_DATA__['models/arena-pillar.glb'](data URI) 우선,
+   *    없으면 ./models/arena-pillar.glb fetch, 둘 다 실패하면 기존 절차 원통 기둥 유지(폴백).
+   *  · game.js 로딩 단계에서 FH.Arena.preloadPillar() 로 미리 파싱해 둔다(경기장 빌드는 동기).
+   * ================================================================= */
+  const PILLAR = { geo: null, ready: false, failed: false, tris: 0, promise: null };
+  function b64ToBuf(uri) {
+    const i = uri.indexOf(','); const b64 = i >= 0 ? uri.slice(i + 1) : uri;
+    const bin = global.atob(b64); const n = bin.length; const u8 = new Uint8Array(n);
+    for (let k = 0; k < n; k++) u8[k] = bin.charCodeAt(k);
+    return u8.buffer;
+  }
+  function loadPillarGeo() {
+    if (PILLAR.ready) return Promise.resolve(PILLAR.geo);
+    if (PILLAR.promise) return PILLAR.promise;
+    PILLAR.promise = new Promise(function (resolve) {
+      try {
+        if (!T || !T.GLTFLoader) { PILLAR.failed = true; resolve(null); return; }
+        const loader = new T.GLTFLoader();
+        const done = function (gltf) {
+          try {
+            const root = gltf.scene || (gltf.scenes && gltf.scenes[0]);
+            root.updateMatrixWorld(true);
+            let geo = null;
+            root.traverse(function (o) { if (o.isMesh && !geo) geo = o.geometry; });
+            if (!geo) { PILLAR.failed = true; resolve(null); return; }
+            geo.__meshyShared = true;   /* 아레나 dispose 에서 공유 지오메트리를 해제하지 않음 */
+            PILLAR.geo = geo; PILLAR.tris = Math.round((geo.index ? geo.index.count : geo.attributes.position.count) / 3);
+            PILLAR.ready = true; resolve(geo);
+          } catch (e) { PILLAR.failed = true; resolve(null); }
+        };
+        const fail = function () { PILLAR.failed = true; resolve(null); };
+        const emb = global.__FH_MODEL_DATA__ && global.__FH_MODEL_DATA__['models/arena-pillar.glb'];
+        if (emb) loader.parse(b64ToBuf(emb), '', done, fail);
+        else loader.load('./models/arena-pillar.glb', done, undefined, fail);
+      } catch (e) { PILLAR.failed = true; resolve(null); }
+    });
+    return PILLAR.promise;
+  }
+
   function canvasTex(w, h, draw) {
     const c = document.createElement('canvas'); c.width = w; c.height = h;
     const x = c.getContext('2d'); draw(x, w, h);
@@ -208,18 +250,46 @@
     // 석주 12개 + 횃불
     const stone = new T.MeshStandardMaterial({ color: 0x9a8768, roughness: 0.9, metalness: 0.05 });
     const torches = [];
-    for (let i = 0; i < 12; i++) {
-      const a = (i / 12) * Math.PI * 2;
-      const x = Math.cos(a) * (R + 1.5), z = Math.sin(a) * (R + 1.5);
-      const h = 6.5;
-      const col = new T.Mesh(new T.CylinderGeometry(0.42, 0.52, h, 10), stone);
-      col.position.set(x, h / 2, z); col.castShadow = true; G.add(col);
-      const cap = new T.Mesh(new T.BoxGeometry(1.25, 0.4, 1.25), stone); cap.position.set(x, h + 0.2, z); G.add(cap);
-      const base = new T.Mesh(new T.BoxGeometry(1.35, 0.5, 1.35), stone); base.position.set(x, 0.25, z); G.add(base);
-      if (i % 2 === 0) {
+    const PH = 6.5;
+    if (PILLAR.ready && PILLAR.geo) {
+      /* [2027-01-02 Meshy] 실제 석주 GLB — InstancedMesh 12본(1 드로우콜). 원본 높이 1.899m → 6.5m */
+      const pScale = PH / 1.8992;
+      const pMat = new T.MeshStandardMaterial({ color: 0xa89c86, roughness: 0.86, metalness: 0.06 });
+      pMat.name = 'arenaPillarStone';
+      const im = new T.InstancedMesh(PILLAR.geo, pMat, 12);
+      im.name = 'titanPillars'; im.castShadow = true; im.receiveShadow = false; im.frustumCulled = false;
+      const dummy = new T.Object3D();
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2;
+        dummy.position.set(Math.cos(a) * (R + 1.5), 0, Math.sin(a) * (R + 1.5));
+        dummy.rotation.set(0, -a + Math.PI / 2, 0);
+        dummy.scale.setScalar(pScale);
+        dummy.updateMatrix(); im.setMatrixAt(i, dummy.matrix);
+      }
+      im.instanceMatrix.needsUpdate = true;
+      G.add(im);
+      for (let i = 0; i < 12; i++) {
+        if (i % 2 !== 0) continue;
+        const a = (i / 12) * Math.PI * 2;
+        const x = Math.cos(a) * (R + 1.5), z = Math.sin(a) * (R + 1.5);
         const fl = new T.Mesh(new T.SphereGeometry(0.3, 10, 8), new T.MeshBasicMaterial({ color: 0xffb347 }));
-        fl.position.set(x, h + 0.95, z); G.add(fl);
-        const li = new T.PointLight(0xff8a3c, 1.8, 16); li.position.set(x, h + 1.2, z); G.add(li); torches.push({ m: fl, l: li, ph: i });
+        fl.position.set(x, PH + 0.42, z); G.add(fl);
+        const li = new T.PointLight(0xff8a3c, 1.8, 16); li.position.set(x, PH + 0.78, z); G.add(li); torches.push({ m: fl, l: li, ph: i });
+      }
+    } else {
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2;
+        const x = Math.cos(a) * (R + 1.5), z = Math.sin(a) * (R + 1.5);
+        const h = PH;
+        const col = new T.Mesh(new T.CylinderGeometry(0.42, 0.52, h, 10), stone);
+        col.position.set(x, h / 2, z); col.castShadow = true; G.add(col);
+        const cap = new T.Mesh(new T.BoxGeometry(1.25, 0.4, 1.25), stone); cap.position.set(x, h + 0.2, z); G.add(cap);
+        const base = new T.Mesh(new T.BoxGeometry(1.35, 0.5, 1.35), stone); base.position.set(x, 0.25, z); G.add(base);
+        if (i % 2 === 0) {
+          const fl = new T.Mesh(new T.SphereGeometry(0.3, 10, 8), new T.MeshBasicMaterial({ color: 0xffb347 }));
+          fl.position.set(x, h + 0.95, z); G.add(fl);
+          const li = new T.PointLight(0xff8a3c, 1.8, 16); li.position.set(x, h + 1.2, z); G.add(li); torches.push({ m: fl, l: li, ph: i });
+        }
       }
     }
     // 외벽 아치 (링 세그먼트)
@@ -469,7 +539,7 @@ function mergeStaticMeshes(THREE, root, skipFn, opts) {
     if (!arena) return;
     try {
       if (arena.group) arena.group.traverse(function (o) {
-        if (o.geometry) { try { o.geometry.dispose(); } catch (e) {} }
+        if (o.geometry && !o.geometry.__meshyShared) { try { o.geometry.dispose(); } catch (e) {} }
         const ms = Array.isArray(o.material) ? o.material : (o.material ? [o.material] : []);
         ms.forEach(function (m) {
           if (!m) return;
@@ -485,6 +555,8 @@ function mergeStaticMeshes(THREE, root, skipFn, opts) {
 
   FH.Arena = {
     dispose: disposeArena,
+    preloadPillar: loadPillarGeo,
+    pillarInfo: function () { return { ready: PILLAR.ready, failed: PILLAR.failed, tris: PILLAR.tris }; },
     build: function (id, opts) {
       opts = opts || {};
       const def = FH.DATA.ARENA_MAP[id] || FH.DATA.ARENAS[0];

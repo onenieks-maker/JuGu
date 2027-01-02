@@ -6,7 +6,7 @@
 - 라이브: `https://onenieks-maker.github.io/JuGu/jugu-racing-3d/`
 - 외부 CDN 의존성 **0건** (오프라인 실행 유지) → `file://`에서는 GLB fetch 제한으로 절차적 모델 자동 폴백
 - Three.js **r160**(저장소 `sky-war/vendor/three.min.js` 복사) · Mini3D Runtime **v1.0.0** · 로컬 `vendor/gltfloader.js`(three.js r160 GLTFLoader MIT, vendor-extra에서 분리)
-- **CC0 GLB 실제 모델 18종 로컬 포함** — 차량 12종(`models/cars/*.glb`, 총 ~5.0MB) + 도심·야간 건물 6종(`models/buildings/*.glb`, 총 ~1.9MB). 출처·라이선스는 `models/CREDITS.md`(모두 CC0 1.0, Mint/mint.gg)
+- **GLB 실제 모델 19종 로컬 포함** — 차량 13종(`models/cars/*.glb`, CC0 12종 + Meshy GT 1종, 총 ~5.3MB) + 도심·야간 건물 6종(`models/buildings/*.glb`, 총 ~1.9MB). 출처·라이선스는 `models/CREDITS.md`(모두 CC0 1.0, Mint/mint.gg)
 - 로딩 실패·`file://` CORS 시 기존 **절차적 PBR 차량·InstancedMesh 도심 건물**로 자동 폴백
 
 ## 실행
@@ -24,7 +24,7 @@ python3 -m http.server 8080   # → http://localhost:8080/jugu-racing-3d/
 | `index.html` | 로비·HUD·터치 컨트롤·일시정지·결과 마크업 |
 | `css/style.css` | 모바일 390px 우선, PC 1280px 대응, 외부 폰트 0 |
 | `js/physics.js` | **PHASE 2 물리엔진** — 고정 dt 1/120 accumulator, 12개 물리 모델(엔진 토크/RPM·6단+R 기어·질량/관성·구동방식별 가속·제동·Pacejka 타이어·횡력·언더/오버스티어·드리프트/슬립각·서스펜션 피치/롤/범프·차량/벽 충돌·노면 마찰·공기저항/다운포스) + **2026-12-31 그립·ESC/TCS 튜닝**(횡그립 +10%·타이어 강성 +22%·속도 감응 조향 강화·ESC 자세제어 기본 ON·핸드브레이크 전용 드리프트) |
-| `js/cars.js` | **차량 12종** 스펙(FWD/RWD/AWD) + CC0 GLB 모델 로더(부위별 MeshPhysicalMaterial 업그레이드·휠 노드 회전/조향·LOD) + 절차적 PBR 폴백 모델 |
+| `js/cars.js` | **차량 13종** 스펙(FWD/RWD/AWD) + CC0 GLB 모델 로더(부위별 MeshPhysicalMaterial 업그레이드·휠 노드 회전/조향·LOD) + 절차적 PBR 폴백 모델 |
 | `js/kit.js` · `js/kit-data.js` | **하이퍼 X 비주얼 키트 v2.0(2027-01-01 2차 폴리싱)** — 절차적 카본 파이버 2×2 트윌 PBR / 이리데센트 클리어코트(`iridescence`) / **베이크 표면 격자(33×49) 매끈한 카본 본넷 패널**(`kit-data.js` = 실표면 투영·벤트 홈 메움·곡선 경계) / **곡면 밀착 리본 LED DRL·리어 라이트 바**(제동 연동) / 윙 트레일링 오렌지 핀스트라이프·사이드 스커트 카본+헤어라인(절제된 발광) / 얇은 스플리터·디퓨저 / 시안 네온 림링·브레이크 디스크·캘리퍼 |
 | `js/drivers.js` | **오리지널 드라이버 5인**(루나·카이로·레이·볼트·미카) 정의(v2.0 — 로우폴리 3D 피규어 빌더 제거, 액센트 컬러·스탠딩/포트레이트 경로 제공) |
 | `js/showroom.js` | **하이테크 3D 개러지 쇼룸 v2.0** — 천장 LED 트러스·에폭시 반사 바닥·턴테이블·텔레메트리 모니터 월(디밍)·타이어 랙·공구 캐비닛·네온 사인·스튜디오 소프트박스 PMREM `fromScene` 환경맵·쇼룸 전용 ACES 노출 / **고해상도 투명 전신 스탠딩 빌보드(드라이버 5인, A/B 크로스페이드 0.28s·접지 그림자·액센트 라이트 풀)**(로비 스테이지 전용 scissor 렌더) |
@@ -34,7 +34,7 @@ python3 -m http.server 8080   # → http://localhost:8080/jugu-racing-3d/
 | `js/fallback2d.js` | WebGL 복구 실패/미지원 시 Canvas 2D 탑다운 폴백 렌더러 |
 | `js/game.js` | 런타임 — 모드 6종, 카메라 4종, HUD/미니맵/속도계, 파티클(연기·먼지·물보라·비), 세이브(localStorage), Mini3D 자동 품질·컨텍스트 복구·2D 폴백, 모션 블러 포스트 패스 |
 | `tests/physics.test.js` | Node 단위 테스트 38개 (`node jugu-racing-3d/tests/physics.test.js`) — 그립·ESC/TCS·속도감응 조향·핸드브레이크 드리프트 회귀 포함 |
-| `models/` | CC0 GLB 차량 12종·건물 6종 + `CREDITS.md`(출처/라이선스) |
+| `models/` | GLB 차량 13종(CC0 12 + Meshy GT 1)·건물 6종 + `CREDITS.md`(출처/라이선스) |
 | `assets/drivers/` | 드라이버 5인 **투명 버스트 포트레이트(480×640 WebP)**·**`stand/` 고해상도 투명 전신 스탠딩(435~515×1314~1445, 알파 WebP)**·로딩 배너·쇼룸 2D 폴백 히어로(로컬 에셋, 외부 CDN 없음) |
 | `PHASE1_AUDIT.md` | PHASE 1 기술 전수조사 |
 | `docs/PHASE2_PHYSICS.md` | PHASE 2 물리엔진 검증 수치 |

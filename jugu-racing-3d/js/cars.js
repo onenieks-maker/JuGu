@@ -1,5 +1,5 @@
 /* ══════════════════════════════════════════════════════════════════════════
-   JuGu Racing 3D — PHASE 3. 차량 12종 (스펙 + 절차적 PBR 3D 모델)
+   JuGu Racing 3D — PHASE 3. 차량 13종 (스펙 + 절차적 PBR 3D 모델)
    ──────────────────────────────────────────────────────────────────────────
    · 차량별 성능/구동방식(FWD·RWD·AWD) 차별화 — 물리엔진(jgs physics.js) 스펙과 1:1
    · 외형: ExtrudeGeometry 실루엣(차체) + 유리 캐빈 + 루프 패널 + 스포일러
@@ -7,9 +7,13 @@
    · 브레이크등(제동 시 emissive 강조)·헤드라이트(점등) 재질 반환
    · 색상 커스터마이징: bodyMat.color
    · THREE.LOD(근거리 4메시 / 원거리 단일 메시)
-   · 2026-12-31: CC0 GLB 실제 차량 모델(models/cars/*.glb, 12종) — 로컬 GLTFLoader 로 비동기 로드,
+   · 2026-12-31: GLB 실제 차량 모델(models/cars/*.glb, 12종 + 2027-01-02 Meshy GT 1종) — 로컬 GLTFLoader 로 비동기 로드,
      파트별(페인트·스모크 글래스·카본 트림·타이어·브러시드 휠·레드 캘리퍼) MeshPhysicalMaterial 업그레이드,
      휠 노드 회전·조향(드라이버블 GLB / 분리 휠 GLB). 로드 실패·file:// CORS 시 절차적 PBR 모델로 자동 폴백.
+   · 2027-01-02: Meshy GT(하이퍼카) — Meshy 6 Lite 무텍스처 생성 하이퍼카 .glb(09_racing_hypercar_body)를
+     축 정렬·파트 분할(paint·trim·tire·rim)·무손실 슬림해 models/cars/meshy-gt.glb 로 반영.
+     휠이 메시에 포함된(분리 휠 노드 없는) 모델 → tpl.embeddedWheels 로 표시해 공용 Instanced 휠을 숨긴다.
+     물리 스펙은 쿠페 GT와 동일(밸런스·세이브 변화 0), AI 차량 풀에서는 제외(aiExclude).
    ══════════════════════════════════════════════════════════════════════════ */
 (function (root, factory) {
   var api = factory();
@@ -21,7 +25,7 @@
 
   function tc(a) { return a; }
 
-  /* 12종 차량 정의 — torqueCurve: [[rpm, Nm]…], dims: 절차적 모델 치수(m) */
+  /* 13종 차량 정의 — torqueCurve: [[rpm, Nm]…], dims: 절차적 모델 치수(m) */
   var DEFS = [
     {
       id: 'spark-rs', name: '스파크 RS', cat: '경량 스포츠카', style: 'sport', price: 0, tier: 1,
@@ -167,6 +171,22 @@
       drivetrainEff: 0.88, rollingResistance: 0.018, tcs: 0.6, engineBrake: 30, offroadBonus: 0.16,
       colors: ['#ff7043', '#455a64', '#8bc34a', '#f5f5f5', '#212121'],
       dims: { len: 4.9, wid: 2.0, hei: 1.78, belt: 1.06, hoodH: 1.0, roofStart: -1.2, roofEnd: 0.32, spoiler: 0.1, wheelR: 0.42 }
+    },
+    {
+      /* 2027-01-02 Meshy GT — Meshy .glb 하이퍼카(meshy-gt.glb) 전용 차체.
+         물리 스펙은 쿠페 GT와 1:1 동일(밸런스 변화 없음) · 기본 보유 · AI 풀 제외(aiExclude).
+         dims 는 Meshy 원본 비율(길이 1.899 : 폭 0.839 : 높이 0.462)을 4.72m 로 정규화한 실측값. */
+      id: 'meshy-gt', name: 'Meshy GT', cat: '컨셉 하이퍼카', style: 'hyper', price: 0, tier: 1,
+      driveType: 'RWD', mass: 1460, cgFront: 1.36, cgRear: 1.30, width: 1.90, cgHeight: 0.44, trackWidth: 1.62,
+      wheelRadius: 0.34, gears: [3.1, 2.0, 1.45, 1.12, 0.9, 0.74], reverseRatio: 3.0, finalDrive: 3.6,
+      torqueCurve: tc([[1000, 280], [2500, 440], [4800, 500], [6200, 460], [7200, 380]]),
+      idleRpm: 850, redlineRpm: 7200, shiftUpRpm: 7100, shiftDownRpm: 2000, shiftTime: 0.22,
+      maxBrakeForce: 16500, brakeBias: 0.62, handbrakeForce: 11000, cd: 0.32, area: 2.08, cla: 0.55,
+      tire: { B: 10.3, C: 1.48, grip: 1.05 }, steeringMax: 0.55, steerRate: 3.0, steerSpeedFactor: 0.55,
+      drivetrainEff: 0.9, rollingResistance: 0.014, tcs: 0.5, engineBrake: 26,
+      colors: ['#e10600', '#00bcd4', '#ffd600', '#1c1f26', '#eef1f5'],
+      dims: { len: 4.72, wid: 2.086, hei: 1.148, belt: 0.64, hoodH: 0.50, roofStart: -0.42, roofEnd: 0.14, spoiler: 0.55, wheelR: 0.34 },
+      aiExclude: true, meshy: true
     }
   ];
 
@@ -340,7 +360,9 @@
       if (rW > wheelR * 0.6 && rW < wheelR * 1.8) wheelR = (i === 0 ? rW : (wheelR + rW) / 2);
       wheels.push({ name: nm, steer: steerN, wheel: wheelN, front: i < 2, left: i % 2 === 0, halfW: ws.x * 0.5 });
     }
-    var meta = { scene: scene, len: size.z, wid: size.x, hei: size.y, ctr: ctr, box: box, scale: scale, wheelR: wheelR, wheels: wheels, mats: mats };
+    /* 분리 휠 노드가 없는 GLB(예: Meshy GT — 바퀴가 바디 메시에 포함) → 공용 Instanced 휠을 숨긴다 */
+    var embeddedWheels = wheels.length === 0;
+    var meta = { scene: scene, len: size.z, wid: size.x, hei: size.y, ctr: ctr, box: box, scale: scale, wheelR: wheelR, wheels: wheels, mats: mats, embeddedWheels: embeddedWheels };
     scene.traverse(function (o) { if (o.isMesh) { o.castShadow = true; } });
     return meta;
   }
@@ -445,7 +467,7 @@
       lod: lod, group: group, bodyMat: bodyMat, farMat: farMat, glassMat: tpl.mats.glass,
       tailMat: tailMat, headMat: headMat, dims: d, wheelLocal: wheelLocal,
       wheelRadius: tpl.wheelR * tpl.scale, wheelBase: wb,
-      glb: true, wheels: wheels, meshRoot: root,
+      glb: true, wheels: wheels, embeddedWheels: !!tpl.embeddedWheels, meshRoot: root,
       metrics: { W: tpl.wid * tpl.scale, L: tpl.len * tpl.scale, H: tpl.hei * tpl.scale }
     };
     try { if (WIN.JGRKit) WIN.JGRKit.enhanceCar(THREE, out, def, opts); } catch (eK) { try { console.warn('[cars] 키트 적용 실패', def.id, eK && eK.message); } catch (eK2) {} }

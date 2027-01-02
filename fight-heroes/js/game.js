@@ -97,6 +97,9 @@
     FH.RigLib.preload(ids, function (done, total) {
       UI.setLoading(8 + Math.round(done / total * 84), '히어로 로딩 중… ' + done + ' / ' + total);
     }).then(function () {
+      UI.setLoading(94, '경기장 석주 준비 중…');
+      return (FH.Arena && FH.Arena.preloadPillar) ? FH.Arena.preloadPillar() : null;
+    }).then(function () {
       UI.setLoading(96, '경기장 준비 중…');
       setTimeout(function () {
         UI.setLoading(100, 'READY');

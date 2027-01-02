@@ -2,7 +2,7 @@
    JuGu Racing 3D — 메인 런타임 (PHASE 6~10)
    ──────────────────────────────────────────────────────────────────────────
    · 모드 6종(그랑프리·타임어택·드리프트·랠리·프리 드라이브·AI 대전)
-   · 차량 12종 / 트랙 5종 / AI 난이도 3단 / 세이브(localStorage)
+   · 차량 13종 / 트랙 5종 / AI 난이도 3단 / 세이브(localStorage)
    · 카메라 4종(3인칭 추적·범퍼·콕핏·리플레이) + 속도 FOV + 모션 블러 패스
    · 파티클(타이어 연기·먼지·물보라·비), Web Audio 절차 사운드
    · Mini3D Runtime 연동(자동 품질·컨텍스트 복구·2D 폴백) · HUD/터치/키보드
@@ -30,7 +30,7 @@
   function defaultSave() {
     return {
       v: 1, credits: 3000,
-      unlocked: ['spark-rs', 'coupe-gt', 'sedan-e', 'suv-titan', 'rally-gravel', 'hatch-turbo'],
+      unlocked: ['spark-rs', 'coupe-gt', 'sedan-e', 'suv-titan', 'rally-gravel', 'hatch-turbo', 'meshy-gt'],
       records: { bestLap: {}, topSpeed: 0, bestDrift: 0, wins: 0, races: 0, driftBest: {} },
       settings: { quality: 'auto', motionBlur: true, sound: true, manual: false, difficulty: 'medium', camera: 'chase', assist: true },
       selected: { carId: 'spark-rs', trackId: 'city-circuit', mode: 'grandprix', colorIdx: 0, driverId: 'luna' }
@@ -583,7 +583,7 @@
       var playerPerf = Cars.get(setup.carId).powerHp / Cars.get(setup.carId).mass;
 
       /* AI 차량 선택(플레이어 제외, 5대까지) */
-      var pool = Cars.DEFS.filter(function (c) { return c.id !== setup.carId; });
+      var pool = Cars.DEFS.filter(function (c) { return c.id !== setup.carId && !c.aiExclude; });
       var aiCars = [];
       for (var i = 0; i < aiCount; i++) aiCars.push(pool[(i * 3 + 2) % pool.length]);
 
@@ -1190,6 +1190,8 @@
       var hideWheels = (r.isPlayer && G.camKeys[G.camMode] === 'cockpit');
       var glbWheels = (r.car.glb && r.car.wheels && r.car.wheels.length);
       var lowInstWheels = (G.quality === 'low');
+      /* Meshy GT 처럼 바퀴가 바디 메시에 포함된 GLB — 품질과 무관하게 공용 Instanced 휠을 항상 숨김(이중 바퀴 방지) */
+      if (r.car.embeddedWheels) hideWheels = true;
       if (glbWheels) {
         var gwList = r.car.wheels;
         for (var gw = 0; gw < gwList.length; gw++) {

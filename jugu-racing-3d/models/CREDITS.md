@@ -29,6 +29,8 @@ no attribution, commercial use allowed" 명시. 모델 페이지 URL은 `https:/
 | classic-69 (클래식 69) | 1960s Fastback Coupe | https://mint.gg/free-3d-models/1960s-fastback-coupe | CC0 1.0 | 〃 |
 | offroad-x (오프로드 X) | Lifted Pickup Truck | https://mint.gg/free-3d-models/lifted-pickup-truck | CC0 1.0 | 〃 |
 
+| meshy-gt (Meshy GT) | 2027-01-02 Meshy 6 Lite 무텍스처 생성 — `09_racing_hypercar_body.glb` (prompt: sleek futuristic aerodynamic hypercar body shell …) | 로컬 생성 자산(`downloads/meshy_glb_20270102/`) | Meshy 계정 생성물(유료 플랜 상업 이용 허용) | `scripts/make_car_glb.py`로 ① Y +90° 축 정렬(+Z 전면) ② TANGENT·TEXCOORD 제거·uint16 인덱스(무손실) ③ 휠(rim·tire)·하부 트림 파트 분할(실측 좌표 기반) → 765,900 B(원본 1,468,964 B의 52%). 바퀴가 바디에 포함(분리 휠 노드 없음) |
+
 ## 도심·야간 트랙 건물 (`models/buildings/<slug>.glb`)
 
 | 파일 | 출처 URL | 라이선스 | 삼각형(압축 후) |
@@ -47,5 +49,5 @@ no attribution, commercial use allowed" 명시. 모델 페이지 URL은 `https:/
 
 ## 로딩 실패 / 오프라인 폴백
 
-- 로컬 http(s)에서 GLB 로드 성공(12/12 차량, 6/6 건물) → 실제 GLB 모델 표시.
+- 로컬 http(s)에서 GLB 로드 성공(13/13 차량, 6/6 건물) → 실제 GLB 모델 표시.
 - `file://` 직접 열기(fetch CORS 차단)·네트워크 실패·파싱 실패 시 → 기존 **절차적 PBR 차량/도심 박스 건물/InstancedMesh 스카이라인**으로 자동 폴백(게임 진행에 영향 없음).
