@@ -828,6 +828,8 @@
       disposeList.push(bMat);
       /* 근경: CC0 GLB 실제 건물(입면·창문·옥상 디테일), 원경: InstancedMesh 스카이라인 박스 */
       var bNames = Object.keys(BLDG);
+      /* [v3.0.0 · Low TRI 예산] Low 품질은 근경 GLB 건물(개당 0.9~1.2만 TRI)을 생략하고 창문 텍스처 스카이라인 InstancedMesh 로 통일한다 */
+      try { if (window.__JUGU_RACING__ && window.__JUGU_RACING__.quality === 'low') bNames = []; } catch (eQL) { }
       var glbUsed = 0;
       if (bNames.length) {
         var pick = night ? ['cyberpunk-city-building', 'cyberpunk-city-building', 'glass-office-building', 'apartment-tower-block', 'mid-rise-office-building', 'modern-commercial-building']

@@ -325,7 +325,7 @@
     try {
       var M = root.Mini3D;
       if (!M || !G.renderer) return;
-      M.init({ profile: 'game', quality: 'auto', fallback: '2d' });
+      M.init({ profile: 'racing', quality: 'auto', fallback: '2d' });
       G.mini3d = M.attach({
         id: 'jugu-racing-3d', canvas: G.renderer.domElement, renderer: G.renderer, scene: null, camera: null,
         applyQuality: function (q, budget) { G.quality = q; G.budget = budget || G.budget; applyQuality(); },
@@ -1185,14 +1185,16 @@
       /* 브레이크등·헤드라이트 */
       r.car.tailMat.emissiveIntensity = v.brake > 0.1 ? 2.8 : (G.track.def.sky.night ? 1.1 : 0.55);
       r.car.headMat.emissiveIntensity = G.track.def.sky.night ? 2.4 : 0.85;
-      /* 휠: GLB 분리 휠 노드는 직접 회전·조향, 절차적 차량은 공용 InstancedMesh */
+      /* 휠: GLB 분리 휠 노드는 직접 회전·조향, 절차적 차량은 공용 InstancedMesh.
+         [v3.0.0 · Low TRI/DC 예산] Low 품질은 GLB 휠 노드를 숨기고 공용 InstancedMesh 휠로 통일한다(휠 회전·조향 동일). */
       var hideWheels = (r.isPlayer && G.camKeys[G.camMode] === 'cockpit');
       var glbWheels = (r.car.glb && r.car.wheels && r.car.wheels.length);
+      var lowInstWheels = (G.quality === 'low');
       if (glbWheels) {
         var gwList = r.car.wheels;
         for (var gw = 0; gw < gwList.length; gw++) {
           var wn = gwList[gw];
-          if (wn.wheel) wn.wheel.rotation.x = v.wheelAngle;
+          if (wn.wheel) { wn.wheel.rotation.x = v.wheelAngle; wn.wheel.visible = !lowInstWheels; }
           if (wn.steer) wn.steer.rotation.y = v.steer;
         }
       }
@@ -1200,7 +1202,7 @@
         var dummy = G.wheelDummy;
         var wl = r.car.wheelLocal, wr = r.car.wheelRadius;
         var cy = Math.cos(v.yaw), sy = Math.sin(v.yaw);
-        hideWheels = hideWheels || glbWheels;
+        hideWheels = hideWheels || (glbWheels && !lowInstWheels);
         for (var w = 0; w < 4; w++) {
           var loc = wl[w];
           var wy = loc.y + (sus.wheel[w] || 0) * 0.35;
